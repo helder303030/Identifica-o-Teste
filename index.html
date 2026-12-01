@@ -912,7 +912,7 @@
     </div>
 
     <!-- 3. Local da Ocorrência -->
-    <div class="card sec-ocorrencia" data-cfg-section="localOcorrencia">
+    <div class="card sec-ocorrencia" id="boxLocalOcorrencia" data-cfg-section="localOcorrencia">
       <div class="card-title">
         <span data-label-key="localOcorrencia">Local da Ocorrência / Incident Location</span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('ocorrencia')">📍 GPS</button>
@@ -1359,7 +1359,7 @@
     </div>
 
     <div class="grid-2" style="gap:10px;">
-      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar(false)">
+      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar()">
         Gravar Identificação
       </button>
       <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="associarOutroInterveniente()">
@@ -2136,7 +2136,6 @@
       if (el) el.classList.toggle('open', Boolean(aberto));
     }
 
-    // --- ANDAR (.º) + FRAÇÃO COM BOLINHAS DE SELEÇÃO MÚLTIPLA ---
     function renderizarBolinhasFracao(prefix) {
       const grid = document.getElementById(`fracaoGrid_${prefix}`);
       if (!grid) return;
@@ -2222,7 +2221,6 @@
       renderizarBolinhasFracao(prefix);
     }
 
-    // --- ASSOCIAR OUTRO INTERVENIENTE ---
     function associarOutroInterveniente() {
       const selQualidade = document.getElementById('qualidade');
       if (selQualidade) {
@@ -2230,15 +2228,20 @@
         avaliarCoresObrigatorios();
       }
       guardarContexto();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const alvoSecao = document.getElementById('boxLocalOcorrencia');
+      if (alvoSecao) {
+        alvoSecao.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       setTimeout(() => {
-        const alvoFoco = document.getElementById('nome') || selQualidade;
-        if (alvoFoco) alvoFoco.focus();
+        if (selQualidade) selQualidade.focus();
       }, 280);
-      mostrarToast('Qualidade limpa. Defina a qualidade e os dados do novo interveniente.');
+      mostrarToast('Qualidade limpa. Selecione a qualidade do novo interveniente.');
     }
 
-    // --- CONTACTOS DINÂMICOS ---
     function sincronizarValoresContactosDoDOM() {
       const inputs = document.querySelectorAll('#listaContactosDinamicos input[data-contact-idx]');
       if (!inputs.length) return;
@@ -3217,6 +3220,7 @@
       }
       localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
       atualizarContador();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function cancelarEdicao() {
