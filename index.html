@@ -213,14 +213,89 @@
       font-weight: 700;
     }
 
-    .req-state.is-empty {
+    .req-state.is-empty,
+    select.req-state.is-empty {
       background-color: #fee2e2 !important;
       border-color: #dc2626 !important;
+      border-width: 2px !important;
     }
 
-    .req-state.is-filled {
+    .req-state.is-filled,
+    select.req-state.is-filled {
       background-color: #dcfce7 !important;
       border-color: #16a34a !important;
+      border-width: 2px !important;
+    }
+
+    .andar-builder-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 4px;
+    }
+
+    .andar-num-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .andar-num-row input {
+      width: 96px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .sufixo-ordinal {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0f172a;
+      user-select: none;
+    }
+
+    .fracao-bolinhas-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .fracao-bolinha {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      user-select: none;
+    }
+
+    .fracao-circulo {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .fracao-bolinha.selected .fracao-circulo {
+      border-color: #15803d;
+      background: #15803d;
+    }
+
+    .fracao-bolinha.selected .fracao-circulo::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
     }
 
     .same-addr-box {
@@ -397,6 +472,7 @@
     }
     .btn-success { background: var(--success); }
     .btn-danger  { background: var(--danger); }
+    .btn-warning { background: #b45309; }
     .btn-neutral { background: #64748b; }
     .btn-sm { width: auto; padding: 6px 10px; font-size: 0.78rem; }
 
@@ -806,11 +882,11 @@
       <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
         <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
         <div id="wrapTituloOco">
-          <select id="tituloOcorrenciaSelect" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); guardarContexto()"></select>
+          <select id="tituloOcorrenciaSelect" class="req-state is-empty" data-req="tituloOcorrencia" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()"></select>
         </div>
         <div id="manWrapTituloOco" class="manual-box" style="display:none;">
-          <input type="text" id="tituloOcorrenciaManual" placeholder="Escreva o título da ocorrência" oninput="guardarContexto()" />
-          <button type="button" class="btn-list-back" onclick="voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); guardarContexto()">↩ Lista</button>
+          <input type="text" id="tituloOcorrenciaManual" class="req-state is-empty" data-req="tituloOcorrencia" placeholder="Escreva o título da ocorrência" oninput="avaliarCoresObrigatorios(); guardarContexto()" />
+          <button type="button" class="btn-list-back" onclick="voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()">↩ Lista</button>
         </div>
       </div>
     </div>
@@ -849,7 +925,8 @@
         </div>
         <div class="field" data-cfg-field="qualidade">
           <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
-          <select id="qualidade" onchange="guardarContexto()">
+          <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="avaliarCoresObrigatorios(); guardarContexto()">
+            <option value="">— Selecionar —</option>
             <option value="Denunciante">Denunciante</option>
             <option value="Suspeito">Suspeito</option>
             <option value="Vítima">Vítima</option>
@@ -905,8 +982,15 @@
           <input type="text" id="ocoPorta" value="N.º " oninput="guardarContexto()" />
         </div>
         <div class="field">
-          <label for="ocoAndar">Andar e Fração / Floor & Unit</label>
-          <input type="text" id="ocoAndar" placeholder="Ex: 2.º Esq" oninput="guardarContexto()" />
+          <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
+          <div class="andar-builder-box" id="andarBox_oco">
+            <div class="andar-num-row">
+              <label for="ocoAndarNum" style="margin:0; white-space:nowrap;">Andar:</label>
+              <input type="text" id="ocoAndarNum" inputmode="numeric" maxlength="3" placeholder="Ex: 2" oninput="aoMudarAndarBuilder('oco'); guardarContexto()" />
+              <span class="sufixo-ordinal">.º</span>
+            </div>
+            <div class="fracao-bolinhas-grid" id="fracaoGrid_oco"></div>
+          </div>
         </div>
         <div class="field">
           <label for="ocoCP">Código Postal / Postal Code</label>
@@ -1150,8 +1234,15 @@
           <input type="text" id="morPorta" value="N.º " oninput="avaliarCoresObrigatorios()" />
         </div>
         <div class="field">
-          <label for="morAndar">Andar e Fração / Floor & Unit</label>
-          <input type="text" id="morAndar" oninput="avaliarCoresObrigatorios()" />
+          <label for="morAndarNum">Andar e Fração / Floor & Unit</label>
+          <div class="andar-builder-box" id="andarBox_mor">
+            <div class="andar-num-row">
+              <label for="morAndarNum" style="margin:0; white-space:nowrap;">Andar:</label>
+              <input type="text" id="morAndarNum" inputmode="numeric" maxlength="3" placeholder="Ex: 2" oninput="aoMudarAndarBuilder('mor'); avaliarCoresObrigatorios()" />
+              <span class="sufixo-ordinal">.º</span>
+            </div>
+            <div class="fracao-bolinhas-grid" id="fracaoGrid_mor"></div>
+          </div>
         </div>
         <div class="field">
           <label for="morCP">Código Postal / Postal Code</label>
@@ -1241,12 +1332,17 @@
             </div>
           </div>
         </div>
+
+        <div class="field" style="margin-top:6px; margin-bottom:0;" data-cfg-field="observacoesVeiculo">
+          <label for="observacoesVeiculo" data-label-key="observacoesVeiculo">Observações sobre o Veículo</label>
+          <textarea id="observacoesVeiculo" rows="2" placeholder="Observações específicas sobre a viatura..."></textarea>
+        </div>
       </div>
     </div>
 
-    <!-- Observações -->
+    <!-- Observações da Ocorrência -->
     <div class="card sec-obs" data-cfg-section="observacoes">
-      <div class="card-title"><span data-label-key="observacoes">Observações</span></div>
+      <div class="card-title"><span data-label-key="observacoes">Observações da Ocorrência</span></div>
       <div class="field" style="margin-bottom:0;" data-cfg-field="observacoes">
         <textarea id="observacoes" rows="3" placeholder="Escreva alguma coisa relacionada com a ocorrência..."></textarea>
       </div>
@@ -1266,8 +1362,8 @@
       <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar(false)">
         Gravar Identificação
       </button>
-      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar(true)">
-        Gravar + Novo Interveniente
+      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="associarOutroInterveniente()">
+        Associar Outro interveniente
       </button>
     </div>
   </div>
@@ -1434,6 +1530,17 @@
     const DB_CTX = 'sip_ctx_v10';
     const DB_CFG = 'sip_cfg_v10';
     const DB_RUAS = 'sip_ruas_v10';
+
+    const URL_ASF_VERIFICAR = 'https://www.consumidor.asf.com.pt/servi%C3%A7os/verificar-seguro-atrav%C3%A9s-da-matr%C3%ADcula';
+
+    const OPCOES_FRACAO_PADRAO = [
+      'R/C',
+      'Cave',
+      'Esquerdo',
+      'Direito',
+      'Frente',
+      'Trás'
+    ];
 
     const TITULOS_OCORRENCIA_PADRAO = [
       "Furto",
@@ -1910,7 +2017,8 @@
       { key: "cor", label: "Cor / Color", visivel: true, altura: 38 },
       { key: "seguradora", label: "Companhia de Seguro / Insurance Company", visivel: true, altura: 38 },
       { key: "apolice", label: "N.º de Apólice / Policy Number", visivel: true, altura: 38 },
-      { key: "observacoes", label: "Observações", visivel: true, altura: 72 }
+      { key: "observacoesVeiculo", label: "Observações sobre o Veículo", visivel: true, altura: 56 },
+      { key: "observacoes", label: "Observações da Ocorrência", visivel: true, altura: 72 }
     ];
 
     let registos = JSON.parse(localStorage.getItem(DB_REGISTOS)) || [];
@@ -1946,9 +2054,12 @@
     let dataPTEmEdicao = null;
     let horaPTEmEdicao = null;
     let escolhaMesmaMorada = '';
+    let fracoesSelecionadas = {
+      oco: [],
+      mor: []
+    };
     let fotosDocumentoAtuais = [];
     let pendenteFaltas = null;
-    let manterOcorrenciaAposGravar = false;
     let acaoConfirmarPendente = null;
     let registoParaAssociarId = null;
     let timerPesquisaRua = null;
@@ -2025,6 +2136,109 @@
       if (el) el.classList.toggle('open', Boolean(aberto));
     }
 
+    // --- ANDAR (.º) + FRAÇÃO COM BOLINHAS DE SELEÇÃO MÚLTIPLA ---
+    function renderizarBolinhasFracao(prefix) {
+      const grid = document.getElementById(`fracaoGrid_${prefix}`);
+      if (!grid) return;
+      const selecionadas = fracoesSelecionadas[prefix] || [];
+      grid.innerHTML = OPCOES_FRACAO_PADRAO.map(op => {
+        const sel = selecionadas.includes(op);
+        const safeOp = op.replace(/'/g, "\\'");
+        return `
+          <label class="fracao-bolinha ${sel ? 'selected' : ''}" onclick="event.preventDefault(); alternarFracaoBolinha('${prefix}', '${safeOp}')">
+            <span class="fracao-circulo"></span>
+            <span>${op}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function aoMudarAndarBuilder(prefix) {
+      const inp = document.getElementById(`${prefix}AndarNum`);
+      if (!inp) return;
+      inp.value = inp.value.replace(/\D/g, '').slice(0, 3);
+    }
+
+    function alternarFracaoBolinha(prefix, opcao) {
+      if (!Array.isArray(fracoesSelecionadas[prefix])) fracoesSelecionadas[prefix] = [];
+      const idx = fracoesSelecionadas[prefix].indexOf(opcao);
+      if (idx >= 0) {
+        fracoesSelecionadas[prefix].splice(idx, 1);
+      } else {
+        fracoesSelecionadas[prefix].push(opcao);
+      }
+      renderizarBolinhasFracao(prefix);
+      if (prefix === 'oco') guardarContexto();
+      avaliarCoresObrigatorios();
+    }
+
+    function obterAndarFraçãoTexto(prefix) {
+      const inp = document.getElementById(`${prefix}AndarNum`);
+      const num = inp ? inp.value.trim() : '';
+      const partes = [];
+      if (num) partes.push(`${num}.º`);
+      const ops = fracoesSelecionadas[prefix] || [];
+      if (ops.length) partes.push(ops.join(' '));
+      return partes.join(' ').trim();
+    }
+
+    function definirAndarFraçãoTexto(prefix, textoCompleto) {
+      const inp = document.getElementById(`${prefix}AndarNum`);
+      fracoesSelecionadas[prefix] = [];
+      if (inp) inp.value = '';
+
+      if (!textoCompleto || !textoCompleto.trim()) {
+        renderizarBolinhasFracao(prefix);
+        return;
+      }
+
+      let restante = textoCompleto.trim();
+      const matchAndar = restante.match(/(\d+)\s*\.?\s*º?/);
+      if (matchAndar) {
+        if (inp) inp.value = matchAndar[1];
+        restante = restante.replace(matchAndar[0], ' ');
+      }
+
+      const normRestante = restante.toLowerCase();
+      for (const op of OPCOES_FRACAO_PADRAO) {
+        const opLower = op.toLowerCase();
+        if (opLower === 'r/c') {
+          if (/\br\/?c\b/i.test(normRestante)) fracoesSelecionadas[prefix].push(op);
+        } else {
+          const escaped = opLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (new RegExp(`(^|[^a-zà-ú0-9])${escaped}($|[^a-zà-ú0-9])`, 'i').test(normRestante)) {
+            fracoesSelecionadas[prefix].push(op);
+          }
+        }
+      }
+
+      renderizarBolinhasFracao(prefix);
+    }
+
+    function limparAndarFração(prefix) {
+      const inp = document.getElementById(`${prefix}AndarNum`);
+      if (inp) inp.value = '';
+      fracoesSelecionadas[prefix] = [];
+      renderizarBolinhasFracao(prefix);
+    }
+
+    // --- ASSOCIAR OUTRO INTERVENIENTE ---
+    function associarOutroInterveniente() {
+      const selQualidade = document.getElementById('qualidade');
+      if (selQualidade) {
+        selQualidade.value = '';
+        avaliarCoresObrigatorios();
+      }
+      guardarContexto();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        const alvoFoco = document.getElementById('nome') || selQualidade;
+        if (alvoFoco) alvoFoco.focus();
+      }, 280);
+      mostrarToast('Qualidade limpa. Defina a qualidade e os dados do novo interveniente.');
+    }
+
+    // --- CONTACTOS DINÂMICOS ---
     function sincronizarValoresContactosDoDOM() {
       const inputs = document.querySelectorAll('#listaContactosDinamicos input[data-contact-idx]');
       if (!inputs.length) return;
@@ -2230,7 +2444,7 @@
 
       const anterior = registos.find(r =>
         normalizarMatricula(r.matricula) === matLimpa &&
-        (r.marca || r.modelo || r.cor || r.seguradora || r.apolice)
+        (r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.observacoesVeiculo)
       );
       if (!anterior) return;
 
@@ -2250,6 +2464,9 @@
       if (anterior.apolice) {
         document.getElementById('apolice').value = anterior.apolice;
       }
+      if (anterior.observacoesVeiculo) {
+        document.getElementById('observacoesVeiculo').value = anterior.observacoesVeiculo;
+      }
       mostrarToast('Dados da viatura preenchidos do histórico.');
     }
 
@@ -2258,14 +2475,14 @@
       if (mat) {
         try {
           await navigator.clipboard.writeText(mat);
-          mostrarToast(`Matrícula ${mat} copiada. A abrir pesquisa de apólice ASF...`);
+          mostrarToast(`Matrícula ${mat} copiada. A abrir verificação ASF...`);
         } catch (_) {
-          mostrarToast('A abrir pesquisa de apólice ASF...');
+          mostrarToast('A abrir verificação ASF...');
         }
       } else {
-        mostrarToast('A abrir pesquisa de apólice ASF...');
+        mostrarToast('A abrir verificação ASF...');
       }
-      window.open('https://www.consumidor.asf.com.pt/seguro-automovel', '_blank', 'noopener,noreferrer');
+      window.open(URL_ASF_VERIFICAR, '_blank', 'noopener,noreferrer');
     }
 
     function chaveGeoRua(prefix) {
@@ -2564,7 +2781,7 @@
         await definirGeo('mor', lerGeo('oco', 'distrito'), lerGeo('oco', 'concelho'), lerGeo('oco', 'freguesia'));
         document.getElementById('morRua').value = document.getElementById('ocoRua').value;
         document.getElementById('morPorta').value = document.getElementById('ocoPorta').value || 'N.º ';
-        document.getElementById('morAndar').value = document.getElementById('ocoAndar').value;
+        definirAndarFraçãoTexto('mor', obterAndarFraçãoTexto('oco'));
         document.getElementById('morCP').value = document.getElementById('ocoCP').value;
         formatarCP('morCP');
         mostrarToast('Morada copiada da ocorrência!');
@@ -2656,6 +2873,8 @@
     function avaliarCoresObrigatorios() {
       const contactos = obterContactosLista();
       const estadoGrupo = {
+        tituloOcorrencia: Boolean(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco')),
+        qualidade: Boolean(document.getElementById('qualidade').value.trim()),
         nome: Boolean(document.getElementById('nome').value.trim()),
         dataNasc: Boolean(document.getElementById('dataNasc').value),
         tipoDoc: Boolean(lerSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'manWrapTipoDoc')),
@@ -2741,7 +2960,7 @@
         ocoFreguesia: lerGeo('oco', 'freguesia'),
         ocoRua: document.getElementById('ocoRua').value,
         ocoPorta: document.getElementById('ocoPorta').value,
-        ocoAndar: document.getElementById('ocoAndar').value,
+        ocoAndar: obterAndarFraçãoTexto('oco'),
         ocoCP: document.getElementById('ocoCP').value,
         grupoOcorrenciaId: grupoOcorrenciaAtual || null
       }));
@@ -2757,7 +2976,7 @@
       const hEl = document.getElementById('horaOcorrencia');
       delete hEl.dataset.touched;
       hEl.value = new Date().toTimeString().slice(0, 5);
-      document.getElementById('qualidade').value = 'Denunciante';
+      document.getElementById('qualidade').value = '';
       popularDistritos('oco');
       ['manWrapOcoDistrito', 'manWrapOcoConcelho', 'manWrapOcoFreguesia'].forEach(mw => {
         document.getElementById(mw).style.display = 'none';
@@ -2767,8 +2986,9 @@
       });
       document.getElementById('ocoRua').value = '';
       document.getElementById('ocoPorta').value = 'N.º ';
-      document.getElementById('ocoAndar').value = '';
+      limparAndarFração('oco');
       document.getElementById('ocoCP').value = '';
+      avaliarCoresObrigatorios();
     }
 
     async function carregarContexto() {
@@ -2791,7 +3011,7 @@
       }
       if (c.ocoRua) document.getElementById('ocoRua').value = c.ocoRua;
       if (c.ocoPorta) document.getElementById('ocoPorta').value = c.ocoPorta;
-      if (c.ocoAndar) document.getElementById('ocoAndar').value = c.ocoAndar;
+      if (c.ocoAndar) definirAndarFraçãoTexto('oco', c.ocoAndar);
       if (c.ocoCP) {
         document.getElementById('ocoCP').value = c.ocoCP;
         formatarCP('ocoCP');
@@ -2814,7 +3034,7 @@
       const ocoFreg = lerGeo('oco', 'freguesia');
       const ocoRua = document.getElementById('ocoRua').value.trim();
       const ocoPorta = document.getElementById('ocoPorta').value.trim();
-      const ocoAndar = document.getElementById('ocoAndar').value.trim();
+      const ocoAndar = obterAndarFraçãoTexto('oco');
       const ocoCP = document.getElementById('ocoCP').value.trim();
       const localOcorrencia = [ocoRua, ocoPorta === 'N.º' ? '' : ocoPorta, ocoAndar, ocoCP, ocoFreg, ocoConc, ocoDist].filter(Boolean).join(', ');
 
@@ -2832,7 +3052,7 @@
       const morF = lerGeo('mor', 'freguesia');
       const morRua = document.getElementById('morRua').value.trim();
       const morPorta = document.getElementById('morPorta').value.trim();
-      const morAndar = document.getElementById('morAndar').value.trim();
+      const morAndar = obterAndarFraçãoTexto('mor');
       const morCP = document.getElementById('morCP').value.trim();
       const morada = [morRua, morPorta === 'N.º' ? '' : morPorta, morAndar, morCP, morF, morC, morD].filter(Boolean).join(', ');
 
@@ -2851,6 +3071,7 @@
       const cor = lerSeletorOuManual('corSelect', 'corManual', 'manWrapCor');
       const seguradora = lerSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'manWrapSeguradora');
       const apolice = document.getElementById('apolice').value.trim();
+      const observacoesVeiculo = document.getElementById('observacoesVeiculo').value.trim();
 
       let grupoId = grupoOcorrenciaAtual;
       if (idEmEdicao !== null) {
@@ -2921,6 +3142,7 @@
         cor,
         seguradora,
         apolice,
+        observacoesVeiculo,
         observacoes: document.getElementById('observacoes').value.trim(),
         extras: lerExtras()
       };
@@ -2928,6 +3150,7 @@
 
     function obterFaltas(d) {
       const f = [];
+      if (!d.qualidade) f.push('Qualidade');
       if (!d.nome) f.push('Nome Completo');
       if (!d.dataNasc) f.push('Data de Nascimento');
       if (!d.tipoDoc) f.push('Tipo de Documento');
@@ -2947,8 +3170,7 @@
       return f;
     }
 
-    function tentarGravar(manterOcorrencia) {
-      manterOcorrenciaAposGravar = Boolean(manterOcorrencia);
+    function tentarGravar() {
       const d = recolherDados();
       const faltas = obterFaltas(d);
       if (faltas.length > 0) {
@@ -2990,17 +3212,10 @@
       } else {
         registos.unshift(d);
         limparPessoa();
-        if (manterOcorrenciaAposGravar) {
-          grupoOcorrenciaAtual = d.grupoOcorrenciaId;
-          guardarContexto();
-          mostrarToast('Gravado! Preencha o próximo interveniente.');
-        } else {
-          limparContextoOcorrencia();
-          mostrarToast('Identificação gravada!');
-        }
+        limparContextoOcorrencia();
+        mostrarToast('Identificação gravada!');
       }
       localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
-      manterOcorrenciaAposGravar = false;
       atualizarContador();
     }
 
@@ -3038,13 +3253,13 @@
         hEl.value = r.horaOcorrencia;
         hEl.dataset.touched = '1';
       }
-      document.getElementById('qualidade').value = r.qualidade || 'Denunciante';
+      document.getElementById('qualidade').value = r.qualidade || '';
 
       const locOco = extrairLocalOcorrencia(r);
       await definirGeo('oco', locOco.dist, locOco.conc, locOco.freg);
       document.getElementById('ocoRua').value = locOco.rua;
       document.getElementById('ocoPorta').value = locOco.porta || 'N.º ';
-      document.getElementById('ocoAndar').value = locOco.andar;
+      definirAndarFraçãoTexto('oco', locOco.andar);
       document.getElementById('ocoCP').value = locOco.cp;
       if (locOco.cp) formatarCP('ocoCP');
 
@@ -3084,7 +3299,7 @@
       await definirGeo('mor', r.morD || '', r.morC || '', r.morF || '');
       document.getElementById('morRua').value = r.morRua || '';
       document.getElementById('morPorta').value = r.morPorta || 'N.º ';
-      document.getElementById('morAndar').value = r.morAndar || '';
+      definirAndarFraçãoTexto('mor', r.morAndar || '');
       document.getElementById('morCP').value = r.morCP || '';
       formatarCP('morCP');
 
@@ -3093,7 +3308,7 @@
         : [r.contacto1, r.contacto2].filter(Boolean);
       renderizarContactosDinamicos(listaC.length ? listaC : ['']);
 
-      const temViatura = Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice);
+      const temViatura = Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.observacoesVeiculo);
       definirCardRecolhivel('boxViatura', temViatura);
       document.getElementById('matricula').value = r.matricula || '';
       await definirSeletorOuManual('marcaSelect', 'marcaManual', 'wrapMarca', 'manWrapMarca', r.marca || '');
@@ -3102,6 +3317,7 @@
       await definirSeletorOuManual('corSelect', 'corManual', 'wrapCor', 'manWrapCor', r.cor || '');
       await definirSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora', r.seguradora || '');
       document.getElementById('apolice').value = r.apolice || '';
+      document.getElementById('observacoesVeiculo').value = r.observacoesVeiculo || '';
 
       document.getElementById('observacoes').value = r.observacoes || '';
 
@@ -3126,12 +3342,13 @@
        'situacaoProfManual', 'habilitacoesManual',
        'natDistritoManual', 'natConcelhoManual', 'natFreguesiaManual',
        'morDistritoManual', 'morConcelhoManual', 'morFreguesiaManual',
-       'morRua', 'morAndar', 'morCP',
+       'morRua', 'morCP',
        'matricula', 'marcaManual', 'modeloManual', 'corManual',
-       'seguradoraManual', 'apolice', 'observacoes'].forEach(id => {
+       'seguradoraManual', 'apolice', 'observacoesVeiculo', 'observacoes'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      limparAndarFração('mor');
       renderizarContactosDinamicos(['']);
       definirCardRecolhivel('boxViatura', false);
       document.getElementById('morPorta').value = 'N.º ';
@@ -3182,7 +3399,7 @@
       const pares = [];
       if (r.tituloOcorrencia) pares.push(['Ocorrência', r.tituloOcorrencia]);
       if (r.horaOcorrencia) pares.push(['Hora da Ocorrência', r.horaOcorrencia]);
-      pares.push(['Qualidade', r.qualidade]);
+      pares.push(['Qualidade', r.qualidade || '(Não definida)']);
       pares.push(['Nome Completo', r.nome || '(Sem nome)']);
       if (r.nuipc) pares.push(['NUIPC', r.nuipc]);
       if (r.npp) pares.push(['NPP', r.npp]);
@@ -3211,7 +3428,8 @@
       }
       if (r.seguradora) pares.push(['Companhia de Seguro', r.seguradora]);
       if (r.apolice) pares.push(['N.º de Apólice', r.apolice]);
-      if (r.observacoes) pares.push(['Observações', r.observacoes]);
+      if (r.observacoesVeiculo) pares.push(['Observações sobre o Veículo', r.observacoesVeiculo]);
+      if (r.observacoes) pares.push(['Observações da Ocorrência', r.observacoes]);
       if (r.extras) {
         for (const ex of cfg.extras) {
           if (r.extras[ex.id]) pares.push([ex.titulo, r.extras[ex.id]]);
@@ -3260,6 +3478,24 @@
       mostrarToast(`${membros.length} interveniente(s) copiado(s)!`);
     }
 
+    function desassociarDaOcorrencia(ev, id) {
+      ev.stopPropagation();
+      const alvo = registos.find(x => x.id === id);
+      if (!alvo) return;
+      const nomePessoa = alvo.nome || 'este interveniente';
+      abrirModalConfirmar(
+        'Desassociar da Ocorrência',
+        `Tem a certeza de que pretende desassociar ${nomePessoa} desta ocorrência?`,
+        'Desassociar',
+        () => {
+          alvo.grupoOcorrenciaId = `grp_${alvo.id}_isolado_${Date.now()}`;
+          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          renderizarHistorico();
+          mostrarToast('Interveniente desassociado da ocorrência.');
+        }
+      );
+    }
+
     function abrirModalAssociar(ev, id) {
       ev.stopPropagation();
       registoParaAssociarId = id;
@@ -3297,7 +3533,7 @@
         return `
           <div class="assoc-item" onclick="confirmarAssociarRegisto(${c.id})">
             <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">
-              ${c.nome || '(Sem nome)'} <span style="font-weight:600; color:#1d4ed8;">(${c.qualidade})</span>
+              ${c.nome || '(Sem nome)'} <span style="font-weight:600; color:#1d4ed8;">(${c.qualidade || 'Sem qualidade'})</span>
             </div>
             <div style="font-size:0.78rem; color:#334155;">
               ${c.dataPT || ''} ${c.horaOcorrencia ? '• ' + c.horaOcorrencia : ''} ${c.tituloOcorrencia ? '• ' + c.tituloOcorrencia : ''}
@@ -3566,7 +3802,7 @@
       if (el) el.textContent = registos.length;
     }
 
-    function renderizarCartaoRegisto(r) {
+    function renderizarCartaoRegisto(r, mostrarDesassociar = false) {
       const proc = [r.nuipc ? `NUIPC: ${r.nuipc}` : '', r.npp ? `NPP: ${r.npp}` : ''].filter(Boolean).join(' • ');
       const detalhesHtml = htmlHistoricoFormatado(r);
       const fotosHtml = (r.fotosDoc && r.fotosDoc.length)
@@ -3578,9 +3814,13 @@
           `).join('')}</div>`
         : '';
 
+      const botaoDesassociarHtml = mostrarDesassociar
+        ? `<button type="button" class="btn btn-warning btn-sm" style="width:100%; margin-top:8px;" onclick="desassociarDaOcorrencia(event, ${r.id})">Desassociar da Ocorrência</button>`
+        : '';
+
       return `
         <div class="hist-compact" onclick="toggleCartaoHist(this)">
-          <span class="hist-badge">${r.qualidade}${r.tituloOcorrencia ? ' • ' + r.tituloOcorrencia : ''}${r.horaOcorrencia ? ' • ' + r.horaOcorrencia : ''}</span>
+          <span class="hist-badge">${r.qualidade || 'Sem qualidade'}${r.tituloOcorrencia ? ' • ' + r.tituloOcorrencia : ''}${r.horaOcorrencia ? ' • ' + r.horaOcorrencia : ''}</span>
           <div style="font-weight:800; font-size:0.98rem;">${r.nome || '(Sem nome)'}</div>
           <div style="font-size:0.82rem; color:#475569; margin-top:2px;">
             ${r.localOcorrencia || 'Sem local'}${r.horaOcorrencia ? ` (${r.horaOcorrencia})` : ''}
@@ -3599,6 +3839,7 @@
               <button type="button" class="btn btn-primary btn-sm" style="width:100%; background:#334155;" onclick="abrirModalAssociar(event, ${r.id})">Associar</button>
               <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="eliminarRegisto(event, ${r.id})">Eliminar</button>
             </div>
+            ${botaoDesassociarHtml}
           </div>
         </div>
       `;
@@ -3613,7 +3854,7 @@
         if (!termo) return true;
         const contactosStr = Array.isArray(r.contactos) ? r.contactos.join(' ') : '';
         const alvo = [
-          r.nome, r.nif, r.numDoc, r.matricula, r.seguradora, r.apolice,
+          r.nome, r.nif, r.numDoc, r.matricula, r.seguradora, r.apolice, r.observacoesVeiculo,
           r.situacaoProfissional, r.habilitacoes, r.nuipc, r.npp,
           r.tituloOcorrencia, r.localOcorrencia, r.morada, r.contacto1, r.contacto2,
           contactosStr, r.observacoes
@@ -3667,11 +3908,11 @@
                   </div>
                   <button type="button" class="btn btn-primary btn-sm" onclick="copiarTodosGrupo(event, '${gId}')">Copiar Todos</button>
                 </div>
-                ${membrosGrupo.map(m => renderizarCartaoRegisto(m)).join('')}
+                ${membrosGrupo.map(m => renderizarCartaoRegisto(m, true)).join('')}
               </div>
             `);
           } else {
-            blocosRender.push(renderizarCartaoRegisto(r));
+            blocosRender.push(renderizarCartaoRegisto(r, false));
           }
         }
 
@@ -3905,6 +4146,8 @@
     function iniciarAppSIP() {
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
+      renderizarBolinhasFracao('oco');
+      renderizarBolinhasFracao('mor');
       popularLista('tituloOcorrenciaSelect', cfg.titulos);
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
       popularLista('habilitacoesSelect', cfg.habilitacoes);
