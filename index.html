@@ -320,6 +320,46 @@
       white-space: nowrap;
     }
 
+    .contact-inline-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .contact-inline-box input {
+      flex: 1;
+    }
+
+    .btn-plus-contact {
+      width: auto;
+      min-width: 38px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #15803d;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-remove-contact {
+      width: auto;
+      min-width: 38px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #991b1b;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .btn {
       width: 100%;
       padding: 10px 12px;
@@ -748,8 +788,8 @@
     </div>
 
     <!-- 1. Título da Ocorrência -->
-    <div class="card sec-titulo" data-field-key="tituloOcorrencia">
-      <div class="field" style="margin-bottom:0;">
+    <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
+      <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
         <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
         <div id="wrapTituloOco">
           <select id="tituloOcorrenciaSelect" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); guardarContexto()"></select>
@@ -762,18 +802,18 @@
     </div>
 
     <!-- 2. NUIPC e NPP (recolhido por defeito) -->
-    <div class="card sec-processo collapsible-card" id="boxProcesso" data-field-key="processo">
+    <div class="card sec-processo collapsible-card" id="boxProcesso" data-cfg-section="processo">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxProcesso')">
         <div class="card-title" style="margin:0;"><span data-label-key="processo">NUIPC / NPP</span></div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
         <div class="row" style="gap:12px;">
-          <div class="field" style="margin-bottom:0;" data-field-key="nuipc">
+          <div class="field" style="margin-bottom:0;" data-cfg-field="nuipc">
             <label for="nuipc" data-label-key="nuipc">NUIPC</label>
             <input type="text" id="nuipc" placeholder="Opcional" oninput="guardarContexto()" />
           </div>
-          <div class="field" style="margin-bottom:0;" data-field-key="npp">
+          <div class="field" style="margin-bottom:0;" data-cfg-field="npp">
             <label for="npp" data-label-key="npp">NPP</label>
             <input type="text" id="npp" placeholder="Opcional" oninput="guardarContexto()" />
           </div>
@@ -782,7 +822,7 @@
     </div>
 
     <!-- 3. Local da Ocorrência -->
-    <div class="card sec-ocorrencia" data-field-key="localOcorrencia">
+    <div class="card sec-ocorrencia" data-cfg-section="localOcorrencia">
       <div class="card-title">
         <span data-label-key="localOcorrencia">Local da Ocorrência / Incident Location</span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('ocorrencia')">📍 GPS</button>
@@ -793,7 +833,7 @@
           <label for="horaOcorrencia">Hora da Ocorrência / Incident Time</label>
           <input type="time" id="horaOcorrencia" oninput="guardarContexto()" />
         </div>
-        <div class="field">
+        <div class="field" data-cfg-field="qualidade">
           <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
           <select id="qualidade" onchange="guardarContexto()">
             <option value="Denunciante">Denunciante</option>
@@ -865,24 +905,24 @@
     <div class="card sec-ident">
       <div class="card-title">Identificação / Identification</div>
 
-      <div class="field" data-field-key="nome">
+      <div class="field" data-cfg-field="nome">
         <label for="nome" data-label-key="nome">Nome Completo / Full Name</label>
         <input type="text" id="nome" class="req-state is-empty" data-req="nome" oninput="avaliarCoresObrigatorios()" />
       </div>
 
       <div class="row-nasc-idade">
-        <div class="field" data-field-key="dataNasc">
+        <div class="field" data-cfg-field="dataNasc">
           <label for="dataNasc" data-label-key="dataNasc">Data de Nascimento / Date of Birth</label>
           <input type="date" id="dataNasc" class="req-state is-empty" data-req="dataNasc" onchange="calcularIdade(); avaliarCoresObrigatorios()" />
         </div>
-        <div class="field" data-field-key="idade">
+        <div class="field" data-cfg-field="idade">
           <label for="idade" data-label-key="idade">Idade Atual / Current Age</label>
           <input type="text" id="idade" readonly placeholder="—" />
         </div>
       </div>
 
       <div class="row">
-        <div class="field" data-field-key="tipoDoc">
+        <div class="field" data-cfg-field="tipoDoc">
           <label for="tipoDocSelect" data-label-key="tipoDoc">Tipo de Documento / Document Type</label>
           <div id="wrapTipoDoc">
             <select id="tipoDocSelect" class="req-state is-empty" data-req="tipoDoc" onchange="tratarOutroSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc'); avaliarCoresObrigatorios()"></select>
@@ -892,24 +932,24 @@
             <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
-        <div class="field" data-field-key="numDoc">
+        <div class="field" data-cfg-field="numDoc">
           <label for="numDoc" data-label-key="numDoc">N.º do Documento / Document Number</label>
           <input type="text" id="numDoc" class="req-state is-empty" data-req="numDoc" oninput="avaliarCoresObrigatorios()" />
         </div>
       </div>
 
       <div class="row">
-        <div class="field" data-field-key="validadeDoc">
+        <div class="field" data-cfg-field="validadeDoc">
           <label for="validadeDoc" data-label-key="validadeDoc">Validade do Documento / Expiry Date</label>
           <input type="date" id="validadeDoc" class="req-state is-empty" data-req="validadeDoc" onchange="avaliarCoresObrigatorios()" />
         </div>
-        <div class="field" data-field-key="emissaoDoc">
+        <div class="field" data-cfg-field="emissaoDoc">
           <label for="emissaoDoc" data-label-key="emissaoDoc">Emissão do Documento / Issue Date</label>
           <input type="date" id="emissaoDoc" />
         </div>
       </div>
 
-      <div class="row" data-field-key="filiacao">
+      <div class="row" data-cfg-field="filiacao">
         <div class="field">
           <label for="pai" data-label-key="pai">Filiação — Pai / Parentage — Father</label>
           <input type="text" id="pai" class="req-state is-empty" data-req="pai" oninput="avaliarCoresObrigatorios()" />
@@ -921,27 +961,50 @@
       </div>
 
       <div class="row-3">
-        <div class="field" data-field-key="nif">
+        <div class="field" data-cfg-field="nif">
           <label for="nif" data-label-key="nif">NIF / Tax ID</label>
           <input type="text" id="nif" inputmode="numeric" maxlength="9" class="req-state is-empty" data-req="nif" oninput="validarNIF(); avaliarCoresObrigatorios()" />
           <div id="nifMsg" class="nif-status"></div>
         </div>
-        <div class="field" data-field-key="niss">
+        <div class="field" data-cfg-field="niss">
           <label for="niss" data-label-key="niss">N.º Segurança Social / Social Security No.</label>
           <input type="text" id="niss" inputmode="numeric" />
         </div>
-        <div class="field" data-field-key="utente">
+        <div class="field" data-cfg-field="utente">
           <label for="utente" data-label-key="utente">N.º de Utente / Health No.</label>
           <input type="text" id="utente" inputmode="numeric" />
         </div>
       </div>
 
       <div class="row">
-        <div class="field" data-field-key="profissao">
+        <div class="field" data-cfg-field="profissao">
           <label for="profissao" data-label-key="profissao">Profissão / Occupation</label>
           <input type="text" id="profissao" class="req-state is-empty" data-req="profissao" oninput="avaliarCoresObrigatorios()" />
         </div>
-        <div class="field" data-field-key="estadoCivil">
+        <div class="field" data-cfg-field="situacaoProfissional">
+          <label for="situacaoProfSelect" data-label-key="situacaoProfissional">Situação Profissional / Employment Status</label>
+          <div id="wrapSituacaoProf">
+            <select id="situacaoProfSelect" class="req-state is-empty" data-req="situacaoProfissional" onchange="tratarOutroSimples('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf', 'Outras situações'); avaliarCoresObrigatorios()"></select>
+          </div>
+          <div id="manWrapSituacaoProf" class="manual-box" style="display:none;">
+            <input type="text" id="situacaoProfManual" class="req-state is-empty" data-req="situacaoProfissional" placeholder="Escreva a situação profissional" oninput="avaliarCoresObrigatorios()" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf'); avaliarCoresObrigatorios()">↩ Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field" data-cfg-field="habilitacoes">
+          <label for="habilitacoesSelect" data-label-key="habilitacoes">Habilitações Literárias / Education Level</label>
+          <div id="wrapHabilitacoes">
+            <select id="habilitacoesSelect" class="req-state is-empty" data-req="habilitacoes" onchange="tratarOutroSimples('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes', 'Outro'); avaliarCoresObrigatorios()"></select>
+          </div>
+          <div id="manWrapHabilitacoes" class="manual-box" style="display:none;">
+            <input type="text" id="habilitacoesManual" class="req-state is-empty" data-req="habilitacoes" placeholder="Escreva as habilitações" oninput="avaliarCoresObrigatorios()" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes'); avaliarCoresObrigatorios()">↩ Lista</button>
+          </div>
+        </div>
+        <div class="field" data-cfg-field="estadoCivil">
           <label for="estadoCivilSelect" data-label-key="estadoCivil">Estado Civil / Marital Status</label>
           <div id="wrapEstadoCivil">
             <select id="estadoCivilSelect" class="req-state is-empty" data-req="estadoCivil" onchange="tratarOutroSimples('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'manWrapEstadoCivil'); avaliarCoresObrigatorios()"></select>
@@ -952,34 +1015,10 @@
           </div>
         </div>
       </div>
-
-      <div class="row">
-        <div class="field" data-field-key="situacaoProfissional">
-          <label for="situacaoProfSelect" data-label-key="situacaoProfissional">Situação Profissional</label>
-          <div id="wrapSituacaoProf">
-            <select id="situacaoProfSelect" class="req-state is-empty" data-req="situacaoProfissional" onchange="tratarOutroSimples('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf', 'Outras situações'); avaliarCoresObrigatorios()"></select>
-          </div>
-          <div id="manWrapSituacaoProf" class="manual-box" style="display:none;">
-            <input type="text" id="situacaoProfManual" class="req-state is-empty" data-req="situacaoProfissional" placeholder="Escreva a situação profissional" oninput="avaliarCoresObrigatorios()" />
-            <button type="button" class="btn-list-back" onclick="voltarListaSimples('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf'); avaliarCoresObrigatorios()">↩ Lista</button>
-          </div>
-        </div>
-
-        <div class="field" data-field-key="habilitacoes">
-          <label for="habilitacoesSelect" data-label-key="habilitacoes">Habilitações Literárias</label>
-          <div id="wrapHabilitacoes">
-            <select id="habilitacoesSelect" class="req-state is-empty" data-req="habilitacoes" onchange="tratarOutroSimples('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes', 'Outro'); avaliarCoresObrigatorios()"></select>
-          </div>
-          <div id="manWrapHabilitacoes" class="manual-box" style="display:none;">
-            <input type="text" id="habilitacoesManual" class="req-state is-empty" data-req="habilitacoes" placeholder="Escreva as habilitações" oninput="avaliarCoresObrigatorios()" />
-            <button type="button" class="btn-list-back" onclick="voltarListaSimples('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes'); avaliarCoresObrigatorios()">↩ Lista</button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Naturalidade -->
-    <div class="card sec-nat" data-field-key="naturalidade">
+    <div class="card sec-nat" data-cfg-section="naturalidade">
       <div class="card-title"><span data-label-key="naturalidade">Naturalidade / Place of Birth</span></div>
       <div class="row">
         <div class="field">
@@ -1030,7 +1069,7 @@
     </div>
 
     <!-- Morada Completa -->
-    <div class="card sec-morada" data-field-key="morada">
+    <div class="card sec-morada" data-cfg-section="morada">
       <div class="card-title">
         <span data-label-key="morada">Morada Completa / Full Address</span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('morada')">📍 GPS</button>
@@ -1110,21 +1149,12 @@
     <!-- Contactos e Campos Extra -->
     <div class="card sec-contactos">
       <div class="card-title">Contactos / Contacts</div>
-      <div class="row">
-        <div class="field" data-field-key="contacto1">
-          <label for="contacto1" data-label-key="contacto1">Contacto 1 / Contact 1</label>
-          <input type="tel" id="contacto1" class="req-state is-empty" data-req="contacto1" oninput="avaliarCoresObrigatorios()" />
-        </div>
-        <div class="field" data-field-key="contacto2">
-          <label for="contacto2" data-label-key="contacto2">Contacto 2 / Contact 2</label>
-          <input type="tel" id="contacto2" />
-        </div>
-      </div>
+      <div id="listaContactosDinamicos"></div>
       <div id="camposExtraContainer"></div>
     </div>
 
     <!-- Viatura (recolhida por defeito) -->
-    <div class="card sec-viatura collapsible-card" id="boxViatura" data-field-key="viatura">
+    <div class="card sec-viatura collapsible-card" id="boxViatura" data-cfg-section="viatura">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxViatura')">
         <div class="card-title" style="margin:0;"><span data-label-key="viatura">Viatura / Vehicle</span></div>
         <span class="collapse-arrow">▸</span>
@@ -1138,14 +1168,14 @@
               <option value="ESTRANGEIRA">Estrangeira</option>
             </select>
           </div>
-          <div class="field" data-field-key="matricula">
+          <div class="field" data-cfg-field="matricula">
             <label data-label-key="matricula">Matrícula / License Plate</label>
             <input type="text" id="matricula" placeholder="AA-00-BB" oninput="formatarMatricula(); aoMudarMatricula()" />
           </div>
         </div>
 
         <div class="row-3">
-          <div class="field" data-field-key="marca">
+          <div class="field" data-cfg-field="marca">
             <label data-label-key="marca">Marca / Brand</label>
             <div id="wrapMarca">
               <select id="marcaSelect" onchange="tratarMarcaOutro()"></select>
@@ -1155,7 +1185,7 @@
               <button type="button" class="btn-list-back" onclick="voltarListaMarca()">↩ Lista</button>
             </div>
           </div>
-          <div class="field" data-field-key="modelo">
+          <div class="field" data-cfg-field="modelo">
             <label data-label-key="modelo">Modelo / Model</label>
             <div id="wrapModelo">
               <select id="modeloSelect" onchange="tratarOutroSimples('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo')"></select>
@@ -1165,7 +1195,7 @@
               <button type="button" class="btn-list-back" onclick="voltarListaSimples('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo')">↩ Lista</button>
             </div>
           </div>
-          <div class="field" data-field-key="cor">
+          <div class="field" data-cfg-field="cor">
             <label data-label-key="cor">Cor / Color</label>
             <div id="wrapCor">
               <select id="corSelect" onchange="tratarOutroSimples('corSelect', 'corManual', 'wrapCor', 'manWrapCor')"></select>
@@ -1178,8 +1208,8 @@
         </div>
 
         <div class="row">
-          <div class="field" data-field-key="seguradora">
-            <label for="seguradoraSelect" data-label-key="seguradora">Companhia de Seguro</label>
+          <div class="field" data-cfg-field="seguradora">
+            <label for="seguradoraSelect" data-label-key="seguradora">Companhia de Seguro / Insurance Company</label>
             <div id="wrapSeguradora">
               <select id="seguradoraSelect" onchange="tratarOutroSimples('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora')"></select>
             </div>
@@ -1189,8 +1219,8 @@
             </div>
           </div>
 
-          <div class="field" data-field-key="apolice">
-            <label for="apolice" data-label-key="apolice">N.º de Apólice</label>
+          <div class="field" data-cfg-field="apolice">
+            <label for="apolice" data-label-key="apolice">N.º de Apólice / Policy Number</label>
             <div class="apolice-asf-box">
               <input type="text" id="apolice" placeholder="Opcional" />
               <button type="button" class="btn-asf" onclick="consultarASF()">ASF</button>
@@ -1201,9 +1231,9 @@
     </div>
 
     <!-- Observações -->
-    <div class="card sec-obs" data-field-key="observacoes">
+    <div class="card sec-obs" data-cfg-section="observacoes">
       <div class="card-title"><span data-label-key="observacoes">Observações</span></div>
-      <div class="field" style="margin-bottom:0;">
+      <div class="field" style="margin-bottom:0;" data-cfg-field="observacoes">
         <textarea id="observacoes" rows="3" placeholder="Escreva alguma coisa relacionada com a ocorrência..."></textarea>
       </div>
     </div>
@@ -1402,25 +1432,25 @@
     ];
 
     const SITUACOES_PROF_PADRAO = [
-      "Ativo/ Empregado",
-      "Empresário",
-      "Estudante",
-      "Trabalhador Estudante",
-      "Desempregado",
-      "Reformado/ Pensionista",
-      "Sem atividade Profissional"
+      "Ativo / Empregado / Employed",
+      "Empresário / Business Owner",
+      "Estudante / Student",
+      "Trabalhador Estudante / Working Student",
+      "Desempregado / Unemployed",
+      "Reformado / Pensionista / Retired",
+      "Sem Atividade Profissional / No Occupation"
     ];
 
     const HABILITACOES_PADRAO = [
-      "Sem escolaridade",
-      "1.º Ciclo (4.º ano)",
-      "2.º Ciclo (6.º ano)",
-      "3.º Ciclo (9.º ano)",
-      "Ensino Secundário (12.º ano)",
-      "Curso Técnico / Profissional",
-      "Licenciatura",
-      "Mestrado",
-      "Doutoramento"
+      "Sem Escolaridade / No Schooling",
+      "1.º Ciclo (4.º ano) / Primary (4th Grade)",
+      "2.º Ciclo (6.º ano) / Lower Secondary (6th Grade)",
+      "3.º Ciclo (9.º ano) / Lower Secondary (9th Grade)",
+      "Ensino Secundário (12.º ano) / High School (12th Grade)",
+      "Curso Técnico / Profissional / Vocational / Technical",
+      "Licenciatura / Bachelor's Degree",
+      "Mestrado / Master's Degree",
+      "Doutoramento / Doctorate (PhD)"
     ];
 
     const SEGURADORAS_PADRAO = [
@@ -1852,9 +1882,9 @@
       { key: "niss", label: "N.º Segurança Social / Social Security No.", visivel: true, altura: 38 },
       { key: "utente", label: "N.º de Utente / Health No.", visivel: true, altura: 38 },
       { key: "profissao", label: "Profissão / Occupation", visivel: true, altura: 38 },
+      { key: "situacaoProfissional", label: "Situação Profissional / Employment Status", visivel: true, altura: 38 },
+      { key: "habilitacoes", label: "Habilitações Literárias / Education Level", visivel: true, altura: 38 },
       { key: "estadoCivil", label: "Estado Civil / Marital Status", visivel: true, altura: 38 },
-      { key: "situacaoProfissional", label: "Situação Profissional", visivel: true, altura: 38 },
-      { key: "habilitacoes", label: "Habilitações Literárias", visivel: true, altura: 38 },
       { key: "naturalidade", label: "Naturalidade / Place of Birth", visivel: true, altura: 38 },
       { key: "morada", label: "Morada Completa / Full Address", visivel: true, altura: 38 },
       { key: "contacto1", label: "Contacto 1 / Contact 1", visivel: true, altura: 38 },
@@ -1864,8 +1894,8 @@
       { key: "marca", label: "Marca / Brand", visivel: true, altura: 38 },
       { key: "modelo", label: "Modelo / Model", visivel: true, altura: 38 },
       { key: "cor", label: "Cor / Color", visivel: true, altura: 38 },
-      { key: "seguradora", label: "Companhia de Seguro", visivel: true, altura: 38 },
-      { key: "apolice", label: "N.º de Apólice", visivel: true, altura: 38 },
+      { key: "seguradora", label: "Companhia de Seguro / Insurance Company", visivel: true, altura: 38 },
+      { key: "apolice", label: "N.º de Apólice / Policy Number", visivel: true, altura: 38 },
       { key: "observacoes", label: "Observações", visivel: true, altura: 72 }
     ];
 
@@ -1908,6 +1938,7 @@
     let acaoConfirmarPendente = null;
     let registoParaAssociarId = null;
     let timerPesquisaRua = null;
+    let contactosValores = [''];
 
     function aceitarAvisoInicial() {
       document.getElementById('modalAvisoInicial').classList.remove('open');
@@ -1978,6 +2009,71 @@
     function definirCardRecolhivel(id, aberto) {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('open', Boolean(aberto));
+    }
+
+    function sincronizarValoresContactosDoDOM() {
+      const inputs = document.querySelectorAll('#listaContactosDinamicos input[data-contact-idx]');
+      if (!inputs.length) return;
+      contactosValores = Array.from(inputs).map(inp => inp.value);
+    }
+
+    function renderizarContactosDinamicos(valores = null) {
+      if (Array.isArray(valores)) {
+        contactosValores = valores.length ? [...valores] : [''];
+      }
+      const cont = document.getElementById('listaContactosDinamicos');
+      cont.innerHTML = contactosValores.map((val, idx) => {
+        const isFirst = idx === 0;
+        const reqClass = isFirst ? `req-state ${val.trim() ? 'is-filled' : 'is-empty'}` : '';
+        const reqAttr = isFirst ? 'data-req="contacto1"' : '';
+        const cfgAttr = isFirst ? 'data-cfg-field="contacto1"' : '';
+        const lblText = isFirst
+          ? '<span data-label-key="contacto1">Contacto 1 / Contact 1</span>'
+          : `Contacto ${idx + 1} / Contact ${idx + 1}`;
+        const acaoBtn = isFirst
+          ? `<button type="button" class="btn-plus-contact" title="Adicionar contacto" onclick="adicionarCampoContacto()">+</button>`
+          : `<button type="button" class="btn-remove-contact" title="Remover contacto" onclick="removerCampoContacto(${idx})">×</button>`;
+
+        return `
+          <div class="field" ${cfgAttr}>
+            <label for="contacto_dyn_${idx}">${lblText}</label>
+            <div class="contact-inline-box">
+              <input
+                type="tel"
+                id="contacto_dyn_${idx}"
+                data-contact-idx="${idx}"
+                class="${reqClass}"
+                ${reqAttr}
+                value="${(val || '').replace(/"/g, '&quot;')}"
+                oninput="sincronizarValoresContactosDoDOM(); avaliarCoresObrigatorios()"
+              />
+              ${acaoBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+      aplicarConfigDOM();
+      avaliarCoresObrigatorios();
+    }
+
+    function adicionarCampoContacto() {
+      sincronizarValoresContactosDoDOM();
+      contactosValores.push('');
+      renderizarContactosDinamicos();
+      const novoInp = document.getElementById(`contacto_dyn_${contactosValores.length - 1}`);
+      if (novoInp) novoInp.focus();
+    }
+
+    function removerCampoContacto(idx) {
+      sincronizarValoresContactosDoDOM();
+      if (idx <= 0 || idx >= contactosValores.length) return;
+      contactosValores.splice(idx, 1);
+      renderizarContactosDinamicos();
+    }
+
+    function obterContactosLista() {
+      sincronizarValoresContactosDoDOM();
+      return contactosValores.map(c => (c || '').trim()).filter(Boolean);
     }
 
     function formatarCP(id) {
@@ -2135,14 +2231,14 @@
       if (mat) {
         try {
           await navigator.clipboard.writeText(mat);
-          mostrarToast(`Matrícula ${mat} copiada. A abrir ASF...`);
+          mostrarToast(`Matrícula ${mat} copiada. A abrir pesquisa de apólice ASF...`);
         } catch (_) {
-          mostrarToast('A abrir consulta ASF...');
+          mostrarToast('A abrir pesquisa de apólice ASF...');
         }
       } else {
-        mostrarToast('A abrir consulta ASF...');
+        mostrarToast('A abrir pesquisa de apólice ASF...');
       }
-      window.open('https://www.consumidor.asf.com.pt/', '_blank', 'noopener,noreferrer');
+      window.open('https://www.consumidor.asf.com.pt/seguro-automovel', '_blank', 'noopener,noreferrer');
     }
 
     function chaveGeoRua(prefix) {
@@ -2525,6 +2621,7 @@
     }
 
     function avaliarCoresObrigatorios() {
+      const contactos = obterContactosLista();
       const estadoGrupo = {
         nome: Boolean(document.getElementById('nome').value.trim()),
         dataNasc: Boolean(document.getElementById('dataNasc').value),
@@ -2545,7 +2642,7 @@
           lerGeo('mor', 'distrito') || lerGeo('mor', 'concelho') || lerGeo('mor', 'freguesia') ||
           document.getElementById('morRua').value.trim()
         ),
-        contacto1: Boolean(document.getElementById('contacto1').value.trim())
+        contacto1: contactos.length > 0
       };
 
       document.querySelectorAll('.req-state[data-req]').forEach(el => {
@@ -2708,6 +2805,7 @@
       registarRuaLocal('oco', ocoRua);
       registarRuaLocal('mor', morRua);
 
+      const contactos = obterContactosLista();
       const pai = document.getElementById('pai').value.trim();
       const mae = document.getElementById('mae').value.trim();
       const tipoDoc = lerSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'manWrapTipoDoc');
@@ -2762,9 +2860,9 @@
         niss: document.getElementById('niss').value.trim(),
         utente: document.getElementById('utente').value.trim(),
         profissao: document.getElementById('profissao').value.trim(),
-        estadoCivil,
         situacaoProfissional,
         habilitacoes,
+        estadoCivil,
         origemNat,
         paisNat,
         natDist,
@@ -2780,8 +2878,9 @@
         morAndar,
         morCP,
         morada,
-        contacto1: document.getElementById('contacto1').value.trim(),
-        contacto2: document.getElementById('contacto2').value.trim(),
+        contactos,
+        contacto1: contactos[0] || '',
+        contacto2: contactos[1] || '',
         matricula: document.getElementById('matricula').value.trim(),
         marca,
         modelo,
@@ -2804,13 +2903,13 @@
       if (!d.mae) f.push('Filiação — Mãe');
       if (!d.nif) f.push('NIF');
       if (!d.profissao) f.push('Profissão');
-      if (!d.estadoCivil) f.push('Estado Civil');
       if (!d.situacaoProfissional) f.push('Situação Profissional');
       if (!d.habilitacoes) f.push('Habilitações Literárias');
+      if (!d.estadoCivil) f.push('Estado Civil');
       if (!d.naturalidade) f.push('Naturalidade');
       if (!d.mesmaMoradaOcorrencia) f.push('A morada de residência é a mesma morada do local da ocorrência? (Sim ou Não)');
       if (!d.morada) f.push('Morada Completa');
-      if (!d.contacto1) f.push('Contacto 1');
+      if (!(d.contactos && d.contactos.length)) f.push('Contacto 1');
       return f;
     }
 
@@ -2929,9 +3028,9 @@
       document.getElementById('niss').value = r.niss || '';
       document.getElementById('utente').value = r.utente || '';
       document.getElementById('profissao').value = r.profissao || '';
-      await definirSeletorOuManual('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'manWrapEstadoCivil', r.estadoCivil || '');
       await definirSeletorOuManual('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf', r.situacaoProfissional || '');
       await definirSeletorOuManual('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes', r.habilitacoes || '');
+      await definirSeletorOuManual('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'manWrapEstadoCivil', r.estadoCivil || '');
 
       document.getElementById('origemNat').value = r.origemNat || 'PT';
       alternarNaturalidade();
@@ -2955,8 +3054,10 @@
       document.getElementById('morCP').value = r.morCP || '';
       formatarCP('morCP');
 
-      document.getElementById('contacto1').value = r.contacto1 || '';
-      document.getElementById('contacto2').value = r.contacto2 || '';
+      const listaC = Array.isArray(r.contactos) && r.contactos.length
+        ? [...r.contactos]
+        : [r.contacto1, r.contacto2].filter(Boolean);
+      renderizarContactosDinamicos(listaC.length ? listaC : ['']);
 
       const temViatura = Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice);
       definirCardRecolhivel('boxViatura', temViatura);
@@ -2991,12 +3092,13 @@
        'situacaoProfManual', 'habilitacoesManual',
        'natDistritoManual', 'natConcelhoManual', 'natFreguesiaManual',
        'morDistritoManual', 'morConcelhoManual', 'morFreguesiaManual',
-       'morRua', 'morAndar', 'morCP', 'contacto1', 'contacto2',
+       'morRua', 'morAndar', 'morCP',
        'matricula', 'marcaManual', 'modeloManual', 'corManual',
        'seguradoraManual', 'apolice', 'observacoes'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      renderizarContactosDinamicos(['']);
       definirCardRecolhivel('boxViatura', false);
       document.getElementById('morPorta').value = 'N.º ';
       document.getElementById('origemNat').value = 'PT';
@@ -3025,11 +3127,11 @@
         document.getElementById(mw).style.display = 'none';
       });
       popularLista('tipoDocSelect', cfg.docs);
-      popularLista('estadoCivilSelect', cfg.estados);
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
       popularLista('habilitacoesSelect', cfg.habilitacoes);
+      popularLista('estadoCivilSelect', cfg.estados);
       popularLista('corSelect', cfg.cores);
-      popularLista('seguradoraSelect', cfg.seguradoras);
+      popularLista('seguradorasSelect', cfg.seguradoras);
       popularMarcas();
       popularDistritos('nat');
       popularDistritos('mor');
@@ -3060,14 +3162,16 @@
       if (r.niss) pares.push(['N.º Segurança Social', r.niss]);
       if (r.utente) pares.push(['N.º de Utente', r.utente]);
       if (r.profissao) pares.push(['Profissão', r.profissao]);
-      if (r.estadoCivil) pares.push(['Estado Civil', r.estadoCivil]);
       if (r.situacaoProfissional) pares.push(['Situação Profissional', r.situacaoProfissional]);
       if (r.habilitacoes) pares.push(['Habilitações Literárias', r.habilitacoes]);
+      if (r.estadoCivil) pares.push(['Estado Civil', r.estadoCivil]);
       if (r.naturalidade) pares.push(['Naturalidade', r.naturalidade]);
       if (r.mesmaMoradaOcorrencia) pares.push(['Morada Igual à Ocorrência', r.mesmaMoradaOcorrencia === 'SIM' ? 'Sim' : 'Não']);
       if (r.morada) pares.push(['Morada Completa', r.morada]);
-      if (r.contacto1) pares.push(['Contacto 1', r.contacto1]);
-      if (r.contacto2) pares.push(['Contacto 2', r.contacto2]);
+      const listaC = Array.isArray(r.contactos) && r.contactos.length
+        ? r.contactos
+        : [r.contacto1, r.contacto2].filter(Boolean);
+      listaC.forEach((c, i) => pares.push([`Contacto ${i + 1}`, c]));
       if (r.matricula || r.marca || r.modelo || r.cor) {
         pares.push(['Viatura', [r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')]);
       }
@@ -3472,10 +3576,12 @@
       const lista = registos.filter(r => {
         if (filtroData && r.dataISO !== filtroData) return false;
         if (!termo) return true;
+        const contactosStr = Array.isArray(r.contactos) ? r.contactos.join(' ') : '';
         const alvo = [
           r.nome, r.nif, r.numDoc, r.matricula, r.seguradora, r.apolice,
           r.situacaoProfissional, r.habilitacoes, r.nuipc, r.npp,
-          r.tituloOcorrencia, r.localOcorrencia, r.morada, r.contacto1, r.observacoes
+          r.tituloOcorrencia, r.localOcorrencia, r.morada, r.contacto1, r.contacto2,
+          contactosStr, r.observacoes
         ].filter(Boolean).join(' ').toLowerCase();
         return alvo.includes(termo);
       });
@@ -3701,7 +3807,7 @@
 
     function aplicarConfigDOM() {
       for (const c of cfg.campos) {
-        document.querySelectorAll(`[data-field-key="${c.key}"]`).forEach(el => {
+        document.querySelectorAll(`[data-cfg-field="${c.key}"], [data-cfg-section="${c.key}"]`).forEach(el => {
           el.style.display = c.visivel ? '' : 'none';
           const inp = el.querySelector('input, textarea');
           if (inp && c.altura) inp.style.minHeight = `${c.altura}px`;
@@ -3774,6 +3880,7 @@
     popularDistritos('oco');
     popularDistritos('nat');
     popularDistritos('mor');
+    renderizarContactosDinamicos(['']);
     carregarContexto().then(() => avaliarCoresObrigatorios());
     renderizarExtras();
     aplicarConfigDOM();
