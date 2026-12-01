@@ -2050,6 +2050,7 @@
 
     let idEmEdicao = null;
     let grupoOcorrenciaAtual = null;
+    let dataGrupoAtual = null;
     let dataISOEmEdicao = null;
     let dataPTEmEdicao = null;
     let horaPTEmEdicao = null;
@@ -2160,12 +2161,28 @@
 
     function alternarFracaoBolinha(prefix, opcao) {
       if (!Array.isArray(fracoesSelecionadas[prefix])) fracoesSelecionadas[prefix] = [];
-      const idx = fracoesSelecionadas[prefix].indexOf(opcao);
+      let lista = [...fracoesSelecionadas[prefix]];
+      const idx = lista.indexOf(opcao);
+
       if (idx >= 0) {
-        fracoesSelecionadas[prefix].splice(idx, 1);
+        lista.splice(idx, 1);
       } else {
-        fracoesSelecionadas[prefix].push(opcao);
+        // R/C e Cave são mutuamente exclusivos
+        if (opcao === 'R/C') {
+          lista = lista.filter(x => x !== 'Cave');
+        } else if (opcao === 'Cave') {
+          lista = lista.filter(x => x !== 'R/C');
+        }
+
+        // Permitir no máximo 2 opções selecionadas
+        if (lista.length >= 2) {
+          lista.shift();
+          mostrarToast('Máximo de 2 opções na fração.');
+        }
+        lista.push(opcao);
       }
+
+      fracoesSelecionadas[prefix] = lista;
       renderizarBolinhasFracao(prefix);
       if (prefix === 'oco') guardarContexto();
       avaliarCoresObrigatorios();
@@ -2183,10 +2200,11 @@
 
     function definirAndarFraçãoTexto(prefix, textoCompleto) {
       const inp = document.getElementById(`${prefix}AndarNum`);
-      fracoesSelecionadas[prefix] = [];
+      let lista = [];
       if (inp) inp.value = '';
 
       if (!textoCompleto || !textoCompleto.trim()) {
+        fracoesSelecionadas[prefix] = [];
         renderizarBolinhasFracao(prefix);
         return;
       }
@@ -2201,16 +2219,22 @@
       const normRestante = restante.toLowerCase();
       for (const op of OPCOES_FRACAO_PADRAO) {
         const opLower = op.toLowerCase();
+        let detetada = false;
         if (opLower === 'r/c') {
-          if (/\br\/?c\b/i.test(normRestante)) fracoesSelecionadas[prefix].push(op);
+          detetada = /\br\/?c\b/i.test(normRestante);
         } else {
           const escaped = opLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          if (new RegExp(`(^|[^a-zà-ú0-9])${escaped}($|[^a-zà-ú0-9])`, 'i').test(normRestante)) {
-            fracoesSelecionadas[prefix].push(op);
-          }
+          detetada = new RegExp(`(^|[^a-zà-ú0-9])${escaped}($|[^a-zà-ú0-9])`, 'i').test(normRestante);
+        }
+        if (detetada) {
+          if (op === 'R/C') lista = lista.filter(x => x !== 'Cave');
+          if (op === 'Cave') lista = lista.filter(x => x !== 'R/C');
+          if (lista.length >= 2) lista.shift();
+          lista.push(op);
         }
       }
 
+      fracoesSelecionadas[prefix] = lista;
       renderizarBolinhasFracao(prefix);
     }
 
@@ -2222,6 +2246,49 @@
     }
 
     function associarOutroInterveniente() {
+      const d = recolherDados();
+      const temDadosPessoa = Boolean(
+        d.nome || d.nif || d.numDoc || d.dataNasc || d.profissao ||
+        (d.contactos && d.contactos.length) || d.matricula
+      );
+
+      if (temDadosPessoa) {
+        if (!grupoOcorrenciaAtual) {
+          grupoOcorrenciaAtual = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+        if (!dataGrupoAtual) {
+          dataGrupoAtual = new Date().toISOString().slice(0, 10);
+        }
+        const regAtual = { ...d, grupoOcorrenciaId: grupoOcorrenciaAtual, dataISO: dataGrupoAtual };
+        if (idEmEdicao !== null) {
+          const idx = registos.findIndex(x => x.id === idEmEdicao);
+          if (idx !== -1) registos[idx] = regAtual;
+          else registos.unshift(regAtual);
+          idEmEdicao = null;
+          dataISOEmEdicao = null;
+          dataPTEmEdicao = null;
+          horaPTEmEdicao = null;
+          document.getElementById('bannerEdicao').classList.remove('active');
+        } else {
+          registos.unshift(regAtual);
+        }
+        localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+        atualizarContador();
+        limparPessoa();
+        mostrarToast('Interveniente anterior gravado na mesma ocorrência. Preencha o próximo.');
+      } else {
+        if (!grupoOcorrenciaAtual) {
+          const ultimo = registos[0];
+          grupoOcorrenciaAtual = (ultimo && ultimo.grupoOcorrenciaId)
+            ? ultimo.grupoOcorrenciaId
+            : `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          dataGrupoAtual = (ultimo && ultimo.dataISO)
+            ? ultimo.dataISO
+            : new Date().toISOString().slice(0, 10);
+        }
+        mostrarToast('Pronto para associar novo interveniente na mesma ocorrência.');
+      }
+
       const selQualidade = document.getElementById('qualidade');
       if (selQualidade) {
         selQualidade.value = '';
@@ -2239,7 +2306,6 @@
       setTimeout(() => {
         if (selQualidade) selQualidade.focus();
       }, 280);
-      mostrarToast('Qualidade limpa. Selecione a qualidade do novo interveniente.');
     }
 
     function sincronizarValoresContactosDoDOM() {
@@ -2965,13 +3031,15 @@
         ocoPorta: document.getElementById('ocoPorta').value,
         ocoAndar: obterAndarFraçãoTexto('oco'),
         ocoCP: document.getElementById('ocoCP').value,
-        grupoOcorrenciaId: grupoOcorrenciaAtual || null
+        grupoOcorrenciaId: grupoOcorrenciaAtual || null,
+        dataGrupo: dataGrupoAtual || null
       }));
     }
 
     function limparContextoOcorrencia() {
       localStorage.removeItem(DB_CTX);
       grupoOcorrenciaAtual = null;
+      dataGrupoAtual = null;
       voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco');
       document.getElementById('nuipc').value = '';
       document.getElementById('npp').value = '';
@@ -2997,6 +3065,7 @@
     async function carregarContexto() {
       const c = JSON.parse(localStorage.getItem(DB_CTX)) || {};
       if (c.grupoOcorrenciaId) grupoOcorrenciaAtual = c.grupoOcorrenciaId;
+      if (c.dataGrupo) dataGrupoAtual = c.dataGrupo;
       if (c.tituloOcorrencia) {
         await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', c.tituloOcorrencia);
       }
@@ -3077,18 +3146,25 @@
       const observacoesVeiculo = document.getElementById('observacoesVeiculo').value.trim();
 
       let grupoId = grupoOcorrenciaAtual;
+      let dataISOFinal = agora.toISOString().slice(0, 10);
       if (idEmEdicao !== null) {
         const regAntigo = registos.find(x => x.id === idEmEdicao);
         grupoId = (regAntigo && regAntigo.grupoOcorrenciaId) ? regAntigo.grupoOcorrenciaId : (`grp_${regAntigo ? regAntigo.id : Date.now()}`);
-      } else if (!grupoId) {
-        grupoId = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        dataISOFinal = (idEmEdicao !== null && dataISOEmEdicao) ? dataISOEmEdicao : dataISOFinal;
+      } else {
+        if (!grupoId) {
+          grupoId = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+        if (dataGrupoAtual) {
+          dataISOFinal = dataGrupoAtual;
+        }
       }
 
       return {
         id: idEmEdicao || Date.now(),
         grupoOcorrenciaId: grupoId,
-        dataISO: (idEmEdicao !== null && dataISOEmEdicao) ? dataISOEmEdicao : agora.toISOString().slice(0, 10),
-        dataPT: (idEmEdicao !== null && dataPTEmEdicao) ? dataPTEmEdicao : agora.toLocaleDateString('pt-PT'),
+        dataISO: dataISOFinal,
+        dataPT: (idEmEdicao !== null && dataPTEmEdicao) ? dataPTEmEdicao : formatarDataPT(dataISOFinal),
         horaPT: (idEmEdicao !== null && horaPTEmEdicao) ? horaPTEmEdicao : agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }),
         tituloOcorrencia: lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'),
         nuipc: document.getElementById('nuipc').value.trim(),
@@ -3208,6 +3284,7 @@
         dataPTEmEdicao = null;
         horaPTEmEdicao = null;
         grupoOcorrenciaAtual = null;
+        dataGrupoAtual = null;
         document.getElementById('bannerEdicao').classList.remove('active');
         limparPessoa();
         limparContextoOcorrencia();
@@ -3229,6 +3306,7 @@
       dataPTEmEdicao = null;
       horaPTEmEdicao = null;
       grupoOcorrenciaAtual = null;
+      dataGrupoAtual = null;
       document.getElementById('bannerEdicao').classList.remove('active');
       limparPessoa();
       limparContextoOcorrencia();
@@ -3245,6 +3323,7 @@
       dataPTEmEdicao = r.dataPT || null;
       horaPTEmEdicao = r.horaPT || null;
       grupoOcorrenciaAtual = r.grupoOcorrenciaId || `grp_${r.id}`;
+      dataGrupoAtual = r.dataISO || null;
       document.getElementById('bannerEdicao').classList.add('active');
 
       await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', r.tituloOcorrencia || '');
@@ -3556,6 +3635,10 @@
       const grupoDestino = destino.grupoOcorrenciaId || `grp_${destino.id}`;
       destino.grupoOcorrenciaId = grupoDestino;
       origem.grupoOcorrenciaId = grupoDestino;
+      if (destino.dataISO) {
+        origem.dataISO = destino.dataISO;
+        origem.dataPT = formatarDataPT(destino.dataISO);
+      }
 
       localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
       fecharModalAssociar();
