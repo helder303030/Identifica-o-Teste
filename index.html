@@ -587,7 +587,11 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    @media (max-width: 520px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
 
     .nif-status {
       font-size: 0.74rem;
@@ -717,17 +721,30 @@
     }
 
     .hist-compact {
-      background: #f8fafc;
-      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      border: 1.5px solid #64748b;
+      border-left: 6px solid #16a34a;
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
       cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .hist-compact.civil-suspeito {
+      border-left-color: #dc2626;
+      background: #fffafa;
+    }
+
+    .hist-compact.civil-vitima {
+      border-left-color: #ea580c;
+      background: #fffaf5;
     }
 
     .hist-compact.prof-card {
-      background: #f0f9ff;
+      background: #eff6ff;
       border-color: #0284c7;
+      border-left: 6px solid #1d4ed8;
     }
 
     .group-box .hist-compact:last-child {
@@ -736,10 +753,35 @@
 
     .hist-compact:hover { border-color: var(--primary); }
 
+    .hist-tipo-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 5px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .tag-civil {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .tag-prof {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 1px solid #1e3a8a;
+    }
+
     .hist-badge {
       display: inline-block;
-      background: #dbeafe;
-      color: #1e40af;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
       font-size: 0.72rem;
       font-weight: 800;
       padding: 2px 8px;
@@ -749,9 +791,9 @@
 
     .hist-badge-prof {
       display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #7dd3fc;
+      background: #dbeafe;
+      color: #1e3a8a;
+      border: 1px solid #60a5fa;
       font-size: 0.72rem;
       font-weight: 800;
       padding: 2px 8px;
@@ -1036,7 +1078,7 @@
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
 
-    <!-- 1. Título da Ocorrência + Detenção? + Danos? -->
+    <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
       <div class="titulo-detencao-row">
         <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
@@ -1062,24 +1104,6 @@
               <span>Não</span>
             </label>
           </div>
-        </div>
-      </div>
-
-      <div id="caixaDanos" class="danos-box">
-        <div style="font-size:0.78rem; font-weight:800; color:#0f172a;">Danos?</div>
-        <div class="bolinhas-group" style="margin-top:4px; gap:18px;">
-          <label id="bolinhaDanosSim" class="bolinha-item detencao-sim" onclick="escolherDanos('SIM')">
-            <span class="bolinha-circulo"></span>
-            <span>Sim</span>
-          </label>
-          <label id="bolinhaDanosNao" class="bolinha-item selected" onclick="escolherDanos('NAO')">
-            <span class="bolinha-circulo"></span>
-            <span>Não</span>
-          </label>
-        </div>
-        <div id="boxDanosDetalhe" style="display:none; margin-top:8px;">
-          <label for="danosDetalhe" style="margin-bottom:3px;">Descrição dos danos (ex.: fechadura, cilindro, aro/porta)</label>
-          <input type="text" id="danosDetalhe" placeholder="Opcional — descreva os danos verificados" oninput="guardarContexto()" />
         </div>
       </div>
     </div>
@@ -1111,7 +1135,11 @@
         <button type="button" class="btn btn-gps" onclick="preencherGPS('ocorrencia')">📍 GPS</button>
       </div>
 
-      <div class="row">
+      <div class="row-3">
+        <div class="field">
+          <label for="dataOcorrencia">Data da Ocorrência / Incident Date</label>
+          <input type="date" id="dataOcorrencia" onchange="guardarContexto()" />
+        </div>
         <div class="field">
           <label for="horaOcorrencia">Hora da Ocorrência / Incident Time</label>
           <input type="time" id="horaOcorrencia" oninput="guardarContexto()" />
@@ -1650,7 +1678,7 @@
         </div>
       </div>
 
-      <div class="row-3">
+      <div class="row">
         <div class="field">
           <label for="profIdentNum">Cédula / N.º Mecanográfico / N.º de Cartão / NIP</label>
           <input type="text" id="profIdentNum" placeholder="Opcional" />
@@ -1660,78 +1688,112 @@
           <label for="profViatura">Viatura / Meio / Indicativo</label>
           <input type="text" id="profViatura" placeholder="Ex: ABSC 01, VMER, matrícula" />
         </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="profHoraChegadaLocal">Hora de Chegada ao Local</label>
+          <div class="time-now-box">
+            <input type="time" id="profHoraChegadaLocal" />
+            <button type="button" class="btn-now" onclick="preencherHoraAgora('profHoraChegadaLocal')">Agora</button>
+          </div>
+        </div>
 
         <div class="field">
-          <label for="profHoraBombeiros">Hora de Chegada dos Bombeiros ao Local</label>
+          <label for="profHoraContactoVitima">Hora de Contacto com a Vítima</label>
           <div class="time-now-box">
-            <input type="time" id="profHoraBombeiros" />
-            <button type="button" class="btn-now" onclick="preencherHoraAgora('profHoraBombeiros')">Agora</button>
+            <input type="time" id="profHoraContactoVitima" />
+            <button type="button" class="btn-now" onclick="preencherHoraAgora('profHoraContactoVitima')">Agora</button>
           </div>
         </div>
       </div>
 
-      <div class="field" style="margin-bottom:0;">
+      <div class="field">
         <label>Contacto Telefónico (Opcional)</label>
         <div id="listaContactosProf"></div>
       </div>
-    </div>
 
-    <!-- Transporte Hospitalar / Vítima / Recusa -->
-    <div class="card sec-hosp">
-      <div class="card-title">Transporte Hospitalar / Vítima (Opcional)</div>
-
-      <div class="field">
-        <label style="margin-bottom:4px;">Recusou transporte?</label>
-        <div class="bolinhas-group" style="margin-top:2px;">
-          <label id="bolinhaRecusaSim" class="bolinha-item detencao-sim" onclick="escolherRecusaTransporte('SIM')">
+      <div id="caixaDanosProf" class="danos-box" style="margin-bottom:0;">
+        <div style="font-size:0.78rem; font-weight:800; color:#0f172a;">Danos?</div>
+        <div class="bolinhas-group" style="margin-top:4px; gap:18px;">
+          <label id="bolinhaDanosProfSim" class="bolinha-item detencao-sim" onclick="escolherDanosProf('SIM')">
             <span class="bolinha-circulo"></span>
             <span>Sim</span>
           </label>
-          <label id="bolinhaRecusaNao" class="bolinha-item selected" onclick="escolherRecusaTransporte('NAO')">
+          <label id="bolinhaDanosProfNao" class="bolinha-item selected" onclick="escolherDanosProf('NAO')">
             <span class="bolinha-circulo"></span>
             <span>Não</span>
           </label>
         </div>
-      </div>
-
-      <div class="field">
-        <div class="condutor-quick-row">
-          <label for="profVitimaNome" style="margin:0;">Vítima / Pessoa Transportada</label>
-          <button type="button" class="btn-pull-condutor" onclick="abrirSeletorVitimaParaProf()">Puxar / Ligar vítima</button>
+        <div id="boxDanosProfDetalhe" style="display:none; margin-top:8px;">
+          <label for="danosProfDetalhe" style="margin-bottom:3px;">Descrição dos danos (ex.: fechadura, cilindro, aro/porta, viatura)</label>
+          <input type="text" id="danosProfDetalhe" placeholder="Opcional — descreva os danos verificados" />
         </div>
-        <input type="text" id="profVitimaNome" placeholder="Nome da vítima ou pessoa transportada" />
-        <div id="profVitimaLigadaInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin-top:3px;"></div>
       </div>
+    </div>
 
-      <div class="row">
+    <!-- Transporte Hospitalar / Vítima (recolhido por defeito em certas categorias/funções) -->
+    <div class="card sec-hosp collapsible-card open" id="boxTransporteHospitalar">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxTransporteHospitalar')">
+        <div class="card-title" style="margin:0;">Transporte Hospitalar / Vítima (Opcional)</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
         <div class="field">
-          <label for="profHospDistrito">Distrito do Hospital</label>
-          <select id="profHospDistrito" onchange="aoMudarDistritoHospital()"></select>
+          <label style="margin-bottom:4px;">Recusou transporte?</label>
+          <div class="bolinhas-group" style="margin-top:2px;">
+            <label id="bolinhaRecusaSim" class="bolinha-item detencao-sim" onclick="escolherRecusaTransporte('SIM')">
+              <span class="bolinha-circulo"></span>
+              <span>Sim</span>
+            </label>
+            <label id="bolinhaRecusaNao" class="bolinha-item selected" onclick="escolherRecusaTransporte('NAO')">
+              <span class="bolinha-circulo"></span>
+              <span>Não</span>
+            </label>
+          </div>
         </div>
 
         <div class="field">
-          <label for="profHospitalSelect">Hospital de Destino</label>
-          <div id="wrapProfHospital">
-            <select id="profHospitalSelect" onchange="tratarOutroSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital')"></select>
+          <div class="condutor-quick-row">
+            <label for="profVitimaNome" style="margin:0;">Vítima / Pessoa Transportada</label>
+            <button type="button" class="btn-pull-condutor" onclick="abrirSeletorVitimaParaProf()">Puxar / Ligar vítima</button>
           </div>
-          <div id="manWrapProfHospital" class="manual-box" style="display:none;">
-            <input type="text" id="profHospitalManual" placeholder="Escreva o hospital de destino" />
-            <button type="button" class="btn-list-back" onclick="voltarListaSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital')">↩ Lista</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field" style="margin-bottom:0;">
-          <label for="profEpisodio">N.º de Episódio</label>
-          <input type="text" id="profEpisodio" placeholder="Episódio de urgência" />
+          <input type="text" id="profVitimaNome" placeholder="Nome da vítima ou pessoa transportada" />
+          <div id="profVitimaLigadaInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin-top:3px;"></div>
         </div>
 
-        <div class="field" style="margin-bottom:0;">
-          <label for="profHoraEntrada">Hora de Entrada</label>
-          <div class="time-now-box">
-            <input type="time" id="profHoraEntrada" />
-            <button type="button" class="btn-now" onclick="preencherHoraAgora('profHoraEntrada')">Agora</button>
+        <div id="camposDestinoHospital">
+          <div class="row">
+            <div class="field">
+              <label for="profHospDistrito">Distrito do Hospital</label>
+              <select id="profHospDistrito" onchange="aoMudarDistritoHospital()"></select>
+            </div>
+
+            <div class="field">
+              <label for="profHospitalSelect">Hospital de Destino</label>
+              <div id="wrapProfHospital">
+                <select id="profHospitalSelect" onchange="tratarOutroSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital')"></select>
+              </div>
+              <div id="manWrapProfHospital" class="manual-box" style="display:none;">
+                <input type="text" id="profHospitalManual" placeholder="Escreva o hospital de destino" />
+                <button type="button" class="btn-list-back" onclick="voltarListaSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital')">↩ Lista</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field" style="margin-bottom:0;">
+              <label for="profEpisodio">N.º de Episódio</label>
+              <input type="text" id="profEpisodio" placeholder="Episódio de urgência" />
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label for="profHoraEntrada">Hora de Entrada</label>
+              <div class="time-now-box">
+                <input type="time" id="profHoraEntrada" />
+                <button type="button" class="btn-now" onclick="preencherHoraAgora('profHoraEntrada')">Agora</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1763,13 +1825,14 @@
         <label for="pesquisaHist">Pesquisa Rápida (Nome, NIF, Matrícula, NUIPC/NPP, Local ou Ocorrência)</label>
         <input type="search" id="pesquisaHist" placeholder="Escreva para filtrar..." oninput="renderizarHistorico()" />
       </div>
-      <div class="grid-3" style="margin-bottom:10px;">
+      <div class="grid-4" style="margin-bottom:10px;">
         <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="filtrarHoje()">Hoje</button>
         <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="filtrarOntem()">Ontem</button>
+        <button type="button" class="btn btn-warning btn-sm" style="width:100%;" onclick="recuarUmDiaHistorico()">Anterior</button>
         <button type="button" class="btn btn-neutral btn-sm" style="width:100%;" onclick="limparFiltroData()">Todas as Datas</button>
       </div>
       <div class="field" style="margin-bottom:0;">
-        <label for="filtroDataHist">Data Específica</label>
+        <label for="filtroDataHist">Data em Visualização</label>
         <input type="date" id="filtroDataHist" onchange="renderizarHistorico()" />
       </div>
     </div>
@@ -1984,151 +2047,72 @@
       "Tripulante de Ambulância (TAT / TAS)"
     ];
 
+    const CATEGORIAS_TRANSPORTE_RECOLHIDO_POR_DEFEITO = new Set([
+      "Polícia",
+      "GNR",
+      "Militar",
+      "Polícia Judiciária",
+      "Perito / Polícia Científica"
+    ]);
+
     const PROF_POSTOS_PADRAO = {
       "Bombeiros Voluntários": [
-        "Comandante",
-        "2.º Comandante",
-        "Adjunto de Comando",
-        "Oficial Bombeiro Superior",
-        "Oficial Bombeiro Principal",
-        "Oficial Bombeiro de 1.ª",
-        "Oficial Bombeiro de 2.ª",
-        "Chefe",
-        "Subchefe",
-        "Bombeiro de 1.ª",
-        "Bombeiro de 2.ª",
-        "Bombeiro de 3.ª",
-        "Estagiário / Cadete"
+        "Comandante", "2.º Comandante", "Adjunto de Comando", "Oficial Bombeiro Superior",
+        "Oficial Bombeiro Principal", "Oficial Bombeiro de 1.ª", "Oficial Bombeiro de 2.ª",
+        "Chefe", "Subchefe", "Bombeiro de 1.ª", "Bombeiro de 2.ª", "Bombeiro de 3.ª", "Estagiário / Cadete"
       ],
       "Bombeiros Sapadores": [
-        "Chefe Principal",
-        "Chefe de 1.ª Classe",
-        "Chefe de 2.ª Classe",
-        "Subchefe Principal",
-        "Subchefe de 1.ª Classe",
-        "Subchefe de 2.ª Classe",
-        "Bombeiro Sapador",
-        "Bombeiro Sapador Recruta"
+        "Chefe Principal", "Chefe de 1.ª Classe", "Chefe de 2.ª Classe", "Subchefe Principal",
+        "Subchefe de 1.ª Classe", "Subchefe de 2.ª Classe", "Bombeiro Sapador", "Bombeiro Sapador Recruta"
       ],
       "Polícia": [
-        "Superintendente-Chefe",
-        "Superintendente",
-        "Intendente",
-        "Subintendente",
-        "Comissário",
-        "Subcomissário",
-        "Chefe Coordenador",
-        "Chefe Principal",
-        "Chefe",
-        "Agente Coordenador",
-        "Agente Principal",
-        "Agente",
-        "Agente Provisório"
+        "Superintendente-Chefe", "Superintendente", "Intendente", "Subintendente", "Comissário",
+        "Subcomissário", "Chefe Coordenador", "Chefe Principal", "Chefe", "Agente Coordenador",
+        "Agente Principal", "Agente", "Agente Provisório"
       ],
       "GNR": [
-        "Tenente-General",
-        "Major-General",
-        "Brigadeiro-General",
-        "Coronel",
-        "Tenente-Coronel",
-        "Major",
-        "Capitão",
-        "Tenente",
-        "Alferes",
-        "Aspirante a Oficial",
-        "Sargento-Mor",
-        "Sargento-Chefe",
-        "Sargento-Ajudante",
-        "Primeiro-Sargento",
-        "Segundo-Sargento",
-        "Furriel",
-        "Segundo-Furriel",
-        "Cabo-Mor",
-        "Cabo-Chefe",
-        "Cabo",
-        "Guarda Principal",
-        "Guarda",
-        "Guarda Provisório"
+        "Tenente-General", "Major-General", "Brigadeiro-General", "Coronel", "Tenente-Coronel",
+        "Major", "Capitão", "Tenente", "Alferes", "Aspirante a Oficial", "Sargento-Mor",
+        "Sargento-Chefe", "Sargento-Ajudante", "Primeiro-Sargento", "Segundo-Sargento",
+        "Furriel", "Segundo-Furriel", "Cabo-Mor", "Cabo-Chefe", "Cabo", "Guarda Principal",
+        "Guarda", "Guarda Provisório"
       ],
       "Militar": [
-        "General / Almirante",
-        "Tenente-General / Vice-Almirante",
-        "Major-General / Contra-Almirante",
-        "Brigadeiro-General / Comodoro",
-        "Coronel / Capitão-de-Mar-e-Guerra",
-        "Tenente-Coronel / Capitão-de-Fragata",
-        "Major / Capitão-Tenente",
-        "Capitão / Primeiro-Tenente",
-        "Tenente / Segundo-Tenente",
-        "Alferes / Guarda-Marinha / Subtenente",
-        "Aspirante a Oficial",
-        "Sargento-Mor",
-        "Sargento-Chefe",
-        "Sargento-Ajudante",
-        "Primeiro-Sargento",
-        "Segundo-Sargento",
-        "Furriel",
-        "Segundo-Furriel",
-        "Cabo-Adjunto",
-        "Primeiro-Cabo",
-        "Segundo-Cabo",
-        "Soldado / Grumete"
+        "General / Almirante", "Tenente-General / Vice-Almirante", "Major-General / Contra-Almirante",
+        "Brigadeiro-General / Comodoro", "Coronel / Capitão-de-Mar-e-Guerra",
+        "Tenente-Coronel / Capitão-de-Fragata", "Major / Capitão-Tenente", "Capitão / Primeiro-Tenente",
+        "Tenente / Segundo-Tenente", "Alferes / Guarda-Marinha / Subtenente", "Aspirante a Oficial",
+        "Sargento-Mor", "Sargento-Chefe", "Sargento-Ajudante", "Primeiro-Sargento", "Segundo-Sargento",
+        "Furriel", "Segundo-Furriel", "Cabo-Adjunto", "Primeiro-Cabo", "Segundo-Cabo", "Soldado / Grumete"
       ],
       "Polícia Judiciária": [
-        "Diretor Nacional",
-        "Diretor Nacional-Adjunto",
-        "Diretor",
-        "Subdiretor",
-        "Coordenador Superior de Investigação Criminal",
-        "Coordenador de Investigação Criminal",
-        "Inspetor-Chefe",
-        "Inspetor",
-        "Especialista Superior de Polícia Científica",
-        "Especialista de Polícia Científica",
-        "Especialista-Adjunto de Polícia Científica",
-        "Segurança"
+        "Diretor Nacional", "Diretor Nacional-Adjunto", "Diretor", "Subdiretor",
+        "Coordenador Superior de Investigação Criminal", "Coordenador de Investigação Criminal",
+        "Inspetor-Chefe", "Inspetor", "Especialista Superior de Polícia Científica",
+        "Especialista de Polícia Científica", "Especialista-Adjunto de Polícia Científica", "Segurança"
       ],
       "Perito / Polícia Científica": [
-        "Especialista Superior de Polícia Científica",
-        "Especialista de Polícia Científica",
-        "Especialista-Adjunto de Polícia Científica",
-        "Perito Forense"
+        "Especialista Superior de Polícia Científica", "Especialista de Polícia Científica",
+        "Especialista-Adjunto de Polícia Científica", "Perito Forense"
       ],
       "Proteção Civil": [
-        "Comandante Nacional",
-        "2.º Comandante Nacional",
-        "Comandante Regional",
-        "2.º Comandante Regional",
-        "Comandante Sub-regional",
-        "2.º Comandante Sub-regional",
-        "Coordenador Municipal de Proteção Civil",
+        "Comandante Nacional", "2.º Comandante Nacional", "Comandante Regional", "2.º Comandante Regional",
+        "Comandante Sub-regional", "2.º Comandante Sub-regional", "Coordenador Municipal de Proteção Civil",
         "Técnico Superior / Operacional"
       ],
       "Médico(a)": [
-        "Diretor de Serviço",
-        "Assistente Graduado Sénior",
-        "Assistente Graduado",
-        "Assistente",
-        "Interno de Especialidade",
-        "Interno de Formação Geral",
-        "Médico VMER / INEM"
+        "Diretor de Serviço", "Assistente Graduado Sénior", "Assistente Graduado", "Assistente",
+        "Interno de Especialidade", "Interno de Formação Geral", "Médico VMER / INEM"
       ],
       "Enfermeiro(a)": [
-        "Enfermeiro Diretor",
-        "Enfermeiro Gestor",
-        "Enfermeiro Especialista",
-        "Enfermeiro",
+        "Enfermeiro Diretor", "Enfermeiro Gestor", "Enfermeiro Especialista", "Enfermeiro",
         "Enfermeiro VMER / SIV / INEM"
       ],
       "Técnico(a) de Emergência Pré-Hospitalar (TEPH / INEM)": [
-        "Técnico de Emergência Pré-Hospitalar (TEPH)",
-        "Coordenador Operacional",
-        "Chefe de Equipa"
+        "Técnico de Emergência Pré-Hospitalar (TEPH)", "Coordenador Operacional", "Chefe de Equipa"
       ],
       "Tripulante de Ambulância (TAT / TAS)": [
-        "Tripulante de Ambulância de Socorro (TAS)",
-        "Tripulante de Ambulância de Transporte (TAT)",
-        "Chefe de Equipa"
+        "Tripulante de Ambulância de Socorro (TAS)", "Tripulante de Ambulância de Transporte (TAT)", "Chefe de Equipa"
       ]
     };
 
@@ -2156,73 +2140,33 @@
     };
 
     const TITULOS_OCORRENCIA_PADRAO = [
-      "Furto",
-      "Roubo",
-      "Abertura de Porta",
-      "Abertura de Porta com Socorros",
-      "Danos",
-      "Violência Doméstica",
-      "Agressões",
-      "Participação circunstancial dos Factos",
-      "Alarme",
-      "Incêndio",
-      "Mordedura de Canídeo",
-      "Contraordenação",
-      "Desentendimentos",
-      "Desentendimentos Familiares",
-      "Discussão",
-      "Trânsito",
-      "Burla",
-      "Resistência e Coação",
-      "Abuso de Confiança",
-      "Extorsão",
-      "Apropriação Ilegítima",
-      "Condução sem Habilitação Legal",
-      "Condução Sob o Estado de Embriaguez",
-      "Condução ao Hospital / Morgue",
-      "Ruído de Vizinhança",
-      "Ruído de Obras",
-      "Injúrias",
-      "Ameaças",
-      "Ameaças e Injúrias"
+      "Furto", "Roubo", "Abertura de Porta", "Abertura de Porta com Socorros", "Danos",
+      "Violência Doméstica", "Agressões", "Participação circunstancial dos Factos", "Alarme",
+      "Incêndio", "Mordedura de Canídeo", "Contraordenação", "Desentendimentos",
+      "Desentendimentos Familiares", "Discussão", "Trânsito", "Burla", "Resistência e Coação",
+      "Abuso de Confiança", "Extorsão", "Apropriação Ilegítima", "Condução sem Habilitação Legal",
+      "Condução Sob o Estado de Embriaguez", "Condução ao Hospital / Morgue",
+      "Ruído de Vizinhança", "Ruído de Obras", "Injúrias", "Ameaças", "Ameaças e Injúrias"
     ];
 
     const SITUACOES_PROF_PADRAO = [
-      "Ativo / Empregado / Employed",
-      "Empresário / Business Owner",
-      "Estudante / Student",
-      "Trabalhador Estudante / Working Student",
-      "Desempregado / Unemployed",
-      "Reformado / Pensionista / Retired",
-      "Sem Atividade Profissional / No Occupation"
+      "Ativo / Empregado / Employed", "Empresário / Business Owner", "Estudante / Student",
+      "Trabalhador Estudante / Working Student", "Desempregado / Unemployed",
+      "Reformado / Pensionista / Retired", "Sem Atividade Profissional / No Occupation"
     ];
 
     const HABILITACOES_PADRAO = [
-      "Sem Escolaridade / No Schooling",
-      "1.º Ciclo (4.º ano) / Primary (4th Grade)",
-      "2.º Ciclo (6.º ano) / Lower Secondary (6th Grade)",
-      "3.º Ciclo (9.º ano) / Lower Secondary (9th Grade)",
+      "Sem Escolaridade / No Schooling", "1.º Ciclo (4.º ano) / Primary (4th Grade)",
+      "2.º Ciclo (6.º ano) / Lower Secondary (6th Grade)", "3.º Ciclo (9.º ano) / Lower Secondary (9th Grade)",
       "Ensino Secundário (12.º ano) / High School (12th Grade)",
-      "Curso Técnico / Profissional / Vocational / Technical",
-      "Licenciatura / Bachelor's Degree",
-      "Mestrado / Master's Degree",
-      "Doutoramento / Doctorate (PhD)"
+      "Curso Técnico / Profissional / Vocational / Technical", "Licenciatura / Bachelor's Degree",
+      "Mestrado / Master's Degree", "Doutoramento / Doctorate (PhD)"
     ];
 
     const SEGURADORAS_PADRAO = [
-      "Fidelidade",
-      "Ageas Seguros",
-      "Allianz Portugal",
-      "Generali Tranquilidade",
-      "Zurich",
-      "Caravela",
-      "Liberty Seguros",
-      "Logo",
-      "OK! Teleseguros",
-      "Mútua dos Pescadores",
-      "Lusitania",
-      "CA Seguros",
-      "Mapfre"
+      "Fidelidade", "Ageas Seguros", "Allianz Portugal", "Generali Tranquilidade", "Zurich",
+      "Caravela", "Liberty Seguros", "Logo", "OK! Teleseguros", "Mútua dos Pescadores",
+      "Lusitania", "CA Seguros", "Mapfre"
     ];
 
     const GEO_PT = {
@@ -2609,27 +2553,16 @@
     ];
 
     const TIPOS_DOC_PADRAO = [
-      "Cartão de Cidadão / Citizen Card",
-      "Passaporte / Passport",
-      "Passe",
-      "Certificado de Registo de Cidadão da União Europeia (CRUE)",
-      "Assento de Nascimento",
+      "Cartão de Cidadão / Citizen Card", "Passaporte / Passport", "Passe",
+      "Certificado de Registo de Cidadão da União Europeia (CRUE)", "Assento de Nascimento",
       "Documento de Identificação de Proteção Internacional / Refugiado",
-      "App gov.pt",
-      "Cartão Profissional / Cédula",
-      "Título de Residência / Residence Permit",
-      "Carta de Condução / Driving Licence",
-      "Bilhete de Identidade / ID Card"
+      "App gov.pt", "Cartão Profissional / Cédula", "Título de Residência / Residence Permit",
+      "Carta de Condução / Driving Licence", "Bilhete de Identidade / ID Card"
     ];
 
     const ESTADOS_CIVIS_PADRAO = [
-      "Solteiro(a) / Single",
-      "Casado(a) / Married",
-      "União de Facto / Civil Union",
-      "Divorciado(a) / Divorced",
-      "Separado(a) / Separated",
-      "Viúvo(a) / Widowed",
-      "Desconhecido"
+      "Solteiro(a) / Single", "Casado(a) / Married", "União de Facto / Civil Union",
+      "Divorciado(a) / Divorced", "Separado(a) / Separated", "Viúvo(a) / Widowed", "Desconhecido"
     ];
 
     const PAISES = [
@@ -2754,7 +2687,6 @@
     let dataPTEmEdicao = null;
     let horaPTEmEdicao = null;
     let detencaoAtual = 'NAO';
-    let danosAtual = 'NAO';
     let escolhaMesmaMorada = '';
     let fracoesSelecionadas = {
       oco: [],
@@ -2764,7 +2696,7 @@
     let pendenteFaltas = null;
     let acaoConfirmarPendente = null;
     let registoParaAssociarId = null;
-    let modoModalAssociar = 'historico'; // 'historico' ou 'prof_form'
+    let modoModalAssociar = 'historico';
     let timerPesquisaRua = null;
     let contactosValores = [''];
 
@@ -2775,10 +2707,29 @@
     let profHoraPTEmEdicao = null;
     let profGrupoSelecionadoId = null;
     let profOcorrenciaResumoTexto = 'Nenhuma (Registo independente)';
+    let profDanosAtual = 'NAO';
     let profRecusaTransporte = 'NAO';
     let profContactosValores = [''];
     let profVitimaLigadaId = null;
     let opcaoEmEdicaoModal = null;
+
+    function obterDataHojeISO() {
+      const n = new Date();
+      const y = n.getFullYear();
+      const m = String(n.getMonth() + 1).padStart(2, '0');
+      const d = String(n.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function deslocarDataISO(iso, deltaDias) {
+      const base = iso ? new Date(`${iso}T12:00:00`) : new Date();
+      if (isNaN(base.getTime())) return obterDataHojeISO();
+      base.setDate(base.getDate() + deltaDias);
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, '0');
+      const d = String(base.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
 
     function aceitarAvisoInicial() {
       document.getElementById('modalAvisoInicial').classList.remove('open');
@@ -2872,6 +2823,10 @@
       const n = new Date();
       const rel = document.getElementById('relogio');
       if (rel) rel.textContent = `${n.toLocaleDateString('pt-PT')} • ${n.toLocaleTimeString('pt-PT')}`;
+      const dEl = document.getElementById('dataOcorrencia');
+      if (dEl && !dEl.dataset.touched && !dEl.value) {
+        dEl.value = obterDataHojeISO();
+      }
       const hEl = document.getElementById('horaOcorrencia');
       if (hEl && !hEl.dataset.touched && !hEl.value) {
         hEl.value = n.toTimeString().slice(0, 5);
@@ -2895,7 +2850,13 @@
         atualizarDatalistEntidadesProf();
         atualizarResumoAssociacaoProf();
       }
-      if (aba === 'historico') renderizarHistorico();
+      if (aba === 'historico') {
+        const filtroEl = document.getElementById('filtroDataHist');
+        if (filtroEl && !filtroEl.dataset.userCleared && !filtroEl.value) {
+          filtroEl.value = obterDataHojeISO();
+        }
+        renderizarHistorico();
+      }
       if (aba === 'definicoes') {
         atualizarSeletoresCfg();
         renderizarGestaoOpcoes();
@@ -2921,18 +2882,17 @@
       guardarContexto();
     }
 
-    function escolherDanos(opcao) {
-      danosAtual = opcao === 'SIM' ? 'SIM' : 'NAO';
-      const isSim = danosAtual === 'SIM';
-      document.getElementById('bolinhaDanosSim').classList.toggle('selected', isSim);
-      document.getElementById('bolinhaDanosNao').classList.toggle('selected', !isSim);
-      document.getElementById('caixaDanos').classList.toggle('danos-ativo', isSim);
-      document.getElementById('boxDanosDetalhe').style.display = isSim ? 'block' : 'none';
+    function escolherDanosProf(opcao) {
+      profDanosAtual = opcao === 'SIM' ? 'SIM' : 'NAO';
+      const isSim = profDanosAtual === 'SIM';
+      document.getElementById('bolinhaDanosProfSim').classList.toggle('selected', isSim);
+      document.getElementById('bolinhaDanosProfNao').classList.toggle('selected', !isSim);
+      document.getElementById('caixaDanosProf').classList.toggle('danos-ativo', isSim);
+      document.getElementById('boxDanosProfDetalhe').style.display = isSim ? 'block' : 'none';
       if (!isSim) {
-        const inp = document.getElementById('danosDetalhe');
+        const inp = document.getElementById('danosProfDetalhe');
         if (inp) inp.value = '';
       }
-      guardarContexto();
     }
 
     function renderizarBolinhasFracao(prefix) {
@@ -3053,9 +3013,9 @@
           grupoOcorrenciaAtual = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         }
         if (!dataGrupoAtual) {
-          dataGrupoAtual = new Date().toISOString().slice(0, 10);
+          dataGrupoAtual = d.dataISO || obterDataHojeISO();
         }
-        const regAtual = { ...d, grupoOcorrenciaId: grupoOcorrenciaAtual, dataISO: dataGrupoAtual };
+        const regAtual = { ...d, grupoOcorrenciaId: grupoOcorrenciaAtual, dataISO: dataGrupoAtual, dataPT: formatarDataPT(dataGrupoAtual) };
         if (idEmEdicao !== null) {
           const idx = registos.findIndex(x => x.id === idEmEdicao);
           if (idx !== -1) registos[idx] = regAtual;
@@ -3080,7 +3040,7 @@
             : `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
           dataGrupoAtual = (ultimo && ultimo.dataISO)
             ? ultimo.dataISO
-            : new Date().toISOString().slice(0, 10);
+            : (document.getElementById('dataOcorrencia').value || obterDataHojeISO());
         }
         mostrarToast('Pronto para associar novo interveniente na mesma ocorrência.');
       }
@@ -3851,16 +3811,16 @@
     }
 
     function guardarContexto() {
+      const dEl = document.getElementById('dataOcorrencia');
       const hEl = document.getElementById('horaOcorrencia');
+      dEl.dataset.touched = '1';
       hEl.dataset.touched = '1';
-      const danosDet = document.getElementById('danosDetalhe');
       localStorage.setItem(DB_CTX, JSON.stringify({
         tituloOcorrencia: lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'),
         detencao: detencaoAtual,
-        danos: danosAtual,
-        danosDetalhe: danosDet ? danosDet.value : '',
         nuipc: document.getElementById('nuipc').value,
         npp: document.getElementById('npp').value,
+        dataOcorrencia: dEl.value || obterDataHojeISO(),
         horaOcorrencia: hEl.value,
         qualidade: document.getElementById('qualidade').value,
         ocoDistrito: lerGeo('oco', 'distrito'),
@@ -3884,15 +3844,12 @@
       document.getElementById('bolinhaDetSim').classList.remove('selected');
       document.getElementById('bolinhaDetNao').classList.add('selected');
       document.getElementById('caixaDetencao').classList.remove('detido-ativo');
-      danosAtual = 'NAO';
-      document.getElementById('bolinhaDanosSim').classList.remove('selected');
-      document.getElementById('bolinhaDanosNao').classList.add('selected');
-      document.getElementById('caixaDanos').classList.remove('danos-ativo');
-      document.getElementById('boxDanosDetalhe').style.display = 'none';
-      document.getElementById('danosDetalhe').value = '';
       document.getElementById('nuipc').value = '';
       document.getElementById('npp').value = '';
       definirCardRecolhivel('boxProcesso', false);
+      const dEl = document.getElementById('dataOcorrencia');
+      delete dEl.dataset.touched;
+      dEl.value = obterDataHojeISO();
       const hEl = document.getElementById('horaOcorrencia');
       delete hEl.dataset.touched;
       hEl.value = new Date().toTimeString().slice(0, 5);
@@ -3929,24 +3886,14 @@
         document.getElementById('bolinhaDetNao').classList.add('selected');
         document.getElementById('caixaDetencao').classList.remove('detido-ativo');
       }
-      if (c.danos === 'SIM') {
-        danosAtual = 'SIM';
-        document.getElementById('bolinhaDanosSim').classList.add('selected');
-        document.getElementById('bolinhaDanosNao').classList.remove('selected');
-        document.getElementById('caixaDanos').classList.add('danos-ativo');
-        document.getElementById('boxDanosDetalhe').style.display = 'block';
-        document.getElementById('danosDetalhe').value = c.danosDetalhe || '';
-      } else {
-        danosAtual = 'NAO';
-        document.getElementById('bolinhaDanosSim').classList.remove('selected');
-        document.getElementById('bolinhaDanosNao').classList.add('selected');
-        document.getElementById('caixaDanos').classList.remove('danos-ativo');
-        document.getElementById('boxDanosDetalhe').style.display = 'none';
-        document.getElementById('danosDetalhe').value = '';
-      }
       if (c.nuipc) document.getElementById('nuipc').value = c.nuipc;
       if (c.npp) document.getElementById('npp').value = c.npp;
       if (c.nuipc || c.npp) definirCardRecolhivel('boxProcesso', true);
+      if (c.dataOcorrencia) {
+        const dEl = document.getElementById('dataOcorrencia');
+        dEl.value = c.dataOcorrencia;
+        dEl.dataset.touched = '1';
+      }
       if (c.horaOcorrencia) {
         const hEl = document.getElementById('horaOcorrencia');
         hEl.value = c.horaOcorrencia;
@@ -3990,6 +3937,7 @@
 
     function recolherDados() {
       const agora = new Date();
+      const dataOcoInput = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
       const ocoDist = lerGeo('oco', 'distrito');
       const ocoConc = lerGeo('oco', 'concelho');
       const ocoFreg = lerGeo('oco', 'freguesia');
@@ -4038,21 +3986,18 @@
       const condutorVeiculo = document.getElementById('condutorVeiculo').value.trim();
       const numCartaConducao = document.getElementById('numCartaConducao').value.trim();
       const observacoesVeiculo = document.getElementById('observacoesVeiculo').value.trim();
-      const danosDetalhe = danosAtual === 'SIM' ? document.getElementById('danosDetalhe').value.trim() : '';
 
       let grupoId = grupoOcorrenciaAtual;
-      let dataISOFinal = agora.toISOString().slice(0, 10);
+      let dataISOFinal = dataOcoInput;
       if (idEmEdicao !== null) {
         const regAntigo = registos.find(x => x.id === idEmEdicao);
         grupoId = (regAntigo && regAntigo.grupoOcorrenciaId) ? regAntigo.grupoOcorrenciaId : (`grp_${regAntigo ? regAntigo.id : Date.now()}`);
-        dataISOFinal = (idEmEdicao !== null && dataISOEmEdicao) ? dataISOEmEdicao : dataISOFinal;
+        dataISOFinal = dataOcoInput || dataISOEmEdicao || obterDataHojeISO();
       } else {
         if (!grupoId) {
           grupoId = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         }
-        if (dataGrupoAtual) {
-          dataISOFinal = dataGrupoAtual;
-        }
+        dataISOFinal = dataOcoInput || dataGrupoAtual || obterDataHojeISO();
       }
 
       return {
@@ -4060,14 +4005,13 @@
         tipoRegisto: 'INTERVENIENTE',
         grupoOcorrenciaId: grupoId,
         dataISO: dataISOFinal,
-        dataPT: (idEmEdicao !== null && dataPTEmEdicao) ? dataPTEmEdicao : formatarDataPT(dataISOFinal),
+        dataPT: formatarDataPT(dataISOFinal),
         horaPT: (idEmEdicao !== null && horaPTEmEdicao) ? horaPTEmEdicao : agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }),
         tituloOcorrencia: lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'),
         detencao: detencaoAtual,
-        danos: danosAtual,
-        danosDetalhe,
         nuipc: document.getElementById('nuipc').value.trim(),
         npp: document.getElementById('npp').value.trim(),
+        dataOcorrencia: dataISOFinal,
         horaOcorrencia: document.getElementById('horaOcorrencia').value,
         qualidade: document.getElementById('qualidade').value,
         ocoDist,
@@ -4236,25 +4180,15 @@
 
       await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', r.tituloOcorrencia || '');
       escolherDetencao(r.detencao === 'SIM' ? 'SIM' : 'NAO');
-      if (r.danos === 'SIM') {
-        danosAtual = 'SIM';
-        document.getElementById('bolinhaDanosSim').classList.add('selected');
-        document.getElementById('bolinhaDanosNao').classList.remove('selected');
-        document.getElementById('caixaDanos').classList.add('danos-ativo');
-        document.getElementById('boxDanosDetalhe').style.display = 'block';
-        document.getElementById('danosDetalhe').value = r.danosDetalhe || '';
-      } else {
-        danosAtual = 'NAO';
-        document.getElementById('bolinhaDanosSim').classList.remove('selected');
-        document.getElementById('bolinhaDanosNao').classList.add('selected');
-        document.getElementById('caixaDanos').classList.remove('danos-ativo');
-        document.getElementById('boxDanosDetalhe').style.display = 'none';
-        document.getElementById('danosDetalhe').value = '';
-      }
 
       document.getElementById('nuipc').value = r.nuipc || '';
       document.getElementById('npp').value = r.npp || '';
       definirCardRecolhivel('boxProcesso', Boolean(r.nuipc || r.npp));
+
+      const dataOcoVal = r.dataOcorrencia || r.dataISO || obterDataHojeISO();
+      const dEl = document.getElementById('dataOcorrencia');
+      dEl.value = dataOcoVal;
+      dEl.dataset.touched = '1';
 
       if (r.horaOcorrencia) {
         const hEl = document.getElementById('horaOcorrencia');
@@ -4382,6 +4316,19 @@
       popularHospitaisDoDistrito(dist, '');
     }
 
+    function atualizarEstadoTransportePorCategoria(categoria, isManual = false, forcarEstado = null) {
+      if (typeof forcarEstado === 'boolean') {
+        definirCardRecolhivel('boxTransporteHospitalar', forcarEstado);
+        return;
+      }
+      if (!categoria || isManual) {
+        definirCardRecolhivel('boxTransporteHospitalar', true);
+        return;
+      }
+      const recolher = CATEGORIAS_TRANSPORTE_RECOLHIDO_POR_DEFEITO.has(categoria);
+      definirCardRecolhivel('boxTransporteHospitalar', !recolher);
+    }
+
     function atualizarPostosProf(categoria, isManual = false, postoAtual = '') {
       const selP = document.getElementById('profPostoSelect');
       if (!selP) return;
@@ -4407,8 +4354,10 @@
         inp.value = '';
         inp.focus();
         atualizarPostosProf('', true);
+        atualizarEstadoTransportePorCategoria('', true);
       } else {
         atualizarPostosProf(selC.value, false);
+        atualizarEstadoTransportePorCategoria(selC.value, false);
       }
     }
 
@@ -4419,6 +4368,7 @@
       document.getElementById('profCategoriaSelect').value = '';
       voltarListaSimples('profPostoSelect', 'profPostoManual', 'wrapProfPosto', 'manWrapProfPosto');
       atualizarPostosProf('', false);
+      atualizarEstadoTransportePorCategoria('', false);
     }
 
     function atualizarDatalistEntidadesProf() {
@@ -4485,6 +4435,18 @@
       const isSim = profRecusaTransporte === 'SIM';
       document.getElementById('bolinhaRecusaSim').classList.toggle('selected', isSim);
       document.getElementById('bolinhaRecusaNao').classList.toggle('selected', !isSim);
+
+      const boxDestino = document.getElementById('camposDestinoHospital');
+      if (boxDestino) {
+        boxDestino.style.display = isSim ? 'none' : 'block';
+      }
+      if (isSim) {
+        document.getElementById('profHospDistrito').value = '';
+        voltarListaSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital');
+        popularHospitaisDoDistrito('', '');
+        document.getElementById('profEpisodio').value = '';
+        document.getElementById('profHoraEntrada').value = '';
+      }
     }
 
     function atualizarResumoAssociacaoProf() {
@@ -4585,17 +4547,20 @@
       const nomeProf = document.getElementById('profNome').value.trim();
       const identNum = document.getElementById('profIdentNum').value.trim();
       const viaturaProf = document.getElementById('profViatura').value.trim();
-      const horaBombeiros = document.getElementById('profHoraBombeiros').value;
+      const horaChegadaLocal = document.getElementById('profHoraChegadaLocal').value;
+      const horaContactoVitima = document.getElementById('profHoraContactoVitima').value;
       const contactos = profContactosValores.map(c => (c || '').trim()).filter(Boolean);
+      const danosDetalhe = profDanosAtual === 'SIM' ? document.getElementById('danosProfDetalhe').value.trim() : '';
       const vitimaNome = document.getElementById('profVitimaNome').value.trim();
-      const hospDistrito = document.getElementById('profHospDistrito').value;
-      const hospitalDestino = lerSeletorOuManual('profHospitalSelect', 'profHospitalManual', 'manWrapProfHospital');
-      const episodio = document.getElementById('profEpisodio').value.trim();
-      const horaEntrada = document.getElementById('profHoraEntrada').value;
+      const recusou = profRecusaTransporte === 'SIM';
+      const hospDistrito = recusou ? '' : document.getElementById('profHospDistrito').value;
+      const hospitalDestino = recusou ? '' : lerSeletorOuManual('profHospitalSelect', 'profHospitalManual', 'manWrapProfHospital');
+      const episodio = recusou ? '' : document.getElementById('profEpisodio').value.trim();
+      const horaEntrada = recusou ? '' : document.getElementById('profHoraEntrada').value;
       const obsProf = document.getElementById('profObservacoes').value.trim();
 
       let grupoFinal = profGrupoSelecionadoId;
-      let dataISOFinal = agora.toISOString().slice(0, 10);
+      let dataISOFinal = obterDataHojeISO();
       if (profIdEmEdicao !== null && profDataISOEmEdicao) {
         dataISOFinal = profDataISOEmEdicao;
       } else if (grupoFinal) {
@@ -4624,10 +4589,13 @@
         profNome: nomeProf,
         profIdentNum: identNum,
         profViatura: viaturaProf,
-        profHoraBombeiros: horaBombeiros,
+        profHoraChegadaLocal: horaChegadaLocal,
+        profHoraContactoVitima: horaContactoVitima,
         contactos,
         contacto1: contactos[0] || '',
-        profRecusaTransporte,
+        danos: profDanosAtual,
+        danosDetalhe,
+        profRecusaTransporte: recusou ? 'SIM' : 'NAO',
         profVitimaNome: vitimaNome,
         profVitimaLigadaId: profVitimaLigadaId || null,
         profHospDistrito: hospDistrito,
@@ -4658,9 +4626,10 @@
           'Associar e Gravar',
           () => finalizarGravarProfissional(dadosProf, abrirNovoMesmaOcc)
         );
-      } else {
-        finalizarGravarProfissional(dadosProf, abrirNovoMesmaOcc);
+        return;
       }
+
+      finalizarGravarProfissional(dadosProf, abrirNovoMesmaOcc);
     }
 
     function finalizarGravarProfissional(dadosProf, abrirNovoMesmaOcc) {
@@ -4680,116 +4649,138 @@
         profDataPTEmEdicao = null;
         profHoraPTEmEdicao = null;
         document.getElementById('bannerEdicaoProf').classList.remove('active');
-        limparFormularioProfissional(false);
-        mostrarToast('Registo profissional atualizado!');
+        mostrarToast('Registo de profissional atualizado.');
       } else {
         registos.unshift(dadosProf);
-        if (abrirNovoMesmaOcc) {
-          profGrupoSelecionadoId = dadosProf.grupoOcorrenciaId;
-          limparFormularioProfissional(true);
-          mostrarToast('Profissional gravado! Pronto para adicionar outro na mesma ocorrência.');
-        } else {
-          profGrupoSelecionadoId = null;
-          profOcorrenciaResumoTexto = 'Nenhuma (Registo independente)';
-          limparFormularioProfissional(false);
-          mostrarToast('Registo profissional gravado!');
-        }
+        mostrarToast(abrirNovoMesmaOcc ? 'Profissional gravado. Preencha o próximo.' : 'Registo de profissional gravado.');
       }
 
       localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
       atualizarContador();
       atualizarDatalistEntidadesProf();
-      atualizarResumoAssociacaoProf();
+
+      if (abrirNovoMesmaOcc) {
+        const grupoManter = dadosProf.grupoOcorrenciaId;
+        const resumoManter = profOcorrenciaResumoTexto;
+        limparFormularioProfissional(true);
+        profGrupoSelecionadoId = grupoManter;
+        profOcorrenciaResumoTexto = resumoManter;
+        atualizarResumoAssociacaoProf();
+      } else {
+        limparFormularioProfissional(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
-    function limparFormularioProfissional(manterGrupoAtual = false) {
-      if (!manterGrupoAtual) {
-        profGrupoSelecionadoId = null;
-        profOcorrenciaResumoTexto = 'Nenhuma (Registo independente)';
-      }
+    function limparFormularioProfissional(manterAssociacao = false) {
       profIdEmEdicao = null;
       profDataISOEmEdicao = null;
       profDataPTEmEdicao = null;
       profHoraPTEmEdicao = null;
-      profVitimaLigadaId = null;
       document.getElementById('bannerEdicaoProf').classList.remove('active');
+      if (!manterAssociacao) {
+        profGrupoSelecionadoId = null;
+        profOcorrenciaResumoTexto = 'Nenhuma (Registo independente)';
+      }
+      atualizarResumoAssociacaoProf();
 
       voltarListaProfCategoria();
       document.getElementById('profEntidade').value = '';
       document.getElementById('profNome').value = '';
       document.getElementById('profIdentNum').value = '';
       document.getElementById('profViatura').value = '';
-      document.getElementById('profHoraBombeiros').value = '';
+      document.getElementById('profHoraChegadaLocal').value = '';
+      document.getElementById('profHoraContactoVitima').value = '';
       renderizarContactosProf(['']);
-      escolherRecusaTransporte('NAO');
+      escolherDanosProf('NAO');
+
+      profVitimaLigadaId = null;
       document.getElementById('profVitimaNome').value = '';
       document.getElementById('profVitimaLigadaInfo').textContent = '';
-      popularDistritosHospital('');
+      escolherRecusaTransporte('NAO');
+      document.getElementById('profHospDistrito').value = '';
       voltarListaSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital');
+      popularHospitaisDoDistrito('', '');
       document.getElementById('profEpisodio').value = '';
       document.getElementById('profHoraEntrada').value = '';
       document.getElementById('profObservacoes').value = '';
-      atualizarResumoAssociacaoProf();
     }
 
     function cancelarEdicaoProf() {
       limparFormularioProfissional(false);
-      mostrarToast('Edição cancelada.');
+      mostrarToast('Edição de profissional cancelada.');
     }
 
     async function editarRegistoProfissional(r) {
+      abrirAba('profissionais');
       profIdEmEdicao = r.id;
       profDataISOEmEdicao = r.dataISO || null;
       profDataPTEmEdicao = r.dataPT || null;
       profHoraPTEmEdicao = r.horaPT || null;
-      profVitimaLigadaId = r.profVitimaLigadaId || null;
+      document.getElementById('bannerEdicaoProf').classList.add('active');
 
-      if (r.grupoOcorrenciaId && !r.grupoOcorrenciaId.startsWith('grp_prof_')) {
+      const temGrupoOcc = r.grupoOcorrenciaId && !String(r.grupoOcorrenciaId).startsWith('grp_prof_');
+      if (temGrupoOcc) {
         profGrupoSelecionadoId = r.grupoOcorrenciaId;
-        const ref = registos.find(x => x.grupoOcorrenciaId === r.grupoOcorrenciaId && x.tipoRegisto !== 'PROFISSIONAL');
-        profOcorrenciaResumoTexto = ref
-          ? `${ref.tituloOcorrencia || 'Ocorrência'} — ${ref.nome || '(Sem nome)'} (${ref.dataPT || ''})`
-          : `Ocorrência (${r.grupoOcorrenciaId})`;
+        const refOcc = registos.find(x => x.grupoOcorrenciaId === r.grupoOcorrenciaId && x.tipoRegisto !== 'PROFISSIONAL');
+        profOcorrenciaResumoTexto = refOcc
+          ? `${refOcc.tituloOcorrencia || 'Ocorrência'} — ${refOcc.nome || 'Sem nome'} (${refOcc.dataPT || ''})`
+          : `Ocorrência (${r.dataPT || ''})`;
       } else {
         profGrupoSelecionadoId = null;
         profOcorrenciaResumoTexto = 'Nenhuma (Registo independente)';
       }
       atualizarResumoAssociacaoProf();
 
-      document.getElementById('bannerEdicaoProf').classList.add('active');
-      await definirSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'wrapProfCategoria', 'manWrapProfCategoria', r.profCategoria || '');
-      const catIsMan = document.getElementById('manWrapProfCategoria').style.display !== 'none';
-      const catVal = lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria');
-      atualizarPostosProf(catVal, catIsMan, r.profPosto || '');
+      if (r.profCategoriaManualFlag) {
+        document.getElementById('wrapProfCategoria').style.display = 'none';
+        document.getElementById('manWrapProfCategoria').style.display = 'flex';
+        document.getElementById('profCategoriaManual').value = r.profCategoria || '';
+        atualizarPostosProf('', true, r.profPosto || '');
+        atualizarEstadoTransportePorCategoria('', true, true);
+      } else {
+        await definirSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'wrapProfCategoria', 'manWrapProfCategoria', r.profCategoria || '');
+        atualizarPostosProf(r.profCategoria || '', false, r.profPosto || '');
+        atualizarEstadoTransportePorCategoria(r.profCategoria || '', false, true);
+      }
 
       document.getElementById('profEntidade').value = r.profEntidade || '';
       document.getElementById('profNome').value = r.profNome || r.nome || '';
       document.getElementById('profIdentNum').value = r.profIdentNum || '';
       document.getElementById('profViatura').value = r.profViatura || '';
-      document.getElementById('profHoraBombeiros').value = r.profHoraBombeiros || '';
+      document.getElementById('profHoraChegadaLocal').value = r.profHoraChegadaLocal || '';
+      document.getElementById('profHoraContactoVitima').value = r.profHoraContactoVitima || '';
 
       const listaC = Array.isArray(r.contactos) && r.contactos.length
         ? [...r.contactos]
         : (r.contacto1 ? [r.contacto1] : ['']);
       renderizarContactosProf(listaC);
 
-      escolherRecusaTransporte(r.profRecusaTransporte === 'SIM' ? 'SIM' : 'NAO');
+      escolherDanosProf(r.danos === 'SIM' ? 'SIM' : 'NAO');
+      if (r.danos === 'SIM' && r.danosDetalhe) {
+        document.getElementById('danosProfDetalhe').value = r.danosDetalhe;
+      }
+
+      profVitimaLigadaId = r.profVitimaLigadaId || null;
       document.getElementById('profVitimaNome').value = r.profVitimaNome || '';
-      document.getElementById('profVitimaLigadaInfo').textContent = r.profVitimaNome
-        ? `Vítima: ${r.profVitimaNome}`
+      document.getElementById('profVitimaLigadaInfo').textContent = profVitimaLigadaId
+        ? `Ligado a registo ID ${profVitimaLigadaId}`
         : '';
 
-      popularDistritosHospital(r.profHospDistrito || '');
-      popularHospitaisDoDistrito(r.profHospDistrito || '', r.profHospitalDestino || '');
-      await definirSeletorOuManual('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital', r.profHospitalDestino || '');
-
-      document.getElementById('profEpisodio').value = r.profEpisodio || '';
-      document.getElementById('profHoraEntrada').value = r.profHoraEntrada || '';
+      escolherRecusaTransporte(r.profRecusaTransporte === 'SIM' ? 'SIM' : 'NAO');
+      if (r.profRecusaTransporte !== 'SIM') {
+        popularDistritosHospital(r.profHospDistrito || '');
+        popularHospitaisDoDistrito(r.profHospDistrito || '', r.profHospitalDestino || '');
+        if (r.profHospitalDestino) {
+          await definirSeletorOuManual('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital', r.profHospitalDestino);
+        }
+        document.getElementById('profEpisodio').value = r.profEpisodio || '';
+        document.getElementById('profHoraEntrada').value = r.profHoraEntrada || '';
+      }
       document.getElementById('profObservacoes').value = r.observacoes || '';
 
-      abrirAba('profissionais');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      mostrarToast('Profissional carregado para edição.');
+      mostrarToast('Registo de profissional carregado para edição.');
     }
 
     function limparPessoa() {
@@ -4798,28 +4789,27 @@
       dataPTEmEdicao = null;
       horaPTEmEdicao = null;
       document.getElementById('bannerEdicao').classList.remove('active');
-
       document.getElementById('nome').value = '';
       document.getElementById('dataNasc').value = '';
       document.getElementById('idade').value = '';
       voltarListaSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc');
       document.getElementById('cartaoProfEntidade').value = '';
-      document.getElementById('boxCartaoProfExtra').style.display = 'none';
+      atualizarCampoExtraCartaoProf();
       document.getElementById('numDoc').value = '';
       document.getElementById('validadeDoc').value = '';
       document.getElementById('emissaoDoc').value = '';
+      fotosDocumentoAtuais = [];
+      renderizarThumbsDoc();
       document.getElementById('pai').value = '';
       document.getElementById('mae').value = '';
       document.getElementById('nif').value = '';
       document.getElementById('nifMsg').textContent = '';
-      document.getElementById('nifMsg').className = 'nif-status';
       document.getElementById('niss').value = '';
       document.getElementById('utente').value = '';
       document.getElementById('profissao').value = '';
       voltarListaSimples('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf');
       voltarListaSimples('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes');
       voltarListaSimples('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'manWrapEstadoCivil');
-
       document.getElementById('origemNat').value = 'PT';
       alternarNaturalidade();
       document.getElementById('paisNat').value = '';
@@ -4834,7 +4824,6 @@
       escolhaMesmaMorada = '';
       document.getElementById('bolinhaSim').classList.remove('selected');
       document.getElementById('bolinhaNao').classList.remove('selected');
-      document.getElementById('caixaMesmaMorada').classList.remove('is-filled');
 
       popularDistritos('mor');
       ['manWrapMorDistrito', 'manWrapMorConcelho', 'manWrapMorFreguesia'].forEach(mw => {
@@ -4850,6 +4839,7 @@
 
       renderizarContactosDinamicos(['']);
 
+      definirCardRecolhivel('boxViatura', false);
       document.getElementById('tipoMatricula').value = 'PT';
       document.getElementById('matricula').value = '';
       voltarListaMarca();
@@ -4860,18 +4850,12 @@
       document.getElementById('condutorVeiculo').value = '';
       document.getElementById('numCartaConducao').value = '';
       document.getElementById('observacoesVeiculo').value = '';
-      definirCardRecolhivel('boxViatura', false);
 
       document.getElementById('observacoes').value = '';
-
-      fotosDocumentoAtuais = [];
-      renderizarThumbsDoc();
-
       for (const ex of cfg.extras) {
         const el = document.getElementById(`extra_${ex.id}`);
         if (el) el.value = '';
       }
-
       avaliarCoresObrigatorios();
     }
 
@@ -4881,173 +4865,68 @@
       return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
     }
 
-    function filtrarHoje() {
-      document.getElementById('filtroDataHist').value = new Date().toISOString().slice(0, 10);
-      renderizarHistorico();
-    }
-
-    function filtrarOntem() {
-      const ont = new Date(Date.now() - 86400000);
-      document.getElementById('filtroDataHist').value = ont.toISOString().slice(0, 10);
-      renderizarHistorico();
-    }
-
-    function limparFiltroData() {
-      document.getElementById('filtroDataHist').value = '';
-      renderizarHistorico();
-    }
-
     function atualizarContador() {
       document.getElementById('histCount').textContent = registos.length;
     }
 
-    function formatarTextoRegisto(r) {
-      if (r.tipoRegisto === 'PROFISSIONAL') {
-        const linhasProf = [
-          `Data/Hora: ${r.dataPT || ''} ${r.horaPT || ''}`,
-          `Tipo: Profissional`,
-          r.profCategoria ? `Categoria / Função: ${r.profCategoria}` : '',
-          r.profPosto ? `Cargo / Categoria / Posto: ${r.profPosto}` : '',
-          r.profEntidade ? `Entidade / Corporação / Unidade: ${r.profEntidade}` : '',
-          (r.profNome || r.nome) ? `Nome: ${r.profNome || r.nome}` : '',
-          r.profIdentNum ? `Identificação (Cédula / Mecanográfico / Cartão / NIP): ${r.profIdentNum}` : '',
-          r.profViatura ? `Viatura / Meio / Indicativo: ${r.profViatura}` : '',
-          r.profHoraBombeiros ? `Hora de Chegada dos Bombeiros ao Local: ${r.profHoraBombeiros}` : '',
-          (r.contactos && r.contactos.length) ? `Contactos: ${r.contactos.join(' / ')}` : '',
-          `Recusou transporte?: ${r.profRecusaTransporte === 'SIM' ? 'Sim' : 'Não'}`,
-          r.profVitimaNome ? `Vítima / Pessoa Transportada: ${r.profVitimaNome}` : '',
-          r.profHospDistrito ? `Distrito do Hospital: ${r.profHospDistrito}` : '',
-          r.profHospitalDestino ? `Hospital de Destino: ${r.profHospitalDestino}` : '',
-          r.profEpisodio ? `N.º de Episódio: ${r.profEpisodio}` : '',
-          r.profHoraEntrada ? `Hora de Entrada: ${r.profHoraEntrada}` : '',
-          r.observacoes ? `Observações: ${r.observacoes}` : ''
-        ];
-        return linhasProf.filter(Boolean).join('\n');
-      }
-
-      const linhas = [
-        `Data/Hora: ${r.dataPT || ''} ${r.horaPT || ''}`,
-        r.tituloOcorrencia ? `Título da Ocorrência: ${r.tituloOcorrencia}` : '',
-        `Detenção: ${r.detencao === 'SIM' ? 'SIM' : 'NÃO'}`,
-        `Danos: ${r.danos === 'SIM' ? ('SIM' + (r.danosDetalhe ? ` (${r.danosDetalhe})` : '')) : 'NÃO'}`,
-        r.nuipc ? `NUIPC: ${r.nuipc}` : '',
-        r.npp ? `NPP: ${r.npp}` : '',
-        r.horaOcorrencia ? `Hora da Ocorrência: ${r.horaOcorrencia}` : '',
-        r.localOcorrencia ? `Local da Ocorrência: ${r.localOcorrencia}` : '',
-        r.qualidade ? `Qualidade: ${r.qualidade}` : '',
-        r.nome ? `Nome Completo: ${r.nome}` : '',
-        r.dataNasc ? `Data de Nascimento: ${formatarDataPT(r.dataNasc)}` : '',
-        r.idade ? `Idade Atual: ${r.idade}` : '',
-        r.tipoDoc ? `Tipo de Documento: ${r.tipoDoc}` : '',
-        r.cartaoProfEntidade ? `Entidade / Ordem / Função: ${r.cartaoProfEntidade}` : '',
-        r.numDoc ? `N.º do Documento: ${r.numDoc}` : '',
-        r.validadeDoc ? `Validade do Documento: ${formatarDataPT(r.validadeDoc)}` : '',
-        r.emissaoDoc ? `Emissão do Documento: ${formatarDataPT(r.emissaoDoc)}` : '',
-        r.pai ? `Filiação — Pai: ${r.pai}` : '',
-        r.mae ? `Filiação — Mãe: ${r.mae}` : '',
-        r.nif ? `NIF: ${r.nif}` : '',
-        r.niss ? `N.º Segurança Social: ${r.niss}` : '',
-        r.utente ? `N.º de Utente: ${r.utente}` : '',
-        r.profissao ? `Profissão: ${r.profissao}` : '',
-        r.situacaoProfissional ? `Situação Profissional: ${r.situacaoProfissional}` : '',
-        r.habilitacoes ? `Habilitações Literárias: ${r.habilitacoes}` : '',
-        r.estadoCivil ? `Estado Civil: ${r.estadoCivil}` : '',
-        r.naturalidade ? `Naturalidade: ${r.naturalidade}` : '',
-        r.mesmaMoradaOcorrencia ? `Morada igual à da ocorrência: ${r.mesmaMoradaOcorrencia}` : '',
-        r.morada ? `Morada Completa: ${r.morada}` : '',
-        (r.contactos && r.contactos.length)
-          ? r.contactos.map((c, idx) => `Contacto ${idx + 1}: ${c}`).join('\n')
-          : ([r.contacto1 ? `Contacto 1: ${r.contacto1}` : '', r.contacto2 ? `Contacto 2: ${r.contacto2}` : ''].filter(Boolean).join('\n')),
-        r.matricula ? `Matrícula: ${r.matricula}` : '',
-        r.marca ? `Marca: ${r.marca}` : '',
-        r.modelo ? `Modelo: ${r.modelo}` : '',
-        r.cor ? `Cor: ${r.cor}` : '',
-        r.seguradora ? `Companhia de Seguro: ${r.seguradora}` : '',
-        r.apolice ? `N.º de Apólice: ${r.apolice}` : '',
-        r.condutorVeiculo ? `Condutor: ${r.condutorVeiculo}` : '',
-        r.numCartaConducao ? `N.º Carta de Condução: ${r.numCartaConducao}` : '',
-        r.observacoesVeiculo ? `Observações sobre o Veículo: ${r.observacoesVeiculo}` : '',
-        r.observacoes ? `Observações da Ocorrência: ${r.observacoes}` : ''
-      ];
-      for (const ex of cfg.extras) {
-        if (r.extras && r.extras[ex.id]) linhas.push(`${ex.titulo}: ${r.extras[ex.id]}`);
-      }
-      return linhas.filter(Boolean).join('\n');
+    function filtrarHoje() {
+      const el = document.getElementById('filtroDataHist');
+      delete el.dataset.userCleared;
+      el.value = obterDataHojeISO();
+      renderizarHistorico();
     }
 
-    function copiarRegisto(ev, id) {
-      ev.stopPropagation();
-      const r = registos.find(x => x.id === id);
-      if (!r) return;
-      navigator.clipboard.writeText(formatarTextoRegisto(r))
-        .then(() => mostrarToast('Copiado!'))
-        .catch(() => mostrarToast('Falha ao copiar.'));
+    function filtrarOntem() {
+      const el = document.getElementById('filtroDataHist');
+      delete el.dataset.userCleared;
+      el.value = deslocarDataISO(obterDataHojeISO(), -1);
+      renderizarHistorico();
     }
 
-    async function partilharRegisto(ev, id) {
-      ev.stopPropagation();
-      const r = registos.find(x => x.id === id);
-      if (!r) return;
-      const texto = formatarTextoRegisto(r);
-      const fotos = Array.isArray(r.fotosDoc) ? r.fotosDoc : [];
-
-      if (navigator.share) {
-        try {
-          const shareData = { title: 'Identificação SIP', text: texto };
-          if (fotos.length > 0 && navigator.canShare) {
-            const files = [];
-            for (let i = 0; i < fotos.length; i++) {
-              const resp = await fetch(fotos[i]);
-              const blob = await resp.blob();
-              files.push(new File([blob], `documento_${i + 1}.jpg`, { type: 'image/jpeg' }));
-            }
-            if (navigator.canShare({ files })) {
-              shareData.files = files;
-            }
-          }
-          await navigator.share(shareData);
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-      copiarRegisto(ev, id);
+    function recuarUmDiaHistorico() {
+      const el = document.getElementById('filtroDataHist');
+      delete el.dataset.userCleared;
+      const atual = el.value || obterDataHojeISO();
+      el.value = deslocarDataISO(atual, -1);
+      renderizarHistorico();
     }
 
-    function apagarRegisto(ev, id) {
-      ev.stopPropagation();
-      abrirModalConfirmar(
-        'Apagar registo',
-        'Tem a certeza de que pretende apagar este registo do histórico? Esta ação não pode ser anulada.',
-        'Apagar',
-        () => {
-          registos = registos.filter(x => x.id !== id);
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
-          atualizarContador();
-          renderizarHistorico();
-          mostrarToast('Registo apagado.');
-        }
-      );
+    function limparFiltroData() {
+      const el = document.getElementById('filtroDataHist');
+      el.dataset.userCleared = '1';
+      el.value = '';
+      renderizarHistorico();
     }
 
-    function desassociarRegistoDoGrupo(ev, id) {
-      ev.stopPropagation();
-      const r = registos.find(x => x.id === id);
-      if (!r) return;
-      abrirModalConfirmar(
-        'Desassociar da ocorrência',
-        `Deseja desassociar "${r.nome || 'este registo'}" desta ocorrência e torná-lo independente?`,
-        'Desassociar',
-        () => {
-          r.grupoOcorrenciaId = `grp_ind_${r.id}_${Date.now().toString(36)}`;
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
-          renderizarHistorico();
-          mostrarToast('Registo desassociado da ocorrência.');
-        }
-      );
+    function renderizarExtrasNoFormulario() {
+      const cont = document.getElementById('camposExtraContainer');
+      cont.innerHTML = cfg.extras.map(ex => `
+        <div class="field" style="margin-top:8px;">
+          <label for="extra_${ex.id}">${ex.titulo}</label>
+          ${ex.tipo === 'textarea'
+            ? `<textarea id="extra_${ex.id}" rows="2"></textarea>`
+            : `<input type="text" id="extra_${ex.id}" />`}
+        </div>
+      `).join('');
     }
 
-    function abrirModalAssociar(ev, id) {
+    function abrirFotoAmpliada(src, nomeFicheiro = 'documento.jpg') {
+      document.getElementById('imgAmpliada').src = src;
+      const dl = document.getElementById('btnDownloadAmpliada');
+      dl.href = src;
+      dl.download = nomeFicheiro;
+      document.getElementById('modalFoto').classList.add('open');
+    }
+
+    function fecharModalFoto() {
+      document.getElementById('modalFoto').classList.remove('open');
+    }
+
+    function linhaHist(pergunta, resposta, classeExtra = '') {
+      return `<div class="hist-linha ${classeExtra}"><span class="hist-pergunta">${pergunta}:</span> ${resposta}</div>`;
+    }
+
+    function abrirSeletorAssociar(ev, id) {
       ev.stopPropagation();
       modoModalAssociar = 'historico';
       registoParaAssociarId = id;
@@ -5066,637 +4945,413 @@
       const q = (document.getElementById('pesquisaAssociar').value || '').trim().toLowerCase();
       const cont = document.getElementById('listaOpcoesAssociar');
 
-      const gruposMap = new Map();
-      for (const item of registos) {
-        if (modoModalAssociar === 'historico' && item.id === registoParaAssociarId) continue;
-        const gId = item.grupoOcorrenciaId || `single_${item.id}`;
-        if (!gruposMap.has(gId)) {
-          gruposMap.set(gId, {
-            grupoId: gId,
-            dataPT: item.dataPT || '',
-            horaOcorrencia: item.horaOcorrencia || item.horaPT || '',
-            titulo: item.tituloOcorrencia || (item.tipoRegisto === 'PROFISSIONAL' ? 'Registo Profissional' : 'Ocorrência'),
-            local: item.localOcorrencia || '',
-            nuipc: item.nuipc || '',
-            npp: item.npp || '',
-            pessoas: []
-          });
+      if (modoModalAssociar === 'prof_form') {
+        const gruposMap = new Map();
+        for (const r of registos) {
+          const gid = r.grupoOcorrenciaId || `reg_${r.id}`;
+          if (!gruposMap.has(gid)) {
+            gruposMap.set(gid, {
+              grupoId: gid,
+              dataPT: r.dataPT || '',
+              hora: r.horaOcorrencia || r.horaPT || '',
+              titulo: r.tituloOcorrencia || 'Ocorrência',
+              local: r.localOcorrencia || '',
+              nuipc: r.nuipc || '',
+              npp: r.npp || '',
+              nomes: []
+            });
+          }
+          const g = gruposMap.get(gid);
+          if (r.tipoRegisto !== 'PROFISSIONAL' && r.nome) {
+            g.nomes.push(`${r.nome}${r.qualidade ? ' (' + r.qualidade + ')' : ''}`);
+          }
+          if (!g.local && r.localOcorrencia) g.local = r.localOcorrencia;
+          if (!g.nuipc && r.nuipc) g.nuipc = r.nuipc;
+          if (!g.npp && r.npp) g.npp = r.npp;
         }
-        gruposMap.get(gId).pessoas.push(item.nome || '(Sem nome)');
+
+        const listaGrupos = Array.from(gruposMap.values()).filter(g => {
+          if (!q) return true;
+          const texto = [g.titulo, g.local, g.nuipc, g.npp, g.dataPT, ...g.nomes].join(' ').toLowerCase();
+          return texto.includes(q);
+        });
+
+        if (!listaGrupos.length) {
+          cont.innerHTML = '<div style="font-size:0.84rem; color:#64748b; padding:8px;">Sem ocorrências encontradas.</div>';
+          return;
+        }
+
+        cont.innerHTML = listaGrupos.slice(0, 25).map(g => {
+          const pessoasTxt = g.nomes.length ? g.nomes.join(', ') : 'Registo sem civil listado';
+          const resumoEsc = `${g.titulo} — ${pessoasTxt} (${g.dataPT})`.replace(/'/g, "\\'");
+          return `
+            <div class="assoc-item" onclick="selecionarGrupoParaProfForm('${g.grupoId}', '${resumoEsc}')">
+              <div style="font-weight:800; font-size:0.88rem; color:#1e3a8a;">
+                ${g.titulo} <span style="font-weight:600; color:#475569;">• ${g.dataPT} ${g.hora ? '• ' + g.hora : ''}</span>
+              </div>
+              <div style="font-size:0.8rem; color:#0f172a; margin-top:2px;">${pessoasTxt}</div>
+              <div style="font-size:0.76rem; color:#475569;">${g.local || 'Sem local'} ${g.nuipc ? '• NUIPC: ' + g.nuipc : ''}</div>
+            </div>
+          `;
+        }).join('');
+        return;
       }
 
-      const candidatos = Array.from(gruposMap.values()).filter(g => {
+      const candidatos = registos.filter(x => {
+        if (x.id === registoParaAssociarId) return false;
         if (!q) return true;
-        const blob = [g.titulo, g.local, g.nuipc, g.npp, g.dataPT, ...g.pessoas].join(' ').toLowerCase();
+        const blob = [x.nome, x.tituloOcorrencia, x.localOcorrencia, x.nuipc, x.npp, x.matricula, x.qualidade].join(' ').toLowerCase();
         return blob.includes(q);
       });
 
       if (!candidatos.length) {
-        cont.innerHTML = '<div style="font-size:0.84rem; color:#64748b; padding:8px;">Nenhuma ocorrência encontrada para associar.</div>';
+        cont.innerHTML = '<div style="font-size:0.84rem; color:#64748b; padding:8px;">Sem outros registos encontrados.</div>';
         return;
       }
 
-      cont.innerHTML = candidatos.slice(0, 20).map(g => {
-        const resumoPessoas = g.pessoas.join(', ');
-        const rotuloOcc = `${g.titulo} — ${resumoPessoas} (${g.dataPT || ''})`;
-        return `
-          <div class="assoc-item" onclick="confirmarAssociacaoDestino('${g.grupoId.replace(/'/g, "\\'")}', '${rotuloOcc.replace(/'/g, "\\'")}')">
-            <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">
-              ${g.titulo} <span style="font-weight:600; color:#475569;">(${g.dataPT || ''} ${g.horaOcorrencia ? '• ' + g.horaOcorrencia : ''})</span>
-            </div>
-            <div style="font-size:0.8rem; color:#1e3a8a; font-weight:700;">Registos: ${resumoPessoas}</div>
-            ${g.local ? `<div style="font-size:0.78rem; color:#334155;">Local: ${g.local}</div>` : ''}
-            ${(g.nuipc || g.npp) ? `<div style="font-size:0.76rem; color:#475569;">${[g.nuipc ? 'NUIPC: ' + g.nuipc : '', g.npp ? 'NPP: ' + g.npp : ''].filter(Boolean).join(' • ')}</div>` : ''}
+      cont.innerHTML = candidatos.slice(0, 25).map(c => `
+        <div class="assoc-item" onclick="confirmarAssociarRegisto(${c.id})">
+          <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">
+            ${c.nome || '(Sem nome)'} <span style="font-weight:600; color:#1d4ed8;">(${c.qualidade || c.tipoRegisto || 'Registo'})</span>
           </div>
-        `;
-      }).join('');
+          <div style="font-size:0.78rem; color:#334155;">
+            ${c.dataPT || ''} ${c.horaOcorrencia ? '• ' + c.horaOcorrencia : ''} ${c.tituloOcorrencia ? '• ' + c.tituloOcorrencia : ''}
+          </div>
+          <div style="font-size:0.76rem; color:#64748b;">
+            ${c.localOcorrencia || 'Sem local'} ${c.nuipc ? '• NUIPC: ' + c.nuipc : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
-    function confirmarAssociacaoDestino(grupoDestinoId, rotuloDestino) {
-      const modoAtual = modoModalAssociar;
-      const regId = registoParaAssociarId;
+    function selecionarGrupoParaProfForm(grupoId, resumo) {
       fecharModalAssociar();
+      profGrupoSelecionadoId = grupoId;
+      profOcorrenciaResumoTexto = resumo;
+      atualizarResumoAssociacaoProf();
+      mostrarToast('Ocorrência escolhida (será confirmada ao gravar).');
+    }
 
-      if (modoAtual === 'prof_form') {
-        abrirModalConfirmar(
-          'Confirmar Associação à Ocorrência',
-          `Confirma associar este registo profissional à ocorrência "${rotuloDestino}"?`,
-          'Confirmar Associação',
-          () => {
-            profGrupoSelecionadoId = grupoDestinoId;
-            profOcorrenciaResumoTexto = rotuloDestino;
-            atualizarResumoAssociacaoProf();
-            mostrarToast('Ocorrência associada com confirmação.');
-          }
-        );
-        return;
-      }
+    function confirmarAssociarRegisto(alvoId) {
+      const origemId = registoParaAssociarId;
+      const origem = registos.find(x => x.id === origemId);
+      const destino = registos.find(x => x.id === alvoId);
+      if (!origem || !destino) return;
 
-      const r = registos.find(x => x.id === regId);
-      if (!r) return;
+      fecharModalAssociar();
+      const nomeOrigem = origem.nome || origem.profCategoria || '(Sem nome)';
+      const nomeDestino = destino.nome || destino.tituloOcorrencia || '(Sem nome)';
 
       abrirModalConfirmar(
+        'Confirmar Associação à Ocorrência',
+        `Confirma associar "${nomeOrigem}" à ocorrência de "${nomeDestino}" (${destino.tituloOcorrencia || 'Ocorrência'} • ${destino.dataPT || ''})?`,
         'Confirmar Associação',
-        `Confirma associar "${r.nome || 'este registo'}" à ocorrência "${rotuloDestino}"?`,
-        'Associar',
         () => {
-          r.grupoOcorrenciaId = grupoDestinoId;
-          const ref = registos.find(x => x.grupoOcorrenciaId === grupoDestinoId && x.id !== r.id);
-          if (ref && ref.dataISO) {
-            r.dataISO = ref.dataISO;
-            r.dataPT = ref.dataPT || formatarDataPT(ref.dataISO);
+          const grupoDestino = destino.grupoOcorrenciaId || `grp_${destino.id}`;
+          destino.grupoOcorrenciaId = grupoDestino;
+          origem.grupoOcorrenciaId = grupoDestino;
+
+          if (destino.dataISO) {
+            origem.dataISO = destino.dataISO;
+            origem.dataPT = formatarDataPT(destino.dataISO);
           }
+
+          if (origem.tipoRegisto !== 'PROFISSIONAL') {
+            if (!origem.tituloOcorrencia && destino.tituloOcorrencia) origem.tituloOcorrencia = destino.tituloOcorrencia;
+            if (!origem.nuipc && destino.nuipc) origem.nuipc = destino.nuipc;
+            if (!origem.npp && destino.npp) origem.npp = destino.npp;
+            if (!origem.horaOcorrencia && destino.horaOcorrencia) origem.horaOcorrencia = destino.horaOcorrencia;
+            if (!origem.localOcorrencia && destino.localOcorrencia) {
+              origem.localOcorrencia = destino.localOcorrencia;
+              origem.ocoDist = destino.ocoDist || '';
+              origem.ocoConc = destino.ocoConc || '';
+              origem.ocoFreg = destino.ocoFreg || '';
+              origem.ocoRua = destino.ocoRua || '';
+              origem.ocoPorta = destino.ocoPorta || '';
+              origem.ocoAndar = destino.ocoAndar || '';
+              origem.ocoCP = destino.ocoCP || '';
+            }
+          }
+
           localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
           renderizarHistorico();
-          mostrarToast('Registo associado à ocorrência!');
+          mostrarToast('Registo associado com confirmação.');
         }
       );
     }
 
-    function abrirFotoAmpliada(ev, src) {
+    function desassociarDoGrupo(ev, id) {
       ev.stopPropagation();
-      document.getElementById('imgAmpliada').src = src;
-      document.getElementById('btnDownloadAmpliada').href = src;
-      document.getElementById('modalFoto').classList.add('open');
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      const nomeReg = r.nome || r.profCategoria || 'este registo';
+      abrirModalConfirmar(
+        'Desassociar da Ocorrência',
+        `Deseja remover "${nomeReg}" deste agrupamento de ocorrência e deixá-lo como registo independente?`,
+        'Desassociar',
+        () => {
+          r.grupoOcorrenciaId = (r.tipoRegisto === 'PROFISSIONAL' ? 'grp_prof_' : 'grp_') + r.id;
+          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          renderizarHistorico();
+          mostrarToast('Registo desassociado.');
+        }
+      );
     }
 
-    function fecharModalFoto() {
-      document.getElementById('modalFoto').classList.remove('open');
+    function eliminarRegisto(ev, id) {
+      ev.stopPropagation();
+      const r = registos.find(x => x.id === id);
+      const nomeReg = (r && (r.nome || r.profCategoria)) ? (r.nome || r.profCategoria) : 'este registo';
+      abrirModalConfirmar(
+        'Eliminar Registo',
+        `Tem a certeza de que pretende eliminar permanentemente o registo de "${nomeReg}"? Esta ação não pode ser anulada.`,
+        'Eliminar',
+        () => {
+          registos = registos.filter(x => x.id !== id);
+          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          atualizarContador();
+          renderizarHistorico();
+          mostrarToast('Registo eliminado.');
+        }
+      );
     }
 
-    function renderizarCardIndividual(r, permitirDesassociar = false) {
-      const isProf = r.tipoRegisto === 'PROFISSIONAL';
-      const isDetido = !isProf && r.detencao === 'SIM';
-      const isDanos = !isProf && r.danos === 'SIM';
-      const fotos = Array.isArray(r.fotosDoc) ? r.fotosDoc : [];
-      const contactos = Array.isArray(r.contactos) && r.contactos.length
+    function construirCartaoRegisto(r, qtdNoGrupo = 1) {
+      if (r.tipoRegisto === 'PROFISSIONAL') {
+        const contactosProf = Array.isArray(r.contactos) && r.contactos.length
+          ? r.contactos.join(' / ')
+          : (r.contacto1 || '');
+        const linhasProf = [];
+        linhasProf.push(linhaHist('Data / Hora do Registo', `${r.dataPT || ''} às ${r.horaPT || ''}`));
+        if (r.profCategoria) linhasProf.push(linhaHist('Categoria / Função', r.profCategoria));
+        if (r.profPosto) linhasProf.push(linhaHist('Cargo / Categoria / Posto', r.profPosto));
+        if (r.profEntidade) linhasProf.push(linhaHist('Entidade / Corporação / Unidade', r.profEntidade));
+        if (r.profNome || r.nome) linhasProf.push(linhaHist('Nome', r.profNome || r.nome));
+        if (r.profIdentNum) linhasProf.push(linhaHist('Cédula / N.º Mecanográfico / Cartão / NIP', r.profIdentNum));
+        if (r.profViatura) linhasProf.push(linhaHist('Viatura / Meio / Indicativo', r.profViatura));
+        if (r.profHoraChegadaLocal) linhasProf.push(linhaHist('Hora de Chegada ao Local', r.profHoraChegadaLocal));
+        if (r.profHoraContactoVitima) linhasProf.push(linhaHist('Hora de Contacto com a Vítima', r.profHoraContactoVitima));
+        if (contactosProf) linhasProf.push(linhaHist('Contacto Telefónico', contactosProf));
+        if (r.danos === 'SIM') {
+          linhasProf.push(linhaHist('Danos', r.danosDetalhe ? `Sim — ${r.danosDetalhe}` : 'Sim', 'hist-detido-destaque'));
+        } else {
+          linhasProf.push(linhaHist('Danos', 'Não'));
+        }
+        if (r.profRecusaTransporte === 'SIM') {
+          linhasProf.push(linhaHist('Recusou transporte', 'Sim', 'hist-detido-destaque'));
+        } else {
+          linhasProf.push(linhaHist('Recusou transporte', 'Não'));
+          if (r.profHospDistrito) linhasProf.push(linhaHist('Distrito do Hospital', r.profHospDistrito));
+          if (r.profHospitalDestino) linhasProf.push(linhaHist('Hospital de Destino', r.profHospitalDestino));
+          if (r.profEpisodio) linhasProf.push(linhaHist('N.º de Episódio', r.profEpisodio));
+          if (r.profHoraEntrada) linhasProf.push(linhaHist('Hora de Entrada', r.profHoraEntrada));
+        }
+        if (r.profVitimaNome) linhasProf.push(linhaHist('Vítima / Pessoa Transportada', r.profVitimaNome));
+        if (r.observacoes) linhasProf.push(linhaHist('Observações', r.observacoes));
+
+        const tituloTopoProf = [r.profCategoria, r.profPosto, r.profNome || r.nome].filter(Boolean).join(' — ') || 'Profissional';
+        const subTopoProf = [r.profEntidade, r.profViatura, r.profHospitalDestino ? 'Hospital: ' + r.profHospitalDestino : ''].filter(Boolean).join(' • ');
+
+        return `
+          <div class="hist-compact prof-card" onclick="this.classList.toggle('open')">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div>
+                  <span class="hist-tipo-tag tag-prof">PROFISSIONAL</span>
+                  <span class="hist-badge-prof">${r.profCategoria || 'Profissional'}</span>
+                  ${r.danos === 'SIM' ? '<span class="hist-badge-detido">DANOS</span>' : ''}
+                  ${r.profRecusaTransporte === 'SIM' ? '<span class="hist-badge-detido">RECUSOU TRANSPORTE</span>' : ''}
+                </div>
+                <div style="font-weight:800; font-size:0.98rem; color:#0f172a;">${tituloTopoProf}</div>
+                <div style="font-size:0.8rem; color:#1e293b; font-weight:600;">
+                  ${r.dataPT || ''} às ${r.horaPT || ''} ${subTopoProf ? '• ' + subTopoProf : ''}
+                </div>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+                <button type="button" class="btn btn-accent btn-sm" onclick="abrirSeletorAssociar(event, ${r.id})">Associar</button>
+                ${qtdNoGrupo > 1 ? `<button type="button" class="btn btn-warning btn-sm" onclick="desassociarDoGrupo(event, ${r.id})">Desassociar</button>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" onclick="editarRegisto(event, ${r.id})">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="eliminarRegisto(event, ${r.id})">Apagar</button>
+              </div>
+            </div>
+            <div class="hist-expanded">${linhasProf.join('')}</div>
+          </div>
+        `;
+      }
+
+      const linhas = [];
+      if (r.tituloOcorrencia) linhas.push(linhaHist('Título da Ocorrência', r.tituloOcorrencia));
+      linhas.push(linhaHist('Detenção', r.detencao === 'SIM' ? 'Sim' : 'Não', r.detencao === 'SIM' ? 'hist-detido-destaque' : ''));
+      if (r.nuipc) linhas.push(linhaHist('NUIPC', r.nuipc));
+      if (r.npp) linhas.push(linhaHist('NPP', r.npp));
+      const dataOcoExib = r.dataOcorrencia ? formatarDataPT(r.dataOcorrencia) : (r.dataPT || '');
+      if (dataOcoExib) linhas.push(linhaHist('Data da Ocorrência', dataOcoExib));
+      if (r.horaOcorrencia) linhas.push(linhaHist('Hora da Ocorrência', r.horaOcorrencia));
+      if (r.localOcorrencia) linhas.push(linhaHist('Local da Ocorrência', r.localOcorrencia));
+      if (r.qualidade) linhas.push(linhaHist('Qualidade', r.qualidade));
+      if (r.nome) linhas.push(linhaHist('Nome Completo', r.nome));
+      if (r.dataNasc) linhas.push(linhaHist('Data de Nascimento', formatarDataPT(r.dataNasc)));
+      if (r.idade) linhas.push(linhaHist('Idade Atual', r.idade));
+      if (r.tipoDoc) linhas.push(linhaHist('Tipo de Documento', r.tipoDoc));
+      if (r.cartaoProfEntidade) linhas.push(linhaHist('Entidade / Ordem / Função do Cartão', r.cartaoProfEntidade));
+      if (r.numDoc) linhas.push(linhaHist('N.º do Documento', r.numDoc));
+      if (r.validadeDoc) linhas.push(linhaHist('Validade do Documento', formatarDataPT(r.validadeDoc)));
+      if (r.emissaoDoc) linhas.push(linhaHist('Emissão do Documento', formatarDataPT(r.emissaoDoc)));
+      if (r.pai) linhas.push(linhaHist('Filiação — Pai', r.pai));
+      if (r.mae) linhas.push(linhaHist('Filiação — Mãe', r.mae));
+      if (!r.pai && !r.mae && r.filiacao) linhas.push(linhaHist('Filiação', r.filiacao));
+      if (r.nif) linhas.push(linhaHist('NIF', r.nif));
+      if (r.niss) linhas.push(linhaHist('N.º Segurança Social', r.niss));
+      if (r.utente) linhas.push(linhaHist('N.º de Utente', r.utente));
+      if (r.profissao) linhas.push(linhaHist('Profissão', r.profissao));
+      if (r.situacaoProfissional) linhas.push(linhaHist('Situação Profissional', r.situacaoProfissional));
+      if (r.habilitacoes) linhas.push(linhaHist('Habilitações Literárias', r.habilitacoes));
+      if (r.estadoCivil) linhas.push(linhaHist('Estado Civil', r.estadoCivil));
+      if (r.naturalidade) linhas.push(linhaHist('Naturalidade', r.naturalidade));
+      if (r.mesmaMoradaOcorrencia) linhas.push(linhaHist('A morada de residência é a mesma morada do local da ocorrência?', r.mesmaMoradaOcorrencia === 'SIM' ? 'Sim' : 'Não'));
+      if (r.morada) linhas.push(linhaHist('Morada Completa', r.morada));
+
+      const listaContactos = Array.isArray(r.contactos) && r.contactos.length
         ? r.contactos
         : [r.contacto1, r.contacto2].filter(Boolean);
+      listaContactos.forEach((cVal, idxC) => {
+        linhas.push(linhaHist(`Contacto ${idxC + 1}`, cVal));
+      });
 
-      const linhasDetalhe = isProf ? [
-        ['Categoria / Função', r.profCategoria],
-        ['Cargo / Categoria / Posto', r.profPosto],
-        ['Entidade / Corporação / Unidade', r.profEntidade],
-        ['Nome', r.profNome || r.nome],
-        ['Identificação (Cédula / Mecanográfico / Cartão / NIP)', r.profIdentNum],
-        ['Viatura / Meio / Indicativo', r.profViatura],
-        ['Hora de Chegada dos Bombeiros ao Local', r.profHoraBombeiros],
-        ['Contactos', contactos.join(' / ')],
-        ['Recusou transporte?', r.profRecusaTransporte === 'SIM' ? 'Sim' : 'Não'],
-        ['Vítima / Pessoa Transportada', r.profVitimaNome],
-        ['Distrito do Hospital', r.profHospDistrito],
-        ['Hospital de Destino', r.profHospitalDestino],
-        ['N.º de Episódio', r.profEpisodio],
-        ['Hora de Entrada', r.profHoraEntrada],
-        ['Observações', r.observacoes]
-      ] : [
-        ['Título da Ocorrência', r.tituloOcorrencia],
-        ['Detenção', r.detencao === 'SIM' ? 'SIM' : 'NÃO'],
-        ['Danos', r.danos === 'SIM' ? ('SIM' + (r.danosDetalhe ? ` (${r.danosDetalhe})` : '')) : 'NÃO'],
-        ['NUIPC', r.nuipc],
-        ['NPP', r.npp],
-        ['Hora da Ocorrência', r.horaOcorrencia],
-        ['Local da Ocorrência', r.localOcorrencia],
-        ['Qualidade', r.qualidade],
-        ['Nome Completo', r.nome],
-        ['Data de Nascimento', r.dataNasc ? formatarDataPT(r.dataNasc) : ''],
-        ['Idade Atual', r.idade],
-        ['Tipo de Documento', r.tipoDoc],
-        ['Entidade / Ordem / Função', r.cartaoProfEntidade],
-        ['N.º do Documento', r.numDoc],
-        ['Validade do Documento', r.validadeDoc ? formatarDataPT(r.validadeDoc) : ''],
-        ['Emissão do Documento', r.emissaoDoc ? formatarDataPT(r.emissaoDoc) : ''],
-        ['Filiação — Pai', r.pai],
-        ['Filiação — Mãe', r.mae],
-        ['NIF', r.nif],
-        ['N.º Segurança Social', r.niss],
-        ['N.º de Utente', r.utente],
-        ['Profissão', r.profissao],
-        ['Situação Profissional', r.situacaoProfissional],
-        ['Habilitações Literárias', r.habilitacoes],
-        ['Estado Civil', r.estadoCivil],
-        ['Naturalidade', r.naturalidade],
-        ['Morada igual à ocorrência', r.mesmaMoradaOcorrencia],
-        ['Morada Completa', r.morada],
-        ...contactos.map((c, idx) => [`Contacto ${idx + 1}`, c]),
-        ['Matrícula', r.matricula],
-        ['Marca', r.marca],
-        ['Modelo', r.modelo],
-        ['Cor', r.cor],
-        ['Companhia de Seguro', r.seguradora],
-        ['N.º de Apólice', r.apolice],
-        ['Condutor', r.condutorVeiculo],
-        ['N.º Carta de Condução', r.numCartaConducao],
-        ['Observações sobre o Veículo', r.observacoesVeiculo],
-        ['Observações da Ocorrência', r.observacoes],
-        ...cfg.extras
-          .filter(ex => r.extras && r.extras[ex.id])
-          .map(ex => [ex.titulo, r.extras[ex.id]])
-      ];
+      if (r.matricula) linhas.push(linhaHist('Matrícula', r.matricula));
+      if (r.marca) linhas.push(linhaHist('Marca', r.marca));
+      if (r.modelo) linhas.push(linhaHist('Modelo', r.modelo));
+      if (r.cor) linhas.push(linhaHist('Cor', r.cor));
+      if (r.seguradora) linhas.push(linhaHist('Companhia de Seguro', r.seguradora));
+      if (r.apolice) linhas.push(linhaHist('N.º de Apólice', r.apolice));
+      if (r.condutorVeiculo) linhas.push(linhaHist('Condutor', r.condutorVeiculo));
+      if (r.numCartaConducao) linhas.push(linhaHist('N.º Carta de Condução', r.numCartaConducao));
+      if (r.observacoesVeiculo) linhas.push(linhaHist('Observações sobre o Veículo', r.observacoesVeiculo));
+      if (r.observacoes) linhas.push(linhaHist('Observações da Ocorrência', r.observacoes));
 
-      const htmlLinhas = linhasDetalhe
-        .filter(([, val]) => val !== undefined && val !== null && String(val).trim() !== '')
-        .map(([perg, val]) => {
-          const isDetRow = perg === 'Detenção' && r.detencao === 'SIM';
-          return `<div class="hist-linha"><span class="hist-pergunta">${perg}:</span> <span class="${isDetRow ? 'hist-detido-destaque' : ''}">${val}</span></div>`;
-        })
-        .join('');
+      for (const ex of cfg.extras) {
+        const valEx = r.extras ? r.extras[ex.id] : '';
+        if (valEx) linhas.push(linhaHist(ex.titulo, valEx));
+      }
 
-      const htmlFotos = fotos.length ? `
-        <div class="hist-photos-grid">
-          ${fotos.map((src, idx) => `
+      const fotos = Array.isArray(r.fotosDoc) ? r.fotosDoc : [];
+      const fotosHtml = fotos.length
+        ? `<div class="hist-photos-grid">${fotos.map((src, i) => `
             <div class="hist-photo-card" onclick="event.stopPropagation()">
-              <img src="${src}" alt="Documento ${idx + 1}" onclick="abrirFotoAmpliada(event, '${src.replace(/'/g, "\\'")}')" />
-              <a class="btn btn-accent btn-sm" style="text-decoration:none;" href="${src}" download="documento_${r.id}_${idx + 1}.jpg">Guardar</a>
+              <img src="${src}" alt="Documento ${i + 1}" onclick="abrirFotoAmpliada(this.src, 'documento_${r.id}_${i + 1}.jpg')" />
+              <a class="btn btn-accent btn-sm" style="text-decoration:none;" href="${src}" download="documento_${r.id}_${i + 1}.jpg">Guardar Foto</a>
             </div>
-          `).join('')}
-        </div>
-      ` : '';
+          `).join('')}</div>`
+        : '';
 
-      const subLinhaResumo = isProf
-        ? [r.profCategoria, r.profPosto, r.profEntidade, r.profHospitalDestino ? 'Hospital: ' + r.profHospitalDestino : ''].filter(Boolean).join(' • ')
-        : [r.qualidade, r.tituloOcorrencia, r.nif ? 'NIF ' + r.nif : '', r.matricula].filter(Boolean).join(' • ');
+      const qualLower = (r.qualidade || '').toLowerCase();
+      let classeCivil = '';
+      if (qualLower.includes('suspeito') || qualLower.includes('infrator')) classeCivil = 'civil-suspeito';
+      else if (qualLower.includes('vítima') || qualLower.includes('vitima') || qualLower.includes('lesado') || qualLower.includes('ofendido')) classeCivil = 'civil-vitima';
 
       return `
-        <div class="hist-compact ${isProf ? 'prof-card' : ''}" onclick="this.classList.toggle('open')">
-          <span class="${isProf ? 'hist-badge-prof' : 'hist-badge'}">${isProf ? 'PROFISSIONAL' : (r.dataPT || '')} ${!isProf && r.horaPT ? '• ' + r.horaPT : ''}</span>
-          ${isDetido ? '<span class="hist-badge-detido">DETIDO</span>' : ''}
-          ${isDanos ? '<span class="hist-badge-detido">DANOS</span>' : ''}
-          ${fotos.length ? `<span class="hist-badge" style="background:#dcfce7; color:#166534;">${fotos.length} foto(s)</span>` : ''}
-          <div style="font-weight:800; font-size:0.95rem;">${r.nome || '(Sem nome)'}</div>
-          <div style="font-size:0.8rem; color:#475569;">${subLinhaResumo}</div>
-
-          <div class="hist-expanded">
-            ${htmlLinhas}
-            ${htmlFotos}
-            <div class="grid-2" style="margin-top:10px;">
-              <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="copiarRegisto(event, ${r.id})">Copiar</button>
-              <button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="partilharRegisto(event, ${r.id})">Partilhar</button>
+        <div class="hist-compact ${classeCivil}" onclick="this.classList.toggle('open')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div>
+                <span class="hist-tipo-tag tag-civil">CIVIL / INTERVENIENTE</span>
+                <span class="hist-badge">${r.qualidade || 'Interveniente'}</span>
+                ${r.detencao === 'SIM' ? '<span class="hist-badge-detido">DETIDO</span>' : ''}
+              </div>
+              <div style="font-weight:800; font-size:0.98rem; color:#0f172a;">${r.nome || '(Sem nome)'}</div>
+              <div style="font-size:0.8rem; color:#475569;">
+                ${dataOcoExib} ${r.horaOcorrencia ? '• ' + r.horaOcorrencia : ''} ${r.tituloOcorrencia ? '• ' + r.tituloOcorrencia : ''} ${r.nif ? '• NIF: ' + r.nif : ''} ${r.matricula ? '• ' + r.matricula : ''}
+              </div>
+              <div style="font-size:0.78rem; color:#64748b;">${r.localOcorrencia || ''}</div>
             </div>
-            <div class="grid-2" style="margin-top:6px;">
-              <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="editarRegisto(event, ${r.id})">Editar</button>
-              <button type="button" class="btn btn-warning btn-sm" style="width:100%;" onclick="abrirModalAssociar(event, ${r.id})">Associar a Ocorrência</button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="btn btn-accent btn-sm" onclick="abrirSeletorAssociar(event, ${r.id})">Associar</button>
+              ${qtdNoGrupo > 1 ? `<button type="button" class="btn btn-warning btn-sm" onclick="desassociarDoGrupo(event, ${r.id})">Desassociar</button>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" onclick="editarRegisto(event, ${r.id})">Editar</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="eliminarRegisto(event, ${r.id})">Apagar</button>
             </div>
-            ${permitirDesassociar ? `
-              <button type="button" class="btn btn-neutral btn-sm" style="width:100%; margin-top:6px;" onclick="desassociarRegistoDoGrupo(event, ${r.id})">
-                Desassociar desta Ocorrência
-              </button>
-            ` : ''}
-            <button type="button" class="btn btn-danger btn-sm" style="width:100%; margin-top:6px;" onclick="apagarRegisto(event, ${r.id})">Apagar</button>
           </div>
+          <div class="hist-expanded">${linhas.join('')}${fotosHtml}</div>
         </div>
       `;
     }
 
     function renderizarHistorico() {
-      const q = (document.getElementById('pesquisaHist').value || '').trim().toLowerCase();
-      const dataFiltro = document.getElementById('filtroDataHist').value;
-      const cont = document.getElementById('listaHistorico');
+      const q = document.getElementById('pesquisaHist').value.trim().toLowerCase();
+      const filtroEl = document.getElementById('filtroDataHist');
+      let dFiltro = filtroEl ? filtroEl.value : '';
+      if (!dFiltro && filtroEl && !filtroEl.dataset.userCleared) {
+        dFiltro = obterDataHojeISO();
+        filtroEl.value = dFiltro;
+      }
 
       const filtrados = registos.filter(r => {
-        if (dataFiltro && r.dataISO !== dataFiltro) return false;
+        const dataRef = r.dataOcorrencia || r.dataISO || '';
+        const okData = !dFiltro || dataRef === dFiltro;
+        if (!okData) return false;
         if (!q) return true;
-        const contactosStr = Array.isArray(r.contactos) ? r.contactos.join(' ') : '';
         const blob = [
-          r.nome, r.profNome, r.profEntidade, r.profCategoria, r.profPosto, r.profIdentNum, r.profViatura,
-          r.profHospitalDestino, r.profEpisodio, r.profVitimaNome,
-          r.nif, r.numDoc, r.matricula, r.marca, r.modelo, r.qualidade,
-          r.tituloOcorrencia, r.danosDetalhe, r.localOcorrencia, r.morada, r.nuipc, r.npp,
-          r.observacoes, r.observacoesVeiculo, contactosStr, r.contacto1, r.contacto2
+          r.nome, r.profNome, r.profCategoria, r.profPosto, r.profEntidade, r.profVitimaNome, r.profHospitalDestino,
+          r.nif, r.matricula, r.marca, r.modelo, r.nuipc, r.npp,
+          r.localOcorrencia, r.morada, r.tituloOcorrencia, r.qualidade, r.observacoes
         ].join(' ').toLowerCase();
         return blob.includes(q);
       });
 
+      const cont = document.getElementById('listaHistorico');
       if (!filtrados.length) {
-        cont.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Sem registos encontrados.</div>';
+        const msgData = dFiltro ? ` na data ${formatarDataPT(dFiltro)}` : '';
+        cont.innerHTML = `<div class="card" style="text-align:center; color:#475569;">Sem identificações registadas${msgData}.</div>`;
         return;
       }
 
-      const grupos = [];
-      const indiceGrupo = new Map();
-
+      const grupos = new Map();
+      const ordemGrupos = [];
       for (const r of filtrados) {
-        const chave = r.grupoOcorrenciaId || `single_${r.id}`;
-        if (!indiceGrupo.has(chave)) {
-          indiceGrupo.set(chave, grupos.length);
-          grupos.push({ chave, itens: [] });
+        const gid = r.grupoOcorrenciaId || `reg_${r.id}`;
+        if (!grupos.has(gid)) {
+          grupos.set(gid, []);
+          ordemGrupos.push(gid);
         }
-        grupos[indiceGrupo.get(chave)].itens.push(r);
+        grupos.get(gid).push(r);
       }
 
-      cont.innerHTML = grupos.map(g => {
-        if (g.itens.length === 1) {
-          return renderizarCardIndividual(g.itens[0], false);
+      cont.innerHTML = ordemGrupos.map(gid => {
+        const itens = grupos.get(gid);
+        if (itens.length === 1) {
+          return construirCartaoRegisto(itens[0], 1);
         }
-        const primeiro = g.itens[0];
-        const refOcc = g.itens.find(x => x.tipoRegisto !== 'PROFISSIONAL' && (x.tituloOcorrencia || x.localOcorrencia || x.nuipc || x.npp)) || primeiro;
-        const tituloGrupo = refOcc.tituloOcorrencia || 'Ocorrência Agrupada';
-        const subGrupo = [
-          primeiro.dataPT || '',
-          refOcc.horaOcorrencia ? 'Hora ' + refOcc.horaOcorrencia : '',
-          refOcc.localOcorrencia || '',
-          refOcc.nuipc ? 'NUIPC: ' + refOcc.nuipc : '',
-          refOcc.npp ? 'NPP: ' + refOcc.npp : ''
+        const primeiro = itens[0];
+        const tituloGrp = primeiro.tituloOcorrencia || 'Ocorrência Associada';
+        const dataGrp = primeiro.dataOcorrencia ? formatarDataPT(primeiro.dataOcorrencia) : (primeiro.dataPT || '');
+        const horaGrp = primeiro.horaOcorrencia || '';
+        const localGrp = primeiro.localOcorrencia || '';
+        const qtdCivis = itens.filter(x => x.tipoRegisto !== 'PROFISSIONAL').length;
+        const qtdProfs = itens.filter(x => x.tipoRegisto === 'PROFISSIONAL').length;
+        const resumoContagens = [
+          qtdCivis ? `${qtdCivis} civil(is)` : '',
+          qtdProfs ? `${qtdProfs} profissional(is)` : ''
         ].filter(Boolean).join(' • ');
 
         return `
           <div class="group-box">
             <div class="group-header">
               <div>
-                <div class="group-title">${tituloGrupo} (${g.itens.length} registo(s))</div>
-                <div class="group-sub">${subGrupo}</div>
+                <div class="group-title">Ocorrência: ${tituloGrp} (${resumoContagens || itens.length + ' registos'})</div>
+                <div class="group-sub">${dataGrp} ${horaGrp ? '• ' + horaGrp : ''} ${localGrp ? '• ' + localGrp : ''}</div>
               </div>
-              <span class="hist-badge" style="margin:0;">Ocorrência Agrupada</span>
             </div>
-            ${g.itens.map(item => renderizarCardIndividual(item, true)).join('')}
+            ${itens.map(item => construirCartaoRegisto(item, itens.length)).join('')}
           </div>
         `;
       }).join('');
-    }
-
-    function atualizarSeletoresCfg() {
-      const alvo = document.getElementById('alvoListaCfg').value;
-      document.getElementById('boxMarcaAlvoCfg').style.display = (alvo === 'modelos') ? 'block' : 'none';
-      document.getElementById('boxProfCatAlvoCfg').style.display = (alvo === 'profPostos') ? 'block' : 'none';
-      document.getElementById('boxHospDistAlvoCfg').style.display = (alvo === 'hospitais') ? 'block' : 'none';
-
-      if (alvo === 'modelos') {
-        const selM = document.getElementById('marcaAlvoCfg');
-        const atual = selM.value;
-        selM.innerHTML = Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'))
-          .map(m => `<option value="${m}">${m}</option>`).join('');
-        if (atual && Array.from(selM.options).some(o => o.value === atual)) selM.value = atual;
-      } else if (alvo === 'profPostos') {
-        const selC = document.getElementById('profCatAlvoCfg');
-        const atual = selC.value;
-        selC.innerHTML = cfg.profCategorias.map(c => `<option value="${c}">${c}</option>`).join('');
-        if (atual && Array.from(selC.options).some(o => o.value === atual)) selC.value = atual;
-      } else if (alvo === 'hospitais') {
-        const selD = document.getElementById('hospDistAlvoCfg');
-        const atual = selD.value;
-        selD.innerHTML = Object.keys(cfg.hospitaisDistrito).sort((a, b) => a.localeCompare(b, 'pt'))
-          .map(d => `<option value="${d}">${d}</option>`).join('');
-        if (atual && Array.from(selD.options).some(o => o.value === atual)) selD.value = atual;
-      }
-    }
-
-    function obterArrayListaCfgAtual() {
-      const alvo = document.getElementById('alvoListaCfg').value;
-      if (alvo === 'modelos') {
-        const m = document.getElementById('marcaAlvoCfg').value;
-        if (!cfg.marcasModelos[m]) cfg.marcasModelos[m] = [];
-        return { alvo, arr: cfg.marcasModelos[m], chavePai: m };
-      }
-      if (alvo === 'profPostos') {
-        const c = document.getElementById('profCatAlvoCfg').value;
-        if (!cfg.profPostos[c]) cfg.profPostos[c] = [];
-        return { alvo, arr: cfg.profPostos[c], chavePai: c };
-      }
-      if (alvo === 'hospitais') {
-        const d = document.getElementById('hospDistAlvoCfg').value;
-        if (!cfg.hospitaisDistrito[d]) cfg.hospitaisDistrito[d] = [];
-        return { alvo, arr: cfg.hospitaisDistrito[d], chavePai: d };
-      }
-      return { alvo, arr: cfg[alvo], chavePai: null };
-    }
-
-    function sincronizarListasAposAlteracaoCfg(alvo, chavePai = null) {
-      salvarCfg();
-      if (alvo === 'titulos') popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
-      if (alvo === 'situacoes') popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
-      if (alvo === 'habilitacoes') popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
-      if (alvo === 'docs') popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
-      if (alvo === 'estados') popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
-      if (alvo === 'seguradoras') popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
-      if (alvo === 'cores') popularLista('corSelect', cfg.cores, 'Outro', 'cores');
-      if (alvo === 'marcas') {
-        popularMarcas();
-        atualizarSeletoresCfg();
-      }
-      if (alvo === 'modelos') {
-        const marcaAtual = lerSeletorOuManual('marcaSelect', 'marcaManual', 'manWrapMarca');
-        if (marcaAtual === chavePai) popularModelos(marcaAtual);
-      }
-      if (alvo === 'profCategorias') {
-        popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
-        atualizarSeletoresCfg();
-      }
-      if (alvo === 'profPostos') {
-        const catAtual = lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria');
-        const isMan = document.getElementById('manWrapProfCategoria').style.display !== 'none';
-        if (!isMan && catAtual === chavePai) atualizarPostosProf(catAtual, false);
-      }
-      if (alvo === 'hospitais') {
-        const distAtual = document.getElementById('profHospDistrito').value;
-        if (distAtual === chavePai) popularHospitaisDoDistrito(distAtual, '');
-      }
-    }
-
-    function adicionarOpcaoLista() {
-      const val = document.getElementById('novaOpcaoLista').value.trim();
-      if (!val) return;
-      const { alvo, arr, chavePai } = obterArrayListaCfgAtual();
-
-      if (alvo === 'marcas') {
-        if (!cfg.marcasModelos[val]) {
-          cfg.marcasModelos[val] = [];
-        }
-      } else if (alvo === 'profCategorias') {
-        if (!cfg.profCategorias.some(x => x.toLowerCase() === val.toLowerCase())) {
-          cfg.profCategorias.push(val);
-        }
-        if (!cfg.profPostos[val]) {
-          cfg.profPostos[val] = [];
-        }
-      } else {
-        if (Array.isArray(arr) && !arr.some(x => x.toLowerCase() === val.toLowerCase())) {
-          arr.push(val);
-        }
-      }
-
-      sincronizarListasAposAlteracaoCfg(alvo, chavePai);
-      document.getElementById('novaOpcaoLista').value = '';
-      renderizarGestaoOpcoes();
-      mostrarToast('Opção guardada!');
-    }
-
-    function abrirModalEditarOpcao(idx) {
-      const { alvo, arr, chavePai } = obterArrayListaCfgAtual();
-      let valorAtual = '';
-      if (alvo === 'marcas') {
-        const keys = Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'));
-        valorAtual = keys[idx] || '';
-      } else {
-        valorAtual = (arr && arr[idx]) || '';
-      }
-      if (!valorAtual) return;
-      opcaoEmEdicaoModal = { alvo, chavePai, idx, valorAntigo: valorAtual };
-      document.getElementById('inputEditarOpcao').value = valorAtual;
-      document.getElementById('modalEditarOpcao').classList.add('open');
-    }
-
-    function fecharModalEditarOpcao() {
-      opcaoEmEdicaoModal = null;
-      document.getElementById('modalEditarOpcao').classList.remove('open');
-    }
-
-    function guardarEdicaoOpcao() {
-      if (!opcaoEmEdicaoModal) return;
-      const novoVal = document.getElementById('inputEditarOpcao').value.trim();
-      if (!novoVal) return;
-
-      const { alvo, chavePai, valorAntigo } = opcaoEmEdicaoModal;
-      fecharModalEditarOpcao();
-
-      if (alvo === 'marcas') {
-        if (novoVal !== valorAntigo && !cfg.marcasModelos[novoVal]) {
-          cfg.marcasModelos[novoVal] = cfg.marcasModelos[valorAntigo] || [];
-          delete cfg.marcasModelos[valorAntigo];
-        }
-      } else if (alvo === 'profCategorias') {
-        const idxCat = cfg.profCategorias.findIndex(x => x === valorAntigo);
-        if (idxCat !== -1) cfg.profCategorias[idxCat] = novoVal;
-        if (novoVal !== valorAntigo && cfg.profPostos[valorAntigo]) {
-          cfg.profPostos[novoVal] = cfg.profPostos[valorAntigo];
-          delete cfg.profPostos[valorAntigo];
-        }
-      } else {
-        const targetArr = alvo === 'modelos'
-          ? cfg.marcasModelos[chavePai]
-          : (alvo === 'hospitais' ? cfg.hospitaisDistrito[chavePai] : cfg[alvo]);
-        if (Array.isArray(targetArr)) {
-          const i = targetArr.findIndex(x => x === valorAntigo);
-          if (i !== -1) targetArr[i] = novoVal;
-        }
-      }
-
-      sincronizarListasAposAlteracaoCfg(alvo, chavePai);
-      renderizarGestaoOpcoes();
-      mostrarToast('Opção atualizada!');
-    }
-
-    function removerOpcaoLista(idx) {
-      const { alvo, arr, chavePai } = obterArrayListaCfgAtual();
-      let nomeItem = '';
-      if (alvo === 'marcas') {
-        const keys = Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'));
-        nomeItem = keys[idx] || '';
-      } else {
-        nomeItem = (arr && arr[idx]) || '';
-      }
-      if (!nomeItem) return;
-
-      abrirModalConfirmar(
-        'Remover opção',
-        `Deseja remover "${nomeItem}" desta caixa de seleção?`,
-        'Remover',
-        () => {
-          if (alvo === 'marcas') {
-            delete cfg.marcasModelos[nomeItem];
-          } else if (alvo === 'profCategorias') {
-            cfg.profCategorias = cfg.profCategorias.filter(x => x !== nomeItem);
-            delete cfg.profPostos[nomeItem];
-          } else {
-            const targetArr = alvo === 'modelos'
-              ? cfg.marcasModelos[chavePai]
-              : (alvo === 'hospitais' ? cfg.hospitaisDistrito[chavePai] : cfg[alvo]);
-            if (Array.isArray(targetArr)) {
-              const i = targetArr.findIndex(x => x === nomeItem);
-              if (i !== -1) targetArr.splice(i, 1);
-            }
-          }
-          sincronizarListasAposAlteracaoCfg(alvo, chavePai);
-          renderizarGestaoOpcoes();
-          mostrarToast('Opção removida.');
-        }
-      );
-    }
-
-    function renderizarGestaoOpcoes() {
-      const cont = document.getElementById('listaGestaoOpcoes');
-      if (!cont) return;
-      const { alvo, arr } = obterArrayListaCfgAtual();
-
-      const itens = alvo === 'marcas'
-        ? Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'))
-        : [...(arr || [])].sort((a, b) => a.localeCompare(b, 'pt', { sensitivity: 'base' }));
-
-      if (!itens.length) {
-        cont.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">Sem opções nesta lista.</div>';
-        return;
-      }
-
-      cont.innerHTML = itens.map((item, idx) => `
-        <div class="opt-chip-row">
-          <span>${item}</span>
-          <div class="opt-chip-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalEditarOpcao(${idx})">Editar</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="removerOpcaoLista(${idx})">Remover</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function adicionarCampoExtra() {
-      const titulo = document.getElementById('novoCampoTitulo').value.trim();
-      const tipo = document.getElementById('novoCampoTipo').value;
-      if (!titulo) return;
-      cfg.extras.push({ id: `ex_${Date.now()}`, titulo, tipo, visivel: true, altura: tipo === 'textarea' ? 68 : 38 });
-      salvarCfg();
-      document.getElementById('novoCampoTitulo').value = '';
-      renderizarExtrasNoFormulario();
-      renderizarDefinicoes();
-      mostrarToast('Campo extra adicionado!');
-    }
-
-    function renderizarExtrasNoFormulario() {
-      const cont = document.getElementById('camposExtraContainer');
-      if (!cont) return;
-      cont.innerHTML = cfg.extras.map(ex => {
-        const inputHtml = ex.tipo === 'textarea'
-          ? `<textarea id="extra_${ex.id}" rows="2" style="min-height:${ex.altura || 68}px;"></textarea>`
-          : `<input type="text" id="extra_${ex.id}" style="min-height:${ex.altura || 38}px;" />`;
-        return `<div class="field" style="${ex.visivel === false ? 'display:none;' : ''}"><label for="extra_${ex.id}">${ex.titulo}</label>${inputHtml}</div>`;
-      }).join('');
-    }
-
-    function aplicarConfigDOM() {
-      for (const c of cfg.campos) {
-        document.querySelectorAll(`[data-label-key="${c.key}"]`).forEach(el => {
-          el.textContent = c.label;
-        });
-        document.querySelectorAll(`[data-cfg-field="${c.key}"]`).forEach(el => {
-          el.style.display = c.visivel === false ? 'none' : '';
-          el.querySelectorAll('input, select, textarea').forEach(inp => {
-            if (!inp.classList.contains('req-state')) {
-              inp.style.minHeight = `${c.altura || 38}px`;
-            }
-          });
-        });
-        document.querySelectorAll(`[data-cfg-section="${c.key}"]`).forEach(sec => {
-          sec.style.display = c.visivel === false ? 'none' : '';
-        });
-      }
-    }
-
-    function renderizarDefinicoes() {
-      const cont = document.getElementById('listaConfigCampos');
-      if (!cont) return;
-      let html = cfg.campos.map((c, idx) => `
-        <div class="cfg-box">
-          <div class="field" style="margin-bottom:6px;">
-            <label>Nome / Rótulo do Campo</label>
-            <input type="text" value="${c.label.replace(/"/g, '&quot;')}" onchange="alterarLabelCampo(${idx}, this.value)" />
-          </div>
-          <div class="row" style="align-items:center;">
-            <div class="field" style="margin-bottom:0;">
-              <label>Altura da Caixa (px)</label>
-              <input type="number" min="32" max="220" value="${c.altura || 38}" onchange="alterarAlturaCampo(${idx}, this.value)" />
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label>Estado</label>
-              <button type="button" class="btn ${c.visivel === false ? 'btn-neutral' : 'btn-success'}" onclick="alternarVisCampo(${idx})">
-                ${c.visivel === false ? 'Oculto' : 'Visível'}
-              </button>
-            </div>
-          </div>
-        </div>
-      `).join('');
-
-      html += cfg.extras.map((ex, idx) => `
-        <div class="cfg-box">
-          <div style="font-weight:800; margin-bottom:6px;">Campo Extra: ${ex.titulo}</div>
-          <div class="grid-2">
-            <button type="button" class="btn ${ex.visivel === false ? 'btn-neutral' : 'btn-success'}" onclick="alternarVisExtra(${idx})">
-              ${ex.visivel === false ? 'Oculto' : 'Visível'}
-            </button>
-            <button type="button" class="btn btn-danger" onclick="removerExtra(${idx})">Remover</button>
-          </div>
-        </div>
-      `).join('');
-
-      cont.innerHTML = html;
-    }
-
-    function alterarLabelCampo(idx, val) {
-      cfg.campos[idx].label = val.trim() || CAMPOS_PADRAO[idx].label;
-      salvarCfg();
-      aplicarConfigDOM();
-    }
-
-    function alterarAlturaCampo(idx, val) {
-      const n = parseInt(val, 10);
-      cfg.campos[idx].altura = Number.isFinite(n) ? Math.max(32, Math.min(220, n)) : 38;
-      salvarCfg();
-      aplicarConfigDOM();
-    }
-
-    function alternarVisCampo(idx) {
-      cfg.campos[idx].visivel = cfg.campos[idx].visivel === false ? true : false;
-      salvarCfg();
-      aplicarConfigDOM();
-      renderizarDefinicoes();
-    }
-
-    function alternarVisExtra(idx) {
-      cfg.extras[idx].visivel = cfg.extras[idx].visivel === false ? true : false;
-      salvarCfg();
-      renderizarExtrasNoFormulario();
-      renderizarDefinicoes();
-    }
-
-    function removerExtra(idx) {
-      cfg.extras.splice(idx, 1);
-      salvarCfg();
-      renderizarExtrasNoFormulario();
-      renderizarDefinicoes();
     }
 
     function iniciarLimpezaHistorico() {
       abrirModalConfirmar(
         'Limpar Histórico Todo',
         'Tem a certeza de que pretende apagar TODOS os registos do histórico? Esta ação não pode ser anulada.',
-        'Limpar Tudo',
+        'Apagar Tudo',
         () => {
           registos = [];
           localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
@@ -5707,85 +5362,70 @@
       );
     }
 
-    function exportarBackup() {
-      const blob = new Blob([JSON.stringify({
-        versao: 10,
-        exportadoEm: new Date().toISOString(),
-        registos,
-        cfg,
-        ruasLocais,
-        usageCounts
-      }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `SIP_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      mostrarToast('Backup exportado!');
+    function atualizarSeletoresCfg() {
+      const alvo = document.getElementById('alvoListaCfg').value;
+      const boxM = document.getElementById('boxMarcaAlvoCfg');
+      const boxPC = document.getElementById('boxProfCatAlvoCfg');
+      const boxHD = document.getElementById('boxHospDistAlvoCfg');
+
+      boxM.style.display = alvo === 'modelos' ? 'block' : 'none';
+      boxPC.style.display = alvo === 'profPostos' ? 'block' : 'none';
+      boxHD.style.display = alvo === 'hospitais' ? 'block' : 'none';
+
+      if (alvo === 'modelos') {
+        const selM = document.getElementById('marcaAlvoCfg');
+        const atual = selM.value;
+        const marcas = Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'));
+        selM.innerHTML = marcas.map(m => `<option value="${m}">${m}</option>`).join('');
+        if (atual && marcas.includes(atual)) selM.value = atual;
+      }
+
+      if (alvo === 'profPostos') {
+        const selPC = document.getElementById('profCatAlvoCfg');
+        const atual = selPC.value;
+        selPC.innerHTML = cfg.profCategorias.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (atual && cfg.profCategorias.includes(atual)) selPC.value = atual;
+      }
+
+      if (alvo === 'hospitais') {
+        const selHD = document.getElementById('hospDistAlvoCfg');
+        const atual = selHD.value;
+        const dists = Object.keys(cfg.hospitaisDistrito).sort((a, b) => a.localeCompare(b, 'pt'));
+        selHD.innerHTML = dists.map(d => `<option value="${d}">${d}</option>`).join('');
+        if (atual && dists.includes(atual)) selHD.value = atual;
+      }
     }
 
-    function importarBackup(ev) {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const dados = JSON.parse(reader.result);
-          if (Array.isArray(dados.registos)) {
-            registos = dados.registos;
-            localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
-          }
-          if (dados.cfg && typeof dados.cfg === 'object') {
-            cfg = { ...cfg, ...dados.cfg };
-            cfg.titulos = fundirListaPadrao(cfg.titulos, TITULOS_OCORRENCIA_PADRAO);
-            cfg.situacoes = fundirListaPadrao(cfg.situacoes, SITUACOES_PROF_PADRAO);
-            cfg.habilitacoes = fundirListaPadrao(cfg.habilitacoes, HABILITACOES_PADRAO);
-            cfg.docs = fundirListaPadrao(cfg.docs, TIPOS_DOC_PADRAO);
-            cfg.estados = fundirListaPadrao(cfg.estados, ESTADOS_CIVIS_PADRAO);
-            cfg.seguradoras = fundirListaPadrao(cfg.seguradoras, SEGURADORAS_PADRAO);
-            cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
-            cfg.marcasModelos = fundirMapaListas(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
-            cfg.profCategorias = fundirListaPadrao(cfg.profCategorias, PROF_CATEGORIAS_PADRAO);
-            cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
-            cfg.hospitaisDistrito = fundirMapaListas(cfg.hospitaisDistrito, HOSPITAIS_DISTRITO_PADRAO);
-            if (!Array.isArray(cfg.campos)) cfg.campos = JSON.parse(JSON.stringify(CAMPOS_PADRAO));
-            if (!Array.isArray(cfg.extras)) cfg.extras = [];
-            salvarCfg();
-          }
-          if (dados.ruasLocais && typeof dados.ruasLocais === 'object') {
-            ruasLocais = dados.ruasLocais;
-            salvarRuasLocais();
-          }
-          if (dados.usageCounts && typeof dados.usageCounts === 'object') {
-            usageCounts = dados.usageCounts;
-            salvarUsage();
-          }
-          popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
-          popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
-          popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
-          popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
-          popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
-          popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
-          popularLista('corSelect', cfg.cores, 'Outro', 'cores');
-          popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
-          atualizarPostosProf(lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria'), document.getElementById('manWrapProfCategoria').style.display !== 'none');
-          popularDistritosHospital('');
-          popularMarcas();
-          renderizarExtrasNoFormulario();
-          aplicarConfigDOM();
-          atualizarContador();
-          renderizarHistorico();
-          mostrarToast('Backup importado!');
-        } catch (_) {
-          mostrarToast('Ficheiro inválido.');
-        }
-      };
-      reader.readAsText(f);
-      ev.target.value = '';
+    function obterListaAlvoCfg() {
+      const alvo = document.getElementById('alvoListaCfg').value;
+      if (alvo === 'titulos') return cfg.titulos;
+      if (alvo === 'situacoes') return cfg.situacoes;
+      if (alvo === 'habilitacoes') return cfg.habilitacoes;
+      if (alvo === 'docs') return cfg.docs;
+      if (alvo === 'estados') return cfg.estados;
+      if (alvo === 'seguradoras') return cfg.seguradoras;
+      if (alvo === 'cores') return cfg.cores;
+      if (alvo === 'marcas') return Object.keys(cfg.marcasModelos);
+      if (alvo === 'modelos') {
+        const m = document.getElementById('marcaAlvoCfg').value;
+        if (!cfg.marcasModelos[m]) cfg.marcasModelos[m] = [];
+        return cfg.marcasModelos[m];
+      }
+      if (alvo === 'profCategorias') return cfg.profCategorias;
+      if (alvo === 'profPostos') {
+        const c = document.getElementById('profCatAlvoCfg').value;
+        if (!cfg.profPostos[c]) cfg.profPostos[c] = [];
+        return cfg.profPostos[c];
+      }
+      if (alvo === 'hospitais') {
+        const d = document.getElementById('hospDistAlvoCfg').value;
+        if (!cfg.hospitaisDistrito[d]) cfg.hospitaisDistrito[d] = [];
+        return cfg.hospitaisDistrito[d];
+      }
+      return [];
     }
 
-    (async function iniciar() {
+    function sincronizarListasAposAlteracaoCfg() {
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -5793,24 +5433,366 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularMarcas();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
-      atualizarPostosProf('', false);
-      popularDistritosHospital('');
+      const catSel = lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria');
+      const catIsMan = document.getElementById('manWrapProfCategoria').style.display !== 'none';
+      atualizarPostosProf(catSel, catIsMan);
+      const hospDist = document.getElementById('profHospDistrito').value;
+      popularHospitaisDoDistrito(hospDist, '');
+    }
+
+    function renderizarGestaoOpcoes() {
+      const cont = document.getElementById('listaGestaoOpcoes');
+      if (!cont) return;
+      const lista = obterListaAlvoCfg();
+      if (!lista.length) {
+        cont.innerHTML = '<div style="font-size:0.82rem; color:#64748b;">Sem opções nesta lista.</div>';
+        return;
+      }
+      cont.innerHTML = lista.map((item, idx) => `
+        <div class="opt-chip-row">
+          <span>${item}</span>
+          <div class="opt-chip-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="abrirEditarOpcao(${idx})">Editar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removerOpcaoLista(${idx})">Apagar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function abrirEditarOpcao(idx) {
+      const lista = obterListaAlvoCfg();
+      const atual = lista[idx];
+      if (typeof atual !== 'string') return;
+      opcaoEmEdicaoModal = { idx, valorAntigo: atual };
+      document.getElementById('inputEditarOpcao').value = atual;
+      document.getElementById('modalEditarOpcao').classList.add('open');
+      setTimeout(() => document.getElementById('inputEditarOpcao').focus(), 50);
+    }
+
+    function fecharModalEditarOpcao() {
+      opcaoEmEdicaoModal = null;
+      document.getElementById('modalEditarOpcao').classList.remove('open');
+    }
+
+    function guardarEdicaoOpcao() {
+      if (!opcaoEmEdicaoModal) return;
+      const novo = document.getElementById('inputEditarOpcao').value.trim();
+      if (!novo) {
+        mostrarToast('Indique um texto válido.');
+        return;
+      }
+      const alvo = document.getElementById('alvoListaCfg').value;
+      const { idx, valorAntigo } = opcaoEmEdicaoModal;
+
+      if (alvo === 'marcas') {
+        const modelosAntigos = cfg.marcasModelos[valorAntigo] || [];
+        delete cfg.marcasModelos[valorAntigo];
+        cfg.marcasModelos[novo] = modelosAntigos;
+      } else if (alvo === 'profCategorias') {
+        const postosAntigos = cfg.profPostos[valorAntigo] || [];
+        delete cfg.profPostos[valorAntigo];
+        cfg.profPostos[novo] = postosAntigos;
+        cfg.profCategorias[idx] = novo;
+      } else {
+        const lista = obterListaAlvoCfg();
+        lista[idx] = novo;
+      }
+
+      salvarCfg();
+      fecharModalEditarOpcao();
+      atualizarSeletoresCfg();
+      renderizarGestaoOpcoes();
+      sincronizarListasAposAlteracaoCfg();
+      mostrarToast('Opção editada.');
+    }
+
+    function removerOpcaoLista(idx) {
+      const alvo = document.getElementById('alvoListaCfg').value;
+      const lista = obterListaAlvoCfg();
+      const removida = lista[idx];
+      if (!removida) return;
+
+      abrirModalConfirmar(
+        'Apagar Opção',
+        `Deseja remover "${removida}" desta caixa de seleção?`,
+        'Apagar',
+        () => {
+          if (alvo === 'marcas') {
+            delete cfg.marcasModelos[removida];
+          } else {
+            lista.splice(idx, 1);
+          }
+          salvarCfg();
+          atualizarSeletoresCfg();
+          renderizarGestaoOpcoes();
+          sincronizarListasAposAlteracaoCfg();
+          mostrarToast('Opção removida.');
+        }
+      );
+    }
+
+    function adicionarOpcaoLista() {
+      const alvo = document.getElementById('alvoListaCfg').value;
+      const val = document.getElementById('novaOpcaoLista').value.trim();
+      if (!val) { mostrarToast('Escreva uma opção.'); return; }
+
+      if (alvo === 'marcas') {
+        if (!cfg.marcasModelos[val]) cfg.marcasModelos[val] = [];
+      } else {
+        const lista = obterListaAlvoCfg();
+        if (!lista.some(x => x.toLowerCase() === val.toLowerCase())) {
+          lista.push(val);
+        }
+      }
+
+      salvarCfg();
+      document.getElementById('novaOpcaoLista').value = '';
+      atualizarSeletoresCfg();
+      renderizarGestaoOpcoes();
+      sincronizarListasAposAlteracaoCfg();
+      mostrarToast('Opção guardada na lista.');
+    }
+
+    function adicionarCampoExtra() {
+      const titulo = document.getElementById('novoCampoTitulo').value.trim();
+      const tipo = document.getElementById('novoCampoTipo').value;
+      if (!titulo) { mostrarToast('Indique o título do campo.'); return; }
+      const id = 'ex_' + Date.now();
+      cfg.extras.push({ id, titulo, tipo, visivel: true, altura: tipo === 'textarea' ? 60 : 38 });
+      salvarCfg();
+      document.getElementById('novoCampoTitulo').value = '';
+      renderizarExtrasNoFormulario();
+      renderizarDefinicoes();
+      mostrarToast('Campo extra adicionado.');
+    }
+
+    function aplicarConfigDOM() {
+      for (const c of cfg.campos) {
+        document.querySelectorAll(`[data-cfg-section="${c.key}"], [data-cfg-field="${c.key}"]`).forEach(el => {
+          el.style.display = c.visivel === false ? 'none' : '';
+        });
+        document.querySelectorAll(`[data-label-key="${c.key}"]`).forEach(lbl => {
+          lbl.textContent = c.label;
+        });
+      }
+      for (const ex of cfg.extras) {
+        const el = document.getElementById(`extra_${ex.id}`);
+        if (el) {
+          const wrap = el.closest('.field');
+          if (wrap) wrap.style.display = ex.visivel === false ? 'none' : '';
+          el.style.minHeight = `${ex.altura || 38}px`;
+          const lbl = wrap ? wrap.querySelector('label') : null;
+          if (lbl) lbl.textContent = ex.titulo;
+        }
+      }
+    }
+
+    function renderizarDefinicoes() {
+      const cont = document.getElementById('listaConfigCampos');
+      const linhasCampos = cfg.campos.map((c, i) => `
+        <div class="cfg-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>${c.label}</strong>
+            <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
+              <input type="checkbox" style="width:auto;" ${c.visivel !== false ? 'checked' : ''} onchange="alterarVisCampo(${i}, this.checked)" />
+              <span>Visível</span>
+            </label>
+          </div>
+          <div class="row">
+            <div>
+              <label>Nome do Campo</label>
+              <input type="text" value="${c.label.replace(/"/g, '&quot;')}" onchange="alterarNomeCampo(${i}, this.value)" />
+            </div>
+            <div>
+              <label>Altura da Caixa (px)</label>
+              <input type="number" min="32" max="240" value="${c.altura || 38}" onchange="alterarAlturaCampo(${i}, this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const linhasExtras = cfg.extras.map((ex, i) => `
+        <div class="cfg-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>Extra: ${ex.titulo}</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
+                <input type="checkbox" style="width:auto;" ${ex.visivel !== false ? 'checked' : ''} onchange="alterarVisExtra(${i}, this.checked)" />
+                <span>Visível</span>
+              </label>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removerCampoExtra(${i})">Apagar</button>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Nome do Campo</label>
+              <input type="text" value="${ex.titulo.replace(/"/g, '&quot;')}" onchange="alterarNomeExtra(${i}, this.value)" />
+            </div>
+            <div>
+              <label>Altura da Caixa (px)</label>
+              <input type="number" min="32" max="240" value="${ex.altura || 42}" onchange="alterarAlturaExtra(${i}, this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      cont.innerHTML = linhasCampos + linhasExtras;
+    }
+
+    function alterarVisCampo(i, v) { cfg.campos[i].visivel = v; salvarCfg(); aplicarConfigDOM(); }
+    function alterarNomeCampo(i, v) { if (v.trim()) { cfg.campos[i].label = v.trim(); salvarCfg(); aplicarConfigDOM(); } }
+    function alterarAlturaCampo(i, v) { const n = parseInt(v, 10); if (!isNaN(n)) { cfg.campos[i].altura = n; salvarCfg(); aplicarConfigDOM(); } }
+    function alterarVisExtra(i, v) { cfg.extras[i].visivel = v; salvarCfg(); aplicarConfigDOM(); }
+    function alterarNomeExtra(i, v) { if (v.trim()) { cfg.extras[i].titulo = v.trim(); salvarCfg(); renderizarExtrasNoFormulario(); aplicarConfigDOM(); } }
+    function alterarAlturaExtra(i, v) { const n = parseInt(v, 10); if (!isNaN(n)) { cfg.extras[i].altura = n; salvarCfg(); aplicarConfigDOM(); } }
+    function removerCampoExtra(i) {
+      const ex = cfg.extras[i];
+      if (!ex) return;
+      abrirModalConfirmar(
+        'Apagar Campo Extra',
+        `Deseja apagar o campo extra "${ex.titulo}"?`,
+        'Apagar Campo',
+        () => {
+          cfg.extras.splice(i, 1);
+          salvarCfg();
+          renderizarExtrasNoFormulario();
+          renderizarDefinicoes();
+          mostrarToast('Campo extra removido.');
+        }
+      );
+    }
+
+    function exportarBackup() {
+      const payload = {
+        versao: 10,
+        exportadoEm: new Date().toISOString(),
+        registos,
+        cfg,
+        ruasLocais,
+        usageCounts
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SIP_Backup_${obterDataHojeISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('Backup exportado.');
+    }
+
+    function importarBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const dados = JSON.parse(reader.result);
+          if (!dados || !Array.isArray(dados.registos)) {
+            mostrarToast('Ficheiro de backup inválido.');
+            return;
+          }
+          abrirModalConfirmar(
+            'Importar Backup',
+            `Deseja repor ${dados.registos.length} registo(s) e respetivas definições a partir deste ficheiro? Os dados atuais serão substituídos.`,
+            'Importar Agora',
+            async () => {
+              registos = dados.registos;
+              localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+
+              if (dados.cfg && typeof dados.cfg === 'object') {
+                cfg = { ...cfg, ...dados.cfg };
+                cfg.titulos = fundirListaPadrao(cfg.titulos, TITULOS_OCORRENCIA_PADRAO);
+                cfg.situacoes = fundirListaPadrao(cfg.situacoes, SITUACOES_PROF_PADRAO);
+                cfg.habilitacoes = fundirListaPadrao(cfg.habilitacoes, HABILITACOES_PADRAO);
+                cfg.docs = fundirListaPadrao(cfg.docs, TIPOS_DOC_PADRAO);
+                cfg.estados = fundirListaPadrao(cfg.estados, ESTADOS_CIVIS_PADRAO);
+                cfg.seguradoras = fundirListaPadrao(cfg.seguradoras, SEGURADORAS_PADRAO);
+                cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
+                cfg.marcasModelos = fundirMapaListas(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
+                cfg.profCategorias = fundirListaPadrao(cfg.profCategorias, PROF_CATEGORIAS_PADRAO);
+                cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
+                cfg.hospitaisDistrito = fundirMapaListas(cfg.hospitaisDistrito, HOSPITAIS_DISTRITO_PADRAO);
+                if (!Array.isArray(cfg.campos)) cfg.campos = JSON.parse(JSON.stringify(CAMPOS_PADRAO));
+                if (!Array.isArray(cfg.extras)) cfg.extras = [];
+                salvarCfg();
+              }
+
+              if (dados.ruasLocais && typeof dados.ruasLocais === 'object') {
+                ruasLocais = dados.ruasLocais;
+                salvarRuasLocais();
+              }
+
+              if (dados.usageCounts && typeof dados.usageCounts === 'object') {
+                usageCounts = dados.usageCounts;
+                salvarUsage();
+              }
+
+              sincronizarListasAposAlteracaoCfg();
+              renderizarExtrasNoFormulario();
+              aplicarConfigDOM();
+              atualizarContador();
+              renderizarHistorico();
+              atualizarSeletoresCfg();
+              renderizarGestaoOpcoes();
+              renderizarDefinicoes();
+              mostrarToast('Backup importado com sucesso.');
+            }
+          );
+        } catch (_) {
+          mostrarToast('Erro ao ler ficheiro JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    (async function init() {
+      popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+      popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
+      popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
+      popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
+      popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
+      popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
+      popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularPaises();
       popularMarcas();
-      ['oco', 'nat', 'mor'].forEach(popularDistritos);
+
+      popularDistritos('oco');
+      popularDistritos('nat');
+      popularDistritos('mor');
+
       renderizarBolinhasFracao('oco');
       renderizarBolinhasFracao('mor');
+
       renderizarContactosDinamicos(['']);
-      renderizarContactosProf(['']);
       renderizarExtrasNoFormulario();
+
+      // Inicializar separador Profissionais
+      popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
+      atualizarPostosProf('', false);
+      renderizarContactosProf(['']);
+      popularDistritosHospital('');
+      atualizarDatalistEntidadesProf();
+      atualizarResumoAssociacaoProf();
+
+      // Filtro do histórico começa por defeito na data de hoje
+      const filtroDataEl = document.getElementById('filtroDataHist');
+      if (filtroDataEl) filtroDataEl.value = obterDataHojeISO();
+
       aplicarConfigDOM();
       await carregarContexto();
-      atualizarResumoAssociacaoProf();
-      atualizarContador();
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
+      atualizarContador();
       avaliarCoresObrigatorios();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     })();
   </script>
 </body>
