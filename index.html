@@ -284,7 +284,7 @@
       align-items: center;
     }
 
-    .manual-box input { flex: 1; }
+    .manual-box input { flex: 1 1 auto; min-width: 0; }
 
     .btn-list-back {
       width: auto;
@@ -297,6 +297,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .apolice-asf-box {
@@ -305,7 +306,7 @@
       align-items: center;
     }
 
-    .apolice-asf-box input { flex: 1; }
+    .apolice-asf-box input { flex: 1 1 auto; min-width: 0; }
 
     .btn-asf {
       width: auto;
@@ -318,46 +319,59 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .contact-inline-box {
       display: flex;
-      gap: 6px;
+      flex-direction: row;
+      gap: 8px;
       align-items: center;
+      width: 100%;
     }
 
     .contact-inline-box input {
-      flex: 1;
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
     }
 
     .btn-plus-contact {
-      width: auto;
-      min-width: 38px;
-      padding: 9px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0;
       border-radius: 8px;
-      border: 1px solid #15803d;
+      border: 1.5px solid #14532d;
       background: #16a34a;
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 1.25rem;
       font-weight: 800;
       line-height: 1;
       cursor: pointer;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-remove-contact {
-      width: auto;
-      min-width: 38px;
-      padding: 9px 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0;
       border-radius: 8px;
-      border: 1px solid #991b1b;
+      border: 1.5px solid #7f1d1d;
       background: #dc2626;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 1.15rem;
       font-weight: 800;
       line-height: 1;
       cursor: pointer;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn {
@@ -848,7 +862,7 @@
 
       <div class="row-3">
         <div class="field">
-          <label>Distrito / District</label>
+          <label for="ocoDistrito">Distrito / District</label>
           <div id="wrapOcoDistrito">
             <select id="ocoDistrito" onchange="aoMudarGeo('oco', 'distrito')"></select>
           </div>
@@ -858,7 +872,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Concelho / Municipality</label>
+          <label for="ocoConcelho">Concelho / Municipality</label>
           <div id="wrapOcoConcelho">
             <select id="ocoConcelho" onchange="aoMudarGeo('oco', 'concelho')"></select>
           </div>
@@ -868,7 +882,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Freguesia / Parish</label>
+          <label for="ocoFreguesia">Freguesia / Parish</label>
           <div id="wrapOcoFreguesia">
             <select id="ocoFreguesia" onchange="aoMudarGeo('oco', 'freguesia')"></select>
           </div>
@@ -880,22 +894,22 @@
       </div>
 
       <div class="field">
-        <label>Rua / Street</label>
+        <label for="ocoRua">Rua / Street</label>
         <input type="text" id="ocoRua" autocomplete="off" placeholder="Rua ou Avenida" oninput="aoEscreverRua('oco'); guardarContexto()" onfocus="mostrarSugestoesRua('oco')" />
         <div id="sugOcoRua" class="street-suggestions"></div>
       </div>
 
       <div class="row-3">
         <div class="field">
-          <label>N.º de Porta / Door No.</label>
+          <label for="ocoPorta">N.º de Porta / Door No.</label>
           <input type="text" id="ocoPorta" value="N.º " oninput="guardarContexto()" />
         </div>
         <div class="field">
-          <label>Andar e Fração / Floor & Unit</label>
+          <label for="ocoAndar">Andar e Fração / Floor & Unit</label>
           <input type="text" id="ocoAndar" placeholder="Ex: 2.º Esq" oninput="guardarContexto()" />
         </div>
         <div class="field">
-          <label>Código Postal / Postal Code</label>
+          <label for="ocoCP">Código Postal / Postal Code</label>
           <input type="text" id="ocoCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('ocoCP'); guardarContexto()" />
         </div>
       </div>
@@ -1022,21 +1036,21 @@
       <div class="card-title"><span data-label-key="naturalidade">Naturalidade / Place of Birth</span></div>
       <div class="row">
         <div class="field">
-          <label>Origem / Origin</label>
+          <label for="origemNat">Origem / Origin</label>
           <select id="origemNat" onchange="alternarNaturalidade(); avaliarCoresObrigatorios()">
             <option value="PT">Portugal</option>
             <option value="ESTRANGEIRO">Estrangeiro</option>
           </select>
         </div>
         <div class="field" id="boxPaisNat" style="display:none;">
-          <label>País / Country</label>
+          <label for="paisNat">País / Country</label>
           <select id="paisNat" onchange="avaliarCoresObrigatorios()"></select>
         </div>
       </div>
 
       <div id="boxNatPT" class="row-3">
         <div class="field">
-          <label>Distrito / District</label>
+          <label for="natDistrito">Distrito / District</label>
           <div id="wrapNatDistrito">
             <select id="natDistrito" class="req-state is-empty" data-req="naturalidade" onchange="aoMudarGeo('nat', 'distrito'); avaliarCoresObrigatorios()"></select>
           </div>
@@ -1046,7 +1060,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Concelho / Municipality</label>
+          <label for="natConcelho">Concelho / Municipality</label>
           <div id="wrapNatConcelho">
             <select id="natConcelho" onchange="aoMudarGeo('nat', 'concelho'); avaliarCoresObrigatorios()"></select>
           </div>
@@ -1056,7 +1070,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Freguesia / Parish</label>
+          <label for="natFreguesia">Freguesia / Parish</label>
           <div id="wrapNatFreguesia">
             <select id="natFreguesia" onchange="aoMudarGeo('nat', 'freguesia'); avaliarCoresObrigatorios()"></select>
           </div>
@@ -1093,7 +1107,7 @@
 
       <div class="row-3">
         <div class="field">
-          <label>Distrito / District</label>
+          <label for="morDistrito">Distrito / District</label>
           <div id="wrapMorDistrito">
             <select id="morDistrito" class="req-state is-empty" data-req="morada" onchange="aoMudarGeo('mor', 'distrito'); avaliarCoresObrigatorios()"></select>
           </div>
@@ -1103,7 +1117,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Concelho / Municipality</label>
+          <label for="morConcelho">Concelho / Municipality</label>
           <div id="wrapMorConcelho">
             <select id="morConcelho" onchange="aoMudarGeo('mor', 'concelho'); avaliarCoresObrigatorios()"></select>
           </div>
@@ -1113,7 +1127,7 @@
           </div>
         </div>
         <div class="field">
-          <label>Freguesia / Parish</label>
+          <label for="morFreguesia">Freguesia / Parish</label>
           <div id="wrapMorFreguesia">
             <select id="morFreguesia" onchange="aoMudarGeo('mor', 'freguesia'); avaliarCoresObrigatorios()"></select>
           </div>
@@ -1125,22 +1139,22 @@
       </div>
 
       <div class="field">
-        <label>Rua / Street</label>
+        <label for="morRua">Rua / Street</label>
         <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morada" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
         <div id="sugMorRua" class="street-suggestions"></div>
       </div>
 
       <div class="row-3">
         <div class="field">
-          <label>N.º de Porta / Door No.</label>
+          <label for="morPorta">N.º de Porta / Door No.</label>
           <input type="text" id="morPorta" value="N.º " oninput="avaliarCoresObrigatorios()" />
         </div>
         <div class="field">
-          <label>Andar e Fração / Floor & Unit</label>
+          <label for="morAndar">Andar e Fração / Floor & Unit</label>
           <input type="text" id="morAndar" oninput="avaliarCoresObrigatorios()" />
         </div>
         <div class="field">
-          <label>Código Postal / Postal Code</label>
+          <label for="morCP">Código Postal / Postal Code</label>
           <input type="text" id="morCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('morCP'); avaliarCoresObrigatorios()" />
         </div>
       </div>
@@ -1162,21 +1176,21 @@
       <div class="collapse-body">
         <div class="row">
           <div class="field">
-            <label>Tipo de Matrícula / Plate Type</label>
+            <label for="tipoMatricula">Tipo de Matrícula / Plate Type</label>
             <select id="tipoMatricula" onchange="formatarMatricula(); aoMudarMatricula()">
               <option value="PT">Portuguesa (AA-00-BB)</option>
               <option value="ESTRANGEIRA">Estrangeira</option>
             </select>
           </div>
           <div class="field" data-cfg-field="matricula">
-            <label data-label-key="matricula">Matrícula / License Plate</label>
+            <label for="matricula" data-label-key="matricula">Matrícula / License Plate</label>
             <input type="text" id="matricula" placeholder="AA-00-BB" oninput="formatarMatricula(); aoMudarMatricula()" />
           </div>
         </div>
 
         <div class="row-3">
           <div class="field" data-cfg-field="marca">
-            <label data-label-key="marca">Marca / Brand</label>
+            <label for="marcaSelect" data-label-key="marca">Marca / Brand</label>
             <div id="wrapMarca">
               <select id="marcaSelect" onchange="tratarMarcaOutro()"></select>
             </div>
@@ -1186,7 +1200,7 @@
             </div>
           </div>
           <div class="field" data-cfg-field="modelo">
-            <label data-label-key="modelo">Modelo / Model</label>
+            <label for="modeloSelect" data-label-key="modelo">Modelo / Model</label>
             <div id="wrapModelo">
               <select id="modeloSelect" onchange="tratarOutroSimples('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo')"></select>
             </div>
@@ -1196,7 +1210,7 @@
             </div>
           </div>
           <div class="field" data-cfg-field="cor">
-            <label data-label-key="cor">Cor / Color</label>
+            <label for="corSelect" data-label-key="cor">Cor / Color</label>
             <div id="wrapCor">
               <select id="corSelect" onchange="tratarOutroSimples('corSelect', 'corManual', 'wrapCor', 'manWrapCor')"></select>
             </div>
@@ -1289,7 +1303,7 @@
       <div class="collapse-body">
         <div class="row">
           <div class="field">
-            <label>Caixa de Seleção</label>
+            <label for="alvoListaCfg">Caixa de Seleção</label>
             <select id="alvoListaCfg" onchange="atualizarSeletorMarcaCfg(); renderizarGestaoOpcoes()">
               <option value="titulos">Títulos da Ocorrência</option>
               <option value="situacoes">Situação Profissional</option>
@@ -1303,12 +1317,12 @@
             </select>
           </div>
           <div class="field" id="boxMarcaAlvoCfg" style="display:none;">
-            <label>Marca</label>
+            <label for="marcaAlvoCfg">Marca</label>
             <select id="marcaAlvoCfg" onchange="renderizarGestaoOpcoes()"></select>
           </div>
         </div>
         <div class="field">
-          <label>Nova Opção</label>
+          <label for="novaOpcaoLista">Nova Opção</label>
           <input type="text" id="novaOpcaoLista" placeholder="Ex: Furto Qualificado, RS6 ou Passaporte Diplomático" />
         </div>
         <button type="button" class="btn btn-primary" onclick="adicionarOpcaoLista()">+ Guardar na Lista</button>
@@ -1324,11 +1338,11 @@
       <div class="collapse-body">
         <div class="row">
           <div class="field">
-            <label>Título do Campo</label>
+            <label for="novoCampoTitulo">Título do Campo</label>
             <input type="text" id="novoCampoTitulo" placeholder="Ex: Diligências" />
           </div>
           <div class="field">
-            <label>Tipo de Caixa</label>
+            <label for="novoCampoTipo">Tipo de Caixa</label>
             <select id="novoCampoTipo">
               <option value="text">Linha de Texto</option>
               <option value="textarea">Caixa de Texto</option>
@@ -1416,10 +1430,10 @@
   <div id="toast" class="toast">OK</div>
 
   <script>
-    const DB_REGISTOS = 'sip_db_v9';
-    const DB_CTX = 'sip_ctx_v9';
-    const DB_CFG = 'sip_cfg_v9';
-    const DB_RUAS = 'sip_ruas_v9';
+    const DB_REGISTOS = 'sip_db_v10';
+    const DB_CTX = 'sip_ctx_v10';
+    const DB_CFG = 'sip_cfg_v10';
+    const DB_RUAS = 'sip_ruas_v10';
 
     const TITULOS_OCORRENCIA_PADRAO = [
       "Furto",
@@ -1980,8 +1994,8 @@
 
     function atualizarRelogio() {
       const n = new Date();
-      document.getElementById('relogio').textContent =
-        `${n.toLocaleDateString('pt-PT')} • ${n.toLocaleTimeString('pt-PT')}`;
+      const rel = document.getElementById('relogio');
+      if (rel) rel.textContent = `${n.toLocaleDateString('pt-PT')} • ${n.toLocaleTimeString('pt-PT')}`;
       const hEl = document.getElementById('horaOcorrencia');
       if (hEl && !hEl.dataset.touched && !hEl.value) {
         hEl.value = n.toTimeString().slice(0, 5);
@@ -2022,6 +2036,8 @@
         contactosValores = valores.length ? [...valores] : [''];
       }
       const cont = document.getElementById('listaContactosDinamicos');
+      if (!cont) return;
+
       cont.innerHTML = contactosValores.map((val, idx) => {
         const isFirst = idx === 0;
         const reqClass = isFirst ? `req-state ${val.trim() ? 'is-filled' : 'is-empty'}` : '';
@@ -2031,8 +2047,8 @@
           ? '<span data-label-key="contacto1">Contacto 1 / Contact 1</span>'
           : `Contacto ${idx + 1} / Contact ${idx + 1}`;
         const acaoBtn = isFirst
-          ? `<button type="button" class="btn-plus-contact" title="Adicionar contacto" onclick="adicionarCampoContacto()">+</button>`
-          : `<button type="button" class="btn-remove-contact" title="Remover contacto" onclick="removerCampoContacto(${idx})">×</button>`;
+          ? `<button type="button" class="btn-plus-contact" aria-label="Adicionar contacto" title="Adicionar contacto" onclick="adicionarCampoContacto()">+</button>`
+          : `<button type="button" class="btn-remove-contact" aria-label="Remover contacto" title="Remover contacto" onclick="removerCampoContacto(${idx})">×</button>`;
 
         return `
           <div class="field" ${cfgAttr}>
@@ -2044,6 +2060,7 @@
                 data-contact-idx="${idx}"
                 class="${reqClass}"
                 ${reqAttr}
+                placeholder="Número de telefone ou telemóvel"
                 value="${(val || '').replace(/"/g, '&quot;')}"
                 oninput="sincronizarValoresContactosDoDOM(); avaliarCoresObrigatorios()"
               />
@@ -2078,12 +2095,14 @@
 
     function formatarCP(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       const digitos = el.value.replace(/\D/g, '').slice(0, 7);
       el.value = digitos.length > 4 ? `${digitos.slice(0, 4)}-${digitos.slice(4)}` : digitos;
     }
 
     function popularLista(selId, itens, valorOutro = 'Outro') {
       const sel = document.getElementById(selId);
+      if (!sel) return;
       const atual = sel.value;
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         itens.map(i => `<option value="${i}">${i}</option>`).join('') +
@@ -2093,12 +2112,14 @@
 
     function popularPaises() {
       const sel = document.getElementById('paisNat');
+      if (!sel) return;
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         PAISES.map(p => `<option value="${p}">${p}</option>`).join('');
     }
 
     function tratarOutroSimples(selId, manId, wrapId, manWrapId, valorOutro = 'Outro') {
       const sel = document.getElementById(selId);
+      if (!sel) return;
       if (sel.value === valorOutro) {
         document.getElementById(wrapId).style.display = 'none';
         document.getElementById(manWrapId).style.display = 'flex';
@@ -2120,12 +2141,15 @@
       if (mw && mw.style.display !== 'none') {
         return document.getElementById(manId).value.trim();
       }
-      const v = document.getElementById(selId).value;
+      const sel = document.getElementById(selId);
+      if (!sel) return '';
+      const v = sel.value;
       return valoresOutro.includes(v) ? '' : v;
     }
 
     async function definirSeletorOuManual(selId, manId, wrapId, manWrapId, valor) {
       const sel = document.getElementById(selId);
+      if (!sel) return;
       if (!valor) {
         voltarListaSimples(selId, manId, wrapId, manWrapId);
         return;
@@ -2144,6 +2168,7 @@
 
     function popularMarcas() {
       const sel = document.getElementById('marcaSelect');
+      if (!sel) return;
       const marcas = Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'));
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         marcas.map(m => `<option value="${m}">${m}</option>`).join('') +
@@ -2153,6 +2178,7 @@
 
     function popularModelos(marca) {
       const sel = document.getElementById('modeloSelect');
+      if (!sel) return;
       const lista = cfg.marcasModelos[marca] || [];
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         lista.map(m => `<option value="${m}">${m}</option>`).join('') +
@@ -2161,6 +2187,7 @@
 
     function tratarMarcaOutro() {
       const sel = document.getElementById('marcaSelect');
+      if (!sel) return;
       if (sel.value === 'Outro') {
         document.getElementById('wrapMarca').style.display = 'none';
         document.getElementById('manWrapMarca').style.display = 'flex';
@@ -2353,6 +2380,7 @@
 
     function popularDistritos(prefix) {
       const sel = document.getElementById(`${prefix}Distrito`);
+      if (!sel) return;
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         Object.keys(GEO_PT).map(d => `<option value="${d}">${d}</option>`).join('') +
         '<option value="Outro">Outro</option>';
@@ -2361,6 +2389,7 @@
 
     function popularConcelhos(prefix, distrito) {
       const sel = document.getElementById(`${prefix}Concelho`);
+      if (!sel) return;
       const lista = (distrito && GEO_PT[distrito]) ? Object.keys(GEO_PT[distrito]).sort((a, b) => a.localeCompare(b, 'pt')) : [];
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         lista.map(c => `<option value="${c}">${c}</option>`).join('') +
@@ -2370,6 +2399,7 @@
 
     function popularFreguesias(prefix, distrito, concelho) {
       const sel = document.getElementById(`${prefix}Freguesia`);
+      if (!sel) return;
       const lista = (distrito && concelho && GEO_PT[distrito] && GEO_PT[distrito][concelho])
         ? [...GEO_PT[distrito][concelho]].sort((a, b) => a.localeCompare(b, 'pt'))
         : [];
@@ -2435,7 +2465,9 @@
       if (mw && mw.style.display !== 'none') {
         return document.getElementById(`${prefix}${capN}Manual`).value.trim();
       }
-      const v = document.getElementById(`${prefix}${capN}`).value;
+      const sel = document.getElementById(`${prefix}${capN}`);
+      if (!sel) return '';
+      const v = sel.value;
       return v === 'Outro' ? '' : v;
     }
 
@@ -2443,6 +2475,7 @@
       const selD = document.getElementById(`${prefix}Distrito`);
       const selC = document.getElementById(`${prefix}Concelho`);
       const selF = document.getElementById(`${prefix}Freguesia`);
+      if (!selD || !selC || !selF) return;
       const capP = capPrefix(prefix);
 
       document.getElementById(`manWrap${capP}Distrito`).style.display = 'none';
@@ -2652,7 +2685,8 @@
         el.classList.toggle('is-empty', !preenchido);
       });
 
-      document.getElementById('caixaMesmaMorada').classList.toggle('is-filled', Boolean(escolhaMesmaMorada));
+      const caixaMesma = document.getElementById('caixaMesmaMorada');
+      if (caixaMesma) caixaMesma.classList.toggle('is-filled', Boolean(escolhaMesmaMorada));
     }
 
     function anexarFotosDocumento(ev) {
@@ -3131,7 +3165,7 @@
       popularLista('habilitacoesSelect', cfg.habilitacoes);
       popularLista('estadoCivilSelect', cfg.estados);
       popularLista('corSelect', cfg.cores);
-      popularLista('seguradorasSelect', cfg.seguradoras);
+      popularLista('seguradoraSelect', cfg.seguradoras);
       popularMarcas();
       popularDistritos('nat');
       popularDistritos('mor');
@@ -3440,7 +3474,7 @@
 
     function exportarBackup() {
       const payload = {
-        versao: 'sip_v9',
+        versao: 'sip_v10',
         exportadoEm: new Date().toISOString(),
         registos,
         cfg,
@@ -3483,7 +3517,7 @@
                 popularLista('habilitacoesSelect', cfg.habilitacoes);
                 popularLista('tipoDocSelect', cfg.docs);
                 popularLista('estadoCivilSelect', cfg.estados);
-                popularLista('seguradorasSelect', cfg.seguradoras);
+                popularLista('seguradoraSelect', cfg.seguradoras);
                 popularLista('corSelect', cfg.cores);
                 popularMarcas();
                 renderizarExtras();
@@ -3528,7 +3562,8 @@
     }
 
     function atualizarContador() {
-      document.getElementById('histCount').textContent = registos.length;
+      const el = document.getElementById('histCount');
+      if (el) el.textContent = registos.length;
     }
 
     function renderizarCartaoRegisto(r) {
@@ -3771,6 +3806,7 @@
 
     function renderizarExtras() {
       const box = document.getElementById('camposExtraContainer');
+      if (!box) return;
       box.innerHTML = cfg.extras.map(ex => `
         <div class="field">
           <label for="extra_${ex.id}">${ex.titulo}</label>
@@ -3809,7 +3845,7 @@
       for (const c of cfg.campos) {
         document.querySelectorAll(`[data-cfg-field="${c.key}"], [data-cfg-section="${c.key}"]`).forEach(el => {
           el.style.display = c.visivel ? '' : 'none';
-          const inp = el.querySelector('input, textarea');
+          const inp = el.querySelector('input:not([data-contact-idx]), textarea');
           if (inp && c.altura) inp.style.minHeight = `${c.altura}px`;
         });
         document.querySelectorAll(`[data-label-key="${c.key}"]`).forEach(lbl => {
@@ -3866,26 +3902,30 @@
       aplicarConfigDOM();
     }
 
-    atualizarRelogio();
-    setInterval(atualizarRelogio, 1000);
-    popularLista('tituloOcorrenciaSelect', cfg.titulos);
-    popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
-    popularLista('habilitacoesSelect', cfg.habilitacoes);
-    popularLista('tipoDocSelect', cfg.docs);
-    popularLista('estadoCivilSelect', cfg.estados);
-    popularLista('seguradorasSelect', cfg.seguradoras);
-    popularLista('corSelect', cfg.cores);
-    popularPaises();
-    popularMarcas();
-    popularDistritos('oco');
-    popularDistritos('nat');
-    popularDistritos('mor');
-    renderizarContactosDinamicos(['']);
-    carregarContexto().then(() => avaliarCoresObrigatorios());
-    renderizarExtras();
-    aplicarConfigDOM();
-    atualizarContador();
-    avaliarCoresObrigatorios();
+    function iniciarAppSIP() {
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
+      popularLista('tituloOcorrenciaSelect', cfg.titulos);
+      popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
+      popularLista('habilitacoesSelect', cfg.habilitacoes);
+      popularLista('tipoDocSelect', cfg.docs);
+      popularLista('estadoCivilSelect', cfg.estados);
+      popularLista('seguradoraSelect', cfg.seguradoras);
+      popularLista('corSelect', cfg.cores);
+      popularPaises();
+      popularMarcas();
+      popularDistritos('oco');
+      popularDistritos('nat');
+      popularDistritos('mor');
+      renderizarContactosDinamicos(['']);
+      carregarContexto().then(() => avaliarCoresObrigatorios());
+      renderizarExtras();
+      aplicarConfigDOM();
+      atualizarContador();
+      avaliarCoresObrigatorios();
+    }
+
+    iniciarAppSIP();
   </script>
 </body>
 </html>
