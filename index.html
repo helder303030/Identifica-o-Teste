@@ -227,6 +227,35 @@
       border-width: 2px !important;
     }
 
+    .titulo-detencao-row {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .titulo-detencao-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .detencao-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .detencao-box.detido-ativo {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+
     .andar-builder-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -353,6 +382,11 @@
       background: #ffffff;
     }
 
+    .bolinha-item.detencao-sim.selected .bolinha-circulo {
+      border-color: #dc2626;
+      background: #dc2626;
+    }
+
     .manual-box {
       display: flex;
       gap: 6px;
@@ -395,6 +429,35 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    .condutor-quick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .btn-pull-condutor {
+      width: auto;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #4f46e5;
+      background: #e0e7ff;
+      color: #312e81;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .doc-extra-discreto {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px dashed #64748b;
+      border-radius: 8px;
     }
 
     .contact-inline-box {
@@ -633,6 +696,19 @@
       margin-bottom: 4px;
     }
 
+    .hist-badge-detido {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      margin-left: 4px;
+    }
+
     .hist-expanded {
       display: none;
       margin-top: 10px;
@@ -652,6 +728,11 @@
     .hist-pergunta {
       font-weight: 800;
       color: #0f172a;
+    }
+
+    .hist-detido-destaque {
+      color: #b91c1c;
+      font-weight: 800;
     }
 
     .hist-photos-grid {
@@ -877,16 +958,32 @@
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
 
-    <!-- 1. Título da Ocorrência -->
+    <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
-      <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
-        <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
-        <div id="wrapTituloOco">
-          <select id="tituloOcorrenciaSelect" class="req-state is-empty" data-req="tituloOcorrencia" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()"></select>
+      <div class="titulo-detencao-row">
+        <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
+          <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
+          <div id="wrapTituloOco">
+            <select id="tituloOcorrenciaSelect" class="req-state is-empty" data-req="tituloOcorrencia" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()"></select>
+          </div>
+          <div id="manWrapTituloOco" class="manual-box" style="display:none;">
+            <input type="text" id="tituloOcorrenciaManual" class="req-state is-empty" data-req="tituloOcorrencia" placeholder="Escreva o título da ocorrência" oninput="avaliarCoresObrigatorios(); guardarContexto()" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()">↩ Lista</button>
+          </div>
         </div>
-        <div id="manWrapTituloOco" class="manual-box" style="display:none;">
-          <input type="text" id="tituloOcorrenciaManual" class="req-state is-empty" data-req="tituloOcorrencia" placeholder="Escreva o título da ocorrência" oninput="avaliarCoresObrigatorios(); guardarContexto()" />
-          <button type="button" class="btn-list-back" onclick="voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()">↩ Lista</button>
+
+        <div id="caixaDetencao" class="detencao-box">
+          <div style="font-size:0.75rem; font-weight:800; color:#0f172a;">Detenção?</div>
+          <div class="bolinhas-group" style="margin-top:4px; gap:16px;">
+            <label id="bolinhaDetSim" class="bolinha-item detencao-sim" onclick="escolherDetencao('SIM')">
+              <span class="bolinha-circulo"></span>
+              <span>Sim</span>
+            </label>
+            <label id="bolinhaDetNao" class="bolinha-item selected" onclick="escolherDetencao('NAO')">
+              <span class="bolinha-circulo"></span>
+              <span>Não</span>
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -927,11 +1024,17 @@
           <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
           <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="avaliarCoresObrigatorios(); guardarContexto()">
             <option value="">— Selecionar —</option>
-            <option value="Denunciante">Denunciante</option>
             <option value="Suspeito">Suspeito</option>
             <option value="Vítima">Vítima</option>
+            <option value="Lesado/Ofendido">Lesado/Ofendido</option>
             <option value="Testemunha">Testemunha</option>
+            <option value="Infrator">Infrator</option>
             <option value="Condutor">Condutor</option>
+            <option value="Denunciante">Denunciante</option>
+            <option value="Passageiro">Passageiro</option>
+            <option value="Peão">Peão</option>
+            <option value="Representante Legal">Representante Legal</option>
+            <option value="Participante">Participante</option>
             <option value="Outro">Outro</option>
           </select>
         </div>
@@ -1023,11 +1126,15 @@
         <div class="field" data-cfg-field="tipoDoc">
           <label for="tipoDocSelect" data-label-key="tipoDoc">Tipo de Documento / Document Type</label>
           <div id="wrapTipoDoc">
-            <select id="tipoDocSelect" class="req-state is-empty" data-req="tipoDoc" onchange="tratarOutroSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc'); avaliarCoresObrigatorios()"></select>
+            <select id="tipoDocSelect" class="req-state is-empty" data-req="tipoDoc" onchange="aoMudarTipoDoc(); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapTipoDoc" class="manual-box" style="display:none;">
             <input type="text" id="tipoDocManual" class="req-state is-empty" data-req="tipoDoc" oninput="avaliarCoresObrigatorios()" />
-            <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc'); avaliarCoresObrigatorios()">↩ Lista</button>
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc'); atualizarCampoExtraCartaoProf(); avaliarCoresObrigatorios()">↩ Lista</button>
+          </div>
+          <div id="boxCartaoProfExtra" class="doc-extra-discreto" style="display:none;">
+            <label for="cartaoProfEntidade" style="margin-bottom:3px; color:#1e3a8a;">Entidade / Ordem / Função (Cartão Profissional ou Cédula)</label>
+            <input type="text" id="cartaoProfEntidade" placeholder="Ex: PSP, Ordem dos Advogados, Ministério Público..." />
           </div>
         </div>
         <div class="field" data-cfg-field="numDoc">
@@ -1333,6 +1440,21 @@
           </div>
         </div>
 
+        <div class="row">
+          <div class="field" data-cfg-field="condutorVeiculo">
+            <div class="condutor-quick-row">
+              <label for="condutorVeiculo" data-label-key="condutorVeiculo" style="margin:0;">Condutor / Driver</label>
+              <button type="button" class="btn-pull-condutor" onclick="preencherCondutorDoInterveniente()">Puxar interveniente</button>
+            </div>
+            <input type="text" id="condutorVeiculo" placeholder="Opcional (se diferente ou igual)" />
+          </div>
+
+          <div class="field" data-cfg-field="numCartaConducao">
+            <label for="numCartaConducao" data-label-key="numCartaConducao">N.º Carta de Condução / Driving Licence No.</label>
+            <input type="text" id="numCartaConducao" placeholder="Opcional" />
+          </div>
+        </div>
+
         <div class="field" style="margin-top:6px; margin-bottom:0;" data-cfg-field="observacoesVeiculo">
           <label for="observacoesVeiculo" data-label-key="observacoesVeiculo">Observações sobre o Veículo</label>
           <textarea id="observacoesVeiculo" rows="2" placeholder="Observações específicas sobre a viatura..."></textarea>
@@ -1466,6 +1588,7 @@
         <button type="button" class="btn btn-primary" onclick="document.getElementById('inputImportarBackup').click()">Importar Backup</button>
       </div>
       <input type="file" id="inputImportarBackup" accept=".json,application/json" style="display:none;" onchange="importarBackup(event)" />
+      <button type="button" class="btn btn-warning" style="margin-bottom:10px;" onclick="iniciarReporOrdemPorUso()">Repor ordem por uso</button>
       <button type="button" class="btn btn-danger" onclick="iniciarLimpezaHistorico()">Limpar Histórico Todo</button>
     </div>
   </div>
@@ -1530,6 +1653,7 @@
     const DB_CTX = 'sip_ctx_v10';
     const DB_CFG = 'sip_cfg_v10';
     const DB_RUAS = 'sip_ruas_v10';
+    const DB_USAGE = 'sip_usage_v10';
 
     const URL_ASF_VERIFICAR = 'https://www.consumidor.asf.com.pt/servi%C3%A7os/verificar-seguro-atrav%C3%A9s-da-matr%C3%ADcula';
 
@@ -1546,10 +1670,32 @@
       "Furto",
       "Roubo",
       "Abertura de Porta",
+      "Abertura de Porta com Socorros",
+      "Danos",
       "Violência Doméstica",
+      "Agressões",
+      "Participação circunstancial dos Factos",
+      "Alarme",
+      "Incêndio",
+      "Mordedura de Canídeo",
+      "Contraordenação",
       "Desentendimentos",
-      "Ofensas a Integridade Física",
-      "Danos"
+      "Desentendimentos Familiares",
+      "Discussão",
+      "Trânsito",
+      "Burla",
+      "Resistência e Coação",
+      "Abuso de Confiança",
+      "Extorsão",
+      "Apropriação Ilegítima",
+      "Condução sem Habilitação Legal",
+      "Condução Sob o Estado de Embriaguez",
+      "Condução ao Hospital / Morgue",
+      "Ruído de Vizinhança",
+      "Ruído de Obras",
+      "Injúrias",
+      "Ameaças",
+      "Ameaças e Injúrias"
     ];
 
     const SITUACOES_PROF_PADRAO = [
@@ -1931,39 +2077,57 @@
     };
 
     const MARCAS_MODELOS_PADRAO = {
-      "Audi": ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8", "TT"],
-      "BMW": ["Série 1", "Série 2", "Série 3", "Série 4", "Série 5", "Série 7", "X1", "X3", "X5", "i4"],
-      "Citroën": ["C1", "C3", "C3 Aircross", "C4", "C5", "Berlingo"],
-      "Dacia": ["Duster", "Jogger", "Logan", "Sandero", "Spring"],
-      "Fiat": ["500", "500X", "Panda", "Punto", "Tipo"],
-      "Ford": ["Fiesta", "Focus", "Kuga", "Mondeo", "Puma", "Ranger", "Transit"],
-      "Honda": ["Civic", "CR-V", "HR-V", "Jazz", "CB", "CBR", "PCX", "Forza"],
-      "Hyundai": ["Bayon", "i10", "i20", "i30", "Kona", "Tucson"],
-      "Kia": ["Ceed", "Niro", "Picanto", "Rio", "Sportage", "Stonic"],
-      "Mazda": ["Mazda2", "Mazda3", "Mazda6", "CX-3", "CX-5"],
-      "Mercedes-Benz": ["Classe A", "Classe B", "Classe C", "Classe E", "Classe S", "CLA", "GLA", "GLC", "GLE", "Sprinter", "Vito"],
-      "Mitsubishi": ["ASX", "Colt", "Eclipse Cross", "L200", "Outlander"],
-      "Nissan": ["Juke", "Micra", "Navara", "Qashqai", "X-Trail"],
-      "Opel": ["Astra", "Corsa", "Crossland", "Grandland", "Insignia", "Mokka"],
-      "Peugeot": ["108", "206", "207", "208", "3008", "308", "5008", "508", "Partner", "Rifter"],
-      "Renault": ["Captur", "Clio", "Kadjar", "Megane", "Scenic", "Trafic", "Zoe"],
-      "Seat": ["Arona", "Ateca", "Ibiza", "Leon", "Tarraco"],
-      "Skoda": ["Fabia", "Kamiq", "Karoq", "Kodiaq", "Octavia", "Scala", "Superb"],
-      "Toyota": ["Aygo", "C-HR", "Corolla", "Hilux", "Land Cruiser", "RAV4", "Starlet", "Yaris"],
-      "Volkswagen": ["Amarok", "Arteon", "Golf", "Passat", "Polo", "T-Cross", "Tiguan", "Touareg", "Touran", "Up!"],
-      "Volvo": ["C40", "S60", "V40", "V60", "XC40", "XC60", "XC90"],
-      "Yamaha": ["MT-07", "MT-09", "Ténéré", "TMAX", "XMAX"],
-      "Kawasaki": ["Ninja", "Z800", "Z900", "ZXR"]
+      "Alfa Romeo": ["147", "156", "159", "Giulia", "Giulietta", "Mito", "Stelvio", "Tonale"],
+      "Audi": ["80", "100", "A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q4 e-tron", "Q5", "Q7", "Q8", "TT", "e-tron"],
+      "BMW": ["Série 1", "Série 2", "Série 3", "Série 4", "Série 5", "Série 6", "Série 7", "X1", "X2", "X3", "X4", "X5", "X6", "i3", "i4", "iX", "iX1", "R 1250 GS"],
+      "Citroën": ["AX", "Berlingo", "C1", "C2", "C3", "C3 Aircross", "C4", "C4 Cactus", "C4 X", "C5", "C5 Aircross", "Saxo", "Xsara", "Xsara Picasso"],
+      "Cupra": ["Ateca", "Born", "Formentor", "Leon", "Tavascán"],
+      "Dacia": ["Dokker", "Duster", "Jogger", "Logan", "Sandero", "Spring"],
+      "DS Automobiles": ["DS 3", "DS 4", "DS 7"],
+      "Fiat": ["500", "500e", "500X", "Bravo", "Grande Punto", "Panda", "Punto", "Tipo", "Uno"],
+      "Ford": ["EcoSport", "Escort", "Fiesta", "Focus", "Kuga", "Mondeo", "Mustang", "Puma", "Ranger", "Transit", "Transit Connect"],
+      "Honda": ["CB", "CBR", "Civic", "CR-V", "Forza", "HR-V", "Jazz", "PCX", "Transalp", "XR"],
+      "Hyundai": ["Bayon", "Getz", "i10", "i20", "i30", "IONIQ 5", "IONIQ 6", "ix35", "Kona", "Tucson"],
+      "Jeep": ["Avenger", "Compass", "Grand Cherokee", "Renegade", "Wrangler"],
+      "Kawasaki": ["Ninja", "Ninja ZX-4RR", "Versys", "Z650", "Z750", "Z800", "Z900", "ZXR"],
+      "Kia": ["Ceed", "EV6", "Niro", "Picanto", "Rio", "Sportage", "Stonic", "XCeed"],
+      "Land Rover": ["Defender", "Discovery", "Discovery Sport", "Freelander", "Range Rover", "Range Rover Evoque", "Range Rover Sport"],
+      "Lexus": ["CT", "IS", "NX", "RX", "UX"],
+      "Mazda": ["2", "3", "6", "CX-3", "CX-30", "CX-5", "CX-60", "MX-5"],
+      "Mercedes-Benz": ["190", "CLA", "CLS", "Classe A", "Classe B", "Classe C", "Classe E", "Classe G", "Classe S", "EQA", "EQB", "EQE", "EQS", "GLA", "GLB", "GLC", "GLE", "Sprinter", "Vito"],
+      "Mini": ["Clubman", "Countryman", "Cooper", "Hatch"],
+      "Mitsubishi": ["ASX", "Carisma", "Colt", "Eclipse Cross", "L200", "Outlander", "Pajero", "Space Star"],
+      "Nissan": ["Almera", "Ariya", "Juke", "Leaf", "Micra", "Navara", "Note", "Primera", "Qashqai", "X-Trail"],
+      "Opel": ["Astra", "Corsa", "Crossland", "Grandland", "Insignia", "Meriva", "Mokka", "Vectra", "Zafira"],
+      "Peugeot": ["106", "107", "108", "205", "206", "207", "208", "306", "307", "308", "407", "508", "2008", "3008", "5008", "Partner", "Rifter"],
+      "Porsche": ["911", "Boxster", "Cayenne", "Macan", "Panamera", "Taycan"],
+      "Renault": ["Arkana", "Captur", "Clio", "Kangoo", "Megane", "Megane E-Tech", "Scenic", "Trafic", "Twingo", "Zoe"],
+      "Seat": ["Alhambra", "Altea", "Arona", "Ateca", "Ibiza", "Leon", "Tarraco", "Toledo"],
+      "Skoda": ["Enyaq", "Fabia", "Kamiq", "Karoq", "Kodiaq", "Octavia", "Rapid", "Scala", "Superb"],
+      "Smart": ["Forfour", "Fortwo", "#1"],
+      "Subaru": ["Forester", "Impreza", "Outback", "XV"],
+      "Suzuki": ["Ignis", "Jimny", "Swift", "Vitara", "SX4"],
+      "Tesla": ["Model 3", "Model S", "Model X", "Model Y"],
+      "Toyota": ["Aurís", "Avensis", "Aygo", "Aygo X", "bZ4X", "C-HR", "Corolla", "Corolla Cross", "Hilux", "Land Cruiser", "Prius", "RAV4", "Starlet", "Yaris", "Yaris Cross"],
+      "Volkswagen": ["Amarok", "Arteon", "Beetle", "Bora", "Caddy", "Golf", "ID.3", "ID.4", "ID.5", "Lupo", "Passat", "Polo", "Scirocco", "Sharan", "T-Cross", "T-Roc", "Tiguan", "Touareg", "Touran", "Up!"],
+      "Volvo": ["C30", "C40", "EX30", "S40", "S60", "V40", "V50", "V60", "XC40", "XC60", "XC90"],
+      "Yamaha": ["FZ", "FZR", "MT-03", "MT-07", "MT-09", "TMAX", "Tracer", "XMAX", "XT", "Ténéré"]
     };
 
     const CORES_PADRAO = [
       "Branco", "Preto", "Cinzento", "Prata", "Azul", "Vermelho",
-      "Verde", "Amarelo", "Castanho", "Bege", "Laranja", "Dourado"
+      "Verde", "Amarelo", "Castanho", "Bege", "Laranja", "Dourado", "Roxo", "Bordô"
     ];
 
     const TIPOS_DOC_PADRAO = [
       "Cartão de Cidadão / Citizen Card",
       "Passaporte / Passport",
+      "Passe",
+      "Certificado de Registo de Cidadão da União Europeia (CRUE)",
+      "Assento de Nascimento",
+      "Documento de Identificação de Proteção Internacional / Refugiado",
+      "App gov.pt",
+      "Cartão Profissional / Cédula",
       "Título de Residência / Residence Permit",
       "Carta de Condução / Driving Licence",
       "Bilhete de Identidade / ID Card"
@@ -1975,7 +2139,8 @@
       "União de Facto / Civil Union",
       "Divorciado(a) / Divorced",
       "Separado(a) / Separated",
-      "Viúvo(a) / Widowed"
+      "Viúvo(a) / Widowed",
+      "Desconhecido"
     ];
 
     const PAISES = [
@@ -2017,12 +2182,45 @@
       { key: "cor", label: "Cor / Color", visivel: true, altura: 38 },
       { key: "seguradora", label: "Companhia de Seguro / Insurance Company", visivel: true, altura: 38 },
       { key: "apolice", label: "N.º de Apólice / Policy Number", visivel: true, altura: 38 },
+      { key: "condutorVeiculo", label: "Condutor / Driver", visivel: true, altura: 38 },
+      { key: "numCartaConducao", label: "N.º Carta de Condução / Driving Licence No.", visivel: true, altura: 38 },
       { key: "observacoesVeiculo", label: "Observações sobre o Veículo", visivel: true, altura: 56 },
       { key: "observacoes", label: "Observações da Ocorrência", visivel: true, altura: 72 }
     ];
 
+    function fundirListaPadrao(listaAtual, listaPadrao, valoresFinais = []) {
+      const base = Array.isArray(listaAtual) ? [...listaAtual] : [];
+      for (const item of listaPadrao) {
+        if (!base.some(x => x.toLowerCase() === item.toLowerCase())) {
+          base.push(item);
+        }
+      }
+      for (const fim of valoresFinais) {
+        if (!base.some(x => x.toLowerCase() === fim.toLowerCase())) {
+          base.push(fim);
+        }
+      }
+      return base;
+    }
+
+    function fundirMarcasModelos(atual, padrao) {
+      const res = {};
+      const srcAtual = (atual && typeof atual === 'object') ? atual : {};
+      for (const marca of Object.keys(padrao)) {
+        const modelosAtuais = Array.isArray(srcAtual[marca]) ? srcAtual[marca] : [];
+        res[marca] = fundirListaPadrao(modelosAtuais, padrao[marca]);
+      }
+      for (const marcaExtra of Object.keys(srcAtual)) {
+        if (!res[marcaExtra]) {
+          res[marcaExtra] = Array.isArray(srcAtual[marcaExtra]) ? [...srcAtual[marcaExtra]] : [];
+        }
+      }
+      return res;
+    }
+
     let registos = JSON.parse(localStorage.getItem(DB_REGISTOS)) || [];
-    let cfg = JSON.parse(localStorage.getItem(DB_CFG)) || {
+    let cfgSalvo = JSON.parse(localStorage.getItem(DB_CFG));
+    let cfg = cfgSalvo ? { ...cfgSalvo } : {
       titulos: [...TITULOS_OCORRENCIA_PADRAO],
       situacoes: [...SITUACOES_PROF_PADRAO],
       habilitacoes: [...HABILITACOES_PADRAO],
@@ -2035,11 +2233,16 @@
       extras: []
     };
 
-    if (!cfg.titulos) cfg.titulos = [...TITULOS_OCORRENCIA_PADRAO];
-    if (!cfg.situacoes) cfg.situacoes = [...SITUACOES_PROF_PADRAO];
-    if (!cfg.habilitacoes) cfg.habilitacoes = [...HABILITACOES_PADRAO];
-    if (!cfg.seguradoras) cfg.seguradoras = [...SEGURADORAS_PADRAO];
+    cfg.titulos = fundirListaPadrao(cfg.titulos, TITULOS_OCORRENCIA_PADRAO);
+    cfg.situacoes = fundirListaPadrao(cfg.situacoes, SITUACOES_PROF_PADRAO);
+    cfg.habilitacoes = fundirListaPadrao(cfg.habilitacoes, HABILITACOES_PADRAO);
+    cfg.docs = fundirListaPadrao(cfg.docs, TIPOS_DOC_PADRAO);
+    cfg.estados = fundirListaPadrao(cfg.estados, ESTADOS_CIVIS_PADRAO);
+    cfg.seguradoras = fundirListaPadrao(cfg.seguradoras, SEGURADORAS_PADRAO);
+    cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
+    cfg.marcasModelos = fundirMarcasModelos(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
     if (!Array.isArray(cfg.campos)) cfg.campos = JSON.parse(JSON.stringify(CAMPOS_PADRAO));
+    if (!Array.isArray(cfg.extras)) cfg.extras = [];
     for (const padrao of CAMPOS_PADRAO) {
       if (!cfg.campos.some(c => c.key === padrao.key)) {
         cfg.campos.push({ ...padrao });
@@ -2047,6 +2250,7 @@
     }
 
     let ruasLocais = JSON.parse(localStorage.getItem(DB_RUAS)) || {};
+    let usageCounts = JSON.parse(localStorage.getItem(DB_USAGE)) || {};
 
     let idEmEdicao = null;
     let grupoOcorrenciaAtual = null;
@@ -2054,6 +2258,7 @@
     let dataISOEmEdicao = null;
     let dataPTEmEdicao = null;
     let horaPTEmEdicao = null;
+    let detencaoAtual = 'NAO';
     let escolhaMesmaMorada = '';
     let fracoesSelecionadas = {
       oco: [],
@@ -2097,6 +2302,54 @@
       localStorage.setItem(DB_RUAS, JSON.stringify(ruasLocais));
     }
 
+    function salvarUsage() {
+      localStorage.setItem(DB_USAGE, JSON.stringify(usageCounts));
+    }
+
+    function registarUsoOpcao(categoria, valor) {
+      const v = (valor || '').trim();
+      if (!v || v === 'Outro' || v === 'Outras situações') return;
+      if (!usageCounts[categoria] || typeof usageCounts[categoria] !== 'object') {
+        usageCounts[categoria] = {};
+      }
+      usageCounts[categoria][v] = (usageCounts[categoria][v] || 0) + 1;
+      salvarUsage();
+    }
+
+    function ordenarItensPorUsoEAlfabetico(categoria, itens) {
+      const mapaUso = (usageCounts && usageCounts[categoria] && typeof usageCounts[categoria] === 'object')
+        ? usageCounts[categoria]
+        : {};
+      return [...itens].sort((a, b) => {
+        const ua = mapaUso[a] || 0;
+        const ub = mapaUso[b] || 0;
+        if (ub !== ua) return ub - ua;
+        return a.localeCompare(b, 'pt', { sensitivity: 'base' });
+      });
+    }
+
+    function iniciarReporOrdemPorUso() {
+      abrirModalConfirmar(
+        'Repor ordem por uso',
+        'Deseja repor o contador de frequência de uso para ordem alfabética limpa? Os registos guardados no histórico não serão apagados.',
+        'Repor Ordem',
+        () => {
+          usageCounts = {};
+          salvarUsage();
+          popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+          popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
+          popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
+          popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
+          popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
+          popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
+          popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+          popularMarcas();
+          avaliarCoresObrigatorios();
+          mostrarToast('Ordem por uso reposta para ordem alfabética.');
+        }
+      );
+    }
+
     function mostrarToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -2137,6 +2390,15 @@
       if (el) el.classList.toggle('open', Boolean(aberto));
     }
 
+    function escolherDetencao(opcao) {
+      detencaoAtual = opcao === 'SIM' ? 'SIM' : 'NAO';
+      const isSim = detencaoAtual === 'SIM';
+      document.getElementById('bolinhaDetSim').classList.toggle('selected', isSim);
+      document.getElementById('bolinhaDetNao').classList.toggle('selected', !isSim);
+      document.getElementById('caixaDetencao').classList.toggle('detido-ativo', isSim);
+      guardarContexto();
+    }
+
     function renderizarBolinhasFracao(prefix) {
       const grid = document.getElementById(`fracaoGrid_${prefix}`);
       if (!grid) return;
@@ -2167,14 +2429,12 @@
       if (idx >= 0) {
         lista.splice(idx, 1);
       } else {
-        // R/C e Cave são mutuamente exclusivos
         if (opcao === 'R/C') {
           lista = lista.filter(x => x !== 'Cave');
         } else if (opcao === 'Cave') {
           lista = lista.filter(x => x !== 'R/C');
         }
 
-        // Permitir no máximo 2 opções selecionadas
         if (lista.length >= 2) {
           lista.shift();
           mostrarToast('Máximo de 2 opções na fração.');
@@ -2383,12 +2643,15 @@
       el.value = digitos.length > 4 ? `${digitos.slice(0, 4)}-${digitos.slice(4)}` : digitos;
     }
 
-    function popularLista(selId, itens, valorOutro = 'Outro') {
+    function popularLista(selId, itens, valorOutro = 'Outro', usageCategoria = null) {
       const sel = document.getElementById(selId);
       if (!sel) return;
       const atual = sel.value;
+      const ordenados = usageCategoria
+        ? ordenarItensPorUsoEAlfabetico(usageCategoria, itens)
+        : [...itens].sort((a, b) => a.localeCompare(b, 'pt', { sensitivity: 'base' }));
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
-        itens.map(i => `<option value="${i}">${i}</option>`).join('') +
+        ordenados.map(i => `<option value="${i}">${i}</option>`).join('') +
         `<option value="${valorOutro}">${valorOutro}</option>`;
       if (atual && Array.from(sel.options).some(o => o.value === atual)) sel.value = atual;
     }
@@ -2398,6 +2661,25 @@
       if (!sel) return;
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         PAISES.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+
+    function atualizarCampoExtraCartaoProf() {
+      const box = document.getElementById('boxCartaoProfExtra');
+      const inp = document.getElementById('cartaoProfEntidade');
+      if (!box || !inp) return;
+      const sel = document.getElementById('tipoDocSelect');
+      const mw = document.getElementById('manWrapTipoDoc');
+      const isManual = mw && mw.style.display !== 'none';
+      const valSel = sel ? sel.value : '';
+      const valMan = inp.value.trim();
+      const mostrar = (!isManual && valSel === 'Cartão Profissional / Cédula') || Boolean(valMan);
+      box.style.display = mostrar ? 'block' : 'none';
+      if (!mostrar) inp.value = '';
+    }
+
+    function aoMudarTipoDoc() {
+      tratarOutroSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc');
+      atualizarCampoExtraCartaoProf();
     }
 
     function tratarOutroSimples(selId, manId, wrapId, manWrapId, valorOutro = 'Outro') {
@@ -2452,7 +2734,7 @@
     function popularMarcas() {
       const sel = document.getElementById('marcaSelect');
       if (!sel) return;
-      const marcas = Object.keys(cfg.marcasModelos).sort((a, b) => a.localeCompare(b, 'pt'));
+      const marcas = ordenarItensPorUsoEAlfabetico('marcas', Object.keys(cfg.marcasModelos));
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         marcas.map(m => `<option value="${m}">${m}</option>`).join('') +
         '<option value="Outro">Outro</option>';
@@ -2462,7 +2744,7 @@
     function popularModelos(marca) {
       const sel = document.getElementById('modeloSelect');
       if (!sel) return;
-      const lista = cfg.marcasModelos[marca] || [];
+      const lista = ordenarItensPorUsoEAlfabetico(`modelos:${marca}`, cfg.marcasModelos[marca] || []);
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
         lista.map(m => `<option value="${m}">${m}</option>`).join('') +
         '<option value="Outro">Outro</option>';
@@ -2490,6 +2772,17 @@
       popularModelos('');
     }
 
+    function preencherCondutorDoInterveniente() {
+      const nomePessoa = document.getElementById('nome').value.trim();
+      const inpCondutor = document.getElementById('condutorVeiculo');
+      if (!nomePessoa) {
+        mostrarToast('Preencha primeiro o Nome Completo do interveniente.');
+        return;
+      }
+      inpCondutor.value = nomePessoa;
+      mostrarToast('Condutor preenchido com o interveniente.');
+    }
+
     function formatarMatricula() {
       const tipo = document.getElementById('tipoMatricula').value;
       const el = document.getElementById('matricula');
@@ -2513,7 +2806,7 @@
 
       const anterior = registos.find(r =>
         normalizarMatricula(r.matricula) === matLimpa &&
-        (r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.observacoesVeiculo)
+        (r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.condutorVeiculo || r.numCartaConducao || r.observacoesVeiculo)
       );
       if (!anterior) return;
 
@@ -2532,6 +2825,12 @@
       }
       if (anterior.apolice) {
         document.getElementById('apolice').value = anterior.apolice;
+      }
+      if (anterior.condutorVeiculo) {
+        document.getElementById('condutorVeiculo').value = anterior.condutorVeiculo;
+      }
+      if (anterior.numCartaConducao) {
+        document.getElementById('numCartaConducao').value = anterior.numCartaConducao;
       }
       if (anterior.observacoesVeiculo) {
         document.getElementById('observacoesVeiculo').value = anterior.observacoesVeiculo;
@@ -3020,6 +3319,7 @@
       hEl.dataset.touched = '1';
       localStorage.setItem(DB_CTX, JSON.stringify({
         tituloOcorrencia: lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'),
+        detencao: detencaoAtual,
         nuipc: document.getElementById('nuipc').value,
         npp: document.getElementById('npp').value,
         horaOcorrencia: hEl.value,
@@ -3041,6 +3341,10 @@
       grupoOcorrenciaAtual = null;
       dataGrupoAtual = null;
       voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco');
+      detencaoAtual = 'NAO';
+      document.getElementById('bolinhaDetSim').classList.remove('selected');
+      document.getElementById('bolinhaDetNao').classList.add('selected');
+      document.getElementById('caixaDetencao').classList.remove('detido-ativo');
       document.getElementById('nuipc').value = '';
       document.getElementById('npp').value = '';
       definirCardRecolhivel('boxProcesso', false);
@@ -3068,6 +3372,17 @@
       if (c.dataGrupo) dataGrupoAtual = c.dataGrupo;
       if (c.tituloOcorrencia) {
         await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', c.tituloOcorrencia);
+      }
+      if (c.detencao === 'SIM') {
+        detencaoAtual = 'SIM';
+        document.getElementById('bolinhaDetSim').classList.add('selected');
+        document.getElementById('bolinhaDetNao').classList.remove('selected');
+        document.getElementById('caixaDetencao').classList.add('detido-ativo');
+      } else {
+        detencaoAtual = 'NAO';
+        document.getElementById('bolinhaDetSim').classList.remove('selected');
+        document.getElementById('bolinhaDetNao').classList.add('selected');
+        document.getElementById('caixaDetencao').classList.remove('detido-ativo');
       }
       if (c.nuipc) document.getElementById('nuipc').value = c.nuipc;
       if (c.npp) document.getElementById('npp').value = c.npp;
@@ -3097,6 +3412,20 @@
         res[ex.id] = el ? el.value.trim() : '';
       }
       return res;
+    }
+
+    function registarUtilizacoesDoRegisto(d) {
+      registarUsoOpcao('titulos', d.tituloOcorrencia);
+      registarUsoOpcao('docs', d.tipoDoc);
+      registarUsoOpcao('situacoes', d.situacaoProfissional);
+      registarUsoOpcao('habilitacoes', d.habilitacoes);
+      registarUsoOpcao('estados', d.estadoCivil);
+      registarUsoOpcao('seguradoras', d.seguradora);
+      registarUsoOpcao('cores', d.cor);
+      if (d.marca) {
+        registarUsoOpcao('marcas', d.marca);
+        if (d.modelo) registarUsoOpcao(`modelos:${d.marca}`, d.modelo);
+      }
     }
 
     function recolherDados() {
@@ -3135,6 +3464,9 @@
       const pai = document.getElementById('pai').value.trim();
       const mae = document.getElementById('mae').value.trim();
       const tipoDoc = lerSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'manWrapTipoDoc');
+      const cartaoProfEntidade = tipoDoc === 'Cartão Profissional / Cédula'
+        ? document.getElementById('cartaoProfEntidade').value.trim()
+        : '';
       const estadoCivil = lerSeletorOuManual('estadoCivilSelect', 'estadoCivilManual', 'manWrapEstadoCivil');
       const situacaoProfissional = lerSeletorOuManual('situacaoProfSelect', 'situacaoProfManual', 'manWrapSituacaoProf');
       const habilitacoes = lerSeletorOuManual('habilitacoesSelect', 'habilitacoesManual', 'manWrapHabilitacoes');
@@ -3143,6 +3475,8 @@
       const cor = lerSeletorOuManual('corSelect', 'corManual', 'manWrapCor');
       const seguradora = lerSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'manWrapSeguradora');
       const apolice = document.getElementById('apolice').value.trim();
+      const condutorVeiculo = document.getElementById('condutorVeiculo').value.trim();
+      const numCartaConducao = document.getElementById('numCartaConducao').value.trim();
       const observacoesVeiculo = document.getElementById('observacoesVeiculo').value.trim();
 
       let grupoId = grupoOcorrenciaAtual;
@@ -3167,6 +3501,7 @@
         dataPT: (idEmEdicao !== null && dataPTEmEdicao) ? dataPTEmEdicao : formatarDataPT(dataISOFinal),
         horaPT: (idEmEdicao !== null && horaPTEmEdicao) ? horaPTEmEdicao : agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }),
         tituloOcorrencia: lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'),
+        detencao: detencaoAtual,
         nuipc: document.getElementById('nuipc').value.trim(),
         npp: document.getElementById('npp').value.trim(),
         horaOcorrencia: document.getElementById('horaOcorrencia').value,
@@ -3183,6 +3518,7 @@
         dataNasc: document.getElementById('dataNasc').value,
         idade: document.getElementById('idade').value.trim(),
         tipoDoc,
+        cartaoProfEntidade,
         numDoc: document.getElementById('numDoc').value.trim(),
         validadeDoc: document.getElementById('validadeDoc').value,
         emissaoDoc: document.getElementById('emissaoDoc').value,
@@ -3221,6 +3557,8 @@
         cor,
         seguradora,
         apolice,
+        condutorVeiculo,
+        numCartaConducao,
         observacoesVeiculo,
         observacoes: document.getElementById('observacoes').value.trim(),
         extras: lerExtras()
@@ -3275,6 +3613,7 @@
     }
 
     function gravarDefinitivo(d) {
+      registarUtilizacoesDoRegisto(d);
       if (idEmEdicao !== null) {
         const idx = registos.findIndex(x => x.id === idEmEdicao);
         if (idx !== -1) registos[idx] = d;
@@ -3327,6 +3666,7 @@
       document.getElementById('bannerEdicao').classList.add('active');
 
       await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', r.tituloOcorrencia || '');
+      escolherDetencao(r.detencao === 'SIM' ? 'SIM' : 'NAO');
       document.getElementById('nuipc').value = r.nuipc || '';
       document.getElementById('npp').value = r.npp || '';
       definirCardRecolhivel('boxProcesso', Boolean(r.nuipc || r.npp));
@@ -3350,6 +3690,8 @@
       document.getElementById('dataNasc').value = r.dataNasc || '';
       calcularIdade();
       await definirSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc', r.tipoDoc || '');
+      document.getElementById('cartaoProfEntidade').value = r.cartaoProfEntidade || '';
+      atualizarCampoExtraCartaoProf();
       document.getElementById('numDoc').value = r.numDoc || '';
       document.getElementById('validadeDoc').value = r.validadeDoc || '';
       document.getElementById('emissaoDoc').value = r.emissaoDoc || '';
@@ -3391,7 +3733,7 @@
         : [r.contacto1, r.contacto2].filter(Boolean);
       renderizarContactosDinamicos(listaC.length ? listaC : ['']);
 
-      const temViatura = Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.observacoesVeiculo);
+      const temViatura = Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.condutorVeiculo || r.numCartaConducao || r.observacoesVeiculo);
       definirCardRecolhivel('boxViatura', temViatura);
       document.getElementById('matricula').value = r.matricula || '';
       await definirSeletorOuManual('marcaSelect', 'marcaManual', 'wrapMarca', 'manWrapMarca', r.marca || '');
@@ -3400,6 +3742,8 @@
       await definirSeletorOuManual('corSelect', 'corManual', 'wrapCor', 'manWrapCor', r.cor || '');
       await definirSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora', r.seguradora || '');
       document.getElementById('apolice').value = r.apolice || '';
+      document.getElementById('condutorVeiculo').value = r.condutorVeiculo || '';
+      document.getElementById('numCartaConducao').value = r.numCartaConducao || '';
       document.getElementById('observacoesVeiculo').value = r.observacoesVeiculo || '';
 
       document.getElementById('observacoes').value = r.observacoes || '';
@@ -3420,17 +3764,18 @@
     }
 
     function limparPessoa() {
-      ['nome', 'dataNasc', 'idade', 'tipoDocManual', 'numDoc', 'validadeDoc', 'emissaoDoc',
+      ['nome', 'dataNasc', 'idade', 'tipoDocManual', 'cartaoProfEntidade', 'numDoc', 'validadeDoc', 'emissaoDoc',
        'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'estadoCivilManual',
        'situacaoProfManual', 'habilitacoesManual',
        'natDistritoManual', 'natConcelhoManual', 'natFreguesiaManual',
        'morDistritoManual', 'morConcelhoManual', 'morFreguesiaManual',
        'morRua', 'morCP',
        'matricula', 'marcaManual', 'modeloManual', 'corManual',
-       'seguradoraManual', 'apolice', 'observacoesVeiculo', 'observacoes'].forEach(id => {
+       'seguradoraManual', 'apolice', 'condutorVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
+      atualizarCampoExtraCartaoProf();
       limparAndarFração('mor');
       renderizarContactosDinamicos(['']);
       definirCardRecolhivel('boxViatura', false);
@@ -3460,12 +3805,12 @@
        'manWrapMorDistrito', 'manWrapMorConcelho', 'manWrapMorFreguesia'].forEach(mw => {
         document.getElementById(mw).style.display = 'none';
       });
-      popularLista('tipoDocSelect', cfg.docs);
-      popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
-      popularLista('habilitacoesSelect', cfg.habilitacoes);
-      popularLista('estadoCivilSelect', cfg.estados);
-      popularLista('corSelect', cfg.cores);
-      popularLista('seguradoraSelect', cfg.seguradoras);
+      popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
+      popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
+      popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
+      popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
+      popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularMarcas();
       popularDistritos('nat');
       popularDistritos('mor');
@@ -3481,6 +3826,7 @@
     function paresHistorico(r) {
       const pares = [];
       if (r.tituloOcorrencia) pares.push(['Ocorrência', r.tituloOcorrencia]);
+      if (r.detencao === 'SIM') pares.push(['Detenção', 'Sim', true]);
       if (r.horaOcorrencia) pares.push(['Hora da Ocorrência', r.horaOcorrencia]);
       pares.push(['Qualidade', r.qualidade || '(Não definida)']);
       pares.push(['Nome Completo', r.nome || '(Sem nome)']);
@@ -3488,7 +3834,8 @@
       if (r.npp) pares.push(['NPP', r.npp]);
       if (r.localOcorrencia) pares.push(['Local da Ocorrência', r.localOcorrencia]);
       if (r.dataNasc) pares.push(['Data de Nascimento', `${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}`]);
-      if (r.tipoDoc || r.numDoc) pares.push(['Documento', `${r.tipoDoc || ''} ${r.numDoc || ''}`.trim()]);
+      const docTexto = [r.tipoDoc || '', r.cartaoProfEntidade ? `[${r.cartaoProfEntidade}]` : '', r.numDoc || ''].filter(Boolean).join(' ').trim();
+      if (docTexto) pares.push(['Documento', docTexto]);
       if (r.validadeDoc) pares.push(['Validade do Documento', formatarDataPT(r.validadeDoc)]);
       if (r.emissaoDoc) pares.push(['Emissão do Documento', formatarDataPT(r.emissaoDoc)]);
       if (r.filiacao) pares.push(['Filiação', r.filiacao]);
@@ -3509,6 +3856,8 @@
       if (r.matricula || r.marca || r.modelo || r.cor) {
         pares.push(['Viatura', [r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')]);
       }
+      if (r.condutorVeiculo) pares.push(['Condutor', r.condutorVeiculo]);
+      if (r.numCartaConducao) pares.push(['N.º Carta de Condução', r.numCartaConducao]);
       if (r.seguradora) pares.push(['Companhia de Seguro', r.seguradora]);
       if (r.apolice) pares.push(['N.º de Apólice', r.apolice]);
       if (r.observacoesVeiculo) pares.push(['Observações sobre o Veículo', r.observacoesVeiculo]);
@@ -3523,12 +3872,17 @@
 
     function htmlHistoricoFormatado(r) {
       return paresHistorico(r)
-        .map(([p, v]) => `<div class="hist-linha"><span class="hist-pergunta">${p}:</span> ${v}</div>`)
+        .map(([p, v, destaque]) => {
+          const valHtml = destaque
+            ? `<span class="hist-detido-destaque">${v}</span>`
+            : v;
+          return `<div class="hist-linha"><span class="hist-pergunta">${p}:</span> ${valHtml}</div>`;
+        })
         .join('');
     }
 
     function textoHistoricoPT(r) {
-      return paresHistorico(r).map(([p, v]) => `${p}: ${v}`).join('\n');
+      return paresHistorico(r).map(([p, v, destaque]) => destaque ? `*** ${p}: ${v} ***` : `${p}: ${v}`).join('\n');
     }
 
     async function escreverClipboard(texto) {
@@ -3801,7 +4155,8 @@
         exportadoEm: new Date().toISOString(),
         registos,
         cfg,
-        ruasLocais
+        ruasLocais,
+        usageCounts
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3835,13 +4190,13 @@
               if (parsed.cfg && typeof parsed.cfg === 'object') {
                 cfg = { ...cfg, ...parsed.cfg };
                 salvarCfg();
-                popularLista('tituloOcorrenciaSelect', cfg.titulos);
-                popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
-                popularLista('habilitacoesSelect', cfg.habilitacoes);
-                popularLista('tipoDocSelect', cfg.docs);
-                popularLista('estadoCivilSelect', cfg.estados);
-                popularLista('seguradoraSelect', cfg.seguradoras);
-                popularLista('corSelect', cfg.cores);
+                popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+                popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
+                popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
+                popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
+                popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
+                popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
+                popularLista('corSelect', cfg.cores, 'Outro', 'cores');
                 popularMarcas();
                 renderizarExtras();
                 aplicarConfigDOM();
@@ -3849,6 +4204,10 @@
               if (parsed.ruasLocais && typeof parsed.ruasLocais === 'object') {
                 ruasLocais = parsed.ruasLocais;
                 salvarRuasLocais();
+              }
+              if (parsed.usageCounts && typeof parsed.usageCounts === 'object') {
+                usageCounts = parsed.usageCounts;
+                salvarUsage();
               }
               atualizarContador();
               renderizarHistorico();
@@ -3892,6 +4251,9 @@
     function renderizarCartaoRegisto(r, mostrarDesassociar = false) {
       const proc = [r.nuipc ? `NUIPC: ${r.nuipc}` : '', r.npp ? `NPP: ${r.npp}` : ''].filter(Boolean).join(' • ');
       const detalhesHtml = htmlHistoricoFormatado(r);
+      const badgeDetencaoHtml = r.detencao === 'SIM'
+        ? `<span class="hist-badge-detido">DETENÇÃO: SIM</span>`
+        : '';
       const fotosHtml = (r.fotosDoc && r.fotosDoc.length)
         ? `<div class="hist-photos-grid">${r.fotosDoc.map((src, i) => `
             <div class="hist-photo-card" onclick="event.stopPropagation()">
@@ -3907,7 +4269,7 @@
 
       return `
         <div class="hist-compact" onclick="toggleCartaoHist(this)">
-          <span class="hist-badge">${r.qualidade || 'Sem qualidade'}${r.tituloOcorrencia ? ' • ' + r.tituloOcorrencia : ''}${r.horaOcorrencia ? ' • ' + r.horaOcorrencia : ''}</span>
+          <span class="hist-badge">${r.qualidade || 'Sem qualidade'}${r.tituloOcorrencia ? ' • ' + r.tituloOcorrencia : ''}${r.horaOcorrencia ? ' • ' + r.horaOcorrencia : ''}</span>${badgeDetencaoHtml}
           <div style="font-weight:800; font-size:0.98rem;">${r.nome || '(Sem nome)'}</div>
           <div style="font-size:0.82rem; color:#475569; margin-top:2px;">
             ${r.localOcorrencia || 'Sem local'}${r.horaOcorrencia ? ` (${r.horaOcorrencia})` : ''}
@@ -3941,9 +4303,11 @@
         if (!termo) return true;
         const contactosStr = Array.isArray(r.contactos) ? r.contactos.join(' ') : '';
         const alvo = [
-          r.nome, r.nif, r.numDoc, r.matricula, r.seguradora, r.apolice, r.observacoesVeiculo,
+          r.nome, r.nif, r.numDoc, r.cartaoProfEntidade, r.matricula, r.seguradora, r.apolice,
+          r.condutorVeiculo, r.numCartaConducao, r.observacoesVeiculo,
           r.situacaoProfissional, r.habilitacoes, r.nuipc, r.npp,
-          r.tituloOcorrencia, r.localOcorrencia, r.morada, r.contacto1, r.contacto2,
+          r.tituloOcorrencia, r.detencao === 'SIM' ? 'detenção sim' : '',
+          r.localOcorrencia, r.morada, r.contacto1, r.contacto2,
           contactosStr, r.observacoes
         ].filter(Boolean).join(' ').toLowerCase();
         return alvo.includes(termo);
@@ -4041,13 +4405,13 @@
     }
 
     function sincronizarSelectAlvoCfg(alvo) {
-      if (alvo === 'titulos') popularLista('tituloOcorrenciaSelect', cfg.titulos);
-      else if (alvo === 'situacoes') popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
-      else if (alvo === 'habilitacoes') popularLista('habilitacoesSelect', cfg.habilitacoes);
-      else if (alvo === 'docs') popularLista('tipoDocSelect', cfg.docs);
-      else if (alvo === 'estados') popularLista('estadoCivilSelect', cfg.estados);
-      else if (alvo === 'seguradoras') popularLista('seguradoraSelect', cfg.seguradoras);
-      else if (alvo === 'cores') popularLista('corSelect', cfg.cores);
+      if (alvo === 'titulos') popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+      else if (alvo === 'situacoes') popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
+      else if (alvo === 'habilitacoes') popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
+      else if (alvo === 'docs') popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
+      else if (alvo === 'estados') popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
+      else if (alvo === 'seguradoras') popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
+      else if (alvo === 'cores') popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       else if (alvo === 'marcas') popularMarcas();
       else if (alvo === 'modelos') {
         const marca = document.getElementById('marcaAlvoCfg').value;
@@ -4235,13 +4599,13 @@
       setInterval(atualizarRelogio, 1000);
       renderizarBolinhasFracao('oco');
       renderizarBolinhasFracao('mor');
-      popularLista('tituloOcorrenciaSelect', cfg.titulos);
-      popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações');
-      popularLista('habilitacoesSelect', cfg.habilitacoes);
-      popularLista('tipoDocSelect', cfg.docs);
-      popularLista('estadoCivilSelect', cfg.estados);
-      popularLista('seguradoraSelect', cfg.seguradoras);
-      popularLista('corSelect', cfg.cores);
+      popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+      popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
+      popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
+      popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
+      popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
+      popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
+      popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularPaises();
       popularMarcas();
       popularDistritos('oco');
