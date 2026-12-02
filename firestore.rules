@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Regras de segurança da base de dados da SIP.
+// A base de dados guarda APENAS: a lista de contas autorizadas, a configuração
+// da aplicação e as sugestões. Os registos das identificações nunca saem do telemóvel.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+    function caminhoPerfil(uid) {
+      return /databases/$(database)/documents/utilizadores/$(uid);
+    }
+    function temPerfil() {
+      return autenticado() && exists(caminhoPerfil(request.auth.uid));
+    }
+    function perfil() {
+      return get(caminhoPerfil(request.auth.uid)).data;
+    }
+    function ativo() {
+      return temPerfil() && perfil().ativo == true;
+    }
+    function admin() {
+      return ativo() && perfil().admin == true;
+    }
+    function caminhoConfig() {
+      return /databases/$(database)/documents/config/geral;
+    }
+
+    // Indica (publicamente) se a aplicação já tem administrador. Não contém dados pessoais.
+    match /config/publica {
+      allow read: if true;
+      allow create: if autenticado()
+        && getAfter(caminhoConfig()).data.adminUid == request.auth.uid;
+      allow update, delete: if admin();
+    }
+
+    // Configuração geral: ligada/desligada, dias sem internet, dono.
+    match /config/geral {
+      allow read: if ativo();
+      // Primeira configuração: só se ainda não existir, e quem a cria fica administrador
+      allow create: if autenticado()
+        && !exists(caminhoConfig())
+        && request.resource.data.adminUid == request.auth.uid;
+      allow update: if admin()
+        && request.resource.data.adminUid == resource.data.adminUid;
+      allow delete: if false;
+    }
+
+    // Contas dos utilizadores (perfil, estado e telemóvel associado)
+    match /utilizadores/{uid} {
+      allow read: if (autenticado() && request.auth.uid == uid) || admin();
+
+      allow create: if admin()
+        || (autenticado() && request.auth.uid == uid
+            && !exists(caminhoConfig())
+            && getAfter(caminhoConfig()).data.adminUid == request.auth.uid
+            && request.resource.data.admin == true);
+
+      // O próprio utilizador só pode: associar o telemóvel (se ainda não tiver nenhum),
+      // registar o último acesso e confirmar que já trocou a palavra-passe.
+      allow update: if admin()
+        || (autenticado() && request.auth.uid == uid
+            && resource.data.ativo == true
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['dispositivo', 'dispositivoInfo', 'ativadoEm', 'ultimoAcesso', 'trocarPasse', 'versao'])
+            && (resource.data.get('dispositivo', null) == null
+                || request.resource.data.get('dispositivo', null) == resource.data.get('dispositivo', null))
+            && request.resource.data.get('trocarPasse', false) == false);
+
+      allow delete: if admin();
+    }
+
+    // Tentativas de entrada noutro telemóvel (para o administrador ver)
+    match /tentativas/{id} {
+      allow create: if autenticado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'utilizador', 'dispositivoInfo', 'quando']);
+      allow read, delete: if admin();
+      allow update: if false;
+    }
+
+    // Sugestões e problemas reportados
+    match /sugestoes/{id} {
+      allow create: if ativo()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 4000
+        && request.resource.data.get('imagem', '').size() <= 700000
+        && request.resource.data.get('resposta', '') == ''
+        && request.resource.data.estado == 'nova';
+      allow read: if admin()
+        || (ativo() && resource.data.uid == request.auth.uid);
+      allow update: if admin()
+        || (ativo() && resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vistaPeloAutor']));
+      allow delete: if admin();
+    }
+
+    // Tudo o resto: fechado
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}
