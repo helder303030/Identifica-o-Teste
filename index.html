@@ -3418,7 +3418,13 @@
         await abrirIDB();
         const guardados = await idbLer(IDB_CHAVE_REGISTOS);
         if (Array.isArray(guardados)) {
-          registos = guardados;
+          // Se ainda houver registos no localStorage (ex.: gravados por uma versão antiga
+          // da app), juntar os que faltam em vez de os descartar
+          const antigos = registos;
+          const ids = new Set(guardados.map(r => r && r.id));
+          const emFalta = Array.isArray(antigos) ? antigos.filter(r => r && !ids.has(r.id)) : [];
+          registos = emFalta.length ? [...emFalta, ...guardados] : guardados;
+          if (emFalta.length) await idbGravar(IDB_CHAVE_REGISTOS, registos);
           if (localStorage.getItem(DB_REGISTOS) !== null) localStorage.removeItem(DB_REGISTOS);
         } else {
           // Migração: passar os registos do localStorage para o IndexedDB
