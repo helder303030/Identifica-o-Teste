@@ -2529,7 +2529,7 @@
       </div>
       <p class="leitor-ajuda">
         Fotografe o <b>verso</b> do Cartão de Cidadão (o lado com as linhas <code>&lt;&lt;&lt;</code>) e depois a <b>frente</b>.
-        Também funciona com passaportes. O cartão deve ocupar quase toda a fotografia, com boa luz e sem reflexos.
+        Também funciona com passaportes. <b>Aproxime o telemóvel</b> até o cartão ocupar quase toda a fotografia, com boa luz, focado e sem reflexos.
       </p>
       <div class="grid-2 leitor-botoes">
         <button type="button" class="btn btn-primary" onclick="document.getElementById('leitorCamInput').click()">📷 Tirar Fotografia</button>
@@ -7930,6 +7930,43 @@
       return r;
     }
 
+    // Realça a nitidez (máscara de desfocagem) — ajuda fotografias tiradas de longe ou ligeiramente desfocadas
+    function realcarNitidez(c, forca, raio) {
+      const w = c.width, h = c.height;
+      const ctx = c.getContext('2d');
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      const g = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) g[i] = d[i * 4];
+      // Desfocagem por caixa separável
+      const r = Math.max(1, raio || 2);
+      const tmp = new Float32Array(w * h);
+      const blur = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) {
+        let acc = 0;
+        const o = y * w;
+        for (let x = -r; x <= r; x++) acc += g[o + Math.min(w - 1, Math.max(0, x))];
+        for (let x = 0; x < w; x++) {
+          tmp[o + x] = acc / (2 * r + 1);
+          acc += g[o + Math.min(w - 1, x + r + 1)] - g[o + Math.max(0, x - r)];
+        }
+      }
+      for (let x = 0; x < w; x++) {
+        let acc = 0;
+        for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+        for (let y = 0; y < h; y++) {
+          blur[y * w + x] = acc / (2 * r + 1);
+          acc += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
+        }
+      }
+      for (let i = 0; i < w * h; i++) {
+        const v = Math.max(0, Math.min(255, g[i] + forca * (g[i] - blur[i])));
+        d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
     // ---------- Motor de reconhecimento ----------
     function carregarScriptOCR() {
       if (window.Tesseract) return Promise.resolve();
@@ -8000,7 +8037,7 @@
           const hMax = Math.max(...alturas);
           const u = [...f.palavras].reverse().find(w => (w.bbox.y1 - w.bbox.y0) >= hMax * 0.5) || ult;
           const uh = Math.max(1, u.bbox.y1 - u.bbox.y0);
-          if (p.bbox.x0 - u.bbox.x1 > Math.max(uh, h) * 6) continue;
+          if (p.bbox.x0 - ult.bbox.x1 > Math.max(uh, h) * 6) continue;
           let d;
           if (h < uh * 0.5 && /^[^A-Za-z0-9À-ÿ]{1,2}$/.test(String(p.text || p.texto || '').trim())) {
             // Símbolo pequeno (ex.: "*"): pertence à linha se estiver dentro da altura da palavra anterior
@@ -8104,7 +8141,10 @@
       const txt = res.texto;
       const mrz = res.linhas.filter(l => pareceLinhaMRZ(l.texto)).length;
       const verso = (txt.match(new RegExp(RX_ROTULOS_VERSO.source, 'gi')) || []).length + mrz * 2;
-      const frente = (txt.match(new RegExp(RX_ROTULOS_FRENTE.source, 'gi')) || []).length;
+      let frente = (txt.match(new RegExp(RX_ROTULOS_FRENTE.source, 'gi')) || []).length;
+      // De longe as legendas pequenas não se leem: o cabeçalho e o n.º do cartão também indicam a frente
+      if (!mrz && /CART[AÃ]O\s*DE\s*CIDAD|REP[UÚ]BLICA\s*PORTUG/i.test(txt)) frente += 2;
+      if (!mrz && /\d{8}\s?\d\s?[A-Z0-9]{2}\s?\d\b/.test(txt.toUpperCase())) frente += 1;
       if (!verso && !frente) return 'desconhecido';
       return verso >= frente ? 'verso' : 'frente';
     }
@@ -8191,6 +8231,11 @@
         const rx = /\d+/g;
         let m;
         while ((m = rx.exec(t))) lista.push({ digitos: m[0], linha: l, pos: centroPalavras(l, m[0]) });
+      }
+      // Releituras em alta resolução: entram primeiro (preferidas quando não há dígito de controlo)
+      for (const a of (res.numerosAlta || [])) {
+        const orig = lista.find(x => x.linha === a.linha);
+        lista.unshift({ digitos: a.digitos, linha: a.linha, pos: orig ? orig.pos : { x: (a.linha.bbox.x0 + a.linha.bbox.x1) / 2, y: (a.linha.bbox.y0 + a.linha.bbox.y1) / 2 }, alta: true });
       }
       return lista;
     }
@@ -8370,6 +8415,76 @@
       }
     }
 
+    // Junta várias leituras do mesmo número: 1) uma que bata com o dígito de controlo (NIF/NISS);
+    // 2) combinação dígito a dígito das leituras que dê um número válido; 3) o dígito mais votado em cada posição
+    function combinarLeiturasNumero(leituras) {
+      if (!leituras.length) return null;
+      const valido = t => (t.length === 9 && validarNIFPT(t)) || (t.length === 11 && validarNISSPT(t));
+      const contagem = {};
+      leituras.forEach(t => { contagem[t] = (contagem[t] || 0) + 1; });
+      const validas = Object.keys(contagem).filter(valido).sort((x, y) => contagem[y] - contagem[x]);
+      if (validas.length) return validas[0];
+      const porTam = {};
+      leituras.forEach(t => { (porTam[t.length] = porTam[t.length] || []).push(t); });
+      const grupo = Object.values(porTam).sort((x, y) => y.length - x.length)[0];
+      const n = grupo[0].length;
+      const opcoes = [];
+      for (let i = 0; i < n; i++) opcoes.push([...new Set(grupo.map(t => t[i]))]);
+      const total = opcoes.reduce((a, o) => a * o.length, 1);
+      if (total > 1 && total <= 256) {
+        const achados = [];
+        const gerar = (i, pref) => {
+          if (i === n) { if (valido(pref)) achados.push(pref); return; }
+          for (const d of opcoes[i]) gerar(i + 1, pref + d);
+        };
+        gerar(0, '');
+        if (achados.length === 1) return achados[0];
+      }
+      let r = '';
+      for (let i = 0; i < n; i++) {
+        const c = {};
+        grupo.forEach(t => { c[t[i]] = (c[t[i]] || 0) + 1; });
+        r += Object.keys(c).sort((x, y) => c[y] - c[x] || grupo.findIndex(t => t[i] === x) - grupo.findIndex(t => t[i] === y))[0];
+      }
+      return r;
+    }
+
+    // Relê cada número do verso (NIF, Segurança Social, Utente) com mais detalhe e só com dígitos
+    async function lerNumerosAlta(canvas, alta, res) {
+      const out = [];
+      const w = await obterWorkerOCR();
+      const linhas = res.linhas.filter(l => !pareceLinhaMRZ(l.texto) && /\d{5,}/.test(l.texto.replace(/[\s.]/g, ''))).slice(0, 6);
+      if (!linhas.length) return out;
+      await w.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789' });
+      try {
+        for (const l of linhas) {
+          const ws = l.palavras.filter(p => (p.texto.match(/\d/g) || []).length >= 3);
+          if (!ws.length) continue;
+          const x0 = Math.min(...ws.map(p => p.bbox.x0)), x1 = Math.max(...ws.map(p => p.bbox.x1));
+          const y0 = Math.min(...ws.map(p => p.bbox.y0)), y1 = Math.max(...ws.map(p => p.bbox.y1));
+          const h = Math.max(4, Math.min(...ws.map(p => p.bbox.y1 - p.bbox.y0)));
+          const r = { x: x0 - h * 0.8, y: y0 - h * 0.35, w: (x1 - x0) + h * 1.6, h: (y1 - y0) + h * 0.7, alturaLinha: h };
+          // Várias leituras (tamanhos e nitidez diferentes); escolher a que bate com o dígito de controlo ou a mais repetida
+          const leituras = [];
+          const variantes = h < 22 ? [[44, 0], [64, 0], [56, 1.2]] : [[44, 0]];
+          for (const [alvo, nit] of variantes) {
+            const rec = recorteZona(canvas, alta, r, alvo);
+            if (nit) realcarNitidez(rec, nit, 2);
+            const { data } = await w.recognize(rec, {}, { text: true });
+            const t = (data.text || '').replace(/\s+/g, '');
+            if (/^\d{9}$|^\d{11}$/.test(t)) leituras.push(t);
+          }
+          const pagina = l.texto.replace(/[OoQD](?=\d)|(?<=\d)[OoQD]/g, '0').replace(/[\s.]/g, '').match(/\d{9,11}/);
+          if (pagina && /^\d{9}$|^\d{11}$/.test(pagina[0])) leituras.push(pagina[0]);
+          const escolha = combinarLeiturasNumero(leituras);
+          if (escolha) out.push({ linha: l, digitos: escolha });
+        }
+      } finally {
+        await w.setParameters({ tessedit_char_whitelist: '' });
+      }
+      return out;
+    }
+
     function extrairVerso(res, mrz, docDigitos, filiacaoAlta) {
       const out = {};
       const seqs = sequenciasNumericas(res);
@@ -8379,26 +8494,54 @@
       const nifs = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos));
       const nifsValidos = nifs.filter(s => validarNIFPT(s.digitos));
       const nif = maisProximo(nifsValidos.length ? nifsValidos : (rotNIF ? nifs : []), rotNIF);
+      const linhasUsadas = new Set();
       if (nif) {
         out.nif = { valor: nif.digitos, estado: validarNIFPT(nif.digitos) ? 'ok' : 'confirme' };
         excluir.add(nif.digitos);
+        linhasUsadas.add(nif.linha);
       }
 
       const rotNISS = posicaoRotulo(res, /^Social$|^Seg/i);
       const nisss = seqs.filter(s => s.digitos.length === 11 && /^[12]/.test(s.digitos));
       const nissValidos = nisss.filter(s => validarNISSPT(s.digitos));
       const niss = maisProximo(nissValidos.length ? nissValidos : (rotNISS ? nisss : []), rotNISS);
-      if (niss) out.niss = { valor: niss.digitos, estado: validarNISSPT(niss.digitos) ? 'ok' : 'confirme' };
+      if (niss) { out.niss = { valor: niss.digitos, estado: validarNISSPT(niss.digitos) ? 'ok' : 'confirme' }; linhasUsadas.add(niss.linha); }
 
       const rotUt = posicaoRotulo(res, /utente|tente|health|ealth|sa[uú]de/i);
-      const utentes = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos));
+      // Sem dígito de controlo no utente: na mesma linha, preferir a releitura em alta resolução
+      const utentes = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos) && !linhasUsadas.has(s.linha) &&
+        (s.alta || !seqs.some(o => o.alta && o.linha === s.linha && o.digitos.length === 9)));
       let ut = rotUt ? maisProximo(utentes, rotUt) : null;
       // Sem rótulo legível: num verso com NIF já identificado, o único outro número de 9 dígitos é o de utente
       if (!ut && out.nif && utentes.length === 1 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) ut = utentes[0];
       if (ut) out.utente = { valor: ut.digitos, estado: 'confirme' };
 
       // Filiação
-      const f = separarFiliacao(blocoFiliacao(res, mrz), filiacaoAlta);
+      const bloco = blocoFiliacao(res, mrz);
+      let f = separarFiliacao(bloco, filiacaoAlta);
+      // Linhas sobrepostas na leitura normal (palavra "a flutuar" entre linhas, típico de fotos de longe):
+      // usar a releitura em alta resolução, mantendo os acentos lidos na página
+      // (uma linha de uma só palavra sobreposta à linha vizinha; e as palavras das duas leituras têm de coincidir)
+      const sobrepostas = bloco.some((l, i) => {
+        const viz = [bloco[i - 1], bloco[i + 1]].filter(Boolean);
+        return l.bbox && limparNome(l.texto).split(' ').length === 1 && viz.some(o => o.bbox &&
+          (Math.min(l.bbox.y1, o.bbox.y1) - Math.max(l.bbox.y0, o.bbox.y0)) >
+            0.5 * Math.min(l.bbox.y1 - l.bbox.y0, o.bbox.y1 - o.bbox.y0));
+      });
+      const palavrasDe = arr => limparNome(arr.join(' ')).toUpperCase().split(' ').filter(w => w.length >= 2).map(w => semAcentos(w));
+      const coincide = (a, b) => a.every(w => b.some(x => distanciaEdicao(w, x) <= (w.length >= 4 ? 1 : 0)));
+      const altaLimpa = (filiacaoAlta || []).map(t => t.split(/\s+/).filter(w => w.length >= 2 || /^[*E]$/.test(w)).join(' '))
+        .filter(t => nomeFiliacaoValido(t.replace(/\*/g, ' ')) && limparNome(t).split(' ').length >= 2);
+      const pPag = palavrasDe(bloco.map(l => l.texto)), pAlta = palavrasDe(altaLimpa);
+      if (sobrepostas && altaLimpa.length >= 2 && coincide(pPag, pAlta) && coincide(pAlta, pPag)) {
+        const acentos = {};
+        for (const l of res.linhas) for (const w of limparNome(l.texto).toUpperCase().split(' ')) {
+          if (/[À-ÿ]/.test(w)) acentos[semAcentos(w)] = w;
+        }
+        const f2 = separarFiliacao(altaLimpa.map(t => ({ texto: t })), filiacaoAlta);
+        const acentuar = (v) => v && v.split(' ').map(w => acentos[semAcentos(w)] || w).join(' ');
+        if (f2.pai && f2.mae) f = { pai: acentuar(f2.pai), mae: acentuar(f2.mae) };
+      }
       if (f.pai) out.pai = { valor: f.pai, estado: 'confirme' };
       if (f.mae) out.mae = { valor: f.mae, estado: 'confirme' };
       return out;
@@ -8500,8 +8643,21 @@
           }
           return r.join(' ');
         };
-        const apelidos = idxA !== -1 ? recolher(idxA) : '';
-        const nomes = idxN !== -1 ? recolher(idxN) : '';
+        let apelidos = idxA !== -1 ? recolher(idxA) : '';
+        let nomes = idxN !== -1 ? recolher(idxN) : '';
+        // Sem legendas legíveis (cartão longe da câmara): as duas linhas de nome a seguir ao cabeçalho
+        // são, por esta ordem, os apelidos e os nomes próprios
+        const idxCab = res.linhas.findIndex(l => /CART[AÃ]O\s*DE\s*CIDAD|REP[UÚ]BLICA/i.test(l.texto));
+        if (!apelidos && !nomes && idxCab !== -1) {
+          const r = [];
+          for (let i = idxCab + 1; i < res.linhas.length && r.length < 2; i++) {
+            const t = res.linhas[i].texto;
+            if (/\d/.test(t)) break;
+            const n = limparNome(t);
+            if (n.length >= 3 && nomeFiliacaoValido(t) && !/^(PRT|PRY|M|F)$/.test(n.toUpperCase())) r.push(n);
+          }
+          if (r.length === 2) { apelidos = r[0]; nomes = r[1]; }
+        }
         const completo = `${nomes} ${apelidos}`.trim();
         if (completo) {
           const v = completo.toUpperCase().split(' ').map(t => /[À-ÿ]/.test(t) ? t : (NOMES_ACENTUADOS[t] || t)).join(' ');
@@ -8513,13 +8669,16 @@
       const txt = res.linhas.map(l => l.texto).join('\n').toUpperCase();
       const rxCC = /(\d{8})\s?(\d)\s?([A-Z0-9]{2})\s?(\d)/g;
       let m;
-      while ((m = rxCC.exec(txt))) {
-        m[3] = mrzLetras(m[3]);
-        if (!/^[A-Z]{2}$/.test(m[3])) continue;
-        const cand = m[1] + m[2] + m[3] + m[4];
-        if (validarCartaoCidadaoPT(cand)) {
-          out.numDoc = { valor: `${m[1]} ${m[2]} ${m[3]} ${m[4]}`, estado: 'ok' };
-          break;
+      const ALT_LETRA = { '0': 'ODQ', '1': 'IL', '2': 'Z', '4': 'A', '5': 'S', '6': 'G', '7': 'ZT', '8': 'B' };
+      while ((m = rxCC.exec(txt)) && !out.numDoc) {
+        const op = m[3].split('').map(ch => /[A-Z]/.test(ch) ? [ch] : (ALT_LETRA[ch] || '').split(''));
+        if (op.some(o => !o.length)) continue;
+        const validas = [];
+        for (const a of op[0]) for (const b of op[1]) {
+          if (validarCartaoCidadaoPT(m[1] + m[2] + a + b + m[4])) validas.push(a + b);
+        }
+        if (validas.length >= 1) {
+          out.numDoc = { valor: `${m[1]} ${m[2]} ${validas[0]} ${m[4]}`, estado: validas.length === 1 ? 'ok' : 'confirme' };
         }
       }
 
@@ -8534,7 +8693,7 @@
         if (!nasc) nasc = [...datas].sort((a, b) => a.iso.localeCompare(b.iso))[0];
         if (!val) val = [...datas].sort((a, b) => b.iso.localeCompare(a.iso))[0];
         if (nasc && nasc.iso < hoje) out.dataNasc = { valor: nasc.iso, estado: 'confirme' };
-        if (val && val !== nasc) out.validadeDoc = { valor: val.iso, estado: 'confirme' };
+        if (val && (val !== nasc || val.iso > hoje)) out.validadeDoc = { valor: val.iso, estado: 'confirme' };
       }
       return out;
     }
@@ -8546,30 +8705,46 @@
       if (!ocrWorker) estado('A preparar o leitor (só demora na primeira vez)…', 0.05);
       await obterWorkerOCR();
 
-      let melhor = null;
-      const rotacoes = original.height > original.width * 1.15 ? [90, 270, 0, 180] : [0, 180, 90, 270];
-      for (let i = 0; i < rotacoes.length; i++) {
-        let c = rodarCanvas(original, rotacoes[i]);
-        estado(i === 0 ? 'A endireitar a imagem…' : 'A ajustar a orientação…', 0.07);
-        const rad = await anguloInclinacao(c);
-        if (Math.abs(rad) > 0.006) c = rodarCanvasRad(c, rad);
-        ocrProgressoCb = p => estado(i === 0 ? 'A ler o documento…' : 'A ajustar a orientação…', 0.08 + p * 0.62);
-        const res = await ocrPagina(c);
-        const pont = pontuacaoLeitura(res);
-        if (!melhor || pont > melhor.pont) melhor = { c, res, pont, graus: rotacoes[i], rad };
-        if (pont >= 8) break;
+      const tentativas = [];
+      async function lerOrientacoes(fonte, rotacoes, texto) {
+        let melhorAqui = null;
+        for (let i = 0; i < rotacoes.length; i++) {
+          let c = rodarCanvas(fonte, rotacoes[i]);
+          estado(i === 0 ? texto : 'A ajustar a orientação…', 0.07);
+          const rad = await anguloInclinacao(c);
+          if (Math.abs(rad) > 0.006) c = rodarCanvasRad(c, rad);
+          ocrProgressoCb = p => estado(i === 0 ? texto : 'A ajustar a orientação…', 0.08 + p * 0.42);
+          const res = await ocrPagina(c);
+          const pont = pontuacaoLeitura(res);
+          tentativas.push({ graus: rotacoes[i], pont });
+          if (!melhorAqui || pont > melhorAqui.pont) melhorAqui = { c, res, pont, graus: rotacoes[i], rad };
+          if (pont >= 8) break;
+        }
+        ocrProgressoCb = null;
+        return melhorAqui;
       }
-      ocrProgressoCb = null;
+      const rotacoes = original.height > original.width * 1.15 ? [90, 270, 0, 180] : [0, 180, 90, 270];
+      let melhor = await lerOrientacoes(original, rotacoes, 'A ler o documento…');
+      let usouAlta = false;
+      // Cartão longe da câmara: as letras ficam pequenas demais na imagem reduzida — ler a imagem em alta resolução
+      if (melhor.pont < 8 && original.alta) {
+        const ordem = [...tentativas].sort((a, b) => b.pont - a.pont).map(t => t.graus);
+        for (const g of rotacoes) if (!ordem.includes(g)) ordem.push(g);
+        const m2 = await lerOrientacoes(original.alta, ordem, 'A ler com mais detalhe…');
+        if (m2 && m2.pont > melhor.pont) { melhor = m2; usouAlta = true; }
+      }
       let { c, res } = melhor;
       // Mesma rotação aplicada à cópia em alta resolução
       let alta = null;
-      if (original.alta) {
+      if (original.alta && !usouAlta) {
         let a = rodarCanvas(original.alta, melhor.graus);
         if (Math.abs(melhor.rad) > 0.006) a = rodarCanvasRad(a, melhor.rad);
         alta = { c: a, k: a.width / c.width };
       }
       // Se o cartão ocupa pouco da fotografia, recortar a zona do cartão e ler outra vez com mais detalhe
       const ext = extensaoTexto(res);
+      const fracaoCartao = ext ? ((ext.x1 - ext.x0) * (ext.y1 - ext.y0)) / (c.width * c.height) : 0;
+      const longe = usouAlta || (ext && fracaoCartao < 0.22);
       if (ext && (ext.x1 - ext.x0) * (ext.y1 - ext.y0) < 0.4 * c.width * c.height) {
         const mg = 0.08 * Math.max(ext.x1 - ext.x0, ext.y1 - ext.y0);
         const r = { x: Math.max(0, ext.x0 - mg), y: Math.max(0, ext.y0 - mg) };
@@ -8604,10 +8779,11 @@
       if (lado === 'verso') {
         ocrProgressoCb = p => estado('A ler a filiação…', 0.9 + p * 0.08);
         try { filiacaoAlta = await lerFiliacaoAlta(c, alta, res, mrz); } catch (_) {}
+        try { res.numerosAlta = await lerNumerosAlta(c, alta, res); } catch (_) {}
         ocrProgressoCb = null;
       }
       estado('Concluído', 1);
-      return { lado, res, mrz, filiacaoAlta, tamanho: `${c.width}x${c.height}` };
+      return { lado, res, mrz, filiacaoAlta, longe, tamanho: `${c.width}x${c.height}` };
     }
 
     function rankEstado(c) {
@@ -8679,6 +8855,11 @@
         campos.tipoDoc = { valor: 'Cartão de Cidadão / Citizen Card', estado: ccVerificado ? 'ok' : 'confirme' };
       } else if (m) {
         campos.tipoDoc = { valor: 'Bilhete de Identidade / ID Card', estado: 'confirme' };
+      }
+      // Nomes portugueses com acento conhecido: usar sempre a grafia correta (ex.: ANTONIO/ANTÔNIO -> ANTÓNIO)
+      for (const k of ['nome', 'pai', 'mae']) {
+        if (!campos[k] || !campos[k].valor) continue;
+        campos[k].valor = campos[k].valor.split(' ').map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || w).join(' ');
       }
       L.campos = campos;
     }
@@ -8783,6 +8964,10 @@
       if (L.lados.length) {
         if (!temVerso) dica = 'Fotografe também o <b>verso</b> (lado com as linhas &lt;&lt;&lt;) para obter NIF, Segurança Social, Utente, filiação e verificar os dados.';
         else if (!temFrente && L.mrz && L.mrz.formato === 'TD1') dica = 'Fotografe também a <b>frente</b> para obter o nome com acentos.';
+        const faltam = ['niss', 'utente', 'pai', 'mae'].some(k => !campos[k]) || Object.values(campos).some(v => v.estado !== 'ok');
+        if (L.lados.some(x => x.longe) && faltam) {
+          dica = (dica ? dica + '<br>' : '') + '📏 O cartão estava <b>longe da câmara</b>. Para uma leitura mais fiável, aproxime o telemóvel até o cartão ocupar quase toda a foto (focado e sem tremer).';
+        }
       }
       const info = L.info && (L.info.sexo || L.info.nacionalidade)
         ? `<div class="leitor-info">${L.info.sexo ? `Sexo: <b>${escaparHtml(L.info.sexo)}</b>` : ''}${L.info.sexo && L.info.nacionalidade ? ' · ' : ''}${L.info.nacionalidade ? `Nacionalidade: <b>${escaparHtml(L.info.nacionalidade)}</b>` : ''}</div>`
