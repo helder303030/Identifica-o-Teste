@@ -7991,12 +7991,26 @@
         const h = Math.max(1, p.bbox.y1 - p.bbox.y0);
         let alvo = null, melhorD = Infinity;
         for (const f of filas) {
-          const u = f.palavras[f.palavras.length - 1];
-          if (u.bbox.x1 > p.bbox.x0 + h * 0.5) continue;
-          const ucy = (u.bbox.y0 + u.bbox.y1) / 2;
+          const ult = f.palavras[f.palavras.length - 1];
+          if (ult.bbox.x1 > p.bbox.x0 + h * 0.5) continue;
+          // Referência: última palavra "normal" da linha (ignorar símbolos pequenos como "*")
+          const alturas = f.palavras.map(w => w.bbox.y1 - w.bbox.y0);
+          const hMax = Math.max(...alturas);
+          const u = [...f.palavras].reverse().find(w => (w.bbox.y1 - w.bbox.y0) >= hMax * 0.5) || ult;
           const uh = Math.max(1, u.bbox.y1 - u.bbox.y0);
-          const d = Math.abs(ucy - cy);
-          if (d < Math.min(uh, h) * 0.6 && p.bbox.x0 - u.bbox.x1 < Math.max(uh, h) * 6 && d < melhorD) { melhorD = d; alvo = f; }
+          if (p.bbox.x0 - u.bbox.x1 > Math.max(uh, h) * 6) continue;
+          let d;
+          if (h < uh * 0.5 && /^[^A-Za-z0-9À-ÿ]{1,2}$/.test(String(p.text || p.texto || '').trim())) {
+            // Símbolo pequeno (ex.: "*"): pertence à linha se estiver dentro da altura da palavra anterior
+            d = (cy >= u.bbox.y0 - uh * 0.1 && cy <= u.bbox.y1) ? 0 : Infinity;
+          } else {
+            // Comparar pela base das letras (os acentos aumentam a altura da palavra para cima)
+            const m = Math.min(uh, h);
+            const dBase = Math.abs(u.bbox.y1 - p.bbox.y1);
+            const dCentro = Math.abs((u.bbox.y0 + u.bbox.y1) / 2 - cy);
+            d = dBase < m * 0.45 ? dBase : (dCentro < m * 0.6 ? dCentro : Infinity);
+          }
+          if (d < melhorD) { melhorD = d; alvo = f; }
         }
         if (!alvo) { alvo = { palavras: [] }; filas.push(alvo); }
         alvo.palavras.push(p);
@@ -8221,7 +8235,16 @@
         return bloco.slice(0, 4);
       }
       if (idxStop > 0 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) {
-        return linhas.slice(Math.max(0, idxStop - 2), idxStop);
+        // Sem rótulo: subir a partir dos números e juntar até 3 linhas de nomes (ignorando lixo pequeno)
+        const bloco = [];
+        for (let i = idxStop - 1; i >= 0 && bloco.length < 3; i--) {
+          const t = linhas[i].texto.replace(/[*✱+#%»«]/g, ' ');
+          const n = limparNome(t);
+          const valida = nomeFiliacaoValido(t) || (bloco.length && /^[A-ZÀ-Ü]{2,3}$/.test(n.toUpperCase()) && n === n.toUpperCase());
+          if (valida && (n.length >= 4 || bloco.length)) bloco.unshift(linhas[i]);
+          else if (bloco.length) break;
+        }
+        return bloco.length ? bloco : linhas.slice(Math.max(0, idxStop - 2), idxStop);
       }
       return [];
     }
@@ -8234,33 +8257,91 @@
       return maius.length / Math.max(1, letras.length) >= 0.85;
     }
 
-    // Separa os nomes do pai e da mãe. No cartão podem vir separados por "*" e continuar na linha seguinte.
-    // Os nomes vêm da leitura normal (mantém os acentos); a releitura em alta resolução só ajuda a encontrar o "*".
-    const RX_SEP_FILIACAO = /\s*[*✱✲×•·]\s*|\s[+%#]\s/;
-    function separarFiliacao(linhas, linhasAlta) {
-      const juntas = (linhas || []).map(t => String(t || '').trim()).filter(t => t && nomeFiliacaoValido(t.replace(/\*/g, ' ')));
-      if (!juntas.length) return {};
-      const txt = juntas.join(' ').replace(/\s+/g, ' ');
-      // 1) Separador lido na leitura normal
-      const partes = txt.split(RX_SEP_FILIACAO).map(limparNome).filter(p => p.length >= 3);
-      if (partes.length >= 2) return { pai: partes[0], mae: partes.slice(1).join(' '), separador: true };
-      // 2) Separador encontrado só na leitura em alta resolução: dividir no mesmo ponto
-      const palavras = limparNome(txt).split(' ').filter(Boolean);
+    // Separa os nomes do pai e da mãe. No Cartão de Cidadão estão na mesma linha separados por "*"
+    // (o nome da mãe começa a seguir ao "*" e continua na linha de baixo).
+    // Pistas usadas, por ordem: o "*" (ou símbolos em que costuma ser lido), o "*" na releitura em alta
+    // resolução e, se o "*" não for lido, o espaço maior que ele deixa entre os dois nomes.
+    const RX_SEP_FORTE = /^[*✱✲×•·]$/;
+    const RX_SEP_FRACO = /^([+#%»«"^~°]+|[xXkK])$/;
+
+    function tokensFiliacao(bloco) {
+      const toks = [];
+      for (const l of bloco) {
+        const ws = (l.palavras && l.palavras.length)
+          ? [...l.palavras].sort((a, b) => a.bbox.x0 - b.bbox.x0)
+          : String(l.texto || '').split(/\s+/).map(t => ({ texto: t }));
+        let ant = null;
+        let primeira = true;
+        for (const w of ws) {
+          const bruto = String(w.texto || '').trim();
+          if (!bruto || /filia|parents/i.test(bruto) || bruto === '/') continue;
+          const sa = semAcentos(bruto.toUpperCase().replace(/[^A-ZÀ-Ü]/g, ''));
+          if (sa.length >= 6 && (distanciaEdicao(sa, 'FILIACAO') <= 2 || distanciaEdicao(sa, 'PARENTS') <= 2)) continue;
+          const gap = (ant && ant.bbox && w.bbox) ? w.bbox.x0 - ant.bbox.x1 : null;
+          const h = w.bbox ? w.bbox.y1 - w.bbox.y0 : 0;
+          const pedacos = bruto.split(/([*✱✲×•·])/).filter(Boolean);
+          pedacos.forEach((pd, i) => {
+            if (RX_SEP_FORTE.test(pd)) { toks.push({ sep: 'forte' }); return; }
+            if (RX_SEP_FRACO.test(pd)) { toks.push({ sep: 'fraco' }); return; }
+            const n = limparNome(pd).toUpperCase();
+            if (n) toks.push({ t: n, gap: i === 0 ? gap : 0, h, novaLinha: primeira && i === 0 });
+          });
+          primeira = false;
+          ant = w;
+        }
+      }
+      return toks;
+    }
+
+    function separarFiliacao(bloco, linhasAlta) {
+      const validas = (bloco || []).filter(l => {
+        const t = String(l.texto || '').replace(/[*✱+#%»«]/g, ' ').replace(/filia\S*|parents|\//gi, ' ').trim();
+        return nomeFiliacaoValido(t) || /^(DA|DE|DO|DAS|DOS|E)$/.test(t);
+      });
+      if (!validas.length) return {};
+      const toks = tokensFiliacao(validas);
+      const nomes = toks.filter(t => t.t);
+      const juntar = (arr) => arr.map(t => t.t).join(' ').replace(/\s+/g, ' ').trim();
+      const dividirEm = (idxTok) => {
+        const pai = juntar(toks.slice(0, idxTok).filter(t => t.t));
+        const mae = juntar(toks.slice(idxTok).filter(t => t.t));
+        return pai && mae ? { pai, mae, separador: true } : null;
+      };
+      // 1) "*" lido (ou símbolo em que costuma ser lido)
+      for (const tipo of ['forte', 'fraco']) {
+        const i = toks.findIndex((t, k) => t.sep === tipo && k > 0 && toks.slice(k + 1).some(x => x.t));
+        if (i !== -1) { const r = dividirEm(i); if (r) return r; }
+      }
+      // 2) "*" encontrado na releitura em alta resolução: dividir no mesmo ponto
       const alta = (linhasAlta || []).join(' ');
       if (/[*✱]/.test(alta)) {
         const antes = limparNome(alta.split(/[*✱]/)[0]).toUpperCase().split(' ').filter(w => w.length >= 2);
         let j = 0;
         for (const w of antes) {
-          const k = palavras.findIndex((pw, idx) => idx >= j && distanciaEdicao(semAcentos(pw).toUpperCase(), semAcentos(w)) <= Math.max(1, Math.floor(w.length / 4)));
+          const k = nomes.findIndex((pw, idx) => idx >= j && distanciaEdicao(semAcentos(pw.t), semAcentos(w)) <= Math.max(1, Math.floor(w.length / 4)));
           if (k !== -1) j = k + 1;
         }
-        if (j > 0 && j < palavras.length) return { pai: palavras.slice(0, j).join(' '), mae: palavras.slice(j).join(' '), separador: true };
+        if (j > 0 && j < nomes.length) {
+          return { pai: juntar(nomes.slice(0, j)), mae: juntar(nomes.slice(j)), separador: true };
+        }
       }
-      // 3) Sem separador: uma linha por nome (ou metade das linhas para cada, se os nomes ocuparem várias linhas)
-      if (juntas.length === 1) return { pai: limparNome(juntas[0]) };
-      if (juntas.length === 2) return { pai: limparNome(juntas[0]), mae: limparNome(juntas[1]) };
-      const meio = Math.ceil(juntas.length / 2);
-      return { pai: limparNome(juntas.slice(0, meio).join(' ')), mae: limparNome(juntas.slice(meio).join(' ')) };
+      // 3) Espaço maior entre duas palavras da mesma linha (deixado pelo "*")
+      const gaps = nomes.map((t, i) => ({ i, gap: (!t.novaLinha && t.gap !== null && t.gap !== undefined) ? t.gap : null, h: t.h }))
+        .filter(g => g.gap !== null && g.i > 0);
+      if (gaps.length >= 2) {
+        const maior = gaps.reduce((a, b) => (b.gap > a.gap ? b : a));
+        const outros = gaps.filter(g => g !== maior).map(g => g.gap).sort((a, b) => a - b);
+        const mediana = outros[Math.floor(outros.length / 2)] || 1;
+        if (maior.gap >= Math.max(1, mediana) * 1.6 && maior.gap >= (maior.h || 0) * 0.6) {
+          return { pai: juntar(nomes.slice(0, maior.i)), mae: juntar(nomes.slice(maior.i)), separador: true, porEspaco: true };
+        }
+      }
+      // 4) Sem pistas: uma linha por nome
+      const linhasTxt = validas.map(l => limparNome(String(l.texto || '').replace(/filia\S*|parents|\//gi, ' ')).toUpperCase()).filter(Boolean);
+      if (linhasTxt.length === 1) return { pai: linhasTxt[0] };
+      if (linhasTxt.length === 2) return { pai: linhasTxt[0], mae: linhasTxt[1] };
+      const meio = Math.ceil(linhasTxt.length / 2);
+      return { pai: linhasTxt.slice(0, meio).join(' '), mae: linhasTxt.slice(meio).join(' ') };
     }
 
     // Relê o bloco da filiação em alta resolução (procura também o separador "*")
@@ -8315,7 +8396,7 @@
       if (ut) out.utente = { valor: ut.digitos, estado: 'confirme' };
 
       // Filiação
-      const f = separarFiliacao(blocoFiliacao(res, mrz).map(l => l.texto), filiacaoAlta);
+      const f = separarFiliacao(blocoFiliacao(res, mrz), filiacaoAlta);
       if (f.pai) out.pai = { valor: f.pai, estado: 'confirme' };
       if (f.mae) out.mae = { valor: f.mae, estado: 'confirme' };
       return out;
