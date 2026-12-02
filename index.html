@@ -1518,7 +1518,7 @@
       <div class="row-3">
         <div class="field">
           <label for="ocoPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="ocoPorta" value="N.º " oninput="guardarContexto()" />
+          <input type="text" id="ocoPorta" value="N.º " oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
         </div>
         <div class="field">
           <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
@@ -1793,7 +1793,7 @@
       <div class="row-3">
         <div class="field">
           <label for="morPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="morPorta" value="N.º " oninput="avaliarCoresObrigatorios()" />
+          <input type="text" id="morPorta" value="N.º " oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
         </div>
         <div class="field">
           <label for="morAndarNum">Andar e Fração / Floor & Unit</label>
@@ -2145,7 +2145,7 @@
         Gravar Profissional
       </button>
       <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="tentarGravarProfissional(true)">
-        Guardar e + Profissional
+        Guardar e Associar Outro Profissional
       </button>
     </div>
   </div>
@@ -3878,11 +3878,74 @@
       if (box) box.classList.remove('open');
     }
 
+    let timerPesquisaCP = null;
+
+    function aoAlterarPortaOuRuaCP(prefix) {
+      clearTimeout(timerPesquisaCP);
+      timerPesquisaCP = setTimeout(() => {
+        pesquisarCodigoPostalAuto(prefix);
+      }, 600);
+    }
+
+    async function pesquisarCodigoPostalAuto(prefix) {
+      if (!navigator.onLine) return;
+      const rua = (document.getElementById(`${prefix}Rua`).value || '').trim();
+      if (rua.length < 3 || /^gps:/i.test(rua)) return;
+
+      const portaRaw = (document.getElementById(`${prefix}Porta`).value || '').replace(/^n\.?[ºo°]?\s*/i, '').trim();
+      const freg = lerGeo(prefix, 'freguesia');
+      const conc = lerGeo(prefix, 'concelho');
+      const dist = lerGeo(prefix, 'distrito');
+
+      const ruaComPorta = portaRaw ? `${rua} ${portaRaw}` : rua;
+      const query = [ruaComPorta, freg, conc, dist, 'Portugal'].filter(Boolean).join(', ');
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=3&q=${encodeURIComponent(query)}`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const dados = await res.json();
+
+        let cpEncontrado = '';
+        for (const item of dados) {
+          if (item.address && item.address.postcode) {
+            cpEncontrado = item.address.postcode;
+            break;
+          }
+        }
+
+        if (!cpEncontrado && portaRaw) {
+          const querySemPorta = [rua, freg, conc, dist, 'Portugal'].filter(Boolean).join(', ');
+          const res2 = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=3&q=${encodeURIComponent(querySemPorta)}`, { headers: { 'Accept': 'application/json' } });
+          if (res2.ok) {
+            const dados2 = await res2.json();
+            for (const item of dados2) {
+              if (item.address && item.address.postcode) {
+                cpEncontrado = item.address.postcode;
+                break;
+              }
+            }
+          }
+        }
+
+        if (cpEncontrado) {
+          const elCP = document.getElementById(`${prefix}CP`);
+          if (elCP) {
+            elCP.value = cpEncontrado;
+            formatarCP(`${prefix}CP`);
+            if (prefix === 'oco') guardarContexto();
+            avaliarCoresObrigatorios();
+          }
+        }
+      } catch (_) {}
+    }
+
     function aplicarSugestaoRua(prefix, nomeRua) {
       const inpId = prefix === 'oco' ? 'ocoRua' : 'morRua';
       document.getElementById(inpId).value = nomeRua;
       registarRuaLocal(prefix, nomeRua);
       fecharSugestoesRua(prefix);
+      aoAlterarPortaOuRuaCP(prefix);
       if (prefix === 'oco') guardarContexto();
       avaliarCoresObrigatorios();
     }
@@ -3926,6 +3989,7 @@
         .map(nome => ({ nome, local: true }));
 
       renderizarSugestoesRua(prefix, filtradasLocais);
+      aoAlterarPortaOuRuaCP(prefix);
 
       if (texto.length < 3 || !navigator.onLine) return;
 
@@ -4056,6 +4120,15 @@
       return v === 'Outro' ? '' : v;
     }
 
+    function normalizarTextoGeo(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/^(distrito de|concelho de|municipio de|freguesia de|uniao das freguesias de|uniao de freguesias de)\s+/i, '')
+        .trim();
+    }
+
     async function definirGeo(prefix, dist, conc, freg) {
       const selD = document.getElementById(`${prefix}Distrito`);
       const selC = document.getElementById(`${prefix}Concelho`);
@@ -4072,8 +4145,24 @@
       selD.value = '';
       popularConcelhos(prefix, '');
 
+      const mapasIngles = {
+        'lisbon': 'Lisboa',
+        'oporto': 'Porto',
+        'azores': 'Região Autónoma dos Açores',
+        'acores': 'Região Autónoma dos Açores',
+        'madeira': 'Região Autónoma da Madeira'
+      };
+
       if (dist) {
-        const optD = Array.from(selD.options).find(o => o.value && dist.toLowerCase().includes(o.value.toLowerCase()));
+        let distNorm = normalizarTextoGeo(dist);
+        if (mapasIngles[distNorm]) distNorm = normalizarTextoGeo(mapasIngles[distNorm]);
+
+        const optD = Array.from(selD.options).find(o => {
+          if (!o.value || o.value === 'Outro') return false;
+          const vNorm = normalizarTextoGeo(o.value);
+          return vNorm === distNorm || distNorm.includes(vNorm) || vNorm.includes(distNorm);
+        });
+
         if (optD) {
           selD.value = optD.value;
           popularConcelhos(prefix, optD.value);
@@ -4082,8 +4171,17 @@
           document.getElementById(`${prefix}DistritoManual`).value = dist;
         }
       }
+
       if (conc) {
-        const optC = Array.from(selC.options).find(o => o.value && conc.toLowerCase().includes(o.value.toLowerCase()));
+        let concNorm = normalizarTextoGeo(conc);
+        if (mapasIngles[concNorm]) concNorm = normalizarTextoGeo(mapasIngles[concNorm]);
+
+        const optC = Array.from(selC.options).find(o => {
+          if (!o.value || o.value === 'Outro') return false;
+          const vNorm = normalizarTextoGeo(o.value);
+          return vNorm === concNorm || concNorm.includes(vNorm) || vNorm.includes(concNorm);
+        });
+
         if (optC) {
           selC.value = optC.value;
           popularFreguesias(prefix, selD.value, optC.value);
@@ -4092,8 +4190,15 @@
           document.getElementById(`${prefix}ConcelhoManual`).value = conc;
         }
       }
+
       if (freg) {
-        const optF = Array.from(selF.options).find(o => o.value && freg.toLowerCase().includes(o.value.toLowerCase()));
+        const fregNorm = normalizarTextoGeo(freg);
+        const optF = Array.from(selF.options).find(o => {
+          if (!o.value || o.value === 'Outro') return false;
+          const vNorm = normalizarTextoGeo(o.value);
+          return vNorm === fregNorm || vNorm.includes(fregNorm) || fregNorm.includes(vNorm);
+        });
+
         if (optF) {
           selF.value = optF.value;
         } else {
@@ -4166,14 +4271,14 @@
         const { latitude, longitude } = pos.coords;
         const prefix = alvo === 'ocorrencia' ? 'oco' : 'mor';
         try {
-          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`;
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1&accept-language=pt-PT`;
           const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
           if (res.ok) {
             const addr = (await res.json()).address || {};
-            const dist = addr.state || addr.region || '';
+            const dist = addr.state || addr.region || addr.county || '';
             const conc = addr.city || addr.town || addr.municipality || addr.county || '';
-            const freg = addr.suburb || addr.neighbourhood || addr.village || '';
-            const rua = addr.road || addr.pedestrian || addr.path || '';
+            const freg = addr.suburb || addr.city_district || addr.parish || addr.quarter || addr.neighbourhood || addr.village || '';
+            const rua = addr.road || addr.pedestrian || addr.footway || addr.path || '';
             const porta = addr.house_number ? `N.º ${addr.house_number}` : 'N.º ';
             const cp = addr.postcode || '';
 
@@ -4688,6 +4793,13 @@
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularMarcas();
       avaliarCoresObrigatorios();
+      subirParaTopo();
+    }
+
+    function subirParaTopo() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
 
     function cancelarEdicao() {
@@ -5270,6 +5382,7 @@
       if (manterAssociacaoParaProximo) {
         mostrarToast('Pronto para adicionar outro profissional.');
       }
+      subirParaTopo();
     }
 
     function limparFormularioProfissional(grupoParaManter = null) {
