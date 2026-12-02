@@ -30,7 +30,9 @@
       border: 1px solid #93c5fd; background: #eff6ff; color: #1e3a8a; border-radius: 999px;
       width: 30px; height: 30px; padding: 0; font-size: 0.95rem; line-height: 1; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      position: absolute; top: 6px; right: 8px; z-index: 4;
     }
+    @media (max-width: 600px) { .btn-noturno { width: 26px; height: 26px; font-size: 0.85rem; top: 5px; right: 6px; } }
     .relogio-linha { display: flex; align-items: center; gap: 6px; }
     html.modo-noturno .btn-noturno { filter: invert(1) hue-rotate(180deg); background: #1e293b; border-color: #475569; }
 
@@ -183,6 +185,13 @@
       text-overflow: ellipsis;
       max-width: 220px;
     }
+
+    /* Posições calculadas em ajustarCabecalho(): usam todo o espaço livre sem tapar o lado esquerdo */
+    .topbar.cab-ajustado .topbar-box-top-center { max-width: none; }
+    .topbar.cab-ajustado .topbar-box-right-stack {
+      position: absolute; right: 9px; bottom: 5px; margin: 0; z-index: 3; gap: 1px;
+    }
+    .topbar.cab-ajustado .topbar-box-mini { max-width: 100%; }
 
     .is-hidden-empty {
       display: none !important;
@@ -410,8 +419,12 @@
     }
 
     .detencao-box.detido-ativo {
-      background: #fee2e2;
-      border-color: #dc2626;
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+    #caixaDetencao .bolinha-item.detencao-sim.selected .bolinha-circulo {
+      border-color: #16a34a;
+      background: #16a34a;
     }
 
     .danos-box {
@@ -1649,10 +1662,11 @@
         <small>Sistema de Identificação Profissional</small>
         <div class="relogio-linha">
           <div id="relogio" class="clock">--/--/---- • --:--:--</div>
-          <button type="button" id="btnModoNoturno" class="btn-noturno" onclick="alternarModoNoturno()" aria-label="Modo noturno" title="Modo noturno">🌙</button>
         </div>
       </div>
     </div>
+
+    <button type="button" id="btnModoNoturno" class="btn-noturno" onclick="alternarModoNoturno()" aria-label="Modo noturno" title="Modo noturno">🌙</button>
 
     <!-- 1.ª Caixa centrada no topo do cabeçalho -->
     <div id="hdrBoxInstituicao" class="topbar-box-top-center is-hidden-empty"></div>
@@ -2477,8 +2491,12 @@
   <!-- ABA 4: DEFINIÇÕES -->
   <div id="panelDefinicoes" class="panel">
     <!-- A MINHA CONTA -->
-    <div class="card" id="boxConta">
-      <div class="card-title">👤 A minha conta</div>
+    <div class="card collapsible-card" id="boxConta">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxConta')">
+        <div class="card-title" style="margin:0;">👤 A minha conta <span id="contaBadgeTopo"></span></div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
       <div class="conta-linha"><span>Nome</span><span id="contaNome">—</span></div>
       <div class="conta-linha"><span>Utilizador</span><span id="contaUtilizador">—</span></div>
       <div class="conta-linha"><span>Versão da aplicação</span><span id="contaVersao">—</span></div>
@@ -2497,6 +2515,7 @@
           <button type="button" class="btn btn-danger" onclick="pedirTerminarSessao()">🚪 Terminar sessão</button>
         </div>
         <button type="button" class="btn btn-teal" onclick="mostrarNovidades(true)">🎉 Novidades desta versão</button>
+      </div>
       </div>
     </div>
 
@@ -2643,8 +2662,12 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Cópia de Segurança e Manutenção</div>
+    <div class="card collapsible-card" id="boxCopiaSeguranca">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCopiaSeguranca')">
+        <div class="card-title" style="margin:0;">Cópia de Segurança e Manutenção</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
       <div id="infoArmazenamento" class="storage-info"></div>
       <div class="grid-2" style="margin-bottom:10px;">
         <button type="button" class="btn btn-accent" onclick="exportarBackup()">Exportar Backup (JSON)</button>
@@ -2653,6 +2676,7 @@
       <input type="file" id="inputImportarBackup" accept=".json,application/json" style="display:none;" onchange="importarBackup(event)" />
       <button type="button" class="btn btn-warning" style="margin-bottom:10px;" onclick="iniciarReporOrdemPorUso()">Repor ordem por uso</button>
       <button type="button" class="btn btn-danger" onclick="iniciarLimpezaHistorico()">Limpar Histórico Todo</button>
+      </div>
     </div>
   </div>
 
@@ -3718,7 +3742,52 @@
         bAg.textContent = vAg;
         bAg.classList.toggle('is-hidden-empty', !vAg);
       }
+      ajustarCabecalho();
     }
+
+    // Dá às caixas do cabeçalho todo o espaço livre à direita, sem nunca tapar o logótipo,
+    // o "SIP", o subtítulo, a data/hora nem o botão do modo noturno.
+    function ajustarCabecalho() {
+      const bar = document.querySelector('.topbar');
+      if (!bar) return;
+      const R = bar.getBoundingClientRect();
+      if (!R.width) return;
+      bar.classList.add('cab-ajustado');
+      const lua = document.getElementById('btnModoNoturno');
+      const luaEsq = lua ? lua.getBoundingClientRect().left - R.left : R.width - 8;
+      const h1 = bar.querySelector('.brand h1');
+      const relogio = document.getElementById('relogio');
+      const borda = 9;
+      // 1.ª caixa (topo): centrada; se o texto for grande, usa o espaço entre o "SIP" e o botão 🌙
+      const topo = document.getElementById('hdrBoxInstituicao');
+      if (topo && !topo.classList.contains('is-hidden-empty') && h1) {
+        const esq = h1.getBoundingClientRect().left - R.left + Math.ceil(medirTexto(h1)) + 10;
+        const dir = luaEsq - 6;
+        const disponivel = Math.max(60, dir - esq);
+        topo.style.transform = 'none';
+        topo.style.maxWidth = disponivel + 'px';
+        topo.style.left = '0px';
+        const w = Math.min(topo.scrollWidth + 2, disponivel);
+        let x = (R.width - w) / 2;
+        if (x < esq) x = esq;
+        if (x + w > dir) x = dir - w;
+        topo.style.left = Math.round(x) + 'px';
+      }
+      // 2.ª e 3.ª caixas (em baixo à direita): do fim da data/hora até à margem direita
+      const pilha = bar.querySelector('.topbar-box-right-stack');
+      if (pilha && relogio) {
+        const esq = relogio.getBoundingClientRect().right - R.left + 6;
+        pilha.style.maxWidth = Math.max(80, R.width - borda - esq) + 'px';
+      }
+    }
+    function medirTexto(elem) {
+      const r = document.createRange();
+      r.selectNodeContents(elem);
+      return r.getBoundingClientRect().width;
+    }
+    window.addEventListener('resize', () => ajustarCabecalho());
+    window.addEventListener('load', () => ajustarCabecalho());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarCabecalho());
 
     function sincronizarInputsCabecalhoCfg() {
       const cab = cfg.cabecalho || {};
@@ -11362,7 +11431,16 @@
     }
     function fecharMinhasSugestoes() { el('modalMinhasSugestoes').classList.remove('open'); }
 
+    function atualizarBadgeTopo() {
+      const n = [el('contaBadgeRespostas'), el('contaBadgeAdmin')]
+        .reduce((t, e) => t + (parseInt((e && e.textContent) || '0', 10) || 0), 0);
+      const b = el('contaBadgeTopo');
+      if (b) b.innerHTML = n ? `<span class="conta-badge">${n}</span>` : '';
+    }
     async function atualizarBadges() {
+      try { await atualizarBadgesInterno(); } finally { atualizarBadgeTopo(); }
+    }
+    async function atualizarBadgesInterno() {
       if (!acessoAtual || !navigator.onLine) return;
       try {
         const q = await fbDb.collection('sugestoes').where('uid', '==', acessoAtual.uid).where('vistaPeloAutor', '==', false).get();
@@ -11453,6 +11531,9 @@
         } else {
           html += `<button type="button" class="btn btn-success" style="margin-bottom:10px;" onclick="mostrarFormConta=true; credenciaisCriadas=null; renderAdminContas();">➕ Nova conta</button>`;
         }
+        html += `<div class="field" style="margin-bottom:10px;">
+          <input type="search" id="adminPesquisa" placeholder="🔍 Procurar por nome ou utilizador / matrícula" value="${escaparHtml(pesquisaContas)}" oninput="filtrarContas(this.value)" autocapitalize="none" spellcheck="false" />
+          <div class="admin-sub" id="adminPesquisaInfo" style="margin-top:4px;"></div></div>`;
         if (tentativas.length) {
           html += `<div class="admin-aviso"><strong>⚠️ Tentativas de entrada noutro telemóvel</strong>
             ${tentativas.slice(0, 10).map(t => `<div class="admin-sub">• ${escaparHtml(t.utilizador)} — ${escaparHtml(t.dispositivoInfo || '')} — ${dataHora(t.quando)}</div>`).join('')}
@@ -11464,7 +11545,7 @@
             : c.admin ? '<span class="admin-estado adm">Administrador</span>'
             : c.dispositivo ? '<span class="admin-estado ok">Ativa</span>'
             : '<span class="admin-estado pendente">Por ativar</span>';
-          return `<div class="admin-item">
+          return `<div class="admin-item admin-conta" data-procura="${escaparHtml(normalizarProcura((c.nome || '') + ' ' + (c.utilizador || '')))}">
             <div class="admin-item-topo">
               <div><div class="admin-nome">${escaparHtml(c.nome || '(sem nome)')}${eu ? ' (você)' : ''}</div>
                 <div class="admin-sub">👤 ${escaparHtml(c.utilizador || '')}</div></div>
@@ -11483,11 +11564,32 @@
             </div>`}
           </div>`;
         }).join('');
+        html += '<div class="admin-vazio" id="adminSemResultados" style="display:none;">Nenhuma conta encontrada.</div>';
         el('adminCorpo').innerHTML = html;
+        if (pesquisaContas) filtrarContas(pesquisaContas);
         el('adminCorpo').dataset.contas = JSON.stringify(contas.map(c => ({ id: c.id, nome: c.nome, utilizador: c.utilizador })));
       } catch (e) {
         adminErro(e);
       }
+    }
+    let pesquisaContas = '';
+    function normalizarProcura(t) {
+      return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    function filtrarContas(texto) {
+      pesquisaContas = texto || '';
+      const termos = normalizarProcura(pesquisaContas).split(/\s+/).filter(Boolean);
+      const itens = document.querySelectorAll('#adminCorpo .admin-conta');
+      let visiveis = 0;
+      itens.forEach(it => {
+        const ok = termos.every(t => (it.dataset.procura || '').includes(t));
+        it.style.display = ok ? '' : 'none';
+        if (ok) visiveis++;
+      });
+      const info = el('adminPesquisaInfo');
+      if (info) info.textContent = termos.length ? `${visiveis} de ${itens.length} conta(s)` : '';
+      const vazio = el('adminSemResultados');
+      if (vazio) vazio.style.display = termos.length && !visiveis ? 'block' : 'none';
     }
     function nomeConta(id) {
       try { const c = JSON.parse(el('adminCorpo').dataset.contas || '[]').find(x => x.id === id); return c ? (c.nome || c.utilizador) : ''; } catch (_) { return ''; }
