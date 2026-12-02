@@ -37,9 +37,17 @@ jobs:
           # Verificação da chave (mostra apenas sim/não, nunca o conteúdo)
           node -e '
             const fs = require("fs");
+            const f = process.env.RUNNER_TEMP + "/chave.json";
+            let t = fs.readFileSync(f, "utf8");
+            // Diagnóstico sem revelar o conteúdo
+            console.log("Tamanho: " + t.length + " caracteres; linhas: " + t.split("\n").length);
+            console.log("Começa por {: " + t.trim().startsWith("{") + "; termina em }: " + t.trim().endsWith("}"));
+            console.log("Aspas curvas: " + (t.match(/[\u201C\u201D\u201E\u2018\u2019]/g) || []).length + "; BEGIN PRIVATE KEY: " + (t.match(/BEGIN PRIVATE KEY/g) || []).length + "; END PRIVATE KEY: " + (t.match(/END PRIVATE KEY/g) || []).length);
+            // Correções simples: aspas curvas e espaços invisíveis
+            t = t.replace(/^\uFEFF/, "").replace(/[\u201C\u201D\u201E]/g, "\"").replace(/[\u00A0\u200B]/g, " ").trim();
             let j;
-            try { j = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/chave.json", "utf8")); }
-            catch (e) { console.log("::error::A chave não é um JSON válido (o texto pode ter ficado cortado ou alterado ao copiar)."); process.exit(1); }
+            try { j = JSON.parse(t); fs.writeFileSync(f, t); }
+            catch (e) { console.log("Erro JSON: " + String(e.message).replace(/".*/, "").slice(0, 80)); console.log("::error::A chave não é um JSON válido (o texto pode ter ficado cortado ou alterado ao copiar)."); process.exit(1); }
             const v = {
               "type = service_account": j.type === "service_account",
               "project_id = sip-registos": j.project_id === "sip-registos",
