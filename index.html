@@ -1328,6 +1328,7 @@
     .leitor-badge.ok { background: #dcfce7; color: #166534; }
     .leitor-badge.aviso { background: #fef3c7; color: #92400e; }
     .leitor-nota { font-size: 0.7rem; color: #64748b; font-weight: 600; }
+    .leitor-diag-btn { border: 1px dashed #94a3b8; background: #f8fafc; color: #475569; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
     .leitor-privacidade { font-size: 0.74rem; color: #64748b; margin: 12px 0 0 0; text-align: center; }
 
     .modal-card.danger-border {
@@ -2543,6 +2544,10 @@
       <div id="leitorAcoes" class="grid-2" style="display:none; margin-top:10px;">
         <button type="button" class="btn btn-neutral" onclick="reiniciarLeitorDoc()">Recomeçar</button>
         <button type="button" class="btn btn-success" onclick="aplicarLeituraDoc()">Preencher Formulário</button>
+      </div>
+      <div id="leitorDiag" style="display:none; text-align:center; margin-top:10px;">
+        <button type="button" class="leitor-diag-btn" onclick="copiarDiagnosticoLeitor()">📋 Copiar diagnóstico (sem dados pessoais)</button>
+        <textarea id="leitorDiagTexto" readonly rows="6" style="display:none; width:100%; margin-top:6px; font-family:monospace; font-size:0.7rem;"></textarea>
       </div>
       <p class="leitor-privacidade">🔒 As imagens são lidas no próprio telemóvel. Não são enviadas para a internet nem guardadas.</p>
     </div>
@@ -7663,7 +7668,8 @@
       let campoDoc = l1.slice(5, 14);
       let chkDoc = l1[14];
       let opcional = l1.slice(15);
-      const pais = mrzLetras(l1.slice(2, 5)).replace(/</g, '');
+      let pais = mrzLetras(l1.slice(2, 5)).replace(/</g, '');
+      if (pais !== 'PRT' && /^I/.test(l1) && distanciaEdicao(pais, 'PRT') <= 1) pais = 'PRT';
       let numDoc = '';
       let numDocOk = false;
       let ccNumero = '';
@@ -7695,7 +7701,14 @@
           numDoc = `${ccNumero.slice(0, 8)} ${ccNumero[8]} ${ccNumero.slice(9, 11)} ${ccNumero[11]}`;
           numDocOk = ccForte;
         } else {
-          numDoc = civil;
+          // Sem verificação: mostrar a melhor leitura completa (com as letras) para o utilizador confirmar
+          let palpite = civil;
+          for (const o of [0, 1]) {
+            const ver = mrzLetras(semFill.slice(o, o + 2));
+            const ck = semFill[o + 2];
+            if (/^[A-Z]{2}$/.test(ver) && ck && /\d/.test(mrzDigitos(ck))) { palpite = civil + ver + mrzDigitos(ck); break; }
+          }
+          numDoc = palpite.length === 12 ? `${palpite.slice(0, 8)} ${palpite[8]} ${palpite.slice(9, 11)} ${palpite[11]}` : civil;
         }
         campoDoc = civil;
       } else if (chkDoc === '<') {
@@ -7713,8 +7726,10 @@
       const comp = digitoControloICAO(l1c.slice(5, 30) + l2c.slice(0, 7) + l2c.slice(8, 15) + l2c.slice(18, 29)) === mrzDigitos(l2c[29] || '');
       if (pais === 'PRT' && numDoc.length > 9 && comp) numDocOk = true;
       const nomes = mrzNomes(l3);
+      const l3n = normalizarLinhaMRZ(l3);
+      const nomeCortado = l3n.length >= 30 && !l3n.slice(0, 30).endsWith('<');
       return {
-        formato: 'TD1', tipo: l1[0], codigo: l1.slice(0, 2), pais,
+        formato: 'TD1', tipo: l1[0], codigo: l1.slice(0, 2), pais, nomeCortado,
         numDoc, numDocOk,
         nascISO: mrzDataISO(nasc.valor, 'nasc'), nascOk: nasc.ok,
         validadeISO: mrzDataISO(val.valor, 'val'), validadeOk: val.ok,
@@ -7804,6 +7819,16 @@
       c.height = Math.round(h * escala);
       const ctx = c.getContext('2d');
       ctx.drawImage(fonte, 0, 0, c.width, c.height);
+      // Cópia em alta resolução para reler as zonas pequenas (MRZ e filiação)
+      const escalaAlta = Math.min(1, 2800 / Math.max(w, h));
+      if (escalaAlta > escala * 1.15) {
+        const a = document.createElement('canvas');
+        a.width = Math.round(w * escalaAlta);
+        a.height = Math.round(h * escalaAlta);
+        a.getContext('2d').drawImage(fonte, 0, 0, a.width, a.height);
+        paraCinzento(a);
+        c.alta = a;
+      }
       if (fonte.close) fonte.close();
       paraCinzento(c);
       return c;
@@ -8031,6 +8056,18 @@
       return (data.text || '').split('\n').map(s => s.trim()).filter(Boolean);
     }
 
+    // Zona da imagem onde há texto lido com confiança (aproximadamente, o cartão)
+    function extensaoTexto(res) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+      for (const l of res.linhas) for (const p of l.palavras) {
+        if (p.conf < 60 || (p.texto || '').replace(/[^A-Za-z0-9À-ÿ<]/g, '').length < 2) continue;
+        x0 = Math.min(x0, p.bbox.x0); y0 = Math.min(y0, p.bbox.y0);
+        x1 = Math.max(x1, p.bbox.x1); y1 = Math.max(y1, p.bbox.y1);
+        n++;
+      }
+      return n >= 4 ? { x0, y0, x1, y1 } : null;
+    }
+
     function pontuacaoLeitura(res) {
       let n = 0;
       for (const l of res.linhas) for (const p of l.palavras) {
@@ -8057,7 +8094,15 @@
     }
 
     // Lê a zona MRZ: primeiro pela posição das linhas detetadas; senão, pela parte de baixo da imagem
-    async function lerZonaMRZ(canvas, res) {
+    // Recorte de uma zona, a partir da imagem em alta resolução quando existe
+    function recorteZona(canvas, alta, r, alturaAlvo) {
+      const fonte = alta ? alta.c : canvas;
+      const k = alta ? alta.k : 1;
+      const escala = Math.min(3, Math.max(0.5, alturaAlvo / Math.max(1, r.alturaLinha * k)));
+      return cortarCanvas(fonte, r.x * k, r.y * k, r.w * k, r.h * k, escala);
+    }
+
+    async function lerZonaMRZ(canvas, res, alta) {
       const candidatas = res.linhas.filter(l => pareceLinhaMRZ(l.texto));
       const regioes = [];
       if (candidatas.length) {
@@ -8075,16 +8120,19 @@
       const conjuntos = [];
       if (candidatas.length) conjuntos.push(candidatas.map(l => l.texto));
       let melhor = melhorMRZDeConjuntos(conjuntos);
+      const fontes = alta ? [alta, null] : [null];
       for (const r of regioes) {
+        for (const f of fontes) {
+          if (mrzCompleta(melhor)) break;
+          const recorte = recorteZona(canvas, f, r, 42);
+          // Duas versões da mesma zona: em tons de cinzento e a preto e branco
+          conjuntos.push(await ocrMRZ(recorte));
+          melhor = melhorMRZDeConjuntos(conjuntos);
+          if (mrzCompleta(melhor)) break;
+          conjuntos.push(await ocrMRZ(binarizarOtsu(recorte)));
+          melhor = melhorMRZDeConjuntos(conjuntos);
+        }
         if (mrzCompleta(melhor)) break;
-        const escala = Math.min(3, Math.max(1, 42 / r.alturaLinha));
-        const recorte = cortarCanvas(canvas, r.x, r.y, r.w, r.h, escala);
-        // Duas versões da mesma zona: em tons de cinzento e a preto e branco
-        conjuntos.push(await ocrMRZ(recorte));
-        melhor = melhorMRZDeConjuntos(conjuntos);
-        if (mrzCompleta(melhor)) break;
-        conjuntos.push(await ocrMRZ(binarizarOtsu(recorte)));
-        melhor = melhorMRZDeConjuntos(conjuntos);
       }
       return melhor;
     }
@@ -8157,7 +8205,89 @@
       return letras / Math.max(1, t.replace(/\s/g, '').length) >= 0.8;
     }
 
-    function extrairVerso(res, mrz, docDigitos) {
+    // Linhas do bloco da filiação: depois do rótulo "Filiação / Parents" até aos números / outros rótulos
+    // (sem rótulo: as linhas imediatamente acima dos números NIF / Seg. Social / Utente)
+    function blocoFiliacao(res, mrz) {
+      const linhas = res.linhas;
+      const idxF = linhas.findIndex(l => /filia|parents/i.test(l.texto));
+      const eParagem = (l) => /\bNIF\b|tax\s*n|social|seg\.|segur|utente|health|sa[uú]de|indica|altura|height/i.test(l.texto) ||
+        /\d{6,}/.test(l.texto.replace(/\s/g, '')) || pareceLinhaMRZ(l.texto);
+      const idxStop = linhas.findIndex((l, i) => i > idxF && eParagem(l));
+      if (idxF !== -1) {
+        const bloco = [];
+        const resto = linhas[idxF].texto.replace(/filia\S*|parents|\//gi, ' ');
+        if (limparNome(resto).split(' ').length >= 2) bloco.push({ ...linhas[idxF], texto: resto });
+        bloco.push(...linhas.slice(idxF + 1, idxStop === -1 ? idxF + 5 : idxStop));
+        return bloco.slice(0, 4);
+      }
+      if (idxStop > 0 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) {
+        return linhas.slice(Math.max(0, idxStop - 2), idxStop);
+      }
+      return [];
+    }
+
+    function nomeFiliacaoValido(t) {
+      if (!t || limparNome(t).length < 3) return false;
+      const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, '');
+      const maius = t.replace(/[^A-ZÀ-ÖØ-Þ]/g, '');
+      if (letras.length / Math.max(1, t.replace(/[\s*]/g, '').length) < 0.75) return false;
+      return maius.length / Math.max(1, letras.length) >= 0.85;
+    }
+
+    // Separa os nomes do pai e da mãe. No cartão podem vir separados por "*" e continuar na linha seguinte.
+    // Os nomes vêm da leitura normal (mantém os acentos); a releitura em alta resolução só ajuda a encontrar o "*".
+    const RX_SEP_FILIACAO = /\s*[*✱✲×•·]\s*|\s[+%#]\s/;
+    function separarFiliacao(linhas, linhasAlta) {
+      const juntas = (linhas || []).map(t => String(t || '').trim()).filter(t => t && nomeFiliacaoValido(t.replace(/\*/g, ' ')));
+      if (!juntas.length) return {};
+      const txt = juntas.join(' ').replace(/\s+/g, ' ');
+      // 1) Separador lido na leitura normal
+      const partes = txt.split(RX_SEP_FILIACAO).map(limparNome).filter(p => p.length >= 3);
+      if (partes.length >= 2) return { pai: partes[0], mae: partes.slice(1).join(' '), separador: true };
+      // 2) Separador encontrado só na leitura em alta resolução: dividir no mesmo ponto
+      const palavras = limparNome(txt).split(' ').filter(Boolean);
+      const alta = (linhasAlta || []).join(' ');
+      if (/[*✱]/.test(alta)) {
+        const antes = limparNome(alta.split(/[*✱]/)[0]).toUpperCase().split(' ').filter(w => w.length >= 2);
+        let j = 0;
+        for (const w of antes) {
+          const k = palavras.findIndex((pw, idx) => idx >= j && distanciaEdicao(semAcentos(pw).toUpperCase(), semAcentos(w)) <= Math.max(1, Math.floor(w.length / 4)));
+          if (k !== -1) j = k + 1;
+        }
+        if (j > 0 && j < palavras.length) return { pai: palavras.slice(0, j).join(' '), mae: palavras.slice(j).join(' '), separador: true };
+      }
+      // 3) Sem separador: uma linha por nome (ou metade das linhas para cada, se os nomes ocuparem várias linhas)
+      if (juntas.length === 1) return { pai: limparNome(juntas[0]) };
+      if (juntas.length === 2) return { pai: limparNome(juntas[0]), mae: limparNome(juntas[1]) };
+      const meio = Math.ceil(juntas.length / 2);
+      return { pai: limparNome(juntas.slice(0, meio).join(' ')), mae: limparNome(juntas.slice(meio).join(' ')) };
+    }
+
+    // Relê o bloco da filiação em alta resolução (procura também o separador "*")
+    async function lerFiliacaoAlta(canvas, alta, res, mrz) {
+      const bloco = blocoFiliacao(res, mrz);
+      if (!bloco.length) return null;
+      const x0 = Math.min(...bloco.map(l => l.bbox.x0));
+      const x1 = Math.max(...bloco.map(l => l.bbox.x1));
+      const y0 = Math.min(...bloco.map(l => l.bbox.y0));
+      const y1 = Math.max(...bloco.map(l => l.bbox.y1));
+      const alturaLinha = (y1 - y0) / bloco.length;
+      const r = { x: x0 - alturaLinha, y: y0 - alturaLinha * 0.35, w: (x1 - x0) + alturaLinha * 2, h: (y1 - y0) + alturaLinha * 0.7, alturaLinha };
+      const recorte = recorteZona(canvas, alta, r, 40);
+      const w = await obterWorkerOCR();
+      await w.setParameters({
+        tessedit_pageseg_mode: '6',
+        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÂÃÉÊÍÓÔÕÚÜÇ*\'- '
+      });
+      try {
+        const { data } = await w.recognize(recorte, {}, { text: true });
+        return (data.text || '').split('\n').map(t => t.trim()).filter(Boolean);
+      } finally {
+        await w.setParameters({ tessedit_char_whitelist: '' });
+      }
+    }
+
+    function extrairVerso(res, mrz, docDigitos, filiacaoAlta) {
       const out = {};
       const seqs = sequenciasNumericas(res);
       const excluir = new Set([docDigitos].filter(Boolean));
@@ -8177,36 +8307,17 @@
       const niss = maisProximo(nissValidos.length ? nissValidos : (rotNISS ? nisss : []), rotNISS);
       if (niss) out.niss = { valor: niss.digitos, estado: validarNISSPT(niss.digitos) ? 'ok' : 'confirme' };
 
-      const rotUt = posicaoRotulo(res, /^Utente$|^Health$|^Sa[uú]de$/i);
+      const rotUt = posicaoRotulo(res, /utente|tente|health|ealth|sa[uú]de/i);
       const utentes = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos));
-      const ut = rotUt ? maisProximo(utentes, rotUt) : null;
+      let ut = rotUt ? maisProximo(utentes, rotUt) : null;
+      // Sem rótulo legível: num verso com NIF já identificado, o único outro número de 9 dígitos é o de utente
+      if (!ut && out.nif && utentes.length === 1 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) ut = utentes[0];
       if (ut) out.utente = { valor: ut.digitos, estado: 'confirme' };
 
-      // Filiação: as duas linhas de nome depois do rótulo "Filiação / Parents"
-      // (ou, se o rótulo não for lido, as duas linhas acima dos números NIF / Seg. Social / Utente)
-      const linhasF = res.linhas;
-      const idxF = linhasF.findIndex(l => /filia|parents/i.test(l.texto));
-      const eParagem = (l) => /\bNIF\b|tax\s*n|social|seg\.|segur|utente|health|sa[uú]de|indica/i.test(l.texto) || /\d{6,}/.test(l.texto.replace(/\s/g, '')) || pareceLinhaMRZ(l.texto);
-      const idxStop = linhasF.findIndex((l, i) => i > idxF && eParagem(l));
-      let slots = [];
-      if (idxF !== -1) {
-        const resto = res.linhas[idxF].texto.replace(/filia\S*|parents|\//gi, ' ');
-        if (limparNome(resto).split(' ').length >= 2) slots.push(resto);
-        slots.push(...linhasF.slice(idxF + 1, idxStop === -1 ? idxF + 3 : idxStop).map(l => l.texto));
-        slots = slots.slice(0, 2);
-      } else if (idxStop > 0 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) {
-        slots = linhasF.slice(Math.max(0, idxStop - 2), idxStop).map(l => l.texto);
-        if (slots.length === 1) slots.unshift('');
-      }
-      const nomeValido = (t) => {
-        if (!t || !eLinhaDeNome(t)) return false;
-        const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, '');
-        const maius = t.replace(/[^A-ZÀ-ÖØ-Þ]/g, '');
-        return maius.length / Math.max(1, letras.length) >= 0.85;
-      };
-      const nomes = slots.map(t => nomeValido(t) ? limparNome(t) : '');
-      if (nomes[0]) out.pai = { valor: nomes[0], estado: 'confirme' };
-      if (nomes[1]) out.mae = { valor: nomes[1], estado: 'confirme' };
+      // Filiação
+      const f = separarFiliacao(blocoFiliacao(res, mrz).map(l => l.texto), filiacaoAlta);
+      if (f.pai) out.pai = { valor: f.pai, estado: 'confirme' };
+      if (f.mae) out.mae = { valor: f.mae, estado: 'confirme' };
       return out;
     }
 
@@ -8362,24 +8473,58 @@
         ocrProgressoCb = p => estado(i === 0 ? 'A ler o documento…' : 'A ajustar a orientação…', 0.08 + p * 0.62);
         const res = await ocrPagina(c);
         const pont = pontuacaoLeitura(res);
-        if (!melhor || pont > melhor.pont) melhor = { c, res, pont };
+        if (!melhor || pont > melhor.pont) melhor = { c, res, pont, graus: rotacoes[i], rad };
         if (pont >= 8) break;
       }
       ocrProgressoCb = null;
-      const { c, res } = melhor;
+      let { c, res } = melhor;
+      // Mesma rotação aplicada à cópia em alta resolução
+      let alta = null;
+      if (original.alta) {
+        let a = rodarCanvas(original.alta, melhor.graus);
+        if (Math.abs(melhor.rad) > 0.006) a = rodarCanvasRad(a, melhor.rad);
+        alta = { c: a, k: a.width / c.width };
+      }
+      // Se o cartão ocupa pouco da fotografia, recortar a zona do cartão e ler outra vez com mais detalhe
+      const ext = extensaoTexto(res);
+      if (ext && (ext.x1 - ext.x0) * (ext.y1 - ext.y0) < 0.4 * c.width * c.height) {
+        const mg = 0.08 * Math.max(ext.x1 - ext.x0, ext.y1 - ext.y0);
+        const r = { x: Math.max(0, ext.x0 - mg), y: Math.max(0, ext.y0 - mg) };
+        r.w = Math.min(c.width - r.x, ext.x1 - ext.x0 + mg * 2);
+        r.h = Math.min(c.height - r.y, ext.y1 - ext.y0 + mg * 2);
+        const fonte = alta ? alta.c : c;
+        const k = alta ? alta.k : 1;
+        const escala = Math.min(1.6, 1600 / (Math.max(r.w, r.h) * k));
+        const recorte = cortarCanvas(fonte, r.x * k, r.y * k, r.w * k, r.h * k, escala);
+        ocrProgressoCb = p => estado('A ler o cartão com mais detalhe…', 0.5 + p * 0.2);
+        const res2 = await ocrPagina(recorte);
+        ocrProgressoCb = null;
+        if (pontuacaoLeitura(res2) >= pontuacaoLeitura(res)) {
+          const altaRec = alta ? cortarCanvas(alta.c, r.x * k, r.y * k, r.w * k, r.h * k, 1) : null;
+          c = recorte;
+          res = res2;
+          alta = altaRec && altaRec.width > c.width * 1.15 ? { c: altaRec, k: altaRec.width / c.width } : null;
+        }
+      }
       let lado = detetarLado(res);
       let mrz = null;
       const temLinhasMRZ = res.linhas.some(l => pareceLinhaMRZ(l.texto));
       if (lado === 'verso' || temLinhasMRZ || lado === 'desconhecido') {
         ocrProgressoCb = p => estado('A ler a zona MRZ (linhas <<<)…', 0.72 + p * 0.25);
-        mrz = await lerZonaMRZ(c, res);
+        mrz = await lerZonaMRZ(c, res, alta);
         ocrProgressoCb = null;
         if (mrzPontuacao(mrz) < 4) mrz = null;
       }
       if (mrz && mrz.formato === 'TD1') lado = 'verso';
       if (mrz && mrz.formato === 'TD3') lado = 'passaporte';
+      let filiacaoAlta = null;
+      if (lado === 'verso') {
+        ocrProgressoCb = p => estado('A ler a filiação…', 0.9 + p * 0.08);
+        try { filiacaoAlta = await lerFiliacaoAlta(c, alta, res, mrz); } catch (_) {}
+        ocrProgressoCb = null;
+      }
       estado('Concluído', 1);
-      return { lado, res, mrz };
+      return { lado, res, mrz, filiacaoAlta, tamanho: `${c.width}x${c.height}` };
     }
 
     function rankEstado(c) {
@@ -8405,7 +8550,10 @@
         if (m.nascISO) campos.dataNasc = { valor: m.nascISO, estado: m.nascOk ? 'ok' : 'confirme' };
         if (m.validadeISO) campos.validadeDoc = { valor: m.validadeISO, estado: m.validadeOk ? 'ok' : 'confirme' };
         const nomeMRZ = `${m.nomes} ${m.apelidos}`.trim();
-        if (nomeMRZ) campos.nome = { valor: nomeMRZ, estado: 'confirme', nota: 'sem acentos' };
+        if (nomeMRZ) {
+          const vNome = nomeMRZ.split(' ').map(t => NOMES_ACENTUADOS[t] || t).join(' ');
+          campos.nome = { valor: vNome, estado: 'confirme', nota: m.nomeCortado ? 'pode estar incompleto — fotografe a frente' : 'confirme os acentos' };
+        }
         if (m.pais === 'PRT') docDigitos = (m.numDoc || '').replace(/\D/g, '').slice(0, 9);
         L.info = { sexo: m.sexo, nacionalidade: m.nacionalidade };
       }
@@ -8425,7 +8573,7 @@
       }
       L.lados.forEach((lado, i) => {
         const f = frentes[i];
-        const v = extrairVerso(lado.res, m, docDigitos);
+        const v = extrairVerso(lado.res, m, docDigitos, lado.filiacaoAlta);
         for (const k of Object.keys(v)) juntarCampo(campos, k, v[k]);
         for (const k of Object.keys(f)) {
           // Datas da frente confirmam as da MRZ
@@ -8443,7 +8591,8 @@
         campos.tipoDoc = { valor: 'Passaporte / Passport', estado: 'ok' };
       } else if (m && m.pais === 'PRT' && m.codigo && m.codigo !== 'I<' && m.codigo !== 'ID') {
         campos.tipoDoc = { valor: 'Título de Residência / Residence Permit', estado: 'confirme' };
-      } else if (ccVerificado || (m && m.pais === 'PRT')) {
+      } else if (ccVerificado || (m && m.pais === 'PRT') ||
+                 L.lados.some(l => /\bNIF\b|utente|seg(uran[cç]a)?\.?\s*social/i.test(l.res.texto))) {
         campos.tipoDoc = { valor: 'Cartão de Cidadão / Citizen Card', estado: ccVerificado ? 'ok' : 'confirme' };
       } else if (m) {
         campos.tipoDoc = { valor: 'Bilhete de Identidade / ID Card', estado: 'confirme' };
@@ -8558,6 +8707,54 @@
       document.getElementById('leitorResultados').innerHTML =
         (dica ? `<div class="leitor-dica">${dica}</div>` : '') + info + linhas;
       document.getElementById('leitorAcoes').style.display = linhas ? '' : 'none';
+      document.getElementById('leitorDiag').style.display = L.lados.length ? '' : 'none';
+      const diagTxt = document.getElementById('leitorDiagTexto');
+      if (diagTxt && !L.lados.length) diagTxt.style.display = 'none';
+    }
+
+    // ---------- Diagnóstico anónimo (para afinar o leitor sem partilhar dados pessoais) ----------
+    const RX_ROTULO_DIAG = /^(filia\S*|parents|nif|tax|n\.?º|no\.?|social|security|seg\.?|segurança|seguranca|utente|health|sa[uú]de|indica\S*|eventuais|optional|data|apelido\S*|surname|nome\(s\)|nomes?|given|name|sexo|sex|altura|height|nacionalidade|nationality|nascimento|birth|documento|document|validade|expiry|rep[uú]blica|portuguesa|cart[aã]o|cidad[aã]o|citizen|card|\/|\||-|\*)$/i;
+
+    function mascararTexto(t) {
+      return String(t || '').split(/(\s+)/).map(w => {
+        if (!w.trim() || RX_ROTULO_DIAG.test(w)) return w;
+        if (/^I<PRT/.test(w)) return 'I<PRT' + w.slice(5).replace(/[A-Z]/g, 'A').replace(/\d/g, '9');
+        return w.replace(/[A-Za-zÀ-ÿ]/g, 'A').replace(/\d/g, '9');
+      }).join('');
+    }
+
+    function gerarDiagnosticoLeitor() {
+      const L = leituraDoc || novaLeituraDoc();
+      const linhas = ['SIP — diagnóstico do leitor (anónimo: letras→A, números→9)', `Data: ${new Date().toISOString().slice(0, 16)} · ${navigator.userAgent.replace(/\s+/g, ' ').slice(0, 120)}`];
+      L.lados.forEach((lado, i) => {
+        const m = lado.mrz;
+        linhas.push('', `## Foto ${i + 1}: lado=${lado.lado} · ${lado.tamanho || ''}`);
+        if (m) linhas.push(`MRZ ${m.formato} código=${m.codigo || m.tipo} país=${m.pais} · n.º ${m.numDocOk ? 'OK' : 'falhou'} · nasc ${m.nascOk ? 'OK' : 'falhou'} · val ${m.validadeOk ? 'OK' : 'falhou'} · composto ${m.compostoOk ? 'OK' : 'falhou'} · nome cortado: ${m.nomeCortado ? 'sim' : 'não'}`);
+        else linhas.push('MRZ: não encontrada');
+        linhas.push('Linhas lidas:');
+        for (const l of lado.res.linhas) linhas.push(`  [${Math.round(l.bbox.x0)},${Math.round(l.bbox.y0)}] ${mascararTexto(l.texto)}`);
+        if (lado.filiacaoAlta) {
+          linhas.push('Filiação (alta resolução):');
+          for (const t of lado.filiacaoAlta) linhas.push('  ' + mascararTexto(t));
+        }
+      });
+      linhas.push('', 'Campos: ' + CAMPOS_LEITOR.filter(c => L.campos[c.k]).map(c => `${c.k}=${L.campos[c.k].estado}`).join(', '));
+      return linhas.join('\n');
+    }
+
+    async function copiarDiagnosticoLeitor() {
+      const txt = gerarDiagnosticoLeitor();
+      const box = document.getElementById('leitorDiagTexto');
+      try {
+        await navigator.clipboard.writeText(txt);
+        mostrarToast('Diagnóstico copiado (sem dados pessoais).');
+      } catch (_) {
+        mostrarToast('Selecione e copie o texto abaixo.');
+      }
+      if (box) {
+        box.value = txt;
+        box.style.display = '';
+      }
     }
 
     async function aplicarLeituraDoc() {
