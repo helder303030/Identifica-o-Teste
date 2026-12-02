@@ -1299,6 +1299,24 @@
       font-size: 0.95rem;
     }
     .leitor-card { max-width: 520px; }
+    /* Câmara com moldura para enquadrar o cartão */
+    .cam-ecra { position: fixed; inset: 0; z-index: 3000; background: #000; display: none; flex-direction: column; }
+    .cam-ecra.open { display: flex; }
+    .cam-zona { position: relative; flex: 1; overflow: hidden; }
+    .cam-zona video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cam-moldura { position: absolute; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); pointer-events: none; }
+    .cam-canto { position: absolute; width: 26px; height: 26px; border: 5px solid #22c55e; }
+    .cam-canto.tl { top: -5px; left: -5px; border-right: none; border-bottom: none; border-top-left-radius: 14px; }
+    .cam-canto.tr { top: -5px; right: -5px; border-left: none; border-bottom: none; border-top-right-radius: 14px; }
+    .cam-canto.bl { bottom: -5px; left: -5px; border-right: none; border-top: none; border-bottom-left-radius: 14px; }
+    .cam-canto.br { bottom: -5px; right: -5px; border-left: none; border-top: none; border-bottom-right-radius: 14px; }
+    .cam-texto { position: absolute; left: 16px; right: 16px; text-align: center; color: #fff; font-weight: 700; font-size: 0.95rem; text-shadow: 0 1px 3px #000; }
+    .cam-texto small { display: block; font-weight: 500; font-size: 0.8rem; opacity: 0.9; margin-top: 4px; }
+    .cam-barra { display: flex; justify-content: space-around; align-items: center; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: #000; }
+    .cam-btn { background: #334155; color: #fff; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 700; font-size: 0.9rem; min-width: 96px; }
+    .cam-disparo { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 5px solid #94a3b8; padding: 0; }
+    .cam-disparo:active { transform: scale(0.94); }
+    .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
     .leitor-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .leitor-topo h3 { margin: 0; color: #1e3a8a; }
     .leitor-fechar { border: none; background: #e2e8f0; border-radius: 50%; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; }
@@ -2520,6 +2538,24 @@
     </div>
   </div>
 
+  <!-- CÂMARA COM MOLDURA PARA O CARTÃO -->
+  <div id="camEcra" class="cam-ecra" role="dialog" aria-label="Câmara">
+    <div class="cam-zona" id="camZona">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <div class="cam-moldura" id="camMoldura">
+        <span class="cam-canto tl"></span><span class="cam-canto tr"></span><span class="cam-canto bl"></span><span class="cam-canto br"></span>
+      </div>
+      <div class="cam-texto" id="camTextoTopo"></div>
+      <div class="cam-texto" id="camTextoBaixo"><small>Aproxime até o cartão encher o retângulo · boa luz · sem reflexos</small></div>
+      <div class="cam-flash" id="camFlash"></div>
+    </div>
+    <div class="cam-barra">
+      <button type="button" class="cam-btn" onclick="fecharCamaraDoc()">✕ Cancelar</button>
+      <button type="button" class="cam-disparo" id="camDisparo" onclick="capturarCamaraDoc()" aria-label="Capturar"></button>
+      <button type="button" class="cam-btn" id="camLanterna" onclick="alternarLanterna()" style="visibility:hidden">🔦 Luz</button>
+    </div>
+  </div>
+
   <!-- MODAL LEITOR DE DOCUMENTOS (CÂMARA / FOTOGRAFIA) -->
   <div id="modalLeitorDoc" class="modal-bg">
     <div class="modal-card leitor-card">
@@ -2532,7 +2568,7 @@
         Também funciona com passaportes. <b>Aproxime o telemóvel</b> até o cartão ocupar quase toda a fotografia, com boa luz, focado e sem reflexos.
       </p>
       <div class="grid-2 leitor-botoes">
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('leitorCamInput').click()">📷 Tirar Fotografia</button>
+        <button type="button" class="btn btn-primary" onclick="abrirCamaraDoc()">📷 Tirar Fotografia</button>
         <button type="button" class="btn btn-accent" onclick="document.getElementById('leitorGaleriaInput').click()">🖼️ Escolher Foto</button>
       </div>
       <input type="file" id="leitorCamInput" accept="image/*" capture="environment" style="display:none" onchange="aoEscolherFotoDoc(event)" />
@@ -8907,6 +8943,135 @@
     async function aoEscolherFotoDoc(ev) {
       const ficheiros = Array.from(ev.target.files || []);
       ev.target.value = '';
+      await processarFicheirosDoc(ficheiros);
+    }
+
+    // ---------- Câmara com moldura ----------
+    // Mostra a imagem da câmara com um retângulo no formato do cartão (85,6 × 54 mm). Ao capturar, guarda
+    // só a zona do retângulo (com uma pequena margem), na resolução máxima disponível.
+    const PROPORCAO_CARTAO = 85.6 / 54;
+    let camStream = null;
+    let camLanternaLigada = false;
+
+    async function abrirCamaraDoc() {
+      if (leituraOcupada) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('leitorCamInput').click();
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+        });
+      } catch (e) {
+        console.warn('Câmara indisponível', e);
+        camStream = null;
+        // Sem autorização ou sem câmara: usar a câmara do sistema
+        document.getElementById('leitorCamInput').click();
+        return;
+      }
+      const video = document.getElementById('camVideo');
+      video.srcObject = camStream;
+      const L = leituraDoc || novaLeituraDoc();
+      const temVerso = L.lados.some(x => x.lado === 'verso' || x.lado === 'passaporte');
+      document.getElementById('camTextoTopo').innerHTML = temVerso
+        ? 'Coloque a <u>FRENTE</u> do cartão dentro do retângulo'
+        : 'Coloque o <u>VERSO</u> do cartão (lado com &lt;&lt;&lt;) dentro do retângulo';
+      document.getElementById('camEcra').classList.add('open');
+      try { await video.play(); } catch (_) {}
+      const pista = camStream.getVideoTracks()[0];
+      try {
+        const cap = pista.getCapabilities ? pista.getCapabilities() : {};
+        if (cap.focusMode && cap.focusMode.includes('continuous')) await pista.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        document.getElementById('camLanterna').style.visibility = cap.torch ? 'visible' : 'hidden';
+      } catch (_) {}
+      camLanternaLigada = false;
+      posicionarMolduraCamara();
+      window.addEventListener('resize', posicionarMolduraCamara);
+      video.addEventListener('loadedmetadata', posicionarMolduraCamara, { once: true });
+    }
+
+    function posicionarMolduraCamara() {
+      const zona = document.getElementById('camZona');
+      const m = document.getElementById('camMoldura');
+      const cw = zona.clientWidth, ch = zona.clientHeight;
+      if (!cw || !ch) return;
+      let w = Math.min(cw * 0.92, (ch * (cw > ch ? 0.72 : 0.62)) * PROPORCAO_CARTAO);
+      let h = w / PROPORCAO_CARTAO;
+      const x = (cw - w) / 2, y = (ch - h) / 2;
+      Object.assign(m.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      document.getElementById('camTextoTopo').style.top = Math.max(12, y - 64) + 'px';
+      document.getElementById('camTextoBaixo').style.top = (y + h + 14) + 'px';
+    }
+
+    function zonaMolduraNoVideo(vw, vh) {
+      // Converte o retângulo do ecrã para coordenadas da imagem da câmara (o vídeo usa "object-fit: cover")
+      const zona = document.getElementById('camZona');
+      const m = document.getElementById('camMoldura');
+      const cw = zona.clientWidth, ch = zona.clientHeight;
+      const esc = Math.max(cw / vw, ch / vh);
+      const offX = (cw - vw * esc) / 2, offY = (ch - vh * esc) / 2;
+      const fx = parseFloat(m.style.left), fy = parseFloat(m.style.top);
+      const fw = parseFloat(m.style.width), fh = parseFloat(m.style.height);
+      const mg = 0.06; // margem à volta do retângulo, para não cortar as bordas do cartão
+      let x = (fx - fw * mg - offX) / esc, y = (fy - fh * mg - offY) / esc;
+      let w = fw * (1 + 2 * mg) / esc, h = fh * (1 + 2 * mg) / esc;
+      x = Math.max(0, x); y = Math.max(0, y);
+      w = Math.min(vw - x, w); h = Math.min(vh - y, h);
+      return { x, y, w, h };
+    }
+
+    async function capturarCamaraDoc() {
+      const video = document.getElementById('camVideo');
+      if (!camStream || !video.videoWidth) return;
+      const flash = document.getElementById('camFlash');
+      flash.style.opacity = '0.8';
+      setTimeout(() => { flash.style.opacity = '0'; }, 180);
+      let fonte = video, fw = video.videoWidth, fh = video.videoHeight;
+      // Se o telemóvel permitir, tirar uma fotografia com a resolução máxima do sensor
+      try {
+        if (window.ImageCapture) {
+          const ic = new ImageCapture(camStream.getVideoTracks()[0]);
+          const blobFoto = await Promise.race([ic.takePhoto(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 4000))]);
+          const bmp = await createImageBitmap(blobFoto);
+          // Só usar se tiver a mesma orientação/proporção do vídeo mostrado
+          if (Math.abs(bmp.width / bmp.height - fw / fh) < 0.03 && bmp.width > fw) { fonte = bmp; }
+          else if (bmp.close) bmp.close();
+        }
+      } catch (_) {}
+      const k = (fonte === video) ? 1 : fonte.width / fw;
+      const r = zonaMolduraNoVideo(fw, fh);
+      const c = document.createElement('canvas');
+      c.width = Math.round(r.w * k);
+      c.height = Math.round(r.h * k);
+      c.getContext('2d').drawImage(fonte, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, c.width, c.height);
+      if (fonte !== video && fonte.close) fonte.close();
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.95));
+      fecharCamaraDoc();
+      if (blob) await processarFicheirosDoc([blob]);
+    }
+
+    async function alternarLanterna() {
+      if (!camStream) return;
+      try {
+        camLanternaLigada = !camLanternaLigada;
+        await camStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: camLanternaLigada }] });
+      } catch (_) {}
+    }
+
+    function fecharCamaraDoc() {
+      window.removeEventListener('resize', posicionarMolduraCamara);
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+      document.getElementById('camVideo').srcObject = null;
+      document.getElementById('camEcra').classList.remove('open');
+    }
+
+    // Fechar a câmara se a aplicação for para segundo plano
+    document.addEventListener('visibilitychange', () => { if (document.hidden && camStream) fecharCamaraDoc(); });
+
+    async function processarFicheirosDoc(ficheiros) {
       if (!ficheiros.length || leituraOcupada) return;
       leituraOcupada = true;
       document.querySelectorAll('.leitor-botoes button').forEach(b => { b.disabled = true; });
