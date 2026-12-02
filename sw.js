@@ -1,0 +1,80 @@
+/*
+ * SIP — Service Worker
+ * Guarda a aplicação no telemóvel para funcionar sem internet.
+ *
+ * - index.html: tenta sempre a versão mais recente (rede primeiro, com limite
+ *   de tempo); sem rede ou com rede muito lenta, usa a cópia guardada.
+ * - Restantes ficheiros (ícone, manifesto, biblioteca de PDF): cópia guardada
+ *   primeiro, atualizada em segundo plano.
+ *
+ * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
+ */
+const VERSAO_CACHE = 'sip-cache-v1';
+const FICHEIROS_APP = [
+  './',
+  './index.html',
+  './manifest.json',
+  './images.png',
+  './vendor/jspdf.umd.min.js'
+];
+const LIMITE_REDE_MS = 3500;
+
+self.addEventListener('install', (ev) => {
+  ev.waitUntil(
+    caches.open(VERSAO_CACHE)
+      .then((cache) => cache.addAll(FICHEIROS_APP))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (ev) => {
+  ev.waitUntil(
+    caches.keys()
+      .then((nomes) => Promise.all(
+        nomes.filter((n) => n.startsWith('sip-cache-') && n !== VERSAO_CACHE).map((n) => caches.delete(n))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+async function paginaRedePrimeiro(pedido) {
+  const cache = await caches.open(VERSAO_CACHE);
+  const redePromessa = fetch(pedido).then((resp) => {
+    if (resp && resp.ok) cache.put('./index.html', resp.clone());
+    return resp;
+  });
+  try {
+    return await Promise.race([
+      redePromessa,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), LIMITE_REDE_MS))
+    ]);
+  } catch (_) {
+    const guardada = await cache.match('./index.html');
+    if (guardada) return guardada;
+    return redePromessa; // sem cópia guardada: esperar pela rede
+  }
+}
+
+async function cachePrimeiro(pedido) {
+  const cache = await caches.open(VERSAO_CACHE);
+  const guardada = await cache.match(pedido);
+  const atualizar = fetch(pedido).then((resp) => {
+    if (resp && resp.ok) cache.put(pedido, resp.clone());
+    return resp;
+  }).catch(() => null);
+  return guardada || (await atualizar) || Response.error();
+}
+
+self.addEventListener('fetch', (ev) => {
+  const pedido = ev.request;
+  if (pedido.method !== 'GET') return;
+  const url = new URL(pedido.url);
+  // Só ficheiros da própria app; pedidos externos (ex.: moradas OpenStreetMap) seguem normalmente
+  if (url.origin !== self.location.origin) return;
+
+  if (pedido.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
+    ev.respondWith(paginaRedePrimeiro(pedido));
+    return;
+  }
+  ev.respondWith(cachePrimeiro(pedido));
+});

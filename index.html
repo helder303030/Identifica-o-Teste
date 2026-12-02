@@ -14,8 +14,8 @@
   <link rel="apple-touch-icon" href="images.png" />
   <link rel="icon" type="image/png" href="images.png" />
 
-  <!-- Biblioteca jsPDF para geração de documentos PDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Biblioteca jsPDF (cópia local, funciona sem internet) -->
+  <script src="vendor/jspdf.umd.min.js"></script>
 
   <style>
     :root {
@@ -898,6 +898,21 @@
     }
 
     .nif-valid { color: #15803d; }
+
+    .storage-info {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #334155;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .storage-info:empty { display: none; }
+    .storage-info .storage-backup { margin-top: 4px; font-weight: 700; }
+    .storage-info-alerta { background: #fff7ed; border-color: #fdba74; }
+    .storage-info-alerta .storage-backup { color: #c2410c; }
     .nif-invalid { color: #b91c1c; }
 
     .street-suggestions {
@@ -1609,7 +1624,8 @@
         </div>
         <div class="field" data-cfg-field="numDoc">
           <label for="numDoc" data-label-key="numDoc">N.º do Documento / Document Number</label>
-          <input type="text" id="numDoc" class="req-state is-empty" data-req="numDoc" oninput="avaliarCoresObrigatorios()" />
+          <input type="text" id="numDoc" class="req-state is-empty" data-req="numDoc" oninput="validarNumDoc(); avaliarCoresObrigatorios()" />
+          <div id="numDocMsg" class="nif-status"></div>
         </div>
       </div>
 
@@ -2319,6 +2335,7 @@
 
     <div class="card">
       <div class="card-title">Cópia de Segurança e Manutenção</div>
+      <div id="infoArmazenamento" class="storage-info"></div>
       <div class="grid-2" style="margin-bottom:10px;">
         <button type="button" class="btn btn-accent" onclick="exportarBackup()">Exportar Backup (JSON)</button>
         <button type="button" class="btn btn-primary" onclick="document.getElementById('inputImportarBackup').click()">Importar Backup</button>
@@ -3299,16 +3316,200 @@
       if (typeof fn === 'function') fn();
     }
 
+    // Grava no localStorage sem rebentar a app se o espaço acabar
+    function gravarLocalSeguro(chave, valor) {
+      try {
+        localStorage.setItem(chave, valor);
+        return true;
+      } catch (e) {
+        console.error('Falha ao gravar', chave, e);
+        avisarFalhaGravacao();
+        return false;
+      }
+    }
+
     function salvarCfg() {
-      localStorage.setItem(DB_CFG, JSON.stringify(cfg));
+      gravarLocalSeguro(DB_CFG, JSON.stringify(cfg));
     }
 
     function salvarRuasLocais() {
-      localStorage.setItem(DB_RUAS, JSON.stringify(ruasLocais));
+      gravarLocalSeguro(DB_RUAS, JSON.stringify(ruasLocais));
     }
 
     function salvarUsage() {
-      localStorage.setItem(DB_USAGE, JSON.stringify(usageCounts));
+      gravarLocalSeguro(DB_USAGE, JSON.stringify(usageCounts));
+    }
+
+    // ==================== ARMAZENAMENTO DOS REGISTOS (IndexedDB) ====================
+    // Os registos (com fotografias) ficam no IndexedDB, que tem muito mais espaço
+    // do que o localStorage (~5 MB). Os dados antigos são migrados automaticamente.
+    const IDB_NOME = 'sip_dados';
+    const IDB_STORE = 'kv';
+    const IDB_CHAVE_REGISTOS = 'registos';
+    const LS_ULTIMO_BACKUP = 'sip_ultimo_backup';
+    const LS_LEMBRETE_BACKUP = 'sip_lembrete_backup_dia';
+    let idbLigacao = null;
+    let avisoFalhaAberto = false;
+
+    function abrirIDB() {
+      if (idbLigacao) return Promise.resolve(idbLigacao);
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) { reject(new Error('IndexedDB indisponível')); return; }
+        const req = indexedDB.open(IDB_NOME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => {
+          idbLigacao = req.result;
+          idbLigacao.onversionchange = () => { idbLigacao.close(); idbLigacao = null; };
+          resolve(idbLigacao);
+        };
+        req.onerror = () => reject(req.error);
+        req.onblocked = () => reject(new Error('IndexedDB bloqueado'));
+      });
+    }
+
+    function idbLer(chave) {
+      return abrirIDB().then(db => new Promise((resolve, reject) => {
+        const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(chave);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }));
+    }
+
+    function idbGravar(chave, valor) {
+      return abrirIDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(valor, chave);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('Gravação abortada'));
+      }));
+    }
+
+    function avisarFalhaGravacao() {
+      if (avisoFalhaAberto) return;
+      avisoFalhaAberto = true;
+      const toast = document.getElementById('toast');
+      if (toast) toast.classList.remove('show');
+      abrirModalConfirmar(
+        '⚠️ Falha ao gravar',
+        'Não foi possível gravar os dados no telemóvel (o espaço pode estar cheio). Os dados continuam abertos na app, mas podem perder-se se a fechar. Exporte já um backup e liberte espaço (por exemplo, apagando registos antigos).',
+        'Exportar Backup Agora',
+        () => { avisoFalhaAberto = false; exportarBackup(); }
+      );
+      setTimeout(() => { avisoFalhaAberto = false; }, 5000);
+    }
+
+    // Grava todos os registos. Usa IndexedDB; se não existir, recorre ao localStorage.
+    function persistirRegistos() {
+      if (idbLigacao) {
+        return idbGravar(IDB_CHAVE_REGISTOS, registos).catch(e => {
+          console.error('Falha ao gravar registos (IndexedDB)', e);
+          avisarFalhaGravacao();
+        });
+      }
+      gravarLocalSeguro(DB_REGISTOS, JSON.stringify(registos));
+      return Promise.resolve();
+    }
+
+    async function iniciarArmazenamento() {
+      try {
+        await abrirIDB();
+        const guardados = await idbLer(IDB_CHAVE_REGISTOS);
+        if (Array.isArray(guardados)) {
+          registos = guardados;
+          if (localStorage.getItem(DB_REGISTOS) !== null) localStorage.removeItem(DB_REGISTOS);
+        } else {
+          // Migração: passar os registos do localStorage para o IndexedDB
+          await idbGravar(IDB_CHAVE_REGISTOS, registos);
+          const confirmados = await idbLer(IDB_CHAVE_REGISTOS);
+          if (Array.isArray(confirmados) && confirmados.length === registos.length) {
+            localStorage.removeItem(DB_REGISTOS);
+          }
+        }
+      } catch (e) {
+        // Sem IndexedDB (ex.: navegação privada em alguns browsers): continua com localStorage
+        console.warn('IndexedDB indisponível, a usar localStorage.', e);
+        idbLigacao = null;
+      }
+      // Pedir ao browser para não apagar os dados automaticamente quando houver pouco espaço
+      try {
+        if (navigator.storage && navigator.storage.persist) await navigator.storage.persist();
+      } catch (_) {}
+    }
+
+    function formatarTamanho(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function diasDesdeUltimoBackup() {
+      let iso = null;
+      try { iso = localStorage.getItem(LS_ULTIMO_BACKUP); } catch (_) {}
+      if (!iso) return null;
+      const t = Date.parse(iso);
+      if (isNaN(t)) return null;
+      return Math.floor((Date.now() - t) / 86400000);
+    }
+
+    async function atualizarInfoArmazenamento() {
+      const box = document.getElementById('infoArmazenamento');
+      if (!box) return;
+      const total = registos.length;
+      const comFotos = registos.filter(r => Array.isArray(r.fotosDoc) && r.fotosDoc.length).length;
+      let usado = '';
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          usado = `${formatarTamanho(est.usage)} usados de ${formatarTamanho(est.quota)} disponíveis`;
+        }
+      } catch (_) {}
+      const dias = diasDesdeUltimoBackup();
+      let backupTxt;
+      let alerta = false;
+      if (dias === null) {
+        backupTxt = 'Nunca foi feito backup neste telemóvel.';
+        alerta = total > 0;
+      } else if (dias === 0) {
+        backupTxt = 'Último backup: hoje.';
+      } else {
+        backupTxt = `Último backup: há ${dias} dia${dias === 1 ? '' : 's'}.`;
+        alerta = dias >= 7 && total > 0;
+      }
+      const modo = idbLigacao ? 'Armazenamento seguro (IndexedDB)' : 'Armazenamento básico (localStorage)';
+      const offline = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? ' · Disponível sem internet ✓' : '';
+      box.className = `storage-info${alerta ? ' storage-info-alerta' : ''}`;
+      box.innerHTML = `
+        <div><strong>${total}</strong> registo${total === 1 ? '' : 's'} guardado${total === 1 ? '' : 's'}${comFotos ? ` (${comFotos} com fotografias)` : ''}</div>
+        ${usado ? `<div>${usado}</div>` : ''}
+        <div>${modo}${offline}</div>
+        <div class="storage-backup">${alerta ? '⚠️ ' : ''}${backupTxt}${alerta ? ' Recomenda-se exportar um backup.' : ''}</div>
+      `;
+    }
+
+    function lembrarBackupSeNecessario() {
+      if (!registos.length) return;
+      const dias = diasDesdeUltimoBackup();
+      if (dias !== null && dias < 7) return;
+      const hoje = obterDataHojeISO();
+      try {
+        if (localStorage.getItem(LS_LEMBRETE_BACKUP) === hoje) return;
+        localStorage.setItem(LS_LEMBRETE_BACKUP, hoje);
+      } catch (_) { return; }
+      setTimeout(() => {
+        mostrarToast(dias === null
+          ? 'Lembrete: ainda não fez nenhum backup. Definições → Exportar Backup.'
+          : `Lembrete: último backup há ${dias} dias. Definições → Exportar Backup.`);
+      }, 1500);
+    }
+
+    function registarServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+      navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker não registado', e));
     }
 
     function registarUsoOpcao(categoria, valor) {
@@ -3392,6 +3593,7 @@
         document.getElementById('panel' + cap).classList.toggle('active', k === aba);
         document.getElementById('btnTab' + cap).classList.toggle('active', k === aba);
       });
+      if (aba === 'definicoes') atualizarInfoArmazenamento();
       if (aba === 'profissionais') {
         atualizarDatalistEntidadesProf();
         atualizarResumoAssociacaoProf();
@@ -3576,7 +3778,7 @@
         } else {
           registos.unshift(regAtual);
         }
-        localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+        persistirRegistos();
         atualizarContador();
         limparPessoa();
         mostrarToast('Interveniente anterior gravado na mesma ocorrência. Preencha o próximo.');
@@ -3724,6 +3926,48 @@
     function aoMudarTipoDoc() {
       tratarOutroSimples('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc');
       atualizarCampoExtraCartaoProf();
+      validarNumDoc();
+    }
+
+    // Valida o n.º do Cartão de Cidadão (ex.: 12345678 9 ZZ1) pelo algoritmo oficial do dígito de controlo
+    function validarCartaoCidadaoPT(numero) {
+      const s = (numero || '').replace(/\s/g, '').toUpperCase();
+      if (!/^\d{9}[A-Z0-9]{2}\d$/.test(s)) return false;
+      let soma = 0;
+      let dobrar = false;
+      for (let i = s.length - 1; i >= 0; i--) {
+        const c = s[i];
+        let v = /\d/.test(c) ? parseInt(c, 10) : c.charCodeAt(0) - 55; // A=10 ... Z=35
+        if (dobrar) {
+          v *= 2;
+          if (v > 9) v -= 9;
+        }
+        soma += v;
+        dobrar = !dobrar;
+      }
+      return soma % 10 === 0;
+    }
+
+    function validarNumDoc() {
+      const inp = document.getElementById('numDoc');
+      const msg = document.getElementById('numDocMsg');
+      if (!inp || !msg) return;
+      const tipo = lerSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'manWrapTipoDoc') || '';
+      const v = inp.value.trim();
+      if (!/cidad[ãa]o/i.test(tipo) || /uni[ãa]o europeia/i.test(tipo) || !v) {
+        msg.textContent = '';
+        msg.className = 'nif-status';
+        return;
+      }
+      const compacto = v.replace(/\s/g, '');
+      if (compacto.length < 12) {
+        msg.textContent = 'Formato: 12345678 9 ZZ1';
+        msg.className = 'nif-status';
+        return;
+      }
+      const ok = validarCartaoCidadaoPT(compacto);
+      msg.textContent = ok ? '✓ N.º do Cartão de Cidadão válido' : '✕ N.º do Cartão de Cidadão inválido (verifique os dígitos)';
+      msg.className = `nif-status ${ok ? 'nif-valid' : 'nif-invalid'}`;
     }
 
     function tratarOutroSimples(selId, manId, wrapId, manWrapId, valorOutro = 'Outro') {
@@ -4842,7 +5086,7 @@
         mostrarToast('Identificação gravada!');
       }
 
-      localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+      persistirRegistos();
       atualizarContador();
       limparPessoa();
       limparContextoOcorrencia();
@@ -4856,6 +5100,8 @@
       });
       document.getElementById('nifMsg').textContent = '';
       document.getElementById('nifMsg').className = 'nif-status';
+      document.getElementById('numDocMsg').textContent = '';
+      document.getElementById('numDocMsg').className = 'nif-status';
 
       renderizarContactosDinamicos(['']);
 
@@ -4975,6 +5221,7 @@
       document.getElementById('mae').value = r.mae || '';
       document.getElementById('nif').value = r.nif || '';
       validarNIF();
+      validarNumDoc();
       document.getElementById('niss').value = r.niss || '';
       document.getElementById('utente').value = r.utente || '';
       document.getElementById('profissao').value = r.profissao || '';
@@ -5423,7 +5670,7 @@
         mostrarToast(manterAssociacaoParaProximo ? 'Profissional gravado! Preencha o próximo.' : 'Profissional gravado!');
       }
 
-      localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+      persistirRegistos();
       atualizarContador();
       atualizarDatalistEntidadesProf();
       limparFormularioProfissional(false);
@@ -5805,7 +6052,7 @@
 
       if (formato === 'pdf') {
         if (!window.jspdf || !window.jspdf.jsPDF) {
-          mostrarToast('Biblioteca PDF indisponível offline neste momento.');
+          mostrarToast('Biblioteca PDF indisponível. Atualize a página e tente novamente.');
           return;
         }
         const blob = gerarBlobPDF(tituloDoc, subtituloDoc, texto, incluirFotosNoPDF ? fotos : []);
@@ -6204,7 +6451,7 @@
           if (!alvo) return;
           grupoFinal = alvo.grupoOcorrenciaId || `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
           alvo.grupoOcorrenciaId = grupoFinal;
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          persistirRegistos();
           resumo = `${alvo.tituloOcorrencia || 'Ocorrência'} — ${alvo.nome || alvo.localOcorrencia || alvo.dataPT || ''}`;
         } else if (grupoFinal) {
           const ref = registos.find(x => x.grupoOcorrenciaId === grupoFinal);
@@ -6265,7 +6512,7 @@
             if (!origem.localOcorrencia && refGrupo.localOcorrencia) origem.localOcorrencia = refGrupo.localOcorrencia;
           }
 
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          persistirRegistos();
           renderizarHistorico();
           mostrarToast('Registo associado com sucesso!');
         }
@@ -6288,7 +6535,7 @@
             restantes[0].grupoOcorrenciaId = null;
           }
 
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          persistirRegistos();
           renderizarHistorico();
           mostrarToast('Registo desassociado.');
         }
@@ -6304,7 +6551,7 @@
         'Apagar',
         () => {
           registos = registos.filter(x => x.id !== id);
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          persistirRegistos();
           atualizarContador();
           renderizarHistorico();
           mostrarToast('Registo apagado.');
@@ -6320,7 +6567,7 @@
         'Apagar Tudo',
         () => {
           registos = registos.filter(x => x.grupoOcorrenciaId !== grupoId);
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          persistirRegistos();
           atualizarContador();
           renderizarHistorico();
           mostrarToast('Ocorrência completa apagada.');
@@ -6335,7 +6582,7 @@
         'Apagar Histórico',
         () => {
           registos = [];
-          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          persistirRegistos();
           atualizarContador();
           renderizarHistorico();
           mostrarToast('Histórico limpo.');
@@ -7120,6 +7367,8 @@
       a.download = `sip_backup_${obterDataHojeISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      try { localStorage.setItem(LS_ULTIMO_BACKUP, new Date().toISOString()); } catch (_) {}
+      atualizarInfoArmazenamento();
       mostrarToast('Backup exportado!');
     }
 
@@ -7140,7 +7389,7 @@
             'Restaurar Backup',
             () => {
               registos = obj.registos;
-              localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+              persistirRegistos();
               if (obj.cfg) {
                 cfg = obj.cfg;
                 if (!cfg.cabecalho) cfg.cabecalho = { instituicao: '', divEsquadra: '', agenteMat: '' };
@@ -7175,6 +7424,8 @@
 
     // ==================== INICIALIZAÇÃO ====================
     window.addEventListener('DOMContentLoaded', async () => {
+      await iniciarArmazenamento();
+      registarServiceWorker();
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -7206,6 +7457,8 @@
       avaliarCoresObrigatorios();
       avaliarCoresProfissionais();
       renderizarHistorico();
+      atualizarInfoArmazenamento();
+      lembrarBackupSeNecessario();
     });
   </script>
 </body>
