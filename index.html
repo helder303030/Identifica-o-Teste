@@ -1299,6 +1299,7 @@
       font-size: 0.95rem;
     }
     .leitor-card { max-width: 520px; }
+    input.maiusculas { text-transform: uppercase; }
     /* Câmara com moldura para enquadrar o cartão */
     .cam-ecra { position: fixed; inset: 0; z-index: 3000; background: #000; display: none; flex-direction: column; }
     .cam-ecra.open { display: flex; }
@@ -1659,7 +1660,7 @@
 
       <div class="field" data-cfg-field="nome">
         <label for="nome" data-label-key="nome">Nome Completo / Full Name</label>
-        <input type="text" id="nome" class="req-state is-empty" data-req="nome" oninput="avaliarCoresObrigatorios()" />
+        <input type="text" id="nome" class="req-state is-empty maiusculas" data-req="nome" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
       </div>
 
       <div class="row-nasc-idade">
@@ -1709,11 +1710,11 @@
       <div class="row" data-cfg-field="filiacao">
         <div class="field">
           <label for="pai" data-label-key="pai">Filiação — Pai / Parentage — Father</label>
-          <input type="text" id="pai" class="req-state is-empty" data-req="pai" oninput="avaliarCoresObrigatorios()" />
+          <input type="text" id="pai" class="req-state is-empty maiusculas" data-req="pai" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
         </div>
         <div class="field">
           <label for="mae" data-label-key="mae">Filiação — Mãe / Parentage — Mother</label>
-          <input type="text" id="mae" class="req-state is-empty" data-req="mae" oninput="avaliarCoresObrigatorios()" />
+          <input type="text" id="mae" class="req-state is-empty maiusculas" data-req="mae" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
         </div>
       </div>
 
@@ -5090,7 +5091,7 @@
         ocoCP,
         localOcorrencia,
         qualidade: document.getElementById('qualidade').value,
-        nome: document.getElementById('nome').value.trim(),
+        nome: document.getElementById('nome').value.trim().toLocaleUpperCase('pt-PT'),
         dataNasc: document.getElementById('dataNasc').value,
         idade: document.getElementById('idade').value,
         tipoDoc,
@@ -5098,8 +5099,8 @@
         numDoc: document.getElementById('numDoc').value.trim(),
         validadeDoc: document.getElementById('validadeDoc').value,
         emissaoDoc: document.getElementById('emissaoDoc').value,
-        pai: document.getElementById('pai').value.trim(),
-        mae: document.getElementById('mae').value.trim(),
+        pai: document.getElementById('pai').value.trim().toLocaleUpperCase('pt-PT'),
+        mae: document.getElementById('mae').value.trim().toLocaleUpperCase('pt-PT'),
         nif: document.getElementById('nif').value.trim(),
         niss: document.getElementById('niss').value.trim(),
         utente: document.getElementById('utente').value.trim(),
@@ -8962,7 +8963,7 @@
       try {
         camStream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 }, frameRate: { ideal: 30, max: 30 } }
         });
       } catch (e) {
         console.warn('Câmara indisponível', e);
@@ -9033,7 +9034,7 @@
       try {
         if (window.ImageCapture) {
           const ic = new ImageCapture(camStream.getVideoTracks()[0]);
-          const blobFoto = await Promise.race([ic.takePhoto(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 4000))]);
+          const blobFoto = await Promise.race([ic.takePhoto(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 2500))]);
           const bmp = await createImageBitmap(blobFoto);
           // Só usar se tiver a mesma orientação/proporção do vídeo mostrado
           if (Math.abs(bmp.width / bmp.height - fw / fh) < 0.03 && bmp.width > fw) { fonte = bmp; }
@@ -9067,6 +9068,18 @@
       document.getElementById('camVideo').srcObject = null;
       document.getElementById('camEcra').classList.remove('open');
     }
+
+    // Campos de nomes sempre em maiúsculas (como o leitor do cartão preenche), mantendo o cursor no sítio
+    document.addEventListener('input', (ev) => {
+      const el = ev.target;
+      if (!el || !el.classList || !el.classList.contains('maiusculas')) return;
+      const v = el.value;
+      const up = v.toLocaleUpperCase('pt-PT');
+      if (v === up) return;
+      const ini = el.selectionStart, fim = el.selectionEnd;
+      el.value = up;
+      try { el.setSelectionRange(ini, fim); } catch (_) {}
+    }, true);
 
     // Fechar a câmara se a aplicação for para segundo plano
     document.addEventListener('visibilitychange', () => { if (document.hidden && camStream) fecharCamaraDoc(); });
