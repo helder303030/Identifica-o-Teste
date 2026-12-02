@@ -1300,6 +1300,35 @@
     }
     .leitor-card { max-width: 520px; }
     input.maiusculas { text-transform: uppercase; }
+    /* Áudio nas observações */
+    .audio-ferramentas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-audio { border: none; border-radius: 10px; padding: 10px 8px; font-weight: 800; font-size: 0.86rem; color: #fff; cursor: pointer; }
+    .btn-audio-gravar { background: #b91c1c; }
+    .btn-audio-gravar.ativo { background: #0f172a; animation: pulsarGrav 1.2s infinite; }
+    .btn-audio-ditar { background: #0369a1; }
+    .btn-audio-ditar.ativo { background: #0f172a; }
+    .btn-audio:disabled { opacity: 0.45; }
+    @keyframes pulsarGrav { 0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0); } }
+    .audio-estado { margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 7px 10px; }
+    .audio-estado.erro { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .audio-estado .interino { display: block; font-weight: 500; color: #475569; font-style: italic; margin-top: 3px; }
+    .audio-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .audio-lista:empty { display: none; }
+    .audio-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; background: #f8fafc; }
+    .audio-cab { font-size: 0.8rem; font-weight: 800; color: #334155; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 6px; }
+    .audio-item audio { width: 100%; height: 38px; }
+    .audio-acoes { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+    .audio-acoes button, .audio-acoes a { border: 1px solid #94a3b8; background: #fff; color: #0f172a; border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .audio-acoes .apagar { color: #b91c1c; border-color: #fca5a5; }
+    .audio-prog { margin-top: 6px; font-size: 0.78rem; color: #1e3a8a; font-weight: 700; }
+    .audio-prog .barra { height: 5px; background: #dbeafe; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .audio-prog .barra > div { height: 100%; background: #2563eb; width: 0; transition: width 0.3s; }
+    .audio-transcricao { margin-top: 6px; }
+    .audio-transcricao textarea { width: 100%; font-size: 0.85rem; }
+    .audio-transcricao .grid-2 { margin-top: 6px; }
+    .hist-audios { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .hist-audio { display: flex; gap: 6px; align-items: center; }
+    .hist-audio audio { flex: 1; min-width: 0; height: 34px; }
     .cfg-ajuda { font-size: 0.82rem; color: #475569; margin: 0 0 10px 0; line-height: 1.45; }
     .local-padrao-estado { font-size: 0.82rem; font-weight: 700; margin: 0 0 10px 0; color: #166534; }
     .local-padrao-estado.vazio { color: #64748b; font-weight: 600; }
@@ -2040,6 +2069,12 @@
       <div class="field" style="margin-bottom:0;" data-cfg-field="observacoes">
         <textarea id="observacoes" rows="3" placeholder="Escreva alguma coisa relacionada com a ocorrência..."></textarea>
       </div>
+      <div class="audio-ferramentas">
+        <button type="button" id="btnGravarAudio" class="btn-audio btn-audio-gravar" onclick="alternarGravacaoAudio()">🎙️ Gravar áudio</button>
+        <button type="button" id="btnDitar" class="btn-audio btn-audio-ditar" onclick="alternarDitado()">🗣️ Ditar ao vivo</button>
+      </div>
+      <div id="estadoAudio" class="audio-estado" style="display:none;"></div>
+      <div id="listaAudios" class="audio-lista"></div>
     </div>
 
     <!-- Fotografia do Documento -->
@@ -4909,6 +4944,412 @@
       `).join('');
     }
 
+
+    // ---------- Áudio nas Observações da Ocorrência ----------
+    // Gravar (fica no registo e no histórico), ouvir, descarregar e transcrever:
+    //  - "Ditar ao vivo": reconhecimento de voz do telemóvel (Google/Apple; precisa de internet)
+    //  - "Transcrever" uma gravação: modelo Whisper no próprio telemóvel (privado, sem internet depois da 1.ª vez)
+    let audiosAtuais = [];
+    let gravador = null, gravStream = null, gravPartes = [], gravInicio = 0, gravRelogio = null;
+    const GRAV_MAX_SEG = 15 * 60;
+    const IDB_CHAVE_AUDIOS = 'audiosPendentes';
+    const urlsAudio = new Map();
+
+    function dataURLParaBlob(dataURL) {
+      const [cab, b64] = dataURL.split(',');
+      const mime = (cab.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function urlAudio(a) {
+      if (!a || !a.dados) return '';
+      if (!urlsAudio.has(a.id)) {
+        try { urlsAudio.set(a.id, URL.createObjectURL(dataURLParaBlob(a.dados))); } catch (_) { return a.dados; }
+      }
+      return urlsAudio.get(a.id);
+    }
+
+    function extensaoAudio(mime) {
+      if (/mp4|aac|m4a/.test(mime || '')) return 'm4a';
+      if (/ogg/.test(mime || '')) return 'ogg';
+      return 'webm';
+    }
+
+    function nomeFicheiroAudio(a, r, i) {
+      const d = new Date(a.criado || Date.now());
+      const p = n => String(n).padStart(2, '0');
+      return `audio_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${r ? '_' + r.id : ''}_${(i || 0) + 1}.${extensaoAudio(a.mime)}`;
+    }
+
+    // As gravações do Chrome (webm) não trazem a duração: forçar o leitor a calculá-la para a barra de tempo funcionar
+    function corrigirDuracaoAudio(el) {
+      if (el.duration !== Infinity || el.dataset.corrigido) return;
+      el.dataset.corrigido = '1';
+      const repor = () => { el.removeEventListener('timeupdate', repor); el.currentTime = 0; };
+      el.addEventListener('timeupdate', repor);
+      try { el.currentTime = 1e7; } catch (_) {}
+    }
+
+    function formatarDuracao(seg) {
+      seg = Math.max(0, Math.round(seg || 0));
+      return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+    }
+
+    function estadoAudio(html, erro) {
+      const el = document.getElementById('estadoAudio');
+      if (!html) { el.style.display = 'none'; el.innerHTML = ''; return; }
+      el.style.display = '';
+      el.className = 'audio-estado' + (erro ? ' erro' : '');
+      el.innerHTML = html;
+    }
+
+    function guardarAudiosPendentes() {
+      // Gravações ainda não gravadas no registo ficam guardadas para não se perderem se a app fechar
+      if (!idbLigacao) return;
+      idbGravar(IDB_CHAVE_AUDIOS, idEmEdicao ? [] : audiosAtuais).catch(() => {});
+    }
+
+    async function restaurarAudiosPendentes() {
+      try {
+        const lista = await idbLer(IDB_CHAVE_AUDIOS);
+        if (Array.isArray(lista) && lista.length && !audiosAtuais.length) {
+          audiosAtuais = lista;
+          renderizarAudios();
+        }
+      } catch (_) {}
+    }
+
+    function escolherMimeAudio() {
+      if (!window.MediaRecorder) return '';
+      const opcoes = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/aac'];
+      return opcoes.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } }) || '';
+    }
+
+    async function alternarGravacaoAudio() {
+      if (gravador && gravador.state === 'recording') { gravador.stop(); return; }
+      if (ditadoAtivo) { mostrarToast('Pare primeiro o ditado.'); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        estadoAudio('Este telemóvel/navegador não permite gravar áudio na aplicação.', true);
+        return;
+      }
+      try {
+        gravStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch (e) {
+        estadoAudio('Sem acesso ao microfone. Autorize o microfone nas definições do navegador para esta página.', true);
+        return;
+      }
+      const mime = escolherMimeAudio();
+      try {
+        gravador = new MediaRecorder(gravStream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+      } catch (_) {
+        gravador = new MediaRecorder(gravStream);
+      }
+      gravPartes = [];
+      gravador.ondataavailable = (e) => { if (e.data && e.data.size) gravPartes.push(e.data); };
+      gravador.onstop = aoTerminarGravacao;
+      gravador.start(1000);
+      gravInicio = Date.now();
+      const btn = document.getElementById('btnGravarAudio');
+      btn.classList.add('ativo');
+      btn.textContent = '⏹ Parar gravação';
+      document.getElementById('btnDitar').disabled = true;
+      const tick = () => {
+        const seg = (Date.now() - gravInicio) / 1000;
+        estadoAudio(`🔴 A gravar… <b>${formatarDuracao(seg)}</b> — toque em «Parar gravação» para terminar.`);
+        if (seg >= GRAV_MAX_SEG && gravador && gravador.state === 'recording') gravador.stop();
+      };
+      tick();
+      gravRelogio = setInterval(tick, 500);
+    }
+
+    function pararGravacaoSeAtiva(descartar) {
+      if (gravador && gravador.state === 'recording') {
+        if (descartar) gravador.onstop = () => libertarGravador();
+        gravador.stop();
+      }
+    }
+
+    function libertarGravador() {
+      clearInterval(gravRelogio);
+      if (gravStream) gravStream.getTracks().forEach(t => t.stop());
+      gravStream = null;
+      gravador = null;
+      const btn = document.getElementById('btnGravarAudio');
+      btn.classList.remove('ativo');
+      btn.textContent = '🎙️ Gravar áudio';
+      document.getElementById('btnDitar').disabled = false;
+    }
+
+    function aoTerminarGravacao() {
+      const duracao = (Date.now() - gravInicio) / 1000;
+      const mime = (gravador && gravador.mimeType) || (gravPartes[0] && gravPartes[0].type) || 'audio/webm';
+      libertarGravador();
+      if (!gravPartes.length || duracao < 0.8) { estadoAudio('Gravação demasiado curta.', true); return; }
+      const blob = new Blob(gravPartes, { type: mime.split(';')[0] });
+      gravPartes = [];
+      const leitor = new FileReader();
+      leitor.onload = () => {
+        const a = { id: 'aud_' + Date.now(), mime: blob.type, dados: leitor.result, duracao, criado: new Date().toISOString() };
+        audiosAtuais.push(a);
+        guardarAudiosPendentes();
+        renderizarAudios();
+        estadoAudio(`✓ Áudio gravado (${formatarDuracao(duracao)}). Fica guardado com a identificação quando gravar.`);
+        setTimeout(() => { if (!gravador && !ditadoAtivo) estadoAudio(''); }, 5000);
+      };
+      leitor.readAsDataURL(blob);
+    }
+
+    function renderizarAudios() {
+      const box = document.getElementById('listaAudios');
+      if (!box) return;
+      box.innerHTML = audiosAtuais.map((a, i) => {
+        const hora = a.criado ? new Date(a.criado).toTimeString().slice(0, 5) : '';
+        return `
+          <div class="audio-item" id="audioItem_${a.id}">
+            <div class="audio-cab"><span>🎙️ Áudio ${i + 1} · ${formatarDuracao(a.duracao)}</span><span>${hora}</span></div>
+            <audio controls preload="metadata" src="${urlAudio(a)}" onloadedmetadata="corrigirDuracaoAudio(this)"></audio>
+            <div class="audio-acoes">
+              <button type="button" onclick="transcreverAudio('${a.id}')">📝 Transcrever</button>
+              <a href="${urlAudio(a)}" download="${nomeFicheiroAudio(a, null, i)}">⬇ Descarregar</a>
+              <button type="button" class="apagar" onclick="apagarAudio('${a.id}')" aria-label="Apagar áudio">🗑</button>
+            </div>
+            <div class="audio-prog" id="audioProg_${a.id}" style="display:none;"></div>
+            <div class="audio-transcricao" id="audioTxt_${a.id}" style="display:none;"></div>
+          </div>`;
+      }).join('');
+    }
+
+    function apagarAudio(id) {
+      abrirModalConfirmar('Apagar áudio', 'Tem a certeza que quer apagar esta gravação? Esta ação não pode ser desfeita.', 'Apagar', () => {
+        audiosAtuais = audiosAtuais.filter(a => a.id !== id);
+        if (urlsAudio.has(id)) { URL.revokeObjectURL(urlsAudio.get(id)); urlsAudio.delete(id); }
+        guardarAudiosPendentes();
+        renderizarAudios();
+      });
+    }
+
+    // ----- Transcrição no telemóvel (Whisper) -----
+    let workerTranscricao = null;
+    const pedidosTranscricao = new Map();
+    const MODELO_TRANSCRICAO_OK = 'sip_transcricao_modelo_ok';
+
+    function obterWorkerTranscricao() {
+      if (workerTranscricao) return workerTranscricao;
+      workerTranscricao = new Worker('vendor/transcricao-worker.js', { type: 'module' });
+      workerTranscricao.onmessage = (ev) => {
+        const m = ev.data || {};
+        const cb = pedidosTranscricao.get(m.id);
+        if (cb) cb(m);
+      };
+      workerTranscricao.onerror = (e) => {
+        for (const cb of pedidosTranscricao.values()) cb({ tipo: 'erro', erro: (e && e.message) || 'Falha ao iniciar a transcrição' });
+        pedidosTranscricao.clear();
+        workerTranscricao = null;
+      };
+      return workerTranscricao;
+    }
+
+    async function audioPara16kHz(blob) {
+      const buf = await blob.arrayBuffer();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const decod = await new Promise((res, rej) => {
+        const p = ctx.decodeAudioData(buf.slice(0), res, rej);
+        if (p && p.then) p.then(res, rej);
+      });
+      try { ctx.close(); } catch (_) {}
+      const n = Math.max(1, Math.ceil(decod.duration * 16000));
+      const off = new OfflineAudioContext(1, n, 16000);
+      const src = off.createBufferSource();
+      src.buffer = decod;
+      src.connect(off.destination);
+      src.start();
+      const r = await off.startRendering();
+      return r.getChannelData(0);
+    }
+
+    function transcreverAudio(id) {
+      const a = audiosAtuais.find(x => x.id === id);
+      if (!a) return;
+      let jaTem = false;
+      try { jaTem = localStorage.getItem(MODELO_TRANSCRICAO_OK) === '1'; } catch (_) {}
+      if (!jaTem) {
+        abrirModalConfirmar(
+          'Transcrever no telemóvel',
+          'Na primeira vez é descarregado o modelo de transcrição (cerca de 80 MB) — de preferência use Wi-Fi. Depois fica guardado e funciona sem internet. O áudio nunca sai do telemóvel. Pode levar algum tempo, conforme o telemóvel.',
+          'Descarregar e transcrever',
+          () => executarTranscricao(a)
+        );
+        return;
+      }
+      executarTranscricao(a);
+    }
+
+    async function executarTranscricao(a) {
+      const prog = document.getElementById('audioProg_' + a.id);
+      const caixa = document.getElementById('audioTxt_' + a.id);
+      if (!prog) return;
+      prog.style.display = '';
+      caixa.style.display = 'none';
+      const mostrar = (texto, frac) => {
+        prog.innerHTML = escaparHtml(texto) + (frac !== undefined ? `<div class="barra"><div style="width:${Math.round(frac * 100)}%"></div></div>` : '');
+      };
+      mostrar('A preparar o áudio…');
+      let audio;
+      try {
+        audio = await audioPara16kHz(dataURLParaBlob(a.dados));
+      } catch (e) {
+        mostrar('Não foi possível abrir esta gravação para transcrever.');
+        return;
+      }
+      const w = obterWorkerTranscricao();
+      const ficheiros = {};
+      const inicio = Date.now();
+      pedidosTranscricao.set(a.id, (m) => {
+        if (m.tipo === 'progresso' && m.p) {
+          if (m.p.status === 'progress' && m.p.total) {
+            ficheiros[m.p.file] = { c: m.p.loaded || 0, t: m.p.total };
+            const tot = Object.values(ficheiros).reduce((s, f) => s + f.t, 0);
+            const car = Object.values(ficheiros).reduce((s, f) => s + f.c, 0);
+            mostrar(`A descarregar o modelo de transcrição… ${Math.round(car / 1048576)} / ${Math.round(tot / 1048576)} MB`, tot ? car / tot : 0);
+          } else if (m.p.status === 'initiate' || m.p.status === 'download') {
+            mostrar('A preparar o modelo de transcrição…');
+          } else if (m.p.status === 'ready') {
+            mostrar('A iniciar a transcrição…');
+          }
+        } else if (m.tipo === 'a-transcrever') {
+          try { localStorage.setItem(MODELO_TRANSCRICAO_OK, '1'); } catch (_) {}
+          mostrar(`A transcrever ${formatarDuracao(a.duracao)} de áudio… (pode demorar)`);
+        } else if (m.tipo === 'resultado') {
+          pedidosTranscricao.delete(a.id);
+          const seg = Math.round((Date.now() - inicio) / 1000);
+          prog.style.display = 'none';
+          mostrarTranscricao(a, m.texto, seg);
+        } else if (m.tipo === 'erro') {
+          pedidosTranscricao.delete(a.id);
+          let modeloOk = false;
+          try { modeloOk = localStorage.getItem(MODELO_TRANSCRICAO_OK) === '1'; } catch (_) {}
+          const erroRede = /fetch|network|load|404|403/i.test(m.erro || '');
+          if (erroRede && !modeloOk) { try { localStorage.removeItem(MODELO_TRANSCRICAO_OK); } catch (_) {} }
+          mostrar(erroRede
+            ? 'Não foi possível descarregar o modelo de transcrição. É preciso internet só na primeira vez — tente com Wi-Fi, ou use «Ditar ao vivo».'
+            : 'Não foi possível transcrever: ' + (m.erro || 'erro desconhecido'));
+        }
+      });
+      w.postMessage({ id: a.id, audio, idioma: 'portuguese' }, [audio.buffer]);
+    }
+
+    function mostrarTranscricao(a, texto, seg) {
+      const caixa = document.getElementById('audioTxt_' + a.id);
+      if (!caixa) return;
+      caixa.style.display = '';
+      if (!texto) {
+        caixa.innerHTML = '<div class="audio-prog">Não foi reconhecida fala nesta gravação.</div>';
+        return;
+      }
+      caixa.innerHTML = `
+        <div class="audio-prog">✓ Transcrição concluída em ${seg} s — reveja o texto antes de inserir:</div>
+        <textarea rows="4" id="audioTxtArea_${a.id}"></textarea>
+        <div class="grid-2">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="descartarTranscricao('${a.id}')">✕ Não inserir</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="inserirTranscricao('${a.id}')">➕ Inserir nas Observações</button>
+        </div>`;
+      document.getElementById('audioTxtArea_' + a.id).value = texto;
+    }
+
+    function descartarTranscricao(id) {
+      const caixa = document.getElementById('audioTxt_' + id);
+      if (caixa) { caixa.style.display = 'none'; caixa.innerHTML = ''; }
+    }
+
+    function inserirTextoObservacoes(texto) {
+      const obs = document.getElementById('observacoes');
+      const atual = obs.value.replace(/\s+$/, '');
+      obs.value = atual ? atual + '\n' + texto : texto;
+      obs.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function inserirTranscricao(id) {
+      const area = document.getElementById('audioTxtArea_' + id);
+      const texto = area ? area.value.trim() : '';
+      if (!texto) return;
+      inserirTextoObservacoes(texto);
+      descartarTranscricao(id);
+      mostrarToast('Texto inserido nas Observações.');
+    }
+
+    // ----- Ditado ao vivo (reconhecimento de voz do telemóvel) -----
+    let reconhecimento = null, ditadoAtivo = false;
+
+    function suportaDitado() {
+      return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    }
+
+    function alternarDitado() {
+      if (ditadoAtivo) { pararDitado(); return; }
+      if (gravador) { mostrarToast('Pare primeiro a gravação.'); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { estadoAudio('Este navegador não tem ditado por voz. Use «Gravar áudio» e depois «Transcrever».', true); return; }
+      if (!navigator.onLine) { estadoAudio('O ditado ao vivo precisa de internet. Sem rede, use «Gravar áudio» e depois «Transcrever».', true); return; }
+      reconhecimento = new SR();
+      reconhecimento.lang = 'pt-PT';
+      reconhecimento.continuous = true;
+      reconhecimento.interimResults = true;
+      reconhecimento.onresult = (ev) => {
+        let interino = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          const t = r[0].transcript.trim();
+          if (!t) continue;
+          if (r.isFinal) {
+            const frase = t.charAt(0).toUpperCase() + t.slice(1);
+            const obs = document.getElementById('observacoes');
+            const atual = obs.value;
+            obs.value = atual && !/[\s\n]$/.test(atual) ? atual + ' ' + frase : atual + frase;
+          } else interino += ' ' + t;
+        }
+        estadoAudio('🗣️ A ouvir… fale normalmente. Toque em «Parar ditado» para terminar.' + (interino ? `<span class="interino">${escaparHtml(interino.trim())}</span>` : ''));
+      };
+      reconhecimento.onerror = (ev) => {
+        const msgs = {
+          'not-allowed': 'Sem acesso ao microfone. Autorize o microfone nas definições do navegador.',
+          'service-not-allowed': 'O ditado por voz não está disponível neste navegador.',
+          'network': 'Sem ligação ao serviço de ditado. Verifique a internet ou use «Gravar áudio».',
+          'audio-capture': 'Não foi possível usar o microfone.'
+        };
+        if (msgs[ev.error]) { estadoAudio(msgs[ev.error], true); pararDitado(true); }
+      };
+      reconhecimento.onend = () => {
+        // O Android termina sozinho após silêncio: recomeçar enquanto o ditado estiver ligado
+        if (ditadoAtivo) { try { reconhecimento.start(); } catch (_) { pararDitado(); } }
+      };
+      try { reconhecimento.start(); } catch (_) { estadoAudio('Não foi possível iniciar o ditado.', true); return; }
+      ditadoAtivo = true;
+      const btn = document.getElementById('btnDitar');
+      btn.classList.add('ativo');
+      btn.textContent = '⏹ Parar ditado';
+      document.getElementById('btnGravarAudio').disabled = true;
+      estadoAudio('🗣️ A ouvir… fale normalmente. O texto vai aparecendo nas Observações.');
+    }
+
+    function pararDitado(manterMensagem) {
+      ditadoAtivo = false;
+      if (reconhecimento) { try { reconhecimento.stop(); } catch (_) {} }
+      reconhecimento = null;
+      const btn = document.getElementById('btnDitar');
+      btn.classList.remove('ativo');
+      btn.textContent = '🗣️ Ditar ao vivo';
+      document.getElementById('btnGravarAudio').disabled = false;
+      if (!manterMensagem) estadoAudio('');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && ditadoAtivo) pararDitado();
+    });
+
     // ---------- Local da ocorrência por defeito ----------
     function opcoesGeo(lista, valor) {
       return '<option value="">— Nenhum —</option>' +
@@ -5271,6 +5712,7 @@
         observacoesVeiculo,
         observacoes: document.getElementById('observacoes').value.trim(),
         fotosDoc: [...fotosDocumentoAtuais],
+        audios: audiosAtuais.map(a => ({ id: a.id, mime: a.mime, dados: a.dados, duracao: a.duracao, criado: a.criado })),
         extras: lerExtras()
       };
     }
@@ -5404,6 +5846,10 @@
 
       fotosDocumentoAtuais = [];
       renderizarThumbsDoc();
+      if (typeof pararGravacaoSeAtiva === 'function') pararGravacaoSeAtiva(true);
+      audiosAtuais = [];
+      guardarAudiosPendentes();
+      renderizarAudios();
       for (const ex of cfg.extras) {
         const el = document.getElementById(`extra_${ex.id}`);
         if (el) el.value = '';
@@ -5528,6 +5974,8 @@
       document.getElementById('observacoes').value = r.observacoes || '';
 
       fotosDocumentoAtuais = Array.isArray(r.fotosDoc) ? [...r.fotosDoc] : [];
+      audiosAtuais = Array.isArray(r.audios) ? r.audios.map(a => ({ ...a })) : [];
+      renderizarAudios();
       renderizarThumbsDoc();
 
       for (const ex of cfg.extras) {
@@ -6944,6 +7392,7 @@
                 <span class="hist-badge">${r.qualidade || 'Sem qualidade'}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
+                ${Array.isArray(r.audios) && r.audios.length ? `<span class="hist-badge-fotos">🎙️ ${r.audios.length} Áudio(s)</span>` : ''}
               </div>
               <strong style="font-size:0.96rem; display:block; color:#0f172a;">${r.nome || '(Sem nome)'}</strong>
               <small style="color:#475569; display:block; margin-top:2px;">
@@ -7002,6 +7451,14 @@
             ${linhaHist('N.º Carta de Condução', r.numCartaConducao)}
             ${linhaHist('Observações sobre o Veículo', r.observacoesVeiculo)}
             ${linhaHist('Observações da Ocorrência', r.observacoes)}
+            ${Array.isArray(r.audios) && r.audios.length ? `
+              <div class="hist-audios" onclick="event.stopPropagation()">
+                ${r.audios.map((a, i) => `
+                  <div class="hist-audio">
+                    <audio controls preload="none" src="${urlAudio(a)}" onloadedmetadata="corrigirDuracaoAudio(this)"></audio>
+                    <a href="${urlAudio(a)}" download="${nomeFicheiroAudio(a, r, i)}" class="btn btn-accent btn-sm" style="text-decoration:none; font-size:0.7rem; padding:3px 7px;">⬇</a>
+                  </div>`).join('')}
+              </div>` : ''}
 
             ${cfg.extras.map(ex => r.extras && r.extras[ex.id] ? linhaHist(ex.label, r.extras[ex.id]) : '').join('')}
 
@@ -9691,6 +10148,10 @@
       renderizarContactosProf(['']);
       sincronizarInputsCabecalhoCfg();
       renderizarLocalPadraoCfg();
+      if (!suportaDitado()) {
+        document.getElementById('btnDitar').style.display = 'none';
+        document.querySelector('.audio-ferramentas').style.gridTemplateColumns = '1fr';
+      }
       aplicarConfigDOM();
       await carregarContexto();
       atualizarRelogio();
@@ -9702,6 +10163,7 @@
       renderizarHistorico();
       atualizarInfoArmazenamento();
       lembrarBackupSeNecessario();
+      restaurarAudiosPendentes();
     });
   </script>
 </body>
