@@ -58,6 +58,8 @@ async function paginaRedePrimeiro(pedido) {
 async function cachePrimeiro(pedido) {
   const cache = await caches.open(VERSAO_CACHE);
   const guardada = await cache.match(pedido);
+  // Bibliotecas grandes (leitor de documentos, transcrição): não voltar a descarregar se já estiverem guardadas
+  if (guardada && new URL(pedido.url).pathname.includes('/vendor/')) return guardada;
   const atualizar = fetch(pedido).then((resp) => {
     if (resp && resp.ok) cache.put(pedido, resp.clone());
     return resp;

@@ -1300,6 +1300,35 @@
     }
     .leitor-card { max-width: 520px; }
     input.maiusculas { text-transform: uppercase; }
+    /* Áudio nas observações */
+    .audio-ferramentas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-audio { border: none; border-radius: 10px; padding: 10px 8px; font-weight: 800; font-size: 0.86rem; color: #fff; cursor: pointer; }
+    .btn-audio-gravar { background: #b91c1c; }
+    .btn-audio-gravar.ativo { background: #0f172a; animation: pulsarGrav 1.2s infinite; }
+    .btn-audio-ditar { background: #0369a1; }
+    .btn-audio-ditar.ativo { background: #0f172a; }
+    .btn-audio:disabled { opacity: 0.45; }
+    @keyframes pulsarGrav { 0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0); } }
+    .audio-estado { margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 7px 10px; }
+    .audio-estado.erro { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    .audio-estado .interino { display: block; font-weight: 500; color: #475569; font-style: italic; margin-top: 3px; }
+    .audio-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .audio-lista:empty { display: none; }
+    .audio-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; background: #f8fafc; }
+    .audio-cab { font-size: 0.8rem; font-weight: 800; color: #334155; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 6px; }
+    .audio-item audio { width: 100%; height: 38px; }
+    .audio-acoes { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 6px; }
+    .audio-acoes button, .audio-acoes a { border: 1px solid #94a3b8; background: #fff; color: #0f172a; border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .audio-acoes .apagar { color: #b91c1c; border-color: #fca5a5; }
+    .audio-prog { margin-top: 6px; font-size: 0.78rem; color: #1e3a8a; font-weight: 700; }
+    .audio-prog .barra { height: 5px; background: #dbeafe; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .audio-prog .barra > div { height: 100%; background: #2563eb; width: 0; transition: width 0.3s; }
+    .audio-transcricao { margin-top: 6px; }
+    .audio-transcricao textarea { width: 100%; font-size: 0.85rem; }
+    .audio-transcricao .grid-2 { margin-top: 6px; }
+    .hist-audios { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .hist-audio { display: flex; gap: 6px; align-items: center; }
+    .hist-audio audio { flex: 1; min-width: 0; height: 34px; }
     .cfg-ajuda { font-size: 0.82rem; color: #475569; margin: 0 0 10px 0; line-height: 1.45; }
     .local-padrao-estado { font-size: 0.82rem; font-weight: 700; margin: 0 0 10px 0; color: #166534; }
     .local-padrao-estado.vazio { color: #64748b; font-weight: 600; }
@@ -1607,7 +1636,7 @@
         </div>
       </div>
       <div id="avisoLocalPadrao" class="local-padrao-aviso" style="display:none;">
-        <span>📌 Preenchido com o seu local por defeito — pode alterar à vontade.</span>
+        <span>📌 Preenchido com o seu local de trabalho predefinido.</span>
         <button type="button" onclick="limparLocalOcorrenciaForm()">Limpar</button>
       </div>
 
@@ -1943,6 +1972,7 @@
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
+        <button type="button" class="btn btn-leitor" onclick="abrirLeitorVeiculo()">📷 Ler Certificado de Matrícula</button>
         <div class="row">
           <div class="field">
             <label for="tipoMatricula">Tipo de Matrícula / Plate Type</label>
@@ -2039,6 +2069,12 @@
       <div class="field" style="margin-bottom:0;" data-cfg-field="observacoes">
         <textarea id="observacoes" rows="3" placeholder="Escreva alguma coisa relacionada com a ocorrência..."></textarea>
       </div>
+      <div class="audio-ferramentas">
+        <button type="button" id="btnGravarAudio" class="btn-audio btn-audio-gravar" onclick="alternarGravacaoAudio()">🎙️ Gravar áudio</button>
+        <button type="button" id="btnDitar" class="btn-audio btn-audio-ditar" onclick="alternarDitado()">🗣️ Ditar ao vivo</button>
+      </div>
+      <div id="estadoAudio" class="audio-estado" style="display:none;"></div>
+      <div id="listaAudios" class="audio-lista"></div>
     </div>
 
     <!-- Fotografia do Documento -->
@@ -2599,10 +2635,10 @@
   <div id="modalLeitorDoc" class="modal-bg">
     <div class="modal-card leitor-card">
       <div class="leitor-topo">
-        <h3>📷 Ler Documento</h3>
+        <h3 id="leitorTitulo">📷 Ler Documento</h3>
         <button type="button" class="leitor-fechar" onclick="fecharLeitorDoc()" aria-label="Fechar">✕</button>
       </div>
-      <p class="leitor-ajuda">
+      <p class="leitor-ajuda" id="leitorAjuda">
         Fotografe o <b>verso</b> do Cartão de Cidadão (o lado com as linhas <code>&lt;&lt;&lt;</code>) e depois a <b>frente</b>.
         Também funciona com passaportes. <b>Aproxime o telemóvel</b> até o cartão ocupar quase toda a fotografia, com boa luz, focado e sem reflexos.
       </p>
@@ -4908,6 +4944,412 @@
       `).join('');
     }
 
+
+    // ---------- Áudio nas Observações da Ocorrência ----------
+    // Gravar (fica no registo e no histórico), ouvir, descarregar e transcrever:
+    //  - "Ditar ao vivo": reconhecimento de voz do telemóvel (Google/Apple; precisa de internet)
+    //  - "Transcrever" uma gravação: modelo Whisper no próprio telemóvel (privado, sem internet depois da 1.ª vez)
+    let audiosAtuais = [];
+    let gravador = null, gravStream = null, gravPartes = [], gravInicio = 0, gravRelogio = null;
+    const GRAV_MAX_SEG = 15 * 60;
+    const IDB_CHAVE_AUDIOS = 'audiosPendentes';
+    const urlsAudio = new Map();
+
+    function dataURLParaBlob(dataURL) {
+      const [cab, b64] = dataURL.split(',');
+      const mime = (cab.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function urlAudio(a) {
+      if (!a || !a.dados) return '';
+      if (!urlsAudio.has(a.id)) {
+        try { urlsAudio.set(a.id, URL.createObjectURL(dataURLParaBlob(a.dados))); } catch (_) { return a.dados; }
+      }
+      return urlsAudio.get(a.id);
+    }
+
+    function extensaoAudio(mime) {
+      if (/mp4|aac|m4a/.test(mime || '')) return 'm4a';
+      if (/ogg/.test(mime || '')) return 'ogg';
+      return 'webm';
+    }
+
+    function nomeFicheiroAudio(a, r, i) {
+      const d = new Date(a.criado || Date.now());
+      const p = n => String(n).padStart(2, '0');
+      return `audio_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${r ? '_' + r.id : ''}_${(i || 0) + 1}.${extensaoAudio(a.mime)}`;
+    }
+
+    // As gravações do Chrome (webm) não trazem a duração: forçar o leitor a calculá-la para a barra de tempo funcionar
+    function corrigirDuracaoAudio(el) {
+      if (el.duration !== Infinity || el.dataset.corrigido) return;
+      el.dataset.corrigido = '1';
+      const repor = () => { el.removeEventListener('timeupdate', repor); el.currentTime = 0; };
+      el.addEventListener('timeupdate', repor);
+      try { el.currentTime = 1e7; } catch (_) {}
+    }
+
+    function formatarDuracao(seg) {
+      seg = Math.max(0, Math.round(seg || 0));
+      return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+    }
+
+    function estadoAudio(html, erro) {
+      const el = document.getElementById('estadoAudio');
+      if (!html) { el.style.display = 'none'; el.innerHTML = ''; return; }
+      el.style.display = '';
+      el.className = 'audio-estado' + (erro ? ' erro' : '');
+      el.innerHTML = html;
+    }
+
+    function guardarAudiosPendentes() {
+      // Gravações ainda não gravadas no registo ficam guardadas para não se perderem se a app fechar
+      if (!idbLigacao) return;
+      idbGravar(IDB_CHAVE_AUDIOS, idEmEdicao ? [] : audiosAtuais).catch(() => {});
+    }
+
+    async function restaurarAudiosPendentes() {
+      try {
+        const lista = await idbLer(IDB_CHAVE_AUDIOS);
+        if (Array.isArray(lista) && lista.length && !audiosAtuais.length) {
+          audiosAtuais = lista;
+          renderizarAudios();
+        }
+      } catch (_) {}
+    }
+
+    function escolherMimeAudio() {
+      if (!window.MediaRecorder) return '';
+      const opcoes = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/aac'];
+      return opcoes.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } }) || '';
+    }
+
+    async function alternarGravacaoAudio() {
+      if (gravador && gravador.state === 'recording') { gravador.stop(); return; }
+      if (ditadoAtivo) { mostrarToast('Pare primeiro o ditado.'); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        estadoAudio('Este telemóvel/navegador não permite gravar áudio na aplicação.', true);
+        return;
+      }
+      try {
+        gravStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch (e) {
+        estadoAudio('Sem acesso ao microfone. Autorize o microfone nas definições do navegador para esta página.', true);
+        return;
+      }
+      const mime = escolherMimeAudio();
+      try {
+        gravador = new MediaRecorder(gravStream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+      } catch (_) {
+        gravador = new MediaRecorder(gravStream);
+      }
+      gravPartes = [];
+      gravador.ondataavailable = (e) => { if (e.data && e.data.size) gravPartes.push(e.data); };
+      gravador.onstop = aoTerminarGravacao;
+      gravador.start(1000);
+      gravInicio = Date.now();
+      const btn = document.getElementById('btnGravarAudio');
+      btn.classList.add('ativo');
+      btn.textContent = '⏹ Parar gravação';
+      document.getElementById('btnDitar').disabled = true;
+      const tick = () => {
+        const seg = (Date.now() - gravInicio) / 1000;
+        estadoAudio(`🔴 A gravar… <b>${formatarDuracao(seg)}</b> — toque em «Parar gravação» para terminar.`);
+        if (seg >= GRAV_MAX_SEG && gravador && gravador.state === 'recording') gravador.stop();
+      };
+      tick();
+      gravRelogio = setInterval(tick, 500);
+    }
+
+    function pararGravacaoSeAtiva(descartar) {
+      if (gravador && gravador.state === 'recording') {
+        if (descartar) gravador.onstop = () => libertarGravador();
+        gravador.stop();
+      }
+    }
+
+    function libertarGravador() {
+      clearInterval(gravRelogio);
+      if (gravStream) gravStream.getTracks().forEach(t => t.stop());
+      gravStream = null;
+      gravador = null;
+      const btn = document.getElementById('btnGravarAudio');
+      btn.classList.remove('ativo');
+      btn.textContent = '🎙️ Gravar áudio';
+      document.getElementById('btnDitar').disabled = false;
+    }
+
+    function aoTerminarGravacao() {
+      const duracao = (Date.now() - gravInicio) / 1000;
+      const mime = (gravador && gravador.mimeType) || (gravPartes[0] && gravPartes[0].type) || 'audio/webm';
+      libertarGravador();
+      if (!gravPartes.length || duracao < 0.8) { estadoAudio('Gravação demasiado curta.', true); return; }
+      const blob = new Blob(gravPartes, { type: mime.split(';')[0] });
+      gravPartes = [];
+      const leitor = new FileReader();
+      leitor.onload = () => {
+        const a = { id: 'aud_' + Date.now(), mime: blob.type, dados: leitor.result, duracao, criado: new Date().toISOString() };
+        audiosAtuais.push(a);
+        guardarAudiosPendentes();
+        renderizarAudios();
+        estadoAudio(`✓ Áudio gravado (${formatarDuracao(duracao)}). Fica guardado com a identificação quando gravar.`);
+        setTimeout(() => { if (!gravador && !ditadoAtivo) estadoAudio(''); }, 5000);
+      };
+      leitor.readAsDataURL(blob);
+    }
+
+    function renderizarAudios() {
+      const box = document.getElementById('listaAudios');
+      if (!box) return;
+      box.innerHTML = audiosAtuais.map((a, i) => {
+        const hora = a.criado ? new Date(a.criado).toTimeString().slice(0, 5) : '';
+        return `
+          <div class="audio-item" id="audioItem_${a.id}">
+            <div class="audio-cab"><span>🎙️ Áudio ${i + 1} · ${formatarDuracao(a.duracao)}</span><span>${hora}</span></div>
+            <audio controls preload="metadata" src="${urlAudio(a)}" onloadedmetadata="corrigirDuracaoAudio(this)"></audio>
+            <div class="audio-acoes">
+              <button type="button" onclick="transcreverAudio('${a.id}')">📝 Transcrever</button>
+              <a href="${urlAudio(a)}" download="${nomeFicheiroAudio(a, null, i)}">⬇ Descarregar</a>
+              <button type="button" class="apagar" onclick="apagarAudio('${a.id}')" aria-label="Apagar áudio">🗑</button>
+            </div>
+            <div class="audio-prog" id="audioProg_${a.id}" style="display:none;"></div>
+            <div class="audio-transcricao" id="audioTxt_${a.id}" style="display:none;"></div>
+          </div>`;
+      }).join('');
+    }
+
+    function apagarAudio(id) {
+      abrirModalConfirmar('Apagar áudio', 'Tem a certeza que quer apagar esta gravação? Esta ação não pode ser desfeita.', 'Apagar', () => {
+        audiosAtuais = audiosAtuais.filter(a => a.id !== id);
+        if (urlsAudio.has(id)) { URL.revokeObjectURL(urlsAudio.get(id)); urlsAudio.delete(id); }
+        guardarAudiosPendentes();
+        renderizarAudios();
+      });
+    }
+
+    // ----- Transcrição no telemóvel (Whisper) -----
+    let workerTranscricao = null;
+    const pedidosTranscricao = new Map();
+    const MODELO_TRANSCRICAO_OK = 'sip_transcricao_modelo_ok';
+
+    function obterWorkerTranscricao() {
+      if (workerTranscricao) return workerTranscricao;
+      workerTranscricao = new Worker('vendor/transcricao-worker.js', { type: 'module' });
+      workerTranscricao.onmessage = (ev) => {
+        const m = ev.data || {};
+        const cb = pedidosTranscricao.get(m.id);
+        if (cb) cb(m);
+      };
+      workerTranscricao.onerror = (e) => {
+        for (const cb of pedidosTranscricao.values()) cb({ tipo: 'erro', erro: (e && e.message) || 'Falha ao iniciar a transcrição' });
+        pedidosTranscricao.clear();
+        workerTranscricao = null;
+      };
+      return workerTranscricao;
+    }
+
+    async function audioPara16kHz(blob) {
+      const buf = await blob.arrayBuffer();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new Ctx();
+      const decod = await new Promise((res, rej) => {
+        const p = ctx.decodeAudioData(buf.slice(0), res, rej);
+        if (p && p.then) p.then(res, rej);
+      });
+      try { ctx.close(); } catch (_) {}
+      const n = Math.max(1, Math.ceil(decod.duration * 16000));
+      const off = new OfflineAudioContext(1, n, 16000);
+      const src = off.createBufferSource();
+      src.buffer = decod;
+      src.connect(off.destination);
+      src.start();
+      const r = await off.startRendering();
+      return r.getChannelData(0);
+    }
+
+    function transcreverAudio(id) {
+      const a = audiosAtuais.find(x => x.id === id);
+      if (!a) return;
+      let jaTem = false;
+      try { jaTem = localStorage.getItem(MODELO_TRANSCRICAO_OK) === '1'; } catch (_) {}
+      if (!jaTem) {
+        abrirModalConfirmar(
+          'Transcrever no telemóvel',
+          'Na primeira vez é descarregado o modelo de transcrição (cerca de 80 MB) — de preferência use Wi-Fi. Depois fica guardado e funciona sem internet. O áudio nunca sai do telemóvel. Pode levar algum tempo, conforme o telemóvel.',
+          'Descarregar e transcrever',
+          () => executarTranscricao(a)
+        );
+        return;
+      }
+      executarTranscricao(a);
+    }
+
+    async function executarTranscricao(a) {
+      const prog = document.getElementById('audioProg_' + a.id);
+      const caixa = document.getElementById('audioTxt_' + a.id);
+      if (!prog) return;
+      prog.style.display = '';
+      caixa.style.display = 'none';
+      const mostrar = (texto, frac) => {
+        prog.innerHTML = escaparHtml(texto) + (frac !== undefined ? `<div class="barra"><div style="width:${Math.round(frac * 100)}%"></div></div>` : '');
+      };
+      mostrar('A preparar o áudio…');
+      let audio;
+      try {
+        audio = await audioPara16kHz(dataURLParaBlob(a.dados));
+      } catch (e) {
+        mostrar('Não foi possível abrir esta gravação para transcrever.');
+        return;
+      }
+      const w = obterWorkerTranscricao();
+      const ficheiros = {};
+      const inicio = Date.now();
+      pedidosTranscricao.set(a.id, (m) => {
+        if (m.tipo === 'progresso' && m.p) {
+          if (m.p.status === 'progress' && m.p.total) {
+            ficheiros[m.p.file] = { c: m.p.loaded || 0, t: m.p.total };
+            const tot = Object.values(ficheiros).reduce((s, f) => s + f.t, 0);
+            const car = Object.values(ficheiros).reduce((s, f) => s + f.c, 0);
+            mostrar(`A descarregar o modelo de transcrição… ${Math.round(car / 1048576)} / ${Math.round(tot / 1048576)} MB`, tot ? car / tot : 0);
+          } else if (m.p.status === 'initiate' || m.p.status === 'download') {
+            mostrar('A preparar o modelo de transcrição…');
+          } else if (m.p.status === 'ready') {
+            mostrar('A iniciar a transcrição…');
+          }
+        } else if (m.tipo === 'a-transcrever') {
+          try { localStorage.setItem(MODELO_TRANSCRICAO_OK, '1'); } catch (_) {}
+          mostrar(`A transcrever ${formatarDuracao(a.duracao)} de áudio… (pode demorar)`);
+        } else if (m.tipo === 'resultado') {
+          pedidosTranscricao.delete(a.id);
+          const seg = Math.round((Date.now() - inicio) / 1000);
+          prog.style.display = 'none';
+          mostrarTranscricao(a, m.texto, seg);
+        } else if (m.tipo === 'erro') {
+          pedidosTranscricao.delete(a.id);
+          let modeloOk = false;
+          try { modeloOk = localStorage.getItem(MODELO_TRANSCRICAO_OK) === '1'; } catch (_) {}
+          const erroRede = /fetch|network|load|404|403/i.test(m.erro || '');
+          if (erroRede && !modeloOk) { try { localStorage.removeItem(MODELO_TRANSCRICAO_OK); } catch (_) {} }
+          mostrar(erroRede
+            ? 'Não foi possível descarregar o modelo de transcrição. É preciso internet só na primeira vez — tente com Wi-Fi, ou use «Ditar ao vivo».'
+            : 'Não foi possível transcrever: ' + (m.erro || 'erro desconhecido'));
+        }
+      });
+      w.postMessage({ id: a.id, audio, idioma: 'portuguese' }, [audio.buffer]);
+    }
+
+    function mostrarTranscricao(a, texto, seg) {
+      const caixa = document.getElementById('audioTxt_' + a.id);
+      if (!caixa) return;
+      caixa.style.display = '';
+      if (!texto) {
+        caixa.innerHTML = '<div class="audio-prog">Não foi reconhecida fala nesta gravação.</div>';
+        return;
+      }
+      caixa.innerHTML = `
+        <div class="audio-prog">✓ Transcrição concluída em ${seg} s — reveja o texto antes de inserir:</div>
+        <textarea rows="4" id="audioTxtArea_${a.id}"></textarea>
+        <div class="grid-2">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="descartarTranscricao('${a.id}')">✕ Não inserir</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="inserirTranscricao('${a.id}')">➕ Inserir nas Observações</button>
+        </div>`;
+      document.getElementById('audioTxtArea_' + a.id).value = texto;
+    }
+
+    function descartarTranscricao(id) {
+      const caixa = document.getElementById('audioTxt_' + id);
+      if (caixa) { caixa.style.display = 'none'; caixa.innerHTML = ''; }
+    }
+
+    function inserirTextoObservacoes(texto) {
+      const obs = document.getElementById('observacoes');
+      const atual = obs.value.replace(/\s+$/, '');
+      obs.value = atual ? atual + '\n' + texto : texto;
+      obs.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function inserirTranscricao(id) {
+      const area = document.getElementById('audioTxtArea_' + id);
+      const texto = area ? area.value.trim() : '';
+      if (!texto) return;
+      inserirTextoObservacoes(texto);
+      descartarTranscricao(id);
+      mostrarToast('Texto inserido nas Observações.');
+    }
+
+    // ----- Ditado ao vivo (reconhecimento de voz do telemóvel) -----
+    let reconhecimento = null, ditadoAtivo = false;
+
+    function suportaDitado() {
+      return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    }
+
+    function alternarDitado() {
+      if (ditadoAtivo) { pararDitado(); return; }
+      if (gravador) { mostrarToast('Pare primeiro a gravação.'); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { estadoAudio('Este navegador não tem ditado por voz. Use «Gravar áudio» e depois «Transcrever».', true); return; }
+      if (!navigator.onLine) { estadoAudio('O ditado ao vivo precisa de internet. Sem rede, use «Gravar áudio» e depois «Transcrever».', true); return; }
+      reconhecimento = new SR();
+      reconhecimento.lang = 'pt-PT';
+      reconhecimento.continuous = true;
+      reconhecimento.interimResults = true;
+      reconhecimento.onresult = (ev) => {
+        let interino = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          const t = r[0].transcript.trim();
+          if (!t) continue;
+          if (r.isFinal) {
+            const frase = t.charAt(0).toUpperCase() + t.slice(1);
+            const obs = document.getElementById('observacoes');
+            const atual = obs.value;
+            obs.value = atual && !/[\s\n]$/.test(atual) ? atual + ' ' + frase : atual + frase;
+          } else interino += ' ' + t;
+        }
+        estadoAudio('🗣️ A ouvir… fale normalmente. Toque em «Parar ditado» para terminar.' + (interino ? `<span class="interino">${escaparHtml(interino.trim())}</span>` : ''));
+      };
+      reconhecimento.onerror = (ev) => {
+        const msgs = {
+          'not-allowed': 'Sem acesso ao microfone. Autorize o microfone nas definições do navegador.',
+          'service-not-allowed': 'O ditado por voz não está disponível neste navegador.',
+          'network': 'Sem ligação ao serviço de ditado. Verifique a internet ou use «Gravar áudio».',
+          'audio-capture': 'Não foi possível usar o microfone.'
+        };
+        if (msgs[ev.error]) { estadoAudio(msgs[ev.error], true); pararDitado(true); }
+      };
+      reconhecimento.onend = () => {
+        // O Android termina sozinho após silêncio: recomeçar enquanto o ditado estiver ligado
+        if (ditadoAtivo) { try { reconhecimento.start(); } catch (_) { pararDitado(); } }
+      };
+      try { reconhecimento.start(); } catch (_) { estadoAudio('Não foi possível iniciar o ditado.', true); return; }
+      ditadoAtivo = true;
+      const btn = document.getElementById('btnDitar');
+      btn.classList.add('ativo');
+      btn.textContent = '⏹ Parar ditado';
+      document.getElementById('btnGravarAudio').disabled = true;
+      estadoAudio('🗣️ A ouvir… fale normalmente. O texto vai aparecendo nas Observações.');
+    }
+
+    function pararDitado(manterMensagem) {
+      ditadoAtivo = false;
+      if (reconhecimento) { try { reconhecimento.stop(); } catch (_) {} }
+      reconhecimento = null;
+      const btn = document.getElementById('btnDitar');
+      btn.classList.remove('ativo');
+      btn.textContent = '🗣️ Ditar ao vivo';
+      document.getElementById('btnGravarAudio').disabled = false;
+      if (!manterMensagem) estadoAudio('');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && ditadoAtivo) pararDitado();
+    });
+
     // ---------- Local da ocorrência por defeito ----------
     function opcoesGeo(lista, valor) {
       return '<option value="">— Nenhum —</option>' +
@@ -5270,6 +5712,7 @@
         observacoesVeiculo,
         observacoes: document.getElementById('observacoes').value.trim(),
         fotosDoc: [...fotosDocumentoAtuais],
+        audios: audiosAtuais.map(a => ({ id: a.id, mime: a.mime, dados: a.dados, duracao: a.duracao, criado: a.criado })),
         extras: lerExtras()
       };
     }
@@ -5403,6 +5846,10 @@
 
       fotosDocumentoAtuais = [];
       renderizarThumbsDoc();
+      if (typeof pararGravacaoSeAtiva === 'function') pararGravacaoSeAtiva(true);
+      audiosAtuais = [];
+      guardarAudiosPendentes();
+      renderizarAudios();
       for (const ex of cfg.extras) {
         const el = document.getElementById(`extra_${ex.id}`);
         if (el) el.value = '';
@@ -5527,6 +5974,8 @@
       document.getElementById('observacoes').value = r.observacoes || '';
 
       fotosDocumentoAtuais = Array.isArray(r.fotosDoc) ? [...r.fotosDoc] : [];
+      audiosAtuais = Array.isArray(r.audios) ? r.audios.map(a => ({ ...a })) : [];
+      renderizarAudios();
       renderizarThumbsDoc();
 
       for (const ex of cfg.extras) {
@@ -6943,6 +7392,7 @@
                 <span class="hist-badge">${r.qualidade || 'Sem qualidade'}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
+                ${Array.isArray(r.audios) && r.audios.length ? `<span class="hist-badge-fotos">🎙️ ${r.audios.length} Áudio(s)</span>` : ''}
               </div>
               <strong style="font-size:0.96rem; display:block; color:#0f172a;">${r.nome || '(Sem nome)'}</strong>
               <small style="color:#475569; display:block; margin-top:2px;">
@@ -7001,6 +7451,14 @@
             ${linhaHist('N.º Carta de Condução', r.numCartaConducao)}
             ${linhaHist('Observações sobre o Veículo', r.observacoesVeiculo)}
             ${linhaHist('Observações da Ocorrência', r.observacoes)}
+            ${Array.isArray(r.audios) && r.audios.length ? `
+              <div class="hist-audios" onclick="event.stopPropagation()">
+                ${r.audios.map((a, i) => `
+                  <div class="hist-audio">
+                    <audio controls preload="none" src="${urlAudio(a)}" onloadedmetadata="corrigirDuracaoAudio(this)"></audio>
+                    <a href="${urlAudio(a)}" download="${nomeFicheiroAudio(a, r, i)}" class="btn btn-accent btn-sm" style="text-decoration:none; font-size:0.7rem; padding:3px 7px;">⬇</a>
+                  </div>`).join('')}
+              </div>` : ''}
 
             ${cfg.extras.map(ex => r.extras && r.extras[ex.id] ? linhaHist(ex.label, r.extras[ex.id]) : '').join('')}
 
@@ -7690,8 +8148,8 @@
     let leituraDoc = null;
     let leituraOcupada = false;
 
-    function novaLeituraDoc() {
-      return { campos: {}, lados: [], info: {} };
+    function novaLeituraDoc(modo = 'cc') {
+      return { campos: {}, lados: [], info: {}, modo };
     }
 
     // ---------- Utilitários de texto e verificação ----------
@@ -8868,7 +9326,7 @@
     }
 
     // ---------- Processamento de uma fotografia ----------
-    async function processarFotoDoc(ficheiro, estado) {
+    async function processarFotoDoc(ficheiro, estado, opcoes = {}) {
       estado('A preparar a imagem…', 0.02);
       const original = await carregarImagemFicheiro(ficheiro);
       if (!ocrWorker) estado('A preparar o leitor (só demora na primeira vez)…', 0.05);
@@ -8936,6 +9394,10 @@
       let lado = detetarLado(res);
       let mrz = null;
       const temLinhasMRZ = res.linhas.some(l => pareceLinhaMRZ(l.texto));
+      if (opcoes.soTexto) {
+        estado('Concluído', 1);
+        return { lado: 'veiculo', res, mrz: null, filiacaoAlta: null, longe, tamanho: `${c.width}x${c.height}` };
+      }
       if (lado === 'verso' || temLinhasMRZ || lado === 'desconhecido') {
         ocrProgressoCb = p => estado('A ler a zona MRZ (linhas <<<)…', 0.72 + p * 0.25);
         mrz = await lerZonaMRZ(c, res, alta);
@@ -8968,7 +9430,224 @@
       }
     }
 
+    // ---------- Certificado de Matrícula / Documento Único Automóvel ----------
+    // Os campos usam os códigos europeus (A, B, C.1, D.1, D.2, D.3, E, J, P.1, P.3, R) e/ou os nomes em português.
+    // O valor pode estar à frente da etiqueta ou na linha de baixo.
+    const CAMPOS_VEICULO = [
+      { k: 'matricula', rotulo: 'Matrícula', tipo: 'text', maius: true },
+      { k: 'marca', rotulo: 'Marca', tipo: 'text' },
+      { k: 'modelo', rotulo: 'Modelo', tipo: 'text' },
+      { k: 'cor', rotulo: 'Cor', tipo: 'text' },
+      { k: 'vin', rotulo: 'N.º de Quadro (VIN) — vai para Observações', tipo: 'text', maius: true },
+      { k: 'dataMatricula', rotulo: 'Data da 1.ª Matrícula — vai para Observações', tipo: 'date' },
+      { k: 'titular', rotulo: 'Titular / Proprietário — vai para Observações', tipo: 'text', maius: true }
+    ];
+
+    const RX_ETIQUETAS_VEICULO = /matr[ií]cula|marca|modelo|denomina|comercial|\bcor\b|quadro|identifica|titular|propriet|categoria|cilindrada|combust|lota|peso|tara|morada|data|tipo|vers[aã]o|variante|homologa|\b[A-Z]\.\d(\.\d)?\b/i;
+
+    // Valor associado a uma etiqueta: resto da linha à frente da etiqueta, ou a linha logo abaixo
+    function valorDaEtiqueta(res, rxEtiqueta, rxLimpar) {
+      const linhas = res.linhas;
+      for (let i = 0; i < linhas.length; i++) {
+        const l = linhas[i];
+        const m = l.texto.match(rxEtiqueta);
+        if (!m) continue;
+        let resto = l.texto.slice(m.index + m[0].length).replace(rxLimpar || /^$/, '').replace(/^[\s:.\-–—/|]+/, '').trim();
+        // "D.1 Marca: VOLKSWAGEN" → tirar o nome da etiqueta que vem depois do código
+        const doisPontos = resto.indexOf(':');
+        if (doisPontos !== -1 && doisPontos <= 45) resto = resto.slice(doisPontos + 1).trim();
+        else resto = resto.replace(/^(?:marca|modelo|cor|tipo|titular|propriet[aá]rio|categoria|matr[ií]cula|denomina\S*\s+comercial|n\.?\s?[ºo°]?\s?de\s+identifica\S*\s+do\s+ve[ií]culo|n\.?\s?[ºo°]?\s?(?:de\s+)?quadro|data\s+da\s+1\S*\s+matr\S*)\b\s*/i, '').trim();
+        // Etiqueta mal lida à frente do valor (ex.: "Denominação comer * GOLF"): os valores estão em MAIÚSCULAS
+        if (/[a-zà-ÿ]/.test(resto)) {
+          const fim = resto.match(/(?:^|\s)((?:[A-ZÀ-Ü0-9][A-ZÀ-Ü0-9.,'\/!\-]*)(?:\s+[A-ZÀ-Ü0-9][A-ZÀ-Ü0-9.,'\/!\-]*)*)\s*$/);
+          if (fim && fim[1].replace(/[^A-Z0-9À-Ü]/g, '').length >= 2) resto = fim[1];
+        }
+        // Cortar se a linha continuar com outra etiqueta (duas colunas)
+        const corte = resto.search(/\s(?:[A-Z]\.\d(?:\.\d)?|[A-Z])\s+(?:[A-ZÀ-Ü][a-zà-ü]|\()/);
+        if (corte > 0) resto = resto.slice(0, corte).trim();
+        if (resto.replace(/[^A-Za-z0-9À-ÿ]/g, '').length >= 2 && !RX_ETIQUETAS_VEICULO.test(resto)) return resto;
+        // Linha abaixo, na mesma coluna
+        const ref = l.palavras.find(p => rxEtiqueta.test(p.texto)) || l.palavras[0] || { bbox: l.bbox };
+        const h = Math.max(6, ref.bbox.y1 - ref.bbox.y0);
+        let melhor = null, melhorD = Infinity;
+        for (let j = 0; j < linhas.length; j++) {
+          const o = linhas[j];
+          if (o === l) continue;
+          const dy = o.bbox.y0 - l.bbox.y1;
+          if (dy < -h * 0.3 || dy > h * 3) continue;
+          // Palavras desta coluna: começam perto da etiqueta e continuam enquanto não houver um salto grande
+          const ord = [...o.palavras].sort((a, b2) => a.bbox.x0 - b2.bbox.x0).filter(p => p.bbox.x1 > ref.bbox.x0 - h * 2);
+          if (!ord.length || ord[0].bbox.x0 > ref.bbox.x0 + h * 6) continue;
+          const ws = [ord[0]];
+          for (let q = 1; q < ord.length; q++) {
+            const hq = Math.max(6, ord[q].bbox.y1 - ord[q].bbox.y0);
+            if (ord[q].bbox.x0 - ws[ws.length - 1].bbox.x1 > hq * 2.5) break;
+            ws.push(ord[q]);
+          }
+          const dx = Math.abs(ws[0].bbox.x0 - ref.bbox.x0);
+          const d = dy + dx * 0.3;
+          if (d < melhorD) { melhorD = d; melhor = ws.map(p => p.texto).join(' '); }
+        }
+        if (melhor && !RX_ETIQUETAS_VEICULO.test(melhor)) return melhor.replace(/^[\s:.\-–—/|]+/, '').trim();
+      }
+      return '';
+    }
+
+    function corrigirGrupoMatricula(g, letras) {
+      const L = { '0': 'O', '1': 'I', '2': 'Z', '5': 'S', '8': 'B', '6': 'G', '4': 'A', '7': 'T' };
+      const D = { O: '0', Q: '0', D: '0', I: '1', L: '1', Z: '2', S: '5', B: '8', G: '6', T: '7', A: '4' };
+      return g.split('').map(ch => letras ? (L[ch] || ch) : (D[ch] || ch)).join('');
+    }
+
+    function extrairMatriculaPT(texto) {
+      const t = texto.toUpperCase();
+      // Sem exigir separação à esquerda: o OCR às vezes cola o código "A" à matrícula ("A45-RT-67")
+      const rx = /(?=(?:^|.)([A-Z0-9]{2})\s?[-–·.\s]\s?([A-Z0-9]{2})\s?[-–·.\s]\s?([A-Z0-9]{2})(?![A-Z0-9]))/g;
+      const formatos = ['LDD', 'DDL', 'DLD', 'LDL']; // AA-00-00, 00-00-AA, 00-AA-00, AA-00-AA
+      const cands = [];
+      let m;
+      const vistos = new Set();
+      while ((m = rx.exec(t))) {
+        rx.lastIndex = m.index + 1;
+        const chave = m[1] + m[2] + m[3];
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        const gs = [m[1], m[2], m[3]];
+        const tipo = gs.map(g => /^[A-Z]{2}$/.test(g) ? 'L' : (/^\d{2}$/.test(g) ? 'D' : '?')).join('');
+        for (const f of formatos) {
+          // Aceitar com no máximo um grupo com caracteres trocados
+          let trocas = 0;
+          const corr = gs.map((g, i) => {
+            const alvoL = f[i] === 'L';
+            const ok = alvoL ? /^[A-Z]{2}$/.test(g) : /^\d{2}$/.test(g);
+            if (ok) return g;
+            trocas++;
+            return corrigirGrupoMatricula(g, alvoL);
+          });
+          const valido = corr.every((g, i) => f[i] === 'L' ? /^[A-Z]{2}$/.test(g) : /^\d{2}$/.test(g));
+          if (valido && trocas <= 1) cands.push({ valor: corr.join('-'), trocas, comHifen: /-/.test(t.slice(m.index, m.index + 12)), exato: tipo === f });
+        }
+      }
+      cands.sort((a, b) => (b.exato - a.exato) || (b.comHifen - a.comHifen) || (a.trocas - b.trocas));
+      return cands[0] || null;
+    }
+
+    // N.º de quadro (VIN): 17 caracteres sem I, O, Q; tem sempre letras e pelo menos 3 algarismos
+    function extrairVIN(texto, juntarEspacos) {
+      const t = String(texto || '').toUpperCase().replace(/[OQ]/g, '0');
+      const fonte = juntarEspacos ? t.replace(/(?<=[A-Z0-9])\s(?=[A-Z0-9])/g, '') : t;
+      const m = fonte.match(/(?<![A-Z0-9])[A-HJ-NPR-Z0-9]{17}(?![A-Z0-9])/g) || [];
+      return m.find(v => /[A-Z]/.test(v) && (v.match(/\d/g) || []).length >= 3 && !/MARCA|MODELO|TITULAR|CATEGOR|MATR/.test(v)) || '';
+    }
+
+    function melhorCorrespondencia(valor, lista) {
+      const v = semAcentos(String(valor || '')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!v) return null;
+      let melhor = null, melhorD = Infinity;
+      for (const item of lista) {
+        const k = semAcentos(item).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!k) continue;
+        if (k === v) return item;
+        const d = distanciaEdicao(k, v);
+        const tol = k.length >= 7 ? 2 : (k.length >= 4 ? 1 : 0);
+        if (d <= tol && d < melhorD) { melhorD = d; melhor = item; }
+        // "MERCEDES" ↔ "MERCEDES-BENZ", "VW GOLF" ↔ "GOLF"
+        if (k.length >= 4 && (v.startsWith(k) || k.startsWith(v)) && v.length >= 3 && melhorD > 0.5) { melhorD = 0.5; melhor = item; }
+      }
+      return melhor;
+    }
+
+    function extrairVeiculo(res) {
+      const out = {};
+      const txt = res.linhas.map(l => l.texto).join('\n');
+      const aliasMarca = { VW: 'Volkswagen', MERCEDES: 'Mercedes-Benz', 'MERCEDES BENZ': 'Mercedes-Benz' };
+
+      // Matrícula: junto da etiqueta "A"/"Matrícula"; senão, a primeira com formato português
+      const vMat = valorDaEtiqueta(res, /(?:^|\s)(?:A\b|matr[ií]cula)/i);
+      const mat = extrairMatriculaPT(vMat) || extrairMatriculaPT(txt);
+      if (mat) out.matricula = { valor: mat.valor, estado: mat.trocas ? 'confirme' : 'ok' };
+
+      // Marca (D.1)
+      const vMarca = valorDaEtiqueta(res, /(?:^|\s)(?:D\.?\s?1\b\.?|marca)/i);
+      let marca = '';
+      if (vMarca) {
+        const limpo = vMarca.replace(/[^A-Za-zÀ-ÿ0-9 \-]/g, ' ').replace(/\s+/g, ' ').trim();
+        marca = aliasMarca[limpo.toUpperCase()] || melhorCorrespondencia(limpo, Object.keys(cfg.marcasModelos)) ||
+          melhorCorrespondencia(limpo.split(' ')[0], Object.keys(cfg.marcasModelos)) || limpo.toUpperCase();
+        if (marca) out.marca = { valor: marca, estado: 'confirme' };
+      }
+
+      // Modelo: denominação comercial (D.3); senão "Modelo"; senão tipo (D.2)
+      let vModelo = valorDaEtiqueta(res, /(?:^|\s)(?:D\.?\s?3\b\.?|denomina\S*(?:\s+comercial)?|modelo)/i) ||
+        valorDaEtiqueta(res, /(?:^|\s)(?:D\.?\s?2\b\.?)/i);
+      if (vModelo) {
+        vModelo = vModelo.replace(/[^A-Za-zÀ-ÿ0-9 .!\-]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (marca && semAcentos(vModelo).toUpperCase().startsWith(semAcentos(marca).toUpperCase() + ' ')) vModelo = vModelo.slice(marca.length + 1);
+        const lista = cfg.marcasModelos[marca] || [];
+        const modelo = melhorCorrespondencia(vModelo, lista) || melhorCorrespondencia(vModelo.split(' ')[0], lista) || vModelo.toUpperCase();
+        if (modelo) out.modelo = { valor: modelo, estado: 'confirme' };
+      }
+
+      // Cor (R)
+      const vCor = valorDaEtiqueta(res, /(?:^|\s)(?:R\b\.?|cor\b)/i);
+      let cor = vCor ? melhorCorrespondencia(vCor.split(/[\s/,]+/)[0], cfg.cores) : null;
+      if (!cor) {
+        // Uma linha que seja só o nome de uma cor
+        for (const l of res.linhas) {
+          const ws = l.texto.trim().split(/\s+/);
+          if (ws.length <= 2 && /^[A-ZÀ-Ü]{4,}$/.test(ws[ws.length - 1])) { cor = melhorCorrespondencia(ws[ws.length - 1], cfg.cores); if (cor) break; }
+        }
+      }
+      if (cor) out.cor = { valor: cor, estado: 'confirme' };
+
+      // N.º de quadro / VIN (E)
+      const vin = extrairVIN(valorDaEtiqueta(res, /(?:^|\s)(?:E\b\.?|quadro|vin\b|identifica\S*)/i), true) || extrairVIN(txt);
+      if (vin) out.vin = { valor: vin, estado: 'confirme' };
+
+      // Data da 1.ª matrícula (B)
+      const vData = valorDaEtiqueta(res, /(?:^|\s)(?:B\b\.?|1\.?\s?[ªºao°]\s?matr\S*|primeira\s+matr\S*)/i);
+      const dm = (vData.replace(/[Oo]/g, '0').match(/(\d{2})\s?[.\/-]\s?(\d{2})\s?[.\/-]\s?(\d{4})/) || []);
+      if (dm.length) {
+        const iso = `${dm[3]}-${dm[2]}-${dm[1]}`;
+        const d = new Date(iso + 'T00:00:00');
+        if (!isNaN(d.getTime()) && d.getDate() === parseInt(dm[1], 10) && iso <= obterDataHojeISO()) out.dataMatricula = { valor: iso, estado: 'confirme' };
+      }
+      if (!out.dataMatricula) {
+        // Sem etiqueta legível: se houver uma só data passada no documento, é a da 1.ª matrícula
+        const datas = [...new Set(datasNoTexto(res).map(x => x.iso))].filter(iso => iso <= obterDataHojeISO() && iso >= '1900-01-01');
+        if (datas.length === 1) out.dataMatricula = { valor: datas[0], estado: 'confirme' };
+      }
+
+      // Titular (C.1)
+      const vTit = valorDaEtiqueta(res, /(?:^|\s)(?:C\.?\s?1(?:\.\s?[12])?\b\.?|titular|propriet[aá]rio)/i);
+      const tit = limparNome(vTit).toUpperCase().split(' ').map(w => NOMES_ACENTUADOS[w] || w).join(' ');
+      if (tit && tit.split(' ').length >= 2 && nomeFiliacaoValido(tit)) out.titular = { valor: tit, estado: 'confirme' };
+      if (!out.titular) {
+        // Nome no formato "APELIDO, NOMES" (típico do titular)
+        for (const l of res.linhas) {
+          const m = l.texto.match(/([A-ZÀ-Ü]{2,}(?:\s[A-ZÀ-Ü]{2,})*),\s*([A-ZÀ-Ü]{2,}(?:\s[A-ZÀ-Ü]{2,})+)/);
+          if (m) {
+            const v = limparNome(m[0]).toUpperCase().split(' ').map(w => NOMES_ACENTUADOS[w] || w).join(' ');
+            out.titular = { valor: v, estado: 'confirme' };
+            break;
+          }
+        }
+      }
+      return out;
+    }
+
+    function recalcularLeituraVeiculo() {
+      const L = leituraDoc;
+      const campos = {};
+      for (const lado of L.lados) {
+        const v = extrairVeiculo(lado.res);
+        for (const k of Object.keys(v)) juntarCampo(campos, k, v[k]);
+      }
+      L.campos = campos;
+    }
+
     function recalcularLeituraDoc() {
+      if (leituraDoc && leituraDoc.modo === 'veiculo') { recalcularLeituraVeiculo(); return; }
       const L = leituraDoc;
       const m = L.mrz;
       const campos = {};
@@ -9047,8 +9726,33 @@
       { k: 'utente', rotulo: 'N.º de Utente', tipo: 'text' }
     ];
 
+    const TEXTOS_LEITOR = {
+      cc: {
+        titulo: '📷 Ler Documento',
+        ajuda: 'Fotografe o <b>verso</b> do Cartão de Cidadão (o lado com as linhas <code>&lt;&lt;&lt;</code>) e depois a <b>frente</b>. Também funciona com passaportes. <b>Aproxime o telemóvel</b> até o cartão ocupar quase toda a fotografia, com boa luz, focado e sem reflexos.'
+      },
+      veiculo: {
+        titulo: '🚗 Ler Certificado de Matrícula',
+        ajuda: 'Fotografe o <b>Certificado de Matrícula</b> (ou o Documento Único Automóvel) do lado onde estão a matrícula, a marca e o modelo. <b>Aproxime o telemóvel</b> até o documento ocupar quase toda a fotografia, com boa luz e sem reflexos. Pode alterar os dados antes de preencher.'
+      }
+    };
+
+    function prepararModalLeitor(modo) {
+      if (!leituraDoc || leituraDoc.modo !== modo) leituraDoc = novaLeituraDoc(modo);
+      document.getElementById('leitorTitulo').textContent = TEXTOS_LEITOR[modo].titulo;
+      document.getElementById('leitorAjuda').innerHTML = TEXTOS_LEITOR[modo].ajuda;
+      document.getElementById('leitorProgresso').style.display = 'none';
+    }
+
+    function abrirLeitorVeiculo() {
+      prepararModalLeitor('veiculo');
+      renderizarLeitorDoc();
+      document.getElementById('modalLeitorDoc').classList.add('open');
+      obterWorkerOCR().catch(() => {});
+    }
+
     function abrirLeitorDoc() {
-      if (!leituraDoc) leituraDoc = novaLeituraDoc();
+      prepararModalLeitor('cc');
       renderizarLeitorDoc();
       document.getElementById('modalLeitorDoc').classList.add('open');
       // Preparar o motor enquanto o utilizador tira a fotografia
@@ -9060,7 +9764,7 @@
     }
 
     function reiniciarLeitorDoc() {
-      leituraDoc = novaLeituraDoc();
+      leituraDoc = novaLeituraDoc(leituraDoc ? leituraDoc.modo : 'cc');
       renderizarLeitorDoc();
     }
 
@@ -9108,9 +9812,11 @@
       video.srcObject = camStream;
       const L = leituraDoc || novaLeituraDoc();
       const temVerso = L.lados.some(x => x.lado === 'verso' || x.lado === 'passaporte');
-      document.getElementById('camTextoTopo').innerHTML = temVerso
-        ? 'Coloque a <u>FRENTE</u> do cartão dentro do retângulo'
-        : 'Coloque o <u>VERSO</u> do cartão (lado com &lt;&lt;&lt;) dentro do retângulo';
+      document.getElementById('camTextoTopo').innerHTML = L.modo === 'veiculo'
+        ? 'Coloque o <u>Certificado de Matrícula</u> dentro do retângulo'
+        : (temVerso
+          ? 'Coloque a <u>FRENTE</u> do cartão dentro do retângulo'
+          : 'Coloque o <u>VERSO</u> do cartão (lado com &lt;&lt;&lt;) dentro do retângulo');
       document.getElementById('camEcra').classList.add('open');
       try { await video.play(); } catch (_) {}
       const pista = camStream.getVideoTracks()[0];
@@ -9130,8 +9836,10 @@
       const m = document.getElementById('camMoldura');
       const cw = zona.clientWidth, ch = zona.clientHeight;
       if (!cw || !ch) return;
-      let w = Math.min(cw * 0.92, (ch * (cw > ch ? 0.72 : 0.62)) * PROPORCAO_CARTAO);
-      let h = w / PROPORCAO_CARTAO;
+      // Certificado de Matrícula: moldura um pouco mais alta (serve para cartão e para documento em papel)
+      const prop = (leituraDoc && leituraDoc.modo === 'veiculo') ? 1.42 : PROPORCAO_CARTAO;
+      let w = Math.min(cw * 0.92, (ch * (cw > ch ? 0.72 : 0.62)) * prop);
+      let h = w / prop;
       const x = (cw - w) / 2, y = (ch - h) / 2;
       Object.assign(m.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
       document.getElementById('camTextoTopo').style.top = Math.max(12, y - 64) + 'px';
@@ -9224,7 +9932,7 @@
       try {
         for (let i = 0; i < ficheiros.length; i++) {
           const prefixo = ficheiros.length > 1 ? `Foto ${i + 1}/${ficheiros.length}: ` : '';
-          const r = await processarFotoDoc(ficheiros[i], (t, f) => estadoLeitor(prefixo + t, f));
+          const r = await processarFotoDoc(ficheiros[i], (t, f) => estadoLeitor(prefixo + t, f), { soTexto: leituraDoc.modo === 'veiculo' });
           leituraDoc.lados.push(r);
           if (r.mrz && mrzPontuacao(r.mrz) > mrzPontuacao(leituraDoc.mrz)) leituraDoc.mrz = r.mrz;
           recalcularLeituraDoc();
@@ -9247,14 +9955,16 @@
       const L = leituraDoc || novaLeituraDoc();
       const temVerso = L.lados.some(x => x.lado === 'verso' || x.lado === 'passaporte');
       const temFrente = L.lados.some(x => x.lado === 'frente');
+      const veic = L.modo === 'veiculo';
       const chips = document.getElementById('leitorLados');
-      chips.innerHTML = L.lados.length ? `
+      chips.innerHTML = (L.lados.length && !veic) ? `
         <span class="leitor-chip ${temVerso ? 'ok' : ''}">${temVerso ? '✓' : '○'} Verso / MRZ</span>
         <span class="leitor-chip ${temFrente ? 'ok' : ''}">${temFrente ? '✓' : '○'} Frente</span>
       ` : '';
 
       const campos = L.campos || {};
-      const linhas = CAMPOS_LEITOR.filter(c => campos[c.k]).map(c => {
+      const listaCampos = veic ? CAMPOS_VEICULO : CAMPOS_LEITOR;
+      const linhas = listaCampos.filter(c => campos[c.k]).map(c => {
         const v = campos[c.k];
         const ok = v.estado === 'ok';
         return `
@@ -9265,13 +9975,17 @@
                 <span class="leitor-badge ${ok ? 'ok' : 'aviso'}">${ok ? '✓ verificado' : '⚠ confirme'}</span>
                 ${v.nota ? `<span class="leitor-nota">${escaparHtml(v.nota)}</span>` : ''}
               </div>
-              <input type="${c.tipo}" value="${escaparHtml(v.valor)}" />
+              <input type="${c.tipo}" value="${escaparHtml(v.valor)}"${(c.maius || ['nome', 'pai', 'mae'].includes(c.k)) ? ' class="maiusculas" autocapitalize="characters" spellcheck="false"' : ''} />
             </div>
           </div>`;
       }).join('');
 
       let dica = '';
-      if (L.lados.length) {
+      if (L.lados.length && veic) {
+        const faltamV = ['matricula', 'marca', 'modelo'].filter(k => !campos[k]);
+        if (faltamV.length) dica = 'Não foi possível ler: <b>' + faltamV.join(', ') + '</b>. Pode tirar outra fotografia (mais perto, com boa luz) ou preencher à mão no formulário.';
+        if (faltamV.length && L.lados.some(x => x.longe)) dica = (dica ? dica + '<br>' : '') + '📏 O documento estava <b>longe da câmara</b>. Aproxime o telemóvel para uma leitura mais fiável.';
+      } else if (L.lados.length) {
         if (!temVerso) dica = 'Fotografe também o <b>verso</b> (lado com as linhas &lt;&lt;&lt;) para obter NIF, Segurança Social, Utente, filiação e verificar os dados.';
         else if (!temFrente && L.mrz && L.mrz.formato === 'TD1') dica = 'Fotografe também a <b>frente</b> para obter o nome com acentos.';
         const faltam = ['niss', 'utente', 'pai', 'mae'].some(k => !campos[k]) || Object.values(campos).some(v => v.estado !== 'ok');
@@ -9291,7 +10005,7 @@
     }
 
     // ---------- Diagnóstico anónimo (para afinar o leitor sem partilhar dados pessoais) ----------
-    const RX_ROTULO_DIAG = /^(filia\S*|parents|nif|tax|n\.?º|no\.?|social|security|seg\.?|segurança|seguranca|utente|health|sa[uú]de|indica\S*|eventuais|optional|data|apelido\S*|surname|nome\(s\)|nomes?|given|name|sexo|sex|altura|height|nacionalidade|nationality|nascimento|birth|documento|document|validade|expiry|rep[uú]blica|portuguesa|cart[aã]o|cidad[aã]o|citizen|card|\/|\||-|\*)$/i;
+    const RX_ROTULO_DIAG = /^(filia\S*|parents|nif|tax|n\.?º|no\.?|social|security|seg\.?|segurança|seguranca|utente|health|sa[uú]de|indica\S*|eventuais|optional|data|apelido\S*|surname|nome\(s\)|nomes?|given|name|sexo|sex|altura|height|nacionalidade|nationality|nascimento|birth|documento|document|validade|expiry|rep[uú]blica|portuguesa|cart[aã]o|cidad[aã]o|citizen|card|matr[ií]cula|marca|modelo|cor|denomina\S*|comercial|quadro|titular|propriet\S*|categoria|cilindrada|combust\S*|tipo|certificado|autom[oó]vel|ve[ií]culo|[A-Z]\.?\d(\.\d)?\.?|\/|\||-|\*)$/i;
 
     function mascararTexto(t) {
       return String(t || '').split(/(\s+)/).map(w => {
@@ -9316,7 +10030,7 @@
           for (const t of lado.filiacaoAlta) linhas.push('  ' + mascararTexto(t));
         }
       });
-      linhas.push('', 'Campos: ' + CAMPOS_LEITOR.filter(c => L.campos[c.k]).map(c => `${c.k}=${L.campos[c.k].estado}`).join(', '));
+      linhas.push('', 'Modo: ' + (L.modo || 'cc') + ' · Campos: ' + (L.modo === 'veiculo' ? CAMPOS_VEICULO : CAMPOS_LEITOR).filter(c => L.campos[c.k]).map(c => `${c.k}=${L.campos[c.k].estado}`).join(', '));
       return linhas.join('\n');
     }
 
@@ -9335,6 +10049,46 @@
       }
     }
 
+    async function aplicarLeituraVeiculo(valores) {
+      const chaves = Object.keys(valores);
+      if (valores.matricula) {
+        const pt = /^[A-Z0-9]{2}-[A-Z0-9]{2}-[A-Z0-9]{2}$/.test(valores.matricula.toUpperCase());
+        document.getElementById('tipoMatricula').value = pt ? 'PT' : 'ESTRANGEIRA';
+        document.getElementById('matricula').value = valores.matricula.toUpperCase();
+        formatarMatricula();
+      }
+      if (valores.marca) {
+        const marca = melhorCorrespondencia(valores.marca, Object.keys(cfg.marcasModelos)) || valores.marca;
+        await definirSeletorOuManual('marcaSelect', 'marcaManual', 'wrapMarca', 'manWrapMarca', marca);
+        popularModelos(lerSeletorOuManual('marcaSelect', 'marcaManual', 'manWrapMarca'));
+      }
+      if (valores.modelo) {
+        const marcaAtual = lerSeletorOuManual('marcaSelect', 'marcaManual', 'manWrapMarca');
+        const modelo = melhorCorrespondencia(valores.modelo, cfg.marcasModelos[marcaAtual] || []) || valores.modelo;
+        await definirSeletorOuManual('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo', modelo);
+      }
+      if (valores.cor) {
+        const cor = melhorCorrespondencia(valores.cor, cfg.cores) || valores.cor;
+        await definirSeletorOuManual('corSelect', 'corManual', 'wrapCor', 'manWrapCor', cor);
+      }
+      const notas = [];
+      if (valores.vin) notas.push(`N.º de quadro (VIN): ${valores.vin.toUpperCase()}`);
+      if (valores.dataMatricula) notas.push(`Data da 1.ª matrícula: ${valores.dataMatricula.split('-').reverse().join('/')}`);
+      if (valores.titular) notas.push(`Titular: ${valores.titular.toUpperCase()}`);
+      if (notas.length) {
+        const obs = document.getElementById('observacoesVeiculo');
+        const atuais = obs.value.split('\n').map(x => x.trim()).filter(Boolean);
+        for (const n of notas) if (!atuais.includes(n)) atuais.push(n);
+        obs.value = atuais.join('\n');
+      }
+      fecharLeitorDoc();
+      leituraDoc = novaLeituraDoc('veiculo');
+      definirCardRecolhivel('boxViatura', true);
+      mostrarToast(`${chaves.length} campo${chaves.length === 1 ? '' : 's'} da viatura preenchido${chaves.length === 1 ? '' : 's'}. Confirme antes de gravar.`);
+      const alvo = document.getElementById('boxViatura');
+      if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     async function aplicarLeituraDoc() {
       const valores = {};
       document.querySelectorAll('#leitorResultados .leitor-linha').forEach(row => {
@@ -9344,6 +10098,7 @@
       });
       const chaves = Object.keys(valores);
       if (!chaves.length) { mostrarToast('Nenhum campo selecionado.'); return; }
+      if (leituraDoc && leituraDoc.modo === 'veiculo') { await aplicarLeituraVeiculo(valores); return; }
 
       if (valores.tipoDoc) {
         await definirSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc', valores.tipoDoc);
@@ -9393,6 +10148,10 @@
       renderizarContactosProf(['']);
       sincronizarInputsCabecalhoCfg();
       renderizarLocalPadraoCfg();
+      if (!suportaDitado()) {
+        document.getElementById('btnDitar').style.display = 'none';
+        document.querySelector('.audio-ferramentas').style.gridTemplateColumns = '1fr';
+      }
       aplicarConfigDOM();
       await carregarContexto();
       atualizarRelogio();
@@ -9404,6 +10163,7 @@
       renderizarHistorico();
       atualizarInfoArmazenamento();
       lembrarBackupSeNecessario();
+      restaurarAudiosPendentes();
     });
   </script>
 </body>
