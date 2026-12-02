@@ -9,13 +9,16 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v1';
+const VERSAO_CACHE = 'sip-cache-v2';
 const FICHEIROS_APP = [
   './',
   './index.html',
   './manifest.json',
   './images.png',
-  './vendor/jspdf.umd.min.js'
+  './vendor/jspdf.umd.min.js',
+  './vendor/firebase/firebase-app-compat.js',
+  './vendor/firebase/firebase-auth-compat.js',
+  './vendor/firebase/firebase-firestore-compat.js'
 ];
 const LIMITE_REDE_MS = 3500;
 

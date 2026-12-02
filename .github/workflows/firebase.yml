@@ -1,0 +1,58 @@
+# Publicação automática no Firebase.
+# - Ramo principal (main): publica a versão OFICIAL em https://sip-registos.web.app
+# - Ramos claude/**: publica uma versão de TESTE num link temporário (canal "teste"),
+#   sem mexer na versão oficial.
+name: Publicar no Firebase
+
+on:
+  push:
+    branches:
+      - main
+      - 'claude/**'
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Credenciais do Firebase
+        env:
+          CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "::error::Falta o segredo FIREBASE_SERVICE_ACCOUNT no GitHub (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          printf '%s' "$CHAVE" > "$RUNNER_TEMP/chave.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/chave.json" >> "$GITHUB_ENV"
+
+      - name: Regras de segurança da base de dados
+        run: npx --yes firebase-tools@15.36.0 deploy --only firestore:rules --project sip-registos --non-interactive
+
+      - name: Publicar versão de TESTE
+        if: github.ref != 'refs/heads/main'
+        run: |
+          npx --yes firebase-tools@15.36.0 hosting:channel:deploy teste --expires 30d --project sip-registos --non-interactive --json > "$RUNNER_TEMP/resultado.json"
+          URL=$(node -e "const r=require(process.env.RUNNER_TEMP+'/resultado.json');const s=Object.values(r.result||{})[0]||{};console.log(s.url||'')")
+          echo "Link de teste: $URL"
+          echo "### 🧪 Link de teste: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar versão OFICIAL
+        if: github.ref == 'refs/heads/main'
+        run: |
+          npx --yes firebase-tools@15.36.0 deploy --only hosting --project sip-registos --non-interactive
+          echo "### ✅ Versão oficial publicada: https://sip-registos.web.app" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Apagar credenciais
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chave.json"
