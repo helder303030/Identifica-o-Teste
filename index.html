@@ -4575,7 +4575,10 @@
         return u;
       };
 
-      const [dPhoton, dNom] = await Promise.all([
+      // Pesquisa original (igual à das versões anteriores), mais as novas em paralelo
+      const urlOriginal = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=6&q=${encodeURIComponent([texto, freg, conc, dist, 'Portugal'].filter(Boolean).join(', '))}`;
+      const [dOriginal, dPhoton, dNom] = await Promise.all([
+        comTempo(urlOriginal),
         comTempo(urlPhoton),
         zona && zona.caixa ? comTempo(geoNom([texto], true)) : comTempo(geoNom([texto, conc, dist, 'Portugal']))
       ]);
@@ -4587,6 +4590,12 @@
         if (daZona.concat(vizinhas).some(x => x.toLowerCase() === nome.toLowerCase())) return;
         (bate ? daZona : vizinhas).push(nome);
       };
+
+      // Resultados da pesquisa original entram sempre, como antes
+      for (const entry of (Array.isArray(dOriginal) ? dOriginal : [])) {
+        const addr = entry.address || {};
+        juntar(addr.road || addr.pedestrian || addr.footway || addr.path || (entry.display_name || '').split(',')[0].trim(), true);
+      }
 
       if (dPhoton && Array.isArray(dPhoton.features)) {
         for (const f of dPhoton.features) {
