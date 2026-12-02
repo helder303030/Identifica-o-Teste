@@ -4501,6 +4501,33 @@
 
     let seqPesquisaRua = 0;
 
+    // Guarda (em cache) a área do concelho e o centro da freguesia, obtidos uma vez do OpenStreetMap
+    const CHAVE_ZONAS_RUAS = 'sip_zonas_ruas_v1';
+    let zonasRuasCache = null;
+    async function obterZonaRuas(dist, conc, freg, comTempo) {
+      if (!conc) return null;
+      if (!zonasRuasCache) { try { zonasRuasCache = JSON.parse(localStorage.getItem(CHAVE_ZONAS_RUAS)) || {}; } catch (_) { zonasRuasCache = {}; } }
+      const chave = [dist, conc, freg].map(x => (x || '').toLowerCase()).join('|');
+      if (zonasRuasCache[chave]) return zonasRuasCache[chave];
+      const nConc = normalizarTextoGeo(conc);
+      const procurar = (q) => comTempo(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=5&q=${encodeURIComponent(q)}`);
+      const lc = await procurar([conc, dist, 'Portugal'].filter(Boolean).join(', '));
+      if (!Array.isArray(lc) || !lc.length) return null;
+      const municipio = lc.find(r => r.addresstype === 'municipality' || (r.type === 'administrative' && normalizarTextoGeo(r.name) === nConc)) || lc[0];
+      const bb = (municipio.boundingbox || []).map(Number); // [sul, norte, oeste, este]
+      if (bb.length !== 4 || bb.some(isNaN)) return null;
+      const m = 0.01;
+      const zona = { caixa: [bb[2] - m, bb[0] - m, bb[3] + m, bb[1] + m].map(v => +v.toFixed(5)), centro: [+municipio.lat, +municipio.lon] };
+      if (freg) {
+        const lf = await procurar([freg, conc, 'Portugal'].join(', '));
+        const r = Array.isArray(lf) && lf.find(x => +x.lat >= bb[0] && +x.lat <= bb[1] && +x.lon >= bb[2] && +x.lon <= bb[3]);
+        if (r) zona.centroFreg = [+(+r.lat).toFixed(5), +(+r.lon).toFixed(5)];
+      }
+      zonasRuasCache[chave] = zona;
+      gravarLocalSeguro(CHAVE_ZONAS_RUAS, JSON.stringify(zonasRuasCache));
+      return zona;
+    }
+
     // Pesquisa de ruas nos mapas (OpenStreetMap). Usa o Photon, que aceita palavras
     // incompletas enquanto se escreve, e o Nominatim como complemento. Mostra só as
     // ruas do concelho/freguesia selecionados (quando estão definidos).
@@ -4531,45 +4558,68 @@
         return nTexto.split(/\s+/).filter(Boolean).every(w => n.includes(w));
       };
 
-      const photonQ = [texto, conc || dist].filter(Boolean).join(' ');
-      const urlPhoton = `https://photon.komoot.io/api/?limit=15&osm_tag=highway&bbox=-31.6,32.3,-6.1,42.2&q=${encodeURIComponent(photonQ)}`;
-      const geoNom = (partes) => `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=8&q=${encodeURIComponent(partes.filter(Boolean).join(', '))}`;
+      // Área do concelho (caixa) e centro da freguesia, para pesquisar só ali
+      const zona = await obterZonaRuas(dist, conc, freg, comTempo);
+      const centro = zona && (zona.centroFreg || zona.centro);
+      let urlPhoton = `https://photon.komoot.io/api/?limit=20&osm_tag=highway&q=${encodeURIComponent(texto)}`;
+      if (zona && zona.caixa) {
+        const [w, sLat, e, nLat] = zona.caixa;
+        urlPhoton += `&bbox=${w},${sLat},${e},${nLat}`;
+      } else {
+        urlPhoton = `https://photon.komoot.io/api/?limit=20&osm_tag=highway&bbox=-31.6,32.3,-6.1,42.2&q=${encodeURIComponent([texto, conc || dist].filter(Boolean).join(' '))}`;
+      }
+      if (centro) urlPhoton += `&lat=${centro[0]}&lon=${centro[1]}&zoom=14&location_bias_scale=0.5`;
+      const geoNom = (partes, comCaixa) => {
+        let u = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=10&q=${encodeURIComponent(partes.filter(Boolean).join(', '))}`;
+        if (comCaixa && zona && zona.caixa) u += `&viewbox=${zona.caixa.join(',')}&bounded=1`;
+        return u;
+      };
 
-      const [dPhoton, dNom] = await Promise.all([
+      // Pesquisa original (igual à das versões anteriores), mais as novas em paralelo
+      const urlOriginal = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=6&q=${encodeURIComponent([texto, freg, conc, dist, 'Portugal'].filter(Boolean).join(', '))}`;
+      const [dOriginal, dPhoton, dNom] = await Promise.all([
+        comTempo(urlOriginal),
         comTempo(urlPhoton),
-        comTempo(geoNom([texto, conc, dist, 'Portugal']))
+        zona && zona.caixa ? comTempo(geoNom([texto], true)) : comTempo(geoNom([texto, conc, dist, 'Portugal']))
       ]);
 
-      const nomes = [];
-      const juntar = (nome) => {
-        if (nome && !nomes.some(x => x.toLowerCase() === nome.toLowerCase())) nomes.push(nome);
+      const daZona = [];
+      const vizinhas = [];
+      const juntar = (nome, bate) => {
+        if (!nome) return;
+        if (daZona.concat(vizinhas).some(x => x.toLowerCase() === nome.toLowerCase())) return;
+        (bate ? daZona : vizinhas).push(nome);
       };
+
+      // Resultados da pesquisa original entram sempre, como antes
+      for (const entry of (Array.isArray(dOriginal) ? dOriginal : [])) {
+        const addr = entry.address || {};
+        juntar(addr.road || addr.pedestrian || addr.footway || addr.path || (entry.display_name || '').split(',')[0].trim(), true);
+      }
 
       if (dPhoton && Array.isArray(dPhoton.features)) {
         for (const f of dPhoton.features) {
           const pr = f.properties || {};
           if (pr.countrycode && pr.countrycode !== 'PT') continue;
-          const nome = pr.name || pr.street;
-          if (!nome) continue;
-          if (!naZona([pr.city, pr.county, pr.district, pr.locality, pr.state, pr.town, pr.village])) continue;
-          juntar(nome);
+          juntar(pr.name || pr.street, naZona([pr.city, pr.county, pr.district, pr.locality, pr.state, pr.town, pr.village]));
         }
       }
 
       let listaNom = Array.isArray(dNom) ? dNom : [];
-      // Sem resultados? Tentar também com a freguesia (útil em concelhos grandes)
-      if (!listaNom.length && !nomes.length && freg) {
+      // Sem resultados? Tentar também com a freguesia e o concelho no texto
+      if (!listaNom.length && !daZona.length) {
         const d2 = await comTempo(geoNom([texto, freg, conc, 'Portugal']));
         if (Array.isArray(d2)) listaNom = d2;
       }
       for (const entry of listaNom) {
         const addr = entry.address || {};
         const ruaNome = addr.road || addr.pedestrian || addr.footway || addr.path || (entry.display_name || '').split(',')[0].trim();
-        if (!ruaNome) continue;
-        if (!naZona([addr.city, addr.town, addr.village, addr.municipality, addr.county, addr.suburb, addr.city_district, addr.state_district, addr.state])) continue;
-        juntar(ruaNome);
+        juntar(ruaNome, naZona([addr.city, addr.town, addr.village, addr.municipality, addr.county, addr.suburb, addr.city_district, addr.state_district, addr.state]));
       }
 
+      // Com a área do concelho, as ruas sem concelho reconhecido ficam no fim (podem ser da zona);
+      // sem área, só as que batem certo com o concelho.
+      const nomes = (zona && zona.caixa) ? daZona.concat(vizinhas) : daZona;
       // As que contêm todas as palavras escritas primeiro
       return nomes.sort((a, b) => (contemTexto(b) ? 1 : 0) - (contemTexto(a) ? 1 : 0));
     }
