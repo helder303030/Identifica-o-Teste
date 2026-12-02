@@ -1828,7 +1828,7 @@
       </div>
     </div>
 
-    <!-- Contactos, Email e Campos Extra -->
+    <!-- Contactos e Email -->
     <div class="card sec-contactos">
       <div class="card-title">Contactos / Contacts</div>
       <div id="listaContactosDinamicos"></div>
@@ -1836,6 +1836,11 @@
         <label for="email" data-label-key="email">Email / Correio Eletrónico</label>
         <input type="email" id="email" autocomplete="off" placeholder="Opcional (ex: nome@email.pt)" />
       </div>
+    </div>
+
+    <!-- Campos Extra (retângulo próprio, só aparece quando existem campos extra visíveis) -->
+    <div class="card sec-extras" id="cardCamposExtra" style="display:none;">
+      <div class="card-title">Campos Extra</div>
       <div id="camposExtraContainer"></div>
     </div>
 
@@ -2281,11 +2286,22 @@
           </div>
           <div class="field">
             <label for="novoCampoTipo">Tipo de Caixa</label>
-            <select id="novoCampoTipo">
+            <select id="novoCampoTipo" onchange="aoMudarTipoNovoCampo()">
               <option value="text">Linha de Texto</option>
               <option value="textarea">Caixa de Texto</option>
+              <option value="select">Caixa de Seleção</option>
             </select>
           </div>
+        </div>
+        <div id="boxNovoCampoOpcoes" class="cfg-box" style="display:none;">
+          <div class="field" style="margin-bottom:6px;">
+            <label for="novoCampoOpcao">Opções da Caixa de Seleção</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="novoCampoOpcao" placeholder="Ex: Sim, Não, Pendente..." onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarOpcaoNovoCampo();}" />
+              <button type="button" class="btn btn-primary btn-sm" style="width:auto; white-space:nowrap;" onclick="adicionarOpcaoNovoCampo()">+ Opção</button>
+            </div>
+          </div>
+          <div id="listaNovoCampoOpcoes"></div>
         </div>
         <button type="button" class="btn btn-success" onclick="adicionarCampoExtra()">+ Adicionar Campo</button>
       </div>
@@ -4830,6 +4846,7 @@
       atualizarContador();
       limparPessoa();
       limparContextoOcorrencia();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function limparPessoa() {
@@ -5009,8 +5026,7 @@
       renderizarThumbsDoc();
 
       for (const ex of cfg.extras) {
-        const el = document.getElementById(`extra_${ex.id}`);
-        if (el) el.value = (r.extras && r.extras[ex.id]) ? r.extras[ex.id] : '';
+        definirValorExtra(ex, (r.extras && r.extras[ex.id]) ? r.extras[ex.id] : '');
       }
 
       document.getElementById('bannerEdicao').classList.add('active');
@@ -5417,6 +5433,8 @@
         profOcorrenciaResumoTexto = resumoMantido;
         atualizarResumoAssociacaoProf();
       }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function limparFormularioProfissional(manterGrupo = false) {
@@ -6797,33 +6815,208 @@
       mostrarToast('Opção adicionada!');
     }
 
+    // Opções temporárias do novo campo extra do tipo "Caixa de Seleção"
+    let novoCampoOpcoes = [];
+
+    function escaparHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Lista de opções editável (editar inline + remover). "acao" é o nome da função
+    // chamada com (ref, idx, valor) para editar e (ref, idx) para remover.
+    function htmlListaOpcoesEditavel(opcoes, ref, fnEditar, fnRemover) {
+      if (!opcoes.length) {
+        return '<div style="font-size:0.82rem; color:#64748b;">Ainda sem opções. Adicione pelo menos uma.</div>';
+      }
+      return opcoes.map((op, i) => `
+        <div class="opt-chip-row">
+          <input type="text" value="${escaparHtml(op)}" style="flex:1; min-width:0; padding:6px 8px;"
+            onchange="${fnEditar}(${ref}, ${i}, this.value)" aria-label="Editar opção" />
+          <div class="opt-chip-actions">
+            <button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px; font-size:0.74rem; width:auto;" onclick="${fnRemover}(${ref}, ${i})">Apagar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function aoMudarTipoNovoCampo() {
+      const tipo = document.getElementById('novoCampoTipo').value;
+      document.getElementById('boxNovoCampoOpcoes').style.display = tipo === 'select' ? '' : 'none';
+      renderizarOpcoesNovoCampo();
+    }
+
+    function renderizarOpcoesNovoCampo() {
+      const box = document.getElementById('listaNovoCampoOpcoes');
+      if (box) box.innerHTML = htmlListaOpcoesEditavel(novoCampoOpcoes, 'null', 'editarOpcaoNovoCampo', 'removerOpcaoNovoCampo');
+    }
+
+    function adicionarOpcaoNovoCampo() {
+      const inp = document.getElementById('novoCampoOpcao');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (novoCampoOpcoes.includes(val)) {
+        mostrarToast('Essa opção já existe.');
+        return;
+      }
+      novoCampoOpcoes.push(val);
+      inp.value = '';
+      inp.focus();
+      renderizarOpcoesNovoCampo();
+    }
+
+    function editarOpcaoNovoCampo(_ref, idx, valor) {
+      const val = String(valor).trim();
+      if (!val) {
+        novoCampoOpcoes.splice(idx, 1);
+      } else {
+        novoCampoOpcoes[idx] = val;
+      }
+      renderizarOpcoesNovoCampo();
+    }
+
+    function removerOpcaoNovoCampo(_ref, idx) {
+      novoCampoOpcoes.splice(idx, 1);
+      renderizarOpcoesNovoCampo();
+    }
+
     function adicionarCampoExtra() {
       const label = document.getElementById('novoCampoTitulo').value.trim();
       const tipo = document.getElementById('novoCampoTipo').value;
-      if (!label) return;
+      if (!label) {
+        mostrarToast('Indique o título do campo.');
+        return;
+      }
+      if (tipo === 'select' && !novoCampoOpcoes.length) {
+        mostrarToast('Adicione pelo menos uma opção à caixa de seleção.');
+        return;
+      }
       const id = 'ext_' + Date.now();
-      cfg.extras.push({ id, label, tipo, visivel: true, altura: tipo === 'textarea' ? 66 : 38 });
+      const novo = { id, label, tipo, visivel: true, altura: tipo === 'textarea' ? 66 : 38 };
+      if (tipo === 'select') novo.opcoes = [...novoCampoOpcoes];
+      cfg.extras.push(novo);
       salvarCfg();
       document.getElementById('novoCampoTitulo').value = '';
+      document.getElementById('novoCampoOpcao').value = '';
+      novoCampoOpcoes = [];
+      document.getElementById('novoCampoTipo').value = 'text';
+      aoMudarTipoNovoCampo();
       renderizarExtras();
       renderizarDefinicoes();
       mostrarToast('Campo extra criado!');
     }
 
+    // Opções de campos extra já existentes (Gerir Campos e Caixas)
+    function adicionarOpcaoExtraExistente(idx) {
+      const ex = cfg.extras[idx];
+      const inp = document.getElementById(`novaOpcaoExtra_${idx}`);
+      if (!ex || !inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!Array.isArray(ex.opcoes)) ex.opcoes = [];
+      if (ex.opcoes.includes(val)) {
+        mostrarToast('Essa opção já existe.');
+        return;
+      }
+      ex.opcoes.push(val);
+      salvarCfg();
+      renderizarExtras();
+      renderizarDefinicoes();
+      const novoInp = document.getElementById(`novaOpcaoExtra_${idx}`);
+      if (novoInp) novoInp.focus();
+      mostrarToast('Opção adicionada!');
+    }
+
+    function editarOpcaoExtraExistente(idx, opIdx, valor) {
+      const ex = cfg.extras[idx];
+      if (!ex || !Array.isArray(ex.opcoes)) return;
+      const val = String(valor).trim();
+      if (!val) {
+        removerOpcaoExtraExistente(idx, opIdx);
+        return;
+      }
+      ex.opcoes[opIdx] = val;
+      salvarCfg();
+      renderizarExtras();
+      renderizarDefinicoes();
+      mostrarToast('Opção atualizada.');
+    }
+
+    function removerOpcaoExtraExistente(idx, opIdx) {
+      const ex = cfg.extras[idx];
+      if (!ex || !Array.isArray(ex.opcoes)) return;
+      const nome = ex.opcoes[opIdx];
+      abrirModalConfirmar(
+        'Apagar opção',
+        `Deseja apagar a opção "${nome}" da caixa "${ex.label}"?`,
+        'Apagar',
+        () => {
+          ex.opcoes.splice(opIdx, 1);
+          salvarCfg();
+          renderizarExtras();
+          renderizarDefinicoes();
+          mostrarToast('Opção apagada.');
+        }
+      );
+    }
+
+    // Define o valor de um campo extra (numa caixa de seleção, acrescenta a opção
+    // se o valor gravado já não existir na lista, para não se perder ao editar)
+    function definirValorExtra(ex, valor) {
+      const el = document.getElementById(`extra_${ex.id}`);
+      if (!el) return;
+      const v = valor || '';
+      if (el.tagName === 'SELECT' && v && ![...el.options].some(o => o.value === v)) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        el.appendChild(opt);
+      }
+      el.value = v;
+    }
+
     function renderizarExtras() {
       const cont = document.getElementById('camposExtraContainer');
-      cont.innerHTML = cfg.extras.map(ex => {
-        if (ex.visivel === false) return '';
+      // Preservar o que já estava escrito/selecionado antes de redesenhar
+      const valoresAtuais = {};
+      for (const ex of cfg.extras) {
+        const el = document.getElementById(`extra_${ex.id}`);
+        if (el) valoresAtuais[ex.id] = el.value;
+      }
+
+      const visiveis = cfg.extras.filter(ex => ex.visivel !== false);
+      cont.innerHTML = visiveis.map(ex => {
         const h = `min-height:${ex.altura || 38}px;`;
+        let controlo;
+        if (ex.tipo === 'textarea') {
+          controlo = `<textarea id="extra_${ex.id}" style="${h}"></textarea>`;
+        } else if (ex.tipo === 'select') {
+          const ops = Array.isArray(ex.opcoes) ? ex.opcoes : [];
+          controlo = `<select id="extra_${ex.id}" style="${h}">
+              <option value="">-- Selecione --</option>
+              ${ops.map(o => `<option value="${escaparHtml(o)}">${escaparHtml(o)}</option>`).join('')}
+            </select>`;
+        } else {
+          controlo = `<input type="text" id="extra_${ex.id}" style="${h}" />`;
+        }
         return `
           <div class="field">
-            <label for="extra_${ex.id}">${ex.label}</label>
-            ${ex.tipo === 'textarea'
-              ? `<textarea id="extra_${ex.id}" style="${h}"></textarea>`
-              : `<input type="text" id="extra_${ex.id}" style="${h}" />`}
+            <label for="extra_${ex.id}">${escaparHtml(ex.label)}</label>
+            ${controlo}
           </div>
         `;
       }).join('');
+
+      for (const ex of visiveis) {
+        if (valoresAtuais[ex.id]) definirValorExtra(ex, valoresAtuais[ex.id]);
+      }
+
+      const card = document.getElementById('cardCamposExtra');
+      if (card) card.style.display = visiveis.length ? '' : 'none';
     }
 
     function aplicarConfigDOM() {
@@ -6870,6 +7063,19 @@
               </div>
             </div>
           </div>
+          ${item.origem === 'extra' && item.tipo === 'select' ? `
+            <div class="opt-manage-list" style="margin-top:4px; margin-bottom:8px;">
+              <div style="font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:6px;">
+                Opções da caixa de seleção (${(item.opcoes || []).length}) — Adicionar, Editar ou Apagar:
+              </div>
+              ${htmlListaOpcoesEditavel(item.opcoes || [], item.idx, 'editarOpcaoExtraExistente', 'removerOpcaoExtraExistente')}
+              <div style="display:flex; gap:6px; margin-top:6px;">
+                <input type="text" id="novaOpcaoExtra_${item.idx}" placeholder="Nova opção" style="flex:1; min-width:0;"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarOpcaoExtraExistente(${item.idx});}" />
+                <button type="button" class="btn btn-primary btn-sm" style="width:auto; white-space:nowrap;" onclick="adicionarOpcaoExtraExistente(${item.idx})">+ Opção</button>
+              </div>
+            </div>
+          ` : ''}
           ${item.origem === 'extra' ? `<button type="button" class="btn btn-danger btn-sm" onclick="iniciarRemocaoExtra(${item.idx})">Remover Campo</button>` : ''}
         </div>
       `).join('');
