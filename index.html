@@ -10968,7 +10968,11 @@
       esconderEcraAcesso();
       atualizarCartaoConta();
       bloquearComBio();
-      if (acessoAtual && localStorage.getItem(CH_VERSAO_VISTA) !== VERSAO_APP) {
+      // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
+      let versaoVista = null;
+      try { versaoVista = localStorage.getItem(CH_VERSAO_VISTA); } catch (_) {}
+      if (!versaoVista) { try { localStorage.setItem(CH_VERSAO_VISTA, VERSAO_APP); } catch (_) {} versaoVista = VERSAO_APP; }
+      if (acessoAtual && versaoVista !== VERSAO_APP) {
         // Mostrar depois do aviso inicial de utilização (se ainda estiver aberto)
         if (el('modalAvisoInicial') && el('modalAvisoInicial').classList.contains('open')) novidadesPendentes = true;
         else setTimeout(() => mostrarNovidades(false), 600);
