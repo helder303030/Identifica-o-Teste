@@ -72,6 +72,18 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // Endereço de entrada atual de cada utilizador (muda quando a palavra-passe é reposta).
+    // Só se pode ler um nome de cada vez (é preciso saber o utilizador); não é possível listar.
+    match /nomes/{u} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() < 120;
+      allow delete: if admin();
+    }
+
     // Tentativas de entrada noutro telemóvel (para o administrador ver)
     match /tentativas/{id} {
       allow create: if autenticado()

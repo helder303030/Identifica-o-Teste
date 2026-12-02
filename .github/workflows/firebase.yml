@@ -34,6 +34,30 @@ jobs:
             exit 1
           fi
           printf '%s' "$CHAVE" > "$RUNNER_TEMP/chave.json"
+          # Verificação da chave (mostra apenas sim/não, nunca o conteúdo)
+          node -e '
+            const fs = require("fs");
+            const f = process.env.RUNNER_TEMP + "/chave.json";
+            let t = fs.readFileSync(f, "utf8");
+            // Diagnóstico sem revelar o conteúdo
+            console.log("Tamanho: " + t.length + " caracteres; linhas: " + t.split("\n").length);
+            console.log("Começa por {: " + t.trim().startsWith("{") + "; termina em }: " + t.trim().endsWith("}"));
+            console.log("Aspas curvas: " + (t.match(/[\u201C\u201D\u201E\u2018\u2019]/g) || []).length + "; BEGIN PRIVATE KEY: " + (t.match(/BEGIN PRIVATE KEY/g) || []).length + "; END PRIVATE KEY: " + (t.match(/END PRIVATE KEY/g) || []).length);
+            // Correções simples: aspas curvas e espaços invisíveis
+            t = t.replace(/^\uFEFF/, "").replace(/[\u201C\u201D\u201E]/g, "\"").replace(/[\u00A0\u200B]/g, " ").trim();
+            let j;
+            try { j = JSON.parse(t); fs.writeFileSync(f, t); }
+            catch (e) { console.log("Erro JSON: " + String(e.message).replace(/".*/, "").slice(0, 80)); console.log("::error::A chave não é um JSON válido (o texto pode ter ficado cortado ou alterado ao copiar)."); process.exit(1); }
+            const v = {
+              "type = service_account": j.type === "service_account",
+              "project_id = sip-registos": j.project_id === "sip-registos",
+              "client_email válido": /@sip-registos\.iam\.gserviceaccount\.com$/.test(j.client_email || ""),
+              "private_key completa": /^-----BEGIN PRIVATE KEY-----\n[\s\S]+\n-----END PRIVATE KEY-----\n?$/.test(j.private_key || ""),
+              "chaves em inglês": ["type","project_id","private_key_id","private_key","client_email"].every(k => k in j)
+            };
+            for (const [k, ok] of Object.entries(v)) console.log((ok ? "OK   " : "FALHA") + " " + k);
+            if (Object.values(v).some(x => !x)) { console.log("::error::A chave parece alterada. Gere uma nova e cole-a sem tradução automática."); process.exit(1); }
+          '
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/chave.json" >> "$GITHUB_ENV"
 
       - name: Regras de segurança da base de dados
