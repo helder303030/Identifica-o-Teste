@@ -10833,7 +10833,9 @@
 
       const disp = idDispositivo();
       const atualizacao = {};
-      if (!p.dispositivo) {
+      if (!p.dispositivo || (p.admin === true && p.dispositivo !== disp)) {
+        // O administrador não fica preso a um telemóvel (não haveria ninguém para o libertar):
+        // ao entrar noutro telemóvel, a conta passa a ficar associada a esse.
         atualizacao.dispositivo = disp;
         atualizacao.dispositivoInfo = descricaoDispositivo();
         atualizacao.ativadoEm = ts();
