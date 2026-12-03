@@ -431,6 +431,22 @@
     .escolher-pessoa-sec { font-size: 0.75rem; font-weight: 800; color: #475569; margin: 8px 0 4px; text-transform: uppercase; }
     .tag-entidade { background: #7c3aed !important; color: #fff !important; }
     .row-nasc-idade { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    /* Lei Tutelar Educativa */
+    #cardLTE { border-color: #7c3aed; }
+    #cardLTE .card-title { color: #6d28d9; }
+    .lte-nota { font-size: 0.8rem; color: #6d28d9; margin: 0 0 10px; font-weight: 600; }
+    .lte-pergunta { border-top: 1px solid #ede9fe; padding: 10px 0; }
+    .lte-pergunta:first-child { border-top: none; }
+    .lte-texto { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .lte-sn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lte-sn button { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); font-weight: 700; font-size: 0.9rem; }
+    .lte-sn button.sel-sim { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .lte-sn button.sel-nao { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .lte-contador { font-size: 0.75rem; font-weight: 700; background: #ede9fe; color: #6d28d9; border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+    .lte-cfg-item { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 6px; }
+    .lte-cfg-item textarea { width: 100%; font-size: 0.85rem; }
+    .lte-cfg-acoes { display: flex; flex-direction: column; gap: 4px; }
+    .lte-cfg-acoes button { padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); }
 
     @media (max-width: 640px) {
       .row, .row-3, .row-nasc-idade { grid-template-columns: 1fr; }
@@ -1861,7 +1877,7 @@
       <div class="row">
         <div class="field">
           <label for="dataOcorrencia">Data da Ocorrência / Incident Date</label>
-          <input type="date" id="dataOcorrencia" onchange="guardarContexto()" />
+          <input type="date" id="dataOcorrencia" onchange="guardarContexto(); atualizarCartaoLTE()" />
         </div>
         <div class="field">
           <label for="horaOcorrencia">Hora da Ocorrência / Incident Time</label>
@@ -2649,6 +2665,20 @@
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
+    <!-- Lei Tutelar Educativa: aparece no fim, só para menores dos 12 aos 15 anos (à data da ocorrência) -->
+    <div class="card collapsible-card" id="cardLTE" style="display:none;">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('cardLTE')">
+        <div class="card-title" style="margin:0;">⚖️ Lei Tutelar Educativa <span id="lteContador" class="lte-contador"></span></div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <p id="lteNota" class="lte-nota"></p>
+        <div id="ltePerguntas"></div>
+        <button type="button" id="btnFecharLTEManual" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharLTEManual()">Fechar perguntas da LTE</button>
+      </div>
+    </div>
+    <button type="button" id="btnAbrirLTE" class="btn btn-neutral btn-sm" style="display:none; margin-bottom:10px; width:100%;" onclick="abrirLTEManual()">⚖️ Perguntas da Lei Tutelar Educativa</button>
+
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
     </button>
@@ -3040,6 +3070,33 @@
         </div>
         <button type="button" class="btn btn-primary" onclick="adicionarOpcaoLista()">+ Guardar na Lista</button>
         <div id="listaGestaoOpcoes" class="opt-manage-list"></div>
+      </div>
+    </div>
+
+    <div class="card collapsible-card" id="boxCfgLTE">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgLTE')">
+        <div class="card-title" style="margin:0;">⚖️ Perguntas da Lei Tutelar Educativa</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 10px;">Estas perguntas aparecem no fim da identificação de menores com 12 a 15 anos à data da ocorrência. Os registos já gravados guardam as perguntas tal como estavam.</p>
+        <div id="lteCfgLista"></div>
+        <div class="field" style="margin-top:10px;">
+          <label for="lteCfgNova">Nova pergunta</label>
+          <textarea id="lteCfgNova" rows="2" placeholder="Escreva a pergunta. Para juntar várias de uma vez, cole uma por linha."></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="lteCfgTipo">Tipo de resposta</label>
+            <select id="lteCfgTipo">
+              <option value="simnao">Sim / Não</option>
+              <option value="texto">Texto livre</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" style="width:100%;" onclick="adicionarPerguntaLTE()">➕ Adicionar</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -5290,6 +5347,7 @@
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
       document.getElementById('panelRegisto').classList.toggle('modo-animal', ani);
       if (!ani) document.getElementById('panelRegisto').classList.remove('anim-com-viatura');
+      if (typeof atualizarCartaoLTE === 'function') setTimeout(atualizarCartaoLTE, 0);
       else if (typeof aoMudarTipoAssocAnimal === 'function') aoMudarTipoAssocAnimal();
       document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent && !ani);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
@@ -7493,10 +7551,177 @@
       document.getElementById('boxNatPT').style.display = est ? 'none' : 'grid';
     }
 
+    // ---------- Lei Tutelar Educativa (menores dos 12 aos 15 anos) ----------
+    // A idade conta à data da ocorrência: no dia do 16.º aniversário (a partir das 00h00) já não se aplica.
+    let ltePerguntasRegisto = null;   // perguntas guardadas no registo que se está a editar
+    let lteManual = false;
+    function perguntasLTE() {
+      return ltePerguntasRegisto || (Array.isArray(cfg.perguntasLTE) ? cfg.perguntasLTE : []);
+    }
+    function idadeNaData(nascISO, refISO) {
+      const n = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nascISO || ''), r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refISO || '');
+      if (!n || !r) return null;
+      let a = (+r[1]) - (+n[1]);
+      if ((+r[2]) < (+n[2]) || ((+r[2]) === (+n[2]) && (+r[3]) < (+n[3]))) a--;
+      return a;
+    }
+    function idadeLTE() {
+      const ref = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
+      return idadeNaData(document.getElementById('dataNasc').value, ref);
+    }
+    function respostasLTENoEcra() {
+      return Array.from(document.querySelectorAll('#ltePerguntas .lte-pergunta')).map(div => {
+        const sel = div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao');
+        const inp = div.querySelector('textarea');
+        return { p: div.dataset.p, tipo: div.dataset.tipo, r: sel ? sel.dataset.v : (inp ? inp.value.trim() : '') };
+      });
+    }
+    function renderizarPerguntasLTE(valores) {
+      const atuais = valores || respostasLTENoEcra();
+      const mapa = {};
+      atuais.forEach(x => { if (x && x.p) mapa[x.p] = x.r || ''; });
+      const lista = perguntasLTE();
+      const box = document.getElementById('ltePerguntas');
+      if (!lista.length) {
+        box.innerHTML = '<p style="font-size:0.85rem; color:#64748b; margin:0;">Ainda não há perguntas. Adicione-as em Definições → ⚖️ Perguntas da Lei Tutelar Educativa.</p>';
+        atualizarContadorLTE();
+        return;
+      }
+      box.innerHTML = lista.map((q, i) => {
+        const v = mapa[q.texto] || '';
+        const corpo = q.tipo === 'texto'
+          ? `<textarea rows="2" oninput="atualizarContadorLTE()" placeholder="Resposta">${escaparHtml(v)}</textarea>`
+          : `<div class="lte-sn"><button type="button" data-v="Sim" class="${v === 'Sim' ? 'sel-sim' : ''}" onclick="escolherSNLTE(this)">Sim</button><button type="button" data-v="Não" class="${v === 'Não' ? 'sel-nao' : ''}" onclick="escolherSNLTE(this)">Não</button></div>`;
+        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${q.tipo === 'texto' ? 'texto' : 'simnao'}"><div class="lte-texto">${i + 1}. ${escaparHtml(q.texto)}</div>${corpo}</div>`;
+      }).join('');
+      atualizarContadorLTE();
+    }
+    function escolherSNLTE(btn) {
+      const ja = btn.classList.contains('sel-sim') || btn.classList.contains('sel-nao');
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao'));
+      if (!ja) btn.classList.add(btn.dataset.v === 'Sim' ? 'sel-sim' : 'sel-nao');   // tocar outra vez apaga a resposta
+      atualizarContadorLTE();
+    }
+    function atualizarContadorLTE() {
+      const r = respostasLTENoEcra();
+      document.getElementById('lteContador').textContent = r.length ? `${r.filter(x => x.r).length} de ${r.length}` : '';
+    }
+    function cartaoLTEVisivel() {
+      return document.getElementById('cardLTE').style.display !== 'none';
+    }
+    function atualizarCartaoLTE() {
+      const card = document.getElementById('cardLTE');
+      const btn = document.getElementById('btnAbrirLTE');
+      if (!card) return;
+      const pessoa = tipoIntervenienteAtual === 'pessoa';
+      const idade = idadeLTE();
+      const menor = idade !== null && idade >= 12 && idade < 16;
+      const temRespostas = respostasLTENoEcra().some(x => x.r);
+      const mostrar = pessoa && (menor || lteManual || temRespostas);
+      const estava = cartaoLTEVisivel();
+      card.style.display = mostrar ? '' : 'none';
+      btn.style.display = pessoa && !mostrar ? '' : 'none';
+      document.getElementById('btnFecharLTEManual').style.display = mostrar && !menor && !temRespostas ? '' : 'none';
+      const refTxt = document.getElementById('dataOcorrencia').value ? 'à data da ocorrência' : 'hoje';
+      document.getElementById('lteNota').textContent = menor
+        ? `Menor com ${idade} anos ${refTxt} — aplica-se a Lei Tutelar Educativa (12 aos 16 anos).`
+        : (idade !== null ? `Atenção: o interveniente tem ${idade} anos ${refTxt}. A LTE aplica-se dos 12 anos até à véspera dos 16.` : 'Sem data de nascimento — confirme a idade do menor.');
+      if (mostrar && !estava) {
+        if (!document.querySelector('#ltePerguntas .lte-pergunta')) renderizarPerguntasLTE([]);
+        card.classList.add('open');
+      }
+    }
+    function abrirLTEManual() { lteManual = true; atualizarCartaoLTE(); document.getElementById('cardLTE').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    function fecharLTEManual() { lteManual = false; atualizarCartaoLTE(); }
+    function lerRespostasLTE() {
+      if (!cartaoLTEVisivel()) return null;
+      const r = respostasLTENoEcra();
+      return r.some(x => x.r) ? r : null;
+    }
+    function limparLTE() {
+      ltePerguntasRegisto = null;
+      lteManual = false;
+      document.getElementById('ltePerguntas').innerHTML = '';
+      document.getElementById('cardLTE').style.display = 'none';
+      atualizarCartaoLTE();
+    }
+    function preencherLTE(lte) {
+      ltePerguntasRegisto = null;
+      if (Array.isArray(lte) && lte.length) {
+        // Ao editar: as perguntas do registo, mais as novas que entretanto foram acrescentadas nas Definições
+        const doRegisto = lte.map(x => ({ texto: x.p, tipo: x.tipo === 'texto' ? 'texto' : 'simnao' }));
+        const novas = (cfg.perguntasLTE || []).filter(q => !doRegisto.some(d => d.texto === q.texto));
+        ltePerguntasRegisto = doRegisto.concat(novas);
+        renderizarPerguntasLTE(lte);
+      } else {
+        renderizarPerguntasLTE([]);
+      }
+      atualizarCartaoLTE();
+    }
+
+    // Definições → Perguntas da LTE
+    function renderizarCfgLTE() {
+      const box = document.getElementById('lteCfgLista');
+      if (!box) return;
+      const lista = Array.isArray(cfg.perguntasLTE) ? cfg.perguntasLTE : [];
+      if (!lista.length) { box.innerHTML = '<p style="font-size:0.85rem; color:#64748b;">Sem perguntas.</p>'; return; }
+      box.innerHTML = lista.map((q, i) => `
+        <div class="lte-cfg-item">
+          <div>
+            <textarea rows="2" onchange="editarPerguntaLTE(${i}, this.value)">${escaparHtml(q.texto)}</textarea>
+            <select onchange="tipoPerguntaLTE(${i}, this.value)" style="margin-top:4px;">
+              <option value="simnao" ${q.tipo !== 'texto' ? 'selected' : ''}>Sim / Não</option>
+              <option value="texto" ${q.tipo === 'texto' ? 'selected' : ''}>Texto livre</option>
+            </select>
+          </div>
+          <div class="lte-cfg-acoes">
+            <button type="button" onclick="moverPerguntaLTE(${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" onclick="moverPerguntaLTE(${i}, 1)" ${i === lista.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" onclick="removerPerguntaLTE(${i})">🗑</button>
+          </div>
+        </div>`).join('');
+    }
+    function guardarPerguntasLTE(msg) {
+      salvarCfg();
+      renderizarCfgLTE();
+      if (!ltePerguntasRegisto && cartaoLTEVisivel()) renderizarPerguntasLTE();
+      if (msg) mostrarToast(msg);
+    }
+    function adicionarPerguntaLTE() {
+      const t = document.getElementById('lteCfgNova');
+      const tipo = document.getElementById('lteCfgTipo').value;
+      const linhas = t.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\-–]\s*/, '').trim()).filter(Boolean);
+      if (!linhas.length) { mostrarToast('Escreva a pergunta.'); return; }
+      if (!Array.isArray(cfg.perguntasLTE)) cfg.perguntasLTE = [];
+      let n = 0;
+      linhas.forEach(l => { if (!cfg.perguntasLTE.some(q => q.texto === l)) { cfg.perguntasLTE.push({ texto: l, tipo }); n++; } });
+      t.value = '';
+      guardarPerguntasLTE(n === 1 ? 'Pergunta adicionada.' : `${n} perguntas adicionadas.`);
+    }
+    function editarPerguntaLTE(i, texto) {
+      const v = (texto || '').trim();
+      if (!v) { renderizarCfgLTE(); return; }
+      cfg.perguntasLTE[i].texto = v;
+      guardarPerguntasLTE('Pergunta alterada.');
+    }
+    function tipoPerguntaLTE(i, tipo) { cfg.perguntasLTE[i].tipo = tipo; guardarPerguntasLTE(); }
+    function moverPerguntaLTE(i, d) {
+      const l = cfg.perguntasLTE, j = i + d;
+      if (j < 0 || j >= l.length) return;
+      [l[i], l[j]] = [l[j], l[i]];
+      guardarPerguntasLTE();
+    }
+    function removerPerguntaLTE(i) {
+      abrirModalConfirmar('Remover pergunta', `Remover a pergunta "${cfg.perguntasLTE[i].texto}"? Os registos já gravados não são alterados.`, 'Remover', () => {
+        cfg.perguntasLTE.splice(i, 1);
+        guardarPerguntasLTE('Pergunta removida.');
+      });
+    }
+
     function calcularIdade() {
       const v = document.getElementById('dataNasc').value;
       const out = document.getElementById('idade');
-      if (!v) { out.value = ''; return; }
+      if (!v) { out.value = ''; if (typeof atualizarCartaoLTE === 'function') atualizarCartaoLTE(); return; }
       const n = new Date(v + 'T00:00:00');
       if (isNaN(n.getTime())) { out.value = ''; return; }
       const h = new Date();
@@ -7504,6 +7729,7 @@
       const m = h.getMonth() - n.getMonth();
       if (m < 0 || (m === 0 && h.getDate() < n.getDate())) a--;
       out.value = a >= 0 ? `${a} anos` : '';
+      if (typeof atualizarCartaoLTE === 'function') atualizarCartaoLTE();
     }
 
     function validarNIFPT(nif) {
@@ -8466,7 +8692,7 @@
         };
       }
       if (tipoIntervenienteAtual !== 'entidade') {
-        return { tipoInterveniente: 'pessoa' };
+        return { tipoInterveniente: 'pessoa', lte: lerRespostasLTE() };
       }
       return {
         tipoInterveniente: 'entidade',
@@ -8581,6 +8807,7 @@
 
     function limparPessoa() {
       if (typeof limparAnimal === 'function') limparAnimal();
+      if (typeof limparLTE === 'function') limparLTE();
       ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -8709,6 +8936,7 @@
       definirTipoInterveniente(r.tipoInterveniente || 'pessoa');
       limparAnimal();
       if (r.tipoInterveniente === 'animal') await preencherAnimal(r);
+      preencherLTE(r.lte);
       if (r.tipoInterveniente === 'entidade') {
         await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
         document.getElementById('entCae').value = r.cae || '';
@@ -9505,6 +9733,10 @@
         for (const ex of cfg.extras) {
           if (r.extras[ex.id]) linhas.push(`  - ${ex.label}: ${r.extras[ex.id]}`);
         }
+      }
+      if (Array.isArray(r.lte) && r.lte.length) {
+        linhas.push('  - LEI TUTELAR EDUCATIVA:');
+        r.lte.forEach((x, i) => linhas.push(`    ${i + 1}. ${x.p} — ${x.r || '(sem resposta)'}`));
       }
       return linhas.filter(Boolean).join('\n');
     }
@@ -10398,6 +10630,7 @@
               </div>` : ''}
 
             ${cfg.extras.map(ex => r.extras && r.extras[ex.id] ? linhaHist(ex.label, r.extras[ex.id]) : '').join('')}
+            ${Array.isArray(r.lte) && r.lte.length ? `<div class="hist-linha"><span class="hist-pergunta">⚖️ Lei Tutelar Educativa:</span></div>` + r.lte.map((x, i) => linhaHist(`${i + 1}. ${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)'))).join('') : ''}
 
             ${qtdFotos > 0 ? `
               <div class="hist-photos-grid">
@@ -10943,6 +11176,7 @@
     }
 
     function renderizarDefinicoes() {
+      renderizarCfgLTE();
       const todos = [
         ...cfg.campos.map((c, idx) => ({ ...c, origem: 'padrao', idx })),
         ...cfg.extras.map((e, idx) => ({ ...e, origem: 'extra', idx }))
@@ -13069,6 +13303,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       await iniciarArmazenamento();
       registarServiceWorker();
+      try { atualizarCartaoLTE(); } catch (_) {}
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -13142,7 +13377,8 @@
       'Identificação de animais (espécie, raça, microchip, perigosidade, licença e seguro) com tutor / detentor.',
       'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
-      'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.'
+      'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
+      'Perguntas da Lei Tutelar Educativa no fim da identificação de menores dos 12 aos 15 anos (editáveis em Definições).'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
