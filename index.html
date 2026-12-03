@@ -3348,6 +3348,21 @@
     </div>
   </div>
 
+  <!-- PARTILHAR DADOS DE UMA CONTA NOVA: LINK OU QR CODE -->
+  <div id="modalPartilhaConta" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px 0; color:#0f172a;">📤 Partilhar acesso</h3>
+      <p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">Como quer enviar o acesso ao colega?</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="partilharCredenciaisLink()">🔗 Link (mensagem de texto)</button>
+        <button type="button" class="btn btn-success" onclick="partilharCredenciaisQR()">▦ QR code (imagem + mensagem)</button>
+        <button type="button" class="btn btn-neutral" onclick="mostrarQRCredenciais()">👁 Mostrar QR code no ecrã</button>
+      </div>
+      <div id="partilhaContaQR" style="display:none; text-align:center; margin-top:12px;"></div>
+      <button type="button" class="btn btn-neutral" style="margin-top:12px;" onclick="document.getElementById('modalPartilhaConta').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+
   <!-- EMPRESA JÁ GRAVADA: CONFIRMAR PREENCHIMENTO -->
   <div id="modalEmpresaGuardada" class="modal-bg">
     <div class="modal-card">
@@ -13126,7 +13141,8 @@
       'Empresas e pessoas já gravadas aparecem como sugestão ao escrever o nome, o NIF ou o n.º do documento.',
       'Identificação de animais (espécie, raça, microchip, perigosidade, licença e seguro) com tutor / detentor.',
       'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
-      'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.'
+      'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
+      'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
@@ -14171,9 +14187,84 @@
       try { await navigator.clipboard.writeText(textoCredenciais()); mostrarToast('Mensagem copiada.'); }
       catch (_) { mostrarToast('Não foi possível copiar.'); }
     }
-    async function partilharCredenciais() {
+    function partilharCredenciais() {
+      const q = el('partilhaContaQR'); q.style.display = 'none'; q.innerHTML = '';
+      el('modalPartilhaConta').classList.add('open');
+    }
+    async function partilharCredenciaisLink() {
+      el('modalPartilhaConta').classList.remove('open');
       if (navigator.share) { try { await navigator.share({ text: textoCredenciais() }); return; } catch (_) { return; } }
       copiarCredenciais();
+    }
+    function enderecoApp() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+    let promessaQR = null;
+    function carregarQR() {
+      if (window.qrcode) return Promise.resolve();
+      if (!promessaQR) promessaQR = new Promise((ok, falha) => {
+        const sc = document.createElement('script');
+        sc.src = 'vendor/qrcode.js';
+        sc.onload = ok;
+        sc.onerror = () => { promessaQR = null; falha(new Error('qr')); };
+        document.head.appendChild(sc);
+      });
+      return promessaQR;
+    }
+    // Imagem com o QR code do endereço da app (o QR só leva o endereço; utilizador e palavra-passe vão escritos por baixo)
+    async function desenharImagemQR() {
+      await carregarQR();
+      const c = credenciaisCriadas;
+      const qr = qrcode(0, 'M');
+      qr.addData(enderecoApp());
+      qr.make();
+      const n = qr.getModuleCount(), m = 16, margem = 4 * m;
+      const lado = n * m + margem * 2;
+      const alturaTexto = 150;
+      const largura = Math.max(lado, 620), dxq = (largura - lado) / 2;
+      const cv = document.createElement('canvas');
+      cv.width = largura; cv.height = lado + alturaTexto + 60;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = '#0f172a'; g.textAlign = 'center';
+      g.font = 'bold 30px sans-serif';
+      g.fillText('SIP — Acesso à aplicação', largura / 2, 42);
+      g.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(dxq + margem + k * m, 60 + margem + r * m, m, m);
+      const y0 = 60 + lado + 10;
+      g.fillStyle = '#0f172a'; g.font = '26px sans-serif';
+      g.fillText('Utilizador: ' + c.utilizador, largura / 2, y0 + 30);
+      g.fillText('Palavra-passe provisória: ' + c.passe, largura / 2, y0 + 70);
+      g.fillStyle = '#475569'; g.font = '20px sans-serif';
+      g.fillText('Leia o código com a câmara para abrir a app', largura / 2, y0 + 112);
+      return cv;
+    }
+    async function partilharCredenciaisQR() {
+      let cv;
+      try { cv = await desenharImagemQR(); } catch (_) { mostrarToast('Não foi possível criar o QR code (precisa de internet na primeira vez).'); return; }
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      const ficheiro = new File([blob], 'acesso-sip.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [ficheiro] })) {
+        el('modalPartilhaConta').classList.remove('open');
+        try { await navigator.share({ files: [ficheiro], text: textoCredenciais() }); } catch (_) {}
+        return;
+      }
+      // Sem partilha de imagens neste navegador: mostra o QR no ecrã e descarrega a imagem
+      mostrarQRCredenciais(cv);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'acesso-sip.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      mostrarToast('Este telemóvel não permite partilhar imagens — a imagem foi descarregada.', 4000);
+    }
+    async function mostrarQRCredenciais(cvPronto) {
+      let cv = cvPronto instanceof HTMLCanvasElement ? cvPronto : null;
+      if (!cv) { try { cv = await desenharImagemQR(); } catch (_) { mostrarToast('Não foi possível criar o QR code (precisa de internet na primeira vez).'); return; } }
+      const q = el('partilhaContaQR');
+      q.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = cv.toDataURL('image/png');
+      img.alt = 'QR code de acesso';
+      img.style.cssText = 'width:100%; max-width:320px; max-height:55vh; object-fit:contain; border:1px solid #e2e8f0; border-radius:8px;';
+      q.appendChild(img);
+      q.style.display = 'block';
     }
     async function alterarConta(id, dados, msg) {
       try {
