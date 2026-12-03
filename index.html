@@ -439,6 +439,15 @@
       font-weight: 700;
     }
 
+    .ajuda-emp-link { display: block; width: 100%; margin: -2px 0 8px; padding: 4px 2px; background: none; border: 0; color: #1d4ed8; font-size: 0.8rem; text-decoration: underline; text-align: left; cursor: pointer; }
+    .colagem-corpo { font-size: 0.92rem; line-height: 1.45; color: #1e293b; }
+    .colagem-corpo .col-sec { margin: 0 0 8px; font-weight: 700; }
+    .colagem-corpo ul { margin: 0 0 10px; padding-left: 0; list-style: none; }
+    .colagem-corpo li { padding: 3px 0; }
+    .colagem-corpo .col-ok li::before { content: '✓ '; color: #16a34a; font-weight: 700; }
+    .colagem-corpo .col-falta { color: #b45309; }
+    .colagem-corpo .col-falta li::before { content: '⚠ '; }
+    .colagem-corpo .col-nota { margin: 4px 0 0; color: #475569; font-size: 0.86rem; }
     .porta-letras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .porta-letras button { flex: 1 1 0; min-width: 30px; padding: 6px 0; font-size: 0.85rem; font-weight: 600; border: 1px solid #cbd5e1; border-radius: 6px; background: #f1f5f9; color: #1e293b; cursor: pointer; }
     .porta-letras button:active { background: #dbeafe; }
@@ -1969,6 +1978,7 @@
           <div class="ajuda-emp-txt"><b>Morada da sede</b><small>Racius (precisa da denominação)</small></div>
           <button type="button" class="btn btn-accent btn-sm" onclick="abrirRacius()">Abrir Racius</button>
         </div>
+        <button type="button" class="ajuda-emp-link" onclick="procurarRacius()">Abriu "Página não encontrada"? Procurar a empresa na Racius pelo NIF-NIPC</button>
         <button type="button" class="btn btn-success ajuda-emp-colar" onclick="colarDoSICAE()">📋 Colar o que copiei</button>
         <div id="nipcConsultaInfo" class="ajuda-emp-info"></div>
         <details class="ajuda-emp-mais">
@@ -3123,6 +3133,15 @@
     </div>
   </div>
 
+  <!-- RESULTADO DO PREENCHIMENTO AUTOMÁTICO (SICAE / RACIUS / ...) -->
+  <div id="modalColagem" class="modal-bg">
+    <div class="modal-card">
+      <h3 id="colagemTitulo" style="margin:0 0 10px 0; color:#0f172a;"></h3>
+      <div id="colagemCorpo" class="colagem-corpo"></div>
+      <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="document.getElementById('modalColagem').classList.remove('open')">OK</button>
+    </div>
+  </div>
+
   <!-- CÂMARA COM MOLDURA PARA O CARTÃO -->
   <div id="camEcra" class="cam-ecra" role="dialog" aria-label="Câmara">
     <div class="cam-zona" id="camZona">
@@ -3371,345 +3390,358 @@
       "Lusitania", "CA Seguros", "Mapfre"
     ];
 
+    // Distritos, concelhos e freguesias: lista oficial da DGT (CAOP 2025)
     const GEO_PT = {
       "Aveiro": {
-        "Águeda": ["Águeda e Borralha", "Barrô e Aguada de Baixo", "Fermentelos", "Valongo do Vouga"],
-        "Albergaria-a-Velha": ["Albergaria-a-Velha e Valmaior", "Angeja", "Branca"],
-        "Anadia": ["Arcos e Mogofores", "Sangalhos", "Vilarinho do Bairro"],
-        "Arouca": ["Arouca e Burgo", "Canelas e Espiunca", "Rossas"],
-        "Aveiro": ["Aradas", "Cacia", "Esgueira", "Glória e Vera Cruz", "São Bernardo"],
-        "Espinho": ["Espinho", "Guetim", "Paramos", "Silvalde"],
-        "Estarreja": ["Avanca", "Beduído e Veiros", "Pardilhó", "Salreu"],
-        "Ílhavo": ["Gafanha da Encarnação", "Gafanha da Nazaré", "Ílhavo (São Salvador)"],
-        "Mealhada": ["Luso", "Mealhada, Ventosa do Bairro e Antes", "Pampilhosa"],
-        "Murtosa": ["Bunheiro", "Murtosa", "Torreira"],
-        "Oliveira de Azeméis": ["Carregosa", "Oliveira de Azeméis, Santiago de Riba-Ul, Ul, Macinhata da Seixa e Madail", "Vila de Cucujães"],
-        "Oliveira do Bairro": ["Oiã", "Oliveira do Bairro", "Palhaça"],
-        "Ovar": ["Esmoriz", "Maceda", "Ovar, São João, Arada e São Vicente de Pereira Jusã", "Válega"],
-        "Santa Maria da Feira": ["Fiães", "Lourosa", "Paços de Brandão", "Santa Maria da Feira, Travanca, Sanfins e Espargo", "São João de Ver"],
+        "Águeda": ["Agadão", "Aguada de Baixo", "Aguada de Cima", "Águeda", "Barrô", "Belazaima do Chão", "Borralha", "Castanheira do Vouga", "Fermentelos", "Macinhata do Vouga", "Préstimo e Macieira de Alcoba", "Recardães e Espinhel", "Travassô e Óis da Ribeira", "Trofa, Segadães e Lamas do Vouga", "Valongo do Vouga"],
+        "Albergaria-a-Velha": ["Albergaria-a-Velha e Valmaior", "Alquerubim", "Angeja", "Branca", "Ribeira de Fráguas", "São João de Loure e Frossos"],
+        "Anadia": ["Amoreira da Gândara, Paredes do Bairro e Ancas", "Arcos e Mogofores", "Avelãs de Caminho", "Avelãs de Cima", "Moita", "Sangalhos", "São Lourenço do Bairro", "Tamengos, Aguim e Óis do Bairro", "Vila Nova de Monsarros", "Vilarinho do Bairro"],
+        "Arouca": ["Alvarenga", "Arouca e Burgo", "Cabreiros e Albergaria da Serra", "Canelas e Espiunca", "Chave", "Covelo de Paivó e Janarde", "Escariz", "Fermedo", "Mansores", "Moldes", "Rossas", "Santa Eulália", "São Miguel do Mato", "Tropeço", "Urrô", "Várzea"],
+        "Aveiro": ["Aradas", "Cacia", "Eixo e Eirol", "Esgueira", "Glória e Vera Cruz", "Oliveirinha", "Requeixo, Nossa Senhora de Fátima e Nariz", "Santa Joana", "São Bernardo", "São Jacinto"],
+        "Castelo de Paiva": ["Bairros", "Fornos", "Paraíso", "Pedorido", "Raiva", "Real", "Santa Maria de Sardoura", "São Martinho de Sardoura", "Sobrado"],
+        "Espinho": ["Anta", "Espinho", "Guetim", "Paramos", "Silvalde"],
+        "Estarreja": ["Avanca", "Beduído", "Canelas e Fermelã", "Pardilhó", "Salreu", "Veiros"],
+        "Ílhavo": ["Gafanha da Encarnação", "Gafanha da Nazaré", "Gafanha do Carmo", "Ílhavo (São Salvador)"],
+        "Mealhada": ["Antes", "Barcouço", "Casal Comba", "Luso", "Mealhada", "Pampilhosa", "Vacariça", "Ventosa do Bairro"],
+        "Murtosa": ["Bunheiro", "Monte", "Murtosa", "Torreira"],
+        "Oliveira de Azeméis": ["Carregosa", "Cesar", "Fajões", "Loureiro", "Macieira de Sarnes", "Nogueira do Cravo", "Oliveira de Azeméis, Santiago de Riba-Ul, Ul, Macinhata da Seixa e Madail", "Ossela", "Pindelo", "Pinheiro da Bemposta, Travanca e Palmaz", "São Martinho da Gândara", "São Roque", "Vila de Cucujães"],
+        "Oliveira do Bairro": ["Bustos, Troviscal e Mamarrosa", "Oiã", "Oliveira do Bairro", "Palhaça"],
+        "Ovar": ["Arada", "Cortegaça", "Esmoriz", "Maceda", "Ovar", "São João", "São Vicente de Pereira Jusã", "Válega"],
+        "Santa Maria da Feira": ["Argoncilhe", "Arrifana", "Caldas de São Jorge", "Canedo", "Escapães", "Fiães", "Fornos", "Gião", "Guisande", "Lobão", "Louredo", "Lourosa", "Milheirós de Poiares", "Mosteirô", "Mozelos", "Nogueira da Regedoura", "Paços de Brandão", "Pigeiros", "Rio Meão", "Romariz", "Sanguedo", "Santa Maria da Feira, Travanca, Sanfins e Espargo", "Santa Maria de Lamas", "São João de Ver", "São Miguel de Souto", "São Paio de Oleiros", "Vale", "Vila Maior"],
         "São João da Madeira": ["São João da Madeira"],
-        "Sever do Vouga": ["Sever do Vouga", "Talhadas"],
-        "Vagos": ["Gafanha da Boa Hora", "Vagos e Santo António"],
-        "Vale de Cambra": ["Roge", "São Pedro de Castelões", "Vila Chã, Codal e Vila Cova de Perrinho"]
+        "Sever do Vouga": ["Cedrim", "Couto de Esteves", "Dornelas", "Paradela", "Pessegueiro do Vouga", "Rocas do Vouga", "Sever do Vouga", "Silva Escura", "Talhadas"],
+        "Vagos": ["Calvão", "Covão do Lobo", "Fonte de Angeão", "Gafanha da Boa Hora", "Ouca", "Ponte de Vagos", "Santa Catarina", "Santo André de Vagos", "Santo António", "Sosa", "Vagos"],
+        "Vale de Cambra": ["Arões", "Cepelos", "Junqueira", "Macieira de Cambra", "Roge", "São Pedro de Castelões", "Vila Chã, Codal e Vila Cova de Perrinho"]
       },
       "Beja": {
-        "Aljustrel": ["Aljustrel e Rio de Moinhos", "Ervidel", "Messejana"],
-        "Almodôvar": ["Almodôvar e Graça dos Padrões", "Santa Cruz", "São Barnabé"],
+        "Aljustrel": ["Aljustrel", "Ervidel", "Messejana", "Rio de Moinhos", "São João de Negrilhos"],
+        "Almodôvar": ["Aldeia dos Fernandes", "Almodôvar", "Gomes Aires", "Rosário", "Santa Clara-a-Nova", "Santa Cruz", "São Barnabé", "Senhora da Graça dos Padrões"],
+        "Alvito": ["Alvito", "Vila Nova da Baronia"],
         "Barrancos": ["Barrancos"],
-        "Beja": ["Baleizão", "Beja (Salvador e Santa Maria da Feira)", "Santiago Maior e São João Baptista"],
-        "Castro Verde": ["Castro Verde e Casével", "Entradas"],
-        "Cuba": ["Cuba", "Faro do Alentejo", "Vila Alva"],
-        "Ferreira do Alentejo": ["Ferreira do Alentejo e Canhestros", "Odivelas"],
-        "Mértola": ["Mértola", "São Miguel do Pinheiro, São Pedro de Solis e São Sebastião dos Carros"],
-        "Moura": ["Amareleja", "Moura (Santo Agostinho e São João Baptista) e Santo Amador"],
-        "Odemira": ["São Luís", "São Salvador e Santa Maria", "São Teotónio", "Vila Nova de Milfontes"],
-        "Ourique": ["Ourique", "Santana da Serra"],
-        "Serpa": ["Pias", "Serpa (Salvador e Santa Maria)", "Vila Nova de São Bento e Vale de Vargo"],
-        "Vidigueira": ["Pedrógão", "Vidigueira", "Vila de Frades"]
+        "Beja": ["Albernoa e Trindade", "Baleizão", "Beja (Salvador e Santa Maria da Feira)", "Beja (Santiago Maior e São João Baptista)", "Beringel", "Cabeça Gorda", "Nossa Senhora das Neves", "Salvada e Quintos", "Santa Clara de Louredo", "Santa Vitória e Mombeja", "São Matias", "Trigaches e São Brissos"],
+        "Castro Verde": ["Castro Verde e Casével", "Entradas", "Santa Bárbara de Padrões", "São Marcos da Ataboeira"],
+        "Cuba": ["Cuba", "Faro do Alentejo", "Vila Alva", "Vila Ruiva"],
+        "Ferreira do Alentejo": ["Alfundão", "Canhestros", "Ferreira do Alentejo", "Figueira dos Cavaleiros", "Odivelas", "Peroguarda"],
+        "Mértola": ["Alcaria Ruiva", "Corte do Pinto", "Espírito Santo", "Mértola", "Santana de Cambas", "São João dos Caldeireiros", "São Miguel do Pinheiro, São Pedro de Solis e São Sebastião dos Carros"],
+        "Moura": ["Amareleja", "Moura (Santo Agostinho e São João Baptista) e Santo Amador", "Póvoa de São Miguel", "Safara", "Santo Aleixo da Restauração", "Sobral da Adiça"],
+        "Odemira": ["Bicos", "Boavista dos Pinheiros", "Colos", "Longueira/Almograve", "Luzianes-Gare", "Relíquias", "Sabóia", "Santa Clara-a-Velha", "São Luís", "São Martinho das Amoreiras", "São Salvador e Santa Maria", "São Teotónio", "Vale de Santiago", "Vila Nova de Milfontes"],
+        "Ourique": ["Garvão", "Ourique", "Panoias e Conceição", "Santa Luzia", "Santana da Serra"],
+        "Serpa": ["Brinches", "Pias", "Serpa (Salvador e Santa Maria)", "Vale de Vargo", "Vila Nova de São Bento", "Vila Verde de Ficalho"],
+        "Vidigueira": ["Pedrógão", "Selmes", "Vidigueira", "Vila de Frades"]
       },
       "Braga": {
-        "Amares": ["Amares e Figueiredo", "Caldelas, Sequeiros e Paranhos", "Ferreiros, Prozelo e Besteiros"],
-        "Barcelos": ["Arcozelo", "Barcelos, Vila Boa e Vila Frescainha (São Martinho e São Pedro)", "Carapeços", "Rio Covo (Santa Eugénia)"],
-        "Braga": ["Braga (Maximinos, Sé e Cividade)", "Braga (São José de São Lázaro e São João do Souto)", "Braga (São Vicente)", "Gualtar", "Nogueira, Fraião e Lamaçães", "Real, Dume e Semelhe", "São Victor"],
-        "Cabeceiras de Basto": ["Cabeceiras de Basto", "Refojos de Basto, Outeiro e Painzela"],
-        "Celorico de Basto": ["Britelo, Gémeos e Ourilhe", "Fervença"],
-        "Esposende": ["Apúlia e Fão", "Esposende, Marinhas e Gandra", "Forjães"],
-        "Fafe": ["Fafe", "Golães", "Silvares (São Martinho)"],
-        "Guimarães": ["Azurém", "Caldelas", "Costa", "Creixomil", "Lordelo", "Moreira de Cónegos", "Oliveira, São Paio e São Sebastião", "Ponte", "São Torcato", "Urgezes"],
-        "Póvoa de Lanhoso": ["Póvoa de Lanhoso (Nossa Senhora do Amparo)", "Taíde"],
-        "Terras de Bouro": ["Campo do Gerês", "Rio Caldo", "Vilar da Veiga"],
-        "Vieira do Minho": ["Caniçada e Soengas", "Rossas", "Vieira do Minho"],
-        "Vila Nova de Famalicão": ["Antas e Abade de Vermoim", "Joane", "Lousado", "Ribeirão", "Vila Nova de Famalicão e Calendário"],
-        "Vila Verde": ["Vila Verde e Barbudo", "Prado (São Miguel)"]
+        "Amares": ["Amares e Figueiredo", "Barreiros", "Bico", "Bouro (Santa Maria)", "Bouro (Santa Marta)", "Caires", "Caldelas, Sequeiros e Paranhos", "Carrazedo", "Dornelas", "Ferreiros, Prozelo e Besteiros", "Fiscal", "Goães", "Lago", "Rendufe", "Torre e Portela", "Vilela, Seramil e Paredes Secas"],
+        "Barcelos": ["Abade de Neiva", "Aborim", "Adães", "Airó", "Aldreu", "Alheira e Igreja Nova", "Alvelos", "Alvito (São Pedro e São Martinho) e Couto", "Arcozelo", "Areias", "Areias de Vilar e Encourados", "Balugães", "Barcelinhos", "Barcelos", "Barqueiros", "Cambeses", "Campo e Tamel (São Pedro Fins)", "Carapeços", "Carreira e Fonte Coberta", "Carvalhal", "Carvalhas", "Chorente, Góios, Courel, Pedra Furada e Gueral", "Cossourado", "Creixomil e Mariz", "Cristelo", "Durrães e Tregosa", "Fornelos", "Fragoso", "Galegos (Santa Maria)", "Galegos (São Martinho)", "Gamil e Midões", "Gilmonde", "Lama", "Lijó", "Macieira de Rates", "Manhente", "Martim", "Milhazes, Vilar de Figos e Faria", "Moure", "Negreiros e Chavão", "Oliveira", "Palme", "Panque", "Paradela", "Pereira", "Perelhal", "Pousa", "Quintiães e Aguiar", "Remelhe", "Rio Covo (Santa Eugénia)", "Rio Covo (Santa Eulália)", "Roriz", "Sequeade e Bastuço (São João e Santo Estevão)", "Silva", "Silveiros", "Tamel (Santa Leocádia) e Vilar do Monte", "Tamel (São Veríssimo)", "Ucha", "Várzea", "Viatodos, Grimancelos, Minhotães e Monte de Fralães", "Vila Boa", "Vila Cova e Feitos", "Vila Frescainha (São Martinho)", "Vila Frescainha (São Pedro)", "Vila Seca"],
+        "Braga": ["Adaúfe", "Arentim e Cunha", "Braga (Maximinos, Sé e Cividade)", "Braga (São José de São Lázaro e São João do Souto)", "Braga (São Vicente)", "Braga (São Vítor)", "Cabreiros e Passos (São Julião)", "Celeirós, Aveleda e Vimieiro", "Crespos e Pousada", "Escudeiros e Penso (Santo Estêvão e São Vicente)", "Espinho", "Esporões", "Este (São Pedro e São Mamede)", "Ferreiros e Gondizalves", "Figueiredo", "Gualtar", "Guisande e Oliveira (São Pedro)", "Lamas", "Lomar e Arcos", "Merelim (São Paio), Panoias e Parada de Tibães", "Merelim (São Pedro) e Frossos", "Mire de Tibães", "Morreira e Trandeiras", "Nogueira, Fraião e Lamaçães", "Nogueiró e Tenões", "Padim da Graça", "Palmeira", "Pedralva", "Priscos", "Real, Dume e Semelhe", "Ruilhe", "Santa Lucrécia de Algeriz e Navarra", "Sequeira", "Sobreposta", "Tadim", "Tebosa", "Vilaça e Fradelos"],
+        "Cabeceiras de Basto": ["Abadim", "Alvite e Passos", "Arco de Baúlhe e Vila Nune", "Basto", "Bucos", "Cabeceiras de Basto", "Cavez", "Faia", "Gondiães e Vilar de Cunhas", "Outeiro", "Painzela", "Pedraça", "Refojos de Basto", "Rio Douro"],
+        "Celorico de Basto": ["Agilde", "Arnóia", "Basto (São Clemente)", "Borba de Montanha", "Britelo, Gémeos e Ourilhe", "Caçarilhe e Infesta", "Canedo de Basto e Corgo", "Carvalho e Basto (Santa Tecla)", "Codeçoso", "Fervença", "Moreira do Castelo", "Rego", "Ribas", "Vale de Bouro", "Veade, Gagos e Molares"],
+        "Esposende": ["Antas", "Apúlia", "Belinho", "Curvos", "Esposende", "Fão", "Fonte Boa e Rio Tinto", "Forjães", "Gandra", "Gemeses", "Mar", "Marinhas", "Palmeira de Faro", "Vila Chã"],
+        "Fafe": ["Aboim, Felgueiras, Gontim e Pedraído", "Agrela e Serafão", "Antime e Silvares (São Clemente)", "Ardegão, Arnozela e Seidões", "Armil", "Arões (Santa Cristina)", "Arões (São Romão)", "Cepães e Fareja", "Estorãos", "Fafe", "Fornelos", "Freitas e Vila Cova", "Golães", "Medelo", "Monte e Queimadela", "Moreira do Rei e Várzea Cova", "Paços", "Quinchães", "Regadas", "Revelhe", "Ribeiros", "São Gens", "Silvares (São Martinho)", "Travassós", "Vinhós"],
+        "Guimarães": ["Abação e Gémeos", "Airão (Santa Maria)", "Airão São João", "Aldão", "Arosa e Castelões", "Atães e Rendufe", "Azurém", "Barco", "Briteiros Santo Estêvão e Donim", "Briteiros São Salvador e Briteiros Santa Leocádia", "Brito", "Caldelas", "Calvos", "Candoso (São Martinho)", "Candoso São Tiago e Mascotelos", "Conde", "Corvite", "Costa", "Creixomil", "Fermentões", "Gandarela", "Gonça", "Gondar", "Guardizela", "Infantas", "Leitões, Oleiros e Figueiredo", "Longos", "Lordelo", "Mesão Frio", "Moreira de Cónegos", "Nespereira", "Oliveira, São Paio e São Sebastião", "Pencelo", "Pinheiro", "Polvoreira", "Ponte", "Prazins (Santa Eufémia)", "Prazins Santo Tirso", "Ronfe", "Sande (São Clemente)", "Sande (São Martinho)", "Sande (Vila Nova)", "Sande São Lourenço e Balazar", "São Faustino", "São Torcato", "Selho (São Cristóvão)", "Selho (São Jorge)", "Selho São Lourenço e Gominhães", "Serzedelo", "Serzedo", "Silvares", "Souto Santa Maria, Souto São Salvador e Gondomar", "Tabuadelo", "Urgezes", "Vermil"],
+        "Póvoa de Lanhoso": ["Águas Santas e Moure", "Calvos e Frades", "Campos e Louredo", "Covelas", "Esperança e Brunhais", "Ferreiros", "Fonte Arcada e Oliveira", "Galegos", "Garfe", "Geraz do Minho", "Lanhoso", "Monsul", "Póvoa de Lanhoso (Nossa Senhora do Amparo)", "Rendufinho", "Santo Emilião", "São João de Rei", "Serzedelo", "Sobradelo da Goma", "Taíde", "Travassos", "Verim, Friande e Ajude", "Vilela"],
+        "Terras de Bouro": ["Balança", "Campo do Gerês", "Carvalheira", "Chamoim e Vilar", "Chorense e Monte", "Cibões e Brufe", "Covide", "Gondoriz", "Moimenta", "Ribeira", "Rio Caldo", "Souto", "Valdosende", "Vilar da Veiga"],
+        "Vieira do Minho": ["Anissó e Soutelo", "Anjos e Vilar do Chão", "Caniçada e Soengas", "Cantelães", "Eira Vedra", "Guilhofrei", "Louredo", "Mosteiro", "Parada de Bouro", "Pinheiro", "Rossas", "Ruivães e Campos", "Salamonde", "Tabuaças", "Ventosa e Cova", "Vieira do Minho"],
+        "Vila Nova de Famalicão": ["Antas e Abade de Vermoim", "Arnoso (Santa Maria e Santa Eulália) e Sezures", "Avidos", "Bairro", "Brufe", "Cabeçudos", "Carreira e Bente", "Castelões", "Cavalões", "Cruz", "Delães", "Esmeriz", "Fradelos", "Gavião", "Gondifelos", "Joane", "Lagoa", "Landim", "Lemenhe, Mouquim e Jesufrei", "Louro", "Lousado", "Mogege", "Nine", "Novais", "Oliveira (Santa Maria)", "Oliveira (São Mateus)", "Outiz", "Pedome", "Pousada de Saramagos", "Requião", "Riba de Ave", "Ribeirão", "Ruivães", "Seide", "Vale (São Cosme), Telhado e Portela", "Vale (São Martinho)", "Vermoim", "Vila Nova de Famalicão e Calendário", "Vilarinho das Cambas"],
+        "Vila Verde": ["Aboim da Nóbrega e Gondomar", "Atiães", "Cabanelas", "Carreiras (São Miguel) e Carreiras (Santiago)", "Cervães", "Coucieiro", "Dossãos", "Escariz (São Mamede) e Escariz (São Martinho)", "Esqueiros, Nevogilde e Travassós", "Freiriz", "Gême", "Lage", "Lanhas", "Loureira", "Marrancos e Arcozelo", "Moure", "Oleiros", "Oriz (Santa Marinha) e Oriz (São Miguel)", "Parada de Gatim", "Pico", "Pico de Regalados, Gondiães e Mós", "Ponte", "Prado (São Miguel)", "Ribeira do Neiva", "Sabariz", "Sande, Vilarinho, Barros e Gomide", "Soutelo", "Turiz", "Vade", "Valbom (São Pedro), Passô e Valbom (São Martinho)", "Valdreu", "Vila de Prado", "Vila Verde e Barbudo"],
+        "Vizela": ["Caldas de Vizela (São Miguel e São João)", "Infias", "Santa Eulália", "Tagilde", "Vizela (Santo Adrião)", "Vizela (São Paio)"]
       },
       "Bragança": {
-        "Alfândega da Fé": ["Alfândega da Fé", "Sambade"],
-        "Bragança": ["Bragança (Sé, Santa Maria e Meixedo)", "Izeda, Calvelhe e Paradinha Nova", "Castro de Avelãs"],
-        "Carrazeda de Ansiães": ["Carrazeda de Ansiães", "Linhares"],
-        "Freixo de Espada à Cinta": ["Freixo de Espada à Cinta e Mazouco", "Lagoaça e Fornos"],
-        "Macedo de Cavaleiros": ["Macedo de Cavaleiros", "Morais", "Talhas"],
-        "Miranda do Douro": ["Miranda do Douro", "Sendim e Atenor"],
-        "Mirandela": ["Mirandela", "Torre de Dona Chama"],
-        "Mogadouro": ["Mogadouro, Valverde, Vilar de Rei e Brunhoso", "Bemposta"],
-        "Torre de Moncorvo": ["Torre de Moncorvo", "Felgar e Souto da Velha"],
-        "Vila Flor": ["Vila Flor e Nabo", "Samões"],
-        "Vimioso": ["Vimioso", "Argozelo"],
-        "Vinhais": ["Vinhais", "Soeira"]
+        "Alfândega da Fé": ["Agrobom, Saldonha e Vale Pereiro", "Alfândega da Fé", "Cerejais", "Eucisia, Gouveia e Valverde", "Ferradosa e Sendim da Serra", "Gebelim e Soeima", "Parada e Sendim da Ribeira", "Pombal e Vales", "Sambade", "Vilar Chão", "Vilarelhos", "Vilares de Vilariça"],
+        "Bragança": ["Alfaião", "Aveleda e Rio de Onor", "Babe", "Baçal", "Carragosa", "Castrelos e Carrazedo", "Castro de Avelãs", "Coelhoso", "Donai", "Espinhosela", "França", "Gimonde", "Gondesende", "Gostei", "Grijó de Parada", "Izeda, Calvelhe e Paradinha Nova", "Macedo do Mato", "Mós", "Nogueira", "Outeiro", "Parada e Faílde", "Parâmio", "Pinela", "Quintanilha", "Quintela de Lampaças", "Rabal", "Rebordainhos e Pombares", "Rebordãos", "Rio Frio e Milhão", "Salsas", "Samil", "Santa Comba de Rossas", "São Julião de Palácios e Deilão", "São Pedro de Sarracenos", "Sé, Santa Maria e Meixedo", "Sendas", "Serapicos", "Sortes", "Zoio"],
+        "Carrazeda de Ansiães": ["Amedo e Zedes", "Belver e Mogo de Malta", "Carrazeda de Ansiães", "Castanheiro do Norte e Ribalonga", "Fonte Longa", "Lavandeira, Beira Grande e Selores", "Linhares", "Marzagão", "Parambos", "Pereiros", "Pinhal do Norte", "Pombal", "Seixo de Ansiães", "Vilarinho da Castanheira"],
+        "Freixo de Espada à Cinta": ["Freixo de Espada à Cinta e Mazouco", "Lagoaça e Fornos", "Ligares", "Poiares"],
+        "Macedo de Cavaleiros": ["Ala e Vilarinho do Monte", "Amendoeira", "Arcas", "Bornes e Burga", "Carrapatas", "Castelãos e Vilar do Monte", "Chacim", "Cortiços", "Corujas", "Espadanedo, Edroso, Murçós e Soutelo Mourisco", "Ferreira", "Grijó", "Lagoa", "Lamalonga", "Lamas", "Lombo", "Macedo de Cavaleiros", "Morais", "Olmos", "Peredo", "Podence e Santa Combinha", "Salselas", "Sezulfe", "Talhas", "Talhinhas e Bagueixe", "Vale Benfeito", "Vale da Porca", "Vale de Prados", "Vilarinho de Agrochão", "Vinhas"],
+        "Miranda do Douro": ["Constantim e Cicouro", "Duas Igrejas", "Genísio", "Ifanes e Paradela", "Malhadas", "Miranda do Douro", "Palaçoulo", "Picote", "Póvoa", "São Martinho de Angueira", "Sendim e Atenor", "Silva e Águas Vivas", "Vila Chã de Braciosa"],
+        "Mirandela": ["Abambres", "Abreiro", "Aguieiras", "Alvites", "Avantos e Romeu", "Avidagos, Navalho e Pereira", "Barcel, Marmelos e Valverde da Gestosa", "Bouça", "Cabanelas", "Caravelas", "Carvalhais", "Cedães", "Cobro", "Fradizela", "Franco e Vila Boa", "Frechas", "Freixeda e Vila Verde", "Lamas de Orelhão", "Mascarenhas", "Mirandela", "Múrias", "Passos", "São Pedro Velho", "São Salvador", "Suçães", "Torre de Dona Chama", "Vale de Asnes", "Vale de Gouvinhas", "Vale de Salgueiro", "Vale de Telhas"],
+        "Mogadouro": ["Azinhoso", "Bemposta", "Bruçó", "Brunhoso", "Brunhozinho, Castanheira e Sanhoane", "Castelo Branco", "Castro Vicente", "Meirinhos", "Mogadouro, Valverde, Vale de Porco e Vilar de Rei", "Paradela", "Penas Roias", "Peredo da Bemposta", "Remondes e Soutelo", "Saldanha", "São Martinho do Peso", "Tó", "Travanca", "Urrós", "Vale da Madre", "Vila de Ala", "Vilarinho dos Galegos e Ventozelo"],
+        "Torre de Moncorvo": ["Açoreira", "Adeganha e Cardanha", "Cabeça Boa", "Carviçais", "Castedo", "Felgar e Souto da Velha", "Felgueiras e Maçores", "Horta da Vilariça", "Larinho", "Lousa", "Mós", "Torre de Moncorvo", "Urros e Peredo dos Castelhanos"],
+        "Vila Flor": ["Assares e Lodões", "Benlhevai", "Candoso e Carvalho de Egas", "Freixiel", "Roios", "Samões", "Sampaio", "Santa Comba de Vilariça", "Seixo de Manhoses", "Trindade", "Vale Frechoso", "Valtorno e Mourão", "Vila Flor e Nabo", "Vilas Boas e Vilarinho das Azenhas"],
+        "Vimioso": ["Algoso, Campo de Víboras e Uva", "Argozelo", "Caçarelhos e Angueira", "Carção", "Matela", "Pinelo", "Santulhão", "Vale de Frades e Avelanoso", "Vilar Seco", "Vimioso"],
+        "Vinhais": ["Agrochão", "Candedo", "Celas", "Curopos e Vale de Janeiro", "Edral", "Edrosa", "Ervedosa", "Moimenta e Montouto", "Nunes e Ousilhão", "Paçó", "Penhas Juntas", "Quirás e Pinheiro Novo", "Rebordelo", "Santalha", "Sobreiro de Baixo e Alvaredos", "Soeira, Fresulfe e Mofreita", "Travanca e Santa Cruz", "Tuizelo", "Vale das Fontes", "Vila Boa de Ousilhão", "Vila Verde", "Vilar de Lomba e São Jomil", "Vilar de Ossos", "Vilar de Peregrinos", "Vilar Seco de Lomba", "Vinhais"]
       },
       "Castelo Branco": {
-        "Belmonte": ["Belmonte e Colmeal da Torre", "Caria"],
-        "Castelo Branco": ["Alcains", "Castelo Branco", "Malpica do Tejo", "São Vicente da Beira"],
-        "Covilhã": ["Boidobra", "Covilhã e Canhoso", "Paul", "Teixoso e Sarzedo", "Tortosendo"],
-        "Fundão": ["Alpedrinha", "Fundão, Gonçalves, Janeiro de Cima e Vale de Prazeres", "Soalheira"],
-        "Idanha-a-Nova": ["Idanha-a-Nova e Alcafozes", "Monsanto e Idanha-a-Velha", "Penha Garcia"],
-        "Oleiro": ["Estreito - Vilar Barroco", "Oleiro"],
-        "Penamacor": ["Penamacor", "Aldeia do Bispo, Águas e Aldeia de João Pires"],
-        "Proença-a-Nova": ["Proença-a-Nova e Peral", "Sobreira Formosa e Alvito da Beira"],
-        "Sertã": ["Cernache do Bonjardim, Nesperal e Palhais", "Sertã"],
-        "Vila de Rei": ["Fundada", "Vila de Rei"],
-        "Vila Velha de Ródão": ["Fratel", "Vila Velha de Ródão"]
+        "Belmonte": ["Belmonte", "Caria", "Colmeal da Torre", "Inguias", "Maçainhas"],
+        "Castelo Branco": ["Alcains", "Almaceda", "Benquerenças", "Castelo Branco", "Cebolais de Cima e Retaxo", "Escalos de Baixo", "Escalos de Cima", "Freixial e Juncal do Campo", "Lardosa", "Louriçal do Campo", "Lousa", "Malpica do Tejo", "Mata", "Monforte da Beira", "Ninho do Açor", "Póvoa de Rio de Moinhos e Cafede", "Salgueiro do Campo", "Santo André das Tojeiras", "São Vicente da Beira", "Sarzedas", "Sobral do Campo", "Tinalhas"],
+        "Covilhã": ["Aldeia de São Francisco de Assis", "Barco", "Boidobra", "Cantar-Galo", "Casegas", "Cortes do Meio", "Coutada", "Covilhã e Canhoso", "Dominguizo", "Erada", "Ferro", "Orjais", "Ourondo", "Paul", "Peraboa", "Peso", "São Jorge da Beira", "Sobral de São Miguel", "Teixoso e Sarzedo", "Tortosendo", "Unhais da Serra", "Vale Formoso e Aldeia do Souto", "Vales do Rio", "Verdelhos", "Vila do Carvalho"],
+        "Fundão": ["Alcaide", "Alcaria", "Alcongosta", "Alpedrinha", "Barroca", "Bogas de Cima", "Capinha", "Castelejo", "Castelo Novo", "Enxames", "Fatela", "Fundão, Valverde, Donas, Aldeia de Joanes e Aldeia Nova do Cabo", "Janeiro de Cima e Bogas de Baixo", "Lavacolhos", "Orca", "Pêro Viseu", "Póvoa de Atalaia e Atalaia do Campo", "Silvares", "Soalheira", "Souto da Casa", "Telhado", "Três Povos", "Vale de Prazeres e Mata da Rainha"],
+        "Idanha-a-Nova": ["Aldeia de Santa Margarida", "Idanha-a-Nova e Alcafozes", "Ladoeiro", "Medelim", "Monfortinho e Salvaterra do Extremo", "Monsanto e Idanha-a-Velha", "Oledo", "Penha Garcia", "Proença-a-Velha", "Rosmaninhal", "São Miguel de Acha", "Toulões", "Zebreira e Segura"],
+        "Oleiros": ["Álvaro", "Cambas", "Estreito-Vilar Barroco", "Isna", "Madeirã", "Mosteiro", "Oleiros-Amieira", "Orvalho", "Sarnadas de São Simão", "Sobral"],
+        "Penamacor": ["Aldeia do Bispo, Águas e Aldeia de João Pires", "Aranhas", "Benquerença", "Meimão", "Meimoa", "Pedrógão de São Pedro e Bemposta", "Penamacor", "Salvador", "Vale da Senhora da Póvoa"],
+        "Proença-a-Nova": ["Montes da Senhora", "Proença-a-Nova e Peral", "São Pedro do Esteval", "Sobreira Formosa e Alvito da Beira"],
+        "Sertã": ["Cabeçudo", "Carvalhal", "Castelo", "Cernache do Bonjardim, Nesperal e Palhais", "Cumeada e Marmeleiro", "Ermida e Figueiredo", "Pedrógão Pequeno", "Sertã", "Troviscal", "Várzea dos Cavaleiros"],
+        "Vila de Rei": ["Fundada", "São João do Peso", "Vila de Rei"],
+        "Vila Velha de Ródão": ["Fratel", "Perais", "Sarnadas de Ródão", "Vila Velha de Ródão"]
       },
       "Coimbra": {
-        "Arganil": ["Arganil", "Coja e Barril de Alva", "Piódão"],
-        "Cantanhede": ["Cantanhede e Pocariça", "Murtede", "Tocha"],
-        "Coimbra": ["Almalaguês", "Coimbra (Sé Nova, Santa Cruz, Almedina e São Bartolomeu)", "Eiras e São Paulo de Frades", "Santo António dos Olivais", "São Martinho do Bispo e Ribeira de Frades", "Taveiro, Ameal e Arzila"],
-        "Condeixa-a-Nova": ["Condeixa-a-Nova e Condeixa-a-Velha", "Ega"],
-        "Figueira da Foz": ["Buarcos e São Julião", "Ferreira-a-Nova", "Paião", "Quiaios", "Tavarede"],
-        "Góis": ["Alvares", "Góis"],
-        "Lousã": ["Lousã e Vilarinho", "Serpins"],
-        "Mira": ["Mira", "Praia de Mira"],
-        "Miranda do Corvo": ["Miranda do Corvo", "Semide e Rio Vide"],
-        "Montemor-o-Velho": ["Montemor-o-Velho e Gatões", "Pereira", "Tentúgal"],
-        "Oliveira do Hospital": ["Lagares da Beira", "Oliveira do Hospital e São Paio de Gramaços", "Tábua"],
-        "Pampilhosa da Serra": ["Pampilhosa da Serra", "Unhais-o-Velho"],
-        "Penacova": ["Figueira de Lorvão", "Penacova"],
-        "Penela": ["Penela (Santa Eufémia e São Miguel)", "Espinhal"],
-        "Soure": ["Granja do Ulmeiro", "Soure"],
-        "Tábua": ["Espariz e Sinde", "Midões", "Tábua"],
-        "Vila Nova de Poiares": ["Poiares (Santo André)", "São Miguel de Poiares"]
+        "Arganil": ["Arganil", "Benfeita", "Celavisa", "Cepos e Teixeira", "Cerdeira e Moura da Serra", "Côja e Barril de Alva", "Folques", "Piódão", "Pomares", "Pombeiro da Beira", "São Martinho da Cortiça", "Sarzedo", "Secarias", "Vila Cova de Alva e Anseriz"],
+        "Cantanhede": ["Ançã", "Cadima", "Cantanhede", "Cordinhã", "Covões e Camarneira", "Febres", "Murtede", "Ourentã", "Pocariça", "Portunhos e Outil", "Sanguinheira", "São Caetano", "Sepins e Bolho", "Tocha", "Vilamar e Corticeiro de Cima"],
+        "Coimbra": ["Almalaguês", "Antuzede e Vil de Matos", "Assafarge e Antanhol", "Brasfemes", "Ceira", "Cernache", "Coimbra (Sé Nova, Santa Cruz, Almedina e São Bartolomeu)", "Eiras e São Paulo de Frades", "Santa Clara e Castelo Viegas", "Santo António dos Olivais", "São João do Campo", "São Martinho de Árvore e Lamarosa", "São Martinho do Bispo e Ribeira de Frades", "São Silvestre", "Souselas e Botão", "Taveiro, Ameal e Arzila", "Torres do Mondego", "Trouxemil e Torre de Vilela"],
+        "Condeixa-a-Nova": ["Anobra", "Condeixa-a-Velha e Condeixa-a-Nova", "Ega", "Furadouro", "Sebal e Belide", "Vila Seca e Bem da Fé", "Zambujal"],
+        "Figueira da Foz": ["Alhadas", "Alqueidão", "Bom Sucesso", "Brenha", "Buarcos", "Ferreira-a-Nova", "Lavos", "Maiorca", "Marinha das Ondas", "Moinhos da Gândara", "Paião", "Quiaios", "Santana", "São Julião da Figueira da Foz", "São Pedro", "Tavarede", "Vila Verde"],
+        "Góis": ["Alvares", "Cadafaz e Colmeal", "Góis", "Vila Nova do Ceira"],
+        "Lousã": ["Foz de Arouce e Casal de Ermio", "Gândaras", "Lousã", "Serpins", "Vilarinho"],
+        "Mira": ["Carapelhos", "Mira", "Praia de Mira", "Seixo"],
+        "Miranda do Corvo": ["Lamas", "Miranda do Corvo", "Semide e Rio Vide", "Vila Nova"],
+        "Montemor-o-Velho": ["Abrunheira, Verride e Vila Nova da Barca", "Arazede", "Carapinheira", "Ereira", "Liceia", "Meãs do Campo", "Montemor-o-Velho e Gatões", "Pereira", "Santo Varão", "Seixo de Gatões", "Tentúgal"],
+        "Oliveira do Hospital": ["Aldeia das Dez", "Alvoco das Várzeas", "Avô", "Bobadela", "Ervedal", "Lagares", "Lagos da Beira e Lajeosa", "Lourosa", "Meruge", "Nogueira do Cravo", "Oliveira do Hospital e São Paio de Gramaços", "Penalva de Alva e São Sebastião da Feira", "Santa Ovaia e Vila Pouca da Beira", "São Gião", "Seixo da Beira", "Travanca de Lagos", "Vila Franca da Beira"],
+        "Pampilhosa da Serra": ["Cabril", "Dornelas do Zêzere", "Fajão-Vidual", "Janeiro de Baixo", "Pampilhosa da Serra", "Pessegueiro", "Portela do Fojo-Machio", "Unhais-o-Velho"],
+        "Penacova": ["Carvalho", "Figueira de Lorvão", "Friúmes e Paradela", "Lorvão", "Oliveira do Mondego e Travanca do Mondego", "Penacova", "São Pedro de Alva e São Paio de Mondego", "Sazes do Lorvão"],
+        "Penela": ["Cumeeira", "Espinhal", "Podentes", "São Miguel, Santa Eufémia e Rabaçal"],
+        "Soure": ["Alfarelos", "Degracias e Pombalinho", "Figueiró do Campo", "Gesteira e Brunhós", "Granja do Ulmeiro", "Samuel", "Soure", "Tapéus", "Vila Nova de Anços", "Vinha da Rainha"],
+        "Tábua": ["Ázere e Covelo", "Candosa", "Carapinha", "Covas e Vila Nova de Oliveirinha", "Espariz e Sinde", "Midões", "Mouronho", "Pinheiro de Coja e Meda de Mouros", "Póvoa de Midões", "São João da Boa Vista", "Tábua"],
+        "Vila Nova de Poiares": ["Arrifana", "Lavegadas", "Poiares (Santo André)", "São Miguel de Poiares"]
       },
       "Évora": {
-        "Alandroal": ["Alandroal (Nossa Senhora da Conceição), São Brás dos Matos (Mina do Bugalho) e Juromenha", "Terena (São Pedro)"],
-        "Arraiolos": ["Arraiolos", "Vimieiro"],
-        "Borba": ["Borba (Matriz)", "Borba (São Bartolomeu)"],
-        "Estremoz": ["Estremoz (Santa Maria e Santo André)", "Évora Monte (Santa Maria)", "Veiros"],
-        "Évora": ["Bacelo e Senhora da Saúde", "Évora (São Mamede, Sé, São Pedro e Santo Antão)", "Malagueira e Horta das Figueiras", "Nossa Senhora da Graça do Divor"],
-        "Montemor-o-Novo": ["Cabrela", "Nossa Senhora da Vila, Nossa Senhora do Bispo e Silveiras"],
-        "Mora": ["Cabeção", "Mora", "Pavia"],
-        "Mourão": ["Granja", "Mourão"],
-        "Portel": ["Portel", "Vera Cruz"],
-        "Redondo": ["Redondo", "Montoito"],
-        "Reguengos de Monsaraz": ["Monsaraz", "Reguengos de Monsaraz"],
-        "Vendas Novas": ["Vendas Novas"],
-        "Viana do Alentejo": ["Alcáçovas", "Viana do Alentejo"],
-        "Vila Viçosa": ["Nossa Senhora da Conceição e São Bartolomeu", "Pardais"]
+        "Alandroal": ["Alandroal (Nossa Senhora da Conceição), São Brás dos Matos (Mina do Bugalho) e Juromenha (Nossa Senhora do Loreto)", "Capelins (Santo António)", "Santiago Maior", "Terena (São Pedro)"],
+        "Arraiolos": ["Arraiolos", "Gafanhoeira (São Pedro)", "Igrejinha", "Sabugueiro", "São Gregório e Santa Justa", "Vimieiro"],
+        "Borba": ["Borba (Matriz)", "Borba (São Bartolomeu)", "Orada", "Rio de Moinhos"],
+        "Estremoz": ["Ameixial (Santa Vitória e São Bento)", "Arcos", "Estremoz (Santa Maria e Santo André)", "Évora Monte (Santa Maria)", "Glória", "São Bento do Cortiço e Santo Estêvão", "São Domingos de Ana Loura", "São Lourenço de Mamporcão e São Bento de Ana Loura", "Veiros"],
+        "Évora": ["Bacelo e Senhora da Saúde", "Canaviais", "Évora (São Mamede, Sé, São Pedro e Santo Antão)", "Malagueira e Horta das Figueiras", "Nossa Senhora da Graça do Divor", "Nossa Senhora da Tourega e Nossa Senhora de Guadalupe", "Nossa Senhora de Machede", "São Bento do Mato", "São Manços e São Vicente do Pigeiro", "São Miguel de Machede", "São Sebastião da Giesteira e Nossa Senhora da Boa Fé", "Torre de Coelheiros"],
+        "Montemor-o-Novo": ["Cabrela", "Ciborro", "Cortiçadas de Lavre", "Foros de Vale de Figueira", "Lavre", "Nossa Senhora da Vila", "Nossa Senhora do Bispo", "Santiago do Escoural", "São Cristóvão", "Silveiras"],
+        "Mora": ["Brotas", "Cabeção", "Mora", "Pavia"],
+        "Mourão": ["Granja", "Luz", "Mourão"],
+        "Portel": ["Alqueva", "Amieira", "Monte do Trigo", "Oriola", "Portel", "Santana", "São Bartolomeu do Outeiro", "Vera Cruz"],
+        "Redondo": ["Montoito", "Redondo"],
+        "Reguengos de Monsaraz": ["Campo e Campinho", "Corval", "Monsaraz", "Reguengos de Monsaraz"],
+        "Vendas Novas": ["Landeira", "Vendas Novas"],
+        "Viana do Alentejo": ["Aguiar", "Alcáçovas", "Viana do Alentejo"],
+        "Vila Viçosa": ["Bencatel", "Ciladas", "Nossa Senhora da Conceição e São Bartolomeu", "Pardais"]
       },
       "Faro": {
         "Albufeira": ["Albufeira e Olhos de Água", "Ferreiras", "Guia", "Paderne"],
-        "Alcoutim": ["Alcoutim e Pereiro", "Martim Longo"],
-        "Aljezur": ["Aljezur", "Odeceixe", "Rogil"],
-        "Castro Marim": ["Altura", "Castro Marim"],
-        "Faro": ["Conceição e Estoi", "Faro (Sé e São Pedro)", "Montenegro", "Santa Bárbara de Nexe"],
-        "Lagoa": ["Carvoeiro", "Estômbar e Parchal", "Ferragudo", "Lagoa e Carvoeiro", "Porches"],
-        "Lagos": ["Luz", "Odiáxere", "São Gonçalo de Lagos"],
-        "Loulé": ["Almancil", "Alte", "Boliqueime", "Loulé (São Clemente)", "Loulé (São Sebastião)", "Quarteira"],
-        "Monchique": ["Marmelete", "Monchique"],
-        "Olhão": ["Moncarapacho e Fuzeta", "Olhão", "Pechão", "Quelfes"],
+        "Alcoutim": ["Alcoutim e Pereiro", "Giões", "Martim Longo", "Vaqueiros"],
+        "Aljezur": ["Aljezur", "Bordeira", "Odeceixe", "Rogil"],
+        "Castro Marim": ["Altura", "Azinhal", "Castro Marim", "Odeleite"],
+        "Faro": ["Conceição", "Estoi", "Faro (Sé e São Pedro)", "Montenegro", "Santa Bárbara de Nexe"],
+        "Lagoa": ["Estômbar e Parchal", "Ferragudo", "Lagoa e Carvoeiro", "Porches"],
+        "Lagos": ["Barão de São João", "Bensafrim", "Luz", "Odiáxere", "São Gonçalo de Lagos"],
+        "Loulé": ["Almancil", "Alte", "Ameixial", "Benafim", "Boliqueime", "Loulé (São Clemente)", "Loulé (São Sebastião)", "Quarteira", "Querença", "Salir", "Tôr"],
+        "Monchique": ["Alferce", "Marmelete", "Monchique"],
+        "Olhão": ["Fuseta", "Moncarapacho", "Olhão", "Pechão", "Quelfes"],
         "Portimão": ["Alvor", "Mexilhoeira Grande", "Portimão"],
         "São Brás de Alportel": ["São Brás de Alportel"],
-        "Silves": ["Alcantarilha e Pêra", "Algoz e Tunes", "Armação de Pêra", "São Bartolomeu de Messines", "Silves"],
-        "Tavira": ["Cabanas de Tavira", "Conceição e Cabanas de Tavira", "Santa Luzia", "Tavira (Santa Maria e Santiago)"],
-        "Vila do Bispo": ["Sagres", "Vila do Bispo e Raposeira"],
+        "Silves": ["Alcantarilha", "Algoz", "Armação de Pêra", "Pêra", "São Bartolomeu de Messines", "São Marcos da Serra", "Silves", "Tunes"],
+        "Tavira": ["Cabanas de Tavira", "Cachopo", "Conceição", "Luz de Tavira", "Santa Catarina da Fonte do Bispo", "Santa Luzia", "Santo Estêvão", "Tavira (Santa Maria e Santiago)"],
+        "Vila do Bispo": ["Barão de São Miguel", "Budens", "Sagres", "Vila do Bispo e Raposeira"],
         "Vila Real de Santo António": ["Monte Gordo", "Vila Nova de Cacela", "Vila Real de Santo António"]
       },
       "Guarda": {
-        "Aguiar da Beira": ["Aguiar da Beira e Coruche", "Pena Verde"],
-        "Almeida": ["Almeida", "Freineda", "Vilar Formoso"],
-        "Celorico da Beira": ["Celorico (São Pedro e Santa Maria) e Vale de Azares", "Linhares"],
-        "Figueira de Castelo Rodrigo": ["Escalhão", "Figueira de Castelo Rodrigo"],
-        "Fornos de Algodres": ["Fornos de Algodres", "Matança"],
-        "Guarda": ["Gonçalo", "Guarda", "Trinta", "Vale de Estrela", "Vela"],
-        "Manteigas": ["Santa Maria", "São Pedro"],
-        "Mêda": ["Longroiva", "Mêda, Outeiro de Gatos e Fonte Longa"],
-        "Pinhel": ["Pinhel", "Pínzio"],
-        "Sabugal": ["Sabugal e Aldeia de Santo António", "Sortelha", "Souto"],
-        "Seia": ["Loriga", "São Romão", "Seia, São Romão e Lapa dos Dinheiros"],
-        "Trancoso": ["Trancoso (São Pedro e Santa Maria) e Souto Maior", "Vila Franca das Naves e Feital"],
-        "Vila Nova de Foz Côa": ["Castelo Melhor", "Vila Nova de Foz Côa"]
+        "Aguiar da Beira": ["Aguiar da Beira e Coruche", "Carapito", "Cortiçada", "Dornelas", "Eirado", "Forninhos", "Pena Verde", "Pinheiro", "Sequeiros e Gradiz", "Souto de Aguiar da Beira e Valverde"],
+        "Almeida": ["Almeida", "Amoreira, Parada e Cabreira", "Azinhal, Peva e Valverde", "Castelo Bom", "Castelo Mendo, Ade, Monteperobolso e Mesquitela", "Freineda", "Freixo", "Junça e Naves", "Leomil, Mido, Senouras e Aldeia Nova", "Malhada Sorda", "Malpartida e Vale de Coelha", "Miuzela e Porto de Ovelha", "Nave de Haver", "São Pedro de Rio Seco", "Vale da Mula", "Vilar Formoso"],
+        "Celorico da Beira": ["Açores e Velosa", "Baraçal", "Carrapichana", "Casas do Soeiro", "Celorico (São Pedro e Santa Maria) e Vila Boa do Mondego", "Cortiçô da Serra, Vide entre Vinhas e Salgueirais", "Forno Telheiro", "Lajeosa do Mondego", "Linhares", "Maçal do Chão", "Mesquitela", "Minhocal", "Prados", "Rapa e Cadafaz", "Ratoeira", "Vale de Azares"],
+        "Figueira de Castelo Rodrigo": ["Algodres, Vale de Afonsinho e Vilar de Amargo", "Almofala e Escarigo", "Castelo Rodrigo", "Cinco Vilas e Reigada", "Colmeal e Vilar Torpim", "Escalhão", "Figueira de Castelo Rodrigo", "Freixeda do Torrão, Quintã de Pêro Martins e Penha de Águia", "Mata de Lobos", "Vermiosa"],
+        "Fornos de Algodres": ["Algodres", "Casal Vasco", "Cortiçô e Vila Chã", "Figueiró da Granja", "Fornos de Algodres", "Infias", "Juncais, Vila Ruiva e Vila Soeiro do Chão", "Maceira", "Matança", "Muxagata", "Queiriz", "Sobral Pichorro e Fuinhas"],
+        "Gouveia": ["Aldeias e Mangualde da Serra", "Arcozelo", "Cativelos", "Figueiró da Serra e Freixo da Serra", "Folgosinho", "Gouveia", "Melo e Nabais", "Moimenta da Serra e Vinhó", "Nespereira", "Paços da Serra", "Ribamondego", "Rio Torto e Lagarinhos", "São Paio", "Vila Cortês da Serra", "Vila Franca da Serra", "Vila Nova de Tazem"],
+        "Guarda": ["Adão", "Aldeia do Bispo", "Aldeia Viçosa", "Alvendre", "Arrifana", "Avelãs da Ribeira", "Avelãs de Ambom e Rocamondo", "Benespera", "Casal de Cinza", "Castanheira", "Cavadoude", "Codesseiro", "Corujeira e Trinta", "Faia", "Famalicão", "Fernão Joanes", "Gonçalo", "Gonçalo Bocas", "Guarda", "Jarmelo São Miguel", "Jarmelo São Pedro", "João Antão", "Maçainhas", "Marmeleiro", "Meios", "Mizarela, Pêro Soares e Vila Soeiro", "Panoias de Cima", "Pega", "Pêra do Moço", "Porto da Carne", "Pousade e Albardo", "Ramela", "Rochoso e Monte Margarida", "Santana da Azinha", "Sobral da Serra", "Vale de Estrela", "Valhelhas", "Vela", "Videmonte", "Vila Cortês do Mondego", "Vila Fernando", "Vila Franca do Deão", "Vila Garcia"],
+        "Manteigas": ["Manteigas (Santa Maria)", "Manteigas (São Pedro)", "Sameiro", "Vale de Amoreira"],
+        "Mêda": ["Aveloso", "Barreira", "Coriscada", "Longroiva", "Marialva", "Mêda, Outeiro de Gatos e Fonte Longa", "Poço do Canto", "Prova e Casteição", "Rabaçal", "Ranhados", "Vale Flor, Carvalhal e Pai Penela"],
+        "Pinhel": ["Agregação das freguesias Sul de Pinhel", "Alto do Palurdo", "Alverca da Beira/Bouça Cova", "Atalaia e Safurdão", "Ervedosa", "Freixedas", "Lamegal", "Lameiras", "Manigoto", "Pala", "Pinhel", "Pínzio", "Souro Pires", "Terras de Massueime", "Valbom/Bogalhal", "Vale do Côa", "Vale do Massueime", "Vascoveiro"],
+        "Sabugal": ["Águas Belas", "Aldeia da Ponte", "Aldeia da Ribeira, Vilar Maior e Badamalos", "Aldeia do Bispo", "Aldeia Velha", "Alfaiates", "Baraçal", "Bendada", "Bismula", "Casteleiro", "Cerdeira", "Fóios", "Lajeosa e Forcalhos", "Malcata", "Nave", "Pousafoles do Bispo, Pena Lobo e Lomba", "Quadrazais", "Quintas de São Bartolomeu", "Rapoula do Côa", "Rebolosa", "Rendo", "Ruvina, Ruivós e Vale das Éguas", "Sabugal e Aldeia de Santo António", "Santo Estêvão e Moita", "Seixo do Côa e Vale Longo", "Sortelha", "Souto", "Vale de Espinho", "Vila Boa", "Vila do Touro"],
+        "Seia": ["Alvoco da Serra", "Carragozela e Várzea de Meruge", "Girabolhos", "Lapa dos Dinheiros", "Loriga", "Paranhos", "Pinhanços", "Sabugueiro", "Sameice e Santa Eulália", "Sandomil", "Santa Comba", "Santa Marinha", "Santiago", "São Martinho", "São Romão", "Sazes da Beira", "Seia", "Teixeira", "Torrozelo e Folhadosa", "Tourais e Lajes", "Travancinha", "Valezim", "Vide e Cabeça", "Vila Cova à Coelheira"],
+        "Trancoso": ["Aldeia Nova", "Castanheira", "Cogula", "Cótimos", "Fiães", "Freches e Torres", "Granja", "Guilheiro", "Moimentinha", "Moreira de Rei", "Palhais", "Póvoa do Concelho", "Reboleiro", "Rio de Mel", "Tamanhos", "Torre do Terrenho, Sebadelhe da Serra e Terrenho", "Trancoso (São Pedro e Santa Maria) e Souto Maior", "Valdujo", "Vale do Seixo e Vila Garcia", "Vila Franca das Naves e Feital", "Vilares e Carnicães"],
+        "Vila Nova de Foz Côa": ["Almendra", "Castelo Melhor", "Cedovim", "Chãs", "Custóias", "Freixo de Numão", "Horta", "Muxagata", "Numão", "Santa Comba", "Sebadelhe", "Seixas", "Touça", "Vila Nova de Foz Côa"]
       },
       "Leiria": {
-        "Alcobaça": ["Alcobaça e Vestiaria", "Alfeizerão", "Aljubarrota", "Benedita", "Pataias e Martingança", "São Martinho do Porto"],
-        "Alvaiázere": ["Alvaiázere", "Almoster"],
-        "Ansião": ["Ansião", "Avelar"],
-        "Batalha": ["Batalha", "Golpilheira"],
-        "Bombarral": ["Bombarral e Vale Covo", "Roliça"],
-        "Castanheira de Pera": ["Castanheira de Pera e Coentral"],
-        "Figueiró dos Vinhos": ["Aguda", "Figueiró dos Vinhos e Bairradas"],
-        "Leiria": ["Amor", "Marrazes", "Leiria, Pousos, Barreira e Cortes", "Monte Real e Carvide", "Souto da Carpalhosa e Ortiga"],
+        "Alcobaça": ["Alcobaça e Vestiaria", "Alfeizerão", "Aljubarrota", "Bárrio", "Benedita", "Cela", "Coz, Alpedriz e Montes", "Évora de Alcobaça", "Maiorga", "Pataias e Martingança", "São Martinho do Porto", "Turquel", "Vimeiro"],
+        "Alvaiázere": ["Almoster", "Alvaiázere", "Maçãs de Dona Maria", "Pelmá", "Pussos São Pedro"],
+        "Ansião": ["Alvorge", "Ansião", "Avelar", "Chão de Couce", "Pousaflores", "Santiago da Guarda"],
+        "Batalha": ["Batalha", "Golpilheira", "Reguengo do Fetal", "São Mamede"],
+        "Bombarral": ["Bombarral e Vale Covo", "Carvalhal", "Pó", "Roliça"],
+        "Caldas da Rainha": ["A dos Francos", "Alvorninha", "Caldas da Rainha - Nossa Senhora do Pópulo, Coto e São Gregório", "Caldas da Rainha - Santo Onofre e Serra do Bouro", "Carvalhal Benfeito", "Foz do Arelho", "Landal", "Nadadouro", "Salir de Matos", "Santa Catarina", "Tornada e Salir do Porto", "Vidais"],
+        "Castanheira de Pêra": ["Castanheira de Pêra e Coentral"],
+        "Figueiró dos Vinhos": ["Aguda", "Arega", "Campelo", "Figueiró dos Vinhos e Bairradas"],
+        "Leiria": ["Amor", "Arrabal", "Bajouca", "Bidoeira de Cima", "Caranguejeira", "Carreira", "Coimbrão", "Colmeias e Memória", "Leiria, Pousos, Barreira e Cortes", "Maceira", "Marrazes e Barosa", "Milagres", "Monte Real e Carvide", "Monte Redondo", "Ortigosa", "Parceiros e Azoia", "Regueira de Pontes", "Santa Catarina da Serra e Chainça", "Santa Eufémia e Boa Vista", "Souto da Carpalhosa"],
         "Marinha Grande": ["Marinha Grande", "Moita", "Vieira de Leiria"],
         "Nazaré": ["Famalicão", "Nazaré", "Valado dos Frades"],
-        "Óbidos": ["Gaeiras", "Santa Maria, São Pedro e Sobral da Lagoa"],
-        "Pedrógão Grande": ["Pedrógão Grande", "Vila Facaia"],
-        "Peniche": ["Atouguia da Baleia", "Conceição", "Ferrel", "Peniche", "São Pedro"],
-        "Pombal": ["Guia, Ilha e Mata Mourisca", "Louriçal", "Pombal", "Redinha"],
-        "Porto de Mós": ["Juncal", "Mira de Aire", "Porto de Mós - São João Baptista e São Pedro"],
-        "Soure": ["Granja do Ulmeiro", "Soure"]
+        "Óbidos": ["A dos Negros", "Amoreira", "Gaeiras", "Olho Marinho", "Santa Maria, São Pedro e Sobral da Lagoa", "Usseira", "Vau"],
+        "Pedrógão Grande": ["Graça", "Pedrógão Grande", "Vila Facaia"],
+        "Peniche": ["Atouguia da Baleia", "Ferrel", "Peniche", "Serra d'El-Rei"],
+        "Pombal": ["Abiul", "Albergaria dos Doze", "Almagreira", "Carnide", "Carriço", "Guia", "Ilha", "Louriçal", "Mata Mourisca", "Meirinhas", "Pelariga", "Pombal", "Redinha", "Santiago de Litém", "São Simão de Litém", "Vermoil", "Vila Cã"],
+        "Porto de Mós": ["Alqueidão da Serra", "Alvados e Alcaria", "Arrimal e Mendiga", "Calvaria de Cima", "Juncal", "Mira de Aire", "Pedreiras", "Porto de Mós - São João Baptista e São Pedro", "São Bento", "Serro Ventoso"]
       },
       "Lisboa": {
-        "Alenquer": ["Abrigada e Cabanas de Torres", "Alenquer (Santo Estêvão e Triana)", "Carregado e Cadafais", "Ota"],
-        "Amadora": ["Águas Livres", "Alfragide", "Encosta do Sol", "Falagueira e Venda Nova", "Mina de Água", "Venteira"],
-        "Arruda dos Vinhos": ["Arranhó", "Arruda dos Vinhos", "Cardosas", "Santiago dos Velhos"],
-        "Azambuja": ["Alcoentre", "Aveiras de Cima", "Azambuja", "Vila Nova da Rainha"],
-        "Cadaval": ["Cadaval e Pero Moniz", "Lamas e Cercal"],
+        "Alenquer": ["Abrigada e Cabanas de Torres", "Aldeia Galega da Merceana e Aldeia Gavinha", "Alenquer (Santo Estêvão e Triana)", "Carnota", "Carregado e Cadafais", "Meca", "Olhalvo", "Ota", "Ribafria e Pereiro de Palhacana", "Ventosa", "Vila Verde dos Francos"],
+        "Amadora": ["Águas Livres", "Alfragide", "Encosta do Sol", "Falagueira-Venda Nova", "Mina de Água", "Venteira"],
+        "Arruda dos Vinhos": ["Arranhó", "Arruda dos Vinhos", "Cardosas", "S. Tiago dos Velhos"],
+        "Azambuja": ["Alcoentre", "Aveiras de Baixo", "Aveiras de Cima", "Azambuja", "Manique do Intendente, Vila Nova de São Pedro e Maçussa", "Vale do Paraíso", "Vila Nova da Rainha"],
+        "Cadaval": ["Alguber", "Cadaval e Pêro Moniz", "Lamas e Cercal", "Painho e Figueiros", "Peral", "Vermelha", "Vilar"],
         "Cascais": ["Alcabideche", "Carcavelos e Parede", "Cascais e Estoril", "São Domingos de Rana"],
         "Lisboa": ["Ajuda", "Alcântara", "Alvalade", "Areeiro", "Arroios", "Avenidas Novas", "Beato", "Belém", "Benfica", "Campo de Ourique", "Campolide", "Carnide", "Estrela", "Lumiar", "Marvila", "Misericórdia", "Olivais", "Parque das Nações", "Penha de França", "Santa Clara", "Santa Maria Maior", "Santo António", "São Domingos de Benfica", "São Vicente"],
-        "Loures": ["Bucelas", "Camarate, Unhos e Apelação", "Frielas", "Loures", "Moscavide e Portela", "Sacavém e Prior Velho", "Santa Iria de Azoia, São João da Talha e Bobadela", "Santo António dos Cavaleiros e Frielas"],
-        "Lourinhã": ["Lourinhã e Atalaia", "Marteleira", "Moita dos Ferreiros", "Reguengo Grande", "Ribamar"],
-        "Mafra": ["Carvoeira", "Ericeira", "Igreja Nova", "Mafra", "Malveira e São Miguel de Alcainça", "Milharado", "Santo Isidoro", "Venda do Pinheiro e Santo Estêvão das Galés"],
+        "Loures": ["Bucelas", "Camarate, Unhos e Apelação", "Fanhões", "Loures", "Lousa", "Moscavide e Portela", "Sacavém e Prior Velho", "Santa Iria de Azoia, São João da Talha e Bobadela", "Santo Antão e São Julião do Tojal", "Santo António dos Cavaleiros e Frielas"],
+        "Lourinhã": ["Atalaia", "Lourinhã", "Miragaia e Marteleira", "Moita dos Ferreiros", "Reguengo Grande", "Ribamar", "Santa Bárbara", "São Bartolomeu dos Galegos e Moledo", "Vimeiro"],
+        "Mafra": ["Azueira e Sobral da Abelheira", "Carvoeira", "Encarnação", "Enxara do Bispo, Gradil e Vila Franca do Rosário", "Ericeira", "Igreja Nova e Cheleiros", "Mafra", "Malveira e São Miguel de Alcainça", "Milharado", "Santo Isidoro", "Venda do Pinheiro e Santo Estêvão das Galés"],
         "Odivelas": ["Odivelas", "Pontinha e Famões", "Póvoa de Santo Adrião e Olival Basto", "Ramada e Caneças"],
         "Oeiras": ["Algés, Linda-a-Velha e Cruz Quebrada-Dafundo", "Barcarena", "Carnaxide e Queijas", "Oeiras e São Julião da Barra, Paço de Arcos e Caxias", "Porto Salvo"],
-        "Sobral de Monte Agraço": ["Sapataria", "Sobral de Monte Agraço"],
-        "Torres Vedras": ["A dos Cunhados e Maceira", "Campelos e Outeiro da Cabeça", "Freiria", "Ponte do Rol", "Santa Maria, São Pedro e Matacães", "São Pedro da Cadeira", "Silveira", "Turcifal"],
-        "Vila Franca de Xira": ["Alhandra, São João dos Montes e Calhandriz", "Alverca do Ribatejo e Sobralinho", "Castanheira do Ribatejo e Cachoeiras", "Forte da Casa", "Póvoa de Santa Iria e Forte da Casa", "Vialonga", "Vila Franca de Xira"]
+        "Sintra": ["Agualva e Mira-Sintra", "Algueirão-Mem Martins", "Almargem do Bispo", "Belas", "Cacém e São Marcos", "Casal de Cambra", "Colares", "Massamá e Monte Abraão", "Montelavar", "Pêro Pinheiro", "Queluz", "Rio de Mouro", "São João das Lampas", "Sintra (Santa Maria e São Miguel, São Martinho e São Pedro de Penaferrim)", "Terrugem"],
+        "Sobral de Monte Agraço": ["Santo Quintino", "Sapataria", "Sobral de Monte Agraço"],
+        "Torres Vedras": ["A dos Cunhados", "Campelos e Outeiro da Cabeça", "Carvoeira e Carmões", "Dois Portos", "Freiria", "Maceira", "Maxial e Monte Redondo", "Ponte do Rol", "Ramalhal", "Runa", "Santa Maria, São Pedro e Matacães", "São Pedro da Cadeira", "Silveira", "Turcifal", "Ventosa"],
+        "Vila Franca de Xira": ["Alhandra, São João dos Montes e Calhandriz", "Alverca do Ribatejo e Sobralinho", "Castanheira do Ribatejo e Cachoeiras", "Póvoa de Santa Iria e Forte da Casa", "Vialonga", "Vila Franca de Xira"]
       },
       "Portalegre": {
-        "Alter do Chão": ["Alter do Chão", "Chança", "Seda"],
-        "Arronches": ["Arronches (Assunção)", "Esperança"],
-        "Avis": ["Avis", "Benavila e Valongo", "Ervedal"],
-        "Campo Maior": ["Nossa Senhora da Expectação", "São João Baptista"],
-        "Castelo de Vide": ["Santa Maria da Devesa", "São João Baptista"],
-        "Crato": ["Crato e Mártires, Flor da Rosa e Vale do Peso", "Gáfete"],
-        "Elvas": ["Assunção", "Caia, São Pedro e Alcáçova", "São Vicente e Ventosa", "Vila Boim"],
-        "Fronteira": ["Fronteira", "São Saturnino"],
-        "Gavião": ["Belver", "Gavião"],
-        "Marvão": ["Santa Maria de Marvão", "Santo António das Areias"],
-        "Monforte": ["Monforte", "Santo Aleixo"],
-        "Nisa": ["Alpalhão", "Nisa", "Tolosa"],
-        "Ponte de Sor": ["Montargil", "Ponte de Sor, Tramaga e Vale de Açor"],
-        "Portalegre": ["Alegrete", "Fortios", "Portalegre (Sé e São Lourenço)"]
+        "Alter do Chão": ["Alter do Chão", "Chancelaria", "Cunheira", "Seda"],
+        "Arronches": ["Assunção", "Esperança", "Mosteiros"],
+        "Avis": ["Alcórrego e Maranhão", "Aldeia Velha", "Avis", "Benavila e Valongo", "Ervedal", "Figueira e Barros"],
+        "Campo Maior": ["Nossa Senhora da Expectação", "Nossa Senhora da Graça dos Degolados", "São João Baptista"],
+        "Castelo de Vide": ["Nossa Senhora da Graça de Póvoa e Meadas", "Santa Maria da Devesa", "Santiago Maior", "São João Baptista"],
+        "Crato": ["Aldeia da Mata", "Crato e Mártires, Flor da Rosa e Vale do Peso", "Gáfete", "Monte da Pedra"],
+        "Elvas": ["Assunção, Ajuda, Salvador e Santo Ildefonso", "Barbacena e Vila Fernando", "Caia, São Pedro e Alcáçova", "Santa Eulália", "São Brás e São Lourenço", "São Vicente e Ventosa", "Terrugem", "Vila Boim"],
+        "Fronteira": ["Cabeço de Vide", "Fronteira", "São Saturnino"],
+        "Gavião": ["Belver", "Comenda", "Gavião e Atalaia", "Margem"],
+        "Marvão": ["Beirã", "Santa Maria de Marvão", "Santo António das Areias", "São Salvador da Aramenha"],
+        "Monforte": ["Assumar", "Monforte", "Santo Aleixo", "Vaiamonte"],
+        "Nisa": ["Alpalhão", "Arez e Amieira do Tejo", "Espírito Santo, Nossa Senhora da Graça e São Simão", "Montalvão", "Santana", "São Matias", "Tolosa"],
+        "Ponte de Sor": ["Foros de Arrão", "Galveias", "Longomel", "Montargil", "Ponte de Sor", "Tramaga", "Vale de Açor"],
+        "Portalegre": ["Alagoa", "Alegrete", "Fortios", "Reguengo e São Julião", "Ribeira de Nisa e Carreiras", "Sé e São Lourenço", "Urra"],
+        "Sousel": ["Cano", "Casa Branca", "Santo Amaro", "Sousel"]
       },
       "Porto": {
-        "Amarante": ["Amarante (São Gonçalo), Madalena, Cepelos e Gatão", "Vila Meã"],
-        "Baião": ["Baião (Santa Leocádia) e Mesquinhata", "Campelo e Ovil", "Santa Marinha do Zêzere"],
-        "Felgueiras": ["União das Freguesias de Felgueiras, Margide e Moure", "Vila Cova da Lixa"],
-        "Gondomar": ["Baguim do Monte", "Fânzeres e São Pedro da Cova", "Gondomar (São Cosme), Valbom e Jovim", "Rio Tinto", "Valbom"],
-        "Lousada": ["Lousada (São Miguel e Santa Margarida)", "Meinedo", "Pias"],
-        "Maia": ["Águas Santas", "Castêlo da Maia", "Cidade da Maia", "Folgosa", "Milheirós", "Moreira", "Nogueira e Silva Escura", "Pedrouços", "Vila Nova da Telha"],
-        "Marco de Canaveses": ["Alpendorada, Várzea e Torrão", "Marco", "Vila Boa do Bispo"],
-        "Matosinhos": ["Custóias, Leça do Balio e Guifões", "Lavra", "Leça da Palmeira", "Matosinhos e Leça da Palmeira", "Perafita, Lavra e Santa Cruz do Bispo", "São Mamede de Infesta e Senhora da Hora"],
-        "Paços de Ferreira": ["Freamunde", "Paços de Ferreira"],
-        "Paredes": ["Baltar", "Gandra", "Lordelo", "Paredes", "Rebordosa", "Recarei", "Sobreira"],
-        "Penafiel": ["Abragão", "Paço de Sousa", "Penafiel", "Termas de São Vicente"],
+        "Amarante": ["Aboadela, Sanche e Várzea", "Amarante (São Gonçalo), Madalena, Cepelos e Gatão", "Ansiães", "Bustelo, Carneiro e Carvalho de Rei", "Candemil", "Figueiró (Santiago e Santa Cristina)", "Fregim", "Freixo de Cima e de Baixo", "Fridão", "Gondar", "Gouveia (São Simão)", "Jazente", "Lomba", "Louredo", "Lufrei", "Mancelos", "Olo e Canadelo", "Padronelo", "Rebordelo", "Salvador do Monte", "Telões", "Travanca", "Vila Caiz", "Vila Chã do Marão", "Vila Garcia, Aboim e Chapa", "Vila Meã"],
+        "Baião": ["Ancede e Ribadouro", "Baião (Santa Leocádia) e Mesquinhata", "Campelo e Ovil", "Frende", "Gestaçô", "Gove", "Grilo", "Loivos da Ribeira e Tresouras", "Loivos do Monte", "Santa Cruz do Douro e São Tomé de Covelas", "Santa Marinha do Zêzere", "Teixeira e Teixeiró", "Valadares", "Viariz"],
+        "Felgueiras": ["Aião", "Airães", "Friande", "Idães", "Jugueiros", "Macieira da Lixa e Caramos", "Margaride (Santa Eulália), Várzea, Lagares, Varziela e Moure", "Pedreira, Rande e Sernande", "Penacova", "Pinheiro", "Pombeiro de Ribavizela", "Refontoura", "Regilde", "Revinhade", "Sendim", "Torrados e Sousa", "Unhão e Lordelo", "Vila Cova da Lixa e Borba de Godim", "Vila Fria e Vizela (São Jorge)", "Vila Verde e Santão"],
+        "Gondomar": ["Baguim do Monte (Rio Tinto)", "Fânzeres e São Pedro da Cova", "Foz do Sousa e Covelo", "Gondomar (São Cosme), Valbom e Jovim", "Lomba", "Melres e Medas", "Rio Tinto"],
+        "Lousada": ["Aveleda", "Barrosas (Santo Estêvão)", "Caíde de Rei", "Cernadelo e Lousada (São Miguel e Santa Margarida)", "Cristelos, Boim e Ordem", "Figueiras e Covas", "Lodares", "Lustosa", "Macieira", "Meinedo", "Nespereira e Casais", "Nevogilde", "Silvares, Pias, Nogueira e Alvarenga", "Sousela", "Torno", "Vilar do Torno e Alentém"],
+        "Maia": ["Águas Santas", "Castêlo da Maia", "Cidade da Maia", "Folgosa", "Milheirós", "Moreira", "Nogueira e Silva Escura", "Pedrouços", "São Pedro Fins", "Vila Nova da Telha"],
+        "Marco de Canaveses": ["Alpendorada, Várzea e Torrão", "Avessadas e Rosém", "Banho e Carvalhosa", "Bem Viver", "Constance", "Marco", "Paços de Gaiolo", "Paredes de Viadores e Manhuncelos", "Penha Longa", "Sande e São Lourenço do Douro", "Santo Isidoro e Livração", "Soalhães", "Sobretâmega", "Tabuado", "Várzea, Aliviada e Folhada", "Vila Boa de Quires e Maureles", "Vila Boa do Bispo"],
+        "Matosinhos": ["Custóias", "Guifões", "Lavra", "Leça da Palmeira", "Leça do Balio", "Matosinhos", "Perafita", "Santa Cruz do Bispo", "São Mamede de Infesta", "Senhora da Hora"],
+        "Paços de Ferreira": ["Arreigada", "Carvalhosa", "Codessos", "Eiriz", "Ferreira", "Figueiró", "Frazão", "Freamunde", "Lamoso", "Meixomil", "Modelos", "Paços de Ferreira", "Penamaior", "Raimonda", "Sanfins de Ferreira", "Seroa"],
+        "Paredes": ["Aguiar de Sousa", "Astromil", "Baltar", "Beire", "Cete", "Cristelo", "Duas Igrejas", "Gandra", "Lordelo", "Louredo", "Parada de Todeia", "Paredes", "Rebordosa", "Recarei", "Sobreira", "Sobrosa", "Vandoma", "Vilela"],
+        "Penafiel": ["Abragão", "Boelhe", "Bustelo", "Cabeça Santa", "Canelas", "Capela", "Castelões", "Croca", "Duas Igrejas", "Eja", "Fonte Arcada", "Galegos", "Guilhufe e Urrô", "Irivo", "Lagares e Figueira", "Luzim e Vila Cova", "Oldrões", "Paço de Sousa", "Penafiel", "Perozelo", "Rans", "Recezinhos (São Mamede)", "Recezinhos (São Martinho)", "Rio de Moinhos", "Rio Mau", "Sebolido", "Termas de São Vicente", "Valpedre"],
         "Porto": ["Aldoar, Foz do Douro e Nevogilde", "Bonfim", "Campanhã", "Cedofeita, Santo Ildefonso, Sé, Miragaia, São Nicolau e Vitória", "Lordelo do Ouro e Massarelos", "Paranhos", "Ramalde"],
-        "Póvoa de Varzim": ["Aver-o-Mar, Amorim e Terroso", "Póvoa de Varzim, Beiriz e Argivai"],
-        "Santo Tirso": ["Aves", "Santo Tirso, Couto (Santa Cristina e São Miguel) e Burgães", "Vila das Aves"],
-        "Trofa": ["Bougado (São Martinho e Santiago)", "São Mamede do Coronado"],
-        "Valongo": ["Alfena", "Campo e Sobrado", "Ermesinde", "Sobrado", "Valongo"],
-        "Vila do Conde": ["Azurara", "Caxinas e Poça da Barca", "Mindelo", "Vila do Conde", "Vilar do Pinheiro"]
+        "Póvoa de Varzim": ["Aguçadoura", "Amorim", "Argivai", "Aver-o-Mar", "Balazar", "Beiriz", "Estela", "Laundos", "Navais", "Póvoa de Varzim", "Rates", "Terroso"],
+        "Santo Tirso": ["Agrela", "Água Longa", "Areias, Sequeiró, Lama e Palmeira", "Aves", "Carreira e Refojos de Riba de Ave", "Lamelas e Guimarei", "Monte Córdova", "Negrelos (São Tomé)", "Rebordões", "Reguenga", "Roriz", "Santo Tirso, Couto (Santa Cristina e São Miguel) e Burgães", "Vila Nova do Campo", "Vilarinho"],
+        "Trofa": ["Alvarelhos", "Bougado (São Martinho e Santiago)", "Coronado (São Romão e São Mamede)", "Covelas", "Guidões", "Muro"],
+        "Valongo": ["Alfena", "Campo", "Ermesinde", "Sobrado", "Valongo"],
+        "Vila do Conde": ["Arcos", "Árvore", "Aveleda", "Azurara", "Bagunte, Ferreiró, Outeiro Maior e Parada", "Canidelo", "Fajozes", "Fornelo", "Gião", "Guilhabreu", "Junqueira", "Labruge", "Macieira da Maia", "Malta", "Mindelo", "Modivas", "Retorta", "Rio Mau", "Tougues", "Touguinha e Touguinhó", "Vairão", "Vila Chã", "Vila do Conde", "Vilar de Pinheiro", "Vilar e Mosteiró"],
+        "Vila Nova de Gaia": ["Arcozelo", "Avintes", "Canelas", "Canidelo", "Crestuma", "Grijó", "Gulpilhares", "Lever", "Madalena", "Mafamude", "Olival", "Oliveira do Douro", "Pedroso", "Perosinho", "Sandim", "Santa Marinha", "São Félix da Marinha", "São Pedro da Afurada", "Seixezelo", "Sermonde", "Serzedo", "Valadares", "Vilar de Andorinho", "Vilar do Paraíso"]
       },
       "Santarém": {
-        "Abrantes": ["Abrantes (São Vicente e São João) e Alferrarede", "Alvega e Concavada", "Rossio ao Sul do Tejo", "Tramagal"],
-        "Alcanena": ["Alcanena", "Minde"],
-        "Almeirim": ["Almeirim", "Benfica do Ribatejo", "Fazendas de Almeirim"],
+        "Abrantes": ["Abrantes (São Vicente e São João) e Alferrarede", "Aldeia do Mato e Souto", "Alvega e Concavada", "Bemposta", "Carvalhal", "Fontes", "Martinchel", "Mouriscas", "Pego", "Rio de Moinhos", "São Facundo e Vale das Mós", "São Miguel do Rio Torto e Rossio ao Sul do Tejo", "Tramagal"],
+        "Alcanena": ["Alcanena e Vila Moreira", "Bugalhos", "Malhou, Louriceira e Espinheiro", "Minde", "Moitas Venda", "Monsanto", "Serra de Santo António"],
+        "Almeirim": ["Almeirim", "Benfica do Ribatejo", "Fazendas de Almeirim", "Raposa"],
         "Alpiarça": ["Alpiarça"],
-        "Benavente": ["Benavente", "Samora Correia", "Santo Estêvão"],
-        "Cartaxo": ["Cartaxo e Vale da Pedra", "Pontével", "Vila Chã de Ourique"],
-        "Chamusca": ["Chamusca e Pinheiro Grande", "Ulme"],
-        "Constância": ["Constância", "Montalvo"],
-        "Coruche": ["Coruche, Fajarda e Erra", "Couço"],
+        "Benavente": ["Barrosa", "Benavente", "Samora Correia", "Santo Estêvão"],
+        "Cartaxo": ["Cartaxo e Vale da Pinta", "Ereira e Lapa", "Pontével", "Valada", "Vale da Pedra", "Vila Chã de Ourique"],
+        "Chamusca": ["Carregueira", "Chamusca e Pinheiro Grande", "Parreira e Chouto", "Ulme", "Vale de Cavalos"],
+        "Constância": ["Constância", "Montalvo", "Santa Margarida da Coutada"],
+        "Coruche": ["Biscainho", "Branca", "Coruche", "Couço", "Erra", "Fajarda", "Santana do Mato", "São José da Lamarosa"],
         "Entroncamento": ["Nossa Senhora de Fátima", "São João Baptista"],
-        "Ferreira do Zêzere": ["Ferreira do Zêzere", "Igreja Nova do Sobral"],
-        "Golegã": ["Azinhaga", "Golegã"],
-        "Mação": ["Mação, Penhascoso e Aboboreira", "Ortiga"],
-        "Ourém": ["Caxarias", "Fátima", "Nossa Senhora da Piedade", "Olival", "Urqueira"],
-        "Rio Maior": ["Asseiceira", "Rio Maior", "São João da Ribeira"],
-        "Salvaterra de Magos": ["Foros de Salvaterra", "Marinhais", "Salvaterra de Magos e Foros de Salvaterra"],
-        "Santarém": ["Alcanede", "Almoster", "Marvila", "Pernes", "São Salvador", "Tremês", "Vale de Santarém"],
-        "Sardoal": ["Sardoal"],
-        "Tomar": ["Madalena e Beselga", "São João Baptista e Santa Maria dos Olivais"],
-        "Torres Novas": ["Riachos", "Torres Novas (São Pedro), Lapas e Ribeira Branca", "Zibreira"],
-        "Vila Nova da Barquinha": ["Atalaia", "Vila Nova da Barquinha"]
+        "Ferreira do Zêzere": ["Águas Belas", "Areias e Pias", "Beco", "Chãos", "Ferreira do Zêzere", "Igreja Nova do Sobral", "Nossa Senhora do Pranto"],
+        "Golegã": ["Azinhaga", "Golegã", "Pombalinho"],
+        "Mação": ["Amêndoa", "Cardigos", "Carvoeiro", "Envendos", "Mação, Penhascoso e Aboboreira", "Ortiga"],
+        "Ourém": ["Alburitel", "Atouguia", "Casal dos Bernardos", "Caxarias", "Cercal", "Espite", "Fátima", "Freixianda, Ribeira do Fárrio e Formigais", "Gondemaria", "Matas", "Nossa Senhora da Piedade", "Nossa Senhora das Misericórdias", "Olival", "Rio de Couros", "Seiça", "Urqueira"],
+        "Rio Maior": ["Alcobertas", "Arrouquelas", "Asseiceira", "Azambujeira e Malaqueijo", "Fráguas", "Marmeleira e Assentiz", "Outeiro da Cortiçada e Arruda dos Pisões", "Rio Maior", "São João da Ribeira e Ribeira de São João", "São Sebastião"],
+        "Salvaterra de Magos": ["Foros de Salvaterra", "Glória do Ribatejo", "Granho", "Marinhais", "Muge", "Salvaterra de Magos"],
+        "Santarém": ["Abitureiras", "Abrã", "Achete, Azoia de Baixo e Póvoa de Santarém", "Alcanede", "Alcanhões", "Almoster", "Amiais de Baixo", "Arneiro das Milhariças", "Azoia de Cima e Tremês", "Casével e Vaqueiros", "Gançaria", "Moçarria", "Pernes", "Póvoa da Isenta", "Romeira e Várzea", "São Vicente do Paul", "União de freguesias da cidade de Santarém", "Vale de Figueira", "Vale de Santarém"],
+        "Sardoal": ["Alcaravela", "Santiago de Montalegre", "Sardoal", "Valhascos"],
+        "Tomar": ["Além da Ribeira e Pedreira", "Asseiceira", "Carregueiros", "Casais e Alviobeira", "Junceira", "Madalena e Beselga", "Olalhas", "Paialvo", "Sabacheira", "São Pedro de Tomar", "Serra", "Tomar (São João Baptista) e Santa Maria dos Olivais"],
+        "Torres Novas": ["Assentiz", "Brogueira, Parceiros de Igreja e Alcorochel", "Chancelaria", "Meia Via", "Olaia e Paço", "Pedrógão", "Riachos", "Torres Novas (Santa Maria, Salvador e Santiago)", "Torres Novas (São Pedro), Lapas e Ribeira Branca", "Zibreira"],
+        "Vila Nova da Barquinha": ["Atalaia", "Praia do Ribatejo", "Tancos", "Vila Nova da Barquinha"]
       },
       "Setúbal": {
-        "Alcácer do Sal": ["Alcácer do Sal (Santa Maria do Castelo e Santiago) e Santa Susana", "Comporta", "Torrão"],
+        "Alcácer do Sal": ["Alcácer do Sal (Santa Maria do Castelo)", "Alcácer do Sal (Santiago)", "Comporta", "Santa Susana", "São Martinho", "Torrão"],
         "Alcochete": ["Alcochete", "Samouco", "São Francisco"],
         "Almada": ["Almada, Cova da Piedade, Pragal e Cacilhas", "Caparica e Trafaria", "Charneca de Caparica e Sobreda", "Costa da Caparica", "Laranjeiro e Feijó"],
         "Barreiro": ["Alto do Seixalinho, Santo André e Verderena", "Barreiro e Lavradio", "Palhais e Coina", "Santo António da Charneca"],
-        "Grândola": ["Carvalhal", "Grândola e Santa Margarida da Serra", "Melides"],
-        "Moita": ["Alhos Vedros", "Baixa da Banheira e Vale da Amoreira", "Moita"],
-        "Montijo": ["Canha", "Montijo e Afonsoeiro", "Pegões"],
+        "Grândola": ["Azinheira dos Barros e São Mamede do Sádão", "Carvalhal", "Grândola e Santa Margarida da Serra", "Melides"],
+        "Moita": ["Alhos Vedros", "Baixa da Banheira e Vale da Amoreira", "Gaio-Rosário e Sarilhos Pequenos", "Moita"],
+        "Montijo": ["Atalaia e Alto Estanqueiro-Jardia", "Canha", "Montijo e Afonsoeiro", "Pegões", "Sarilhos Grandes"],
         "Palmela": ["Palmela", "Pinhal Novo", "Poceirão e Marateca", "Quinta do Anjo"],
-        "Santiago do Cacém": ["Cercal do Alentejo", "Ermidas-Sado", "Santiago do Cacém, Santa Cruz e São Bartolomeu da Serra", "Santo André"],
-        "Seixal": ["Amora", "Arrentela", "Corroios", "Fernão Ferro", "Seixal, Arrentela e Aldeia de Paio Pires"],
+        "Santiago do Cacém": ["Abela", "Alvalade", "Cercal", "Ermidas-Sado", "Santiago do Cacém, Santa Cruz e São Bartolomeu da Serra", "Santo André", "São Domingos", "São Francisco da Serra", "Vale de Água"],
+        "Seixal": ["Amora", "Arrentela", "Corroios", "Fernão Ferro", "Paio Pires", "Seixal"],
         "Sesimbra": ["Quinta do Conde", "Sesimbra (Castelo)", "Sesimbra (Santiago)"],
-        "Setúbal": ["Azeitão (São Lourenço e São Simão)", "Gâmbia, Pontes e Alto da Guerra", "Sado", "Setúbal (São Julião, Nossa Senhora da Anunciada e Santa Maria da Graça)", "São Sebastião"]
+        "Setúbal": ["Azeitão (São Lourenço e São Simão)", "Gâmbia-Pontes-Alto da Guerra", "Sado", "Setúbal (São Julião, Nossa Senhora da Anunciada e Santa Maria da Graça)", "Setúbal (São Sebastião)"],
+        "Sines": ["Porto Covo", "Sines"]
       },
       "Viana do Castelo": {
-        "Arcos de Valdevez": ["Arcos de Valdevez (São Paio) e Giela", "Soajo"],
-        "Caminha": ["Caminha (Matriz) e Vilarelho", "Moledo e Cristelo", "Seixas", "Vila Praia de Âncora"],
-        "Melgaço": ["Castro Laboreiro e Lamas de Mouro", "Vila e Roussas"],
-        "Monção": ["Monção e Troviscoso", "Tangil"],
-        "Paredes de Coura": ["Paredes de Coura e Resende", "Rubiães"],
-        "Ponte da Barca": ["Entre Ambos-os-Rios, Ermida e Germil", "Lindoso", "Ponte da Barca, Vila Nova de Muía e Paço Vedro de Magalhães"],
-        "Ponte de Lima": ["Arca e Ponte de Lima", "Arcozelo", "Correlhã", "Feitosa"],
-        "Valença": ["São Pedro da Torre", "Valença, Cristelo Covo e Arão"],
-        "Viana do Castelo": ["Afife", "Areosa", "Barroselas e Carvoeiro", "Cardielos", "Carreço", "Darque", "Monserrate", "Santa Maria Maior", "Viana do Castelo (Santa Maria Maior e Monserrate) e Meadela"],
-        "Vila Nova de Cerveira": ["Campos e Vila Meã", "Vila Nova de Cerveira e Lovelhe"]
+        "Arcos de Valdevez": ["Aboim das Choças", "Aguiã", "Alvora e Loureda", "Arcos de Valdevez (Salvador), Vila Fonche e Parada", "Arcos de Valdevez (São Paio) e Giela", "Ázere", "Cabana Maior", "Cabreiro", "Cendufe", "Couto", "Eiras e Mei", "Gavieira", "Gondoriz", "Grade e Carralcova", "Guilhadeses e Santar", "Jolda (Madalena) e Rio Cabrão", "Jolda (São Paio)", "Miranda", "Monte Redondo", "Oliveira", "Paçô", "Padreiro (Salvador e Santa Cristina)", "Padroso", "Portela e Extremo", "Prozelo", "Rio de Moinhos", "Rio Frio", "Sabadim", "São Jorge e Ermelo", "Senharei", "Sistelo", "Soajo", "Souto e Tabaçô", "Távora (Santa Maria e São Vicente)", "Vale", "Vilela, São Cosme e São Damião e Sá"],
+        "Caminha": ["Âncora", "Arga (Baixo, Cima e São João)", "Argela", "Caminha (Matriz) e Vilarelho", "Dem", "Gondar e Orbacém", "Lanhelas", "Moledo e Cristelo", "Riba de Âncora", "Seixas", "Venade e Azevedo", "Vila Praia de Âncora", "Vilar de Mouros", "Vile"],
+        "Melgaço": ["Alvaredo", "Castro Laboreiro e Lamas de Mouro", "Chaviães e Paços", "Cousso", "Cristoval", "Fiães", "Gave", "Paderne", "Parada do Monte e Cubalhão", "Penso", "Prado e Remoães", "São Paio", "Vila e Roussas"],
+        "Monção": ["Abedim", "Anhões e Luzio", "Barbeita", "Barroças e Taias", "Bela", "Cambeses", "Ceivães e Badim", "Lara", "Longos Vales", "Mazedo e Cortes", "Merufe", "Messegães, Valadares e Sá", "Monção e Troviscoso", "Moreira", "Pias", "Pinheiros", "Podame", "Portela", "Riba de Mouro", "Sago, Lordelo e Parada", "Segude", "Tangil", "Troporiz e Lapela", "Trute"],
+        "Paredes de Coura": ["Agualonga", "Bico e Cristelo", "Castanheira", "Cossourado e Linhares", "Coura", "Cunha", "Formariz e Ferreira", "Infesta", "Insalde e Porreiras", "Mozelos", "Padornelo", "Parada", "Paredes de Coura e Resende", "Romarigães", "Rubiães", "Vascões"],
+        "Ponte da Barca": ["Azias", "Boivães", "Bravães", "Britelo", "Crasto, Ruivos e Grovelas", "Cuide de Vila Verde", "Entre Ambos-os-Rios, Ermida e Germil", "Lavradas", "Lindoso", "Nogueira", "Oleiros", "Ponte da Barca, Vila Nova de Muía e Paço Vedro de Magalhães", "Sampriz", "Touvedo (São Lourenço e Salvador)", "Vade (São Pedro)", "Vade (São Tomé)", "Vila Chã (São João Baptista e Santiago)"],
+        "Ponte de Lima": ["Anais", "Arca e Ponte de Lima", "Arcozelo", "Ardegão, Freixo e Mato", "Bárrio e Cepões", "Beiral do Lima", "Bertiandos", "Boalhosa", "Brandara", "Cabaços e Fojo Lobal", "Cabração e Moreira do Lima", "Calheiros", "Calvelo", "Correlhã", "Estorãos", "Facha", "Feitosa", "Fontão", "Fornelos e Queijada", "Friastelas", "Gaifar", "Gandra", "Gemieira", "Gondufe", "Labruja", "Labrujó, Rendufe e Vilar do Monte", "Navió e Vitorino dos Piães", "Poiares", "Rebordões (Santa Maria)", "Rebordões (Souto)", "Refóios do Lima", "Ribeira", "Sá", "Sandiães", "Santa Comba", "Santa Cruz do Lima", "São Pedro d'Arcos", "Seara", "Serdedelo", "Vilar das Almas", "Vitorino das Donas"],
+        "Valença": ["Boivão", "Cerdal", "Fontoura", "Friestas", "Gandra e Taião", "Ganfei", "Gondomil e Sanfins", "São Julião e Silva", "São Pedro da Torre", "Valença, Cristelo Covo e Arão", "Verdoejo"],
+        "Viana do Castelo": ["Afife", "Alvarães", "Amonde", "Anha", "Areosa", "Barroselas", "Cardielos", "Carreço", "Carvoeiro", "Castelo do Neiva", "Chafé", "Darque", "Freixieiro de Soutelo", "Geraz do Lima (Santa Maria, Santa Leocádia e Moreira) e Deão", "Lanheses", "Mazarefes", "Montaria", "Mujães", "Nogueira, Meixedo e Vilar de Murteda", "Outeiro", "Perre", "Santa Marta de Portuzelo", "São Romão de Neiva", "Serreleis", "Subportela, Deocriste e Portela Susã", "Torre e Vila Mou", "Viana do Castelo (Santa Maria Maior e Monserrate) e Meadela", "Vila de Punhe", "Vila Franca", "Vila Fria"],
+        "Vila Nova de Cerveira": ["Campos e Vila Meã", "Candemil e Gondar", "Cornes", "Covas", "Gondarém", "Loivo", "Mentrestido", "Reboreda e Nogueira", "Sapardos", "Sopo", "Vila Nova de Cerveira e Lovelhe"]
       },
       "Vila Real": {
-        "Alijó": ["Alijó", "Favaios", "Pinhão", "Sanfins do Douro"],
-        "Boticas": ["Boticas e Granja", "Sapiãos"],
-        "Chaves": ["Chaves", "Madalena e Samaiões", "Santa Cruz/Trindade e Sanjurge", "Vidago", "Vilar de Nantes"],
-        "Mesão Frio": ["Mesão Frio (Santo André)", "Oliveira"],
-        "Mondim de Basto": ["Atei", "Mondim de Basto"],
-        "Montalegre": ["Montalegre e Padroso", "Salto", "Vilar de Perdizes"],
-        "Murça": ["Murça", "Noura e Palheiros"],
-        "Peso da Régua": ["Peso da Régua e Godim", "Poiares e Canelas", "Sedielos"],
-        "Ribeira de Pena": ["Ribeira de Pena (Salvador) e Santo Aleixo de Além-Tâmega", "Cerva e Limões"],
-        "Sabrosa": ["Sabrosa", "Provesende, Gouvães do Douro e São Cristóvão do Douro"],
-        "Santa Marta de Penaguião": ["Alvações do Corgo", "Lobrigos (São Miguel e São João Baptista) e Sanhoane"],
-        "Valpaços": ["Carrazedo de Montenegro e Curros", "Valpaços e Sanfins"],
-        "Vila Pouca de Aguiar": ["Bornes de Aguiar", "Pedras Salgadas", "Vila Pouca de Aguiar"]
+        "Alijó": ["Alijó", "Carlão e Amieiro", "Castedo e Cotas", "Favaios", "Pegarinhos", "Pinhão", "Pópulo e Ribalonga", "Sanfins do Douro", "Santa Eugénia", "São Mamede de Ribatua", "Vale de Mendiz, Casal de Loivos e Vilarinho de Cotas", "Vila Chã", "Vila Verde", "Vilar de Maçada"],
+        "Boticas": ["Alturas do Barroso e Cerdedo", "Ardãos e Bobadela", "Beça", "Boticas e Granja", "Codessoso, Curros e Fiães do Tâmega", "Covas do Barroso", "Dornelas", "Pinho", "Sapiãos", "Vilar e Viveiro"],
+        "Chaves": ["Águas Frias", "Anelhe", "Bustelo", "Calvão e Soutelinho da Raia", "Cimo de Vila da Castanheira", "Curalha", "Eiras, São Julião de Montenegro e Cela", "Ervededo", "Faiões", "Lama de Arcos", "Loivos e Póvoa de Agrações", "Madalena e Samaiões", "Mairos", "Moreiras", "Nogueira da Montanha", "Oura", "Outeiro Seco", "Paradela", "Planalto de Monforte (Oucidres e Bobadela)", "Redondelo", "Sanfins", "Santa Cruz/Trindade e Sanjurge", "Santa Leocádia", "Santa Maria Maior", "Santo António de Monforte", "Santo Estêvão", "São Pedro de Agostém", "São Vicente", "Soutelo e Seara Velha", "Travancas e Roriz", "Tronco", "Vale de Anta", "Vidago (Vidago, Arcossó, Selhariz e Vilarinho das Paranheiras)", "Vila Verde da Raia", "Vilar de Nantes", "Vilarelho da Raia", "Vilas Boas", "Vilela do Tâmega", "Vilela Seca"],
+        "Mesão Frio": ["Barqueiros", "Cidadelhe", "Mesão Frio (Santo André)", "Oliveira", "Vila Marim"],
+        "Mondim de Basto": ["Atei", "Bilhó", "Campanhó e Paradança", "Ermelo e Pardelhas", "São Cristóvão de Mondim de Basto", "Vilar de Ferreiros"],
+        "Montalegre": ["Cabril", "Cambeses do Rio, Donões e Mourilhe", "Cervos", "Chã", "Covelo do Gerês", "Ferral", "Gralhas", "Meixedo e Padornelos", "Montalegre e Padroso", "Morgade", "Negrões", "Outeiro", "Paradela, Contim e Fiães", "Pitões das Junias", "Reigoso", "Salto", "Santo André", "Sarraquinhos", "Sezelhe e Covelães", "Solveira", "Tourém", "Venda Nova e Pondras", "Viade de Baixo e Fervidelas", "Vila da Ponte", "Vilar de Perdizes e Meixide"],
+        "Murça": ["Candedo", "Carva e Vilares", "Fiolhoso", "Jou", "Murça", "Noura e Palheiros", "Valongo de Milhais"],
+        "Peso da Régua": ["Canelas", "Fontelas", "Galafura e Covelinhas", "Loureiro", "Moura Morta e Vinhós", "Peso da Régua e Godim", "Poiares", "Sedielos", "Vilarinho dos Freires"],
+        "Ribeira de Pena": ["Alvadia", "Canedo", "Cerva e Limões", "Ribeira de Pena (Salvador) e Santo Aleixo de Além-Tâmega", "Santa Marinha"],
+        "Sabrosa": ["Celeirós", "Covas do Douro", "Gouvinhas", "Paços", "Parada de Pinhão", "Provesende, Gouvães do Douro e São Cristóvão do Douro", "Sabrosa", "São Lourenço de Ribapinhão", "São Martinho de Antas e Paradela de Guiães", "Souto Maior", "Torre do Pinhão", "Vilarinho de São Romão"],
+        "Santa Marta de Penaguião": ["Alvações do Corgo", "Cumieira", "Fontes", "Lobrigos (São João Baptista)", "Lobrigos (São Miguel)", "Louredo e Fornelos", "Medrões", "Sanhoane", "Sever"],
+        "Valpaços": ["Água Revés e Crasto", "Algeriz", "Bouçoães", "Canaveses", "Carrazedo de Montenegro e Curros", "Ervões", "Fornos do Pinhal", "Friões", "Lebução, Fiães e Nozelos", "Padrela e Tazem", "Possacos", "Rio Torto", "Santa Maria de Emeres", "Santa Valha", "Santiago da Ribeira de Alhariz", "São João da Corveira", "São Pedro de Veiga de Lila", "Serapicos", "Sonim e Barreiros", "Tinhela e Alvarelhos", "Vales", "Valpaços e Sanfins", "Vassal", "Veiga de Lila", "Vilarandelo"],
+        "Vila Pouca de Aguiar": ["Alfarela de Jales", "Alvão", "Bornes de Aguiar", "Bragado", "Capeludos", "Pensalvos e Parada de Monteiros", "Sabroso de Aguiar", "Soutelo de Aguiar", "Telões", "Tresminas", "Valoura", "Vila Pouca de Aguiar", "Vreia de Bornes", "Vreia de Jales"],
+        "Vila Real": ["Abaças", "Adoufe e Vilarinho de Samardã", "Andrães", "Arroios", "Borbela e Lamas de Olo", "Campeã", "Constantim e Vale de Nogueiras", "Folhadela", "Guiães", "Lordelo", "Mateus", "Mondrões", "Mouçós e Lamares", "Nogueira e Ermida", "Parada de Cunhos", "Pena, Quintã e Vila Cova", "São Tomé do Castelo e Justes", "Torgueda", "Vila Marim", "Vila Real"]
       },
       "Viseu": {
-        "Armamar": ["Armamar", "Fontelo"],
-        "Carregal do Sal": ["Cabanas de Viriato", "Carregal do Sal", "Oliveira do Conde"],
-        "Castro Daire": ["Castro Daire", "Moledo", "São Joaninho"],
-        "Cinfães": ["Cinfães", "Oliveira do Douro", "Souselo"],
-        "Lamego": ["Britiande", "Lamego (Almacave e Sé)", "Penude"],
-        "Mangualde": ["Mangualde, Mesquitela e Cunha Alta", "Quintela de Azurara"],
-        "Moimenta da Beira": ["Alvite", "Moimenta da Beira"],
-        "Mortágua": ["Mortágua, Vale de Remígio, Cortegaça e Almaça", "Pala"],
-        "Nelas": ["Canas de Senhorim", "Nelas", "Santana da Azinha"],
-        "Oliveira de Frades": ["Oliveira de Frades, Souto de Lafões e Sejães", "Ribeiradio"],
-        "Penalva do Castelo": ["Castelo de Penalva", "Ínsua", "Pindo"],
-        "Penedono": ["Penedono e Granja", "Souto"],
-        "Resende": ["Resende", "São Martinho de Mouros", "São Romão de Aregos"],
-        "Santa Comba Dão": ["Nagozela", "Santa Comba Dão e Couto do Mosteiro", "São João de Areias"],
-        "São João da Pesqueira": ["Ervedosa do Douro", "São João da Pesqueira e Várzea de Trevões"],
-        "São Pedro do Sul": ["São Pedro do Sul, Várzea e Baiões", "Termas de São Pedro do Sul"],
-        "Sátão": ["Ferreira de Aves", "Sátão"],
-        "Sernancelhe": ["Sernancelhe", "Vila da Ponte"],
-        "Tabuaço": ["Sendim", "Tabuaço"],
-        "Tarouca": ["Salzedas", "Tarouca e Dálvares"],
-        "Tondela": ["Canas de Santa Maria", "Lajeosa do Dão", "Molelos", "Tondela e Nandufe"],
-        "Vila Nova de Paiva": ["Queiriga", "Vila Nova de Paiva, Alhais e Fráguas"],
-        "Viseu": ["Abraveses", "Boa Aldeia, Farminhão e Torredeita", "Campo", "Fragosela", "Repeses e São Salvador", "Rio de Loba", "Ranhados", "Silgueiros", "Viseu"]
+        "Armamar": ["Aldeias", "Aricera e Goujoim", "Armamar", "Cimbres", "Folgosa", "Fontelo", "Queimada", "Queimadela", "Santa Cruz", "São Cosmado", "São Martinho das Chãs", "São Romão e Santiago", "Vacalar", "Vila Seca e Santo Adrião"],
+        "Carregal do Sal": ["Beijós", "Cabanas de Viriato", "Carregal do Sal", "Oliveira do Conde", "Parada"],
+        "Castro Daire": ["Almofala", "Cabril", "Castro Daire", "Cujó", "Gosende", "Mamouros, Alva e Ribolhos", "Mezio e Moura Morta", "Mões", "Moledo", "Monteiras", "Parada de Ester e Ester", "Pepim", "Picão e Ermida", "Pinheiro", "Reriz e Gafanhão", "São Joaninho"],
+        "Cinfães": ["Alhões, Bustelo, Gralheira e Ramires", "Cinfães", "Espadanedo", "Ferreiros de Tendais", "Fornelos", "Moimenta", "Nespereira", "Oliveira do Douro", "Santiago de Piães", "São Cristóvão de Nogueira", "Souselo", "Tarouquela", "Tendais", "Travanca"],
+        "Lamego": ["Avões", "Bigorne, Magueija e Pretarouca", "Britiande", "Cambres", "Cepões, Meijinhos e Melcões", "Ferreirim", "Ferreiros de Avões", "Figueira", "Lalim", "Lamego (Almacave e Sé)", "Lazarim", "Parada do Bispo e Valdigem", "Penajóia", "Penude", "Samodães", "Sande", "Várzea de Abrunhais", "Vila Nova de Souto d'El-Rei"],
+        "Mangualde": ["Abrunhosa-a-Velha", "Alcafache", "Cunha Baixa", "Espinho", "Fornos de Maceira Dão", "Freixiosa", "Mangualde, Mesquitela e Cunha Alta", "Moimenta de Maceira Dão e Lobelhe do Mato", "Quintela de Azurara", "Santiago de Cassurrães e Póvoa de Cervães", "São João da Fresta", "Tavares (Chãs, Várzea e Travanca)"],
+        "Moimenta da Beira": ["Alvite", "Arcozelos", "Baldos", "Cabaços", "Caria", "Castelo", "Leomil", "Moimenta da Beira", "Paradinha e Nagosa", "Passô", "Pêra Velha, Aldeia de Nacomba e Ariz", "Peva e Segões", "Sarzedo", "Sever", "Vila da Rua", "Vilar"],
+        "Mortágua": ["Cercosa", "Espinho", "Marmeleira", "Mortágua, Vale de Remígio, Cortegaça e Almaça", "Pala", "Sobral", "Trezói"],
+        "Nelas": ["Canas de Senhorim", "Carvalhal Redondo e Aguieira", "Lapa do Lobo", "Nelas", "Santar e Moreira", "Senhorim", "Vilar Seco"],
+        "Oliveira de Frades": ["Arca e Varzielas", "Arcozelo das Maias", "Destriz e Reigoso", "Oliveira de Frades, Souto de Lafões e Sejães", "Pinheiro", "Ribeiradio", "São João da Serra", "São Vicente de Lafões"],
+        "Penalva do Castelo": ["Antas e Matela", "Castelo de Penalva", "Esmolfe", "Germil", "Ínsua", "Lusinde", "Pindo", "Real", "Sezures", "Trancozelos", "Vila Cova do Covelo/Mareco"],
+        "Penedono": ["Antas e Ourozinho", "Beselga", "Castainço", "Penedono e Granja", "Penela da Beira", "Póvoa de Penela", "Souto"],
+        "Resende": ["Anreade e São Romão de Aregos", "Barrô", "Cárquere", "Felgueiras e Feirão", "Freigil e Miomães", "Ovadas e Panchorra", "Paus", "Resende", "São Cipriano", "São João de Fontoura", "São Martinho de Mouros"],
+        "Santa Comba Dão": ["Ovoa e Vimieiro", "Pinheiro de Ázere", "Santa Comba Dão e Couto do Mosteiro", "São Joaninho", "São João de Areias", "Treixedo e Nagozela"],
+        "São João da Pesqueira": ["Castanheiro do Sul", "Ervedosa do Douro", "Nagozelo do Douro", "Paredes da Beira", "Riodades", "São João da Pesqueira e Várzea de Trevões", "Soutelo do Douro", "Trevões e Espinhosa", "Vale de Figueira", "Valongo dos Azeites", "Vilarouco e Pereiros"],
+        "São Pedro do Sul": ["Bordonhos", "Carvalhais e Candal", "Figueiredo de Alva", "Manhouce", "Pindelo dos Milagres", "Pinho", "Santa Cruz da Trapa e São Cristóvão de Lafões", "São Félix", "São Martinho das Moitas e Covas do Rio", "São Pedro do Sul, Várzea e Baiões", "Serrazes", "Sul", "Valadares", "Vila Maior"],
+        "Sátão": ["Águas Boas e Forles", "Avelal", "Ferreira de Aves", "Mioma", "Rio de Moinhos", "Romãs, Decermilo e Vila Longa", "São Miguel de Vila Boa", "Sátão", "Silvã de Cima"],
+        "Sernancelhe": ["Arnas", "Carregal", "Chosendo", "Cunha", "Faia", "Ferreirim e Macieira", "Fonte Arcada e Escurquela", "Granjal", "Lamosa", "Penso e Freixinho", "Quintela", "Sernancelhe e Sarzeda", "Vila da Ponte"],
+        "Tabuaço": ["Adorigo", "Arcos", "Barcos e Santa Leocádia", "Chavães", "Desejosa", "Granja do Tedo", "Longa", "Paradela e Granjinha", "Pinheiros e Vale de Figueira", "Sendim", "Tabuaço", "Távora e Pereiro", "Valença do Douro"],
+        "Tarouca": ["Dálvares", "Gouviães", "Granja Nova e Vila Chã da Beira", "Mondim da Beira", "Salzedas", "São João de Tarouca", "Tarouca", "Ucanha", "Várzea da Serra"],
+        "Tondela": ["Barreiro de Besteiros", "Campo de Besteiros", "Canas de Santa Maria", "Caparrosa e Silvares", "Castelões", "Dardavaz", "Ferreirós do Dão", "Guardão", "Lajeosa do Dão", "Lobão da Beira", "Molelos", "Mosteiro de Fráguas", "Mouraz e Vila Nova da Rainha", "Parada de Gonta", "Sabugosa", "Santiago de Besteiros", "São João do Monte e Mosteirinho", "São Miguel do Outeiro", "Tonda", "Tondela e Nandufe", "Tourigo", "Vilar de Besteiros"],
+        "Vila Nova de Paiva": ["Pendilhe", "Queiriga", "Touro", "Vila Cova à Coelheira", "Vila Nova de Paiva, Alhais e Fráguas"],
+        "Viseu": ["Abraveses", "Barreiros e Cepões", "Boa Aldeia, Farminhão e Torredeita", "Bodiosa", "Calde", "Campo", "Cavernães", "Cota", "Coutos de Viseu", "Fragosela", "Freguesia de Fail e Vila Chã de Sá", "Lordosa", "Mundão", "Orgens", "Povolide", "Ranhados", "Repeses e São Salvador", "Ribafeita", "Rio de Loba", "Santos Evos", "São Cipriano e Vil de Souto", "São João de Lourosa", "São Pedro de France", "Silgueiros", "Viseu"],
+        "Vouzela": ["Alcofra", "Cambra e Carvalhal de Vermilhas", "Campia", "Fataunços e Figueiredo das Donas", "Fornelo do Monte", "Queirã", "São Miguel do Mato", "Ventosa", "Vouzela e Paços de Vilharigues"]
       },
       "Região Autónoma dos Açores": {
-        "Angra do Heroísmo": ["Nossa Senhora da Conceição", "Porto Judeu", "Raminho", "São Mateus da Calheta", "São Pedro", "Sé", "Vila de São Sebastião"],
-        "Calheta (São Jorge)": ["Calheta", "Ribeira Seca", "Topo (Nossa Senhora das Neves)"],
-        "Corvo": ["Vila do Corvo"],
-        "Horta": ["Angústias", "Capelo", "Castelo Branco", "Cedros", "Feteira", "Flamengos", "Horta (Matriz)", "Pedro Miguel", "Praia do Almoxarife"],
-        "Lagoa (São Miguel)": ["Água de Pau", "Cabouco", "Nossa Senhora do Rosário", "Santa Cruz"],
-        "Lajes das Flores": ["Fazenda", "Lajes das Flores", "Fajã Grande"],
-        "Lajes do Pico": ["Lajes do Pico", "Piedade", "São João"],
-        "Madalena": ["Bandeiras", "Criação Velha", "Madalena", "São Mateus"],
-        "Nordeste": ["Nordeste", "Santana", "Santo António de Nordestinho"],
-        "Ponta Delgada": ["Arrifes", "Capelas", "Covoada", "Fajã de Baixo", "Fajã de Cima", "Fenais da Ajuda", "Livramento", "Ponta Delgada (São José)", "Ponta Delgada (São Pedro)", "Ponta Delgada (São Sebastião)", "Relva", "Remédios", "Santa Clara", "São Roque", "São Vicente Ferreira"],
-        "Povoação": ["Furnas", "Nossa Senhora dos Remédios", "Povoação", "Ribeira Quente"],
-        "Praia da Vitória": ["Biscoitos", "Cabo da Praia", "Fonte do Bastardo", "Praia da Vitória (Santa Cruz)", "Vila Nova"],
-        "Ribeira Grande": ["Calhetas", "Conceição", "Lomba da Maia", "Maia", "Porto Formoso", "Ribeira Grande (Matriz)", "Santa Bárbara", "São Brás"],
-        "Santa Cruz da Flores": ["Caveira", "Santa Cruz das Flores"],
-        "Santa Cruz da Graciosa": ["Guadalupe", "Luz", "Santa Cruz da Graciosa"],
-        "São Roque do Pico": ["Prainha", "Santa Luzia", "São Roque do Pico"],
-        "Velas": ["Rosais", "Santo Amaro", "Urzelina", "Velas"],
-        "Vila do Porto": ["Santa Bárbara", "Santo Espírito", "Vila do Porto"]
+        "Angra do Heroísmo": ["Altares", "Angra (Nossa Senhora da Conceição)", "Angra (Santa Luzia)", "Angra (São Pedro)", "Angra (Sé)", "Cinco Ribeiras", "Doze Ribeiras", "Feteira", "Porto Judeu", "Posto Santo", "Raminho", "Ribeirinha", "Santa Bárbara", "São Bartolomeu de Regatos", "São Bento", "São Mateus da Calheta", "Serreta", "Terra Chã", "Vila de São Sebastião"],
+        "Calheta (São Jorge)": ["Calheta", "Norte Pequeno", "Ribeira Seca", "Santo Antão", "Topo (Nossa Senhora do Rosário)"],
+        "Corvo": ["Corvo"],
+        "Horta": ["Capelo", "Castelo Branco", "Cedros", "Feteira", "Flamengos", "Horta (Angústias)", "Horta (Conceição)", "Horta (Matriz)", "Pedro Miguel", "Praia do Almoxarife", "Praia do Norte", "Ribeirinha", "Salão"],
+        "Lagoa (São Miguel)": ["Água de Pau", "Cabouco", "Lagoa (Nossa Senhora do Rosário)", "Lagoa (Santa Cruz)", "Ribeira Chã"],
+        "Lajes das Flores": ["Fajã Grande", "Fajãzinha", "Fazenda", "Lajedo", "Lajes das Flores", "Lomba", "Mosteiro"],
+        "Lajes do Pico": ["Calheta de Nesquim", "Lajes do Pico", "Piedade", "Ribeiras", "Ribeirinha", "São João"],
+        "Madalena": ["Bandeiras", "Candelária", "Criação Velha", "Madalena", "São Caetano", "São Mateus"],
+        "Nordeste": ["Achada", "Achadinha", "Algarvia", "Lomba da Fazenda", "Nordeste", "Salga", "Santana", "Santo António de Nordestinho", "São Pedro de Nordestinho"],
+        "Ponta Delgada": ["Ajuda da Bretanha", "Arrifes", "Candelária", "Capelas", "Covoada", "Fajã de Baixo", "Fajã de Cima", "Fenais da Luz", "Feteiras", "Ginetes", "Mosteiros", "Pilar da Bretanha", "Ponta Delgada (São José)", "Ponta Delgada (São Pedro)", "Ponta Delgada (São Sebastião)", "Relva", "Remédios", "Rosto do Cão (Livramento)", "Rosto do Cão (São Roque)", "Santa Bárbara", "Santa Clara", "Santo António", "São Vicente Ferreira", "Sete Cidades"],
+        "Povoação": ["Água Retorta", "Faial da Terra", "Furnas", "Nossa Senhora dos Remédios", "Povoação", "Ribeira Quente"],
+        "Praia da Vitória": ["Agualva", "Biscoitos", "Cabo da Praia", "Fonte do Bastardo", "Fontinhas", "Lajes", "Porto Martins", "Praia da Vitória (Santa Cruz)", "Quatro Ribeiras", "São Brás", "Vila Nova"],
+        "Ribeira Grande": ["Calhetas", "Fenais da Ajuda", "Lomba da Maia", "Lomba de São Pedro", "Maia", "Pico da Pedra", "Porto Formoso", "Rabo de Peixe", "Ribeira Grande (Conceição)", "Ribeira Grande (Matriz)", "Ribeira Seca", "Ribeirinha", "Santa Bárbara", "São Brás"],
+        "Santa Cruz da Graciosa": ["Guadalupe", "Luz", "Santa Cruz da Graciosa", "São Mateus"],
+        "Santa Cruz das Flores": ["Caveira", "Cedros", "Ponta Delgada", "Santa Cruz das Flores"],
+        "São Roque do Pico": ["Prainha", "Santa Luzia", "Santo Amaro", "Santo António", "São Roque do Pico"],
+        "Velas": ["Manadas (Santa Bárbara)", "Norte Grande (Neves)", "Rosais", "Santo Amaro", "Urzelina (São Mateus)", "Velas (São Jorge)"],
+        "Vila do Porto": ["Almagreira", "Santa Bárbara", "Santo Espírito", "São Pedro", "Vila do Porto"],
+        "Vila Franca do Campo": ["Água de Alto", "Ponta Garça", "Ribeira das Tainhas", "Ribeira Seca", "Vila Franca do Campo (São Miguel)", "Vila Franca do Campo (São Pedro)"]
       },
       "Região Autónoma da Madeira": {
-        "Calheta": ["Arco da Calheta", "Calheta", "Estreito da Calheta", "Fajã da Ovelha", "Jardim do Mar", "Paul do Mar", "Prazeres", "Vila da Calheta"],
+        "Calheta": ["Arco da Calheta", "Calheta", "Estreito da Calheta", "Fajã da Ovelha", "Jardim do Mar", "Paul do Mar", "Ponta do Pargo", "Prazeres"],
         "Câmara de Lobos": ["Câmara de Lobos", "Curral das Freiras", "Estreito de Câmara de Lobos", "Jardim da Serra", "Quinta Grande"],
-        "Funchal": ["Imaculado Coração de Maria", "Monte", "Santa Luzia", "Santa Maria Maior", "São Gonçalo", "São Martinho", "São Pedro", "São Roque", "Sé"],
+        "Funchal": ["Funchal (Santa Luzia)", "Funchal (Santa Maria Maior)", "Funchal (São Pedro)", "Funchal (Sé)", "Imaculado Coração de Maria", "Monte", "Santo António", "São Gonçalo", "São Martinho", "São Roque"],
         "Machico": ["Água de Pena", "Caniçal", "Machico", "Porto da Cruz", "Santo António da Serra"],
         "Ponta do Sol": ["Canhas", "Madalena do Mar", "Ponta do Sol"],
         "Porto Moniz": ["Achadas da Cruz", "Porto Moniz", "Ribeira da Janela", "Seixal"],
         "Porto Santo": ["Porto Santo"],
         "Ribeira Brava": ["Campanário", "Ribeira Brava", "Serra de Água", "Tabua"],
         "Santa Cruz": ["Camacha", "Caniço", "Gaula", "Santa Cruz", "Santo António da Serra"],
-        "Santana": ["Arco de São Jorge", "Faial", "Ilha", "Santana", "São Jorge", "Vila de Santana"],
+        "Santana": ["Arco de São Jorge", "Faial", "Ilha", "Santana", "São Jorge", "São Roque do Faial"],
         "São Vicente": ["Boaventura", "Ponta Delgada", "São Vicente"]
       }
     };
+
 
     const MARCAS_MODELOS_PADRAO = {
       "Alfa Romeo": ["147", "156", "159", "Giulia", "Giulietta", "Mito", "Stelvio", "Tonale"],
@@ -5070,7 +5102,7 @@
     window.addEventListener('focus', () => setTimeout(tentarColagemAutomatica, 500));
 
     async function colarDoSICAE(textoDado) {
-      const info = (m) => { document.getElementById('nipcConsultaInfo').textContent = m; mostrarToast(m); };
+      const info = (m) => { document.getElementById('nipcConsultaInfo').textContent = m; mostrarResultadoColagem('Atenção', [], [], m); };
       let texto = typeof textoDado === 'string' ? textoDado : '';
       if (!texto) {
         try { texto = await navigator.clipboard.readText(); }
@@ -5163,7 +5195,8 @@
         (feitos.length ? ' Agora o passo 2 (morada).' : '');
       document.getElementById('nipcConsultaInfo').textContent = msg;
       avaliarCoresObrigatorios();
-      mostrarToast(msg, 5000);
+      mostrarResultadoColagem('Passo 1 — Dados do SICAE', feitos, faltam,
+        feitos.length ? 'Agora carregue em "Abrir Racius" (passo 2) para a morada da sede.' : 'Os campos já estavam preenchidos.');
     }
 
     // ---------- Empresite (morada da sede) ----------
@@ -5272,7 +5305,7 @@
       let rua = ruaNum, porta = '', resto = '';
       const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?º?\s*)?(\d+(?:\s?[A-Za-z](?![\/A-Za-z.]))?(?:[-\/]\d+[A-Za-z]?)?)(?:[\s,]+(.*))?$/);
       if (mNum) { rua = mNum[1]; porta = mNum[2].replace(/\s+/g, ''); resto = (mNum[3] || '').trim(); }
-      if (resto) {
+      if (resto && /\d|\b(ESQ|DTO?|DIR|FRT|FTE|TRS|RC|R\/C|CV|CAVE|ANDAR|LOJA|FRENTE|TR[AÁ]S|ESQUERDO|DIREITO)\b/i.test(resto)) {
         const r = resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
         definirAndarFraçãoTexto('mor', r);
         feitos.push('andar');
@@ -5287,6 +5320,18 @@
       return geo;
     }
 
+    // Janela com o que foi preenchido e o que falta (fica até carregar em OK)
+    function mostrarResultadoColagem(titulo, ok, faltam, nota) {
+      const li = l => l.map(x => `<li>${escaparHtml(x)}</li>`).join('');
+      let h = '';
+      if (ok.length) h += `<p class="col-sec">Preenchido:</p><ul class="col-ok">${li(ok)}</ul>`;
+      if (faltam.length) h += `<p class="col-sec col-falta">Não foi preenchido (escolha ou escreva à mão):</p><ul class="col-falta">${li(faltam)}</ul>`;
+      if (!ok.length && !faltam.length) h += '<p>Não encontrei dados para preencher.</p>';
+      if (nota) h += `<p class="col-nota">${escaparHtml(nota)}</p>`;
+      document.getElementById('colagemTitulo').textContent = titulo;
+      document.getElementById('colagemCorpo').innerHTML = h;
+      document.getElementById('modalColagem').classList.add('open');
+    }
     function juntarLista(l) {
       const a = l.filter(Boolean);
       return a.length <= 1 ? (a[0] || '') : `${a.slice(0, -1).join(', ')} e ${a[a.length - 1]}`;
@@ -5307,8 +5352,9 @@
       const ordem = ['rua', 'n.º de porta', 'andar', 'código postal', 'distrito', 'concelho', 'freguesia'];
       const pos = x => { const i = ordem.indexOf(x); return i < 0 ? 99 : i; };
       const ok = preenchidos.filter(x => !faltam.includes(x)).sort((x, y) => pos(x) - pos(y));
-      return (ok.length ? `✓ Preenchido: ${juntarLista(ok)}.` : '') +
+      const texto = (ok.length ? `✓ Preenchido: ${juntarLista(ok)}.` : '') +
         (faltam.length ? ` ⚠ Não preenchido: ${juntarLista(faltam)} — escolha ou escreva à mão.` : ' Confirme a morada.');
+      return { ok, faltam, texto };
     }
     async function terminarColagemMorada(origem, feitos, geo) {
       avaliarCoresObrigatorios();
@@ -5320,14 +5366,14 @@
         await escolherFreguesiaPeloCP('mor');
         if (!lerGeo('mor', 'freguesia')) await pesquisarCodigoPostalAuto('mor', true);
       }
-      const msg = mensagemMoradaSede(feitos);
-      info.textContent = msg;
-      mostrarToast(msg, 5000);
+      const r = mensagemMoradaSede(feitos);
+      info.textContent = r.texto;
+      mostrarResultadoColagem(`Passo 2 — Morada da sede (${origem})`, r.ok, r.faltam, 'Confirme se a morada está correta.');
     }
 
     function slugRacius(nome) {
       return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-        .replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        .replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     }
     function abrirRacius() {
       const nome = (document.getElementById('nome').value || '').trim();
@@ -5336,6 +5382,16 @@
         'Passo 2 aberto (Racius): "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha. Se não for a empresa certa, escreva o NIF-NIPC na pesquisa da Racius.';
       esperarColagem();
       window.open(`https://www.racius.com/${slugRacius(nome)}/`, '_blank', 'noopener');
+    }
+    // Quando o endereço direto da Racius não existe: pesquisa na internet só dentro da Racius
+    function procurarRacius() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
+      document.getElementById('nipcConsultaInfo').textContent =
+        'Toque no resultado da Racius da empresa. Depois "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha.';
+      esperarColagem();
+      window.open(`https://www.google.com/search?q=${encodeURIComponent('site:racius.com ' + (nipc || `"${nome}"`))}`, '_blank', 'noopener');
     }
     async function colarRacius(texto, info) {
       const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -5923,18 +5979,21 @@
 
         let cpEncontrado = '';
         for (const item of dados) {
-          if (item.address && item.address.postcode && ruaCoincide(item.address, rua)) {
+          if (item.address && item.address.postcode && ruaCoincide(item.address, rua) && cidadeCoincide(item.address, conc)) {
             cpEncontrado = item.address.postcode;
             break;
           }
         }
 
-        if (!cpEncontrado && portaRaw) {
+        // Sem o n.º de porta o mapa encontra mais vezes a rua certa (CP e freguesia)
+        if ((!cpEncontrado || (prefix === 'mor' && !lerGeo('mor', 'freguesia'))) && portaRaw) {
           const querySemPorta = [rua, freg, conc, dist, 'Portugal'].filter(Boolean).join(', ');
           const dados2 = await pedidoNominatim(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=pt&limit=3&q=${encodeURIComponent(querySemPorta)}`, mesmo);
           if (Array.isArray(dados2)) {
+            if (prefix === 'mor') escolherFreguesiaPeloMapa(prefix, dados2, rua);
             for (const item of dados2) {
-              if (item.address && item.address.postcode && ruaCoincide(item.address, rua)) {
+              if (cpEncontrado) break;
+              if (item.address && item.address.postcode && ruaCoincide(item.address, rua) && cidadeCoincide(item.address, conc)) {
                 cpEncontrado = item.address.postcode;
                 break;
               }
@@ -5975,6 +6034,11 @@
       } catch (_) { return ''; }
     }
     // O resultado do mapa é da mesma rua? (evita apanhar o código postal de uma rua parecida)
+    function cidadeCoincide(a, conc) {
+      if (!conc) return true;
+      const n = normalizarTextoGeo(conc).replace(/\s*\(.*\)$/, '');
+      return [a.city, a.town, a.municipality, a.county, a.village].filter(Boolean).map(x => normalizarTextoGeo(x)).some(x => x === n || x.startsWith(n + ' ('));
+    }
     function ruaCoincide(a, rua) {
       const nossas = palavrasRua(rua);
       if (!nossas.length) return true;
@@ -5998,15 +6062,19 @@
           const deles = new Set(palavrasRua(a.road || a.pedestrian || ''));
           if (!nossas.every(w => deles.has(w))) continue;
         }
-        const cidade = [a.city, a.town, a.municipality, a.county, a.village].filter(Boolean).map(normalizarTextoGeo);
-        if (!cidade.includes(nConc)) continue;
-        const cands = [a.city_district, a.suburb, a.village, a.town, a.quarter, a.hamlet].filter(Boolean).map(normalizarTextoGeo);
+        if (!cidadeCoincide(a, conc)) continue;
+        // Em Portugal, a freguesia aparece no mapa como city_district, suburb, village, town ou city
+        // (city só conta quando não é o próprio concelho)
+        const cidadeN = normalizarTextoGeo(a.city || '');
+        const cands = [a.city_district, a.suburb, a.village, a.town, cidadeN && cidadeN !== nConc ? a.city : '', a.quarter, a.hamlet].filter(Boolean)
+          .map(x => normalizarTextoGeo(x).replace(/^uniao das freguesias (de|do|da|dos|das) /, ''));
+        const listaN = lista.map(f => ({ f, n: normalizarTextoGeo(f) }));
         let escolhida = '';
         for (const c of cands) {
-          escolhida = lista.find(f => normalizarTextoGeo(f) === c) || '';
+          escolhida = (listaN.find(x => x.n === c) || {}).f || '';
           if (escolhida) break;
-          const contem = lista.filter(f => normalizarTextoGeo(f).includes(c));
-          if (contem.length === 1) { escolhida = contem[0]; break; }
+          const contem = listaN.filter(x => new RegExp(`(^|[ ,(])${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[ ,)])`).test(x.n));
+          if (contem.length === 1) { escolhida = contem[0].f; break; }
         }
         if (escolhida) {
           const selF = document.getElementById(`${prefix}Freguesia`);
@@ -12095,7 +12163,8 @@
       'Gravação de áudio nas Observações, com transcrição.',
       'Sugestões de ruas enquanto escreve.',
       'Botões de letras (A–E e s/n) no N.º de porta.',
-      'Freguesia escolhida pelo código postal e mensagem com o que foi (e não foi) preenchido.'
+      'Lista oficial completa de concelhos e freguesias (CAOP 2025).',
+      'Freguesia escolhida pelo código postal e janela com o que foi (e não foi) preenchido.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
