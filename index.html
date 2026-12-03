@@ -439,6 +439,9 @@
       font-weight: 700;
     }
 
+    .porta-letras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .porta-letras button { flex: 1 1 0; min-width: 30px; padding: 6px 0; font-size: 0.85rem; font-weight: 600; border: 1px solid #cbd5e1; border-radius: 6px; background: #f1f5f9; color: #1e293b; cursor: pointer; }
+    .porta-letras button:active { background: #dbeafe; }
     .req-state.is-empty,
     select.req-state.is-empty,
     .prof-req-state.is-empty,
@@ -1874,6 +1877,7 @@
         <div class="field">
           <label for="ocoPorta">N.º de Porta / Door No.</label>
           <input type="text" id="ocoPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
+          <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','⌫')" aria-label="Apagar">⌫</button></div>
         </div>
         <div class="field">
           <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
@@ -2219,6 +2223,7 @@
         <div class="field">
           <label for="morPorta">N.º de Porta / Door No.</label>
           <input type="text" id="morPorta" value="N.º " class="req-state is-empty" data-req="morPorta" inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
+          <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','⌫')" aria-label="Apagar">⌫</button></div>
         </div>
         <div class="field">
           <label for="morAndarNum">Andar e Fração / Floor & Unit</label>
@@ -5721,6 +5726,18 @@
     function cursorNoFimPorta(el) {
       if (!/^N\.º/.test(el.value)) el.value = 'N.º ' + el.value.replace(/^\s+/, '');
       setTimeout(() => { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (_) {} }, 0);
+    }
+
+    // Botões de letras do N.º de porta (o teclado numérico não tem letras)
+    function letraPorta(id, l) {
+      const el = document.getElementById(id);
+      let num = el.value.replace(/^N\.º\s*/, '');
+      if (l === '⌫') num = num.slice(0, -1).replace(/\s+$/, '');
+      else if (l === 's/n') num = 's/n';
+      else num = (num.replace(/s\/n/i, '').trim() + ' ' + l).trim();
+      el.value = 'N.º ' + num;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (document.activeElement === el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (_) {} }
     }
 
     function preencherTitularDoInterveniente() {
@@ -12015,7 +12032,8 @@
       'Fotografia no cabeçalho e mudança de separador a deslizar o dedo.',
       'Leitura do Cartão de Cidadão e do Certificado de Matrícula com a câmara.',
       'Gravação de áudio nas Observações, com transcrição.',
-      'Sugestões de ruas enquanto escreve.'
+      'Sugestões de ruas enquanto escreve.',
+      'Botões de letras (A–E e s/n) no N.º de porta.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
