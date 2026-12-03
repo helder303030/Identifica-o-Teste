@@ -901,6 +901,7 @@
       flex-shrink: 0;
     }
 
+    .act-btn-lte { background: #f5f3ff; color: #6d28d9; border: 1px solid #c4b5fd; }
     .act-btn-doc {
       background: #ecfdf5;
       color: #065f46;
@@ -2026,7 +2027,7 @@
       <div class="field nao-animal" data-cfg-field="qualidade">
         <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
         <div id="wrapQualidade">
-        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto()">
+        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartaoLTE()">
           <option value="">— Selecionar —</option>
           <option value="Suspeito">Suspeito</option>
           <option value="Vítima">Vítima</option>
@@ -2665,7 +2666,7 @@
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
-    <!-- Lei Tutelar Educativa: aparece no fim, só para menores dos 12 aos 15 anos (à data da ocorrência) -->
+    <!-- Lei Tutelar Educativa: só para suspeitos dos 12 aos 15 anos (à data da ocorrência); abre-se pelo botão ou pelo aviso ao gravar -->
     <div class="card collapsible-card" id="cardLTE" style="display:none;">
       <div class="collapse-header" onclick="toggleCardRecolhivel('cardLTE')">
         <div class="card-title" style="margin:0;">⚖️ Lei Tutelar Educativa <span id="lteContador" class="lte-contador"></span></div>
@@ -2674,10 +2675,10 @@
       <div class="collapse-body">
         <p id="lteNota" class="lte-nota"></p>
         <div id="ltePerguntas"></div>
-        <button type="button" id="btnFecharLTEManual" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharLTEManual()">Fechar perguntas da LTE</button>
+        <button type="button" id="btnFecharLTEManual" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharLTEManual()">Fechar ficha LTE</button>
       </div>
     </div>
-    <button type="button" id="btnAbrirLTE" class="btn btn-neutral btn-sm" style="display:none; margin-bottom:10px; width:100%;" onclick="abrirLTEManual()">⚖️ Perguntas da Lei Tutelar Educativa</button>
+    <button type="button" id="btnAbrirLTE" class="btn btn-neutral btn-sm" style="display:none; margin-bottom:10px; width:100%;" onclick="abrirLTEManual()">⚖️ Preencher ficha LTE</button>
 
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
@@ -3079,7 +3080,7 @@
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
-        <p style="font-size:0.82rem; color:#64748b; margin:0 0 10px;">Estas perguntas aparecem no fim da identificação de menores com 12 a 15 anos à data da ocorrência. Os registos já gravados guardam as perguntas tal como estavam.</p>
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 10px;">Estas perguntas são usadas na ficha LTE de suspeitos com 12 a 15 anos à data da ocorrência. Os registos já gravados guardam as perguntas tal como estavam.</p>
         <div id="lteCfgLista"></div>
         <div class="field" style="margin-top:10px;">
           <label for="lteCfgNova">Nova pergunta</label>
@@ -3371,6 +3372,19 @@
         <button type="button" class="leitor-fechar" onclick="fecharMudarPasse()" aria-label="Fechar">✕</button>
       </div>
       <div id="mudarPasseConteudo" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- AVISO AO GRAVAR UM MENOR SUSPEITO: PREENCHER A FICHA LTE? -->
+  <div id="modalLTEAviso" class="modal-bg">
+    <div class="modal-card" style="border:2px solid #7c3aed;">
+      <h3 style="margin:0 0 8px 0; color:#6d28d9;">⚖️ Lei Tutelar Educativa</h3>
+      <p id="lteAvisoTexto" style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.45; color:#1e293b;"></p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed;" onclick="lteAvisoPreencher()">⚖️ Preencher a ficha LTE agora</button>
+        <button type="button" class="btn btn-neutral" onclick="lteAvisoGravarSem()">Gravar sem a ficha LTE</button>
+        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalLTEAviso').classList.remove('open')">Cancelar</button>
+      </div>
     </div>
   </div>
 
@@ -6627,6 +6641,7 @@
       else { const o = opcaoQualidadeManual(false); if (o) o.remove(); sel.value = ''; }
       avaliarCoresObrigatorios();
       guardarContexto();
+      atualizarCartaoLTE();
     }
     function definirQualidade(valor) {
       const sel = document.getElementById('qualidade');
@@ -6638,6 +6653,7 @@
       document.getElementById('manWrapQualidade').style.display = mostrarManual ? 'flex' : 'none';
       document.getElementById('qualidadeManual').value = mostrarManual ? valor : '';
       if (mostrarManual) { const o = opcaoQualidadeManual(true); o.value = valor; o.textContent = valor; }
+      if (typeof atualizarCartaoLTE === "function") setTimeout(atualizarCartaoLTE, 0);
       sel.value = valor || '';
     }
 
@@ -7609,29 +7625,65 @@
     function cartaoLTEVisivel() {
       return document.getElementById('cardLTE').style.display !== 'none';
     }
+    // A LTE aplica-se a suspeitos com 12 a 15 anos (até às 23h59 da véspera do 16.º aniversário)
+    function lteAplicavelDados(nascISO, ocoISO, qualidade) {
+      const idade = idadeNaData(nascISO, ocoISO || obterDataHojeISO());
+      return { idade, aplica: idade !== null && idade >= 12 && idade < 16 && qualidade === 'Suspeito' };
+    }
+    function lteAplicavel() {
+      if (tipoIntervenienteAtual !== 'pessoa') return { idade: null, aplica: false };
+      return lteAplicavelDados(document.getElementById('dataNasc').value, document.getElementById('dataOcorrencia').value, document.getElementById('qualidade').value);
+    }
     function atualizarCartaoLTE() {
       const card = document.getElementById('cardLTE');
       const btn = document.getElementById('btnAbrirLTE');
       if (!card) return;
       const pessoa = tipoIntervenienteAtual === 'pessoa';
-      const idade = idadeLTE();
-      const menor = idade !== null && idade >= 12 && idade < 16;
+      const { idade, aplica } = lteAplicavel();
       const temRespostas = respostasLTENoEcra().some(x => x.r);
-      const mostrar = pessoa && (menor || lteManual || temRespostas);
+      const mostrar = pessoa && (lteManual || temRespostas);
       const estava = cartaoLTEVisivel();
       card.style.display = mostrar ? '' : 'none';
-      btn.style.display = pessoa && !mostrar ? '' : 'none';
-      document.getElementById('btnFecharLTEManual').style.display = mostrar && !menor && !temRespostas ? '' : 'none';
+      btn.style.display = aplica && !mostrar ? '' : 'none';
+      document.getElementById('btnFecharLTEManual').style.display = mostrar && !temRespostas ? '' : 'none';
       const refTxt = document.getElementById('dataOcorrencia').value ? 'à data da ocorrência' : 'hoje';
-      document.getElementById('lteNota').textContent = menor
-        ? `Menor com ${idade} anos ${refTxt} — aplica-se a Lei Tutelar Educativa (12 aos 16 anos).`
-        : (idade !== null ? `Atenção: o interveniente tem ${idade} anos ${refTxt}. A LTE aplica-se dos 12 anos até à véspera dos 16.` : 'Sem data de nascimento — confirme a idade do menor.');
+      const qual = document.getElementById('qualidade').value;
+      let nota;
+      if (aplica) nota = `Suspeito com ${idade} anos ${refTxt} — aplica-se a Lei Tutelar Educativa.`;
+      else if (idade === null) nota = 'Atenção: falta a data de nascimento para confirmar a idade (12 a 15 anos).';
+      else if (idade < 12 || idade >= 16) nota = `Atenção: tem ${idade} anos ${refTxt}. A LTE aplica-se dos 12 anos até à véspera dos 16.`;
+      else nota = `Atenção: a LTE aplica-se a suspeitos — a qualidade está como "${qual || 'sem qualidade'}".`;
+      document.getElementById('lteNota').textContent = nota;
       if (mostrar && !estava) {
         if (!document.querySelector('#ltePerguntas .lte-pergunta')) renderizarPerguntasLTE([]);
         card.classList.add('open');
       }
     }
-    function abrirLTEManual() { lteManual = true; atualizarCartaoLTE(); document.getElementById('cardLTE').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    // Ao gravar: pergunta se quer preencher a ficha LTE (uma vez por registo)
+    let lteAvisoDispensado = false;
+    function precisaAvisoLTE() {
+      return lteAplicavel().aplica && !lteAvisoDispensado && !respostasLTENoEcra().some(x => x.r);
+    }
+    function mostrarAvisoLTE() {
+      const { idade } = lteAplicavel();
+      document.getElementById('lteAvisoTexto').textContent = `Está a gravar um menor com ${idade} anos como Suspeito. Deseja preencher a ficha da Lei Tutelar Educativa?`;
+      document.getElementById('modalLTEAviso').classList.add('open');
+    }
+    function lteAvisoPreencher() {
+      document.getElementById('modalLTEAviso').classList.remove('open');
+      abrirLTEManual();
+    }
+    function lteAvisoGravarSem() {
+      document.getElementById('modalLTEAviso').classList.remove('open');
+      lteAvisoDispensado = true;
+      tentarGravar();
+    }
+    // Histórico: o botão ⚖️ LTE abre o registo com a ficha aberta
+    async function abrirLTEDoRegisto(id) {
+      await editarRegisto(id);
+      abrirLTEManual();
+    }
+    function abrirLTEManual() { lteManual = true; atualizarCartaoLTE(); setTimeout(() => document.getElementById('cardLTE').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
     function fecharLTEManual() { lteManual = false; atualizarCartaoLTE(); }
     function lerRespostasLTE() {
       if (!cartaoLTEVisivel()) return null;
@@ -7641,12 +7693,15 @@
     function limparLTE() {
       ltePerguntasRegisto = null;
       lteManual = false;
+      lteAvisoDispensado = false;
       document.getElementById('ltePerguntas').innerHTML = '';
       document.getElementById('cardLTE').style.display = 'none';
       atualizarCartaoLTE();
     }
     function preencherLTE(lte) {
       ltePerguntasRegisto = null;
+      lteManual = false;
+      lteAvisoDispensado = false;
       if (Array.isArray(lte) && lte.length) {
         // Ao editar: as perguntas do registo, mais as novas que entretanto foram acrescentadas nas Definições
         const doRegisto = lte.map(x => ({ texto: x.p, tipo: x.tipo === 'texto' ? 'texto' : 'simnao' }));
@@ -8756,6 +8811,7 @@
     }
 
     function tentarGravar() {
+      if (precisaAvisoLTE()) { mostrarAvisoLTE(); return; }
       const d = recolherDados();
       const faltas = calcularFaltas(d);
       if (faltas.length > 0) {
@@ -10528,6 +10584,10 @@
               <small style="color:#475569; display:block; margin-top:2px;">
                 ${r.dataPT} ${r.horaPT} ${mostrarContextoOcorrencia && r.tituloOcorrencia ? `• ${r.tituloOcorrencia}` : ''}
               </small>
+              ${(r.tipoInterveniente || 'pessoa') === 'pessoa' && (lteAplicavelDados(r.dataNasc, r.dataOcorrencia, r.qualidade).aplica || (Array.isArray(r.lte) && r.lte.length)) ? `
+              <button type="button" class="act-btn act-btn-lte" style="margin-top:6px; min-height:30px;" title="Ficha da Lei Tutelar Educativa" onclick="event.stopPropagation(); abrirLTEDoRegisto(${r.id})">
+                ⚖️ ${Array.isArray(r.lte) && r.lte.length ? 'Ficha LTE ✓ (ver / editar)' : 'Preencher ficha LTE'}
+              </button>` : ''}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -13378,7 +13438,7 @@
       'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
       'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
-      'Perguntas da Lei Tutelar Educativa no fim da identificação de menores dos 12 aos 15 anos (editáveis em Definições).'
+      'Ficha da Lei Tutelar Educativa para suspeitos dos 12 aos 15 anos: aviso ao gravar, botão ⚖️ LTE no histórico e perguntas editáveis em Definições.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
