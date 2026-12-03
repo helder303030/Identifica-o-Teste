@@ -5559,10 +5559,10 @@
       const id = CAMPO_DESTINO[alvo];
       return id ? document.getElementById(id) : null;
     }
-    function semAcentos(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+    function normTxt(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
     function extrairData(txt) {
-      const t = semAcentos(txt);
+      const t = normTxt(txt);
       let m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (m) return [m[1], m[2], m[3]];
       m = t.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{2,4})/);
@@ -5572,6 +5572,12 @@
       if (m) return [m[3], String(MESES_PT.map(semAcentos).indexOf(m[2]) + 1), m[1]];
       m = t.match(new RegExp(`(${meses})\\s*(\\d{1,2}),?\\s*(?:de\\s+)?(\\d{4})`));
       if (m) return [m[3], String(MESES_PT.map(semAcentos).indexOf(m[1]) + 1), m[2]];
+      const en = 'january|february|march|april|may|june|july|august|september|october|november|december';
+      const ENL = en.split('|');
+      m = t.match(new RegExp(`(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(${en}),?\\s*(\\d{4})`));
+      if (m) return [m[3], String(ENL.indexOf(m[2]) + 1), m[1]];
+      m = t.match(new RegExp(`(${en})\\s*(\\d{1,2})(?:st|nd|rd|th)?,?\\s*(\\d{4})`));
+      if (m) return [m[3], String(ENL.indexOf(m[1]) + 1), m[2]];
       return null;
     }
 
@@ -5583,20 +5589,25 @@
         /^(o\s+)?nome\s+(completo\s+)?d[oa]\s+(meu|minha)\s+\w+\s+é\s+/i, /^(o\s+)?meu\s+pai\s+(chama-se|é)\s+/i, /^(a\s+)?minha\s+mãe\s+(chama-se|é)\s+/i,
         /^(a\s+)?minha\s+(morada|profissão|rua)\s+é\s+/i, /^(o\s+)?meu\s+(endereço|cargo|trabalho)\s+é\s+/i,
         /^(eu\s+)?(moro|vivo)\s+(em|na|no|numa|num)\s+/i, /^(eu\s+)?trabalho\s+como\s+/i, /^(eu\s+)?sou\s+(um|uma|o|a)?\s*/i,
-        /^(o\s+)?nome\s+d[oa]\s+(empresa|animal|cão|gato)\s+é\s+/i, /^(ele|ela)\s+chama-se\s+/i, /^é\s+(um|uma|o|a)?\s*/i
+        /^(o\s+)?nome\s+d[oa]\s+(empresa|animal|cão|gato)\s+é\s+/i, /^(ele|ela)\s+chama-se\s+/i, /^é\s+(um|uma|o|a)?\s*/i,
+        /^(yes|no)[,.]?\s+/i, /^my\s+(full\s+)?name\s+is\s+/i, /^my\s+(father|mother)('s|s)?\s+(full\s+)?name\s+is\s+/i,
+        /^(i\s+)?(live|work)\s+(in|at|as)\s+(a|an|the)?\s*/i, /^i\s+am\s+(a|an)?\s*/i, /^(it\s+is|it's)\s+/i
       ];
       for (const re of prefixos) t = t.replace(re, '');
       return t.trim();
     }
 
     function melhorOpcao(sel, txt) {
-      const alvo = semAcentos(txt);
+      const palavrasTxt = normTxt(txt).split(/[^a-z0-9]+/).filter(Boolean);
       let melhor = null, pontos = 0;
       [...sel.options].forEach(o => {
         if (!o.value || /^-|^—/.test(o.textContent.trim())) return;
-        const palavras = semAcentos(semIngles(o.textContent)).split(/[^a-z0-9]+/).filter(p => p.length >= 4);
+        const palavras = normTxt(semIngles(o.textContent)).split(/[^a-z0-9]+/).filter(p => p.length >= 4);
         if (!palavras.length) return;
-        const certas = palavras.filter(p => alvo.includes(p.slice(0, Math.max(4, p.length - 1)))).length;
+        const certas = palavras.filter(p => {
+          const raiz = p.slice(0, Math.max(4, p.length - 1));
+          return palavrasTxt.some(w => w.startsWith(raiz) && w.length <= p.length + 1);
+        }).length;
         const sc = certas / palavras.length;
         if (sc > pontos) { pontos = sc; melhor = o.value; }
       });
@@ -5606,7 +5617,7 @@
     function propostaParaCampo(alvo, m) {
       const destino = campoDestino(alvo);
       if (!destino) return '';
-      const pt = m.quem === 'eu' ? m.original : (m.traducao || '');
+      const pt = m.quem === 'eu' ? m.original : (m.traducao || m.original || '');
       const orig = m.original || '';
       if (destino.type === 'date') {
         const d = extrairData(pt) || extrairData(orig);
@@ -5745,7 +5756,7 @@
             ${m.traducao ? `<button type="button" onclick="msgOuvir('${ctx}', ${i})">🔊 Ouvir</button>` : ''}
             <button type="button" onclick="msgEditar('${ctx}', ${i})">✏️ Editar</button>
             <button type="button" onclick="msgCopiar('${ctx}', ${i})">📋 Copiar</button>
-            ${(ctx === 'perg' && !m.escrever && (m.traducao || m.quem === 'eu') && campoDestino(perguntaAtual && perguntaAtual.alvo)) ? `<button type="button" class="${m.escrito ? '' : 'conv-ok'}" onclick="msgEscrever(${i})">${m.escrito ? '✓ Escrito · escrever de novo' : '✍️ Escrever no campo'}</button>` : ''}
+            ${(ctx === 'perg' && !m.escrever && !m.aTraduzir && campoDestino(perguntaAtual && perguntaAtual.alvo)) ? `<button type="button" class="${m.escrito ? '' : 'conv-ok'}" onclick="msgEscrever(${i})">${m.escrito ? '✓ Escrito · escrever de novo' : '✍️ Escrever no campo'}</button>` : ''}
           </div>${(ctx === 'perg' && m.escrever) ? htmlEscrever(i, m) : ''}</div>`;
       }).join('');
       const vazio = (ctx === 'conv' && !MSGS[ctx].length && !interino)
