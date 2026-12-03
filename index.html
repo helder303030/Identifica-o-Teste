@@ -441,6 +441,9 @@
     .escolher-pessoa-sec { font-size: 0.75rem; font-weight: 800; color: #475569; margin: 8px 0 4px; text-transform: uppercase; }
     .tag-entidade { background: #7c3aed !important; color: #fff !important; }
     .row-nasc-idade { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    /* Campos curtos lado a lado também no telemóvel */
+    .par-curto { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px; }
+    .row-3 > .par-curto { grid-column: span 2; }
     /* Lei Tutelar Educativa */
     .card-form { border-color: var(--form-cor) !important; }
     .card-form .card-title { color: var(--form-cor); }
@@ -486,7 +489,9 @@
     .lte-cfg-acoes button { padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); }
 
     @media (max-width: 640px) {
-      .row, .row-3, .row-nasc-idade { grid-template-columns: 1fr; }
+      .row, .row-3 { grid-template-columns: 1fr; }
+      .row-nasc-idade { grid-template-columns: 1.6fr 1fr; }
+      .row-3 > .par-curto { grid-column: auto; }
     }
 
     .field { margin-bottom: 10px; position: relative; }
@@ -530,22 +535,23 @@
     .porta-letras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
     .porta-letras button { flex: 1 1 0; min-width: 30px; padding: 6px 0; font-size: 0.85rem; font-weight: 600; border: 1px solid #cbd5e1; border-radius: 6px; background: #f1f5f9; color: #1e293b; cursor: pointer; }
     .porta-letras button:active { background: #dbeafe; }
+    /* Obrigatórios: contorno fino e um desfocado que vai das bordas para dentro (centro branco) */
     .req-state.is-empty,
     select.req-state.is-empty,
     .prof-req-state.is-empty,
     select.prof-req-state.is-empty {
-      background-color: #fee2e2 !important;
-      border-color: #dc2626 !important;
-      border-width: 2px !important;
+      background-color: #fff !important;
+      border: 1px solid rgba(220, 38, 38, 0.45) !important;
+      box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.25), inset 0 0 12px rgba(220, 38, 38, 0.32) !important;
     }
 
     .req-state.is-filled,
     select.req-state.is-filled,
     .prof-req-state.is-filled,
     select.prof-req-state.is-filled {
-      background-color: #dcfce7 !important;
-      border-color: #16a34a !important;
-      border-width: 2px !important;
+      background-color: #fff !important;
+      border: 1px solid rgba(22, 163, 74, 0.45) !important;
+      box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.22), inset 0 0 12px rgba(22, 163, 74, 0.28) !important;
     }
 
     .titulo-detencao-row {
@@ -1915,7 +1921,7 @@
         <button type="button" class="btn btn-gps" onclick="preencherGPS('ocorrencia')">📍 GPS</button>
       </div>
 
-      <div class="row">
+      <div class="row par-curto">
         <div class="field">
           <label for="dataOcorrencia">Data da Ocorrência / Incident Date</label>
           <input type="date" id="dataOcorrencia" onchange="guardarContexto(); atualizarCartoesForm()" />
@@ -2253,14 +2259,14 @@
         </div>
       </div>
 
-      <div class="row so-pessoa">
-        <div class="field" data-cfg-field="validadeDoc">
-          <label for="validadeDoc" data-label-key="validadeDoc">Validade do Documento / Expiry Date</label>
-          <input type="date" id="validadeDoc" class="req-state is-empty" data-req="validadeDoc" onchange="avaliarCoresObrigatorios()" />
-        </div>
+      <div class="row so-pessoa par-curto">
         <div class="field" data-cfg-field="emissaoDoc">
           <label for="emissaoDoc" data-label-key="emissaoDoc">Emissão do Documento / Issue Date</label>
           <input type="date" id="emissaoDoc" />
+        </div>
+        <div class="field" data-cfg-field="validadeDoc">
+          <label for="validadeDoc" data-label-key="validadeDoc">Validade do Documento / Expiry Date</label>
+          <input type="date" id="validadeDoc" class="req-state is-empty" data-req="validadeDoc" onchange="avaliarCoresObrigatorios()" />
         </div>
       </div>
 
@@ -2282,6 +2288,7 @@
           <div id="sugEmpresa_nif" class="street-suggestions"></div>
           <div id="nifMsg" class="nif-status"></div>
         </div>
+        <div class="par-curto so-pessoa">
         <div class="field so-pessoa" data-cfg-field="niss">
           <label for="niss" data-label-key="niss">N.º Segurança Social / Social Security No.</label>
           <input type="text" id="niss" inputmode="numeric" />
@@ -2289,6 +2296,7 @@
         <div class="field so-pessoa" data-cfg-field="utente">
           <label for="utente" data-label-key="utente">N.º de Utente / Health No.</label>
           <input type="text" id="utente" inputmode="numeric" />
+        </div>
         </div>
       </div>
 
