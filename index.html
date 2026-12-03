@@ -1517,6 +1517,11 @@
     #perguntaTexto { font-size: 1.75rem; font-weight: 800; line-height: 1.3; color: #0f172a; margin: 14px 0 12px; word-break: break-word; }
     #perguntaPT { font-size: 0.82rem; color: #64748b; font-style: italic; margin-bottom: 6px; }
     #perguntaNota { font-size: 0.75rem; color: #92400e; margin-bottom: 12px; min-height: 1em; }
+    #perguntaResposta:not(:empty) { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; }
+    .resp-titulo { font-size: 0.7rem; font-weight: 800; color: #15803d; margin-bottom: 2px; }
+    .resp-orig { font-size: 0.85rem; color: #334155; }
+    .resp-pt { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .resp-erro { font-size: 0.78rem; color: #b45309; margin-top: 4px; }
 
     #modalAvisoInicial {
       z-index: 450;
@@ -3536,6 +3541,8 @@
       <div id="perguntaTexto"></div>
       <div id="perguntaPT"></div>
       <div id="perguntaNota"></div>
+      <div id="perguntaResposta"></div>
+      <button type="button" id="btnPergResposta" class="conv-falar" style="width:100%; background:#047857; margin-bottom:8px;" onclick="ouvirResposta()">🎤 Ouvir a resposta</button>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-accent" style="flex:1;" onclick="falarPerguntaAtual()">🔊 Repetir</button>
         <button type="button" class="btn btn-neutral" style="flex:1;" onclick="fecharPergunta()">Fechar</button>
@@ -5438,11 +5445,87 @@
       txt.setAttribute('dir', lg.rtl ? 'rtl' : 'ltr');
       document.getElementById('perguntaLingua').textContent = `${lg.f} ${lg.n}`;
       document.getElementById('perguntaPT').textContent = t.pt[1];
+      pararResposta();
+      document.getElementById('perguntaResposta').innerHTML = '';
+      document.getElementById('btnPergResposta').innerHTML = `<span>🎤 Ouvir a resposta</span><small lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(CONVERSA_FALAR[lg.c] || lg.n)} — a pessoa responde em ${escaparHtml(lg.pt)}</small>`;
       document.getElementById('modalPergunta').classList.add('open');
       falarPerguntaAtual();
     }
 
+    // Resposta da pessoa ao cartão da pergunta: ouve na língua dela e traduz para português
+    let respRec = null;
+    function pararResposta() {
+      if (respRec) { try { respRec.abort(); } catch (_) {} }
+      respRec = null;
+      const b = document.getElementById('btnPergResposta');
+      if (b) b.classList.remove('a-ouvir');
+    }
+    function msgErroTraducao(e) {
+      const msgs = {
+        semchave: 'Sem tradução: falta a chave do Google Tradutor (painel de administração).',
+        semrede: 'Sem internet: não foi possível traduzir.',
+        chave: 'O Google não aceitou a chave. Confirme no painel de administração.'
+      };
+      return msgs[e && e.message] || 'Não foi possível traduzir agora. Tente outra vez.';
+    }
+    function ouvirResposta() {
+      const lg = perguntaAtual && perguntaAtual.lg;
+      if (!lg) return;
+      if (respRec) { try { respRec.stop(); } catch (_) {} return; }
+      const box = document.getElementById('perguntaResposta');
+      const btn = document.getElementById('btnPergResposta');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { box.innerHTML = '<div class="resp-erro">Este telemóvel não reconhece voz aqui. Use a 💬 Conversa para escrever.</div>'; return; }
+      if (!navigator.onLine) { box.innerHTML = '<div class="resp-erro">Ouvir a resposta precisa de internet.</div>'; return; }
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (_) {}
+      const dir = lg.rtl ? 'rtl' : 'ltr';
+      const rec = new SR();
+      rec.lang = lg.voz;
+      rec.continuous = false;
+      rec.interimResults = true;
+      let final = '', erro = '';
+      rec.onresult = (ev) => {
+        let interino = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) final += ' ' + r[0].transcript; else interino += ' ' + r[0].transcript;
+        }
+        box.innerHTML = `<div class="resp-titulo">🎙️ A ouvir…</div><div class="resp-orig" lang="${lg.c}" dir="${dir}">${escaparHtml((final + ' ' + interino).trim())}…</div>`;
+      };
+      rec.onerror = (ev) => {
+        const msgs = {
+          'not-allowed': 'Sem acesso ao microfone. Autorize o microfone nas definições do navegador.',
+          'service-not-allowed': 'O reconhecimento de voz não está disponível neste navegador.',
+          'network': 'Sem ligação ao serviço de voz. Verifique a internet.',
+          'language-not-supported': `Este telemóvel não reconhece voz em ${lg.pt}. Use a 💬 Conversa para escrever.`,
+          'no-speech': 'Não ouvi nada. Toque outra vez e peça à pessoa para falar.'
+        };
+        erro = msgs[ev.error] || '';
+      };
+      rec.onend = async () => {
+        respRec = null;
+        btn.classList.remove('a-ouvir');
+        const texto = final.trim();
+        if (!texto) { box.innerHTML = erro ? `<div class="resp-erro">${escaparHtml(erro)}</div>` : ''; return; }
+        const orig = `<div class="resp-titulo">🧑 Resposta</div><div class="resp-orig" lang="${lg.c}" dir="${dir}">${escaparHtml(texto)}</div>`;
+        box.innerHTML = orig + '<div class="resp-erro">A traduzir…</div>';
+        try {
+          const pt = await traduzirTexto(texto, lg.c, 'pt');
+          box.innerHTML = orig + `<div class="resp-pt" title="Tocar para ouvir outra vez" style="cursor:pointer;">🔊 ${escaparHtml(pt)}</div>`;
+          box.querySelector('.resp-pt').onclick = () => falarEm(pt, 'pt-PT');
+          falarEm(pt, 'pt-PT');
+        } catch (e) {
+          box.innerHTML = orig + `<div class="resp-erro">${escaparHtml(msgErroTraducao(e))}</div>`;
+        }
+      };
+      try { rec.start(); } catch (_) { box.innerHTML = '<div class="resp-erro">Não foi possível usar o microfone.</div>'; return; }
+      respRec = rec;
+      btn.classList.add('a-ouvir');
+      box.innerHTML = `<div class="resp-titulo">🎙️ A ouvir a resposta em ${escaparHtml(lg.pt)}… toque outra vez para terminar.</div>`;
+    }
+
     function fecharPergunta() {
+      pararResposta();
       try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
       document.getElementById('modalPergunta').classList.remove('open');
     }
@@ -15363,7 +15446,8 @@
       'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.',
       'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
       '💬 Conversa traduzida: cada um fala na sua língua e o telemóvel traduz e diz em voz alta (precisa de internet e da chave do Google Tradutor no painel de administração).',
-      'Ecrã só em português (sem o inglês nos campos); tradução e perguntas faladas também para Empresa / Entidade e Animal.'
+      'Ecrã só em português (sem o inglês nos campos); tradução e perguntas faladas também para Empresa / Entidade e Animal.',
+      'Cartão da pergunta 🔊: botão "🎤 Ouvir a resposta" — a pessoa responde na língua dela e aparece (e ouve-se) a tradução em português.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
