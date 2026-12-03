@@ -87,6 +87,19 @@
       padding-bottom: 96px;
       overflow-x: clip;
     }
+    /* Puxar para baixo não recarrega a página (evita o ecrã de arranque); a app atualiza-se por dentro */
+    html, body { overscroll-behavior-y: contain; }
+    #puxarAtualizar {
+      position: fixed; top: 0; left: 50%; z-index: 9000;
+      width: 40px; height: 40px; margin-left: -20px; border-radius: 50%;
+      background: var(--card, #fff); color: var(--primary, #1565c0);
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 700; pointer-events: none;
+      transform: translateY(-50px); opacity: 0;
+    }
+    #puxarAtualizar.a-rodar span { animation: puxarRodar .8s linear infinite; display: inline-block; }
+    @keyframes puxarRodar { to { transform: rotate(360deg); } }
 
     .topbar {
       position: relative;
@@ -4876,6 +4889,83 @@
       };
       document.addEventListener('touchend', acabar, { passive: true });
       document.addEventListener('touchcancel', () => { if (g) limpar(g.painel); g = null; }, { passive: true });
+    })();
+
+    // ---------- puxar para baixo no topo = atualizar sem recarregar a página ----------
+    async function atualizarSuave() {
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            await Promise.race([reg.update(), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
+            if (reg.installing || reg.waiting) {
+              mostrarToast('Nova versão disponível — a atualizar…');
+              setTimeout(() => location.reload(), 900);
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+      try { atualizarContador(); } catch (_) {}
+      try { renderizarHistorico(); } catch (_) {}
+      try { if (abaAtual() === 'definicoes') renderizarDefinicoes(); } catch (_) {}
+      mostrarToast('✓ Atualizado');
+    }
+    (function ligarPuxarAtualizar() {
+      const ind = document.createElement('div');
+      ind.id = 'puxarAtualizar';
+      ind.innerHTML = '<span>↻</span>';
+      document.body.appendChild(ind);
+      const LIMITE = 80;
+      let p = null, ocupado = false;
+      const algoAberto = () => !!document.querySelector('.modal-bg.open, .sheet-bg.open, .cam-ecra.open, .acesso-ecra.aberto, .bio-ecra.aberto');
+      const dentroDeScroll = (alvo) => {
+        for (let e = alvo; e && e !== document.body && e.nodeType === 1; e = e.parentElement) {
+          if (e.scrollTop > 0) return true;
+        }
+        return false;
+      };
+      const mostrar = (d, anim) => {
+        const y = Math.min(d, LIMITE * 1.4) * 0.8 - 50;
+        ind.style.transition = anim ? 'transform .2s ease, opacity .2s ease' : 'none';
+        ind.style.transform = `translateY(${y}px) rotate(${d * 3}deg)`;
+        ind.style.opacity = String(Math.min(1, d / LIMITE));
+      };
+      const esconder = () => {
+        ind.classList.remove('a-rodar');
+        ind.style.transition = 'transform .2s ease, opacity .2s ease';
+        ind.style.transform = 'translateY(-50px)';
+        ind.style.opacity = '0';
+      };
+      document.addEventListener('touchstart', (e) => {
+        p = null;
+        if (ocupado || e.touches.length !== 1 || window.scrollY > 0 || algoAberto() || dentroDeScroll(e.target)) return;
+        const t = e.touches[0];
+        p = { x: t.clientX, y: t.clientY, d: 0, modo: null };
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!p) return;
+        if (e.touches.length !== 1 || window.scrollY > 0) { p = null; esconder(); return; }
+        const t = e.touches[0];
+        const dx = t.clientX - p.x, dy = t.clientY - p.y;
+        if (!p.modo) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          p.modo = (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.2) ? 'v' : 'x';
+          if (p.modo !== 'v') { p = null; return; }
+        }
+        p.d = Math.max(0, dy);
+        mostrar(p.d, false);
+      }, { passive: true });
+      document.addEventListener('touchend', async () => {
+        if (!p || p.modo !== 'v') { p = null; return; }
+        const d = p.d; p = null;
+        if (d < LIMITE) { esconder(); return; }
+        ocupado = true;
+        mostrar(LIMITE, true);
+        ind.classList.add('a-rodar');
+        try { await atualizarSuave(); } finally { setTimeout(() => { esconder(); ocupado = false; }, 350); }
+      }, { passive: true });
+      document.addEventListener('touchcancel', () => { p = null; esconder(); }, { passive: true });
     })();
 
     // Cada separador lembra-se da posição onde foi deixado (o primeiro acesso abre no topo)
@@ -12987,7 +13077,8 @@
       'Lista oficial completa de concelhos e freguesias (CAOP 2025).',
       'Freguesia escolhida pelo código postal e janela com o que foi (e não foi) preenchido.',
       'Empresas e pessoas já gravadas aparecem como sugestão ao escrever o nome, o NIF ou o n.º do documento.',
-      'Identificação de animais (espécie, raça, microchip, perigosidade, licença e seguro) com tutor / detentor.'
+      'Identificação de animais (espécie, raça, microchip, perigosidade, licença e seguro) com tutor / detentor.',
+      'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
