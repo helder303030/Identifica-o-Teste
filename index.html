@@ -85,6 +85,7 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 96px;
+      overflow-x: clip;
     }
 
     .topbar {
@@ -4300,12 +4301,15 @@
       return ORDEM_ABAS.find(k => document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1)).classList.contains('active')) || 'registo';
     }
     (function ligarDeslizarAbas() {
-      let ini = null;
+      const nomePainel = (k) => 'panel' + k.charAt(0).toUpperCase() + k.slice(1);
+      let g = null;          // gesto em curso
+      let aAnimar = false;
       const algoAberto = () => !!document.querySelector('.modal-bg.open, .sheet-bg.open, .cam-ecra.open, .acesso-ecra.aberto, .bio-ecra.aberto');
       const zonaProibida = (alvo) => {
         if (!alvo || !alvo.closest) return true;
-        if (alvo.closest('input, textarea, select, [contenteditable="true"], canvas, video, .corte-janela, .sem-deslizar')) return true;
-        // Elementos que já têm deslocação horizontal própria
+        // Só bloqueia o campo onde se está a escrever (para mexer no cursor) e zonas com gestos próprios
+        if (alvo === document.activeElement && alvo.matches('input, textarea, [contenteditable="true"]')) return true;
+        if (alvo.closest('textarea, input[type="range"], canvas, video, .corte-janela, .sem-deslizar')) return true;
         for (let e = alvo; e && e !== document.body; e = e.parentElement) {
           if (e.scrollWidth > e.clientWidth + 2) {
             const ox = getComputedStyle(e).overflowX;
@@ -4314,33 +4318,84 @@
         }
         return false;
       };
+      const limpar = (painel) => {
+        if (!painel) return;
+        painel.style.transition = '';
+        painel.style.transform = '';
+        painel.style.opacity = '';
+      };
       document.addEventListener('touchstart', (e) => {
-        ini = null;
-        if (e.touches.length !== 1 || algoAberto() || zonaProibida(e.target)) return;
+        g = null;
+        if (aAnimar || e.touches.length !== 1 || algoAberto() || zonaProibida(e.target)) return;
         const t = e.touches[0];
-        ini = { x: t.clientX, y: t.clientY, t: Date.now() };
+        g = { x: t.clientX, y: t.clientY, t: Date.now(), modo: null, dx: 0, amostras: [], painel: document.getElementById(nomePainel(abaAtual())) };
       }, { passive: true });
       document.addEventListener('touchmove', (e) => {
-        if (ini && e.touches.length !== 1) ini = null;
-      }, { passive: true });
-      document.addEventListener('touchend', (e) => {
-        if (!ini) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - ini.x, dy = t.clientY - ini.y, dt = Date.now() - ini.t;
-        ini = null;
-        if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-        const sel = window.getSelection && String(window.getSelection());
-        if (sel) return;
+        if (!g) return;
+        if (e.touches.length !== 1) { limpar(g.painel); g = null; return; }
+        const t = e.touches[0];
+        const dx = t.clientX - g.x, dy = t.clientY - g.y;
+        if (!g.modo) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          // Decide a direção pelos primeiros milímetros: mais horizontal do que vertical = mudar de separador
+          g.modo = Math.abs(dx) > Math.abs(dy) * 0.9 ? 'h' : 'v';
+          if (g.modo === 'v') { g = null; return; }
+          if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (_) {} }
+        }
         const i = ORDEM_ABAS.indexOf(abaAtual());
-        const j = dx < 0 ? i + 1 : i - 1;   // dedo para a esquerda = separador seguinte
-        if (j < 0 || j >= ORDEM_ABAS.length) return;
-        abrirAba(ORDEM_ABAS[j]);
-        const painel = document.getElementById('panel' + ORDEM_ABAS[j].charAt(0).toUpperCase() + ORDEM_ABAS[j].slice(1));
-        painel.classList.remove('entrar-dir', 'entrar-esq');
-        void painel.offsetWidth;
-        painel.classList.add(dx < 0 ? 'entrar-dir' : 'entrar-esq');
-        setTimeout(() => painel.classList.remove('entrar-dir', 'entrar-esq'), 300);
+        const semVizinho = (dx < 0 && i === ORDEM_ABAS.length - 1) || (dx > 0 && i === 0);
+        g.dx = semVizinho ? dx * 0.25 : dx;   // resistência nas pontas
+        const agora = Date.now();
+        g.amostras.push({ x: dx, t: agora });
+        while (g.amostras.length > 2 && agora - g.amostras[0].t > 120) g.amostras.shift();
+        g.painel.style.transition = 'none';
+        g.painel.style.transform = `translateX(${g.dx}px)`;
+        g.painel.style.opacity = String(Math.max(0.55, 1 - Math.abs(g.dx) / (window.innerWidth * 1.4)));
       }, { passive: true });
+      const acabar = (e) => {
+        if (!g || g.modo !== 'h') { g = null; return; }
+        const { painel, dx, amostras } = g;
+        g = null;
+        // Velocidade nos últimos instantes do gesto (px/ms)
+        let vel = 0;
+        if (amostras.length >= 2) {
+          const a0 = amostras[0], a1 = amostras[amostras.length - 1];
+          vel = Math.abs(a1.x - a0.x) / Math.max(a1.t - a0.t, 1);
+        }
+        const i = ORDEM_ABAS.indexOf(abaAtual());
+        const j = dx < 0 ? i + 1 : i - 1;
+        const rapido = vel > 0.3;   // um "piparote" rápido também conta
+        const longe = Math.abs(dx) > Math.min(110, window.innerWidth * 0.25);
+        if (j < 0 || j >= ORDEM_ABAS.length || !(longe || (rapido && Math.abs(dx) > 35))) {
+          painel.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          painel.style.transform = '';
+          painel.style.opacity = '';
+          setTimeout(() => limpar(painel), 220);
+          return;
+        }
+        // Sai o separador atual para o lado do dedo…
+        aAnimar = true;
+        const largura = window.innerWidth;
+        painel.style.transition = 'transform 0.16s ease-in, opacity 0.16s ease-in';
+        painel.style.transform = `translateX(${dx < 0 ? -largura : largura}px)`;
+        painel.style.opacity = '0.3';
+        setTimeout(() => {
+          limpar(painel);
+          abrirAba(ORDEM_ABAS[j]);
+          // …e entra o seguinte pelo lado oposto
+          const novo = document.getElementById(nomePainel(ORDEM_ABAS[j]));
+          novo.style.transition = 'none';
+          novo.style.transform = `translateX(${dx < 0 ? largura * 0.6 : -largura * 0.6}px)`;
+          novo.style.opacity = '0.3';
+          void novo.offsetWidth;
+          novo.style.transition = 'transform 0.24s cubic-bezier(.2,.8,.2,1), opacity 0.24s ease-out';
+          novo.style.transform = '';
+          novo.style.opacity = '';
+          setTimeout(() => { limpar(novo); aAnimar = false; }, 260);
+        }, 160);
+      };
+      document.addEventListener('touchend', acabar, { passive: true });
+      document.addEventListener('touchcancel', () => { if (g) limpar(g.painel); g = null; }, { passive: true });
     })();
 
     function abrirAba(aba) {
