@@ -2023,7 +2023,8 @@
           <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
             <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="consultarSICAE()">🏛️ CAE no SICAE</button>
-            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar do SICAE / NIF.pt</button>
+            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar (SICAE / NIF.pt / Empresite)</button>
+            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEmpresite()">🏢 Morada no Empresite</button>
           </div>
           <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
         </div>
@@ -4913,7 +4914,7 @@
     const CH_NIFPT_CACHE = 'sip_nifpt_cache';
     const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
     function abrirPaginaNIFpt(nipc, motivo) {
-      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar do SICAE / NIF.pt.';
+      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar.';
       mostrarToast(motivo);
       window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
     }
@@ -4996,7 +4997,7 @@
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
       document.getElementById('nipcConsultaInfo').textContent =
-        'No SICAE: toque sem largar no texto → "Selecionar tudo" → "Copiar". Depois volte aqui e carregue em 📋 Colar do SICAE / NIF.pt.';
+        'No SICAE: toque sem largar no texto → "Selecionar tudo" → "Copiar". Depois volte aqui e carregue em 📋 Colar.';
       window.open(`http://www.sicae.pt/Detalhe.aspx?NIPC=${nipc}`, '_blank', 'noopener');
     }
 
@@ -5009,7 +5010,13 @@
         return;
       }
       const t = String(texto || '').replace(/\s+/g, ' ').trim();
-      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE ou do NIF.pt.'); return; }
+      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, NIF.pt ou Empresite.'); return; }
+
+      // Página do Empresite (morada completa)
+      if (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(texto) && /Morada\s+[^\n]*\d{4}-\d{3}/.test(texto)) {
+        await colarEmpresite(String(texto), info);
+        return;
+      }
 
       // Página do NIF.pt: "Nome / NIF: 123456789 / 0000-000 Localidade"
       const mNifpt = t.match(/(?:\d{3} \d{3} \d{3}\s+)?([^\n]*?)\s*NIF:\s*(\d{9})\s+(\d{4}-\d{3})\s+(.+?)(?:\s+Quanto faturou|\s+Informação Financeira|$)/i);
@@ -5045,7 +5052,7 @@
       const mNipc = t.match(/NIPC\s*:?\s*(\d{9})/i);
 
       if (!mPrin && !mNome) {
-        info('Não encontrei dados no texto copiado. Na página do SICAE ou do NIF.pt use "Selecionar tudo" e "Copiar".');
+        info('Não encontrei dados no texto copiado. Na página do SICAE, NIF.pt ou Empresite use "Selecionar tudo" e "Copiar".');
         return;
       }
       const nifEl = document.getElementById('nif');
@@ -5070,6 +5077,128 @@
         : 'Os campos já estavam preenchidos.';
       avaliarCoresObrigatorios();
       mostrarToast(feitos.length ? 'Dados do SICAE colados!' : 'Nada para preencher.');
+    }
+
+    // ---------- Empresite (morada da sede) ----------
+    function normEmp(t) {
+      return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+    function abrirEmpresite() {
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nome) { mostrarToast('Preencha primeiro a Denominação (por exemplo com o SICAE).'); return; }
+      const SUFIXOS = /\b(LDA|LIMITADA|S ?A|SA|SGPS|UNIPESSOAL|SOCIEDADE UNIPESSOAL|SOC|E FILHOS|CRL|C R L|ACE|EIRL)\b/g;
+      let base = normEmp(nome).replace(SUFIXOS, ' ').replace(/\s+/g, ' ').trim();
+      if (!base) base = normEmp(nome);
+      const slug = base.replace(/ /g, '-');
+      document.getElementById('nipcConsultaInfo').textContent =
+        'No Empresite: "Selecionar tudo" → "Copiar" e depois carregue em 📋 Colar. Se abrir outra empresa ou "não encontrado", pesquise o nome na caixa "Pesquisar" do Empresite.';
+      window.open(`https://empresite.jornaldenegocios.pt/${encodeURIComponent(slug)}.html`, '_blank', 'noopener');
+    }
+    const ABREV_RUA = { R: 'Rua', RUA: 'Rua', AV: 'Avenida', AVE: 'Avenida', AVENIDA: 'Avenida', CAM: 'Caminho', TV: 'Travessa', TRAV: 'Travessa', LG: 'Largo', PC: 'Praça', PCA: 'Praça', PR: 'Praça', ESTR: 'Estrada', EST: 'Estrada', URB: 'Urbanização', BC: 'Beco', AL: 'Alameda', CALC: 'Calçada', QTA: 'Quinta', BR: 'Bairro', BAIRRO: 'Bairro', ZI: 'Zona Industrial', LUG: 'Lugar', LGR: 'Lugar', PQ: 'Parque', RTA: 'Rotunda', EN: 'EN', ER: 'ER' };
+    const MINUSC_RUA = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em']);
+    function arrumarRua(t) {
+      const palavras = String(t || '').trim().split(/\s+/);
+      return palavras.map((w, i) => {
+        const limpo = w.replace(/\./g, '').toUpperCase();
+        if (i === 0 && ABREV_RUA[limpo]) return ABREV_RUA[limpo];
+        if (/\d/.test(w)) return w.toUpperCase();
+        const lw = w.toLocaleLowerCase('pt-PT');
+        if (i > 0 && MINUSC_RUA.has(lw)) return lw;
+        return lw.charAt(0).toLocaleUpperCase('pt-PT') + lw.slice(1);
+      }).join(' ');
+    }
+    function encontrarGeoEmpresite(localidade, distritoTxt) {
+      const L = ' ' + normEmp(localidade) + ' ';
+      const D = normEmp(distritoTxt);
+      let distritos = Object.keys(GEO_PT);
+      if (/MADEIRA|FUNCHAL|PORTO SANTO/.test(D)) distritos = ['Região Autónoma da Madeira'];
+      else if (/ACORES|PONTA DELGADA|ANGRA|HORTA|MIGUEL|TERCEIRA|FAIAL|PICO/.test(D)) distritos = ['Região Autónoma dos Açores'];
+      else {
+        const d = distritos.find(x => D.includes(normEmp(x)));
+        if (d) distritos = [d];
+      }
+      let melhor = null;
+      for (const d of distritos) {
+        for (const c of Object.keys(GEO_PT[d] || {})) {
+          const nc = normEmp(c);
+          const temC = L.includes(' ' + nc + ' ');
+          let f = '';
+          for (const fr of GEO_PT[d][c]) {
+            const nf = normEmp(fr);
+            if (L.includes(' ' + nf + ' ') && nf.length > normEmp(f).length) f = fr;
+          }
+          const pont = (temC ? 10 : 0) + (f ? 5 + normEmp(f).length / 100 : 0) + (distritos.length === 1 ? 1 : 0);
+          if ((temC || (f && distritos.length === 1)) && (!melhor || pont > melhor.pont)) melhor = { d, c, f, pont };
+        }
+      }
+      if (melhor) return melhor;
+      return distritos.length === 1 ? { d: distritos[0], c: '', f: '' } : null;
+    }
+    async function colarEmpresite(texto, info) {
+      const linha = (re) => { const m = texto.match(re); return m ? m[1].trim() : ''; };
+      const morada = linha(/Morada\s+([^\n]+)/);
+      const freguesiaTxt = linha(/Freguesia\s+([^\n]+)/);
+      const distritoTxt = linha(/Distrito\s+([^\n]+)/);
+      const razao = linha(/Raz[ãa]o Social\s+([^\n]+)/i);
+      const nifParcial = linha(/\bNIF\s+(\d{3,9})/);
+      const atividade = linha(/\nAtividade\s+([^\n]+)/);
+      const telefone = linha(/Telefone\s+(\+?[\d ]{9,})/);
+
+      const nifEl = document.getElementById('nif');
+      const atual = nifEl.value.replace(/\D/g, '');
+      if (nifParcial && atual && !atual.startsWith(nifParcial) && !(nifParcial.length === 9 && nifParcial === atual)) {
+        info(`Atenção: esta página é de outra empresa (NIF começa por ${nifParcial}). Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      const nomeEl = document.getElementById('nome');
+      if (razao && !nomeEl.value.trim()) { nomeEl.value = razao.toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
+      if (nifParcial.length === 9 && !atual) { nifEl.value = nifParcial; validarNIF(); feitos.push('NIPC'); }
+
+      const partes = morada.split(',').map(x => x.trim()).filter(Boolean);
+      const iCP = partes.findIndex(x => /^\d{4}-\d{3}$/.test(x));
+      const ruaNum = iCP > 0 ? partes.slice(0, iCP).join(', ') : (partes[0] || '');
+      const localidade = freguesiaTxt || (iCP >= 0 ? (partes[iCP + 1] || '') : '');
+      const distTexto = distritoTxt || (iCP >= 0 ? partes.slice(iCP + 2).join(', ') : '');
+
+      const geo = encontrarGeoEmpresite(localidade, distTexto);
+      if (geo && geo.d) {
+        await definirGeo('mor', geo.d, geo.c || '', geo.f || '');
+        feitos.push(['distrito', geo.c ? 'concelho' : '', geo.f ? 'freguesia' : ''].filter(Boolean).join('/'));
+      }
+      let rua = ruaNum, porta = '', resto = '';
+      const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?º?\s*)?(\d+[A-Za-z]?(?:[-\/]\d+[A-Za-z]?)?)(?:[\s,]+(.*))?$/);
+      if (mNum) { rua = mNum[1]; porta = mNum[2]; resto = (mNum[3] || '').trim(); }
+      if (resto) {
+        const r = resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
+        definirAndarFraçãoTexto('mor', r);
+        feitos.push('andar');
+      }
+      if (rua) { document.getElementById('morRua').value = arrumarRua(rua); feitos.push('rua'); }
+      if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
+      if (iCP >= 0) { document.getElementById('morCP').value = partes[iCP]; formatarCP('morCP'); feitos.push('código postal'); }
+
+      const caeEl = document.getElementById('entCae');
+      if (atividade) {
+        const c = caeEl.value.trim();
+        if (!c) { caeEl.value = atividade; feitos.push('atividade'); }
+        else if (/^\d{5}/.test(c) && !c.includes('—')) {
+          const m = c.match(/^(\d{5})(.*)$/);
+          caeEl.value = `${m[1]} — ${atividade}${m[2]}`; feitos.push('atividade');
+        }
+      }
+      if (telefone && !obterContactosLista().length) { renderizarContactosDinamicos([telefone.replace(/\s+/g, '')]); feitos.push('telefone'); }
+
+      escolhaMesmaMorada = '';
+      document.getElementById('bolinhaSim').classList.remove('selected');
+      document.getElementById('bolinhaNao').classList.add('selected');
+      escolhaMesmaMorada = 'NAO';
+      avaliarCoresObrigatorios();
+      const avisoGeo = geo && geo.c && geo.f ? '' : ' Confirme o concelho/freguesia (não foi possível escolher tudo sozinho).';
+      document.getElementById('nipcConsultaInfo').textContent = feitos.length
+        ? `Preenchido do Empresite: ${feitos.join(', ')}. Confirme a morada.${avisoGeo}`
+        : 'Não encontrei dados para preencher.';
+      mostrarToast(feitos.length ? 'Morada do Empresite colada!' : 'Nada para preencher.');
     }
 
     function consultarNIPCOnline() {
@@ -5997,10 +6126,10 @@
         let distNorm = normalizarTextoGeo(dist);
         if (mapasIngles[distNorm]) distNorm = normalizarTextoGeo(mapasIngles[distNorm]);
 
-        const optD = Array.from(selD.options).find(o => {
-          if (!o.value || o.value === 'Outro') return false;
+        const opsD = Array.from(selD.options).filter(o => o.value && o.value !== 'Outro');
+        const optD = opsD.find(o => normalizarTextoGeo(o.value) === distNorm) || opsD.find(o => {
           const vNorm = normalizarTextoGeo(o.value);
-          return vNorm === distNorm || distNorm.includes(vNorm) || vNorm.includes(distNorm);
+          return distNorm.includes(vNorm) || vNorm.includes(distNorm);
         });
 
         if (optD) {
@@ -6016,10 +6145,10 @@
         let concNorm = normalizarTextoGeo(conc);
         if (mapasIngles[concNorm]) concNorm = normalizarTextoGeo(mapasIngles[concNorm]);
 
-        const optC = Array.from(selC.options).find(o => {
-          if (!o.value || o.value === 'Outro') return false;
+        const opsC = Array.from(selC.options).filter(o => o.value && o.value !== 'Outro');
+        const optC = opsC.find(o => normalizarTextoGeo(o.value) === concNorm) || opsC.find(o => {
           const vNorm = normalizarTextoGeo(o.value);
-          return vNorm === concNorm || concNorm.includes(vNorm) || vNorm.includes(concNorm);
+          return concNorm.includes(vNorm) || vNorm.includes(concNorm);
         });
 
         if (optC) {
@@ -6033,10 +6162,10 @@
 
       if (freg) {
         const fregNorm = normalizarTextoGeo(freg);
-        const optF = Array.from(selF.options).find(o => {
-          if (!o.value || o.value === 'Outro') return false;
+        const opsF = Array.from(selF.options).filter(o => o.value && o.value !== 'Outro');
+        const optF = opsF.find(o => normalizarTextoGeo(o.value) === fregNorm) || opsF.find(o => {
           const vNorm = normalizarTextoGeo(o.value);
-          return vNorm === fregNorm || vNorm.includes(fregNorm) || fregNorm.includes(vNorm);
+          return vNorm.includes(fregNorm) || fregNorm.includes(vNorm);
         });
 
         if (optF) {
