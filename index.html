@@ -432,9 +432,22 @@
     .tag-entidade { background: #7c3aed !important; color: #fff !important; }
     .row-nasc-idade { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
     /* Lei Tutelar Educativa */
-    #cardLTE { border-color: #7c3aed; }
-    #cardLTE .card-title { color: #6d28d9; }
-    .lte-nota { font-size: 0.8rem; color: #6d28d9; margin: 0 0 10px; font-weight: 600; }
+    .card-form { border-color: var(--form-cor) !important; }
+    .card-form .card-title { color: var(--form-cor); }
+    .lte-nota { font-size: 0.8rem; color: var(--form-cor, #6d28d9); margin: 0 0 10px; font-weight: 600; }
+    .lte-sn.tres { grid-template-columns: 1fr 1fr 1fr; }
+    .lte-sn button.sel-ns { background: #64748b; border-color: #64748b; color: #fff; }
+    .form-critica { font-size: 0.68rem; font-weight: 700; background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+    .form-risco-caixa { margin-top: 10px; border-radius: 10px; color: #fff; font-weight: 800; text-align: center; padding: 10px; font-size: 0.95rem; }
+    .form-risco-caixa small { display: block; font-weight: 600; font-size: 0.75rem; opacity: 0.9; }
+    .btn-form { width: 100%; margin-bottom: 10px; color: var(--form-cor); background: var(--form-claro); border: 1px solid var(--form-borda); font-weight: 700; }
+    .act-btn-form { background: var(--form-claro); color: var(--form-cor); border: 1px solid var(--form-borda); }
+    .act-btn-form.pendente { border-style: dashed; border-width: 2px; }
+    .form-sub { font-size: 0.8rem; color: #64748b; font-weight: 600; margin: 4px 0 6px; }
+    .form-existente { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-bottom: 6px; border-radius: 8px; border: 1px solid var(--form-borda, #cbd5e1); background: var(--form-claro, #fff); color: var(--text); font-weight: 700; font-size: 0.88rem; }
+    .form-existente small { display: block; font-weight: 500; color: #64748b; font-size: 0.75rem; }
+    .form-escolha { display: block; width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border-radius: 10px; border: 2px solid var(--form-borda); background: var(--form-claro); color: var(--form-cor); font-weight: 800; font-size: 0.95rem; }
+    .form-escolha small { display: block; font-weight: 500; color: #475569; font-size: 0.78rem; margin-top: 2px; }
     .lte-pergunta { border-top: 1px solid #ede9fe; padding: 10px 0; }
     .lte-pergunta:first-child { border-top: none; }
     .lte-texto { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
@@ -442,7 +455,7 @@
     .lte-sn button { padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); font-weight: 700; font-size: 0.9rem; }
     .lte-sn button.sel-sim { background: #16a34a; border-color: #16a34a; color: #fff; }
     .lte-sn button.sel-nao { background: #dc2626; border-color: #dc2626; color: #fff; }
-    .lte-contador { font-size: 0.75rem; font-weight: 700; background: #ede9fe; color: #6d28d9; border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+    .lte-contador { font-size: 0.75rem; font-weight: 700; background: var(--form-claro, #ede9fe); color: var(--form-cor, #6d28d9); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
     .lte-cfg-item { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 6px; }
     .lte-cfg-item textarea { width: 100%; font-size: 0.85rem; }
     .lte-cfg-acoes { display: flex; flex-direction: column; gap: 4px; }
@@ -901,7 +914,6 @@
       flex-shrink: 0;
     }
 
-    .act-btn-lte { background: #f5f3ff; color: #6d28d9; border: 1px solid #c4b5fd; }
     .act-btn-doc {
       background: #ecfdf5;
       color: #065f46;
@@ -1824,10 +1836,10 @@
         <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
           <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
           <div id="wrapTituloOco">
-            <select id="tituloOcorrenciaSelect" class="req-state is-empty" data-req="tituloOcorrencia" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()"></select>
+            <select id="tituloOcorrenciaSelect" class="req-state is-empty" data-req="tituloOcorrencia" onchange="tratarOutroSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm()"></select>
           </div>
           <div id="manWrapTituloOco" class="manual-box" style="display:none;">
-            <input type="text" id="tituloOcorrenciaManual" class="req-state is-empty" data-req="tituloOcorrencia" placeholder="Escreva o título da ocorrência" oninput="avaliarCoresObrigatorios(); guardarContexto()" />
+            <input type="text" id="tituloOcorrenciaManual" class="req-state is-empty" data-req="tituloOcorrencia" placeholder="Escreva o título da ocorrência" oninput="avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm()" />
             <button type="button" class="btn-list-back" onclick="voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()">↩ Lista</button>
           </div>
         </div>
@@ -1878,7 +1890,7 @@
       <div class="row">
         <div class="field">
           <label for="dataOcorrencia">Data da Ocorrência / Incident Date</label>
-          <input type="date" id="dataOcorrencia" onchange="guardarContexto(); atualizarCartaoLTE()" />
+          <input type="date" id="dataOcorrencia" onchange="guardarContexto(); atualizarCartoesForm()" />
         </div>
         <div class="field">
           <label for="horaOcorrencia">Hora da Ocorrência / Incident Time</label>
@@ -2027,7 +2039,7 @@
       <div class="field nao-animal" data-cfg-field="qualidade">
         <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
         <div id="wrapQualidade">
-        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartaoLTE()">
+        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm()">
           <option value="">— Selecionar —</option>
           <option value="Suspeito">Suspeito</option>
           <option value="Vítima">Vítima</option>
@@ -2666,19 +2678,8 @@
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
-    <!-- Lei Tutelar Educativa: só para suspeitos dos 12 aos 16 anos (à data da ocorrência); abre-se pelo botão ou pelo aviso ao gravar -->
-    <div class="card collapsible-card" id="cardLTE" style="display:none;">
-      <div class="collapse-header" onclick="toggleCardRecolhivel('cardLTE')">
-        <div class="card-title" style="margin:0;">⚖️ Lei Tutelar Educativa <span id="lteContador" class="lte-contador"></span></div>
-        <span class="collapse-arrow">▸</span>
-      </div>
-      <div class="collapse-body">
-        <p id="lteNota" class="lte-nota"></p>
-        <div id="ltePerguntas"></div>
-        <button type="button" id="btnFecharLTEManual" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharLTEManual()">Fechar ficha LTE</button>
-      </div>
-    </div>
-    <button type="button" id="btnAbrirLTE" class="btn btn-neutral btn-sm" style="display:none; margin-bottom:10px; width:100%;" onclick="abrirLTEManual()">⚖️ Preencher ficha LTE</button>
+    <!-- Fichas (LTE, RVD-1L): aparecem no fim, quando se aplicam ou quando são abertas -->
+    <div id="cartoesFormularios"></div>
 
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
@@ -2694,8 +2695,8 @@
         ➕ 🐾 Associar animal
       </button>
     </div>
-    <button type="button" class="btn btn-neutral btn-sm" style="width:100%; margin-top:10px; color:#6d28d9; border:1px solid #c4b5fd; background:#f5f3ff;" onclick="abrirFichaLTE()">
-      ⚖️ Só a ficha LTE (sem identificação completa)
+    <button type="button" class="btn btn-neutral" style="width:100%; margin-top:10px;" onclick="abrirEscolherFormulario()">
+      📋 Formulários
     </button>
   </div>
 
@@ -3077,30 +3078,47 @@
       </div>
     </div>
 
-    <div class="card collapsible-card" id="boxCfgLTE">
-      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgLTE')">
-        <div class="card-title" style="margin:0;">⚖️ Perguntas da Lei Tutelar Educativa</div>
+    <div class="card collapsible-card" id="boxCfgForms">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgForms')">
+        <div class="card-title" style="margin:0;">📋 Perguntas dos formulários</div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
-        <p style="font-size:0.82rem; color:#64748b; margin:0 0 10px;">Estas perguntas são usadas na ficha LTE de suspeitos dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba (à data da ocorrência). Os registos já gravados guardam as perguntas tal como estavam.</p>
-        <div id="lteCfgLista"></div>
+        <div class="field">
+          <label for="formCfgSel">Formulário</label>
+          <select id="formCfgSel" onchange="renderizarCfgForms()">
+            <option value="lte">⚖️ LTE — Lei Tutelar Educativa</option>
+            <option value="rvd">🛡️ RVD-1L — Avaliação de risco (violência doméstica)</option>
+          </select>
+        </div>
+        <p id="formCfgDescricao" style="font-size:0.82rem; color:#64748b; margin:0 0 4px;"></p>
+        <p style="font-size:0.78rem; color:#94a3b8; margin:0 0 10px;">Os registos já gravados guardam as perguntas e o nível de risco tal como estavam.</p>
+        <div id="formCfgRiscoBox" class="row" style="display:none;">
+          <div class="field"><label for="formCfgMedio">Risco Médio a partir de (pontos)</label>
+            <input type="number" id="formCfgMedio" min="0" step="1" onchange="guardarLimiaresForm()" /></div>
+          <div class="field"><label for="formCfgElevado">Risco Elevado a partir de (pontos)</label>
+            <input type="number" id="formCfgElevado" min="0" step="1" onchange="guardarLimiaresForm()" /></div>
+        </div>
+        <div id="formCfgLista"></div>
         <div class="field" style="margin-top:10px;">
-          <label for="lteCfgNova">Nova pergunta</label>
-          <textarea id="lteCfgNova" rows="2" placeholder="Escreva a pergunta. Para juntar várias de uma vez, cole uma por linha."></textarea>
+          <label for="formCfgNova">Nova pergunta</label>
+          <textarea id="formCfgNova" rows="2" placeholder="Escreva a pergunta. Para juntar várias de uma vez, cole uma por linha."></textarea>
         </div>
         <div class="row">
           <div class="field">
-            <label for="lteCfgTipo">Tipo de resposta</label>
-            <select id="lteCfgTipo">
+            <label for="formCfgTipo">Tipo de resposta</label>
+            <select id="formCfgTipo">
               <option value="simnao">Sim / Não</option>
+              <option value="simnaons">Sim / Não / NS-NR</option>
               <option value="texto">Texto livre</option>
             </select>
           </div>
-          <div class="field" style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn btn-success" style="width:100%;" onclick="adicionarPerguntaLTE()">➕ Adicionar</button>
+          <div class="field" id="formCfgPesoBox" style="display:none;">
+            <label for="formCfgPeso">Pontos se "Sim"</label>
+            <input type="number" id="formCfgPeso" min="0" step="1" value="1" />
           </div>
         </div>
+        <button type="button" class="btn btn-success" style="width:100%;" onclick="adicionarPerguntaForm()">➕ Adicionar</button>
       </div>
     </div>
 
@@ -3378,43 +3396,56 @@
     </div>
   </div>
 
-  <!-- FICHA LTE SOZINHA (quando a identificação foi feita por outro colega) -->
-  <div id="modalFichaLTE" class="modal-bg">
-    <div class="modal-card" style="border:2px solid #7c3aed; max-height:90vh; overflow-y:auto;">
-      <h3 style="margin:0 0 4px 0; color:#6d28d9;">⚖️ Ficha da Lei Tutelar Educativa</h3>
-      <p style="margin:0 0 10px; font-size:0.8rem; color:#64748b;">Só a ficha, sem a identificação completa (por exemplo, quando um colega já identificou o menor). Fica gravada no histórico como Suspeito.</p>
-      <div class="field"><label for="lteFichaNome">Nome do menor</label>
-        <input type="text" id="lteFichaNome" autocomplete="off" style="text-transform:uppercase;" /></div>
+  <!-- FORMULÁRIOS: ESCOLHER A FICHA -->
+  <div id="modalFormularios" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 4px 0; color:#0f172a;">📋 Formulários</h3>
+      <p style="margin:0 0 12px; font-size:0.82rem; color:#64748b;">Para preencher uma ficha sem fazer a identificação completa (por exemplo, quando um colega já identificou a pessoa).</p>
+      <button type="button" class="form-escolha" style="--form-cor:#6d28d9; --form-claro:#f5f3ff; --form-borda:#c4b5fd;" onclick="abrirFichaForm('lte')">⚖️ Ficha LTE<small>Lei Tutelar Educativa — suspeitos dos 12 aos 16 anos</small></button>
+      <button type="button" class="form-escolha" style="--form-cor:#0f766e; --form-claro:#f0fdfa; --form-borda:#5eead4;" onclick="abrirFichaForm('rvd')">🛡️ Ficha RVD-1L<small>Avaliação de risco — vítimas de violência doméstica (uma por vítima)</small></button>
+      <button type="button" class="btn btn-neutral" style="margin-top:4px;" onclick="document.getElementById('modalFormularios').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- FICHA SOZINHA (LTE ou RVD-1L) -->
+  <div id="modalFichaForm" class="modal-bg">
+    <div class="modal-card">
+      <h3 id="fichaFormTitulo" style="margin:0 0 8px 0; color:var(--form-cor);"></h3>
+      <div id="fichaFormExistentes"></div>
+      <div class="field"><label for="fichaFormNome" id="fichaFormNomeLbl">Nome</label>
+        <input type="text" id="fichaFormNome" autocomplete="off" style="text-transform:uppercase;" /></div>
       <div class="row">
-        <div class="field"><label for="lteFichaNasc">Data de nascimento</label>
-          <input type="date" id="lteFichaNasc" onchange="atualizarNotaFichaLTE()" /></div>
-        <div class="field"><label for="lteFichaOco">Data da ocorrência</label>
-          <input type="date" id="lteFichaOco" onchange="atualizarNotaFichaLTE()" /></div>
+        <div class="field"><label for="fichaFormNasc">Data de nascimento</label>
+          <input type="date" id="fichaFormNasc" onchange="atualizarNotaFichaForm()" /></div>
+        <div class="field"><label for="fichaFormOco">Data da ocorrência</label>
+          <input type="date" id="fichaFormOco" onchange="atualizarNotaFichaForm()" /></div>
       </div>
-      <div class="field"><label for="lteFichaNuipc">NUIPC (opcional)</label>
-        <input type="text" id="lteFichaNuipc" autocomplete="off" /></div>
-      <p id="lteFichaNota" class="lte-nota"></p>
+      <div class="field"><label for="fichaFormNuipc">NUIPC (opcional)</label>
+        <input type="text" id="fichaFormNuipc" autocomplete="off" /></div>
+      <p class="form-sub" style="margin:0 0 6px;">Fica gravada no histórico como <b id="fichaFormQual"></b>. Depois pode associar, desassociar, editar ou apagar como qualquer registo.</p>
+      <p id="fichaFormNota" class="lte-nota"></p>
       <div style="display:flex; justify-content:space-between; align-items:center; margin:4px 0;">
-        <strong style="font-size:0.85rem; color:#6d28d9;">Perguntas</strong>
-        <span id="lteFichaContador" class="lte-contador"></span>
+        <strong style="font-size:0.85rem; color:var(--form-cor);">Perguntas</strong>
+        <span id="fichaFormCont" class="lte-contador"></span>
       </div>
-      <div id="lteFichaPerguntas"></div>
+      <div id="fichaFormPerg"></div>
+      <div id="fichaFormRisco"></div>
       <div class="grid-2" style="margin-top:12px;">
-        <button type="button" class="btn btn-neutral" onclick="fecharFichaLTE()">Cancelar</button>
-        <button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed;" onclick="gravarFichaLTE()">Gravar ficha</button>
+        <button type="button" class="btn btn-neutral" onclick="fecharFichaForm()">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="background:var(--form-cor); border-color:var(--form-cor);" onclick="gravarFichaForm()">Gravar ficha</button>
       </div>
     </div>
   </div>
 
-  <!-- AVISO AO GRAVAR UM MENOR SUSPEITO: PREENCHER A FICHA LTE? -->
-  <div id="modalLTEAviso" class="modal-bg">
-    <div class="modal-card" style="border:2px solid #7c3aed;">
-      <h3 style="margin:0 0 8px 0; color:#6d28d9;">⚖️ Lei Tutelar Educativa</h3>
-      <p id="lteAvisoTexto" style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.45; color:#1e293b;"></p>
+  <!-- AVISO AO GRAVAR: PREENCHER A FICHA (LTE / RVD-1L)? -->
+  <div id="modalAvisoForm" class="modal-bg">
+    <div class="modal-card">
+      <h3 id="avisoFormTitulo" style="margin:0 0 8px 0; color:var(--form-cor);"></h3>
+      <p id="avisoFormTexto" style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.45; color:#1e293b;"></p>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" class="btn btn-primary" style="background:#7c3aed; border-color:#7c3aed;" onclick="lteAvisoPreencher()">⚖️ Preencher a ficha LTE agora</button>
-        <button type="button" class="btn btn-neutral" onclick="lteAvisoGravarSem()">Gravar sem a ficha LTE</button>
-        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalLTEAviso').classList.remove('open')">Cancelar</button>
+        <button type="button" id="avisoFormPreencher" class="btn btn-primary" style="background:var(--form-cor); border-color:var(--form-cor);" onclick="avisoFormPreencher()"></button>
+        <button type="button" id="avisoFormSem" class="btn btn-neutral" onclick="avisoFormGravarSem()"></button>
+        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalAvisoForm').classList.remove('open')">Cancelar</button>
       </div>
     </div>
   </div>
@@ -5392,7 +5423,7 @@
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
       document.getElementById('panelRegisto').classList.toggle('modo-animal', ani);
       if (!ani) document.getElementById('panelRegisto').classList.remove('anim-com-viatura');
-      if (typeof atualizarCartaoLTE === 'function') setTimeout(atualizarCartaoLTE, 0);
+      if (typeof atualizarCartoesForm === 'function') setTimeout(atualizarCartoesForm, 0);
       else if (typeof aoMudarTipoAssocAnimal === 'function') aoMudarTipoAssocAnimal();
       document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent && !ani);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
@@ -6672,7 +6703,7 @@
       else { const o = opcaoQualidadeManual(false); if (o) o.remove(); sel.value = ''; }
       avaliarCoresObrigatorios();
       guardarContexto();
-      atualizarCartaoLTE();
+      atualizarCartoesForm();
     }
     function definirQualidade(valor) {
       const sel = document.getElementById('qualidade');
@@ -6684,7 +6715,7 @@
       document.getElementById('manWrapQualidade').style.display = mostrarManual ? 'flex' : 'none';
       document.getElementById('qualidadeManual').value = mostrarManual ? valor : '';
       if (mostrarManual) { const o = opcaoQualidadeManual(true); o.value = valor; o.textContent = valor; }
-      if (typeof atualizarCartaoLTE === "function") setTimeout(atualizarCartaoLTE, 0);
+      if (typeof atualizarCartoesForm === 'function') setTimeout(atualizarCartoesForm, 0);
       sel.value = valor || '';
     }
 
@@ -7598,13 +7629,38 @@
       document.getElementById('boxNatPT').style.display = est ? 'none' : 'grid';
     }
 
-    // ---------- Lei Tutelar Educativa (menores dos 12 aos 16 anos) ----------
-    // A idade conta à data da ocorrência: no dia do 16.º aniversário (a partir das 00h00) já não se aplica.
-    let ltePerguntasRegisto = null;   // perguntas guardadas no registo que se está a editar
-    let lteManual = false;
-    function perguntasLTE() {
-      return ltePerguntasRegisto || (Array.isArray(cfg.perguntasLTE) ? cfg.perguntasLTE : []);
+    // ==================== FORMULÁRIOS: LTE e RVD-1L ====================
+    // Cada ficha fica gravada no registo da própria pessoa: cada menor / cada vítima tem a sua, sem misturar.
+    const FORMULARIOS = {
+      lte: { nome: 'Lei Tutelar Educativa', curto: 'LTE', icone: '⚖️', cor: '#6d28d9', claro: '#f5f3ff', borda: '#c4b5fd',
+        qualidade: 'Suspeito', risco: false, pessoa: 'menor', descricao: 'Suspeitos dos 12 aos 16 anos (o dia do 16.º aniversário ainda conta).' },
+      rvd: { nome: 'Avaliação de Risco RVD-1L', curto: 'RVD-1L', icone: '🛡️', cor: '#0f766e', claro: '#f0fdfa', borda: '#5eead4',
+        qualidade: 'Vítima', risco: true, pessoa: 'vítima', descricao: 'Vítimas em ocorrências de Violência Doméstica (uma ficha por vítima).' }
+    };
+    const IDS_FORM = Object.keys(FORMULARIOS);
+    const NIVEIS_RISCO = { Baixo: '#16a34a', 'Médio': '#d97706', Elevado: '#dc2626' };
+    const estadoForm = {};
+    IDS_FORM.forEach(f => { estadoForm[f] = { perguntasRegisto: null, manual: false, avisoDispensado: false }; });
+
+    function cfgForm(f) {
+      if (!cfg.formularios || typeof cfg.formularios !== 'object') cfg.formularios = {};
+      if (!cfg.formularios[f]) cfg.formularios[f] = { perguntas: [] };
+      const c = cfg.formularios[f];
+      if (!Array.isArray(c.perguntas)) c.perguntas = [];
+      // Perguntas da LTE gravadas na versão anterior
+      if (f === 'lte' && Array.isArray(cfg.perguntasLTE)) {
+        if (!c.perguntas.length) c.perguntas = cfg.perguntasLTE;
+        delete cfg.perguntasLTE;
+        salvarCfg();
+      }
+      if (FORMULARIOS[f].risco && (!c.limiares || typeof c.limiares !== 'object')) c.limiares = { medio: 4, elevado: 8 };
+      return c;
     }
+    function perguntasForm(f) {
+      return estadoForm[f].perguntasRegisto || cfgForm(f).perguntas;
+    }
+
+    // ---------- idade para a LTE ----------
     function idadeNaData(nascISO, refISO) {
       const n = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nascISO || ''), r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refISO || '');
       if (!n || !r) return null;
@@ -7627,263 +7683,438 @@
       const legal = idadeNaData(nascISO, diaAnteriorISO(ref));
       const dentro = legal >= 12 && legal < 16;
       let texto;
-      if (dentro && idade === 16) texto = `Faz 16 anos neste dia — ainda se aplica a LTE (só completa os 16 quando o dia de aniversário acaba).`;
+      if (dentro && idade === 16) texto = 'Faz 16 anos neste dia — ainda se aplica a LTE (só completa os 16 quando o dia de aniversário acaba).';
       else if (dentro) texto = `Menor com ${idade} anos ${rotuloRef} — aplica-se a Lei Tutelar Educativa.`;
-      else if (idade === 12) texto = `Faz 12 anos neste dia — a LTE só se aplica a partir do dia seguinte.`;
-      else texto = `Atenção: tem ${idade} anos ${rotuloRef}. A LTE aplica-se ${'dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba'}.`;
+      else if (idade === 12) texto = 'Faz 12 anos neste dia — a LTE só se aplica a partir do dia seguinte.';
+      else texto = `Atenção: tem ${idade} anos ${rotuloRef}. A LTE aplica-se dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba.`;
       return { idade, dentro, texto };
     }
-    function respostasLTENoEcra(boxId = 'ltePerguntas') {
+
+    // ---------- quando se aplica cada ficha ----------
+    function eViolenciaDomestica(titulo) {
+      return (titulo || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes('violencia domestica');
+    }
+    function aplicaForm(f, d) {
+      if (f === 'lte') {
+        const e = estadoIdadeLTE(d.nasc, d.oco, d.rotulo);
+        let texto = e.texto;
+        if (e.dentro && d.qualidade !== 'Suspeito') texto = `Atenção: a LTE aplica-se a suspeitos — a qualidade está como "${d.qualidade || 'sem qualidade'}".`;
+        return { ...e, aplica: e.dentro && d.qualidade === 'Suspeito', texto };
+      }
+      const vd = eViolenciaDomestica(d.titulo);
+      const aplica = vd && d.qualidade === 'Vítima';
+      const texto = aplica ? 'Vítima de violência doméstica — a avaliação de risco é obrigatória (uma ficha por vítima).'
+        : (!vd ? 'Atenção: o título da ocorrência não é Violência Doméstica.' : `Atenção: a RVD-1L é para vítimas — a qualidade está como "${d.qualidade || 'sem qualidade'}".`);
+      return { vd, aplica, texto };
+    }
+    function dadosFormAtual() {
+      const oco = document.getElementById('dataOcorrencia').value;
+      return {
+        nasc: document.getElementById('dataNasc').value, oco, rotulo: oco ? 'à data da ocorrência' : 'hoje',
+        qualidade: document.getElementById('qualidade').value,
+        titulo: lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco')
+      };
+    }
+    function dadosFormRegisto(r) {
+      return { nasc: r.dataNasc, oco: r.dataOcorrencia, qualidade: r.qualidade, titulo: r.tituloOcorrencia };
+    }
+
+    // ---------- perguntas e respostas ----------
+    function respostasForm(boxId) {
       return Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).map(div => {
-        const sel = div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao');
+        const sel = div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao, .lte-sn button.sel-ns');
         const inp = div.querySelector('textarea');
-        return { p: div.dataset.p, tipo: div.dataset.tipo, r: sel ? sel.dataset.v : (inp ? inp.value.trim() : '') };
+        const x = { p: div.dataset.p, tipo: div.dataset.tipo, r: sel ? sel.dataset.v : (inp ? inp.value.trim() : '') };
+        if (div.dataset.peso) x.peso = Number(div.dataset.peso) || 0;
+        if (div.dataset.critica === '1') x.critica = true;
+        return x;
       });
     }
-    function renderizarPerguntasLTE(valores, boxId = 'ltePerguntas') {
-      const atuais = valores || respostasLTENoEcra(boxId);
+    function renderizarPerguntasForm(f, valores, boxId, lista) {
+      const atuais = valores || respostasForm(boxId);
       const mapa = {};
       atuais.forEach(x => { if (x && x.p) mapa[x.p] = x.r || ''; });
-      const lista = boxId === 'ltePerguntas' ? perguntasLTE() : (Array.isArray(cfg.perguntasLTE) ? cfg.perguntasLTE : []);
       const box = document.getElementById(boxId);
       if (!lista.length) {
-        box.innerHTML = '<p style="font-size:0.85rem; color:#64748b; margin:0;">Ainda não há perguntas. Adicione-as em Definições → ⚖️ Perguntas da Lei Tutelar Educativa.</p>';
-        atualizarContadorLTE();
+        box.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Ainda não há perguntas. Adicione-as em Definições → 📋 Perguntas dos formulários (${FORMULARIOS[f].curto}).</p>`;
+        atualizarContadoresForm();
         return;
       }
+      const risco = FORMULARIOS[f].risco;
       box.innerHTML = lista.map((q, i) => {
         const v = mapa[q.texto] || '';
-        const corpo = q.tipo === 'texto'
-          ? `<textarea rows="2" oninput="atualizarContadorLTE()" placeholder="Resposta">${escaparHtml(v)}</textarea>`
-          : `<div class="lte-sn"><button type="button" data-v="Sim" class="${v === 'Sim' ? 'sel-sim' : ''}" onclick="escolherSNLTE(this)">Sim</button><button type="button" data-v="Não" class="${v === 'Não' ? 'sel-nao' : ''}" onclick="escolherSNLTE(this)">Não</button></div>`;
-        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${q.tipo === 'texto' ? 'texto' : 'simnao'}"><div class="lte-texto">${i + 1}. ${escaparHtml(q.texto)}</div>${corpo}</div>`;
+        const tipo = ['texto', 'simnaons'].includes(q.tipo) ? q.tipo : 'simnao';
+        const bot = (val, cls) => `<button type="button" data-v="${val}" class="${v === val ? cls : ''}" data-cls="${cls}" onclick="escolherSNForm(this)">${val}</button>`;
+        const corpo = tipo === 'texto'
+          ? `<textarea rows="2" oninput="atualizarContadoresForm()" placeholder="Resposta">${escaparHtml(v)}</textarea>`
+          : `<div class="lte-sn${tipo === 'simnaons' ? ' tres' : ''}">${bot('Sim', 'sel-sim')}${bot('Não', 'sel-nao')}${tipo === 'simnaons' ? bot('NS/NR', 'sel-ns') : ''}</div>`;
+        const extra = risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '';
+        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}"${extra}><div class="lte-texto">${i + 1}. ${escaparHtml(q.texto)}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
       }).join('');
-      atualizarContadorLTE();
+      atualizarContadoresForm();
     }
-    function escolherSNLTE(btn) {
-      const ja = btn.classList.contains('sel-sim') || btn.classList.contains('sel-nao');
-      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao'));
-      if (!ja) btn.classList.add(btn.dataset.v === 'Sim' ? 'sel-sim' : 'sel-nao');   // tocar outra vez apaga a resposta
-      atualizarContadorLTE();
+    function escolherSNForm(btn) {
+      const ja = btn.classList.contains(btn.dataset.cls);
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao', 'sel-ns'));
+      if (!ja) btn.classList.add(btn.dataset.cls);   // tocar outra vez apaga a resposta
+      atualizarContadoresForm();
     }
-    function atualizarContadorLTE() {
-      [['ltePerguntas', 'lteContador'], ['lteFichaPerguntas', 'lteFichaContador']].forEach(([b, c]) => {
-        const r = respostasLTENoEcra(b), el = document.getElementById(c);
-        if (el) el.textContent = r.length ? `${r.filter(x => x.r).length} de ${r.length}${b === 'ltePerguntas' ? '' : ' respondidas'}` : '';
+    // Nível de risco: soma dos pontos das respostas "Sim"; uma pergunta crítica com "Sim" dá logo risco Elevado
+    function calcularRiscoForm(f, respostas) {
+      if (!FORMULARIOS[f].risco || !respostas.some(x => x.r)) return null;
+      const lim = cfgForm(f).limiares;
+      let pontos = 0, critica = false;
+      respostas.forEach(x => { if (x.r === 'Sim') { pontos += Number(x.peso) || 0; if (x.critica) critica = true; } });
+      const nivel = critica || pontos >= Number(lim.elevado) ? 'Elevado' : (pontos >= Number(lim.medio) ? 'Médio' : 'Baixo');
+      return { pontos, nivel, critica };
+    }
+    function htmlRisco(risco) {
+      if (!risco) return '';
+      return `<div class="form-risco-caixa" style="background:${NIVEIS_RISCO[risco.nivel]};">Nível de risco: ${risco.nivel.toUpperCase()}<small>${risco.pontos} ponto(s)${risco.critica ? ' · pergunta crítica com "Sim"' : ''}</small></div>`;
+    }
+    function atualizarContadoresForm() {
+      const caixas = IDS_FORM.map(f => [f, 'formPerg_' + f, 'formCont_' + f, 'formRisco_' + f, false]);
+      if (fichaFormAtual) caixas.push([fichaFormAtual, 'fichaFormPerg', 'fichaFormCont', 'fichaFormRisco', true]);
+      caixas.forEach(([f, b, c, rk, longo]) => {
+        const r = respostasForm(b), el = document.getElementById(c), elr = document.getElementById(rk);
+        if (el) el.textContent = r.length ? `${r.filter(x => x.r).length} de ${r.length}${longo ? ' respondidas' : ''}` : '';
+        if (elr) elr.innerHTML = htmlRisco(calcularRiscoForm(f, r));
       });
     }
-    function cartaoLTEVisivel() {
-      return document.getElementById('cardLTE').style.display !== 'none';
+
+    // ---------- cartões no fim do formulário de identificação ----------
+    function estiloForm(f) {
+      const F = FORMULARIOS[f];
+      return `--form-cor:${F.cor}; --form-claro:${F.claro}; --form-borda:${F.borda};`;
     }
-    // A LTE aplica-se a suspeitos dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba
-    function lteAplicavelDados(nascISO, ocoISO, qualidade, rotuloRef) {
-      const e = estadoIdadeLTE(nascISO, ocoISO, rotuloRef);
-      return { ...e, aplica: e.dentro && qualidade === 'Suspeito' };
+    function montarCartoesForm() {
+      const box = document.getElementById('cartoesFormularios');
+      if (!box) return;
+      box.innerHTML = IDS_FORM.map(f => {
+        const F = FORMULARIOS[f];
+        return `
+        <div class="card collapsible-card card-form" id="cardForm_${f}" style="display:none; ${estiloForm(f)}">
+          <div class="collapse-header" onclick="toggleCardRecolhivel('cardForm_${f}')">
+            <div class="card-title" style="margin:0;">${F.icone} ${F.nome} <span id="formCont_${f}" class="lte-contador"></span></div>
+            <span class="collapse-arrow">▸</span>
+          </div>
+          <div class="collapse-body">
+            <p id="formNota_${f}" class="lte-nota"></p>
+            <div id="formPerg_${f}"></div>
+            ${F.risco ? `<div id="formRisco_${f}"></div>` : ''}
+            <button type="button" id="btnFecharForm_${f}" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharFormManual('${f}')">Fechar ficha ${F.curto}</button>
+          </div>
+        </div>
+        <button type="button" id="btnAbrirForm_${f}" class="btn btn-sm btn-form" style="display:none; ${estiloForm(f)}" onclick="abrirFormManual('${f}')">${F.icone} Preencher ficha ${F.curto}</button>`;
+      }).join('');
     }
-    function lteAplicavel() {
-      if (tipoIntervenienteAtual !== 'pessoa') return { idade: null, aplica: false };
-      return lteAplicavelDados(document.getElementById('dataNasc').value, document.getElementById('dataOcorrencia').value, document.getElementById('qualidade').value,
-        document.getElementById('dataOcorrencia').value ? 'à data da ocorrência' : 'hoje');
+    function cartaoFormVisivel(f) {
+      const c = document.getElementById('cardForm_' + f);
+      return !!c && c.style.display !== 'none';
     }
-    function atualizarCartaoLTE() {
-      const card = document.getElementById('cardLTE');
-      const btn = document.getElementById('btnAbrirLTE');
-      if (!card) return;
+    function atualizarCartoesForm() {
+      if (!document.getElementById('cardForm_lte')) return;
       const pessoa = tipoIntervenienteAtual === 'pessoa';
-      const { idade, aplica, dentro, texto } = lteAplicavel();
-      const temRespostas = respostasLTENoEcra().some(x => x.r);
-      const mostrar = pessoa && (lteManual || temRespostas);
-      const estava = cartaoLTEVisivel();
-      card.style.display = mostrar ? '' : 'none';
-      btn.style.display = aplica && !mostrar ? '' : 'none';
-      document.getElementById('btnFecharLTEManual').style.display = mostrar && !temRespostas ? '' : 'none';
-      const refTxt = document.getElementById('dataOcorrencia').value ? 'à data da ocorrência' : 'hoje';
-      const qual = document.getElementById('qualidade').value;
-      let nota = texto;
-      if (dentro && !aplica) nota = `Atenção: a LTE aplica-se a suspeitos — a qualidade está como "${qual || 'sem qualidade'}".`;
-      document.getElementById('lteNota').textContent = nota;
-      if (mostrar && !estava) {
-        if (!document.querySelector('#ltePerguntas .lte-pergunta')) renderizarPerguntasLTE([]);
-        card.classList.add('open');
-      }
+      const dados = dadosFormAtual();
+      IDS_FORM.forEach(f => {
+        const card = document.getElementById('cardForm_' + f);
+        const ap = aplicaForm(f, dados);
+        const tem = respostasForm('formPerg_' + f).some(x => x.r);
+        const mostrar = pessoa && (estadoForm[f].manual || tem);
+        const estava = cartaoFormVisivel(f);
+        card.style.display = mostrar ? '' : 'none';
+        document.getElementById('btnAbrirForm_' + f).style.display = pessoa && ap.aplica && !mostrar ? '' : 'none';
+        document.getElementById('btnFecharForm_' + f).style.display = mostrar && !tem ? '' : 'none';
+        document.getElementById('formNota_' + f).textContent = ap.texto;
+        if (mostrar && !estava) {
+          if (!document.querySelector('#formPerg_' + f + ' .lte-pergunta')) renderizarPerguntasForm(f, [], 'formPerg_' + f, perguntasForm(f));
+          card.classList.add('open');
+        }
+      });
     }
-    // Ao gravar: pergunta se quer preencher a ficha LTE (uma vez por registo)
-    let lteAvisoDispensado = false;
-    function precisaAvisoLTE() {
-      return lteAplicavel().aplica && !lteAvisoDispensado && !respostasLTENoEcra().some(x => x.r);
+    function abrirFormManual(f) {
+      estadoForm[f].manual = true;
+      atualizarCartoesForm();
+      setTimeout(() => document.getElementById('cardForm_' + f).scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     }
-    function mostrarAvisoLTE() {
-      const { idade } = lteAplicavel();
-      document.getElementById('lteAvisoTexto').textContent = `Está a gravar um menor com ${idade} anos (à data da ocorrência) como Suspeito. Deseja preencher a ficha da Lei Tutelar Educativa?`;
-      document.getElementById('modalLTEAviso').classList.add('open');
+    function fecharFormManual(f) { estadoForm[f].manual = false; atualizarCartoesForm(); }
+    function lerRespostasForms() {
+      const out = {};
+      IDS_FORM.forEach(f => {
+        out[f] = null;
+        if (FORMULARIOS[f].risco) out[f + 'Risco'] = null;
+        if (!cartaoFormVisivel(f)) return;
+        const r = respostasForm('formPerg_' + f);
+        if (!r.some(x => x.r)) return;
+        out[f] = r;
+        if (FORMULARIOS[f].risco) out[f + 'Risco'] = calcularRiscoForm(f, r);
+      });
+      return out;
     }
-    function lteAvisoPreencher() {
-      document.getElementById('modalLTEAviso').classList.remove('open');
-      abrirLTEManual();
+    function limparForms() {
+      IDS_FORM.forEach(f => {
+        estadoForm[f] = { perguntasRegisto: null, manual: false, avisoDispensado: false };
+        const b = document.getElementById('formPerg_' + f);
+        if (b) b.innerHTML = '';
+        const c = document.getElementById('cardForm_' + f);
+        if (c) c.style.display = 'none';
+      });
+      atualizarCartoesForm();
     }
-    function lteAvisoGravarSem() {
-      document.getElementById('modalLTEAviso').classList.remove('open');
-      lteAvisoDispensado = true;
+    function preencherForms(r) {
+      IDS_FORM.forEach(f => {
+        estadoForm[f] = { perguntasRegisto: null, manual: false, avisoDispensado: false };
+        const resp = r && Array.isArray(r[f]) ? r[f] : null;
+        if (resp && resp.length) {
+          // Ao editar: as perguntas tal como foram gravadas, mais as novas que entretanto foram acrescentadas
+          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica }));
+          const novas = cfgForm(f).perguntas.filter(q => !doRegisto.some(d => d.texto === q.texto));
+          estadoForm[f].perguntasRegisto = doRegisto.concat(novas);
+          renderizarPerguntasForm(f, resp, 'formPerg_' + f, estadoForm[f].perguntasRegisto);
+        } else {
+          renderizarPerguntasForm(f, [], 'formPerg_' + f, perguntasForm(f));
+        }
+      });
+      atualizarCartoesForm();
+    }
+
+    // ---------- aviso ao gravar ----------
+    let avisoFormAtual = null;
+    function precisaAvisoForm() {
+      if (tipoIntervenienteAtual !== 'pessoa') return null;
+      const dados = dadosFormAtual();
+      return IDS_FORM.find(f => aplicaForm(f, dados).aplica && !estadoForm[f].avisoDispensado && !respostasForm('formPerg_' + f).some(x => x.r)) || null;
+    }
+    function mostrarAvisoForm(f) {
+      const F = FORMULARIOS[f];
+      avisoFormAtual = f;
+      const card = document.querySelector('#modalAvisoForm .modal-card');
+      card.style.cssText = estiloForm(f) + ' border:2px solid var(--form-cor);';
+      document.getElementById('avisoFormTitulo').textContent = `${F.icone} ${F.nome}`;
+      const ap = aplicaForm(f, dadosFormAtual());
+      document.getElementById('avisoFormTexto').textContent = f === 'lte'
+        ? `Está a gravar um menor ${ap.idade === 16 ? 'que faz 16 anos neste dia' : `com ${ap.idade} anos (à data da ocorrência)`} como Suspeito. Deseja preencher a ficha da Lei Tutelar Educativa?`
+        : 'Está a gravar uma vítima de Violência Doméstica. A avaliação de risco RVD-1L deve ser preenchida para cada vítima. Deseja preenchê-la agora?';
+      document.getElementById('avisoFormPreencher').textContent = `${F.icone} Preencher a ficha ${F.curto} agora`;
+      document.getElementById('avisoFormSem').textContent = f === 'rvd' ? 'Gravar sem a ficha (preencher depois)' : `Gravar sem a ficha ${F.curto}`;
+      document.getElementById('modalAvisoForm').classList.add('open');
+    }
+    function avisoFormPreencher() {
+      document.getElementById('modalAvisoForm').classList.remove('open');
+      if (avisoFormAtual) abrirFormManual(avisoFormAtual);
+    }
+    function avisoFormGravarSem() {
+      document.getElementById('modalAvisoForm').classList.remove('open');
+      if (avisoFormAtual) estadoForm[avisoFormAtual].avisoDispensado = true;
       tentarGravar();
     }
-    // Ficha LTE sozinha (sem identificação completa)
-    function abrirFichaLTE() {
-      ['lteFichaNome', 'lteFichaNasc', 'lteFichaNuipc'].forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('lteFichaOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
-      renderizarPerguntasLTE([], 'lteFichaPerguntas');
-      atualizarNotaFichaLTE();
-      document.getElementById('modalFichaLTE').classList.add('open');
+    // Histórico: o botão da ficha abre o registo com a ficha aberta
+    async function abrirFormDoRegisto(id, f) {
+      await editarRegisto(id);
+      abrirFormManual(f);
     }
-    function fecharFichaLTE() { document.getElementById('modalFichaLTE').classList.remove('open'); }
-    function atualizarNotaFichaLTE() {
-      const nasc = document.getElementById('lteFichaNasc').value;
-      const nota = document.getElementById('lteFichaNota');
-      nota.textContent = nasc ? estadoIdadeLTE(nasc, document.getElementById('lteFichaOco').value).texto : '';
+    function botoesFormHistorico(r) {
+      if ((r.tipoInterveniente || 'pessoa') !== 'pessoa' || r.tipoRegisto === 'profissional') return '';
+      return IDS_FORM.map(f => {
+        const F = FORMULARIOS[f];
+        const feito = Array.isArray(r[f]) && r[f].length;
+        if (!feito && !aplicaForm(f, dadosFormRegisto(r)).aplica) return '';
+        const risco = feito && r[f + 'Risco'] ? ` · risco ${r[f + 'Risco'].nivel}` : '';
+        return `<button type="button" class="act-btn act-btn-form${feito ? '' : ' pendente'}" style="margin-top:6px; min-height:30px; ${estiloForm(f)}" title="Ficha ${F.curto}" onclick="event.stopPropagation(); abrirFormDoRegisto(${r.id}, '${f}')">${F.icone} ${feito ? `Ficha ${F.curto} ✓${risco}` : `Preencher ficha ${F.curto}`}</button>`;
+      }).join(' ');
     }
-    function gravarFichaLTE() {
-      const nome = document.getElementById('lteFichaNome').value.trim().toLocaleUpperCase('pt-PT');
-      const nasc = document.getElementById('lteFichaNasc').value;
-      const oco = document.getElementById('lteFichaOco').value || obterDataHojeISO();
-      const resp = respostasLTENoEcra('lteFichaPerguntas');
-      if (!nome) { mostrarToast('Escreva o nome do menor.'); document.getElementById('lteFichaNome').focus(); return; }
+    function linhasTextoForms(r) {
+      const linhas = [];
+      IDS_FORM.forEach(f => {
+        if (!Array.isArray(r[f]) || !r[f].length) return;
+        linhas.push(`  - ${FORMULARIOS[f].nome.toLocaleUpperCase('pt-PT')}:`);
+        const rk = r[f + 'Risco'];
+        if (rk) linhas.push(`    Nível de risco: ${rk.nivel.toLocaleUpperCase('pt-PT')} (${rk.pontos} ponto(s)${rk.critica ? ', pergunta crítica com "Sim"' : ''})`);
+        r[f].forEach((x, i) => linhas.push(`    ${i + 1}. ${x.p} — ${x.r || '(sem resposta)'}`));
+      });
+      return linhas;
+    }
+    function htmlHistoricoForms(r) {
+      return IDS_FORM.map(f => {
+        if (!Array.isArray(r[f]) || !r[f].length) return '';
+        const F = FORMULARIOS[f], rk = r[f + 'Risco'];
+        return `<div class="hist-linha"><span class="hist-pergunta">${F.icone} ${F.nome}:</span> ${rk ? `<b style="color:${NIVEIS_RISCO[rk.nivel]};">Risco ${rk.nivel} (${rk.pontos} ponto(s))</b>` : ''}</div>` +
+          r[f].map((x, i) => linhaHist(`${i + 1}. ${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)'))).join('');
+      }).join('');
+    }
+
+    // ---------- botão "📋 Formulários": ficha sem identificação completa ----------
+    let fichaFormAtual = null;
+    function abrirEscolherFormulario() { document.getElementById('modalFormularios').classList.add('open'); }
+    function elegivelForm(f, r) {
+      if (r.tipoRegisto === 'profissional' || (r.tipoInterveniente || 'pessoa') !== 'pessoa') return false;
+      if (Array.isArray(r[f]) && r[f].length) return true;
+      if (f === 'lte') return r.qualidade === 'Suspeito' && estadoIdadeLTE(r.dataNasc, r.dataOcorrencia).dentro;
+      return r.qualidade === 'Vítima' && eViolenciaDomestica(r.tituloOcorrencia);
+    }
+    function abrirFichaForm(f) {
+      const F = FORMULARIOS[f];
+      fichaFormAtual = f;
+      document.getElementById('modalFormularios').classList.remove('open');
+      const card = document.querySelector('#modalFichaForm .modal-card');
+      card.style.cssText = estiloForm(f) + ' border:2px solid var(--form-cor); max-height:90vh; overflow-y:auto;';
+      document.getElementById('fichaFormTitulo').textContent = `${F.icone} Ficha ${F.curto} — ${F.nome}`;
+      document.getElementById('fichaFormNomeLbl').textContent = f === 'lte' ? 'Nome do menor' : 'Nome da vítima';
+      document.getElementById('fichaFormQual').textContent = F.qualidade;
+      ['fichaFormNome', 'fichaFormNasc', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('fichaFormOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
+      // Pessoas já registadas neste telemóvel a quem a ficha se aplica
+      const lista = registos.filter(r => elegivelForm(f, r)).slice(0, 8);
+      document.getElementById('fichaFormExistentes').innerHTML = lista.length
+        ? `<div class="form-sub">Já está registado neste telemóvel? Toque no nome:</div>` + lista.map(r => {
+          const feito = Array.isArray(r[f]) && r[f].length;
+          return `<button type="button" class="form-existente" onclick="fecharFichaForm(); abrirFormDoRegisto(${r.id}, '${f}')">${escaparHtml(r.nome || '(sem nome)')} <small>${escaparHtml([r.tituloOcorrencia, r.dataPT].filter(Boolean).join(' · '))}${feito ? ' · ficha ✓' : ''}</small></button>`;
+        }).join('') + `<div class="form-sub" style="margin-top:10px;">Ou preencha só a ficha:</div>`
+        : '';
+      renderizarPerguntasForm(f, [], 'fichaFormPerg', cfgForm(f).perguntas);
+      atualizarNotaFichaForm();
+      document.getElementById('modalFichaForm').classList.add('open');
+    }
+    function fecharFichaForm() {
+      document.getElementById('modalFichaForm').classList.remove('open');
+      fichaFormAtual = null;
+    }
+    function atualizarNotaFichaForm() {
+      const nota = document.getElementById('fichaFormNota');
+      const nasc = document.getElementById('fichaFormNasc').value;
+      nota.textContent = fichaFormAtual === 'lte' && nasc ? estadoIdadeLTE(nasc, document.getElementById('fichaFormOco').value).texto : '';
+    }
+    function gravarFichaForm() {
+      const f = fichaFormAtual;
+      if (!f) return;
+      const F = FORMULARIOS[f];
+      const nome = document.getElementById('fichaFormNome').value.trim().toLocaleUpperCase('pt-PT');
+      const nasc = document.getElementById('fichaFormNasc').value;
+      const oco = document.getElementById('fichaFormOco').value || obterDataHojeISO();
+      const resp = respostasForm('fichaFormPerg');
+      if (!nome) { mostrarToast(`Escreva o nome ${f === 'lte' ? 'do menor' : 'da vítima'}.`); document.getElementById('fichaFormNome').focus(); return; }
       if (!resp.some(x => x.r)) { mostrarToast('Responda a pelo menos uma pergunta.'); return; }
       const idade = idadeNaData(nasc, obterDataHojeISO());
       const vazio = {};
-      ['tituloOcorrencia', 'npp', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia',
+      ['npp', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia',
         'tipoDoc', 'cartaoProfEntidade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao',
         'situacaoProfissional', 'habilitacoes', 'estadoCivil', 'origemNat', 'paisNat', 'natDist', 'natConc', 'natFreg', 'naturalidade',
         'mesmaMorada', 'morDist', 'morConc', 'morFreg', 'morRua', 'morPorta', 'morAndar', 'morCP', 'morada', 'contacto1', 'contacto2', 'email',
         'tipoMatricula', 'matricula', 'marca', 'modelo', 'cor', 'seguradora', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'tipoAssocVeiculo',
         'numCartaConducao', 'observacoesVeiculo', 'observacoes'].forEach(k => { vazio[k] = ''; });
-      const agora = new Date();
       const d = {
         ...vazio,
-        id: Date.now(),
-        tipoRegisto: 'civil',
-        tipoInterveniente: 'pessoa',
-        grupoOcorrenciaId: null,
-        dataISO: oco,
-        dataPT: formatarDataPT(oco),
-        horaPT: agora.toTimeString().slice(0, 5),
-        detido: false,
-        nuipc: document.getElementById('lteFichaNuipc').value.trim(),
-        dataOcorrencia: oco,
-        qualidade: 'Suspeito',
-        nome,
-        dataNasc: nasc,
-        idade: idade !== null && idade >= 0 ? `${idade} anos` : '',
-        contactos: [],
-        fotosDoc: [],
-        audios: [],
-        extras: {},
-        lte: resp
+        id: Date.now(), tipoRegisto: 'civil', tipoInterveniente: 'pessoa', grupoOcorrenciaId: null,
+        dataISO: oco, dataPT: formatarDataPT(oco), horaPT: new Date().toTimeString().slice(0, 5),
+        tituloOcorrencia: f === 'rvd' ? 'Violência Doméstica' : '',
+        detido: false, nuipc: document.getElementById('fichaFormNuipc').value.trim(), dataOcorrencia: oco,
+        qualidade: F.qualidade, nome, dataNasc: nasc, idade: idade !== null && idade >= 0 ? `${idade} anos` : '',
+        contactos: [], fotosDoc: [], audios: [], extras: {}
       };
+      d[f] = resp;
+      if (F.risco) d[f + 'Risco'] = calcularRiscoForm(f, resp);
       registos.unshift(d);
       persistirRegistos();
       atualizarContador();
-      fecharFichaLTE();
-      mostrarToast('Ficha LTE gravada no histórico.');
+      fecharFichaForm();
+      mostrarToast(`Ficha ${F.curto} gravada no histórico. Pode associá-la a uma ocorrência no botão ⋮.`, 3500);
     }
 
-    // Histórico: o botão ⚖️ LTE abre o registo com a ficha aberta
-    async function abrirLTEDoRegisto(id) {
-      await editarRegisto(id);
-      abrirLTEManual();
-    }
-    function abrirLTEManual() { lteManual = true; atualizarCartaoLTE(); setTimeout(() => document.getElementById('cardLTE').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
-    function fecharLTEManual() { lteManual = false; atualizarCartaoLTE(); }
-    function lerRespostasLTE() {
-      if (!cartaoLTEVisivel()) return null;
-      const r = respostasLTENoEcra();
-      return r.some(x => x.r) ? r : null;
-    }
-    function limparLTE() {
-      ltePerguntasRegisto = null;
-      lteManual = false;
-      lteAvisoDispensado = false;
-      document.getElementById('ltePerguntas').innerHTML = '';
-      document.getElementById('cardLTE').style.display = 'none';
-      atualizarCartaoLTE();
-    }
-    function preencherLTE(lte) {
-      ltePerguntasRegisto = null;
-      lteManual = false;
-      lteAvisoDispensado = false;
-      if (Array.isArray(lte) && lte.length) {
-        // Ao editar: as perguntas do registo, mais as novas que entretanto foram acrescentadas nas Definições
-        const doRegisto = lte.map(x => ({ texto: x.p, tipo: x.tipo === 'texto' ? 'texto' : 'simnao' }));
-        const novas = (cfg.perguntasLTE || []).filter(q => !doRegisto.some(d => d.texto === q.texto));
-        ltePerguntasRegisto = doRegisto.concat(novas);
-        renderizarPerguntasLTE(lte);
-      } else {
-        renderizarPerguntasLTE([]);
-      }
-      atualizarCartaoLTE();
-    }
-
-    // Definições → Perguntas da LTE
-    function renderizarCfgLTE() {
-      const box = document.getElementById('lteCfgLista');
+    // ---------- Definições → Perguntas dos formulários ----------
+    function formCfgSel() { const s = document.getElementById('formCfgSel'); return (s && s.value) || 'lte'; }
+    function renderizarCfgForms() {
+      const box = document.getElementById('formCfgLista');
       if (!box) return;
-      const lista = Array.isArray(cfg.perguntasLTE) ? cfg.perguntasLTE : [];
+      const f = formCfgSel(), F = FORMULARIOS[f], c = cfgForm(f);
+      document.getElementById('formCfgDescricao').textContent = F.descricao;
+      document.getElementById('formCfgRiscoBox').style.display = F.risco ? '' : 'none';
+      document.getElementById('formCfgPesoBox').style.display = F.risco ? '' : 'none';
+      if (F.risco) {
+        document.getElementById('formCfgMedio').value = c.limiares.medio;
+        document.getElementById('formCfgElevado').value = c.limiares.elevado;
+      }
+      const lista = c.perguntas;
       if (!lista.length) { box.innerHTML = '<p style="font-size:0.85rem; color:#64748b;">Sem perguntas.</p>'; return; }
       box.innerHTML = lista.map((q, i) => `
         <div class="lte-cfg-item">
           <div>
-            <textarea rows="2" onchange="editarPerguntaLTE(${i}, this.value)">${escaparHtml(q.texto)}</textarea>
-            <select onchange="tipoPerguntaLTE(${i}, this.value)" style="margin-top:4px;">
-              <option value="simnao" ${q.tipo !== 'texto' ? 'selected' : ''}>Sim / Não</option>
-              <option value="texto" ${q.tipo === 'texto' ? 'selected' : ''}>Texto livre</option>
-            </select>
+            <textarea rows="2" onchange="editarPerguntaForm(${i}, 'texto', this.value)">${escaparHtml(q.texto)}</textarea>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center;">
+              <select onchange="editarPerguntaForm(${i}, 'tipo', this.value)">
+                <option value="simnao" ${!['texto', 'simnaons'].includes(q.tipo) ? 'selected' : ''}>Sim / Não</option>
+                <option value="simnaons" ${q.tipo === 'simnaons' ? 'selected' : ''}>Sim / Não / NS-NR</option>
+                <option value="texto" ${q.tipo === 'texto' ? 'selected' : ''}>Texto livre</option>
+              </select>
+              ${F.risco ? `<label style="font-size:0.8rem;">Pontos se "Sim" <input type="number" min="0" step="1" value="${Number(q.peso) || 0}" style="width:60px;" onchange="editarPerguntaForm(${i}, 'peso', this.value)"></label>
+              <label style="font-size:0.8rem;"><input type="checkbox" ${q.critica ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'critica', this.checked)"> Crítica (Sim = risco Elevado)</label>` : ''}
+            </div>
           </div>
           <div class="lte-cfg-acoes">
-            <button type="button" onclick="moverPerguntaLTE(${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
-            <button type="button" onclick="moverPerguntaLTE(${i}, 1)" ${i === lista.length - 1 ? 'disabled' : ''}>▼</button>
-            <button type="button" onclick="removerPerguntaLTE(${i})">🗑</button>
+            <button type="button" onclick="moverPerguntaForm(${i}, -1)" ${i === 0 ? 'disabled' : ''}>▲</button>
+            <button type="button" onclick="moverPerguntaForm(${i}, 1)" ${i === lista.length - 1 ? 'disabled' : ''}>▼</button>
+            <button type="button" onclick="removerPerguntaForm(${i})">🗑</button>
           </div>
         </div>`).join('');
     }
-    function guardarPerguntasLTE(msg) {
+    function guardarPerguntasForm(msg) {
       salvarCfg();
-      renderizarCfgLTE();
-      if (!ltePerguntasRegisto && cartaoLTEVisivel()) renderizarPerguntasLTE();
+      renderizarCfgForms();
+      IDS_FORM.forEach(f => { if (!estadoForm[f].perguntasRegisto && cartaoFormVisivel(f)) renderizarPerguntasForm(f, null, 'formPerg_' + f, perguntasForm(f)); });
       if (msg) mostrarToast(msg);
     }
-    function adicionarPerguntaLTE() {
-      const t = document.getElementById('lteCfgNova');
-      const tipo = document.getElementById('lteCfgTipo').value;
+    function adicionarPerguntaForm() {
+      const f = formCfgSel(), c = cfgForm(f);
+      const t = document.getElementById('formCfgNova');
+      const tipo = document.getElementById('formCfgTipo').value;
+      const peso = Number(document.getElementById('formCfgPeso').value) || 0;
       const linhas = t.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\-–]\s*/, '').trim()).filter(Boolean);
       if (!linhas.length) { mostrarToast('Escreva a pergunta.'); return; }
-      if (!Array.isArray(cfg.perguntasLTE)) cfg.perguntasLTE = [];
       let n = 0;
-      linhas.forEach(l => { if (!cfg.perguntasLTE.some(q => q.texto === l)) { cfg.perguntasLTE.push({ texto: l, tipo }); n++; } });
+      linhas.forEach(l => {
+        if (c.perguntas.some(q => q.texto === l)) return;
+        const q = { texto: l, tipo };
+        if (FORMULARIOS[f].risco) q.peso = peso;
+        c.perguntas.push(q); n++;
+      });
       t.value = '';
-      guardarPerguntasLTE(n === 1 ? 'Pergunta adicionada.' : `${n} perguntas adicionadas.`);
+      guardarPerguntasForm(n === 1 ? 'Pergunta adicionada.' : `${n} perguntas adicionadas.`);
     }
-    function editarPerguntaLTE(i, texto) {
-      const v = (texto || '').trim();
-      if (!v) { renderizarCfgLTE(); return; }
-      cfg.perguntasLTE[i].texto = v;
-      guardarPerguntasLTE('Pergunta alterada.');
+    function editarPerguntaForm(i, campo, valor) {
+      const q = cfgForm(formCfgSel()).perguntas[i];
+      if (!q) return;
+      if (campo === 'texto') { const v = (valor || '').trim(); if (!v) { renderizarCfgForms(); return; } q.texto = v; }
+      else if (campo === 'peso') q.peso = Math.max(0, Number(valor) || 0);
+      else if (campo === 'critica') q.critica = !!valor;
+      else q.tipo = valor;
+      guardarPerguntasForm(campo === 'texto' ? 'Pergunta alterada.' : '');
     }
-    function tipoPerguntaLTE(i, tipo) { cfg.perguntasLTE[i].tipo = tipo; guardarPerguntasLTE(); }
-    function moverPerguntaLTE(i, d) {
-      const l = cfg.perguntasLTE, j = i + d;
+    function moverPerguntaForm(i, d) {
+      const l = cfgForm(formCfgSel()).perguntas, j = i + d;
       if (j < 0 || j >= l.length) return;
       [l[i], l[j]] = [l[j], l[i]];
-      guardarPerguntasLTE();
+      guardarPerguntasForm();
     }
-    function removerPerguntaLTE(i) {
-      abrirModalConfirmar('Remover pergunta', `Remover a pergunta "${cfg.perguntasLTE[i].texto}"? Os registos já gravados não são alterados.`, 'Remover', () => {
-        cfg.perguntasLTE.splice(i, 1);
-        guardarPerguntasLTE('Pergunta removida.');
+    function removerPerguntaForm(i) {
+      const l = cfgForm(formCfgSel()).perguntas;
+      abrirModalConfirmar('Remover pergunta', `Remover a pergunta "${l[i].texto}"? Os registos já gravados não são alterados.`, 'Remover', () => {
+        l.splice(i, 1);
+        guardarPerguntasForm('Pergunta removida.');
       });
+    }
+    function guardarLimiaresForm() {
+      const c = cfgForm(formCfgSel());
+      const m = Math.max(0, Number(document.getElementById('formCfgMedio').value) || 0);
+      const e = Math.max(0, Number(document.getElementById('formCfgElevado').value) || 0);
+      if (e <= m) { mostrarToast('O risco Elevado tem de começar acima do Médio.'); renderizarCfgForms(); return; }
+      c.limiares = { medio: m, elevado: e };
+      guardarPerguntasForm('Níveis de risco guardados.');
+      atualizarContadoresForm();
     }
 
     function calcularIdade() {
       const v = document.getElementById('dataNasc').value;
       const out = document.getElementById('idade');
-      if (!v) { out.value = ''; if (typeof atualizarCartaoLTE === 'function') atualizarCartaoLTE(); return; }
+      if (!v) { out.value = ''; if (typeof atualizarCartoesForm === 'function') atualizarCartoesForm(); return; }
       const n = new Date(v + 'T00:00:00');
       if (isNaN(n.getTime())) { out.value = ''; return; }
       const h = new Date();
@@ -7891,7 +8122,7 @@
       const m = h.getMonth() - n.getMonth();
       if (m < 0 || (m === 0 && h.getDate() < n.getDate())) a--;
       out.value = a >= 0 ? `${a} anos` : '';
-      if (typeof atualizarCartaoLTE === 'function') atualizarCartaoLTE();
+      if (typeof atualizarCartoesForm === 'function') atualizarCartoesForm();
     }
 
     function validarNIFPT(nif) {
@@ -8854,7 +9085,7 @@
         };
       }
       if (tipoIntervenienteAtual !== 'entidade') {
-        return { tipoInterveniente: 'pessoa', lte: lerRespostasLTE() };
+        return { tipoInterveniente: 'pessoa', ...lerRespostasForms() };
       }
       return {
         tipoInterveniente: 'entidade',
@@ -8918,7 +9149,8 @@
     }
 
     function tentarGravar() {
-      if (precisaAvisoLTE()) { mostrarAvisoLTE(); return; }
+      const fichaEmFalta = precisaAvisoForm();
+      if (fichaEmFalta) { mostrarAvisoForm(fichaEmFalta); return; }
       const d = recolherDados();
       const faltas = calcularFaltas(d);
       if (faltas.length > 0) {
@@ -8970,7 +9202,7 @@
 
     function limparPessoa() {
       if (typeof limparAnimal === 'function') limparAnimal();
-      if (typeof limparLTE === 'function') limparLTE();
+      if (typeof limparForms === 'function') limparForms();
       ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -9099,7 +9331,7 @@
       definirTipoInterveniente(r.tipoInterveniente || 'pessoa');
       limparAnimal();
       if (r.tipoInterveniente === 'animal') await preencherAnimal(r);
-      preencherLTE(r.lte);
+      preencherForms(r);
       if (r.tipoInterveniente === 'entidade') {
         await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
         document.getElementById('entCae').value = r.cae || '';
@@ -9897,10 +10129,7 @@
           if (r.extras[ex.id]) linhas.push(`  - ${ex.label}: ${r.extras[ex.id]}`);
         }
       }
-      if (Array.isArray(r.lte) && r.lte.length) {
-        linhas.push('  - LEI TUTELAR EDUCATIVA:');
-        r.lte.forEach((x, i) => linhas.push(`    ${i + 1}. ${x.p} — ${x.r || '(sem resposta)'}`));
-      }
+      linhas.push(...linhasTextoForms(r));
       return linhas.filter(Boolean).join('\n');
     }
 
@@ -10691,10 +10920,7 @@
               <small style="color:#475569; display:block; margin-top:2px;">
                 ${r.dataPT} ${r.horaPT} ${mostrarContextoOcorrencia && r.tituloOcorrencia ? `• ${r.tituloOcorrencia}` : ''}
               </small>
-              ${(r.tipoInterveniente || 'pessoa') === 'pessoa' && (lteAplicavelDados(r.dataNasc, r.dataOcorrencia, r.qualidade).aplica || (Array.isArray(r.lte) && r.lte.length)) ? `
-              <button type="button" class="act-btn act-btn-lte" style="margin-top:6px; min-height:30px;" title="Ficha da Lei Tutelar Educativa" onclick="event.stopPropagation(); abrirLTEDoRegisto(${r.id})">
-                ⚖️ ${Array.isArray(r.lte) && r.lte.length ? 'Ficha LTE ✓ (ver / editar)' : 'Preencher ficha LTE'}
-              </button>` : ''}
+              ${botoesFormHistorico(r)}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -10797,7 +11023,7 @@
               </div>` : ''}
 
             ${cfg.extras.map(ex => r.extras && r.extras[ex.id] ? linhaHist(ex.label, r.extras[ex.id]) : '').join('')}
-            ${Array.isArray(r.lte) && r.lte.length ? `<div class="hist-linha"><span class="hist-pergunta">⚖️ Lei Tutelar Educativa:</span></div>` + r.lte.map((x, i) => linhaHist(`${i + 1}. ${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)'))).join('') : ''}
+            ${htmlHistoricoForms(r)}
 
             ${qtdFotos > 0 ? `
               <div class="hist-photos-grid">
@@ -11343,7 +11569,7 @@
     }
 
     function renderizarDefinicoes() {
-      renderizarCfgLTE();
+      renderizarCfgForms();
       const todos = [
         ...cfg.campos.map((c, idx) => ({ ...c, origem: 'padrao', idx })),
         ...cfg.extras.map((e, idx) => ({ ...e, origem: 'extra', idx }))
@@ -13470,7 +13696,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       await iniciarArmazenamento();
       registarServiceWorker();
-      try { atualizarCartaoLTE(); } catch (_) {}
+      try { montarCartoesForm(); atualizarCartoesForm(); } catch (e) { console.warn('Formulários', e); }
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -13545,7 +13771,7 @@
       'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
       'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
-      'Ficha da Lei Tutelar Educativa para suspeitos dos 12 aos 16 anos: aviso ao gravar, ficha LTE sem registo completo, botão ⚖️ LTE no histórico e perguntas editáveis em Definições.'
+      '📋 Formulários: ficha LTE (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
