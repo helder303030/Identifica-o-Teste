@@ -323,6 +323,12 @@
     .sec-contactos  { background-color: #fdf2f8; border-color: #db2777; }
     .sec-obs        { background-color: #fffbeb; border-color: #ca8a04; }
     .sec-foto       { background-color: #f0fdf4; border-color: #16a34a; }
+    .sec-foto-linha { margin: 4px 2px 14px; }
+    .foto-linha { display: flex; align-items: center; gap: 8px; }
+    .foto-linha-titulo { flex: 1; font-weight: 800; font-size: 0.85rem; color: #166534; line-height: 1.2; }
+    .foto-linha-btn { width: auto !important; padding: 8px 12px !important; font-size: 0.85rem !important; margin: 0 !important; white-space: nowrap; }
+    .foto-linha-galeria { background: var(--card) !important; color: #0369a1 !important; border: 1.5px solid #0369a1 !important; }
+    .sec-foto-linha .photo-strip:not(:empty) { margin-top: 8px; }
     .sec-prof       { background-color: #f0f9ff; border-color: #0369a1; }
     .sec-hosp       { background-color: #faf5ff; border-color: #7e22ce; }
 
@@ -2683,12 +2689,15 @@
     </div>
 
     <!-- Fotografia do Documento -->
-    <div class="card sec-foto">
-      <div class="card-title"><span class="nao-animal">Fotografia do Documento</span><span class="so-animal">Fotografias do Animal</span></div>
-      <button type="button" class="btn btn-accent" onclick="document.getElementById('fotoDocCamInput').click()">
-        Tirar Fotografia do Documento
-      </button>
+    <!-- Fotografias: uma linha discreta (câmara ou galeria); as miniaturas aparecem por baixo -->
+    <div class="sec-foto-linha">
+      <div class="foto-linha">
+        <span class="foto-linha-titulo">📎 <span class="nao-animal">Fotografias do documento</span><span class="so-animal">Fotografias do animal</span></span>
+        <button type="button" class="btn btn-accent foto-linha-btn" onclick="document.getElementById('fotoDocCamInput').click()">📷 Câmara</button>
+        <button type="button" class="btn foto-linha-btn foto-linha-galeria" onclick="document.getElementById('fotoDocGaleriaInput').click()">🖼️ Galeria</button>
+      </div>
       <input type="file" id="fotoDocCamInput" accept="image/*" capture="environment" multiple style="display:none" onchange="anexarFotosDocumento(event)" />
+      <input type="file" id="fotoDocGaleriaInput" accept="image/*" multiple style="display:none" onchange="anexarFotosDocumento(event)" />
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
@@ -13972,7 +13981,8 @@
       'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
       'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
-      '📋 Formulários: ficha LTE com as perguntas oficiais (secções I a VIII, Fontes e Observações), (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.'
+      '📋 Formulários: ficha LTE com as perguntas oficiais (secções I a VIII, Fontes e Observações), (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.',
+      'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
