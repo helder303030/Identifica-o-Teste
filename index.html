@@ -1887,6 +1887,19 @@
         <button type="button" id="btnTipoEntidade" class="tipo-interv-btn" onclick="definirTipoInterveniente('entidade')">🏢 Empresa / Entidade</button>
       </div>
 
+      <div class="assoc-status-bar so-entidade" style="margin-bottom:10px;">
+        <div id="entAssocResumo" style="font-size:0.86rem; font-weight:800; color:#0c4a6e;">
+          Ocorrência associada: Nenhuma (Registo independente)
+        </div>
+        <div style="font-size:0.76rem; color:#475569; margin-top:2px;">
+          A ligação exige sempre a sua confirmação e pode ser desassociada a qualquer momento.
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="abrirSeletorOcorrenciaEnt()">Escolher Ocorrência</button>
+          <button type="button" class="btn btn-warning btn-sm" style="width:100%;" onclick="desassociarOcorrenciaEntFormulario()">Desassociar</button>
+        </div>
+      </div>
+
       <button type="button" class="btn btn-leitor so-pessoa" onclick="abrirLeitorDoc()">
         📷 Ler Cartão de Cidadão / Documento
       </button>
@@ -2001,12 +2014,20 @@
         <div class="field">
           <label for="entCae">CAE / Atividade Principal — Main Activity</label>
           <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
-          <button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar o NIPC na internet</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" id="btnPreencherNIPC" class="btn btn-primary btn-sm" style="width:auto;" onclick="preencherPorNIPC()">⚡ Preencher pelo NIPC</button>
+            <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+          </div>
+          <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
         </div>
 
         <div class="ent-rep-box">
           <div class="ent-rep-titulo">👤 Representante no local <small>(opcional)</small></div>
-          <button type="button" class="btn btn-accent btn-sm" style="width:auto; margin-bottom:8px;" onclick="abrirEscolherPessoa()">👤 Usar pessoa já identificada</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEscolherPessoa()">👤 Puxar / Ligar pessoa já identificada</button>
+            <button type="button" id="btnDesligarRep" class="btn btn-warning btn-sm" style="width:auto; display:none;" onclick="desligarRepresentante()">Desligar</button>
+          </div>
+          <div id="entRepLigadoInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin:-4px 0 8px;"></div>
           <div class="field">
             <label for="entRepNome">Nome</label>
             <input type="text" id="entRepNome" class="maiusculas" autocapitalize="characters" autocomplete="off" spellcheck="false" />
@@ -4364,6 +4385,10 @@
           popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
           popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
           popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularTipoDocRep();
+          popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+          popularTipoDocRep();
           popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
           atualizarPostosProf(lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria'), document.getElementById('manWrapProfCategoria').style.display !== 'none');
           popularMarcas();
@@ -4715,12 +4740,89 @@
 
     // ---------- Pessoa / Empresa-Entidade ----------
     let tipoIntervenienteAtual = 'pessoa';
+    let repLigadoId = null;
+    function atualizarRepLigado() {
+      const info = document.getElementById('entRepLigadoInfo');
+      const btn = document.getElementById('btnDesligarRep');
+      const r = repLigadoId !== null ? registos.find(x => x.id === repLigadoId) : null;
+      if (!r) repLigadoId = null;
+      info.textContent = r ? `Ligado ao registo de: ${r.nome || 'Sem nome'} (${r.qualidade || 'Interveniente'})` : '';
+      btn.style.display = r ? '' : 'none';
+    }
+    function desligarRepresentante() {
+      abrirModalConfirmar('Desligar representante',
+        'Pretende desligar o representante do registo da pessoa? Os dados escritos ficam no formulário.',
+        'Desligar', () => { repLigadoId = null; atualizarRepLigado(); mostrarToast('Representante desligado.'); });
+    }
+    function resumoGrupo(grupoId) {
+      const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId);
+      if (!membros.length) return '';
+      const ref = membros.find(m => m.tituloOcorrencia || m.localOcorrencia) || membros[0];
+      return `${ref.tituloOcorrencia || 'Ocorrência'} — ${ref.dataPT || ''} (${membros.length} registo(s))`;
+    }
+    function atualizarResumoAssociacaoEnt() {
+      const el = document.getElementById('entAssocResumo');
+      if (!el) return;
+      const txt = grupoOcorrenciaAtual ? resumoGrupo(grupoOcorrenciaAtual) : '';
+      el.textContent = txt ? `Ocorrência associada: ${txt}` : 'Ocorrência associada: Nenhuma (Registo independente)';
+      el.style.color = txt ? '#15803d' : '#0c4a6e';
+    }
+    function abrirSeletorOcorrenciaEnt() {
+      modoModalAssociar = 'ent_form';
+      registoParaAssociarId = null;
+      document.getElementById('tituloModalAssociar').textContent = 'Escolher Ocorrência para Associar a Empresa / Entidade';
+      document.getElementById('pesquisaAssociar').value = '';
+      renderizarOpcoesAssociar();
+      document.getElementById('modalAssociar').classList.add('open');
+    }
+    async function associarFormularioAOcorrencia(grupoId) {
+      const ref = registos.find(x => x.grupoOcorrenciaId === grupoId);
+      grupoOcorrenciaAtual = grupoId;
+      if (ref) {
+        dataGrupoAtual = ref.dataISO || dataGrupoAtual;
+        const atual = JSON.parse(localStorage.getItem(DB_CTX)) || {};
+        localStorage.setItem(DB_CTX, JSON.stringify({
+          ...atual,
+          tituloOcorrencia: ref.tituloOcorrencia || '', detencao: ref.detido ? 'SIM' : 'NAO',
+          nuipc: ref.nuipc || '', npp: ref.npp || '',
+          dataOcorrencia: ref.dataOcorrencia || ref.dataISO || '', horaOcorrencia: ref.horaOcorrencia || '',
+          qualidade: document.getElementById('qualidade').value,
+          ocoDistrito: ref.ocoDist || '', ocoConcelho: ref.ocoConc || '', ocoFreguesia: ref.ocoFreg || '',
+          ocoRua: ref.ocoRua || '', ocoPorta: ref.ocoPorta || '', ocoAndar: ref.ocoAndar || '', ocoCP: ref.ocoCP || '',
+          grupoOcorrenciaId: grupoId, dataGrupo: dataGrupoAtual || null
+        }));
+        await carregarContexto();
+      }
+      guardarContexto();
+      atualizarResumoAssociacaoEnt();
+      avaliarCoresObrigatorios();
+    }
+    function desassociarOcorrenciaEntFormulario() {
+      if (!grupoOcorrenciaAtual || !resumoGrupo(grupoOcorrenciaAtual)) {
+        grupoOcorrenciaAtual = null; atualizarResumoAssociacaoEnt();
+        mostrarToast('Este formulário já está independente.');
+        return;
+      }
+      abrirModalConfirmar(
+        'Desassociar ocorrência',
+        `Pretende desassociar esta empresa / entidade da ocorrência "${resumoGrupo(grupoOcorrenciaAtual)}" e gravá-la como registo independente?`,
+        'Desassociar',
+        () => {
+          grupoOcorrenciaAtual = null;
+          dataGrupoAtual = null;
+          guardarContexto();
+          atualizarResumoAssociacaoEnt();
+          mostrarToast('Ocorrência desassociada.');
+        }
+      );
+    }
     function definirTipoInterveniente(tipo) {
       tipoIntervenienteAtual = tipo === 'entidade' ? 'entidade' : 'pessoa';
       const ent = tipoIntervenienteAtual === 'entidade';
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
       document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
+      atualizarResumoAssociacaoEnt();
       validarNIF();
       avaliarCoresObrigatorios();
     }
@@ -4750,7 +4852,91 @@
       const t = document.getElementById('tipoEntidadeSelect'); if (t) t.value = '';
       popularTipoDocRep();
       definirTipoDocRep('');
+      repLigadoId = null;
+      atualizarRepLigado();
+      const ni = document.getElementById('nipcConsultaInfo'); if (ni) ni.textContent = '';
     }
+    // ---------- Consulta automática no NIF.pt ----------
+    const CH_NIFPT_CHAVE = 'sip_nifpt_chave';
+    const CH_NIFPT_CACHE = 'sip_nifpt_cache';
+    const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
+    function abrirPaginaNIFpt(nipc, motivo) {
+      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Copie os dados da página que abriu.';
+      mostrarToast(motivo);
+      window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
+    }
+    function aplicarDadosNIFpt(nipc, rec) {
+      const info = [];
+      const nomeEl = document.getElementById('nome');
+      if (rec.title && !nomeEl.value.trim()) { nomeEl.value = String(rec.title).toLocaleUpperCase('pt-PT'); info.push('denominação'); }
+      const cae = [rec.cae, rec.activity].filter(Boolean).map(String).join(' — ');
+      const caeEl = document.getElementById('entCae');
+      if (cae && !caeEl.value.trim()) { caeEl.value = cae; info.push('CAE'); }
+      const ruaEl = document.getElementById('morRua');
+      if (rec.address && !ruaEl.value.trim()) { ruaEl.value = String(rec.address); info.push('morada'); }
+      const cpEl = document.getElementById('morCP');
+      if (rec.pc4 && !cpEl.value.trim()) { cpEl.value = `${rec.pc4}-${rec.pc3 || '000'}`; formatarCP('morCP'); }
+      const c = rec.contacts || {};
+      const emailEl = document.getElementById('email');
+      if (c.email && !emailEl.value.trim()) { emailEl.value = String(c.email); info.push('email'); }
+      if (c.phone) {
+        const atuais = obterContactosLista();
+        if (!atuais.length) { renderizarContactosDinamicos([String(c.phone)]); info.push('telefone'); }
+      }
+      const extra = [rec.city, rec.status ? `Estado: ${rec.status}` : ''].filter(Boolean).join(' • ');
+      document.getElementById('nipcConsultaInfo').textContent =
+        `NIF.pt: ${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
+        (info.length ? `Preenchido: ${info.join(', ')}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
+      avaliarCoresObrigatorios();
+    }
+    async function preencherPorNIPC() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
+      let cache = {};
+      try { cache = JSON.parse(localStorage.getItem(CH_NIFPT_CACHE)) || {}; } catch (_) {}
+      const emCache = cache[nipc];
+      if (emCache && Date.now() - emCache.quando < 30 * 864e5) { aplicarDadosNIFpt(nipc, emCache.dados); return; }
+
+      const chave = localStorage.getItem(CH_NIFPT_CHAVE) || '';
+      if (!chave) { abrirPaginaNIFpt(nipc, 'A consulta automática não está configurada.'); return; }
+      if (!navigator.onLine) { mostrarToast('Sem internet. Tente mais tarde.'); return; }
+      const ultima = Number(localStorage.getItem(CH_NIFPT_ULTIMA)) || 0;
+      const espera = Math.ceil((60000 - (Date.now() - ultima)) / 1000);
+      if (espera > 0) { abrirPaginaNIFpt(nipc, `O NIF.pt só permite 1 consulta por minuto (faltam ${espera} s).`); return; }
+
+      const btn = document.getElementById('btnPreencherNIPC');
+      btn.disabled = true; btn.textContent = '⏳ A consultar…';
+      localStorage.setItem(CH_NIFPT_ULTIMA, String(Date.now()));
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 12000);
+        const resp = await fetch(`https://www.nif.pt/?json=1&q=${nipc}&key=${encodeURIComponent(chave)}`, { signal: ctrl.signal });
+        clearTimeout(t);
+        const j = await resp.json();
+        const rec = j && j.records && (j.records[nipc] || j.records[Number(nipc)]);
+        if (j && j.result === 'success' && rec) {
+          cache[nipc] = { dados: rec, quando: Date.now() };
+          const chaves = Object.keys(cache);
+          if (chaves.length > 300) chaves.sort((a, b) => cache[a].quando - cache[b].quando).slice(0, chaves.length - 300).forEach(k => delete cache[k]);
+          try { localStorage.setItem(CH_NIFPT_CACHE, JSON.stringify(cache)); } catch (_) {}
+          aplicarDadosNIFpt(nipc, rec);
+        } else if (j && j.result === 'success' && j.nif_validation === false) {
+          document.getElementById('nipcConsultaInfo').textContent = 'O NIF.pt indica que este NIPC não é válido.';
+        } else if (j && j.result === 'success') {
+          abrirPaginaNIFpt(nipc, 'O NIF.pt não tem dados desta entidade.');
+        } else {
+          const m = String((j && j.message) || '');
+          abrirPaginaNIFpt(nipc, /limit|credit/i.test(m)
+            ? 'Atingido o limite de consultas gratuitas do NIF.pt.'
+            : 'O NIF.pt não respondeu como esperado.');
+        }
+      } catch (_) {
+        abrirPaginaNIFpt(nipc, 'Não foi possível fazer a consulta automática.');
+      } finally {
+        btn.disabled = false; btn.textContent = '⚡ Preencher pelo NIPC';
+      }
+    }
+
     function consultarNIPCOnline() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       const nome = (document.getElementById('nome').value || '').trim();
@@ -4789,13 +4975,22 @@
     function usarPessoaComoRepresentante(id) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
-      document.getElementById('entRepNome').value = r.nome || '';
-      definirTipoDocRep(r.tipoDoc || '');
-      document.getElementById('entRepNumDoc').value = r.numDoc || '';
-      const cts = Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1].filter(Boolean);
-      document.getElementById('entRepContacto').value = cts[0] || '';
       fecharEscolherPessoa();
-      mostrarToast('Dados do representante preenchidos.');
+      abrirModalConfirmar(
+        'Confirmar representante',
+        `Pretende preencher e ligar "${r.nome || 'Sem nome'}" (${r.qualidade || 'Interveniente'}) como representante desta empresa / entidade?`,
+        'Ligar Representante',
+        () => {
+          document.getElementById('entRepNome').value = r.nome || '';
+          definirTipoDocRep(r.tipoDoc || '');
+          document.getElementById('entRepNumDoc').value = r.numDoc || '';
+          const cts = Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1].filter(Boolean);
+          document.getElementById('entRepContacto').value = cts[0] || '';
+          repLigadoId = r.id;
+          atualizarRepLigado();
+          mostrarToast('Representante preenchido e ligado!');
+        }
+      );
     }
 
     function associarOutroInterveniente(tipoSeguinte) {
@@ -4851,6 +5046,7 @@
       guardarContexto();
 
       definirTipoInterveniente(tipoSeguinte === 'entidade' ? 'entidade' : 'pessoa');
+      atualizarResumoAssociacaoEnt();
       const alvoSecao = document.getElementById('boxIdentificacao');
       if (alvoSecao) {
         alvoSecao.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6732,6 +6928,7 @@
         repTipoDoc: document.getElementById('entRepTipoDoc').value,
         repNumDoc: document.getElementById('entRepNumDoc').value.trim(),
         repContacto: document.getElementById('entRepContacto').value.trim(),
+        repLigadoId: repLigadoId,
         // Campos que só fazem sentido para pessoas ficam vazios
         dataNasc: '', idade: '', tipoDoc: '', cartaoProfEntidade: '', numDoc: '', validadeDoc: '', emissaoDoc: '',
         pai: '', mae: '', niss: '', utente: '', profissao: '', situacaoProfissional: '', habilitacoes: '', estadoCivil: '',
@@ -6894,6 +7091,8 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularTipoDocRep();
       popularMarcas();
       limparEntidade();
       definirTipoInterveniente('pessoa');
@@ -6956,6 +7155,8 @@
         definirTipoDocRep(r.repTipoDoc || '');
         document.getElementById('entRepNumDoc').value = r.repNumDoc || '';
         document.getElementById('entRepContacto').value = r.repContacto || '';
+        repLigadoId = r.repLigadoId ?? null;
+        atualizarRepLigado();
       }
       document.getElementById('nome').value = r.nome || '';
       document.getElementById('dataNasc').value = r.dataNasc || '';
@@ -8220,6 +8421,30 @@
     }
 
     function confirmarAssociacao(grupoDestinoId, registoDestinoId) {
+      if (modoModalAssociar === 'ent_form') {
+        let grupoFinal = grupoDestinoId;
+        const alvo = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : null;
+        if (!grupoFinal && !alvo) return;
+        const resumo = alvo
+          ? `${alvo.tituloOcorrencia || 'Ocorrência'} — ${alvo.nome || alvo.localOcorrencia || alvo.dataPT || ''}`
+          : resumoGrupo(grupoFinal);
+        fecharModalAssociar();
+        abrirModalConfirmar(
+          'Confirmar associação de ocorrência',
+          `Pretende associar esta empresa / entidade à ocorrência "${resumo}"? Os dados da ocorrência (título, NUIPC, local e data) serão preenchidos.`,
+          'Confirmar Associação',
+          async () => {
+            if (alvo) {
+              grupoFinal = alvo.grupoOcorrenciaId || `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+              alvo.grupoOcorrenciaId = grupoFinal;
+              persistirRegistos();
+            }
+            await associarFormularioAOcorrencia(grupoFinal);
+            mostrarToast('Ocorrência associada ao formulário!');
+          }
+        );
+        return;
+      }
       if (modoModalAssociar === 'prof_form') {
         let grupoFinal = grupoDestinoId;
         let resumo = '';
@@ -8506,6 +8731,7 @@
               ${linhaHist('Representante', [r.repNome, r.repCargo].filter(Boolean).join(' — '))}
               ${linhaHist('Documento do Representante', [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '))}
               ${linhaHist('Contacto do Representante', r.repContacto)}
+              ${(() => { const l = r.repLigadoId != null ? registos.find(x => x.id === r.repLigadoId) : null; return l ? linhaHist('Representante ligado ao registo de', escaparHtml(l.nome || 'Sem nome')) : ''; })()}
             ` : linhaHist('Nome Completo', r.nome)}
             ${linhaHist('Data de Nascimento', r.dataNasc ? `${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}` : '')}
             ${linhaHist('Tipo de Documento', r.tipoDoc)}
@@ -8716,6 +8942,8 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularTipoDocRep();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
       const catAtual = lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria');
       const isManCat = document.getElementById('manWrapProfCategoria').style.display !== 'none';
@@ -11217,6 +11445,8 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularTipoDocRep();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
       atualizarPostosProf('', false);
       popularDistritosHospitais();
@@ -11594,6 +11824,10 @@
         return;
       }
       const cfgRemota = cfgSnap && cfgSnap.exists ? cfgSnap.data() : {};
+      try {
+        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', String(cfgRemota.nifptChave));
+        else localStorage.removeItem('sip_nifpt_chave');
+      } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
         ecraBloqueado('⏸️', 'Aplicação em pausa', 'A aplicação foi temporariamente desativada pelo administrador. Tente mais tarde.', { tentar: true });
@@ -12413,6 +12647,16 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="guardarDiasOffline()">Guardar</button>
             </div>
           </div>
+          <div class="admin-item">
+            <div class="admin-nome">Chave do NIF.pt (consulta de empresas)</div>
+            <div class="admin-sub" style="margin-bottom:8px;">Permite o botão "⚡ Preencher pelo NIPC". É partilhada por todas as contas (limite gratuito: 1 por minuto, 10 por hora, 100 por dia). Acima do limite, a aplicação abre a página do NIF.pt.
+              ${c.nifptChave ? `<br><strong style="color:#15803d;">✓ Configurada (termina em …${escaparHtml(String(c.nifptChave).slice(-4))})</strong>` : '<br><strong>Não configurada.</strong>'}</div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="cfgNifptChave" placeholder="Colar a chave aqui" autocomplete="off" spellcheck="false" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarChaveNifpt()">Guardar</button>
+            </div>
+            ${c.nifptChave ? '<button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="removerChaveNifpt()">Remover chave</button>' : ''}
+          </div>
           <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO})</div>`;
       } catch (e) { adminErro(e); }
     }
@@ -12427,6 +12671,18 @@
       const d = Math.round(Number(el('cfgDiasOffline').value));
       if (!(d >= 1 && d <= 60)) { mostrarToast('Escolha entre 1 e 60 dias.'); return; }
       guardarConfigGeral({ diasOffline: d }, 'Guardado.');
+    }
+    function guardarChaveNifpt() {
+      const k = el('cfgNifptChave').value.trim();
+      if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { mostrarToast('A chave não parece correta.'); return; }
+      try { localStorage.setItem('sip_nifpt_chave', k); } catch (_) {}
+      guardarConfigGeral({ nifptChave: k }, 'Chave do NIF.pt guardada.');
+    }
+    function removerChaveNifpt() {
+      abrirModalConfirmar('Remover chave', 'O botão "Preencher pelo NIPC" passa a abrir a página do NIF.pt.', 'Remover', () => {
+        try { localStorage.removeItem('sip_nifpt_chave'); } catch (_) {}
+        guardarConfigGeral({ nifptChave: firebase.firestore.FieldValue.delete() }, 'Chave removida.');
+      });
     }
     async function guardarConfigGeral(dados, msg) {
       try { await fbDb.doc('config/geral').update(dados); mostrarToast(msg); renderAdminApp(); }
