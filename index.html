@@ -4981,16 +4981,12 @@
       }
     }
 
-    async function consultarSICAE() {
+    function consultarSICAE() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
-      let copiado = false;
-      try { await navigator.clipboard.writeText(nipc); copiado = true; } catch (_) {}
-      document.getElementById('nipcConsultaInfo').textContent = copiado
-        ? `NIPC ${nipc} copiado. No SICAE, cole-o na pesquisa e depois copie o CAE principal para aqui.`
-        : `No SICAE, escreva o NIPC ${nipc} na pesquisa e depois copie o CAE principal para aqui.`;
-      mostrarToast(copiado ? 'NIPC copiado — cole-o no SICAE.' : 'A abrir o SICAE…');
-      window.open('http://www.sicae.pt/consulta.aspx', '_blank', 'noopener');
+      document.getElementById('nipcConsultaInfo').textContent =
+        'No SICAE aparece o CAE principal desta entidade. Copie-o para o campo CAE.';
+      window.open(`http://www.sicae.pt/Detalhe.aspx?NIPC=${nipc}`, '_blank', 'noopener');
     }
 
     function consultarNIPCOnline() {
