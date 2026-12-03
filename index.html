@@ -7466,13 +7466,14 @@
       const r = mensagemMoradaSede(feitos.filter(f => !['denominação', 'CAE', 'email', 'telefone'].includes(f)));
       const ok = feitos.filter(f => ['denominação', 'CAE'].includes(f)).concat(r.ok, feitos.filter(f => ['email', 'telefone'].includes(f)));
       const faltam = r.faltam.slice();
-      if (!emailEl.value.trim()) faltam.push('email (o NIF.pt não tem)');
-      if (!obterContactosLista().length) faltam.push('telefone (o NIF.pt não tem)');
-      const extra = [rec.city, rec.status ? `Estado: ${rec.status}` : ''].filter(Boolean).join(' • ');
+      if (!emailEl.value.trim()) faltam.push('email (dados não disponíveis)');
+      if (!obterContactosLista().length) faltam.push('telefone (dados não disponíveis)');
+      const estadoPT = { active: 'ativa', inactive: 'inativa', closed: 'encerrada', dissolved: 'dissolvida' }[String(rec.status || '').toLowerCase()] || rec.status;
+      const extra = [rec.city, estadoPT ? `Estado: ${estadoPT}` : ''].filter(Boolean).join(' • ');
       document.getElementById('nipcConsultaInfo').textContent =
-        `NIF.pt: ${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
+        `${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
         (feitos.length ? `Preenchido: ${juntarLista(ok)}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
-      mostrarResultadoColagem('Dados do NIF.pt', ok, faltam, feitos.length ? 'Confirme se os dados estão corretos. O que faltar pode completar com o SICAE / Racius ou à mão.' : 'Os campos já estavam preenchidos, por isso não foram alterados.');
+      mostrarResultadoColagem('Dados', ok, faltam, feitos.length ? 'Confirme se os dados estão corretos. O que faltar pode completar com o SICAE / Racius ou à mão.' : 'Os campos já estavam preenchidos, por isso não foram alterados.');
     }
     async function preencherPorNIPC() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
@@ -15728,7 +15729,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 62;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 63;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
