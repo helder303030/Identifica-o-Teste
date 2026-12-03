@@ -113,6 +113,23 @@ service cloud.firestore {
 
     // Contador de caracteres traduzidos na conversa traduzida (um documento por conta e por mês).
     // Só guarda números; nunca o texto da conversa.
+    // Total do mês (todas as contas): usado para parar a tradução antes de passar o gratuito
+    match /usoTraducaoTotal/{mes} {
+      allow read: if ativo();
+      allow create: if ativo()
+        && mes.size() == 7
+        && request.resource.data.keys().hasOnly(['caracteres', 'atualizado'])
+        && request.resource.data.caracteres is int
+        && request.resource.data.caracteres > 0
+        && request.resource.data.caracteres <= 5000;
+      allow update: if ativo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caracteres', 'atualizado'])
+        && request.resource.data.caracteres is int
+        && request.resource.data.caracteres > resource.data.caracteres
+        && request.resource.data.caracteres <= resource.data.caracteres + 5000;
+      allow delete: if admin();
+    }
+
     match /usoTraducao/{id} {
       allow create: if ativo()
         && request.resource.data.uid == request.auth.uid
