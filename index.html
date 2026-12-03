@@ -286,6 +286,10 @@
 
     .panel { display: none; }
     .panel.active { display: block; }
+    .panel.entrar-dir { animation: painelDaDireita 0.22s ease-out; }
+    .panel.entrar-esq { animation: painelDaEsquerda 0.22s ease-out; }
+    @keyframes painelDaDireita { from { transform: translateX(36px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+    @keyframes painelDaEsquerda { from { transform: translateX(-36px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
     .card {
       background: var(--card);
@@ -4289,6 +4293,55 @@
       el.value = new Date().toTimeString().slice(0, 5);
       mostrarToast('Hora atual preenchida.');
     }
+
+    // ---------- mudar de separador a deslizar o dedo na horizontal ----------
+    const ORDEM_ABAS = ['registo', 'profissionais', 'historico', 'definicoes'];
+    function abaAtual() {
+      return ORDEM_ABAS.find(k => document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1)).classList.contains('active')) || 'registo';
+    }
+    (function ligarDeslizarAbas() {
+      let ini = null;
+      const algoAberto = () => !!document.querySelector('.modal-bg.open, .sheet-bg.open, .cam-ecra.open, .acesso-ecra.aberto, .bio-ecra.aberto');
+      const zonaProibida = (alvo) => {
+        if (!alvo || !alvo.closest) return true;
+        if (alvo.closest('input, textarea, select, [contenteditable="true"], canvas, video, .corte-janela, .sem-deslizar')) return true;
+        // Elementos que já têm deslocação horizontal própria
+        for (let e = alvo; e && e !== document.body; e = e.parentElement) {
+          if (e.scrollWidth > e.clientWidth + 2) {
+            const ox = getComputedStyle(e).overflowX;
+            if (ox === 'auto' || ox === 'scroll') return true;
+          }
+        }
+        return false;
+      };
+      document.addEventListener('touchstart', (e) => {
+        ini = null;
+        if (e.touches.length !== 1 || algoAberto() || zonaProibida(e.target)) return;
+        const t = e.touches[0];
+        ini = { x: t.clientX, y: t.clientY, t: Date.now() };
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (ini && e.touches.length !== 1) ini = null;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!ini) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - ini.x, dy = t.clientY - ini.y, dt = Date.now() - ini.t;
+        ini = null;
+        if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+        const sel = window.getSelection && String(window.getSelection());
+        if (sel) return;
+        const i = ORDEM_ABAS.indexOf(abaAtual());
+        const j = dx < 0 ? i + 1 : i - 1;   // dedo para a esquerda = separador seguinte
+        if (j < 0 || j >= ORDEM_ABAS.length) return;
+        abrirAba(ORDEM_ABAS[j]);
+        const painel = document.getElementById('panel' + ORDEM_ABAS[j].charAt(0).toUpperCase() + ORDEM_ABAS[j].slice(1));
+        painel.classList.remove('entrar-dir', 'entrar-esq');
+        void painel.offsetWidth;
+        painel.classList.add(dx < 0 ? 'entrar-dir' : 'entrar-esq');
+        setTimeout(() => painel.classList.remove('entrar-dir', 'entrar-esq'), 300);
+      }, { passive: true });
+    })();
 
     function abrirAba(aba) {
       ['registo', 'profissionais', 'historico', 'definicoes'].forEach(k => {
