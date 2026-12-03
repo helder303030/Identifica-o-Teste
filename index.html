@@ -1857,7 +1857,7 @@
       <div class="row-3">
         <div class="field">
           <label for="ocoPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="ocoPorta" value="N.º " oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
+          <input type="text" id="ocoPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
         </div>
         <div class="field">
           <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
@@ -2222,7 +2222,7 @@
       <div class="row-3">
         <div class="field">
           <label for="morPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="morPorta" value="N.º " oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
+          <input type="text" id="morPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
         </div>
         <div class="field">
           <label for="morAndarNum">Andar e Fração / Floor & Unit</label>
@@ -5449,6 +5449,12 @@
       }
       inpCondutor.value = nomePessoa;
       mostrarToast('Condutor preenchido com o interveniente.');
+    }
+
+    // N.º de porta: abre o teclado numérico e põe o cursor depois de "N.º "
+    function cursorNoFimPorta(el) {
+      if (!/^N\.º/.test(el.value)) el.value = 'N.º ' + el.value.replace(/^\s+/, '');
+      setTimeout(() => { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (_) {} }, 0);
     }
 
     function preencherTitularDoInterveniente() {
