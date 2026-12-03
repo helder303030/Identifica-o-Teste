@@ -15652,9 +15652,13 @@
     // Os registos das identificações NUNCA saem do telemóvel — a nuvem guarda
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
-    const VERSAO_APP = '2.0.0';
-    const DATA_VERSAO = '02/12/2026';
+    const VERSAO_APP = '2.1.0';
+    const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
+      'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
+      '💬 Conversa traduzida: cada um fala na sua língua e o telemóvel traduz e diz em voz alta (precisa de internet e da chave do Google Tradutor no painel de administração).',
+      'Ecrã só em português (sem o inglês nos campos); tradução e perguntas faladas também para Empresa / Entidade e Animal.',
+      'Cartão da pergunta 🔊: botões "🎤 A pessoa responde" e "🎤 Eu falo" com tradução na hora; cada frase traduzida pode ser ouvida, editada ou copiada (também na 💬 Conversa); ✍️ Escrever no campo passa a resposta para o campo certo, depois de confirmar.',
       'Tradução: quando o Google recusa, a mensagem mostra a razão exata.',
       'Tradução: para sozinha antes de passar o limite gratuito do mês (490 000 caracteres).',
       'Tradução: limite mensal por pessoa, que o administrador pode mudar em cada conta.',
@@ -15678,11 +15682,7 @@
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
       'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
       '📋 Formulários: ficha LTE com as perguntas oficiais (secções I a VIII, Fontes e Observações), (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.',
-      'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.',
-      'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
-      '💬 Conversa traduzida: cada um fala na sua língua e o telemóvel traduz e diz em voz alta (precisa de internet e da chave do Google Tradutor no painel de administração).',
-      'Ecrã só em português (sem o inglês nos campos); tradução e perguntas faladas também para Empresa / Entidade e Animal.',
-      'Cartão da pergunta 🔊: botões "🎤 A pessoa responde" e "🎤 Eu falo" com tradução na hora; cada frase traduzida pode ser ouvida, editada ou copiada (também na 💬 Conversa); ✍️ Escrever no campo passa a resposta para o campo certo, depois de confirmar.'
+      'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
@@ -16604,6 +16604,7 @@
             </div>
             <div class="admin-sub">📱 ${c.dispositivo ? escaparHtml(c.dispositivoInfo || 'Telemóvel associado') : 'Nenhum telemóvel associado'}</div>
             <div class="admin-sub">Ativada: ${dataHora(c.ativadoEm)} · Último acesso: ${dataHora(c.ultimoAcesso)}${c.versao ? ' · v' + escaparHtml(c.versao) : ''}</div>
+            ${c.versao && c.versao !== VERSAO_APP ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao)}; a atual é ${VERSAO_APP}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${eu ? '' : `<div class="admin-acoes">
