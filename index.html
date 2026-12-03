@@ -373,6 +373,24 @@
 
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* Pessoa / Empresa-Entidade */
+    .tipo-interv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tipo-interv-btn {
+      padding: 9px 6px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff;
+      font-weight: 800; font-size: 0.86rem; color: #334155; cursor: pointer;
+    }
+    .tipo-interv-btn.ativo { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+    #panelRegisto:not(.modo-entidade) .so-entidade { display: none !important; }
+    #panelRegisto.modo-entidade .so-pessoa { display: none !important; }
+    #panelRegisto.modo-entidade .row-3 { grid-template-columns: 1fr; }
+    .ent-rep-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
+    .ent-rep-titulo { font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 8px; }
+    .ent-rep-titulo small { font-weight: 600; color: #64748b; }
+    .escolher-pessoa-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; background: #fff; }
+    .escolher-pessoa-item:active { background: #eff6ff; }
+    .escolher-pessoa-sec { font-size: 0.75rem; font-weight: 800; color: #475569; margin: 8px 0 4px; text-transform: uppercase; }
+    .tag-entidade { background: #7c3aed !important; color: #fff !important; }
     .row-nasc-idade { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 
     @media (max-width: 640px) {
@@ -1864,7 +1882,12 @@
     <div class="card sec-ident" id="boxIdentificacao">
       <div class="card-title">Identificação / Identification</div>
 
-      <button type="button" class="btn btn-leitor" onclick="abrirLeitorDoc()">
+      <div class="tipo-interv" role="radiogroup" aria-label="Tipo de interveniente">
+        <button type="button" id="btnTipoPessoa" class="tipo-interv-btn ativo" onclick="definirTipoInterveniente('pessoa')">👤 Pessoa</button>
+        <button type="button" id="btnTipoEntidade" class="tipo-interv-btn" onclick="definirTipoInterveniente('entidade')">🏢 Empresa / Entidade</button>
+      </div>
+
+      <button type="button" class="btn btn-leitor so-pessoa" onclick="abrirLeitorDoc()">
         📷 Ler Cartão de Cidadão / Documento
       </button>
 
@@ -1887,12 +1910,23 @@
         </select>
       </div>
 
+      <div class="field so-entidade">
+        <label for="tipoEntidadeSelect">Tipo de Entidade / Entity Type</label>
+        <div id="wrapTipoEntidade">
+          <select id="tipoEntidadeSelect" class="req-state is-empty" data-req="tipoEntidade" onchange="tratarOutroSimples('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade'); avaliarCoresObrigatorios()"></select>
+        </div>
+        <div id="manWrapTipoEntidade" class="manual-box" style="display:none;">
+          <input type="text" id="tipoEntidadeManual" class="req-state is-empty" data-req="tipoEntidade" placeholder="Escreva o tipo de entidade" oninput="avaliarCoresObrigatorios()" />
+          <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade'); avaliarCoresObrigatorios()">↩ Lista</button>
+        </div>
+      </div>
+
       <div class="field" data-cfg-field="nome">
-        <label for="nome" data-label-key="nome">Nome Completo / Full Name</label>
+        <label for="nome"><span data-label-key="nome" class="so-pessoa">Nome Completo / Full Name</span><span class="so-entidade">Denominação / Firma — Company Name</span></label>
         <input type="text" id="nome" class="req-state is-empty maiusculas" data-req="nome" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
       </div>
 
-      <div class="row-nasc-idade">
+      <div class="row-nasc-idade so-pessoa">
         <div class="field" data-cfg-field="dataNasc">
           <label for="dataNasc" data-label-key="dataNasc">Data de Nascimento / Date of Birth</label>
           <input type="date" id="dataNasc" class="req-state is-empty" data-req="dataNasc" onchange="calcularIdade(); avaliarCoresObrigatorios()" />
@@ -1903,7 +1937,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="tipoDoc">
           <label for="tipoDocSelect" data-label-key="tipoDoc">Tipo de Documento / Document Type</label>
           <div id="wrapTipoDoc">
@@ -1925,7 +1959,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="validadeDoc">
           <label for="validadeDoc" data-label-key="validadeDoc">Validade do Documento / Expiry Date</label>
           <input type="date" id="validadeDoc" class="req-state is-empty" data-req="validadeDoc" onchange="avaliarCoresObrigatorios()" />
@@ -1936,7 +1970,7 @@
         </div>
       </div>
 
-      <div class="row" data-cfg-field="filiacao">
+      <div class="row so-pessoa" data-cfg-field="filiacao">
         <div class="field">
           <label for="pai" data-label-key="pai">Filiação — Pai / Parentage — Father</label>
           <input type="text" id="pai" class="req-state is-empty maiusculas" data-req="pai" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
@@ -1949,21 +1983,61 @@
 
       <div class="row-3">
         <div class="field" data-cfg-field="nif">
-          <label for="nif" data-label-key="nif">NIF / Tax ID</label>
+          <label for="nif"><span data-label-key="nif" class="so-pessoa">NIF / Tax ID</span><span class="so-entidade">NIPC / Company Tax ID</span></label>
           <input type="text" id="nif" inputmode="numeric" maxlength="9" class="req-state is-empty" data-req="nif" oninput="validarNIF(); avaliarCoresObrigatorios()" />
           <div id="nifMsg" class="nif-status"></div>
         </div>
-        <div class="field" data-cfg-field="niss">
+        <div class="field so-pessoa" data-cfg-field="niss">
           <label for="niss" data-label-key="niss">N.º Segurança Social / Social Security No.</label>
           <input type="text" id="niss" inputmode="numeric" />
         </div>
-        <div class="field" data-cfg-field="utente">
+        <div class="field so-pessoa" data-cfg-field="utente">
           <label for="utente" data-label-key="utente">N.º de Utente / Health No.</label>
           <input type="text" id="utente" inputmode="numeric" />
         </div>
       </div>
 
-      <div class="row">
+      <div class="so-entidade">
+        <div class="field">
+          <label for="entCae">CAE / Atividade Principal — Main Activity</label>
+          <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
+          <button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar o NIPC na internet</button>
+        </div>
+
+        <div class="ent-rep-box">
+          <div class="ent-rep-titulo">👤 Representante no local <small>(opcional)</small></div>
+          <button type="button" class="btn btn-accent btn-sm" style="width:auto; margin-bottom:8px;" onclick="abrirEscolherPessoa()">👤 Usar pessoa já identificada</button>
+          <div class="field">
+            <label for="entRepNome">Nome</label>
+            <input type="text" id="entRepNome" class="maiusculas" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="entRepCargo">Cargo / Função</label>
+            <input type="text" id="entRepCargo" list="listaCargosRep" placeholder="Ex: Gerente, Funcionário, Responsável de turno" />
+            <datalist id="listaCargosRep">
+              <option value="Gerente"></option><option value="Sócio-Gerente"></option><option value="Administrador"></option>
+              <option value="Funcionário"></option><option value="Responsável de turno"></option><option value="Encarregado"></option>
+              <option value="Presidente da Direção"></option><option value="Administrador do Condomínio"></option><option value="Segurança"></option>
+            </datalist>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="entRepTipoDoc">Tipo de Documento</label>
+              <select id="entRepTipoDoc"></select>
+            </div>
+            <div class="field">
+              <label for="entRepNumDoc">N.º do Documento</label>
+              <input type="text" id="entRepNumDoc" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="entRepContacto">Contacto</label>
+            <input type="text" id="entRepContacto" inputmode="tel" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="profissao">
           <label for="profissao" data-label-key="profissao">Profissão / Occupation</label>
           <input type="text" id="profissao" class="req-state is-empty" data-req="profissao" oninput="avaliarCoresObrigatorios()" />
@@ -1980,7 +2054,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="habilitacoes">
           <label for="habilitacoesSelect" data-label-key="habilitacoes">Habilitações Literárias / Education Level</label>
           <div id="wrapHabilitacoes">
@@ -2005,7 +2079,7 @@
     </div>
 
     <!-- Naturalidade -->
-    <div class="card sec-nat" data-cfg-section="naturalidade">
+    <div class="card sec-nat so-pessoa" data-cfg-section="naturalidade">
       <div class="card-title"><span data-label-key="naturalidade">Naturalidade / Place of Birth</span></div>
       <div class="row">
         <div class="field">
@@ -2058,13 +2132,13 @@
     <!-- Morada Completa -->
     <div class="card sec-morada" data-cfg-section="morada">
       <div class="card-title">
-        <span data-label-key="morada">Morada Completa / Full Address</span>
+        <span><span data-label-key="morada" class="so-pessoa">Morada Completa / Full Address</span><span class="so-entidade">Morada da Sede / Registered Office</span></span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('morada')">📍 GPS</button>
       </div>
 
       <div id="caixaMesmaMorada" class="same-addr-box">
         <div style="font-size:0.84rem; font-weight:800; color:#0f172a;">
-          A morada de residência é a mesma morada do local da ocorrência?
+          <span class="so-pessoa">A morada de residência é a mesma morada do local da ocorrência?</span><span class="so-entidade">A morada da sede é a mesma morada do local da ocorrência?</span>
         </div>
         <div class="bolinhas-group">
           <label id="bolinhaSim" class="bolinha-item" onclick="escolherMesmaMorada('SIM')">
@@ -2279,12 +2353,15 @@
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
+    <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
+      Gravar Identificação
+    </button>
     <div class="grid-2" style="gap:10px;">
-      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar()">
-        Gravar Identificação
+      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.92rem;" onclick="associarOutroInterveniente('pessoa')">
+        ➕ 👤 Associar pessoa
       </button>
-      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="associarOutroInterveniente()">
-        Associar Outro interveniente
+      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.92rem;" onclick="associarOutroInterveniente('entidade')">
+        ➕ 🏢 Associar empresa
       </button>
     </div>
   </div>
@@ -2632,6 +2709,7 @@
               <option value="habilitacoes">Habilitações Literárias</option>
               <option value="docs">Tipos de Documento</option>
               <option value="estados">Estados Civis</option>
+              <option value="tiposEntidade">Tipos de Entidade (Empresa, Associação…)</option>
               <option value="seguradoras">Companhias de Seguro</option>
               <option value="cores">Cores de Viatura</option>
               <option value="marcas">Marcas de Viatura</option>
@@ -2836,6 +2914,18 @@
         <button type="button" class="btn btn-neutral" onclick="fecharModalEditarOpcao()">Cancelar</button>
         <button type="button" class="btn btn-primary" onclick="guardarEdicaoOpcao()">Guardar Alteração</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ESCOLHER PESSOA JÁ IDENTIFICADA (REPRESENTANTE) -->
+  <div id="modalEscolherPessoa" class="modal-bg">
+    <div class="modal-card">
+      <div class="leitor-topo">
+        <h3 style="margin:0; color:#1e3a8a;">👤 Escolher pessoa</h3>
+        <button type="button" class="leitor-fechar" onclick="fecharEscolherPessoa()" aria-label="Fechar">✕</button>
+      </div>
+      <input type="search" id="pesquisaPessoaRep" placeholder="🔍 Procurar por nome ou n.º de documento" oninput="renderizarEscolherPessoa()" style="margin:10px 0;" autocomplete="off" />
+      <div id="listaEscolherPessoa"></div>
     </div>
   </div>
 
@@ -3573,6 +3663,21 @@
       "Yamaha": ["FZ", "FZR", "MT-03", "MT-07", "MT-09", "TMAX", "Tracer", "XMAX", "XT", "Ténéré"]
     };
 
+    const TIPOS_ENTIDADE_PADRAO = [
+      'Empresa (Sociedade)',
+      'Empresário em Nome Individual',
+      'Associação',
+      'Fundação',
+      'Cooperativa',
+      'Condomínio',
+      'Entidade Pública',
+      'Instituição de Ensino',
+      'IPSS / Instituição de Solidariedade',
+      'Clube / Coletividade',
+      'Organização Religiosa',
+      'Partido / Sindicato'
+    ];
+
     const CORES_PADRAO = [
       "Branco", "Preto", "Cinzento", "Prata", "Azul", "Vermelho",
       "Verde", "Amarelo", "Castanho", "Bege", "Laranja", "Dourado", "Roxo", "Bordô"
@@ -3678,6 +3783,7 @@
       estados: [...ESTADOS_CIVIS_PADRAO],
       seguradoras: [...SEGURADORAS_PADRAO],
       cores: [...CORES_PADRAO],
+      tiposEntidade: [...TIPOS_ENTIDADE_PADRAO],
       marcasModelos: JSON.parse(JSON.stringify(MARCAS_MODELOS_PADRAO)),
       profCategorias: [...PROF_CATEGORIAS_PADRAO],
       profPostos: JSON.parse(JSON.stringify(PROF_POSTOS_PADRAO)),
@@ -3696,6 +3802,7 @@
     cfg.estados = fundirListaPadrao(cfg.estados, ESTADOS_CIVIS_PADRAO);
     cfg.seguradoras = fundirListaPadrao(cfg.seguradoras, SEGURADORAS_PADRAO);
     cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
+    cfg.tiposEntidade = fundirListaPadrao(cfg.tiposEntidade, TIPOS_ENTIDADE_PADRAO);
     cfg.marcasModelos = fundirMapaListas(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
     cfg.profCategorias = fundirListaPadrao(cfg.profCategorias, PROF_CATEGORIAS_PADRAO);
     cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
@@ -4606,11 +4713,97 @@
       renderizarBolinhasFracao(prefix);
     }
 
-    function associarOutroInterveniente() {
+    // ---------- Pessoa / Empresa-Entidade ----------
+    let tipoIntervenienteAtual = 'pessoa';
+    function definirTipoInterveniente(tipo) {
+      tipoIntervenienteAtual = tipo === 'entidade' ? 'entidade' : 'pessoa';
+      const ent = tipoIntervenienteAtual === 'entidade';
+      document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
+      document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent);
+      document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
+      validarNIF();
+      avaliarCoresObrigatorios();
+    }
+    function popularTipoDocRep() {
+      const sel = document.getElementById('entRepTipoDoc');
+      if (!sel) return;
+      const atual = sel.value;
+      sel.innerHTML = '<option value="">— Selecionar —</option>' +
+        [...cfg.docs].sort((a, b) => a.localeCompare(b, 'pt')).map(d => `<option value="${escaparHtml(d)}">${escaparHtml(d)}</option>`).join('') +
+        '<option value="Outro">Outro</option>';
+      if (atual && Array.from(sel.options).some(o => o.value === atual)) sel.value = atual;
+    }
+    function definirTipoDocRep(valor) {
+      const sel = document.getElementById('entRepTipoDoc');
+      if (!sel) return;
+      if (valor && !Array.from(sel.options).some(o => o.value === valor)) {
+        const o = document.createElement('option'); o.value = valor; o.textContent = valor; sel.appendChild(o);
+      }
+      sel.value = valor || '';
+    }
+    function limparEntidade() {
+      ['entCae', 'entRepNome', 'entRepCargo', 'entRepNumDoc', 'entRepContacto', 'tipoEntidadeManual'].forEach(id => {
+        const e = document.getElementById(id); if (e) e.value = '';
+      });
+      voltarListaSimples('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      const t = document.getElementById('tipoEntidadeSelect'); if (t) t.value = '';
+      popularTipoDocRep();
+      definirTipoDocRep('');
+    }
+    function consultarNIPCOnline() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIPC ou a denominação.'); return; }
+      const termo = nipc ? `NIPC ${nipc}` : `"${nome}" NIPC`;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(termo)}`, '_blank', 'noopener');
+    }
+
+    // Escolher uma pessoa já identificada para representante
+    function abrirEscolherPessoa() {
+      document.getElementById('pesquisaPessoaRep').value = '';
+      renderizarEscolherPessoa();
+      document.getElementById('modalEscolherPessoa').classList.add('open');
+    }
+    function fecharEscolherPessoa() {
+      document.getElementById('modalEscolherPessoa').classList.remove('open');
+    }
+    function renderizarEscolherPessoa() {
+      const q = (document.getElementById('pesquisaPessoaRep').value || '').trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && r.tipoInterveniente !== 'entidade' && r.nome);
+      const corresponde = (r) => !q || `${r.nome} ${r.numDoc || ''} ${r.nif || ''}`.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q);
+      const daOcorrencia = grupoOcorrenciaAtual ? pessoas.filter(r => r.grupoOcorrenciaId === grupoOcorrenciaAtual && corresponde(r)) : [];
+      const outras = pessoas.filter(r => !daOcorrencia.includes(r) && corresponde(r)).slice(0, 40);
+      const item = (r) => `<div class="escolher-pessoa-item" onclick="usarPessoaComoRepresentante(${r.id})">
+          <strong>${escaparHtml(r.nome)}</strong>
+          <div class="admin-sub">${escaparHtml([r.qualidade, [r.tipoDoc, r.numDoc].filter(Boolean).join(' '), r.dataPT].filter(Boolean).join(' • '))}</div>
+        </div>`;
+      let html = '';
+      if (daOcorrencia.length) html += '<div class="escolher-pessoa-sec">Nesta ocorrência</div>' + daOcorrencia.map(item).join('');
+      if (outras.length) html += `<div class="escolher-pessoa-sec">${q ? 'Resultados no histórico' : 'Últimas pessoas identificadas'}</div>` + outras.map(item).join('');
+      if (!html) html = '<div class="admin-vazio">Nenhuma pessoa encontrada.</div>';
+      document.getElementById('listaEscolherPessoa').innerHTML = html;
+    }
+    function usarPessoaComoRepresentante(id) {
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('entRepNome').value = r.nome || '';
+      definirTipoDocRep(r.tipoDoc || '');
+      document.getElementById('entRepNumDoc').value = r.numDoc || '';
+      const cts = Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1].filter(Boolean);
+      document.getElementById('entRepContacto').value = cts[0] || '';
+      fecharEscolherPessoa();
+      mostrarToast('Dados do representante preenchidos.');
+    }
+
+    function associarOutroInterveniente(tipoSeguinte) {
       const d = recolherDados();
       const temDadosPessoa = Boolean(
         d.nome || d.nif || d.numDoc || d.dataNasc || d.profissao ||
-        (d.contactos && d.contactos.length) || d.email || d.matricula
+        (d.contactos && d.contactos.length) || d.email || d.matricula ||
+        d.cae || d.repNome
       );
 
       if (temDadosPessoa) {
@@ -4657,6 +4850,7 @@
       }
       guardarContexto();
 
+      definirTipoInterveniente(tipoSeguinte === 'entidade' ? 'entidade' : 'pessoa');
       const alvoSecao = document.getElementById('boxIdentificacao');
       if (alvoSecao) {
         alvoSecao.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5633,7 +5827,8 @@
       const msg = document.getElementById('nifMsg');
       if (!v) { msg.textContent = ''; msg.className = 'nif-status'; return; }
       const ok = validarNIFPT(v);
-      msg.textContent = ok ? '✓ NIF válido' : '✕ NIF inválido';
+      const rotulo = tipoIntervenienteAtual === 'entidade' ? 'NIPC' : 'NIF';
+      msg.textContent = ok ? `✓ ${rotulo} válido` : `✕ ${rotulo} inválido`;
       msg.className = `nif-status ${ok ? 'nif-valid' : 'nif-invalid'}`;
     }
 
@@ -5661,7 +5856,8 @@
           lerGeo('mor', 'distrito') || lerGeo('mor', 'concelho') || lerGeo('mor', 'freguesia') ||
           document.getElementById('morRua').value.trim()
         ),
-        contacto1: contactos.length > 0
+        contacto1: contactos.length > 0,
+        tipoEntidade: Boolean(lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade'))
       };
 
       document.querySelectorAll('.req-state[data-req]').forEach(el => {
@@ -6364,6 +6560,7 @@
       registarUsoOpcao('situacoes', d.situacaoProfissional);
       registarUsoOpcao('habilitacoes', d.habilitacoes);
       registarUsoOpcao('estados', d.estadoCivil);
+      if (d.tipoInterveniente === 'entidade') registarUsoOpcao('tiposEntidade', d.tipoEntidade);
       registarUsoOpcao('seguradoras', d.seguradora);
       registarUsoOpcao('cores', d.cor);
       if (d.marca) {
@@ -6518,7 +6715,27 @@
         observacoes: document.getElementById('observacoes').value.trim(),
         fotosDoc: [...fotosDocumentoAtuais],
         audios: audiosAtuais.map(a => ({ id: a.id, mime: a.mime, dados: a.dados, duracao: a.duracao, criado: a.criado })),
-        extras: lerExtras()
+        extras: lerExtras(),
+        ...dadosTipoInterveniente()
+      };
+    }
+    function dadosTipoInterveniente() {
+      if (tipoIntervenienteAtual !== 'entidade') {
+        return { tipoInterveniente: 'pessoa' };
+      }
+      return {
+        tipoInterveniente: 'entidade',
+        tipoEntidade: lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade'),
+        cae: document.getElementById('entCae').value.trim(),
+        repNome: document.getElementById('entRepNome').value.trim().toLocaleUpperCase('pt-PT'),
+        repCargo: document.getElementById('entRepCargo').value.trim(),
+        repTipoDoc: document.getElementById('entRepTipoDoc').value,
+        repNumDoc: document.getElementById('entRepNumDoc').value.trim(),
+        repContacto: document.getElementById('entRepContacto').value.trim(),
+        // Campos que só fazem sentido para pessoas ficam vazios
+        dataNasc: '', idade: '', tipoDoc: '', cartaoProfEntidade: '', numDoc: '', validadeDoc: '', emissaoDoc: '',
+        pai: '', mae: '', niss: '', utente: '', profissao: '', situacaoProfissional: '', habilitacoes: '', estadoCivil: '',
+        origemNat: '', paisNat: '', natDist: '', natConc: '', natFreg: '', naturalidade: ''
       };
     }
 
@@ -6528,6 +6745,16 @@
         const c = cfg.campos.find(x => x.key === k);
         return !c || c.visivel !== false;
       };
+      if (d.tipoInterveniente === 'entidade') {
+        if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
+        if (visivel('qualidade') && !d.qualidade) faltas.push('Qualidade / Role');
+        if (!d.tipoEntidade) faltas.push('Tipo de Entidade');
+        if (!d.nome) faltas.push('Denominação / Firma');
+        if (!d.nif) faltas.push('NIPC');
+        if (visivel('morada') && !d.morada) faltas.push('Morada da Sede');
+        if (visivel('contacto1') && (!d.contactos || !d.contactos.length)) faltas.push('Contacto 1 / Contact 1');
+        return faltas;
+      }
       if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
       if (visivel('qualidade') && !d.qualidade) faltas.push('Qualidade / Role');
       if (visivel('nome') && !d.nome) faltas.push('Nome Completo / Full Name');
@@ -6668,6 +6895,8 @@
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularMarcas();
+      limparEntidade();
+      definirTipoInterveniente('pessoa');
 
       avaliarCoresObrigatorios();
     }
@@ -6717,6 +6946,17 @@
       formatarCP('ocoCP');
 
       document.getElementById('qualidade').value = r.qualidade || '';
+      limparEntidade();
+      definirTipoInterveniente(r.tipoInterveniente === 'entidade' ? 'entidade' : 'pessoa');
+      if (r.tipoInterveniente === 'entidade') {
+        await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
+        document.getElementById('entCae').value = r.cae || '';
+        document.getElementById('entRepNome').value = r.repNome || '';
+        document.getElementById('entRepCargo').value = r.repCargo || '';
+        definirTipoDocRep(r.repTipoDoc || '');
+        document.getElementById('entRepNumDoc').value = r.repNumDoc || '';
+        document.getElementById('entRepContacto').value = r.repContacto || '';
+      }
       document.getElementById('nome').value = r.nome || '';
       document.getElementById('dataNasc').value = r.dataNasc || '';
       calcularIdade();
@@ -7407,6 +7647,33 @@
       const listaCts = Array.isArray(r.contactos) && r.contactos.length
         ? r.contactos
         : [r.contacto1, r.contacto2].filter(Boolean);
+
+      if (r.tipoInterveniente === 'entidade') {
+        const rep = [r.repNome, r.repCargo, [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '), r.repContacto ? `Contacto ${r.repContacto}` : ''].filter(Boolean).join(' — ');
+        linhas.push(
+          `• ENTIDADE — ${r.qualidade || 'Sem qualidade'}`,
+          r.tipoEntidade ? `  - Tipo: ${r.tipoEntidade}` : '',
+          r.nome ? `  - Denominação: ${r.nome}` : '',
+          r.nif ? `  - NIPC: ${r.nif}` : '',
+          r.cae ? `  - CAE / Atividade: ${r.cae}` : '',
+          r.morada ? `  - Sede: ${r.morada}` : '',
+          listaCts.length ? `  - Contactos: ${listaCts.join(' / ')}` : '',
+          r.email ? `  - Email: ${r.email}` : '',
+          rep ? `  - Representante: ${rep}` : '',
+          r.matricula ? `  - Viatura: ${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '',
+          (r.seguradora || r.apolice) ? `  - Seguro: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
+          r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+          r.numCartaConducao ? `  - N.º Carta de Condução: ${r.numCartaConducao}` : '',
+          r.observacoesVeiculo ? `  - Observações do Veículo: ${r.observacoesVeiculo}` : '',
+          r.observacoes ? `  - Observações: ${r.observacoes}` : ''
+        );
+        if (r.extras) {
+          for (const ex of cfg.extras) {
+            if (r.extras[ex.id]) linhas.push(`  - ${ex.label}: ${r.extras[ex.id]}`);
+          }
+        }
+        return linhas.filter(Boolean).join('\n');
+      }
 
       linhas.push(
         `• INTERVENIENTE — ${r.qualidade || 'Sem qualidade'}${r.detido ? ' [DETIDO: SIM]' : ''}`,
@@ -8193,7 +8460,9 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div style="min-width:0; flex:1 1 auto;">
               <div>
-                <span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>
+                ${r.tipoInterveniente === 'entidade'
+                  ? '<span class="hist-tipo-tag tag-civil tag-entidade">🏢 ENTIDADE</span>'
+                  : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
                 <span class="hist-badge">${r.qualidade || 'Sem qualidade'}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
@@ -8229,7 +8498,15 @@
               ${linhaHist('Local da Ocorrência', r.localOcorrencia)}
             ` : (r.detido ? linhaHist('Detido', 'Sim', 'hist-detido-destaque') : '')}
             ${linhaHist('Qualidade', r.qualidade)}
-            ${linhaHist('Nome Completo', r.nome)}
+            ${r.tipoInterveniente === 'entidade' ? `
+              ${linhaHist('Tipo de Entidade', r.tipoEntidade)}
+              ${linhaHist('Denominação / Firma', r.nome)}
+              ${linhaHist('NIPC', r.nif)}
+              ${linhaHist('CAE / Atividade', r.cae)}
+              ${linhaHist('Representante', [r.repNome, r.repCargo].filter(Boolean).join(' — '))}
+              ${linhaHist('Documento do Representante', [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '))}
+              ${linhaHist('Contacto do Representante', r.repContacto)}
+            ` : linhaHist('Nome Completo', r.nome)}
             ${linhaHist('Data de Nascimento', r.dataNasc ? `${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}` : '')}
             ${linhaHist('Tipo de Documento', r.tipoDoc)}
             ${r.tipoDoc === 'Cartão Profissional / Cédula' ? linhaHist('Entidade / Ordem / Função', r.cartaoProfEntidade) : ''}
@@ -8238,7 +8515,7 @@
             ${linhaHist('Emissão do Documento', formatarDataPT(r.emissaoDoc))}
             ${linhaHist('Filiação — Pai', r.pai)}
             ${linhaHist('Filiação — Mãe', r.mae)}
-            ${linhaHist('NIF', r.nif)}
+            ${r.tipoInterveniente === 'entidade' ? '' : linhaHist('NIF', r.nif)}
             ${linhaHist('N.º Segurança Social (NISS)', r.niss)}
             ${linhaHist('N.º de Utente', r.utente)}
             ${linhaHist('Profissão', r.profissao)}
@@ -8246,7 +8523,7 @@
             ${linhaHist('Habilitações Literárias', r.habilitacoes)}
             ${linhaHist('Estado Civil', r.estadoCivil)}
             ${linhaHist('Naturalidade', r.naturalidade)}
-            ${linhaHist('Morada Completa', r.morada)}
+            ${linhaHist(r.tipoInterveniente === 'entidade' ? 'Morada da Sede' : 'Morada Completa', r.morada)}
             ${listaCts.length ? linhaHist('Contactos', listaCts.join(' / ')) : ''}
             ${linhaHist('Email', r.email)}
             ${linhaHist('Viatura', r.matricula ? `${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '')}
@@ -8406,6 +8683,7 @@
       if (alvo === 'habilitacoes') return { lista: cfg.habilitacoes, subChave: null };
       if (alvo === 'docs') return { lista: cfg.docs, subChave: null };
       if (alvo === 'estados') return { lista: cfg.estados, subChave: null };
+      if (alvo === 'tiposEntidade') return { lista: cfg.tiposEntidade, subChave: null };
       if (alvo === 'seguradoras') return { lista: cfg.seguradoras, subChave: null };
       if (alvo === 'cores') return { lista: cfg.cores, subChave: null };
       if (alvo === 'profCategorias') return { lista: cfg.profCategorias, subChave: null };
@@ -8430,6 +8708,8 @@
 
     function sincronizarListasAposAlteracaoCfg() {
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularTipoDocRep();
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
       popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
@@ -10988,6 +11268,8 @@
       'Envio de sugestões e problemas diretamente na aplicação, com resposta do administrador.',
       'Entrada rápida com impressão digital ou rosto (opcional, em Definições → A minha conta).',
       'Modo noturno: toque no 🌙 no cabeçalho.',
+      'Identificação de empresas e entidades (NIPC, tipo, sede e representante).',
+      'Fotografia no cabeçalho e mudança de separador a deslizar o dedo.',
       'Leitura do Cartão de Cidadão e do Certificado de Matrícula com a câmara.',
       'Gravação de áudio nas Observações, com transcrição.',
       'Sugestões de ruas enquanto escreve.'
