@@ -1954,7 +1954,7 @@
       <div id="lugarNifEntidade"></div>
       <div class="so-entidade ajuda-emp">
         <div class="ajuda-emp-titulo">⚡ Preencher os dados da empresa <small>(opcional)</small></div>
-        <div class="ajuda-emp-sub">Escreva o NIPC acima e siga os passos. Em cada página que abrir: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b>, volte aqui e carregue em <b>Colar</b>.</div>
+        <div class="ajuda-emp-sub">Escreva o NIPC acima e siga os passos. Em cada página que abrir: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b> e volte à app: preenche sozinha. Se não preencher, carregue em <b>Colar</b>.</div>
         <div class="ajuda-emp-passo" id="passoSicae">
           <span class="ajuda-emp-num">1</span>
           <div class="ajuda-emp-txt"><b>Denominação e CAE</b><small>Registo oficial (SICAE)</small></div>
@@ -4950,6 +4950,7 @@
     function abrirPaginaNIFpt(nipc, motivo) {
       document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar o que copiei.';
       mostrarToast(motivo);
+      esperarColagem();
       window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
     }
     function aplicarDadosNIFpt(nipc, rec) {
@@ -5031,18 +5032,45 @@
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
       document.getElementById('nipcConsultaInfo').textContent =
-        'Passo 1 aberto (SICAE): "Selecionar tudo" → "Copiar", volte e carregue em 📋 Colar o que copiei.';
+        'Passo 1 aberto (SICAE): "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha.';
+      esperarColagem();
       window.open(`http://www.sicae.pt/Detalhe.aspx?NIPC=${nipc}`, '_blank', 'noopener');
     }
 
-    async function colarDoSICAE() {
-      const info = (m) => { document.getElementById('nipcConsultaInfo').textContent = m; mostrarToast(m); };
+    // Colagem automática ao voltar à app depois de abrir o SICAE / Racius / NIF.pt
+    let esperaColagemAte = 0;
+    let ultimoTextoColado = '';
+    function esperarColagem() { esperaColagemAte = Date.now() + 10 * 60 * 1000; }
+    function textoReconhecido(t) {
+      return /CAE\s*PRINCIPAL/i.test(t) || /Firma\s*\/?\s*Denomina/i.test(t) ||
+        (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(t) && /(^|\n)\s*Morada\s*(\n|$)/.test(t)) ||
+        (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(t) && /Morada/.test(t)) ||
+        /NIF:\s*\d{9}\s+\d{4}-\d{3}/.test(String(t).replace(/\s+/g, ' '));
+    }
+    async function tentarColagemAutomatica() {
+      if (!esperaColagemAte || Date.now() > esperaColagemAte) return;
+      if (tipoIntervenienteAtual !== 'entidade' || abaAtual() !== 'registo') return;
       let texto = '';
-      try { texto = await navigator.clipboard.readText(); }
-      catch (_) {
-        info('O telemóvel não deixou ler o que copiou. Permita o acesso à área de transferência.');
-        return;
+      try { texto = await navigator.clipboard.readText(); } catch (_) { return; }
+      if (!texto || texto === ultimoTextoColado || !textoReconhecido(texto)) return;
+      await colarDoSICAE(texto);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') setTimeout(tentarColagemAutomatica, 500);
+    });
+    window.addEventListener('focus', () => setTimeout(tentarColagemAutomatica, 500));
+
+    async function colarDoSICAE(textoDado) {
+      const info = (m) => { document.getElementById('nipcConsultaInfo').textContent = m; mostrarToast(m); };
+      let texto = typeof textoDado === 'string' ? textoDado : '';
+      if (!texto) {
+        try { texto = await navigator.clipboard.readText(); }
+        catch (_) {
+          info('O telemóvel não deixou ler o que copiou. Permita o acesso à área de transferência.');
+          return;
+        }
       }
+      if (textoReconhecido(texto)) ultimoTextoColado = texto;
       const t = String(texto || '').replace(/\s+/g, ' ').trim();
       if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, Racius, NIF.pt ou Empresite.'); return; }
 
@@ -5260,7 +5288,8 @@
       const nome = (document.getElementById('nome').value || '').trim();
       if (!nome) { mostrarToast('Preencha primeiro a Denominação (por exemplo com o SICAE).'); return; }
       document.getElementById('nipcConsultaInfo').textContent =
-        'Passo 2 aberto (Racius): "Selecionar tudo" → "Copiar", volte e carregue em 📋 Colar o que copiei. Se não for a empresa certa, escreva o NIPC na pesquisa da Racius.';
+        'Passo 2 aberto (Racius): "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha. Se não for a empresa certa, escreva o NIPC na pesquisa da Racius.';
+      esperarColagem();
       window.open(`https://www.racius.com/${slugRacius(nome)}/`, '_blank', 'noopener');
     }
     async function colarRacius(texto, info) {
