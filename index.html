@@ -1919,6 +1919,7 @@
           <option value="Peão">Peão</option>
           <option value="Representante Legal">Representante Legal</option>
           <option value="Participante">Participante</option>
+          <option value="Usufrutuário">Usufrutuário</option>
           <option value="Outro">Outro</option>
         </select>
       </div>
@@ -2238,10 +2239,10 @@
 
     <!-- Contactos e Email -->
     <div class="card sec-contactos">
-      <div class="card-title">Contactos / Contacts</div>
+      <div class="card-title"><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></div>
       <div id="listaContactosDinamicos"></div>
       <div class="field" data-cfg-field="email">
-        <label for="email" data-label-key="email">Email / Correio Eletrónico</label>
+        <label for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
         <input type="email" id="email" autocomplete="off" placeholder="Opcional (ex: nome@email.pt)" />
       </div>
     </div>
@@ -2260,6 +2261,16 @@
       </div>
       <div class="collapse-body">
         <button type="button" class="btn btn-leitor" onclick="abrirLeitorVeiculo()">📷 Ler Certificado de Matrícula</button>
+        <div class="field">
+          <label for="tipoAssocVeiculoSelect">Tipo de Associação / Association Type</label>
+          <div id="wrapTipoAssocVeiculo">
+            <select id="tipoAssocVeiculoSelect" onchange="tratarOutroSimples('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo')"></select>
+          </div>
+          <div id="manWrapTipoAssocVeiculo" class="manual-box" style="display:none;">
+            <input type="text" id="tipoAssocVeiculoManual" placeholder="Escreva o tipo de associação" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo')">↩ Lista</button>
+          </div>
+        </div>
         <div class="row">
           <div class="field">
             <label for="tipoMatricula">Tipo de Matrícula / Plate Type</label>
@@ -2341,6 +2352,14 @@
             <label for="numCartaConducao" data-label-key="numCartaConducao">N.º Carta de Condução / Driving Licence No.</label>
             <input type="text" id="numCartaConducao" placeholder="Opcional" />
           </div>
+        </div>
+
+        <div class="field">
+          <div class="condutor-quick-row">
+            <label for="titularVeiculo" style="margin:0;">Titular ou Proprietário / Owner</label>
+            <button type="button" class="btn-pull-condutor" onclick="preencherTitularDoInterveniente()">Puxar interveniente</button>
+          </div>
+          <input type="text" id="titularVeiculo" placeholder="Opcional" />
         </div>
 
         <div class="field" style="margin-top:6px; margin-bottom:0;" data-cfg-field="observacoesVeiculo">
@@ -2731,6 +2750,7 @@
               <option value="docs">Tipos de Documento</option>
               <option value="estados">Estados Civis</option>
               <option value="tiposEntidade">Tipos de Entidade (Empresa, Associação…)</option>
+              <option value="tiposAssocVeiculo">Tipos de Associação do Veículo</option>
               <option value="seguradoras">Companhias de Seguro</option>
               <option value="cores">Cores de Viatura</option>
               <option value="marcas">Marcas de Viatura</option>
@@ -3699,6 +3719,19 @@
       'Partido / Sindicato'
     ];
 
+    const TIPOS_ASSOC_VEICULO_PADRAO = [
+      'Veículo com Furto no Interior',
+      'Veículo Furtado',
+      'Furto de Chapas de Matrícula',
+      'Roubo',
+      'Carjacking',
+      'Item Envolvido',
+      'Veículo Recuperado',
+      'Veículo em Estado de Abandono',
+      'Veículo Danificado',
+      'Veículo Envolvido em Acidente'
+    ];
+
     const CORES_PADRAO = [
       "Branco", "Preto", "Cinzento", "Prata", "Azul", "Vermelho",
       "Verde", "Amarelo", "Castanho", "Bege", "Laranja", "Dourado", "Roxo", "Bordô"
@@ -3805,6 +3838,7 @@
       seguradoras: [...SEGURADORAS_PADRAO],
       cores: [...CORES_PADRAO],
       tiposEntidade: [...TIPOS_ENTIDADE_PADRAO],
+      tiposAssocVeiculo: [...TIPOS_ASSOC_VEICULO_PADRAO],
       marcasModelos: JSON.parse(JSON.stringify(MARCAS_MODELOS_PADRAO)),
       profCategorias: [...PROF_CATEGORIAS_PADRAO],
       profPostos: JSON.parse(JSON.stringify(PROF_POSTOS_PADRAO)),
@@ -3824,6 +3858,7 @@
     cfg.seguradoras = fundirListaPadrao(cfg.seguradoras, SEGURADORAS_PADRAO);
     cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
     cfg.tiposEntidade = fundirListaPadrao(cfg.tiposEntidade, TIPOS_ENTIDADE_PADRAO);
+    cfg.tiposAssocVeiculo = fundirListaPadrao(cfg.tiposAssocVeiculo, TIPOS_ASSOC_VEICULO_PADRAO);
     cfg.marcasModelos = fundirMapaListas(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
     cfg.profCategorias = fundirListaPadrao(cfg.profCategorias, PROF_CATEGORIAS_PADRAO);
     cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
@@ -4385,9 +4420,8 @@
           popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
           popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
           popularLista('corSelect', cfg.cores, 'Outro', 'cores');
-      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
-      popularTipoDocRep();
           popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+          popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
           popularTipoDocRep();
           popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
           atualizarPostosProf(lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria'), document.getElementById('manWrapProfCategoria').style.display !== 'none');
@@ -4751,8 +4785,14 @@
     }
     function desligarRepresentante() {
       abrirModalConfirmar('Desligar representante',
-        'Pretende desligar o representante do registo da pessoa? Os dados escritos ficam no formulário.',
-        'Desligar', () => { repLigadoId = null; atualizarRepLigado(); mostrarToast('Representante desligado.'); });
+        'Pretende desligar o representante? Os dados do representante são limpos do formulário.',
+        'Desligar', () => {
+          repLigadoId = null;
+          ['entRepNome', 'entRepCargo', 'entRepNumDoc', 'entRepContacto'].forEach(id => { document.getElementById(id).value = ''; });
+          definirTipoDocRep('');
+          atualizarRepLigado();
+          mostrarToast('Representante desligado e dados limpos.');
+        });
     }
     function resumoGrupo(grupoId) {
       const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId);
@@ -5078,8 +5118,8 @@
         const reqAttr = isFirst ? 'data-req="contacto1"' : '';
         const cfgAttr = isFirst ? 'data-cfg-field="contacto1"' : '';
         const lblText = isFirst
-          ? '<span data-label-key="contacto1">Contacto 1 / Contact 1</span>'
-          : `Contacto ${idx + 1} / Contact ${idx + 1}`;
+          ? '<span data-label-key="contacto1" class="so-pessoa">Contacto 1 / Contact 1</span><span class="so-entidade">Contacto da Empresa / Entidade</span>'
+          : `<span class="so-pessoa">Contacto ${idx + 1} / Contact ${idx + 1}</span><span class="so-entidade">Contacto ${idx + 1} da Empresa / Entidade</span>`;
         const acaoBtn = isFirst
           ? `<button type="button" class="btn-plus-contact" aria-label="Adicionar contacto" title="Adicionar contacto" onclick="adicionarCampoContacto()">+</button>`
           : `<button type="button" class="btn-remove-contact" aria-label="Remover contacto" title="Remover contacto" onclick="removerCampoContacto(${idx})">×</button>`;
@@ -5316,6 +5356,18 @@
       mostrarToast('Condutor preenchido com o interveniente.');
     }
 
+    function preencherTitularDoInterveniente() {
+      const nome = document.getElementById('nome').value.trim();
+      if (!nome) {
+        mostrarToast(tipoIntervenienteAtual === 'entidade'
+          ? 'Preencha primeiro a Denominação / Firma.'
+          : 'Preencha primeiro o Nome Completo do interveniente.');
+        return;
+      }
+      document.getElementById('titularVeiculo').value = nome.toLocaleUpperCase('pt-PT');
+      mostrarToast('Titular / proprietário preenchido com o interveniente.');
+    }
+
     function formatarMatricula() {
       const tipo = document.getElementById('tipoMatricula').value;
       const el = document.getElementById('matricula');
@@ -5361,6 +5413,9 @@
       }
       if (anterior.condutorVeiculo) {
         document.getElementById('condutorVeiculo').value = anterior.condutorVeiculo;
+      }
+      if (anterior.titularVeiculo && !document.getElementById('titularVeiculo').value.trim()) {
+        document.getElementById('titularVeiculo').value = anterior.titularVeiculo;
       }
       if (anterior.numCartaConducao) {
         document.getElementById('numCartaConducao').value = anterior.numCartaConducao;
@@ -5928,8 +5983,27 @@
       };
     }
 
+    function limparMoradaResidencia() {
+      popularDistritos('mor');
+      ['manWrapMorDistrito', 'manWrapMorConcelho', 'manWrapMorFreguesia'].forEach(mw => {
+        document.getElementById(mw).style.display = 'none';
+      });
+      ['wrapMorDistrito', 'wrapMorConcelho', 'wrapMorFreguesia'].forEach(w => {
+        document.getElementById(w).style.display = 'block';
+      });
+      document.getElementById('morRua').value = '';
+      document.getElementById('morPorta').value = 'N.º ';
+      limparAndarFração('mor');
+      document.getElementById('morCP').value = '';
+    }
+
     async function escolherMesmaMorada(opcao) {
+      const anterior = escolhaMesmaMorada;
       escolhaMesmaMorada = opcao;
+      if (opcao === 'NAO' && anterior === 'SIM') {
+        limparMoradaResidencia();
+        mostrarToast('Morada limpa. Escreva a morada correta.');
+      }
       document.getElementById('bolinhaSim').classList.toggle('selected', opcao === 'SIM');
       document.getElementById('bolinhaNao').classList.toggle('selected', opcao === 'NAO');
       document.getElementById('caixaMesmaMorada').classList.add('is-filled');
@@ -6757,6 +6831,7 @@
       registarUsoOpcao('habilitacoes', d.habilitacoes);
       registarUsoOpcao('estados', d.estadoCivil);
       if (d.tipoInterveniente === 'entidade') registarUsoOpcao('tiposEntidade', d.tipoEntidade);
+      registarUsoOpcao('tiposAssocVeiculo', d.tipoAssocVeiculo);
       registarUsoOpcao('seguradoras', d.seguradora);
       registarUsoOpcao('cores', d.cor);
       if (d.marca) {
@@ -6823,6 +6898,8 @@
       const seguradora = lerSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'manWrapSeguradora');
       const apolice = document.getElementById('apolice').value.trim();
       const condutorVeiculo = document.getElementById('condutorVeiculo').value.trim();
+      const titularVeiculo = document.getElementById('titularVeiculo').value.trim();
+      const tipoAssocVeiculo = lerSeletorOuManual('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'manWrapTipoAssocVeiculo');
       const numCartaConducao = document.getElementById('numCartaConducao').value.trim();
       const observacoesVeiculo = document.getElementById('observacoesVeiculo').value.trim();
       const tituloOcorrencia = lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco');
@@ -6906,6 +6983,8 @@
         seguradora,
         apolice,
         condutorVeiculo,
+        titularVeiculo,
+        tipoAssocVeiculo,
         numCartaConducao,
         observacoesVeiculo,
         observacoes: document.getElementById('observacoes').value.trim(),
@@ -6949,7 +7028,7 @@
         if (!d.nome) faltas.push('Denominação / Firma');
         if (!d.nif) faltas.push('NIPC');
         if (visivel('morada') && !d.morada) faltas.push('Morada da Sede');
-        if (visivel('contacto1') && (!d.contactos || !d.contactos.length)) faltas.push('Contacto 1 / Contact 1');
+        if (visivel('contacto1') && (!d.contactos || !d.contactos.length)) faltas.push('Contacto da Empresa / Entidade');
         return faltas;
       }
       if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
@@ -7023,7 +7102,7 @@
     }
 
     function limparPessoa() {
-      ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
+      ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -7043,6 +7122,7 @@
       voltarListaSimples('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo');
       voltarListaSimples('corSelect', 'corManual', 'wrapCor', 'manWrapCor');
       voltarListaSimples('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora');
+      voltarListaSimples('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo');
       document.getElementById('tipoMatricula').value = 'PT';
       definirCardRecolhivel('boxViatura', false);
 
@@ -7092,6 +7172,7 @@
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
       popularTipoDocRep();
       popularMarcas();
       limparEntidade();
@@ -7214,9 +7295,11 @@
       await definirSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora', r.seguradora || '');
       document.getElementById('apolice').value = r.apolice || '';
       document.getElementById('condutorVeiculo').value = r.condutorVeiculo || '';
+      document.getElementById('titularVeiculo').value = r.titularVeiculo || '';
+      await definirSeletorOuManual('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo', r.tipoAssocVeiculo || '');
       document.getElementById('numCartaConducao').value = r.numCartaConducao || '';
       document.getElementById('observacoesVeiculo').value = r.observacoesVeiculo || '';
-      definirCardRecolhivel('boxViatura', Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.condutorVeiculo || r.numCartaConducao || r.observacoesVeiculo));
+      definirCardRecolhivel('boxViatura', Boolean(r.titularVeiculo || r.tipoAssocVeiculo || r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.condutorVeiculo || r.numCartaConducao || r.observacoesVeiculo));
       document.getElementById('observacoes').value = r.observacoes || '';
 
       fotosDocumentoAtuais = Array.isArray(r.fotosDoc) ? [...r.fotosDoc] : [];
@@ -7861,9 +7944,11 @@
           listaCts.length ? `  - Contactos: ${listaCts.join(' / ')}` : '',
           r.email ? `  - Email: ${r.email}` : '',
           rep ? `  - Representante: ${rep}` : '',
-          r.matricula ? `  - Viatura: ${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '',
+          r.matricula ? `  - Viatura: ${[r.matricula, [r.marca, r.modelo, r.cor].filter(Boolean).join(' ')].filter(Boolean).join(' — ')}` : '',
+        r.tipoAssocVeiculo ? `  - Tipo de Associação do Veículo: ${r.tipoAssocVeiculo}` : '',
           (r.seguradora || r.apolice) ? `  - Seguro: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
           r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+        r.titularVeiculo ? `  - Titular / Proprietário: ${r.titularVeiculo}` : '',
           r.numCartaConducao ? `  - N.º Carta de Condução: ${r.numCartaConducao}` : '',
           r.observacoesVeiculo ? `  - Observações do Veículo: ${r.observacoesVeiculo}` : '',
           r.observacoes ? `  - Observações: ${r.observacoes}` : ''
@@ -7896,9 +7981,11 @@
         r.morada ? `  - Morada: ${r.morada}` : '',
         listaCts.length ? `  - Contactos: ${listaCts.join(' / ')}` : '',
         r.email ? `  - Email: ${r.email}` : '',
-        r.matricula ? `  - Viatura: ${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '',
+        r.matricula ? `  - Viatura: ${[r.matricula, [r.marca, r.modelo, r.cor].filter(Boolean).join(' ')].filter(Boolean).join(' — ')}` : '',
+        r.tipoAssocVeiculo ? `  - Tipo de Associação do Veículo: ${r.tipoAssocVeiculo}` : '',
         (r.seguradora || r.apolice) ? `  - Seguro: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
         r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+        r.titularVeiculo ? `  - Titular / Proprietário: ${r.titularVeiculo}` : '',
         r.numCartaConducao ? `  - N.º Carta de Condução: ${r.numCartaConducao}` : '',
         r.observacoesVeiculo ? `  - Observações do Veículo: ${r.observacoesVeiculo}` : '',
         r.observacoes ? `  - Observações: ${r.observacoes}` : ''
@@ -8755,7 +8842,9 @@
             ${linhaHist('Viatura', r.matricula ? `${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '')}
             ${linhaHist('Companhia de Seguro', r.seguradora)}
             ${linhaHist('N.º de Apólice', r.apolice)}
+            ${linhaHist('Tipo de Associação do Veículo', r.tipoAssocVeiculo)}
             ${linhaHist('Condutor', r.condutorVeiculo)}
+            ${linhaHist('Titular / Proprietário', r.titularVeiculo)}
             ${linhaHist('N.º Carta de Condução', r.numCartaConducao)}
             ${linhaHist('Observações sobre o Veículo', r.observacoesVeiculo)}
             ${linhaHist('Observações da Ocorrência', r.observacoes)}
@@ -8910,6 +8999,7 @@
       if (alvo === 'docs') return { lista: cfg.docs, subChave: null };
       if (alvo === 'estados') return { lista: cfg.estados, subChave: null };
       if (alvo === 'tiposEntidade') return { lista: cfg.tiposEntidade, subChave: null };
+      if (alvo === 'tiposAssocVeiculo') return { lista: cfg.tiposAssocVeiculo, subChave: null };
       if (alvo === 'seguradoras') return { lista: cfg.seguradoras, subChave: null };
       if (alvo === 'cores') return { lista: cfg.cores, subChave: null };
       if (alvo === 'profCategorias') return { lista: cfg.profCategorias, subChave: null };
@@ -8935,6 +9025,7 @@
     function sincronizarListasAposAlteracaoCfg() {
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
       popularTipoDocRep();
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -8942,8 +9033,6 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
-      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
-      popularTipoDocRep();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
       const catAtual = lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria');
       const isManCat = document.getElementById('manWrapProfCategoria').style.display !== 'none';
@@ -11446,6 +11535,7 @@
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
       popularTipoDocRep();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
       atualizarPostosProf('', false);
