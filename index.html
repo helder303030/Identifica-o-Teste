@@ -37,6 +37,17 @@
       object-fit: cover; border: 2px solid #93c5fd; background: #fff; z-index: 4;
     }
     .topbar.com-foto .btn-noturno { right: 54px; }
+    .corte-janela {
+      position: relative; width: 260px; height: 260px; max-width: 100%; margin: 0 auto 10px;
+      overflow: hidden; border-radius: 12px; background: #0f172a; touch-action: none; cursor: grab; user-select: none;
+    }
+    .corte-janela img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
+    .corte-mascara {
+      position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      box-shadow: 0 0 0 400px rgba(15, 23, 42, 0.6); outline: 2px solid #fff; outline-offset: -2px;
+    }
+    .corte-zoom { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .corte-zoom input { flex: 1; }
     .cab-foto-cfg { display: flex; align-items: center; gap: 12px; }
     .cab-foto-previa { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #93c5fd; flex: 0 0 auto; }
     .cab-foto-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -2823,6 +2834,27 @@
     </div>
   </div>
 
+  <!-- RECORTAR FOTO DO CABEÇALHO -->
+  <div id="modalCortarFoto" class="modal-bg">
+    <div class="modal-card" style="max-width:360px;">
+      <h3 style="margin:0 0 4px; color:#1e3a8a;">✂️ Ajustar fotografia</h3>
+      <div class="admin-sub" style="margin-bottom:10px;">Arraste a foto com o dedo e aproxime ou afaste (com dois dedos ou com a barra). Fica só o que está dentro do círculo.</div>
+      <div id="corteJanela" class="corte-janela">
+        <img id="corteImagem" alt="" draggable="false" />
+        <div class="corte-mascara"></div>
+      </div>
+      <div class="corte-zoom">
+        <span>➖</span>
+        <input type="range" id="corteZoom" min="1" max="5" step="0.01" value="1" oninput="aoMudarZoomCorte(this.value)" />
+        <span>➕</span>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="fecharCorteFoto()">Cancelar</button>
+        <button type="button" class="btn btn-success" onclick="guardarCorteFoto()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PAINEL DE ADMINISTRAÇÃO -->
   <div id="modalAdmin" class="modal-bg">
     <div class="modal-card admin-card">
@@ -3786,27 +3818,110 @@
       ajustarCabecalho();
     }
 
-    // Foto do cabeçalho: recortada em quadrado e reduzida (fica pequena no armazenamento)
+    // Foto do cabeçalho: o utilizador ajusta o círculo (arrastar + zoom) e guarda-se só o círculo
+    const porId = (id) => document.getElementById(id);
+    const corte = { img: null, url: '', V: 260, base: 1, zoom: 1, tx: 0, ty: 0, ponteiros: new Map(), distInicial: 0, zoomInicial: 1 };
     function aoEscolherFotoCabecalho(ev) {
       const f = ev.target.files && ev.target.files[0];
       ev.target.value = '';
       if (!f) return;
-      const url = URL.createObjectURL(f);
-      const img = new Image();
+      if (corte.url) URL.revokeObjectURL(corte.url);
+      corte.url = URL.createObjectURL(f);
+      const img = porId('corteImagem');
       img.onload = () => {
-        const lado = Math.min(img.naturalWidth, img.naturalHeight);
-        const c = document.createElement('canvas');
-        c.width = c.height = 160;
-        c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 160, 160);
-        URL.revokeObjectURL(url);
-        if (!cfg.cabecalho) cfg.cabecalho = {};
-        cfg.cabecalho.foto = c.toDataURL('image/jpeg', 0.85);
-        salvarCfg();
-        renderizarCabecalhoCaixas();
-        mostrarToast('Foto do cabeçalho guardada.');
+        porId('modalCortarFoto').classList.add('open');
+        requestAnimationFrame(() => {
+          corte.V = porId('corteJanela').clientWidth || 260;
+          porId('corteJanela').style.height = corte.V + 'px';
+          corte.base = Math.max(corte.V / img.naturalWidth, corte.V / img.naturalHeight);
+          corte.zoom = 1;
+          porId('corteZoom').value = 1;
+          const esc = corte.base;
+          corte.tx = (corte.V - img.naturalWidth * esc) / 2;
+          corte.ty = (corte.V - img.naturalHeight * esc) / 2;
+          desenharCorte();
+        });
       };
-      img.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível abrir a imagem.'); };
-      img.src = url;
+      img.onerror = () => mostrarToast('Não foi possível abrir a imagem.');
+      img.src = corte.url;
+    }
+    function limitarCorte() {
+      const img = porId('corteImagem');
+      const esc = corte.base * corte.zoom;
+      const w = img.naturalWidth * esc, h = img.naturalHeight * esc;
+      corte.tx = Math.min(0, Math.max(corte.V - w, corte.tx));
+      corte.ty = Math.min(0, Math.max(corte.V - h, corte.ty));
+    }
+    function desenharCorte() {
+      limitarCorte();
+      porId('corteImagem').style.transform = `translate(${corte.tx}px, ${corte.ty}px) scale(${corte.base * corte.zoom})`;
+    }
+    function definirZoomCorte(z, cx, cy) {
+      z = Math.min(5, Math.max(1, z));
+      const antes = corte.base * corte.zoom, depois = corte.base * z;
+      if (cx === undefined) { cx = corte.V / 2; cy = corte.V / 2; }
+      // Mantém fixo o ponto da foto que está debaixo de (cx, cy)
+      corte.tx = cx - (cx - corte.tx) * (depois / antes);
+      corte.ty = cy - (cy - corte.ty) * (depois / antes);
+      corte.zoom = z;
+      porId('corteZoom').value = z;
+      desenharCorte();
+    }
+    function aoMudarZoomCorte(v) { definirZoomCorte(parseFloat(v)); }
+    (function ligarGestosCorte() {
+      const j = porId('corteJanela');
+      if (!j) return;
+      const pos = (e) => { const r = j.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      j.addEventListener('pointerdown', (e) => {
+        j.setPointerCapture(e.pointerId);
+        corte.ponteiros.set(e.pointerId, pos(e));
+        if (corte.ponteiros.size === 2) {
+          const [a, b] = [...corte.ponteiros.values()];
+          corte.distInicial = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+          corte.zoomInicial = corte.zoom;
+        }
+      });
+      j.addEventListener('pointermove', (e) => {
+        if (!corte.ponteiros.has(e.pointerId)) return;
+        const anterior = corte.ponteiros.get(e.pointerId);
+        const atual = pos(e);
+        corte.ponteiros.set(e.pointerId, atual);
+        if (corte.ponteiros.size === 1) {
+          corte.tx += atual.x - anterior.x;
+          corte.ty += atual.y - anterior.y;
+          desenharCorte();
+        } else if (corte.ponteiros.size === 2) {
+          const [a, b] = [...corte.ponteiros.values()];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          definirZoomCorte(corte.zoomInicial * d / corte.distInicial, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        }
+      });
+      const fim = (e) => { corte.ponteiros.delete(e.pointerId); };
+      j.addEventListener('pointerup', fim);
+      j.addEventListener('pointercancel', fim);
+      j.addEventListener('wheel', (e) => { e.preventDefault(); const p = pos(e); definirZoomCorte(corte.zoom * (e.deltaY < 0 ? 1.1 : 0.9), p.x, p.y); }, { passive: false });
+    })();
+    function fecharCorteFoto() {
+      porId('modalCortarFoto').classList.remove('open');
+      corte.ponteiros.clear();
+      if (corte.url) { URL.revokeObjectURL(corte.url); corte.url = ''; }
+    }
+    function guardarCorteFoto() {
+      const img = porId('corteImagem');
+      const esc = corte.base * corte.zoom;
+      const sx = -corte.tx / esc, sy = -corte.ty / esc, lado = corte.V / esc;
+      const c = document.createElement('canvas');
+      c.width = c.height = 200;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 200, 200);
+      ctx.drawImage(img, sx, sy, lado, lado, 0, 0, 200, 200);
+      if (!cfg.cabecalho) cfg.cabecalho = {};
+      cfg.cabecalho.foto = c.toDataURL('image/jpeg', 0.85);
+      salvarCfg();
+      renderizarCabecalhoCaixas();
+      fecharCorteFoto();
+      mostrarToast('Foto do cabeçalho guardada.');
     }
     function removerFotoCabecalho() {
       if (cfg.cabecalho) delete cfg.cabecalho.foto;
