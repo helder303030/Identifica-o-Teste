@@ -2023,8 +2023,8 @@
           <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
             <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="consultarSICAE()">🏛️ CAE no SICAE</button>
-            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar (SICAE / NIF.pt / Empresite)</button>
-            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEmpresite()">🏢 Morada no Empresite</button>
+            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar (SICAE / Racius / NIF.pt)</button>
+            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirRacius()">🏢 Morada na Racius</button>
           </div>
           <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
         </div>
@@ -5010,7 +5010,13 @@
         return;
       }
       const t = String(texto || '').replace(/\s+/g, ' ').trim();
-      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, NIF.pt ou Empresite.'); return; }
+      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, Racius, NIF.pt ou Empresite.'); return; }
+
+      // Página da Racius (NIF completo, morada e CAE)
+      if (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(texto) && /(^|\n)\s*Morada\s*(\n|$)/.test(texto) && !/Endere[çc]o e contato/i.test(texto)) {
+        await colarRacius(String(texto), info);
+        return;
+      }
 
       // Página do Empresite (morada completa)
       if (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(texto) && /Morada\s+[^\n]*\d{4}-\d{3}/.test(texto)) {
@@ -5052,7 +5058,7 @@
       const mNipc = t.match(/NIPC\s*:?\s*(\d{9})/i);
 
       if (!mPrin && !mNome) {
-        info('Não encontrei dados no texto copiado. Na página do SICAE, NIF.pt ou Empresite use "Selecionar tudo" e "Copiar".');
+        info('Não encontrei dados no texto copiado. Na página do SICAE, Racius, NIF.pt ou Empresite use "Selecionar tudo" e "Copiar".');
         return;
       }
       const nifEl = document.getElementById('nif');
@@ -5097,7 +5103,7 @@
     const ABREV_RUA = { R: 'Rua', RUA: 'Rua', AV: 'Avenida', AVE: 'Avenida', AVENIDA: 'Avenida', CAM: 'Caminho', TV: 'Travessa', TRAV: 'Travessa', LG: 'Largo', PC: 'Praça', PCA: 'Praça', PR: 'Praça', ESTR: 'Estrada', EST: 'Estrada', URB: 'Urbanização', BC: 'Beco', AL: 'Alameda', CALC: 'Calçada', QTA: 'Quinta', BR: 'Bairro', BAIRRO: 'Bairro', ZI: 'Zona Industrial', LUG: 'Lugar', LGR: 'Lugar', PQ: 'Parque', RTA: 'Rotunda', EN: 'EN', ER: 'ER' };
     const MINUSC_RUA = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em']);
     function arrumarRua(t) {
-      const palavras = String(t || '').trim().split(/\s+/);
+      const palavras = String(t || '').replace(/\b(Dr|Dra|Eng|Prof|Sto|Sta|Sr|Sra|Pe|Cel|Gen|Cap|Alm|Cmdt)\.(?=\S)/gi, '$1. ').trim().split(/\s+/);
       return palavras.map((w, i) => {
         const limpo = w.replace(/\./g, '').toUpperCase();
         if (i === 0 && ABREV_RUA[limpo]) return ABREV_RUA[limpo];
@@ -5161,23 +5167,7 @@
       const localidade = freguesiaTxt || (iCP >= 0 ? (partes[iCP + 1] || '') : '');
       const distTexto = distritoTxt || (iCP >= 0 ? partes.slice(iCP + 2).join(', ') : '');
 
-      const geo = encontrarGeoEmpresite(localidade, distTexto);
-      if (geo && geo.d) {
-        await definirGeo('mor', geo.d, geo.c || '', geo.f || '');
-        feitos.push(['distrito', geo.c ? 'concelho' : '', geo.f ? 'freguesia' : ''].filter(Boolean).join('/'));
-      }
-      let rua = ruaNum, porta = '', resto = '';
-      const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?º?\s*)?(\d+[A-Za-z]?(?:[-\/]\d+[A-Za-z]?)?)(?:[\s,]+(.*))?$/);
-      if (mNum) { rua = mNum[1]; porta = mNum[2]; resto = (mNum[3] || '').trim(); }
-      if (resto) {
-        const r = resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
-        definirAndarFraçãoTexto('mor', r);
-        feitos.push('andar');
-      }
-      if (rua) { document.getElementById('morRua').value = arrumarRua(rua); feitos.push('rua'); }
-      if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
-      if (iCP >= 0) { document.getElementById('morCP').value = partes[iCP]; formatarCP('morCP'); feitos.push('código postal'); }
-
+      const geo = await aplicarMoradaSede(ruaNum, iCP >= 0 ? partes[iCP] : '', localidade, distTexto, feitos);
       const caeEl = document.getElementById('entCae');
       if (atividade) {
         const c = caeEl.value.trim();
@@ -5188,17 +5178,98 @@
         }
       }
       if (telefone && !obterContactosLista().length) { renderizarContactosDinamicos([telefone.replace(/\s+/g, '')]); feitos.push('telefone'); }
+      terminarColagemMorada('Empresite', feitos, geo);
+    }
 
-      escolhaMesmaMorada = '';
+    async function aplicarMoradaSede(ruaNum, cp, localidade, distTexto, feitos, semFreguesia = false) {
+      const geo = encontrarGeoEmpresite(localidade, distTexto);
+      if (geo && semFreguesia) geo.f = '';
+      if (geo && geo.d) {
+        await definirGeo('mor', geo.d, geo.c || '', geo.f || '');
+        feitos.push(['distrito', geo.c ? 'concelho' : '', geo.f ? 'freguesia' : ''].filter(Boolean).join('/'));
+      }
+      let rua = ruaNum, porta = '', resto = '';
+      const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?º?\s*)?(\d+(?:\s?[A-Za-z](?![\/A-Za-z.]))?(?:[-\/]\d+[A-Za-z]?)?)(?:[\s,]+(.*))?$/);
+      if (mNum) { rua = mNum[1]; porta = mNum[2].replace(/\s+/g, ''); resto = (mNum[3] || '').trim(); }
+      if (resto) {
+        const r = resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
+        definirAndarFraçãoTexto('mor', r);
+        feitos.push('andar');
+      }
+      if (rua) { document.getElementById('morRua').value = arrumarRua(rua); feitos.push('rua'); }
+      if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
+
+      if (cp) { document.getElementById('morCP').value = cp; formatarCP('morCP'); feitos.push('código postal'); }
       document.getElementById('bolinhaSim').classList.remove('selected');
       document.getElementById('bolinhaNao').classList.add('selected');
       escolhaMesmaMorada = 'NAO';
+      return geo;
+    }
+
+    function terminarColagemMorada(origem, feitos, geo) {
       avaliarCoresObrigatorios();
-      const avisoGeo = geo && geo.c && geo.f ? '' : ' Confirme o concelho/freguesia (não foi possível escolher tudo sozinho).';
+      const avisoGeo = geo && geo.c && geo.f ? '' : (geo && geo.c ? ' Escolha a freguesia.' : ' Confirme o concelho/freguesia (não foi possível escolher tudo sozinho).');
       document.getElementById('nipcConsultaInfo').textContent = feitos.length
-        ? `Preenchido do Empresite: ${feitos.join(', ')}. Confirme a morada.${avisoGeo}`
+        ? `Preenchido da ${origem === 'Empresite' ? 'página do Empresite' : origem}: ${feitos.join(', ')}. Confirme a morada.${avisoGeo}`
         : 'Não encontrei dados para preencher.';
-      mostrarToast(feitos.length ? 'Morada do Empresite colada!' : 'Nada para preencher.');
+      mostrarToast(feitos.length ? `Dados da ${origem} colados!` : 'Nada para preencher.');
+    }
+
+    function slugRacius(nome) {
+      return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function abrirRacius() {
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nome) { mostrarToast('Preencha primeiro a Denominação (por exemplo com o SICAE).'); return; }
+      document.getElementById('nipcConsultaInfo').textContent =
+        'Na Racius: "Selecionar tudo" → "Copiar" e depois carregue em 📋 Colar. Se a página não for da empresa, escreva o NIPC na pesquisa da Racius.';
+      window.open(`https://www.racius.com/${slugRacius(nome)}/`, '_blank', 'noopener');
+    }
+    async function colarRacius(texto, info) {
+      const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const iNif = linhas.findIndex((l, i) => (/^NIF$/i.test(l) && /^\d{9}$/.test(linhas[i + 1] || '')) || /^NIF\s+\d{9}$/i.test(l));
+      const nif = iNif >= 0 ? (linhas[iNif].match(/\d{9}/) || [linhas[iNif + 1]])[0] : '';
+      const nome = iNif > 0 ? linhas[iNif - 1] : '';
+      const iMor = linhas.findIndex(l => /^Morada$/i.test(l));
+      const linhaMorada = iMor >= 0 ? (linhas[iMor + 1] || '') : '';
+      const concelho = iMor >= 0 ? (linhas[iMor + 2] || '') : '';
+      const regiao = iMor >= 0 ? (linhas[iMor + 3] || '') : '';
+      const iCaeTit = linhas.findIndex((l, i) => /^CAE$/i.test(l) && /^\d{5}\s*-/.test(linhas[i + 1] || ''));
+      const caes = [];
+      if (iCaeTit >= 0) for (let i = iCaeTit + 1; i < linhas.length && /^\d{5}\s*-/.test(linhas[i]); i++) {
+        const m = linhas[i].match(/^(\d{5})\s*-\s*(.*)$/); caes.push({ cod: m[1], desc: m[2] });
+      }
+
+      const nifEl = document.getElementById('nif');
+      const atual = nifEl.value.replace(/\D/g, '');
+      if (nif && atual && nif !== atual) {
+        info(`Atenção: esta página da Racius é do NIF ${nif}, diferente do escrito. Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      if (nif && !atual) { nifEl.value = nif; validarNIF(); feitos.push('NIPC'); }
+      const nomeEl = document.getElementById('nome');
+      if (nome && !nomeEl.value.trim()) { nomeEl.value = nome.toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
+
+      const mCP = linhaMorada.match(/^(.*?)[\s,]*(\d{4}-\d{3})\b/);
+      const ruaNum = mCP ? mCP[1] : linhaMorada;
+      const cp = mCP ? mCP[2] : '';
+      const geo = linhaMorada ? await aplicarMoradaSede(ruaNum, cp, concelho, regiao, feitos, true) : null;
+
+      const caeEl = document.getElementById('entCae');
+      if (caes.length) {
+        const c = caeEl.value.trim();
+        if (!c) {
+          caeEl.value = `${caes[0].cod} — ${caes[0].desc}` + (caes.length > 1 ? ` (secundário: ${caes.slice(1).map(x => x.cod).join(', ')})` : '');
+          feitos.push('CAE');
+        } else {
+          const m = c.match(/^(\d{5})(?!\s*—)(.*)$/);
+          const igual = m && caes.find(x => x.cod === m[1]);
+          if (igual) { caeEl.value = `${m[1]} — ${igual.desc}${m[2]}`; feitos.push('descrição do CAE'); }
+        }
+      }
+      terminarColagemMorada('Racius', feitos, geo);
     }
 
     function consultarNIPCOnline() {
