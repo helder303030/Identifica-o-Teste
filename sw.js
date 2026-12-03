@@ -9,7 +9,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v55';
+const VERSAO_CACHE = 'sip-cache-v56';
 const FICHEIROS_APP = [
   './',
   './index.html',

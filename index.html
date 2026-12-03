@@ -5483,7 +5483,8 @@
       try { chave = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
       if (!chave) throw new Error('semchave');
       if (!navigator.onLine) throw new Error('semrede');
-      if (typeof traducaoNoLimite === 'function' && await traducaoNoLimite()) throw new Error('limite');
+      const noLimite = typeof traducaoNoLimite === 'function' ? await traducaoNoLimite() : false;
+      if (noLimite) throw new Error(noLimite === 'pessoal' ? 'limitepessoal' : 'limite');
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 12000);
       try {
@@ -5535,6 +5536,11 @@
       try { chave = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
       document.getElementById('conversaAviso').textContent = chave ? '' :
         'A tradução ainda não está ligada: o administrador tem de colar a chave do Google Tradutor no painel de administração. Até lá aparece só o texto do que foi dito.';
+      if (chave && typeof traducaoNoLimite === 'function') {
+        traducaoNoLimite().then(l => {
+          if (l) document.getElementById('conversaAviso').textContent = msgErroTraducao(new Error(l === 'pessoal' ? 'limitepessoal' : 'limite')).replace(' O texto dito fica escrito em cima.', '') + ' A voz continua a funcionar: o que for dito aparece escrito, mas sem tradução.';
+        }).catch(() => {});
+      }
       renderizarMsgs('conv');
       document.getElementById('modalConversa').classList.add('open');
     }
@@ -5719,13 +5725,19 @@
     };
     let vozRec = null, vozCtx = '', vozQuem = '';
 
+    const ERROS_SEM_REPETIR = ['semchave', 'limite', 'limitepessoal', 'chave'];
     function msgErroTraducao(e) {
+      let meuLim = 0;
+      try { meuLim = Number(localStorage.getItem('sip_trad_limite')) || 0; } catch (_) {}
       const msgs = {
-        semchave: 'Sem tradução: falta a chave do Google Tradutor (painel de administração).',
-        semrede: 'Sem internet: não foi possível traduzir.',
-        chave: 'O Google não aceitou a chave. Confirme no painel de administração.',
-        limite: 'A tradução gratuita deste mês chegou ao limite. Volta a funcionar no dia 1 do próximo mês.'
+        semchave: 'Sem tradução: a tradução ainda não está ligada (falta a chave do Google Tradutor no painel de administração). O texto dito fica escrito em cima.',
+        semrede: 'Sem internet: não foi possível traduzir. Quando tiver rede, toque em 🔁 Tentar de novo.',
+        chave: 'O Google não aceitou a chave. Avise o administrador.',
+        limite: 'A tradução gratuita deste mês acabou para todos (limite geral). Volta a funcionar no dia 1 do próximo mês. O texto dito fica escrito em cima.',
+        limitepessoal: `Chegou ao seu limite de tradução deste mês${meuLim ? ` (${meuLim.toLocaleString('pt-PT')} caracteres)` : ''}. Peça ao administrador para o aumentar. O texto dito fica escrito em cima.`,
+        tempo: 'O Google demorou demasiado a responder. Toque em 🔁 Tentar de novo.'
       };
+      if (e && e.name === 'AbortError') return msgs.tempo;
       const d = String((e && e.detalhe) || '');
       if (d) {
         let razao = '';
@@ -5734,10 +5746,12 @@
         else if (/SERVICE_DISABLED|has not been used|is disabled/i.test(d)) razao = 'a Cloud Translation API ainda não está ativa no projeto (ou acabou de ser ativada: espere uns minutos).';
         else if (/API_KEY_SERVICE_BLOCKED|API_KEY_.*BLOCKED|are blocked/i.test(d)) razao = 'a chave não tem a Cloud Translation API autorizada nas restrições da API.';
         else if (/BILLING|billing/i.test(d)) razao = 'falta a faturação ligada ao projeto.';
-        else if (/RATE_LIMIT|QUOTA|quota|exceeded/i.test(d)) razao = 'foi atingido o limite de utilização.';
-        return `O Google recusou: ${razao || 'erro desconhecido.'} [${d.slice(0, 220)}]`;
+        else if (/RATE_LIMIT|QUOTA|quota|exceeded/i.test(d)) razao = 'foi atingido o limite de utilização do Google. Tente mais tarde.';
+        else if (/ACCESS_DENIED|PERMISSION_DENIED/i.test(d)) razao = 'a chave não tem permissão a partir daqui (restrições da chave no Google Cloud).';
+        else if (/^5\d\d/.test(d)) razao = 'o serviço do Google está com problemas neste momento. Tente outra vez daqui a pouco.';
+        return `O Google recusou: ${razao || 'erro desconhecido.'} Se continuar, avise o administrador. [${d.slice(0, 160)}]`;
       }
-      return msgs[e && e.message] || 'Não foi possível traduzir agora. Tente outra vez.';
+      return msgs[e && e.message] || 'Não foi possível traduzir agora. Toque em 🔁 Tentar de novo.';
     }
 
     function limparConversa() {
@@ -5773,6 +5787,7 @@
           ${trad}
           <div class="conv-acoes">
             ${m.traducao ? `<button type="button" onclick="msgOuvir('${ctx}', ${i})">🔊 Ouvir</button>` : ''}
+            ${(m.erro && m.podeRepetir && !m.aTraduzir) ? `<button type="button" class="conv-ok" onclick="msgTentarDeNovo('${ctx}', ${i})">🔁 Tentar de novo</button>` : ''}
             <button type="button" onclick="msgEditar('${ctx}', ${i})">✏️ Editar</button>
             <button type="button" onclick="msgCopiar('${ctx}', ${i})">📋 Copiar</button>
             ${(ctx === 'perg' && !m.escrever && !m.aTraduzir && campoDestino(perguntaAtual && perguntaAtual.alvo)) ? `<button type="button" class="${m.escrito ? '' : 'conv-ok'}" onclick="msgEscrever(${i})">${m.escrito ? '✓ Escrito · escrever de novo' : '✍️ Escrever no campo'}</button>` : ''}
@@ -5853,9 +5868,14 @@
         falarEm(m.traducao, m.quem === 'eu' ? (lg ? lg.voz : m.lingua) : 'pt-PT');
       } catch (e) {
         m.erro = msgErroTraducao(e);
+        m.podeRepetir = !ERROS_SEM_REPETIR.includes(e && e.message);
       }
       m.aTraduzir = false;
       renderizarMsgs(ctx);
+    }
+    function msgTentarDeNovo(ctx, i) {
+      const m = MSGS[ctx][i];
+      if (m) traduzirMsg(ctx, m);
     }
 
     function adicionarFrase(ctx, quem, texto) {
@@ -15637,6 +15657,8 @@
     const NOVIDADES_VERSAO = [
       'Tradução: quando o Google recusa, a mensagem mostra a razão exata.',
       'Tradução: para sozinha antes de passar o limite gratuito do mês (490 000 caracteres).',
+      'Tradução: limite mensal por pessoa, que o administrador pode mudar em cada conta.',
+      'Tradução: mensagens de erro mais claras e botão "🔁 Tentar de novo".',
       'Entrada com conta pessoal (utilizador e palavra-passe).',
       'Cada conta fica associada a um só telemóvel.',
       'Envio de sugestões e problemas diretamente na aplicação, com resposta do administrador.',
@@ -15987,6 +16009,7 @@
         else localStorage.removeItem('sip_nifpt_chave');
         if (cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', String(cfgRemota.tradChave));
         else localStorage.removeItem('sip_trad_chave');
+        localStorage.setItem('sip_trad_limite', String(limiteTradDe(p, cfgRemota)));
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -16512,10 +16535,15 @@
     async function renderAdminContas() {
       adminCarregar();
       try {
-        const [qu, qt] = await Promise.all([
+        const [qu, qt, qTrad, qCfg] = await Promise.all([
           comLimite(fbDb.collection('utilizadores').get(), 15000),
-          comLimite(fbDb.collection('tentativas').get(), 15000)
+          comLimite(fbDb.collection('tentativas').get(), 15000),
+          comLimite(fbDb.collection('usoTraducao').where('mes', '==', mesAtualTrad()).get(), 15000).catch(() => null),
+          comLimite(fbDb.doc('config/geral').get(), 15000).catch(() => null)
         ]);
+        const usoTradConta = {};
+        if (qTrad) qTrad.docs.forEach(d => { const r = d.data(); usoTradConta[r.uid] = Number(r.caracteres) || 0; });
+        const cfgContas = qCfg && qCfg.exists ? qCfg.data() : {};
         const contas = qu.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.admin ? 1 : 0) - (a.admin ? 1 : 0) || String(a.nome).localeCompare(String(b.nome), 'pt'));
         const tentativas = qt.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -16577,6 +16605,7 @@
             <div class="admin-sub">📱 ${c.dispositivo ? escaparHtml(c.dispositivoInfo || 'Telemóvel associado') : 'Nenhum telemóvel associado'}</div>
             <div class="admin-sub">Ativada: ${dataHora(c.ativadoEm)} · Último acesso: ${dataHora(c.ultimoAcesso)}${c.versao ? ' · v' + escaparHtml(c.versao) : ''}</div>
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
+            ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${eu ? '' : `<div class="admin-acoes">
               ${c.ativo
                 ? `<button type="button" class="btn btn-warning" onclick="alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')">⛔ Bloquear</button>`
@@ -16594,6 +16623,40 @@
       } catch (e) {
         adminErro(e);
       }
+    }
+    let limiteTradEdicao = '';
+    function htmlLimiteTradConta(c, usado, cfg) {
+      const fmt = v => Number(v || 0).toLocaleString('pt-PT');
+      const lim = limiteTradDe(c, cfg);
+      const proprio = typeof c.limiteTrad === 'number';
+      const texto = lim > 0 ? `${fmt(usado)} de ${fmt(lim)} caracteres` : `${fmt(usado)} caracteres (sem limite pessoal)`;
+      const pct = lim > 0 ? Math.min(100, Math.round(usado / lim * 100)) : 0;
+      const cor = pct >= 100 ? '#dc2626' : pct >= 80 ? '#d97706' : '#16a34a';
+      let html = `<div class="admin-sub">🌐 Tradução este mês: <strong>${texto}</strong> · ${proprio ? 'limite próprio' : 'limite padrão'}
+        ${lim > 0 ? `<div style="height:6px; background:#e2e8f0; border-radius:99px; margin:4px 0; overflow:hidden;"><div style="height:100%; width:${pct}%; background:${cor};"></div></div>` : ''}
+        ${lim > 0 && usado >= lim ? '<strong style="color:#dc2626;">Chegou ao limite: não consegue traduzir até aumentar o limite ou até ao próximo mês.</strong>' : ''}</div>`;
+      if (limiteTradEdicao === c.id) {
+        html += `<div class="admin-item" style="border-color:#1d4ed8; margin:6px 0;">
+          <div class="admin-sub" style="margin-bottom:6px;">Limite de tradução por mês para ${escaparHtml(c.nome || c.utilizador || '')} (uma conversa média ≈ 2 500 caracteres):</div>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="limTrad_${c.id}" min="1000" step="1000" inputmode="numeric" value="${lim > 0 ? lim : ''}" placeholder="ex.: 50000" style="flex:1;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="guardarLimiteTradConta('${c.id}')">Guardar</button>
+          </div>
+          <div class="admin-acoes">
+            <button type="button" class="btn btn-neutral" onclick="alterarConta('${c.id}', {limiteTrad: firebase.firestore.FieldValue.delete()}, 'Passa a usar o limite padrão.'); limiteTradEdicao='';">Usar o padrão</button>
+            <button type="button" class="btn btn-neutral" onclick="alterarConta('${c.id}', {limiteTrad: 0}, 'Sem limite pessoal (continua o limite geral do mês).'); limiteTradEdicao='';">Sem limite pessoal</button>
+            <button type="button" class="btn btn-neutral" onclick="limiteTradEdicao=''; renderAdminContas();">Cancelar</button>
+          </div></div>`;
+      } else {
+        html += `<div class="admin-acoes"><button type="button" class="btn btn-neutral" onclick="limiteTradEdicao='${c.id}'; renderAdminContas();">🌐 Mudar limite da tradução</button></div>`;
+      }
+      return html;
+    }
+    function guardarLimiteTradConta(id) {
+      const n = Math.round(Number(el('limTrad_' + id).value));
+      if (!(n >= 1000 && n <= LIMITE_TRAD_BLOQUEIO)) { mostrarToast(`Escreva um valor entre 1 000 e ${LIMITE_TRAD_BLOQUEIO.toLocaleString('pt-PT')}.`); return; }
+      limiteTradEdicao = '';
+      alterarConta(id, { limiteTrad: n }, 'Limite guardado. O colega recebe-o na próxima vez que abrir a aplicação com internet.');
     }
     let pesquisaContas = '';
     function normalizarProcura(t) {
@@ -16911,6 +16974,11 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="guardarChaveTrad()">Guardar</button>
             </div>
             ${c.tradChave ? '<button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="removerChaveTrad()">Remover chave</button>' : ''}
+            <div class="admin-sub" style="margin:10px 0 6px;"><strong>Limite por pessoa (padrão):</strong> ${typeof c.tradLimitePadrao === 'number' ? (c.tradLimitePadrao ? Number(c.tradLimitePadrao).toLocaleString('pt-PT') + ' caracteres por mês' : 'sem limite pessoal') : LIMITE_TRAD_PADRAO.toLocaleString('pt-PT') + ' caracteres por mês'}. Vale para quem não tiver um limite próprio (em "Contas" pode mudar o de cada pessoa). Uma conversa média gasta cerca de 2 500.</div>
+            <div style="display:flex; gap:8px;">
+              <input type="number" id="cfgTradLimPadrao" min="0" step="1000" inputmode="numeric" placeholder="ex.: 100000 (0 = sem limite)" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarLimiteTradPadrao()">Guardar</button>
+            </div>
             <div id="usoTradBox" class="admin-sub" style="margin-top:10px;">A carregar o uso deste mês…</div>
           </div>
           <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO})</div>`;
@@ -16963,21 +17031,39 @@
         atualizado: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true }).catch(e => console.warn('Total da tradução não registado', e));
       if (totalTradCache.mes === mes) totalTradCache.valor += Math.round(n);
+      if (meuTradCache.mes === mes) meuTradCache.valor += Math.round(n);
     }
     // Para a tradução antes de passar os 500 000 caracteres gratuitos do mês (todas as contas juntas)
     const LIMITE_TRAD_BLOQUEIO = 490000;
+    // Limite de cada pessoa por mês: o da conta (definido pelo administrador), senão o padrão. 0 = sem limite pessoal.
+    const LIMITE_TRAD_PADRAO = 100000;
+    function limiteTradDe(conta, cfg) {
+      if (conta && typeof conta.limiteTrad === 'number') return conta.limiteTrad;
+      if (cfg && typeof cfg.tradLimitePadrao === 'number') return cfg.tradLimitePadrao;
+      return LIMITE_TRAD_PADRAO;
+    }
     let totalTradCache = { mes: '', valor: 0, quando: 0 };
+    let meuTradCache = { mes: '', valor: 0, quando: 0 };
+    async function lerContadorTrad(cache, caminho, mes) {
+      if (fbDb && (cache.mes !== mes || Date.now() - cache.quando > 60000)) {
+        try {
+          const d = await comLimite(fbDb.doc(caminho).get(), 6000);
+          return { mes, valor: Number(d.exists && d.data().caracteres) || 0, quando: Date.now() };
+        } catch (_) {}
+      }
+      return cache;
+    }
     async function traducaoNoLimite() {
       const mes = mesAtualTrad();
-      if (fbDb && (totalTradCache.mes !== mes || Date.now() - totalTradCache.quando > 60000)) {
-        try {
-          const d = await comLimite(fbDb.doc(`usoTraducaoTotal/${mes}`).get(), 6000);
-          totalTradCache = { mes, valor: Number(d.exists && d.data().caracteres) || 0, quando: Date.now() };
-        } catch (_) {
-          if (totalTradCache.mes !== mes) return false;
-        }
-      }
-      return totalTradCache.mes === mes && totalTradCache.valor >= LIMITE_TRAD_BLOQUEIO;
+      totalTradCache = await lerContadorTrad(totalTradCache, `usoTraducaoTotal/${mes}`, mes);
+      if (totalTradCache.mes === mes && totalTradCache.valor >= LIMITE_TRAD_BLOQUEIO) return 'total';
+      let lim = LIMITE_TRAD_PADRAO;
+      try { const v = localStorage.getItem('sip_trad_limite'); if (v !== null && v !== '') lim = Number(v); } catch (_) {}
+      if (!(lim > 0)) return false;
+      const user = fbAuth && fbAuth.currentUser;
+      if (user) meuTradCache = await lerContadorTrad(meuTradCache, `usoTraducao/${mes}_${user.uid}`, mes);
+      if (meuTradCache.mes === mes && meuTradCache.valor >= lim) return 'pessoal';
+      return false;
     }
     async function carregarUsoTraducao() {
       const box = el('usoTradBox');
@@ -16997,6 +17083,12 @@
       } catch (_) {
         box.textContent = 'Não foi possível carregar o uso deste mês.';
       }
+    }
+    function guardarLimiteTradPadrao() {
+      const v = el('cfgTradLimPadrao').value.trim();
+      const n = Math.round(Number(v));
+      if (v === '' || !(n === 0 || (n >= 1000 && n <= LIMITE_TRAD_BLOQUEIO))) { mostrarToast(`Escreva 0 (sem limite) ou um valor entre 1 000 e ${LIMITE_TRAD_BLOQUEIO.toLocaleString('pt-PT')}.`); return; }
+      guardarConfigGeral({ tradLimitePadrao: n }, 'Limite padrão guardado. Cada colega recebe-o na próxima vez que abrir a aplicação com internet.');
     }
     function guardarChaveTrad() {
       const k = el('cfgTradChave').value.trim();
