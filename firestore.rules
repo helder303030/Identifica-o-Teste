@@ -111,6 +111,32 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // Contador de caracteres traduzidos na conversa traduzida (um documento por conta e por mês).
+    // Só guarda números; nunca o texto da conversa.
+    match /usoTraducao/{id} {
+      allow create: if ativo()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'utilizador', 'mes', 'caracteres', 'atualizado'])
+        && request.resource.data.mes is string
+        && request.resource.data.mes.size() == 7
+        && id == request.resource.data.mes + '_' + request.auth.uid
+        && request.resource.data.utilizador is string
+        && request.resource.data.utilizador.size() < 120
+        && request.resource.data.caracteres is int
+        && request.resource.data.caracteres > 0
+        && request.resource.data.caracteres <= 5000;
+      allow update: if ativo()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caracteres', 'atualizado', 'utilizador'])
+        && request.resource.data.utilizador is string
+        && request.resource.data.utilizador.size() < 120
+        && request.resource.data.caracteres is int
+        && request.resource.data.caracteres > resource.data.caracteres
+        && request.resource.data.caracteres <= resource.data.caracteres + 5000;
+      allow read: if admin() || (ativo() && resource.data.uid == request.auth.uid);
+      allow delete: if admin();
+    }
+
     // Tudo o resto: fechado
     match /{documento=**} {
       allow read, write: if false;

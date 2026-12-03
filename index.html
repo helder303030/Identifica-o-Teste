@@ -4991,6 +4991,7 @@
         if (!resp.ok) throw new Error(resp.status === 400 || resp.status === 403 ? 'chave' : 'servico');
         const tr = j && j.data && j.data.translations && j.data.translations[0];
         if (!tr || !tr.translatedText) throw new Error('servico');
+        try { if (typeof registarUsoTraducao === 'function') registarUsoTraducao(texto.length); } catch (_) {}
         return tr.translatedText;
       } finally { clearTimeout(t); }
     }
@@ -16128,8 +16129,10 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="guardarChaveTrad()">Guardar</button>
             </div>
             ${c.tradChave ? '<button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="removerChaveTrad()">Remover chave</button>' : ''}
+            <div id="usoTradBox" class="admin-sub" style="margin-top:10px;">A carregar o uso deste mês…</div>
           </div>
           <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO})</div>`;
+        carregarUsoTraducao();
       } catch (e) { adminErro(e); }
     }
     function alterarAppLigada(chk) {
@@ -16155,6 +16158,43 @@
         try { localStorage.removeItem('sip_nifpt_chave'); } catch (_) {}
         guardarConfigGeral({ nifptChave: firebase.firestore.FieldValue.delete() }, 'Chave removida.');
       });
+    }
+    // Contador de caracteres traduzidos (o gratuito da Google é partilhado por todas as contas)
+    const LIMITE_TRAD_GRATIS = 500000;
+    function mesAtualTrad() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function registarUsoTraducao(n) {
+      const user = fbAuth && fbAuth.currentUser;
+      if (!fbDb || !user || !(n > 0)) return;
+      const mes = mesAtualTrad();
+      fbDb.doc(`usoTraducao/${mes}_${user.uid}`).set({
+        uid: user.uid,
+        utilizador: (acessoAtual && (acessoAtual.nome || acessoAtual.utilizador)) || '',
+        mes,
+        caracteres: firebase.firestore.FieldValue.increment(Math.min(Math.round(n), 5000)),
+        atualizado: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(e => console.warn('Uso da tradução não registado', e));
+    }
+    async function carregarUsoTraducao() {
+      const box = el('usoTradBox');
+      if (!box) return;
+      try {
+        const mes = mesAtualTrad();
+        const snap = await comLimite(fbDb.collection('usoTraducao').where('mes', '==', mes).get(), 15000);
+        const linhas = snap.docs.map(d => d.data()).sort((a, b) => (b.caracteres || 0) - (a.caracteres || 0));
+        const total = linhas.reduce((t, r) => t + (Number(r.caracteres) || 0), 0);
+        const pct = Math.min(100, Math.round(total / LIMITE_TRAD_GRATIS * 100));
+        const cor = pct >= 90 ? '#dc2626' : pct >= 70 ? '#d97706' : '#16a34a';
+        const fmt = v => Number(v || 0).toLocaleString('pt-PT');
+        box.innerHTML = `<strong>Uso este mês:</strong> ${fmt(total)} de ${fmt(LIMITE_TRAD_GRATIS)} caracteres gratuitos (${pct}%) · cerca de ${fmt(Math.round(total / 2500))} conversas
+          <div style="height:8px; background:#e2e8f0; border-radius:99px; margin:6px 0; overflow:hidden;"><div style="height:100%; width:${pct}%; background:${cor};"></div></div>
+          ${linhas.length ? linhas.map(r => `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${escaparHtml(r.utilizador || 'Conta sem nome')}</span><span>${fmt(r.caracteres)}</span></div>`).join('') : 'Ainda ninguém usou a conversa traduzida este mês.'}
+          <div style="margin-top:4px;">Conta só o que é traduzido pela app; o valor exato está no Google Cloud.</div>`;
+      } catch (_) {
+        box.textContent = 'Não foi possível carregar o uso deste mês.';
+      }
     }
     function guardarChaveTrad() {
       const k = el('cfgTradChave').value.trim();
