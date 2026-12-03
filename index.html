@@ -2017,6 +2017,7 @@
           <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
             <button type="button" id="btnPreencherNIPC" class="btn btn-primary btn-sm" style="width:auto;" onclick="preencherPorNIPC()">⚡ Preencher pelo NIPC</button>
+            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="consultarSICAE()">🏛️ CAE no SICAE</button>
             <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
           </div>
           <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
@@ -2113,7 +2114,7 @@
         </div>
         <div class="field" id="boxPaisNat" style="display:none;">
           <label for="paisNat">País / Country</label>
-          <select id="paisNat" onchange="avaliarCoresObrigatorios()"></select>
+          <select id="paisNat" class="req-state is-empty" data-req="paisNat" onchange="avaliarCoresObrigatorios()"></select>
         </div>
       </div>
 
@@ -2121,30 +2122,30 @@
         <div class="field">
           <label for="natDistrito">Distrito / District</label>
           <div id="wrapNatDistrito">
-            <select id="natDistrito" class="req-state is-empty" data-req="naturalidade" onchange="aoMudarGeo('nat', 'distrito'); avaliarCoresObrigatorios()"></select>
+            <select id="natDistrito" class="req-state is-empty" data-req="natDistrito" onchange="aoMudarGeo('nat', 'distrito'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapNatDistrito" class="manual-box" style="display:none;">
-            <input type="text" id="natDistritoManual" class="req-state is-empty" data-req="naturalidade" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="natDistritoManual" class="req-state is-empty" data-req="natDistrito" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('nat', 'distrito'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="natConcelho">Concelho / Municipality</label>
           <div id="wrapNatConcelho">
-            <select id="natConcelho" onchange="aoMudarGeo('nat', 'concelho'); avaliarCoresObrigatorios()"></select>
+            <select id="natConcelho" class="req-state is-empty" data-req="natConcelho" onchange="aoMudarGeo('nat', 'concelho'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapNatConcelho" class="manual-box" style="display:none;">
-            <input type="text" id="natConcelhoManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="natConcelhoManual" class="req-state is-empty" data-req="natConcelho" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('nat', 'concelho'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="natFreguesia">Freguesia / Parish</label>
           <div id="wrapNatFreguesia">
-            <select id="natFreguesia" onchange="aoMudarGeo('nat', 'freguesia'); avaliarCoresObrigatorios()"></select>
+            <select id="natFreguesia" class="req-state is-empty" data-req="natFreguesia" onchange="aoMudarGeo('nat', 'freguesia'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapNatFreguesia" class="manual-box" style="display:none;">
-            <input type="text" id="natFreguesiaManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="natFreguesiaManual" class="req-state is-empty" data-req="natFreguesia" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('nat', 'freguesia'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
@@ -2178,30 +2179,30 @@
         <div class="field">
           <label for="morDistrito">Distrito / District</label>
           <div id="wrapMorDistrito">
-            <select id="morDistrito" class="req-state is-empty" data-req="morada" onchange="aoMudarGeo('mor', 'distrito'); avaliarCoresObrigatorios()"></select>
+            <select id="morDistrito" class="req-state is-empty" data-req="morDistrito" onchange="aoMudarGeo('mor', 'distrito'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapMorDistrito" class="manual-box" style="display:none;">
-            <input type="text" id="morDistritoManual" class="req-state is-empty" data-req="morada" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="morDistritoManual" class="req-state is-empty" data-req="morDistrito" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('mor', 'distrito'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="morConcelho">Concelho / Municipality</label>
           <div id="wrapMorConcelho">
-            <select id="morConcelho" onchange="aoMudarGeo('mor', 'concelho'); avaliarCoresObrigatorios()"></select>
+            <select id="morConcelho" class="req-state is-empty" data-req="morConcelho" onchange="aoMudarGeo('mor', 'concelho'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapMorConcelho" class="manual-box" style="display:none;">
-            <input type="text" id="morConcelhoManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="morConcelhoManual" class="req-state is-empty" data-req="morConcelho" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('mor', 'concelho'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="morFreguesia">Freguesia / Parish</label>
           <div id="wrapMorFreguesia">
-            <select id="morFreguesia" onchange="aoMudarGeo('mor', 'freguesia'); avaliarCoresObrigatorios()"></select>
+            <select id="morFreguesia" class="req-state is-empty" data-req="morFreguesia" onchange="aoMudarGeo('mor', 'freguesia'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapMorFreguesia" class="manual-box" style="display:none;">
-            <input type="text" id="morFreguesiaManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="morFreguesiaManual" class="req-state is-empty" data-req="morFreguesia" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('mor', 'freguesia'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
@@ -2209,7 +2210,7 @@
 
       <div class="field">
         <label for="morRua">Rua / Street</label>
-        <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morada" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
+        <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morRua" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
         <div id="sugMorRua" class="street-suggestions"></div>
       </div>
 
@@ -4980,6 +4981,18 @@
       }
     }
 
+    async function consultarSICAE() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
+      let copiado = false;
+      try { await navigator.clipboard.writeText(nipc); copiado = true; } catch (_) {}
+      document.getElementById('nipcConsultaInfo').textContent = copiado
+        ? `NIPC ${nipc} copiado. No SICAE, cole-o na pesquisa e depois copie o CAE principal para aqui.`
+        : `No SICAE, escreva o NIPC ${nipc} na pesquisa e depois copie o CAE principal para aqui.`;
+      mostrarToast(copiado ? 'NIPC copiado — cole-o no SICAE.' : 'A abrir o SICAE…');
+      window.open('https://www.sicae.pt/', '_blank', 'noopener');
+    }
+
     function consultarNIPCOnline() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       const nome = (document.getElementById('nome').value || '').trim();
@@ -6129,6 +6142,14 @@
           lerGeo('mor', 'distrito') || lerGeo('mor', 'concelho') || lerGeo('mor', 'freguesia') ||
           document.getElementById('morRua').value.trim()
         ),
+        natDistrito: Boolean(lerGeo('nat', 'distrito')),
+        natConcelho: Boolean(lerGeo('nat', 'concelho')),
+        natFreguesia: Boolean(lerGeo('nat', 'freguesia')),
+        paisNat: Boolean(document.getElementById('paisNat').value.trim()),
+        morDistrito: Boolean(lerGeo('mor', 'distrito')),
+        morConcelho: Boolean(lerGeo('mor', 'concelho')),
+        morFreguesia: Boolean(lerGeo('mor', 'freguesia')),
+        morRua: Boolean(document.getElementById('morRua').value.trim()),
         contacto1: contactos.length > 0,
         tipoEntidade: Boolean(lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade'))
       };
