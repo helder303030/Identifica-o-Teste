@@ -4400,33 +4400,463 @@
     ];
 
     // Onde aparece cada campo no ecrã (só campos da pessoa; o local da ocorrência fica só em português)
-    const LINGUA_ALVOS = {
-      nome: 'span[data-label-key="nome"]',
-      dataNasc: 'label[for="dataNasc"]',
-      idade: 'label[for="idade"]',
-      tipoDoc: 'label[for="tipoDocSelect"]',
-      numDoc: 'label[for="numDoc"]',
-      emissaoDoc: 'label[for="emissaoDoc"]',
-      validadeDoc: 'label[for="validadeDoc"]',
-      pai: 'label[for="pai"]',
-      mae: 'label[for="mae"]',
-      nif: 'span[data-label-key="nif"]',
-      niss: 'label[for="niss"]',
-      utente: 'label[for="utente"]',
-      profissao: 'label[for="profissao"]',
-      situacaoProfissional: 'label[for="situacaoProfSelect"]',
-      habilitacoes: 'label[for="habilitacoesSelect"]',
-      estadoCivil: 'label[for="estadoCivilSelect"]',
-      naturalidade: 'span[data-label-key="naturalidade"]',
-      morada: 'span[data-label-key="morada"]',
-      morRua: 'label[for="morRua"]',
-      morPorta: 'label[for="morPorta"]',
-      morCP: 'label[for="morCP"]',
-      contactos: '.sec-contactos > .card-title > span.so-pessoa'
-    };
+    // [chave, onde aparece, modo (pessoa/empresa/animal), tradução a usar (se for igual a outra)]
+    const LINGUA_ALVOS = [
+      ['nome', 'span[data-label-key="nome"]', 'so-pessoa'],
+      ['dataNasc', 'label[for="dataNasc"]', 'so-pessoa'],
+      ['idade', 'label[for="idade"]', 'so-pessoa'],
+      ['tipoDoc', 'label[for="tipoDocSelect"]', 'so-pessoa'],
+      ['numDoc', 'label[for="numDoc"]', 'so-pessoa'],
+      ['emissaoDoc', 'label[for="emissaoDoc"]', 'so-pessoa'],
+      ['validadeDoc', 'label[for="validadeDoc"]', 'so-pessoa'],
+      ['pai', 'label[for="pai"]', 'so-pessoa'],
+      ['mae', 'label[for="mae"]', 'so-pessoa'],
+      ['nif', 'span[data-label-key="nif"]', 'so-pessoa'],
+      ['niss', 'label[for="niss"]', 'so-pessoa'],
+      ['utente', 'label[for="utente"]', 'so-pessoa'],
+      ['profissao', 'label[for="profissao"]', 'so-pessoa'],
+      ['situacaoProfissional', 'label[for="situacaoProfSelect"]', 'so-pessoa'],
+      ['habilitacoes', 'label[for="habilitacoesSelect"]', 'so-pessoa'],
+      ['estadoCivil', 'label[for="estadoCivilSelect"]', 'so-pessoa'],
+      ['naturalidade', 'span[data-label-key="naturalidade"]', 'so-pessoa'],
+      ['morada', 'span[data-label-key="morada"]', 'so-pessoa'],
+      ['morRua', 'label[for="morRua"]', 'so-pessoa'],
+      ['morPorta', 'label[for="morPorta"]', 'so-pessoa'],
+      ['morCP', 'label[for="morCP"]', 'so-pessoa'],
+      ['contactos', '.sec-contactos > .card-title > span.so-pessoa', 'so-pessoa'],
+      // Empresa / entidade (perguntas ao representante)
+      ['entNome', 'label[for="nome"] > span.so-entidade', 'so-entidade'],
+      ['entTipo', 'label[for="tipoEntidadeSelect"]', 'so-entidade'],
+      ['entNif', 'label[for="nif"] > span.so-entidade', 'so-entidade'],
+      ['entCae', 'label[for="entCae"]', 'so-entidade'],
+      ['entMorada', '.sec-morada > .card-title span.so-entidade', 'so-entidade'],
+      ['entContactos', '.sec-contactos > .card-title > span.so-entidade', 'so-entidade'],
+      ['repNome', 'label[for="entRepNome"]', 'so-entidade', 'nome'],
+      ['repCargo', 'label[for="entRepCargo"]', 'so-entidade'],
+      ['repTipoDoc', 'label[for="entRepTipoDoc"]', 'so-entidade', 'tipoDoc'],
+      ['repNumDoc', 'label[for="entRepNumDoc"]', 'so-entidade', 'numDoc'],
+      ['repContacto', 'label[for="entRepContacto"]', 'so-entidade', 'telefone'],
+      // Animal (perguntas ao dono / detentor)
+      ['animNome', 'label[for="nome"] > span.so-animal', 'so-animal'],
+      ['animEspecie', 'label[for="animEspecieSelect"]', 'so-animal'],
+      ['animChip', 'label[for="animChip"]', 'so-animal'],
+      ['animRaca', 'label[for="animRacaSelect"]', 'so-animal'],
+      ['animLicenca', 'label[for="animLicenca"]', 'so-animal'],
+      ['animSeguradora', 'label[for="animSeguradora"]', 'so-animal'],
+      ['animApolice', 'label[for="animApolice"]', 'so-animal'],
+      ['animSexo', 'label[for="animSexo"]', 'so-animal'],
+      ['animEsterilizado', 'label[for="animEsterilizado"]', 'so-animal'],
+      ['animIdade', 'label[for="animIdade"]', 'so-animal'],
+      ['animCor', 'label[for="animCor"]', 'so-animal'],
+      ['animVacina', 'label[for="animVacina"]', 'so-animal'],
+      ['tutorNome', 'label[for="tutorNome"]', 'so-animal'],
+      ['tutorTipoDoc', 'label[for="tutorTipoDoc"]', 'so-animal', 'tipoDoc'],
+      ['tutorNumDoc', 'label[for="tutorNumDoc"]', 'so-animal', 'numDoc'],
+      ['tutorContacto', 'label[for="tutorContacto"]', 'so-animal', 'telefone'],
+      ['tutorMorada', 'label[for="tutorMorada"]', 'so-animal', 'morada']
+    ];
 
     // [nome do campo, pergunta feita à pessoa] — perguntas na voz do agente, de forma educada
     const LINGUA_TR = {
+      entNome: {
+        pt: ["Nome da empresa", "Qual é o nome da empresa ou entidade?"],
+        en: ["Company name", "What is the name of the company or organisation?"],
+        fr: ["Nom de l'entreprise", "Quel est le nom de l'entreprise ou de l'organisme ?"],
+        es: ["Nombre de la empresa", "¿Cuál es el nombre de la empresa o entidad?"],
+        de: ["Firmenname", "Wie heißt die Firma oder Organisation?"],
+        it: ["Nome dell'azienda", "Qual è il nome dell'azienda o dell'ente?"],
+        zh: ["公司名称", "公司或机构的名称是什么？"],
+        ja: ["会社名", "会社または団体の名前は何ですか？"],
+        hi: ["कंपनी का नाम", "कंपनी या संस्था का नाम क्या है?"],
+        ur: ["کمپنی کا نام", "کمپنی یا ادارے کا نام کیا ہے؟"],
+        pa: ["ਕੰਪਨੀ ਦਾ ਨਾਮ", "ਕੰਪਨੀ ਜਾਂ ਸੰਸਥਾ ਦਾ ਨਾਮ ਕੀ ਹੈ?"],
+        ne: ["कम्पनीको नाम", "कम्पनी वा संस्थाको नाम के हो?"],
+        bn: ["কোম্পানির নাম", "কোম্পানি বা প্রতিষ্ঠানের নাম কী?"],
+        uk: ["Назва компанії", "Як називається компанія чи організація?"],
+        ru: ["Название компании", "Как называется компания или организация?"],
+        ro: ["Denumirea firmei", "Care este denumirea firmei sau a instituției?"],
+        ar: ["اسم الشركة", "ما اسم الشركة أو الجهة؟"]
+      },
+      entTipo: {
+        pt: ["Tipo de entidade", "Que tipo de empresa ou entidade é?"],
+        en: ["Type of organisation", "What type of company or organisation is it?"],
+        fr: ["Type d'organisme", "De quel type d'entreprise ou d'organisme s'agit-il ?"],
+        es: ["Tipo de entidad", "¿Qué tipo de empresa o entidad es?"],
+        de: ["Art der Organisation", "Was für ein Unternehmen oder eine Organisation ist das?"],
+        it: ["Tipo di ente", "Che tipo di azienda o ente è?"],
+        zh: ["机构类型", "这是什么类型的公司或机构？"],
+        ja: ["団体の種類", "どのような種類の会社または団体ですか？"],
+        hi: ["संस्था का प्रकार", "यह किस प्रकार की कंपनी या संस्था है?"],
+        ur: ["ادارے کی قسم", "یہ کس قسم کی کمپنی یا ادارہ ہے؟"],
+        pa: ["ਸੰਸਥਾ ਦੀ ਕਿਸਮ", "ਇਹ ਕਿਸ ਤਰ੍ਹਾਂ ਦੀ ਕੰਪਨੀ ਜਾਂ ਸੰਸਥਾ ਹੈ?"],
+        ne: ["संस्थाको प्रकार", "यो कस्तो प्रकारको कम्पनी वा संस्था हो?"],
+        bn: ["প্রতিষ্ঠানের ধরন", "এটি কোন ধরনের কোম্পানি বা প্রতিষ্ঠান?"],
+        uk: ["Тип організації", "Який це тип компанії чи організації?"],
+        ru: ["Тип организации", "Какой это тип компании или организации?"],
+        ro: ["Tipul entității", "Ce tip de firmă sau instituție este?"],
+        ar: ["نوع الجهة", "ما نوع الشركة أو الجهة؟"]
+      },
+      entNif: {
+        pt: ["NIF da empresa", "Qual é o número de contribuinte (NIF) da empresa?"],
+        en: ["Company tax number", "What is the company's tax number (NIF)?"],
+        fr: ["Numéro fiscal de l'entreprise", "Quel est le numéro fiscal (NIF) de l'entreprise ?"],
+        es: ["NIF de la empresa", "¿Cuál es el número fiscal (NIF) de la empresa?"],
+        de: ["Steuernummer der Firma", "Wie lautet die Steuernummer (NIF) der Firma?"],
+        it: ["Codice fiscale dell'azienda", "Qual è il codice fiscale (NIF) dell'azienda?"],
+        zh: ["公司税号", "公司的税号（NIF）是多少？"],
+        ja: ["会社の納税者番号", "会社の納税者番号（NIF）は何ですか？"],
+        hi: ["कंपनी की कर संख्या", "कंपनी की कर संख्या (NIF) क्या है?"],
+        ur: ["کمپنی کا ٹیکس نمبر", "کمپنی کا ٹیکس نمبر (NIF) کیا ہے؟"],
+        pa: ["ਕੰਪਨੀ ਦਾ ਟੈਕਸ ਨੰਬਰ", "ਕੰਪਨੀ ਦਾ ਟੈਕਸ ਨੰਬਰ (NIF) ਕੀ ਹੈ?"],
+        ne: ["कम्पनीको कर नम्बर", "कम्पनीको कर नम्बर (NIF) के हो?"],
+        bn: ["কোম্পানির কর নম্বর", "কোম্পানির কর নম্বর (NIF) কত?"],
+        uk: ["Податковий номер компанії", "Який податковий номер (NIF) компанії?"],
+        ru: ["Налоговый номер компании", "Какой налоговый номер (NIF) у компании?"],
+        ro: ["Codul fiscal al firmei", "Care este codul fiscal (NIF) al firmei?"],
+        ar: ["الرقم الضريبي للشركة", "ما الرقم الضريبي (NIF) للشركة؟"]
+      },
+      entCae: {
+        pt: ["Atividade principal", "Qual é a atividade principal da empresa?"],
+        en: ["Main activity", "What is the company's main activity?"],
+        fr: ["Activité principale", "Quelle est l'activité principale de l'entreprise ?"],
+        es: ["Actividad principal", "¿Cuál es la actividad principal de la empresa?"],
+        de: ["Haupttätigkeit", "Was ist die Haupttätigkeit der Firma?"],
+        it: ["Attività principale", "Qual è l'attività principale dell'azienda?"],
+        zh: ["主要业务", "公司的主要业务是什么？"],
+        ja: ["主な事業", "会社の主な事業は何ですか？"],
+        hi: ["मुख्य गतिविधि", "कंपनी का मुख्य काम क्या है?"],
+        ur: ["بنیادی سرگرمی", "کمپنی کا بنیادی کام کیا ہے؟"],
+        pa: ["ਮੁੱਖ ਕੰਮ", "ਕੰਪਨੀ ਦਾ ਮੁੱਖ ਕੰਮ ਕੀ ਹੈ?"],
+        ne: ["मुख्य काम", "कम्पनीको मुख्य काम के हो?"],
+        bn: ["প্রধান কার্যক্রম", "কোম্পানির প্রধান কাজ কী?"],
+        uk: ["Основна діяльність", "Яка основна діяльність компанії?"],
+        ru: ["Основная деятельность", "Чем в основном занимается компания?"],
+        ro: ["Activitatea principală", "Care este activitatea principală a firmei?"],
+        ar: ["النشاط الرئيسي", "ما النشاط الرئيسي للشركة؟"]
+      },
+      entMorada: {
+        pt: ["Morada da sede", "Qual é a morada da sede da empresa?"],
+        en: ["Head office address", "What is the address of the company's head office?"],
+        fr: ["Siège social", "Quelle est l'adresse du siège de l'entreprise ?"],
+        es: ["Domicilio social", "¿Cuál es la dirección de la sede de la empresa?"],
+        de: ["Firmensitz", "Wie lautet die Adresse des Firmensitzes?"],
+        it: ["Sede legale", "Qual è l'indirizzo della sede dell'azienda?"],
+        zh: ["公司总部地址", "公司总部的地址是什么？"],
+        ja: ["本社所在地", "会社の本社の住所はどこですか？"],
+        hi: ["मुख्यालय का पता", "कंपनी के मुख्यालय का पता क्या है?"],
+        ur: ["ہیڈ آفس کا پتہ", "کمپنی کے ہیڈ آفس کا پتہ کیا ہے؟"],
+        pa: ["ਮੁੱਖ ਦਫ਼ਤਰ ਦਾ ਪਤਾ", "ਕੰਪਨੀ ਦੇ ਮੁੱਖ ਦਫ਼ਤਰ ਦਾ ਪਤਾ ਕੀ ਹੈ?"],
+        ne: ["मुख्य कार्यालयको ठेगाना", "कम्पनीको मुख्य कार्यालयको ठेगाना के हो?"],
+        bn: ["প্রধান কার্যালয়ের ঠিকানা", "কোম্পানির প্রধান কার্যালয়ের ঠিকানা কী?"],
+        uk: ["Юридична адреса", "Яка адреса головного офісу компанії?"],
+        ru: ["Юридический адрес", "Какой адрес головного офиса компании?"],
+        ro: ["Sediul social", "Care este adresa sediului firmei?"],
+        ar: ["عنوان المقر", "ما عنوان المقر الرئيسي للشركة؟"]
+      },
+      entContactos: {
+        pt: ["Contactos da empresa", "Qual é o telefone e o email da empresa?"],
+        en: ["Company contacts", "What is the company's phone number and email?"],
+        fr: ["Coordonnées de l'entreprise", "Quel est le téléphone et l'e-mail de l'entreprise ?"],
+        es: ["Contactos de la empresa", "¿Cuál es el teléfono y el correo electrónico de la empresa?"],
+        de: ["Kontakt der Firma", "Wie lauten die Telefonnummer und die E-Mail-Adresse der Firma?"],
+        it: ["Contatti dell'azienda", "Qual è il telefono e l'e-mail dell'azienda?"],
+        zh: ["公司联系方式", "公司的电话和电子邮箱是什么？"],
+        ja: ["会社の連絡先", "会社の電話番号とメールアドレスを教えてください。"],
+        hi: ["कंपनी का संपर्क", "कंपनी का फ़ोन नंबर और ईमेल क्या है?"],
+        ur: ["کمپنی کا رابطہ", "کمپنی کا فون نمبر اور ای میل کیا ہے؟"],
+        pa: ["ਕੰਪਨੀ ਦਾ ਸੰਪਰਕ", "ਕੰਪਨੀ ਦਾ ਫ਼ੋਨ ਨੰਬਰ ਅਤੇ ਈਮੇਲ ਕੀ ਹੈ?"],
+        ne: ["कम्पनीको सम्पर्क", "कम्पनीको फोन नम्बर र इमेल के हो?"],
+        bn: ["কোম্পানির যোগাযোগ", "কোম্পানির ফোন নম্বর ও ইমেইল কী?"],
+        uk: ["Контакти компанії", "Який телефон і електронна пошта компанії?"],
+        ru: ["Контакты компании", "Какой телефон и электронная почта компании?"],
+        ro: ["Contactele firmei", "Care este telefonul și e-mailul firmei?"],
+        ar: ["بيانات اتصال الشركة", "ما رقم هاتف الشركة وبريدها الإلكتروني؟"]
+      },
+      repCargo: {
+        pt: ["Cargo ou função", "Qual é o seu cargo ou função na empresa?"],
+        en: ["Position", "What is your position or role in the company?"],
+        fr: ["Fonction", "Quelle est votre fonction dans l'entreprise ?"],
+        es: ["Cargo", "¿Cuál es su cargo o función en la empresa?"],
+        de: ["Funktion", "Welche Position oder Funktion haben Sie in der Firma?"],
+        it: ["Ruolo", "Qual è il suo ruolo o la sua funzione nell'azienda?"],
+        zh: ["职务", "您在公司担任什么职务？"],
+        ja: ["役職", "会社での役職は何ですか？"],
+        hi: ["पद", "कंपनी में आपका पद या भूमिका क्या है?"],
+        ur: ["عہدہ", "کمپنی میں آپ کا عہدہ یا کام کیا ہے؟"],
+        pa: ["ਅਹੁਦਾ", "ਕੰਪਨੀ ਵਿੱਚ ਤੁਹਾਡਾ ਅਹੁਦਾ ਜਾਂ ਕੰਮ ਕੀ ਹੈ?"],
+        ne: ["पद", "कम्पनीमा तपाईंको पद वा भूमिका के हो?"],
+        bn: ["পদ", "কোম্পানিতে আপনার পদ বা দায়িত্ব কী?"],
+        uk: ["Посада", "Яка ваша посада або роль у компанії?"],
+        ru: ["Должность", "Какая у вас должность в компании?"],
+        ro: ["Funcția", "Ce funcție aveți în firmă?"],
+        ar: ["المنصب", "ما منصبك أو دورك في الشركة؟"]
+      },
+      telefone: {
+        pt: ["Telefone", "Qual é o seu número de telemóvel?"],
+        en: ["Phone", "What is your mobile phone number?"],
+        fr: ["Téléphone", "Quel est votre numéro de portable ?"],
+        es: ["Teléfono", "¿Cuál es su número de móvil?"],
+        de: ["Telefon", "Wie lautet Ihre Handynummer?"],
+        it: ["Telefono", "Qual è il suo numero di cellulare?"],
+        zh: ["电话", "您的手机号码是多少？"],
+        ja: ["電話番号", "携帯電話の番号を教えてください。"],
+        hi: ["फ़ोन", "आपका मोबाइल नंबर क्या है?"],
+        ur: ["فون", "آپ کا موبائل نمبر کیا ہے؟"],
+        pa: ["ਫ਼ੋਨ", "ਤੁਹਾਡਾ ਮੋਬਾਈਲ ਨੰਬਰ ਕੀ ਹੈ?"],
+        ne: ["फोन", "तपाईंको मोबाइल नम्बर के हो?"],
+        bn: ["ফোন", "আপনার মোবাইল নম্বর কত?"],
+        uk: ["Телефон", "Який ваш номер мобільного телефону?"],
+        ru: ["Телефон", "Какой ваш номер мобильного телефона?"],
+        ro: ["Telefon", "Care este numărul dumneavoastră de telefon mobil?"],
+        ar: ["الهاتف", "ما رقم هاتفك المحمول؟"]
+      },
+      animNome: {
+        pt: ["Nome do animal", "Como se chama o animal?"],
+        en: ["Animal's name", "What is the animal's name?"],
+        fr: ["Nom de l'animal", "Comment s'appelle l'animal ?"],
+        es: ["Nombre del animal", "¿Cómo se llama el animal?"],
+        de: ["Name des Tieres", "Wie heißt das Tier?"],
+        it: ["Nome dell'animale", "Come si chiama l'animale?"],
+        zh: ["动物名字", "这只动物叫什么名字？"],
+        ja: ["動物の名前", "その動物の名前は何ですか？"],
+        hi: ["जानवर का नाम", "इस जानवर का नाम क्या है?"],
+        ur: ["جانور کا نام", "اس جانور کا نام کیا ہے؟"],
+        pa: ["ਜਾਨਵਰ ਦਾ ਨਾਮ", "ਇਸ ਜਾਨਵਰ ਦਾ ਨਾਮ ਕੀ ਹੈ?"],
+        ne: ["जनावरको नाम", "यो जनावरको नाम के हो?"],
+        bn: ["প্রাণীর নাম", "প্রাণীটির নাম কী?"],
+        uk: ["Кличка тварини", "Як звати тварину?"],
+        ru: ["Кличка животного", "Как зовут животное?"],
+        ro: ["Numele animalului", "Cum se numește animalul?"],
+        ar: ["اسم الحيوان", "ما اسم الحيوان؟"]
+      },
+      animEspecie: {
+        pt: ["Espécie", "Que animal é? Cão, gato ou outro?"],
+        en: ["Species", "What kind of animal is it? A dog, a cat or another?"],
+        fr: ["Espèce", "Quel animal est-ce ? Un chien, un chat ou autre ?"],
+        es: ["Especie", "¿Qué animal es? ¿Perro, gato u otro?"],
+        de: ["Tierart", "Was für ein Tier ist das? Hund, Katze oder ein anderes?"],
+        it: ["Specie", "Che animale è? Cane, gatto o altro?"],
+        zh: ["种类", "这是什么动物？狗、猫还是其他？"],
+        ja: ["種類", "何の動物ですか？犬、猫、それとも他の動物ですか？"],
+        hi: ["प्रजाति", "यह कौन सा जानवर है? कुत्ता, बिल्ली या कोई और?"],
+        ur: ["قسم", "یہ کون سا جانور ہے؟ کتا، بلی یا کوئی اور؟"],
+        pa: ["ਕਿਸਮ", "ਇਹ ਕਿਹੜਾ ਜਾਨਵਰ ਹੈ? ਕੁੱਤਾ, ਬਿੱਲੀ ਜਾਂ ਕੋਈ ਹੋਰ?"],
+        ne: ["प्रजाति", "यो कुन जनावर हो? कुकुर, बिरालो वा अरू?"],
+        bn: ["প্রজাতি", "এটি কোন প্রাণী? কুকুর, বিড়াল নাকি অন্য কিছু?"],
+        uk: ["Вид", "Яка це тварина? Собака, кіт чи інша?"],
+        ru: ["Вид", "Какое это животное? Собака, кошка или другое?"],
+        ro: ["Specia", "Ce animal este? Câine, pisică sau altul?"],
+        ar: ["النوع", "ما نوع الحيوان؟ كلب أم قطة أم غير ذلك؟"]
+      },
+      animChip: {
+        pt: ["Microchip", "O animal tem microchip? Sabe o número?"],
+        en: ["Microchip", "Does the animal have a microchip? Do you know the number?"],
+        fr: ["Puce électronique", "L'animal est-il pucé ? Connaissez-vous le numéro ?"],
+        es: ["Microchip", "¿El animal tiene microchip? ¿Sabe el número?"],
+        de: ["Mikrochip", "Hat das Tier einen Mikrochip? Kennen Sie die Nummer?"],
+        it: ["Microchip", "L'animale ha il microchip? Conosce il numero?"],
+        zh: ["芯片", "这只动物有芯片吗？您知道芯片号码吗？"],
+        ja: ["マイクロチップ", "マイクロチップは入っていますか？番号はわかりますか？"],
+        hi: ["माइक्रोचिप", "क्या जानवर में माइक्रोचिप है? क्या आपको उसका नंबर पता है?"],
+        ur: ["مائیکروچپ", "کیا جانور میں مائیکروچپ ہے؟ کیا آپ کو اس کا نمبر معلوم ہے؟"],
+        pa: ["ਮਾਈਕ੍ਰੋਚਿੱਪ", "ਕੀ ਜਾਨਵਰ ਵਿੱਚ ਮਾਈਕ੍ਰੋਚਿੱਪ ਹੈ? ਕੀ ਤੁਹਾਨੂੰ ਉਸਦਾ ਨੰਬਰ ਪਤਾ ਹੈ?"],
+        ne: ["माइक्रोचिप", "जनावरमा माइक्रोचिप छ? तपाईंलाई त्यसको नम्बर थाहा छ?"],
+        bn: ["মাইক্রোচিপ", "প্রাণীটির কি মাইক্রোচিপ আছে? আপনি কি নম্বরটি জানেন?"],
+        uk: ["Мікрочип", "Тварина має мікрочип? Ви знаєте номер?"],
+        ru: ["Микрочип", "У животного есть микрочип? Вы знаете номер?"],
+        ro: ["Microcip", "Animalul are microcip? Știți numărul?"],
+        ar: ["الشريحة الإلكترونية", "هل لدى الحيوان شريحة إلكترونية؟ هل تعرف رقمها؟"]
+      },
+      animRaca: {
+        pt: ["Raça", "De que raça é o animal?"],
+        en: ["Breed", "What breed is the animal?"],
+        fr: ["Race", "De quelle race est l'animal ?"],
+        es: ["Raza", "¿De qué raza es el animal?"],
+        de: ["Rasse", "Welche Rasse ist das Tier?"],
+        it: ["Razza", "Di che razza è l'animale?"],
+        zh: ["品种", "这只动物是什么品种？"],
+        ja: ["品種", "動物の品種は何ですか？"],
+        hi: ["नस्ल", "यह जानवर किस नस्ल का है?"],
+        ur: ["نسل", "یہ جانور کس نسل کا ہے؟"],
+        pa: ["ਨਸਲ", "ਇਹ ਜਾਨਵਰ ਕਿਸ ਨਸਲ ਦਾ ਹੈ?"],
+        ne: ["जात", "यो जनावर कुन जातको हो?"],
+        bn: ["জাত", "প্রাণীটি কোন জাতের?"],
+        uk: ["Порода", "Якої породи тварина?"],
+        ru: ["Порода", "Какой породы животное?"],
+        ro: ["Rasa", "Ce rasă este animalul?"],
+        ar: ["السلالة", "ما سلالة الحيوان؟"]
+      },
+      animLicenca: {
+        pt: ["Licença de detenção", "Tem licença para ter este animal? Qual é o número?"],
+        en: ["Ownership licence", "Do you have a licence to keep this animal? What is the number?"],
+        fr: ["Permis de détention", "Avez-vous un permis de détention pour cet animal ? Quel est le numéro ?"],
+        es: ["Licencia de tenencia", "¿Tiene licencia para tener este animal? ¿Cuál es el número?"],
+        de: ["Haltererlaubnis", "Haben Sie eine Erlaubnis für die Haltung dieses Tieres? Wie lautet die Nummer?"],
+        it: ["Licenza di detenzione", "Ha la licenza per tenere questo animale? Qual è il numero?"],
+        zh: ["饲养许可证", "您有饲养这只动物的许可证吗？号码是多少？"],
+        ja: ["飼育許可証", "この動物の飼育許可証はありますか？番号は何ですか？"],
+        hi: ["पालन लाइसेंस", "क्या आपके पास इस जानवर को रखने का लाइसेंस है? उसका नंबर क्या है?"],
+        ur: ["رکھنے کا لائسنس", "کیا آپ کے پاس اس جانور کو رکھنے کا لائسنس ہے؟ اس کا نمبر کیا ہے؟"],
+        pa: ["ਰੱਖਣ ਦਾ ਲਾਇਸੈਂਸ", "ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਇਸ ਜਾਨਵਰ ਨੂੰ ਰੱਖਣ ਦਾ ਲਾਇਸੈਂਸ ਹੈ? ਉਸਦਾ ਨੰਬਰ ਕੀ ਹੈ?"],
+        ne: ["पाल्ने अनुमतिपत्र", "तपाईंसँग यो जनावर पाल्ने अनुमतिपत्र छ? त्यसको नम्बर के हो?"],
+        bn: ["পালনের লাইসেন্স", "এই প্রাণীটি রাখার লাইসেন্স কি আপনার আছে? নম্বর কত?"],
+        uk: ["Дозвіл на утримання", "У вас є дозвіл на утримання цієї тварини? Який номер?"],
+        ru: ["Разрешение на содержание", "У вас есть разрешение на содержание этого животного? Какой номер?"],
+        ro: ["Licență de deținere", "Aveți licență de deținere pentru acest animal? Care este numărul?"],
+        ar: ["رخصة الاقتناء", "هل لديك رخصة لاقتناء هذا الحيوان؟ ما رقمها؟"]
+      },
+      animSeguradora: {
+        pt: ["Seguro", "O animal tem seguro? De que companhia?"],
+        en: ["Insurance", "Is the animal insured? With which company?"],
+        fr: ["Assurance", "L'animal est-il assuré ? Auprès de quelle compagnie ?"],
+        es: ["Seguro", "¿El animal tiene seguro? ¿Con qué compañía?"],
+        de: ["Versicherung", "Ist das Tier versichert? Bei welcher Gesellschaft?"],
+        it: ["Assicurazione", "L'animale è assicurato? Con quale compagnia?"],
+        zh: ["保险", "这只动物有保险吗？是哪家保险公司？"],
+        ja: ["保険", "動物に保険はかけていますか？どの保険会社ですか？"],
+        hi: ["बीमा", "क्या जानवर का बीमा है? किस कंपनी से?"],
+        ur: ["بیمہ", "کیا جانور کا بیمہ ہے؟ کس کمپنی سے؟"],
+        pa: ["ਬੀਮਾ", "ਕੀ ਜਾਨਵਰ ਦਾ ਬੀਮਾ ਹੈ? ਕਿਸ ਕੰਪਨੀ ਤੋਂ?"],
+        ne: ["बीमा", "जनावरको बीमा छ? कुन कम्पनीमा?"],
+        bn: ["বীমা", "প্রাণীটির কি বীমা আছে? কোন কোম্পানির?"],
+        uk: ["Страхування", "Тварина застрахована? У якій компанії?"],
+        ru: ["Страховка", "Животное застраховано? В какой компании?"],
+        ro: ["Asigurare", "Animalul este asigurat? La ce companie?"],
+        ar: ["التأمين", "هل الحيوان مؤمَّن عليه؟ لدى أي شركة؟"]
+      },
+      animApolice: {
+        pt: ["N.º da apólice", "Qual é o número da apólice do seguro?"],
+        en: ["Policy number", "What is the insurance policy number?"],
+        fr: ["Numéro de police", "Quel est le numéro de la police d'assurance ?"],
+        es: ["Número de póliza", "¿Cuál es el número de la póliza del seguro?"],
+        de: ["Policennummer", "Wie lautet die Nummer der Versicherungspolice?"],
+        it: ["Numero di polizza", "Qual è il numero della polizza assicurativa?"],
+        zh: ["保单号", "保险单号码是多少？"],
+        ja: ["証券番号", "保険証券の番号は何ですか？"],
+        hi: ["पॉलिसी नंबर", "बीमा पॉलिसी का नंबर क्या है?"],
+        ur: ["پالیسی نمبر", "بیمہ پالیسی کا نمبر کیا ہے؟"],
+        pa: ["ਪਾਲਿਸੀ ਨੰਬਰ", "ਬੀਮਾ ਪਾਲਿਸੀ ਦਾ ਨੰਬਰ ਕੀ ਹੈ?"],
+        ne: ["पोलिसी नम्बर", "बीमा पोलिसीको नम्बर के हो?"],
+        bn: ["পলিসি নম্বর", "বীমা পলিসির নম্বর কত?"],
+        uk: ["Номер поліса", "Який номер страхового поліса?"],
+        ru: ["Номер полиса", "Какой номер страхового полиса?"],
+        ro: ["Numărul poliței", "Care este numărul poliței de asigurare?"],
+        ar: ["رقم البوليصة", "ما رقم بوليصة التأمين؟"]
+      },
+      animSexo: {
+        pt: ["Sexo", "O animal é macho ou fêmea?"],
+        en: ["Sex", "Is the animal male or female?"],
+        fr: ["Sexe", "L'animal est-il un mâle ou une femelle ?"],
+        es: ["Sexo", "¿El animal es macho o hembra?"],
+        de: ["Geschlecht", "Ist das Tier männlich oder weiblich?"],
+        it: ["Sesso", "L'animale è maschio o femmina?"],
+        zh: ["性别", "这只动物是公的还是母的？"],
+        ja: ["性別", "オスですか、メスですか？"],
+        hi: ["लिंग", "यह जानवर नर है या मादा?"],
+        ur: ["جنس", "یہ جانور نر ہے یا مادہ؟"],
+        pa: ["ਲਿੰਗ", "ਇਹ ਜਾਨਵਰ ਨਰ ਹੈ ਜਾਂ ਮਾਦਾ?"],
+        ne: ["लिङ्ग", "यो जनावर भाले हो कि पोथी?"],
+        bn: ["লিঙ্গ", "প্রাণীটি পুরুষ না স্ত্রী?"],
+        uk: ["Стать", "Тварина самець чи самка?"],
+        ru: ["Пол", "Животное самец или самка?"],
+        ro: ["Sexul", "Animalul este mascul sau femelă?"],
+        ar: ["الجنس", "هل الحيوان ذكر أم أنثى؟"]
+      },
+      animEsterilizado: {
+        pt: ["Esterilizado", "O animal está esterilizado (castrado)?"],
+        en: ["Neutered", "Is the animal neutered or spayed?"],
+        fr: ["Stérilisé", "L'animal est-il stérilisé (castré) ?"],
+        es: ["Esterilizado", "¿El animal está esterilizado (castrado)?"],
+        de: ["Kastriert", "Ist das Tier kastriert oder sterilisiert?"],
+        it: ["Sterilizzato", "L'animale è sterilizzato (castrato)?"],
+        zh: ["绝育", "这只动物做过绝育吗？"],
+        ja: ["去勢・避妊", "去勢・避妊手術はしていますか？"],
+        hi: ["नसबंदी", "क्या जानवर की नसबंदी हुई है?"],
+        ur: ["نس بندی", "کیا جانور کی نس بندی ہوئی ہے؟"],
+        pa: ["ਨਸਬੰਦੀ", "ਕੀ ਜਾਨਵਰ ਦੀ ਨਸਬੰਦੀ ਹੋਈ ਹੈ?"],
+        ne: ["बन्ध्याकरण", "जनावरको बन्ध्याकरण गरिएको छ?"],
+        bn: ["বন্ধ্যাকরণ", "প্রাণীটির কি বন্ধ্যাকরণ করা হয়েছে?"],
+        uk: ["Стерилізація", "Тварина стерилізована (кастрована)?"],
+        ru: ["Стерилизация", "Животное стерилизовано (кастрировано)?"],
+        ro: ["Sterilizat", "Animalul este sterilizat (castrat)?"],
+        ar: ["التعقيم", "هل الحيوان معقَّم (مخصي)؟"]
+      },
+      animIdade: {
+        pt: ["Idade do animal", "Que idade tem o animal? Sabe a data de nascimento?"],
+        en: ["Animal's age", "How old is the animal? Do you know its date of birth?"],
+        fr: ["Âge de l'animal", "Quel âge a l'animal ? Connaissez-vous sa date de naissance ?"],
+        es: ["Edad del animal", "¿Qué edad tiene el animal? ¿Sabe su fecha de nacimiento?"],
+        de: ["Alter des Tieres", "Wie alt ist das Tier? Kennen Sie sein Geburtsdatum?"],
+        it: ["Età dell'animale", "Quanti anni ha l'animale? Conosce la data di nascita?"],
+        zh: ["动物年龄", "这只动物几岁了？您知道它的出生日期吗？"],
+        ja: ["動物の年齢", "動物は何歳ですか？誕生日はわかりますか？"],
+        hi: ["जानवर की उम्र", "जानवर की उम्र कितनी है? क्या आपको उसकी जन्म तिथि पता है?"],
+        ur: ["جانور کی عمر", "جانور کی عمر کتنی ہے؟ کیا آپ کو اس کی تاریخ پیدائش معلوم ہے؟"],
+        pa: ["ਜਾਨਵਰ ਦੀ ਉਮਰ", "ਜਾਨਵਰ ਦੀ ਉਮਰ ਕਿੰਨੀ ਹੈ? ਕੀ ਤੁਹਾਨੂੰ ਉਸਦੀ ਜਨਮ ਮਿਤੀ ਪਤਾ ਹੈ?"],
+        ne: ["जनावरको उमेर", "जनावरको उमेर कति हो? तपाईंलाई यसको जन्म मिति थाहा छ?"],
+        bn: ["প্রাণীর বয়স", "প্রাণীটির বয়স কত? আপনি কি এর জন্ম তারিখ জানেন?"],
+        uk: ["Вік тварини", "Скільки років тварині? Ви знаєте дату народження?"],
+        ru: ["Возраст животного", "Сколько лет животному? Вы знаете дату рождения?"],
+        ro: ["Vârsta animalului", "Câți ani are animalul? Știți data nașterii?"],
+        ar: ["عمر الحيوان", "كم عمر الحيوان؟ هل تعرف تاريخ ولادته؟"]
+      },
+      animCor: {
+        pt: ["Cor", "De que cor é o animal?"],
+        en: ["Colour", "What colour is the animal?"],
+        fr: ["Couleur", "De quelle couleur est l'animal ?"],
+        es: ["Color", "¿De qué color es el animal?"],
+        de: ["Farbe", "Welche Farbe hat das Tier?"],
+        it: ["Colore", "Di che colore è l'animale?"],
+        zh: ["毛色", "这只动物是什么颜色？"],
+        ja: ["毛色", "動物の毛の色は何色ですか？"],
+        hi: ["रंग", "जानवर का रंग क्या है?"],
+        ur: ["رنگ", "جانور کا رنگ کیا ہے؟"],
+        pa: ["ਰੰਗ", "ਜਾਨਵਰ ਦਾ ਰੰਗ ਕੀ ਹੈ?"],
+        ne: ["रङ", "जनावरको रङ कस्तो छ?"],
+        bn: ["রং", "প্রাণীটির রং কী?"],
+        uk: ["Колір", "Якого кольору тварина?"],
+        ru: ["Окрас", "Какого цвета животное?"],
+        ro: ["Culoarea", "Ce culoare are animalul?"],
+        ar: ["اللون", "ما لون الحيوان؟"]
+      },
+      animVacina: {
+        pt: ["Vacina antirrábica", "Quando foi a última vacina contra a raiva?"],
+        en: ["Rabies vaccine", "When was the last rabies vaccination?"],
+        fr: ["Vaccin antirabique", "Quand a eu lieu le dernier vaccin contre la rage ?"],
+        es: ["Vacuna antirrábica", "¿Cuándo fue la última vacuna contra la rabia?"],
+        de: ["Tollwutimpfung", "Wann war die letzte Tollwutimpfung?"],
+        it: ["Vaccino antirabbico", "Quando è stato fatto l'ultimo vaccino contro la rabbia?"],
+        zh: ["狂犬疫苗", "最近一次狂犬疫苗是什么时候打的？"],
+        ja: ["狂犬病ワクチン", "最後に狂犬病の予防接種をしたのはいつですか？"],
+        hi: ["रेबीज़ टीका", "रेबीज़ का आखिरी टीका कब लगा था?"],
+        ur: ["ریبیز ویکسین", "ریبیز کی آخری ویکسین کب لگی تھی؟"],
+        pa: ["ਰੇਬੀਜ਼ ਟੀਕਾ", "ਰੇਬੀਜ਼ ਦਾ ਆਖਰੀ ਟੀਕਾ ਕਦੋਂ ਲੱਗਾ ਸੀ?"],
+        ne: ["रेबिज खोप", "रेबिजको अन्तिम खोप कहिले लगाइएको थियो?"],
+        bn: ["জলাতঙ্কের টিকা", "জলাতঙ্কের শেষ টিকা কবে দেওয়া হয়েছিল?"],
+        uk: ["Щеплення від сказу", "Коли було останнє щеплення від сказу?"],
+        ru: ["Прививка от бешенства", "Когда была последняя прививка от бешенства?"],
+        ro: ["Vaccin antirabic", "Când a fost făcut ultimul vaccin antirabic?"],
+        ar: ["لقاح داء الكلب", "متى كان آخر لقاح ضد داء الكلب؟"]
+      },
+      tutorNome: {
+        pt: ["Nome do dono", "O animal é seu? Qual é o seu nome completo?"],
+        en: ["Owner's name", "Is this animal yours? What is your full name?"],
+        fr: ["Nom du propriétaire", "Cet animal est-il à vous ? Quel est votre nom complet ?"],
+        es: ["Nombre del dueño", "¿El animal es suyo? ¿Cuál es su nombre completo?"],
+        de: ["Name des Halters", "Gehört das Tier Ihnen? Wie lautet Ihr vollständiger Name?"],
+        it: ["Nome del proprietario", "L'animale è suo? Qual è il suo nome e cognome?"],
+        zh: ["主人姓名", "这只动物是您的吗？您的全名是什么？"],
+        ja: ["飼い主の氏名", "この動物はあなたのですか？お名前（フルネーム）を教えてください。"],
+        hi: ["मालिक का नाम", "क्या यह जानवर आपका है? आपका पूरा नाम क्या है?"],
+        ur: ["مالک کا نام", "کیا یہ جانور آپ کا ہے؟ آپ کا پورا نام کیا ہے؟"],
+        pa: ["ਮਾਲਕ ਦਾ ਨਾਮ", "ਕੀ ਇਹ ਜਾਨਵਰ ਤੁਹਾਡਾ ਹੈ? ਤੁਹਾਡਾ ਪੂਰਾ ਨਾਮ ਕੀ ਹੈ?"],
+        ne: ["मालिकको नाम", "यो जनावर तपाईंको हो? तपाईंको पूरा नाम के हो?"],
+        bn: ["মালিকের নাম", "প্রাণীটি কি আপনার? আপনার পুরো নাম কী?"],
+        uk: ["Ім'я власника", "Це ваша тварина? Яке ваше повне ім'я?"],
+        ru: ["Имя владельца", "Это ваше животное? Как ваше полное имя?"],
+        ro: ["Numele proprietarului", "Animalul este al dumneavoastră? Care este numele dumneavoastră complet?"],
+        ar: ["اسم المالك", "هل هذا الحيوان لك؟ ما اسمك الكامل؟"]
+      },
       nome: {
         pt: ['Nome completo', 'Qual é o seu nome completo?'],
         en: ['Full name', 'What is your full name?'],
@@ -4861,7 +5291,7 @@
         btn.innerHTML = lg ? `${lg.f} ${escaparHtml(lg.n)}` : '🌐 Língua';
         btn.classList.toggle('ativa', !!lg);
       }
-      for (const [chave, sel] of Object.entries(LINGUA_ALVOS)) {
+      for (const [chave, sel, modo, trChave] of LINGUA_ALVOS) {
         document.querySelectorAll(sel).forEach(el => {
           const temBase = el.querySelector(':scope > .tr-base');
           if (!lg) {
@@ -4869,26 +5299,79 @@
             return;
           }
           if (!temBase) {
-            const orig = el.textContent.trim();
+            const orig = semIngles(el.textContent.trim());
             el.dataset.trOrig = orig;
             el.textContent = '';
             const base = document.createElement('span');
             base.className = 'tr-base';
-            base.textContent = orig.split(' / ')[0].trim();
+            base.textContent = orig;
             el.appendChild(base);
           }
-          let extra = el.querySelector(':scope > .tr-extra');
+          let extra = el.querySelector(`:scope > .tr-extra[data-chave="${chave}"]`);
           if (!extra) {
             extra = document.createElement('span');
-            extra.className = 'tr-extra so-pessoa';
+            extra.className = `tr-extra ${modo}`;
+            extra.dataset.chave = chave;
             el.appendChild(extra);
           }
-          const t = (LINGUA_TR[chave] || {})[lg.c];
+          const k = trChave || chave;
+          const t = (LINGUA_TR[k] || {})[lg.c];
           extra.innerHTML = t
-            ? `<span class="tr-lbl" lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(t[0])}</span><button type="button" class="tr-fala" title="Fazer a pergunta em ${escaparHtml(lg.pt)}" aria-label="Fazer a pergunta em ${escaparHtml(lg.pt)}" onclick="event.preventDefault(); event.stopPropagation(); perguntarCampo('${chave}')">🔊</button>`
+            ? `<span class="tr-lbl" lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(t[0])}</span><button type="button" class="tr-fala" title="Fazer a pergunta em ${escaparHtml(lg.pt)}" aria-label="Fazer a pergunta em ${escaparHtml(lg.pt)}" onclick="event.preventDefault(); event.stopPropagation(); perguntarCampo('${k}')">🔊</button>`
             : '';
         });
       }
+    }
+
+    // ===== Tirar o inglês do ecrã (os valores guardados não mudam) =====
+    const TERMOS_INGLES = [
+      'Full Name', 'Company Name', 'Date of Birth', 'Current Age', 'Document Type', 'Document Number', 'Issue Date', 'Expiry Date',
+      'Parentage — Father', 'Parentage — Mother', 'Parentage', 'Parents', 'Company Tax ID', 'Tax ID', 'Social Security No.', 'Health No.',
+      'Main Activity', 'Occupation', 'Employment Status', 'Education Level', 'Marital Status', 'Place of Birth', 'Origin', 'Country',
+      'District', 'Municipality', 'Parish', 'Street', 'Door No.', 'Floor & Unit', 'Postal Code', 'Full Address', 'Registered Office',
+      'Contacts', 'Contact 1', 'Contact 2', 'Identification', 'Role', 'Entity Type', 'Incident Date', 'Incident Time', 'Incident Location',
+      'Vehicle', 'License Plate', 'Plate Type', 'Brand', 'Model', 'Color', 'Insurance Company', 'Policy Number', 'Driving Licence No.',
+      'Driving Licence', 'Driver', 'Owner', 'Association Type', 'Citizen Card', 'Passport', 'Residence Permit', 'ID Card',
+      'Employed', 'Business Owner', 'Working Student', 'Student', 'Unemployed', 'Retired', 'No Occupation', 'No Schooling',
+      'Primary (4th Grade)', 'Lower Secondary (6th Grade)', 'Lower Secondary (9th Grade)', 'High School (12th Grade)',
+      'Vocational / Technical', "Bachelor's Degree", "Master's Degree", 'Doctorate (PhD)',
+      'Single', 'Married', 'Civil Union', 'Divorced', 'Separated', 'Widowed'
+    ].sort((a, b) => b.length - a.length);
+    const RE_INGLES = new RegExp('\\s*(?:/|—)\\s*(?:' + TERMOS_INGLES.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'g');
+    function semIngles(txt) {
+      if (!txt || typeof txt !== 'string' || !/[/—] [A-Z]/.test(txt)) return txt;
+      return txt.replace(RE_INGLES, '');
+    }
+    function limparInglesNo(no) {
+      if (no.nodeType === 3) {
+        const pai = no.parentNode;
+        if (!pai || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pai.nodeName)) return;
+        const novo = semIngles(no.nodeValue);
+        if (novo === no.nodeValue) return;
+        if (pai.nodeName === 'OPTION' && !pai.hasAttribute('value')) pai.setAttribute('value', pai.value);
+        no.nodeValue = novo;
+        return;
+      }
+      if (no.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(no.nodeName)) return;
+      if (no.hasAttribute && no.hasAttribute('placeholder')) {
+        const ph = no.getAttribute('placeholder'); const n2 = semIngles(ph);
+        if (n2 !== ph) no.setAttribute('placeholder', n2);
+      }
+      const w = document.createTreeWalker(no, NodeFilter.SHOW_TEXT);
+      const lista = [];
+      while (w.nextNode()) lista.push(w.currentNode);
+      lista.forEach(limparInglesNo);
+    }
+    function ligarSemIngles() {
+      limparInglesNo(document.body);
+      try {
+        new MutationObserver(muts => {
+          for (const m of muts) {
+            if (m.type === 'characterData') limparInglesNo(m.target);
+            else m.addedNodes.forEach(limparInglesNo);
+          }
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      } catch (e) {}
     }
 
     function abrirEscolherLingua() {
@@ -11103,7 +11586,7 @@
       }
 
       if (r.observacoes) linhas.push(`  - Observações: ${r.observacoes}`);
-      return linhas.filter(Boolean).join('\n');
+      return semIngles(linhas.filter(Boolean).join('\n'));
     }
 
     function textoPessoaIndividual(r, incluirCabecalhoOcorrencia = true) {
@@ -11165,7 +11648,7 @@
           r.titularVeiculo ? `  - Titular / Proprietário da viatura: ${r.titularVeiculo}` : '',
           r.observacoes ? `  - Observações: ${r.observacoes}` : ''
         );
-        return linhas.filter(Boolean).join('\n');
+        return semIngles(linhas.filter(Boolean).join('\n'));
       }
       if (r.tipoInterveniente === 'entidade') {
         const rep = [r.repNome, r.repCargo, [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '), r.repContacto ? `Contacto ${r.repContacto}` : ''].filter(Boolean).join(' — ');
@@ -11193,7 +11676,7 @@
             if (r.extras[ex.id]) linhas.push(`  - ${ex.label}: ${r.extras[ex.id]}`);
           }
         }
-        return linhas.filter(Boolean).join('\n');
+        return semIngles(linhas.filter(Boolean).join('\n'));
       }
 
       linhas.push(
@@ -11232,7 +11715,7 @@
         }
       }
       linhas.push(...linhasTextoForms(r));
-      return linhas.filter(Boolean).join('\n');
+      return semIngles(linhas.filter(Boolean).join('\n'));
     }
 
     function textoOcorrenciaAgrupada(membros) {
@@ -11918,7 +12401,7 @@
 
     function linhaHist(pergunta, resposta, extraClass = '') {
       if (!resposta) return '';
-      return `<div class="hist-linha ${extraClass}"><span class="hist-pergunta">${pergunta}:</span> ${resposta}</div>`;
+      return `<div class="hist-linha ${extraClass}"><span class="hist-pergunta">${pergunta}:</span> ${semIngles(String(resposta))}</div>`;
     }
 
     function renderizarCardPessoaHTML(r, mostrarContextoOcorrencia = true) {
@@ -14800,6 +15283,7 @@
       await iniciarArmazenamento();
       registarServiceWorker();
       try { montarCartoesForm(); atualizarCartoesForm(); } catch (e) { console.warn('Formulários', e); }
+      try { ligarSemIngles(); } catch (e) { console.warn('Sem inglês', e); }
       try { aplicarLingua(); if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) { console.warn('Língua', e); }
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
@@ -14878,7 +15362,8 @@
       '📋 Formulários: ficha LTE com as perguntas oficiais (secções I a VIII, Fontes e Observações), (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.',
       'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.',
       'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
-      '💬 Conversa traduzida: cada um fala na sua língua e o telemóvel traduz e diz em voz alta (precisa de internet e da chave do Google Tradutor no painel de administração).'
+      '💬 Conversa traduzida: cada um fala na sua língua e o telemóvel traduz e diz em voz alta (precisa de internet e da chave do Google Tradutor no painel de administração).',
+      'Ecrã só em português (sem o inglês nos campos); tradução e perguntas faladas também para Empresa / Entidade e Animal.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
