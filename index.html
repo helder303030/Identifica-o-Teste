@@ -7392,6 +7392,23 @@
       esperarColagem();
       window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
     }
+    // Separa rua / n.º de porta / resto numa morada do NIF.pt. Números que fazem parte do nome da rua
+    // ("Estrada Regional 101", "Rua 25 de Abril", "EN 109") não são o n.º de porta.
+    function partirMoradaNIFpt(txt) {
+      const t = String(txt || '').replace(/\s+/g, ' ').trim();
+      const NUM = '(\\d+(?:\\s?-?[A-Za-z](?![A-Za-zÀ-ú\\/]))?(?:[-\\/]\\d+[A-Za-z]?)?)';
+      // 1) Com indicação explícita: "n.º 203", "nº 7A", "N° 12", "n. 5", "número 3"
+      let m = t.match(new RegExp(`^(.*?)[\\s,]*\\b(?:n\\.?\\s*[º°o]\\.?|n\\.|n[uú]mero|num\\.)\\s*${NUM}(?:\\s*[,\\-–]?\\s*(.*))?$`, 'i'));
+      if (m && m[1].trim()) return { rua: m[1].replace(/[\s,\-–]+$/, ''), porta: m[2].replace(/\s+/g, ''), resto: (m[3] || '').trim() };
+      // 2) Número logo a seguir a uma vírgula: "Rua das Flores, 12, 1º Esq"
+      m = t.match(new RegExp(`^(.*?),\\s*${NUM}(?:\\s*(?:[,\\-–]\\s*|\\s+)(.*))?$`));
+      if (m && m[1].trim() && !/^de\b/i.test(m[3] || '')) return { rua: m[1].trim(), porta: m[2].replace(/\s+/g, ''), resto: (m[3] || '').trim() };
+      // 3) Número no fim, sem vírgula ("Rua das Flores 12"), exceto número de estrada
+      m = t.match(new RegExp(`^(.*[A-Za-zÀ-ú.])\\s+${NUM}$`));
+      if (m && !/\b(estrada|nacional|regional|municipal|EN|ER|EM|IC|IP|A|lote|km)$/i.test(m[1].trim())) return { rua: m[1].trim(), porta: m[2].replace(/\s+/g, ''), resto: '' };
+      return { rua: t, porta: '', resto: '' };
+    }
+
     // Só para a consulta automática do NIF.pt (o SICAE e a Racius têm o seu próprio preenchimento e não são alterados).
     // Usa as funções de morada já existentes apenas para ler/escrever os campos.
     async function aplicarDadosNIFpt(nipc, rec) {
@@ -7413,7 +7430,20 @@
       const moradaVazia = !document.getElementById('morRua').value.trim() && !lerGeo('mor', 'distrito');
       if (moradaVazia && (endereco || cp || localidade)) {
         try {
-          geo = await aplicarMoradaSede(endereco, cp, localidade, String(geoNif.region || ''), feitos);
+          // Distrito / concelho / código postal com a função comum; rua e n.º de porta com a regra própria do NIF.pt
+          geo = await aplicarMoradaSede('', cp, localidade, String(geoNif.region || ''), feitos);
+          const pm = partirMoradaNIFpt(endereco);
+          if (pm.rua) { document.getElementById('morRua').value = arrumarRua(pm.rua); feitos.push('rua'); }
+          if (pm.porta) { document.getElementById('morPorta').value = 'N.º ' + pm.porta.toUpperCase(); feitos.push('n.º de porta'); }
+          if (pm.resto && /\d|\b(ESQ|DTO?|DIR|FRT|FTE|TRS|RC|R\/C|CV|CAVE|ANDAR|FRENTE|TR[AÁ]S|ESQUERDO|DIREITO)\b/i.test(pm.resto)) {
+            const r = pm.resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
+            definirAndarFraçãoTexto('mor', r);
+            feitos.push('andar');
+          }
+          if (geo && geo.c && pm.resto && !lerGeo('mor', 'freguesia')) {
+            const f = freguesiaPelaPista('mor', pm.resto);
+            if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
+          }
           if (geo && geo.c && geoNif.parish && !lerGeo('mor', 'freguesia')) {
             const f = freguesiaPelaPista('mor', String(geoNif.parish));
             if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
@@ -15698,7 +15728,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 61;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 62;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
