@@ -1521,6 +1521,10 @@
     #perguntaEstado { font-size: 0.78rem; color: #0369a1; min-height: 1.1em; margin-bottom: 4px; }
     .conv-acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .conv-acoes button { border: 1px solid #cbd5e1; background: rgba(255,255,255,0.85); color: #334155; border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .conv-escr { margin-top: 6px; background: #fff; border: 1px dashed #16a34a; border-radius: 8px; padding: 6px; }
+    .conv-escr-tit { font-size: 0.72rem; font-weight: 800; color: #15803d; margin-bottom: 4px; }
+    .conv-escr input, .conv-escr select { width: 100%; box-sizing: border-box; }
+    .conv-acoes button.conv-ok { background: #16a34a; color: #fff; border-color: #16a34a; }
     .conv-edit { width: 100%; box-sizing: border-box; font-size: 0.9rem; border: 1px solid #94a3b8; border-radius: 8px; padding: 6px; resize: vertical; }
     .resp-titulo { font-size: 0.7rem; font-weight: 800; color: #15803d; margin-bottom: 2px; }
     .resp-orig { font-size: 0.85rem; color: #334155; }
@@ -5332,7 +5336,7 @@
           const k = trChave || chave;
           const t = (LINGUA_TR[k] || {})[lg.c];
           extra.innerHTML = t
-            ? `<span class="tr-lbl" lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(t[0])}</span><button type="button" class="tr-fala" title="Fazer a pergunta em ${escaparHtml(lg.pt)}" aria-label="Fazer a pergunta em ${escaparHtml(lg.pt)}" onclick="event.preventDefault(); event.stopPropagation(); perguntarCampo('${k}')">🔊</button>`
+            ? `<span class="tr-lbl" lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(t[0])}</span><button type="button" class="tr-fala" title="Fazer a pergunta em ${escaparHtml(lg.pt)}" aria-label="Fazer a pergunta em ${escaparHtml(lg.pt)}" onclick="event.preventDefault(); event.stopPropagation(); perguntarCampo('${k}', '${chave}')">🔊</button>`
             : '';
         });
       }
@@ -5442,11 +5446,11 @@
       }
     }
 
-    function perguntarCampo(chave) {
+    function perguntarCampo(chave, alvo) {
       const lg = linguaAtual();
       const t = LINGUA_TR[chave];
       if (!lg || !t || !t[lg.c]) return;
-      perguntaAtual = { texto: t[lg.c][1], lg };
+      perguntaAtual = { texto: t[lg.c][1], lg, chave, alvo: alvo || chave };
       const txt = document.getElementById('perguntaTexto');
       txt.textContent = t[lg.c][1];
       txt.setAttribute('lang', lg.c);
@@ -5534,6 +5538,161 @@
       document.getElementById('modalConversa').classList.remove('open');
     }
 
+    // ----- ✍️ Escrever a resposta no campo certo (com confirmação) -----
+    const CAMPO_DESTINO = {
+      nome: 'nome', dataNasc: 'dataNasc', tipoDoc: 'tipoDocSelect', numDoc: 'numDoc', emissaoDoc: 'emissaoDoc', validadeDoc: 'validadeDoc',
+      pai: 'pai', mae: 'mae', nif: 'nif', niss: 'niss', utente: 'utente', profissao: 'profissao',
+      situacaoProfissional: 'situacaoProfSelect', habilitacoes: 'habilitacoesSelect', estadoCivil: 'estadoCivilSelect',
+      morRua: 'morRua', morPorta: 'morPorta', morCP: 'morCP', contactos: 'contacto_dyn_0',
+      entNome: 'nome', entTipo: 'tipoEntidadeSelect', entNif: 'nif', entCae: 'entCae', entContactos: 'contacto_dyn_0',
+      repNome: 'entRepNome', repCargo: 'entRepCargo', repTipoDoc: 'entRepTipoDoc', repNumDoc: 'entRepNumDoc', repContacto: 'entRepContacto',
+      animNome: 'nome', animEspecie: 'animEspecieSelect', animChip: 'animChip', animRaca: 'animRacaSelect', animLicenca: 'animLicenca',
+      animSeguradora: 'animSeguradora', animApolice: 'animApolice', animSexo: 'animSexo', animEsterilizado: 'animEsterilizado',
+      animIdade: 'animIdade', animCor: 'animCor', animVacina: 'animVacina',
+      tutorNome: 'tutorNome', tutorTipoDoc: 'tutorTipoDoc', tutorNumDoc: 'tutorNumDoc', tutorContacto: 'tutorContacto', tutorMorada: 'tutorMorada'
+    };
+    const CAMPO_SO_DIGITOS = ['nif', 'niss', 'utente', 'contactos', 'entNif', 'entContactos', 'repContacto', 'tutorContacto', 'animChip'];
+    const CAMPO_ALFANUM = ['numDoc', 'repNumDoc', 'tutorNumDoc', 'animLicenca', 'animApolice'];
+    const MESES_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+    function campoDestino(alvo) {
+      const id = CAMPO_DESTINO[alvo];
+      return id ? document.getElementById(id) : null;
+    }
+    function semAcentos(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+    function extrairData(txt) {
+      const t = semAcentos(txt);
+      let m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return [m[1], m[2], m[3]];
+      m = t.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{2,4})/);
+      if (m) return [m[3].length === 2 ? (Number(m[3]) > 30 ? '19' : '20') + m[3] : m[3], m[2], m[1]];
+      const meses = MESES_PT.map(semAcentos).join('|');
+      m = t.match(new RegExp(`(\\d{1,2})(?:\\.?º)?\\s*(?:de\\s+)?(${meses})\\s*(?:de\\s+)?(\\d{4})`));
+      if (m) return [m[3], String(MESES_PT.map(semAcentos).indexOf(m[2]) + 1), m[1]];
+      m = t.match(new RegExp(`(${meses})\\s*(\\d{1,2}),?\\s*(?:de\\s+)?(\\d{4})`));
+      if (m) return [m[3], String(MESES_PT.map(semAcentos).indexOf(m[1]) + 1), m[2]];
+      return null;
+    }
+
+    function limparFraseResposta(txt) {
+      let t = String(txt || '').trim().replace(/[.!]+$/, '');
+      const prefixos = [
+        /^(sim|não|nao)[,.]?\s+/i,
+        /^(o\s+)?meu\s+nome(\s+completo)?\s+é\s+/i, /^chamo-me\s+/i, /^eu\s+chamo-me\s+/i,
+        /^(o\s+)?nome\s+(completo\s+)?d[oa]\s+(meu|minha)\s+\w+\s+é\s+/i, /^(o\s+)?meu\s+pai\s+(chama-se|é)\s+/i, /^(a\s+)?minha\s+mãe\s+(chama-se|é)\s+/i,
+        /^(a\s+)?minha\s+(morada|profissão|rua)\s+é\s+/i, /^(o\s+)?meu\s+(endereço|cargo|trabalho)\s+é\s+/i,
+        /^(eu\s+)?(moro|vivo)\s+(em|na|no|numa|num)\s+/i, /^(eu\s+)?trabalho\s+como\s+/i, /^(eu\s+)?sou\s+(um|uma|o|a)?\s*/i,
+        /^(o\s+)?nome\s+d[oa]\s+(empresa|animal|cão|gato)\s+é\s+/i, /^(ele|ela)\s+chama-se\s+/i, /^é\s+(um|uma|o|a)?\s*/i
+      ];
+      for (const re of prefixos) t = t.replace(re, '');
+      return t.trim();
+    }
+
+    function melhorOpcao(sel, txt) {
+      const alvo = semAcentos(txt);
+      let melhor = null, pontos = 0;
+      [...sel.options].forEach(o => {
+        if (!o.value || /^-|^—/.test(o.textContent.trim())) return;
+        const palavras = semAcentos(semIngles(o.textContent)).split(/[^a-z0-9]+/).filter(p => p.length >= 4);
+        if (!palavras.length) return;
+        const certas = palavras.filter(p => alvo.includes(p.slice(0, Math.max(4, p.length - 1)))).length;
+        const sc = certas / palavras.length;
+        if (sc > pontos) { pontos = sc; melhor = o.value; }
+      });
+      return pontos >= 0.5 ? melhor : '';
+    }
+
+    function propostaParaCampo(alvo, m) {
+      const destino = campoDestino(alvo);
+      if (!destino) return '';
+      const pt = m.quem === 'eu' ? m.original : (m.traducao || '');
+      const orig = m.original || '';
+      if (destino.type === 'date') {
+        const d = extrairData(pt) || extrairData(orig);
+        if (!d) return '';
+        return `${d[0]}-${String(d[1]).padStart(2, '0')}-${String(d[2]).padStart(2, '0')}`;
+      }
+      if (destino.tagName === 'SELECT') return melhorOpcao(destino, pt) || melhorOpcao(destino, orig);
+      if (CAMPO_SO_DIGITOS.includes(alvo)) return (orig.match(/\+?\d[\d\s\-.]{4,}\d/) || [''])[0].replace(/[^\d+]/g, '');
+      if (CAMPO_ALFANUM.includes(alvo)) {
+        // Junta palavras seguidas só com MAIÚSCULAS/algarismos (ex.: "AB 123 456 7" → AB1234567)
+        const cands = [];
+        let atual = [];
+        for (const tk of orig.split(/[\s,;:]+/)) {
+          const limpo = tk.replace(/[.\-]/g, '');
+          if (limpo && /^[A-Z0-9]+$/.test(limpo)) atual.push(limpo);
+          else { if (atual.length) cands.push(atual.join('')); atual = []; }
+        }
+        if (atual.length) cands.push(atual.join(''));
+        const comNum = cands.filter(c => /\d/.test(c)).sort((a, b) => b.length - a.length);
+        return comNum[0] || '';
+      }
+      if (alvo === 'morCP') {
+        const dg = orig.replace(/\D/g, '');
+        return dg.length >= 7 ? `${dg.slice(0, 4)}-${dg.slice(4, 7)}` : '';
+      }
+      if (alvo === 'morPorta') {
+        const n = (orig.match(/\d+\s*[A-Za-z]?/) || [''])[0].replace(/\s+/g, '').toUpperCase();
+        return n ? `N.º ${n}` : '';
+      }
+      let t = limparFraseResposta(pt);
+      if (destino.classList.contains('maiusculas')) t = t.toLocaleUpperCase('pt-PT');
+      return t;
+    }
+
+    function msgEscrever(i) {
+      const m = MSGS.perg[i];
+      const alvo = perguntaAtual && perguntaAtual.alvo;
+      const destino = campoDestino(alvo);
+      if (!m || !destino) return;
+      m.escrever = { valor: propostaParaCampo(alvo, m) };
+      renderizarMsgs('perg');
+      const inp = document.getElementById(`msgEscr_${i}`);
+      if (inp && inp.focus) inp.focus();
+    }
+
+    function msgCancelarEscrever(i) {
+      const m = MSGS.perg[i];
+      if (m) delete m.escrever;
+      renderizarMsgs('perg');
+    }
+
+    function msgConfirmarEscrever(i) {
+      const m = MSGS.perg[i];
+      const alvo = perguntaAtual && perguntaAtual.alvo;
+      const destino = campoDestino(alvo);
+      const inp = document.getElementById(`msgEscr_${i}`);
+      if (!m || !destino || !inp) return;
+      const valor = inp.value;
+      if (!valor) { mostrarToast('Escreva ou escolha o valor primeiro.'); return; }
+      destino.value = valor;
+      destino.dispatchEvent(new Event('input', { bubbles: true }));
+      destino.dispatchEvent(new Event('change', { bubbles: true }));
+      try { if (typeof avaliarCoresObrigatorios === 'function') avaliarCoresObrigatorios(); } catch (_) {}
+      delete m.escrever;
+      m.escrito = true;
+      renderizarMsgs('perg');
+      const t = LINGUA_TR[perguntaAtual.chave];
+      mostrarToast(`Escrito no campo: ${t ? t.pt[0] : 'campo'}`);
+    }
+
+    function htmlEscrever(i, m) {
+      const destino = campoDestino(perguntaAtual && perguntaAtual.alvo);
+      if (!destino) return '';
+      const v = m.escrever.valor || '';
+      let controlo;
+      if (destino.tagName === 'SELECT') {
+        controlo = `<select id="msgEscr_${i}">${[...destino.options].map(o => `<option value="${escaparHtml(o.value)}" ${o.value === v ? 'selected' : ''}>${escaparHtml(o.textContent)}</option>`).join('')}</select>`;
+      } else if (destino.type === 'date') {
+        controlo = `<input type="date" id="msgEscr_${i}" value="${escaparHtml(v)}" />`;
+      } else {
+        controlo = `<input type="text" id="msgEscr_${i}" value="${escaparHtml(v)}" ${destino.classList.contains('maiusculas') ? 'class="maiusculas" autocapitalize="characters"' : ''} />`;
+      }
+      return `<div class="conv-escr"><div class="conv-escr-tit">✍️ Confirme o que vai ficar no campo:</div>${controlo}
+        <div class="conv-acoes"><button type="button" class="conv-ok" onclick="msgConfirmarEscrever(${i})">✓ Escrever no campo</button><button type="button" onclick="msgCancelarEscrever(${i})">Cancelar</button></div></div>`;
+    }
+
     // ----- Mensagens traduzidas (usadas na 💬 Conversa e no cartão da pergunta 🔊) -----
     const MSGS = { conv: [], perg: [] };
     const MSG_CTX = {
@@ -5586,7 +5745,8 @@
             ${m.traducao ? `<button type="button" onclick="msgOuvir('${ctx}', ${i})">🔊 Ouvir</button>` : ''}
             <button type="button" onclick="msgEditar('${ctx}', ${i})">✏️ Editar</button>
             <button type="button" onclick="msgCopiar('${ctx}', ${i})">📋 Copiar</button>
-          </div></div>`;
+            ${(ctx === 'perg' && !m.escrever && (m.traducao || m.quem === 'eu') && campoDestino(perguntaAtual && perguntaAtual.alvo)) ? `<button type="button" class="${m.escrito ? '' : 'conv-ok'}" onclick="msgEscrever(${i})">${m.escrito ? '✓ Escrito · escrever de novo' : '✍️ Escrever no campo'}</button>` : ''}
+          </div>${(ctx === 'perg' && m.escrever) ? htmlEscrever(i, m) : ''}</div>`;
       }).join('');
       const vazio = (ctx === 'conv' && !MSGS[ctx].length && !interino)
         ? `<div class="conv-vazio">Toque num dos botões em baixo e fale. A tradução aparece aqui e é dita em voz alta.<br><br><span lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(lg.n)}</span></div>` : '';
@@ -15468,7 +15628,7 @@
       'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
       '💬 Conversa traduzida: cada um fala na sua língua e o telemóvel traduz e diz em voz alta (precisa de internet e da chave do Google Tradutor no painel de administração).',
       'Ecrã só em português (sem o inglês nos campos); tradução e perguntas faladas também para Empresa / Entidade e Animal.',
-      'Cartão da pergunta 🔊: botões "🎤 A pessoa responde" e "🎤 Eu falo" com tradução na hora; cada frase traduzida pode ser ouvida, editada ou copiada (também na 💬 Conversa).'
+      'Cartão da pergunta 🔊: botões "🎤 A pessoa responde" e "🎤 Eu falo" com tradução na hora; cada frase traduzida pode ser ouvida, editada ou copiada (também na 💬 Conversa); ✍️ Escrever no campo passa a resposta para o campo certo, depois de confirmar.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
