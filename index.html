@@ -857,19 +857,23 @@
       flex-shrink: 0;
     }
 
+    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .contacto-linha { margin-bottom: 8px; }
+    .contacto-ic { width: 22px; text-align: center; font-size: 1.05rem; flex-shrink: 0; }
+    .contacto-mais { background: none; border: none; color: #0369a1; font-weight: 700; font-size: 0.85rem; padding: 2px 0 0 30px; cursor: pointer; }
     .btn-remove-contact {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      min-width: 40px;
-      height: 40px;
+      width: 30px;
+      min-width: 30px;
+      height: 30px;
       padding: 0;
-      border-radius: 8px;
-      border: 1.5px solid #7f1d1d;
-      background: #dc2626;
-      color: #ffffff;
-      font-size: 1.15rem;
+      border-radius: 50%;
+      border: 1px solid #fca5a5;
+      background: var(--card);
+      color: #dc2626;
+      font-size: 1rem;
       font-weight: 800;
       line-height: 1;
       cursor: pointer;
@@ -2480,10 +2484,14 @@
     <div class="card sec-contactos nao-animal">
       <div class="card-title"><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></div>
       <div id="listaContactosDinamicos"></div>
-      <div class="field" data-cfg-field="email">
-        <label for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
-        <input type="email" id="email" autocomplete="off" placeholder="Opcional (ex: nome@email.pt)" />
+      <div class="field contacto-linha" data-cfg-field="email">
+        <label class="sr-only" for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
+        <div class="contact-inline-box">
+          <span class="contacto-ic" aria-hidden="true">✉️</span>
+          <input type="email" id="email" autocomplete="off" placeholder="Email (opcional)" />
+        </div>
       </div>
+      <button type="button" class="contacto-mais" onclick="adicionarCampoContacto()">➕ Outro telefone</button>
     </div>
 
     <!-- Tutor / Detentor (só animal) -->
@@ -6576,20 +6584,21 @@
           ? '<span data-label-key="contacto1" class="so-pessoa">Contacto 1 / Contact 1</span><span class="so-entidade">Contacto da Empresa / Entidade</span>'
           : `<span class="so-pessoa">Contacto ${idx + 1} / Contact ${idx + 1}</span><span class="so-entidade">Contacto ${idx + 1} da Empresa / Entidade</span>`;
         const acaoBtn = isFirst
-          ? `<button type="button" class="btn-plus-contact" aria-label="Adicionar contacto" title="Adicionar contacto" onclick="adicionarCampoContacto()">+</button>`
+          ? ''
           : `<button type="button" class="btn-remove-contact" aria-label="Remover contacto" title="Remover contacto" onclick="removerCampoContacto(${idx})">×</button>`;
 
         return `
-          <div class="field" ${cfgAttr}>
-            <label for="contacto_dyn_${idx}">${lblText}</label>
+          <div class="field contacto-linha" ${cfgAttr}>
+            <label class="sr-only" for="contacto_dyn_${idx}">${lblText}</label>
             <div class="contact-inline-box">
+              <span class="contacto-ic" aria-hidden="true">📞</span>
               <input
                 type="tel"
                 id="contacto_dyn_${idx}"
                 data-contact-idx="${idx}"
                 class="${reqClass}"
                 ${reqAttr}
-                placeholder="Número de telefone ou telemóvel"
+                placeholder="${isFirst ? 'Telefone / telemóvel' : 'Outro telefone'}"
                 value="${(val || '').replace(/"/g, '&quot;')}"
                 oninput="sincronizarValoresContactosDoDOM(); avaliarCoresObrigatorios()"
               />
