@@ -1711,10 +1711,10 @@
   </div>
 
   <div class="nav-tabs">
-    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAba('registo')">Registo</button>
-    <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAba('profissionais')">Profissionais</button>
-    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAba('historico')">Histórico (<span id="histCount">0</span>)</button>
-    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAba('definicoes')">Definições</button>
+    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAbaComMemoria('registo')">Registo</button>
+    <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAbaComMemoria('profissionais')">Profissionais</button>
+    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAbaComMemoria('historico')">Histórico (<span id="histCount">0</span>)</button>
+    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAbaComMemoria('definicoes')">Definições</button>
   </div>
 
   <!-- ABA 1: REGISTO -->
@@ -4375,28 +4375,41 @@
         }
         // Sai o separador atual para o lado do dedo…
         aAnimar = true;
-        const largura = window.innerWidth;
-        painel.style.transition = 'transform 0.16s ease-in, opacity 0.16s ease-in';
-        painel.style.transform = `translateX(${dx < 0 ? -largura : largura}px)`;
-        painel.style.opacity = '0.3';
+        // Afasta-se só ~1/5 do ecrã (a desvanecer) e o seguinte entra logo
+        const curto = Math.max(Math.abs(dx), window.innerWidth * 0.2);
+        painel.style.transition = 'transform 0.08s linear, opacity 0.08s linear';
+        painel.style.transform = `translateX(${dx < 0 ? -curto : curto}px)`;
+        painel.style.opacity = '0.25';
         setTimeout(() => {
           limpar(painel);
-          abrirAba(ORDEM_ABAS[j]);
-          // …e entra o seguinte pelo lado oposto
+          abrirAbaComMemoria(ORDEM_ABAS[j]);
           const novo = document.getElementById(nomePainel(ORDEM_ABAS[j]));
+          const entrada = window.innerWidth * 0.2;
           novo.style.transition = 'none';
-          novo.style.transform = `translateX(${dx < 0 ? largura * 0.6 : -largura * 0.6}px)`;
-          novo.style.opacity = '0.3';
+          novo.style.transform = `translateX(${dx < 0 ? entrada : -entrada}px)`;
+          novo.style.opacity = '0.25';
           void novo.offsetWidth;
-          novo.style.transition = 'transform 0.24s cubic-bezier(.2,.8,.2,1), opacity 0.24s ease-out';
+          novo.style.transition = 'transform 0.17s cubic-bezier(.2,.8,.2,1), opacity 0.17s ease-out';
           novo.style.transform = '';
           novo.style.opacity = '';
-          setTimeout(() => { limpar(novo); aAnimar = false; }, 260);
-        }, 160);
+          setTimeout(() => { limpar(novo); aAnimar = false; }, 190);
+        }, 80);
       };
       document.addEventListener('touchend', acabar, { passive: true });
       document.addEventListener('touchcancel', () => { if (g) limpar(g.painel); g = null; }, { passive: true });
     })();
+
+    // Cada separador lembra-se da posição onde foi deixado (o primeiro acesso abre no topo)
+    const posicaoAbas = {};
+    function abrirAbaComMemoria(aba) {
+      const atual = abaAtual();
+      if (atual === aba) return;
+      posicaoAbas[atual] = window.scrollY;
+      abrirAba(aba);
+      const y = posicaoAbas[aba] || 0;
+      window.scrollTo(0, y);
+      requestAnimationFrame(() => window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight)));
+    }
 
     function abrirAba(aba) {
       ['registo', 'profissionais', 'historico', 'definicoes'].forEach(k => {
