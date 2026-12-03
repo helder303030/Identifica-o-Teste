@@ -1741,6 +1741,10 @@
       <button type="button" class="btn btn-primary" onclick="aceitarAvisoInicial()">Compreendi</button>
     </div>
   </div>
+  <script>
+    // Ao recarregar a página (puxar o ecrã para baixo) o aviso não volta a aparecer; ao abrir a app de novo, sim
+    try { if (sessionStorage.getItem('sip_aviso_visto') === '1') document.getElementById('modalAvisoInicial').classList.remove('open'); } catch (_) {}
+  </script>
 
   <!-- CABEÇALHO -->
   <div class="topbar">
@@ -4244,6 +4248,7 @@
     }
 
     function aceitarAvisoInicial() {
+      try { sessionStorage.setItem('sip_aviso_visto', '1'); } catch (_) {}
       const modal = document.getElementById('modalAvisoInicial');
       if (modal) {
         modal.classList.remove('open');
