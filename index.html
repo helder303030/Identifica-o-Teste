@@ -32,6 +32,19 @@
       display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
       position: absolute; top: 6px; right: 8px; z-index: 4;
     }
+    .cab-foto {
+      position: absolute; top: 6px; right: 8px; width: 40px; height: 40px; border-radius: 50%;
+      object-fit: cover; border: 2px solid #93c5fd; background: #fff; z-index: 4;
+    }
+    .topbar.com-foto .btn-noturno { right: 54px; }
+    .cab-foto-cfg { display: flex; align-items: center; gap: 12px; }
+    .cab-foto-previa { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #93c5fd; flex: 0 0 auto; }
+    .cab-foto-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cab-foto-botoes .btn { width: auto; }
+    @media (max-width: 600px) {
+      .cab-foto { width: 34px; height: 34px; top: 5px; right: 6px; }
+      .topbar.com-foto .btn-noturno { right: 46px; }
+    }
     @media (max-width: 600px) { .btn-noturno { width: 26px; height: 26px; font-size: 0.85rem; top: 5px; right: 6px; } }
     .relogio-linha { display: flex; align-items: center; gap: 6px; }
     html.modo-noturno .btn-noturno { filter: invert(1) hue-rotate(180deg); background: #1e293b; border-color: #475569; }
@@ -1667,6 +1680,7 @@
       </div>
     </div>
 
+    <img id="hdrFoto" class="cab-foto is-hidden-empty" alt="" />
     <button type="button" id="btnModoNoturno" class="btn-noturno" onclick="alternarModoNoturno()" aria-label="Modo noturno" title="Modo noturno">🌙</button>
 
     <!-- 1.ª Caixa centrada no topo do cabeçalho -->
@@ -2542,6 +2556,18 @@
             <label for="cfgCabAgenteMat">3.ª Caixa — Parte inferior lado direito (por baixo da 2.ª)</label>
             <input type="text" id="cfgCabAgenteMat" placeholder="Ex: Ag. 123456 / M-0000" oninput="guardarCabecalhoCfg()" />
           </div>
+        </div>
+        <div class="field" style="margin:12px 0 0;">
+          <label>Fotografia pequena no cabeçalho (opcional)</label>
+          <div class="cab-foto-cfg">
+            <img id="cfgCabFotoPrevia" class="cab-foto-previa" alt="" style="display:none;" />
+            <div class="cab-foto-botoes">
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('inputCabFoto').click()">📷 Escolher / tirar foto</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnRemoverCabFoto" style="display:none;" onclick="removerFotoCabecalho()">🗑️ Remover</button>
+            </div>
+          </div>
+          <input type="file" id="inputCabFoto" accept="image/*" style="display:none;" onchange="aoEscolherFotoCabecalho(event)" />
+          <div class="admin-sub" style="margin-top:4px;">A foto fica guardada só neste telemóvel.</div>
         </div>
       </div>
     </div>
@@ -3745,7 +3771,47 @@
         bAg.textContent = vAg;
         bAg.classList.toggle('is-hidden-empty', !vAg);
       }
+      const foto = cab.foto || '';
+      const hFoto = document.getElementById('hdrFoto');
+      if (hFoto) {
+        if (foto) hFoto.src = foto; else hFoto.removeAttribute('src');
+        hFoto.classList.toggle('is-hidden-empty', !foto);
+        const bar = document.querySelector('.topbar');
+        if (bar) bar.classList.toggle('com-foto', !!foto);
+      }
+      const prev = document.getElementById('cfgCabFotoPrevia');
+      if (prev) { if (foto) prev.src = foto; prev.style.display = foto ? 'block' : 'none'; }
+      const bRem = document.getElementById('btnRemoverCabFoto');
+      if (bRem) bRem.style.display = foto ? 'inline-block' : 'none';
       ajustarCabecalho();
+    }
+
+    // Foto do cabeçalho: recortada em quadrado e reduzida (fica pequena no armazenamento)
+    function aoEscolherFotoCabecalho(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        const lado = Math.min(img.naturalWidth, img.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = c.height = 160;
+        c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 160, 160);
+        URL.revokeObjectURL(url);
+        if (!cfg.cabecalho) cfg.cabecalho = {};
+        cfg.cabecalho.foto = c.toDataURL('image/jpeg', 0.85);
+        salvarCfg();
+        renderizarCabecalhoCaixas();
+        mostrarToast('Foto do cabeçalho guardada.');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível abrir a imagem.'); };
+      img.src = url;
+    }
+    function removerFotoCabecalho() {
+      if (cfg.cabecalho) delete cfg.cabecalho.foto;
+      salvarCfg();
+      renderizarCabecalhoCaixas();
     }
 
     // Dá às caixas do cabeçalho todo o espaço livre à direita, sem nunca tapar o logótipo,
@@ -3758,6 +3824,7 @@
       bar.classList.add('cab-ajustado');
       const lua = document.getElementById('btnModoNoturno');
       const luaEsq = lua ? lua.getBoundingClientRect().left - R.left : R.width - 8;
+      // (a foto fica à direita do 🌙, por isso o 🌙 continua a ser o limite)
       const h1 = bar.querySelector('.brand h1');
       const relogio = document.getElementById('relogio');
       const borda = 9;
