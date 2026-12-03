@@ -1469,6 +1469,26 @@
 
     .modal-bg.open { display: flex; }
 
+    /* Línguas: tradução dos campos e perguntas faladas */
+    .btn-lingua { text-transform: none; letter-spacing: 0; font-size: 0.78rem; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; flex: none; }
+    .btn-lingua.ativa { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .tr-extra { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+    .tr-lbl { font-weight: 500; font-style: italic; color: #64748b; font-size: 0.92em; }
+    .tr-fala { border: none; background: #dbeafe; border-radius: 999px; width: 24px; height: 24px; font-size: 12px; line-height: 24px; padding: 0; cursor: pointer; flex: none; }
+    .tr-fala:active { transform: scale(0.92); }
+    .card-title > .btn-gps { width: auto; flex: none; }
+    .lingua-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 62vh; overflow-y: auto; margin-bottom: 10px; }
+    .lingua-op { display: flex; gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; cursor: pointer; font-size: 0.9rem; color: #0f172a; }
+    .lingua-op small { display: block; color: #64748b; font-size: 0.72rem; }
+    .lingua-op.sel { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 1px #2563eb inset; }
+    .lingua-op.so-pt { grid-column: 1 / -1; justify-content: center; font-weight: 700; }
+    .lingua-f { font-size: 1.4rem; line-height: 1; }
+    #modalPergunta .modal-card { text-align: center; }
+    #perguntaLingua { font-size: 0.85rem; font-weight: 700; color: #1d4ed8; }
+    #perguntaTexto { font-size: 1.75rem; font-weight: 800; line-height: 1.3; color: #0f172a; margin: 14px 0 12px; word-break: break-word; }
+    #perguntaPT { font-size: 0.82rem; color: #64748b; font-style: italic; margin-bottom: 6px; }
+    #perguntaNota { font-size: 0.75rem; color: #92400e; margin-bottom: 12px; min-height: 1em; }
+
     #modalAvisoInicial {
       z-index: 450;
       background: rgba(15, 23, 42, 0.85);
@@ -2002,7 +2022,7 @@
 
     <!-- Identificação -->
     <div class="card sec-ident" id="boxIdentificacao">
-      <div class="card-title">Identificação / Identification</div>
+      <div class="card-title"><span>Identificação / Identification</span><button type="button" id="btnLingua" class="btn-lingua" onclick="abrirEscolherLingua()">🌐 Língua</button></div>
 
       <div class="tipo-interv" role="radiogroup" aria-label="Tipo de interveniente">
         <button type="button" id="btnTipoPessoa" class="tipo-interv-btn ativo" onclick="definirTipoInterveniente('pessoa')">👤 Pessoa</button>
@@ -3445,6 +3465,30 @@
   </div>
 
   <!-- FORMULÁRIOS: ESCOLHER A FICHA -->
+  <!-- LÍNGUA DOS CAMPOS -->
+  <div id="modalLingua" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 4px 0; color:#0f172a;">🌐 Língua da pessoa</h3>
+      <p style="margin:0 0 12px; font-size:0.82rem; color:#64748b;">Os campos ficam com a tradução ao lado e aparece 🔊 para fazer a pergunta na língua da pessoa.</p>
+      <div id="listaLinguas" class="lingua-grid"></div>
+      <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalLingua').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA NA LÍNGUA DA PESSOA -->
+  <div id="modalPergunta" class="modal-bg" onclick="if (event.target === this) fecharPergunta()">
+    <div class="modal-card">
+      <div id="perguntaLingua"></div>
+      <div id="perguntaTexto"></div>
+      <div id="perguntaPT"></div>
+      <div id="perguntaNota"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-accent" style="flex:1;" onclick="falarPerguntaAtual()">🔊 Repetir</button>
+        <button type="button" class="btn btn-neutral" style="flex:1;" onclick="fecharPergunta()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalFormularios" class="modal-bg">
     <div class="modal-card">
       <h3 style="margin:0 0 4px 0; color:#0f172a;">📋 Formulários</h3>
@@ -4280,6 +4324,591 @@
       "Luxemburgo", "Moçambique", "Nepal", "Países Baixos", "Polónia", "Reino Unido",
       "Roménia", "São Tomé e Príncipe", "Suíça", "Ucrânia", "Venezuela", "Outro País"
     ];
+
+    // ===== Línguas: tradução dos campos da pessoa e perguntas faladas =====
+    const LINGUAS = [
+      { c: 'en', n: 'English', pt: 'Inglês', f: '🇬🇧', voz: 'en-GB' },
+      { c: 'fr', n: 'Français', pt: 'Francês', f: '🇫🇷', voz: 'fr-FR' },
+      { c: 'es', n: 'Español', pt: 'Espanhol', f: '🇪🇸', voz: 'es-ES' },
+      { c: 'de', n: 'Deutsch', pt: 'Alemão', f: '🇩🇪', voz: 'de-DE' },
+      { c: 'it', n: 'Italiano', pt: 'Italiano', f: '🇮🇹', voz: 'it-IT' },
+      { c: 'zh', n: '中文', pt: 'Chinês', f: '🇨🇳', voz: 'zh-CN' },
+      { c: 'ja', n: '日本語', pt: 'Japonês', f: '🇯🇵', voz: 'ja-JP' },
+      { c: 'hi', n: 'हिन्दी', pt: 'Hindi', f: '🇮🇳', voz: 'hi-IN' },
+      { c: 'ur', n: 'اردو', pt: 'Urdu', f: '🇵🇰', voz: 'ur-PK', rtl: true },
+      { c: 'pa', n: 'ਪੰਜਾਬੀ', pt: 'Panjabi', f: '🇮🇳', voz: 'pa-IN' },
+      { c: 'ne', n: 'नेपाली', pt: 'Nepalês', f: '🇳🇵', voz: 'ne-NP' },
+      { c: 'bn', n: 'বাংলা', pt: 'Bengali', f: '🇧🇩', voz: 'bn-BD' },
+      { c: 'uk', n: 'Українська', pt: 'Ucraniano', f: '🇺🇦', voz: 'uk-UA' },
+      { c: 'ru', n: 'Русский', pt: 'Russo', f: '🇷🇺', voz: 'ru-RU' },
+      { c: 'ro', n: 'Română', pt: 'Romeno', f: '🇷🇴', voz: 'ro-RO' },
+      { c: 'ar', n: 'العربية', pt: 'Árabe', f: '🇸🇦', voz: 'ar-SA', rtl: true }
+    ];
+
+    // Onde aparece cada campo no ecrã (só campos da pessoa; o local da ocorrência fica só em português)
+    const LINGUA_ALVOS = {
+      nome: 'span[data-label-key="nome"]',
+      dataNasc: 'label[for="dataNasc"]',
+      idade: 'label[for="idade"]',
+      tipoDoc: 'label[for="tipoDocSelect"]',
+      numDoc: 'label[for="numDoc"]',
+      emissaoDoc: 'label[for="emissaoDoc"]',
+      validadeDoc: 'label[for="validadeDoc"]',
+      pai: 'label[for="pai"]',
+      mae: 'label[for="mae"]',
+      nif: 'span[data-label-key="nif"]',
+      niss: 'label[for="niss"]',
+      utente: 'label[for="utente"]',
+      profissao: 'label[for="profissao"]',
+      situacaoProfissional: 'label[for="situacaoProfSelect"]',
+      habilitacoes: 'label[for="habilitacoesSelect"]',
+      estadoCivil: 'label[for="estadoCivilSelect"]',
+      naturalidade: 'span[data-label-key="naturalidade"]',
+      morada: 'span[data-label-key="morada"]',
+      morRua: 'label[for="morRua"]',
+      morPorta: 'label[for="morPorta"]',
+      morCP: 'label[for="morCP"]',
+      contactos: '.sec-contactos > .card-title > span.so-pessoa'
+    };
+
+    // [nome do campo, pergunta feita à pessoa] — perguntas na voz do agente, de forma educada
+    const LINGUA_TR = {
+      nome: {
+        pt: ['Nome completo', 'Qual é o seu nome completo?'],
+        en: ['Full name', 'What is your full name?'],
+        fr: ['Nom complet', 'Quel est votre nom complet ?'],
+        es: ['Nombre completo', '¿Cuál es su nombre completo?'],
+        de: ['Vollständiger Name', 'Wie lautet Ihr vollständiger Name?'],
+        it: ['Nome e cognome', 'Qual è il suo nome e cognome?'],
+        zh: ['全名', '请问您的全名是什么？'],
+        ja: ['氏名', 'お名前（フルネーム）を教えてください。'],
+        hi: ['पूरा नाम', 'आपका पूरा नाम क्या है?'],
+        ur: ['پورا نام', 'آپ کا پورا نام کیا ہے؟'],
+        pa: ['ਪੂਰਾ ਨਾਮ', 'ਤੁਹਾਡਾ ਪੂਰਾ ਨਾਮ ਕੀ ਹੈ?'],
+        ne: ['पूरा नाम', 'तपाईंको पूरा नाम के हो?'],
+        bn: ['পুরো নাম', 'আপনার পুরো নাম কী?'],
+        uk: ["Повне ім'я", "Яке ваше повне ім'я?"],
+        ru: ['Полное имя', 'Как ваше полное имя?'],
+        ro: ['Nume complet', 'Care este numele dumneavoastră complet?'],
+        ar: ['الاسم الكامل', 'ما اسمك الكامل؟']
+      },
+      dataNasc: {
+        pt: ['Data de nascimento', 'Qual é a sua data de nascimento?'],
+        en: ['Date of birth', 'What is your date of birth?'],
+        fr: ['Date de naissance', 'Quelle est votre date de naissance ?'],
+        es: ['Fecha de nacimiento', '¿Cuál es su fecha de nacimiento?'],
+        de: ['Geburtsdatum', 'Wann sind Sie geboren?'],
+        it: ['Data di nascita', 'Qual è la sua data di nascita?'],
+        zh: ['出生日期', '请问您的出生日期是哪天？'],
+        ja: ['生年月日', '生年月日を教えてください。'],
+        hi: ['जन्म तिथि', 'आपकी जन्म तिथि क्या है?'],
+        ur: ['تاریخ پیدائش', 'آپ کی تاریخ پیدائش کیا ہے؟'],
+        pa: ['ਜਨਮ ਮਿਤੀ', 'ਤੁਹਾਡੀ ਜਨਮ ਮਿਤੀ ਕੀ ਹੈ?'],
+        ne: ['जन्म मिति', 'तपाईंको जन्म मिति के हो?'],
+        bn: ['জন্ম তারিখ', 'আপনার জন্ম তারিখ কী?'],
+        uk: ['Дата народження', 'Яка ваша дата народження?'],
+        ru: ['Дата рождения', 'Какая у вас дата рождения?'],
+        ro: ['Data nașterii', 'Care este data dumneavoastră de naștere?'],
+        ar: ['تاريخ الميلاد', 'ما تاريخ ميلادك؟']
+      },
+      idade: {
+        pt: ['Idade', 'Quantos anos tem?'],
+        en: ['Age', 'How old are you?'],
+        fr: ['Âge', 'Quel âge avez-vous ?'],
+        es: ['Edad', '¿Cuántos años tiene?'],
+        de: ['Alter', 'Wie alt sind Sie?'],
+        it: ['Età', 'Quanti anni ha?'],
+        zh: ['年龄', '您今年多大？'],
+        ja: ['年齢', '何歳ですか？'],
+        hi: ['उम्र', 'आपकी उम्र कितनी है?'],
+        ur: ['عمر', 'آپ کی عمر کتنی ہے؟'],
+        pa: ['ਉਮਰ', 'ਤੁਹਾਡੀ ਉਮਰ ਕਿੰਨੀ ਹੈ?'],
+        ne: ['उमेर', 'तपाईंको उमेर कति हो?'],
+        bn: ['বয়স', 'আপনার বয়স কত?'],
+        uk: ['Вік', 'Скільки вам років?'],
+        ru: ['Возраст', 'Сколько вам лет?'],
+        ro: ['Vârsta', 'Câți ani aveți?'],
+        ar: ['العمر', 'كم عمرك؟']
+      },
+      tipoDoc: {
+        pt: ['Documento de identificação', 'Tem algum documento de identificação? Pode mostrar-mo, por favor?'],
+        en: ['Identity document', 'Do you have an identity document? Can you show it to me, please?'],
+        fr: ["Pièce d'identité", "Avez-vous une pièce d'identité ? Pouvez-vous me la montrer, s'il vous plaît ?"],
+        es: ['Documento de identidad', '¿Tiene algún documento de identidad? ¿Me lo puede enseñar, por favor?'],
+        de: ['Ausweisdokument', 'Haben Sie einen Ausweis? Können Sie ihn mir bitte zeigen?'],
+        it: ["Documento d'identità", "Ha un documento d'identità? Me lo può mostrare, per favore?"],
+        zh: ['身份证件', '您有身份证件吗？请出示给我看。'],
+        ja: ['身分証明書', '身分証明書をお持ちですか？見せていただけますか？'],
+        hi: ['पहचान पत्र', 'क्या आपके पास कोई पहचान पत्र है? कृपया मुझे दिखाइए।'],
+        ur: ['شناختی دستاویز', 'کیا آپ کے پاس کوئی شناختی دستاویز ہے؟ براہ کرم مجھے دکھائیں۔'],
+        pa: ['ਪਛਾਣ ਪੱਤਰ', 'ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਕੋਈ ਪਛਾਣ ਪੱਤਰ ਹੈ? ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਦਿਖਾਓ।'],
+        ne: ['परिचय पत्र', 'तपाईंसँग कुनै परिचय पत्र छ? कृपया मलाई देखाउनुहोस्।'],
+        bn: ['পরিচয়পত্র', 'আপনার কাছে কোনো পরিচয়পত্র আছে? দয়া করে আমাকে দেখান।'],
+        uk: ['Документ, що посвідчує особу', 'У вас є документ, що посвідчує особу? Покажіть, будь ласка.'],
+        ru: ['Документ, удостоверяющий личность', 'У вас есть документ, удостоверяющий личность? Покажите, пожалуйста.'],
+        ro: ['Act de identitate', 'Aveți un act de identitate? Mi-l puteți arăta, vă rog?'],
+        ar: ['وثيقة الهوية', 'هل لديك وثيقة هوية؟ هل يمكنك أن تريني إياها من فضلك؟']
+      },
+      numDoc: {
+        pt: ['N.º do documento', 'Qual é o número do seu documento?'],
+        en: ['Document number', 'What is your document number?'],
+        fr: ['Numéro du document', 'Quel est le numéro de votre document ?'],
+        es: ['Número del documento', '¿Cuál es el número de su documento?'],
+        de: ['Ausweisnummer', 'Wie lautet die Nummer Ihres Ausweises?'],
+        it: ['Numero del documento', 'Qual è il numero del suo documento?'],
+        zh: ['证件号码', '您的证件号码是多少？'],
+        ja: ['証明書番号', '証明書の番号を教えてください。'],
+        hi: ['दस्तावेज़ संख्या', 'आपके दस्तावेज़ की संख्या क्या है?'],
+        ur: ['دستاویز نمبر', 'آپ کی دستاویز کا نمبر کیا ہے؟'],
+        pa: ['ਦਸਤਾਵੇਜ਼ ਨੰਬਰ', 'ਤੁਹਾਡੇ ਦਸਤਾਵੇਜ਼ ਦਾ ਨੰਬਰ ਕੀ ਹੈ?'],
+        ne: ['कागजातको नम्बर', 'तपाईंको कागजातको नम्बर के हो?'],
+        bn: ['নথির নম্বর', 'আপনার নথির নম্বর কত?'],
+        uk: ['Номер документа', 'Який номер вашого документа?'],
+        ru: ['Номер документа', 'Какой номер вашего документа?'],
+        ro: ['Numărul documentului', 'Care este numărul documentului dumneavoastră?'],
+        ar: ['رقم الوثيقة', 'ما رقم وثيقتك؟']
+      },
+      emissaoDoc: {
+        pt: ['Data de emissão', 'Em que data foi emitido o documento?'],
+        en: ['Issue date', 'When was the document issued?'],
+        fr: ['Date de délivrance', 'Quand le document a-t-il été délivré ?'],
+        es: ['Fecha de expedición', '¿Cuándo se expidió el documento?'],
+        de: ['Ausstellungsdatum', 'Wann wurde das Dokument ausgestellt?'],
+        it: ['Data di rilascio', 'Quando è stato rilasciato il documento?'],
+        zh: ['签发日期', '证件是哪天签发的？'],
+        ja: ['発行日', '証明書の発行日はいつですか？'],
+        hi: ['जारी करने की तिथि', 'यह दस्तावेज़ कब जारी हुआ था?'],
+        ur: ['تاریخ اجرا', 'یہ دستاویز کب جاری ہوئی تھی؟'],
+        pa: ['ਜਾਰੀ ਕਰਨ ਦੀ ਮਿਤੀ', 'ਇਹ ਦਸਤਾਵੇਜ਼ ਕਦੋਂ ਜਾਰੀ ਹੋਇਆ ਸੀ?'],
+        ne: ['जारी मिति', 'यो कागजात कहिले जारी भएको हो?'],
+        bn: ['ইস্যুর তারিখ', 'নথিটি কবে ইস্যু করা হয়েছিল?'],
+        uk: ['Дата видачі', 'Коли був виданий документ?'],
+        ru: ['Дата выдачи', 'Когда был выдан документ?'],
+        ro: ['Data eliberării', 'Când a fost eliberat documentul?'],
+        ar: ['تاريخ الإصدار', 'متى صدرت الوثيقة؟']
+      },
+      validadeDoc: {
+        pt: ['Validade', 'Até que data é válido o documento?'],
+        en: ['Expiry date', 'Until when is the document valid?'],
+        fr: ["Date d'expiration", "Jusqu'à quelle date le document est-il valable ?"],
+        es: ['Fecha de caducidad', '¿Hasta qué fecha es válido el documento?'],
+        de: ['Gültig bis', 'Bis wann ist das Dokument gültig?'],
+        it: ['Data di scadenza', 'Fino a quando è valido il documento?'],
+        zh: ['有效期至', '证件有效期到哪天？'],
+        ja: ['有効期限', '証明書の有効期限はいつまでですか？'],
+        hi: ['समाप्ति तिथि', 'यह दस्तावेज़ कब तक मान्य है?'],
+        ur: ['میعاد ختم ہونے کی تاریخ', 'یہ دستاویز کب تک کارآمد ہے؟'],
+        pa: ['ਮਿਆਦ ਪੁੱਗਣ ਦੀ ਮਿਤੀ', 'ਇਹ ਦਸਤਾਵੇਜ਼ ਕਦੋਂ ਤੱਕ ਵੈਧ ਹੈ?'],
+        ne: ['म्याद सकिने मिति', 'यो कागजात कहिलेसम्म मान्य छ?'],
+        bn: ['মেয়াদ শেষের তারিখ', 'নথিটি কতদিন পর্যন্ত বৈধ?'],
+        uk: ['Дійсний до', 'До якої дати дійсний документ?'],
+        ru: ['Действителен до', 'До какой даты действителен документ?'],
+        ro: ['Valabil până la', 'Până când este valabil documentul?'],
+        ar: ['تاريخ الانتهاء', 'حتى متى تكون الوثيقة صالحة؟']
+      },
+      pai: {
+        pt: ['Nome do pai', 'Qual é o nome completo do seu pai?'],
+        en: ["Father's name", "What is your father's full name?"],
+        fr: ['Nom du père', 'Quel est le nom complet de votre père ?'],
+        es: ['Nombre del padre', '¿Cuál es el nombre completo de su padre?'],
+        de: ['Name des Vaters', 'Wie lautet der vollständige Name Ihres Vaters?'],
+        it: ['Nome del padre', 'Qual è il nome completo di suo padre?'],
+        zh: ['父亲姓名', '您父亲的全名是什么？'],
+        ja: ['父親の氏名', 'お父様のフルネームを教えてください。'],
+        hi: ['पिता का नाम', 'आपके पिता का पूरा नाम क्या है?'],
+        ur: ['والد کا نام', 'آپ کے والد کا پورا نام کیا ہے؟'],
+        pa: ['ਪਿਤਾ ਦਾ ਨਾਮ', 'ਤੁਹਾਡੇ ਪਿਤਾ ਦਾ ਪੂਰਾ ਨਾਮ ਕੀ ਹੈ?'],
+        ne: ['बुबाको नाम', 'तपाईंको बुबाको पूरा नाम के हो?'],
+        bn: ['বাবার নাম', 'আপনার বাবার পুরো নাম কী?'],
+        uk: ["Ім'я батька", "Яке повне ім'я вашого батька?"],
+        ru: ['Имя отца', 'Как полное имя вашего отца?'],
+        ro: ['Numele tatălui', 'Care este numele complet al tatălui dumneavoastră?'],
+        ar: ['اسم الأب', 'ما الاسم الكامل لوالدك؟']
+      },
+      mae: {
+        pt: ['Nome da mãe', 'Qual é o nome completo da sua mãe?'],
+        en: ["Mother's name", "What is your mother's full name?"],
+        fr: ['Nom de la mère', 'Quel est le nom complet de votre mère ?'],
+        es: ['Nombre de la madre', '¿Cuál es el nombre completo de su madre?'],
+        de: ['Name der Mutter', 'Wie lautet der vollständige Name Ihrer Mutter?'],
+        it: ['Nome della madre', 'Qual è il nome completo di sua madre?'],
+        zh: ['母亲姓名', '您母亲的全名是什么？'],
+        ja: ['母親の氏名', 'お母様のフルネームを教えてください。'],
+        hi: ['माता का नाम', 'आपकी माता का पूरा नाम क्या है?'],
+        ur: ['والدہ کا نام', 'آپ کی والدہ کا پورا نام کیا ہے؟'],
+        pa: ['ਮਾਤਾ ਦਾ ਨਾਮ', 'ਤੁਹਾਡੀ ਮਾਤਾ ਦਾ ਪੂਰਾ ਨਾਮ ਕੀ ਹੈ?'],
+        ne: ['आमाको नाम', 'तपाईंको आमाको पूरा नाम के हो?'],
+        bn: ['মায়ের নাম', 'আপনার মায়ের পুরো নাম কী?'],
+        uk: ["Ім'я матері", "Яке повне ім'я вашої матері?"],
+        ru: ['Имя матери', 'Как полное имя вашей матери?'],
+        ro: ['Numele mamei', 'Care este numele complet al mamei dumneavoastră?'],
+        ar: ['اسم الأم', 'ما الاسم الكامل لوالدتك؟']
+      },
+      nif: {
+        pt: ['NIF (n.º fiscal)', 'Tem número de contribuinte português (NIF)? Qual é?'],
+        en: ['Tax number (NIF)', 'Do you have a Portuguese tax number (NIF)? What is it?'],
+        fr: ['Numéro fiscal (NIF)', 'Avez-vous un numéro fiscal portugais (NIF) ? Lequel ?'],
+        es: ['Número fiscal (NIF)', '¿Tiene número fiscal portugués (NIF)? ¿Cuál es?'],
+        de: ['Steuernummer (NIF)', 'Haben Sie eine portugiesische Steuernummer (NIF)? Wie lautet sie?'],
+        it: ['Codice fiscale (NIF)', 'Ha un codice fiscale portoghese (NIF)? Qual è?'],
+        zh: ['税号 (NIF)', '您有葡萄牙税号（NIF）吗？号码是多少？'],
+        ja: ['納税者番号 (NIF)', 'ポルトガルの納税者番号（NIF）はありますか？番号を教えてください。'],
+        hi: ['कर संख्या (NIF)', 'क्या आपके पास पुर्तगाली कर संख्या (NIF) है? वह क्या है?'],
+        ur: ['ٹیکس نمبر (NIF)', 'کیا آپ کے پاس پرتگالی ٹیکس نمبر (NIF) ہے؟ وہ کیا ہے؟'],
+        pa: ['ਟੈਕਸ ਨੰਬਰ (NIF)', 'ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਪੁਰਤਗਾਲੀ ਟੈਕਸ ਨੰਬਰ (NIF) ਹੈ? ਉਹ ਕੀ ਹੈ?'],
+        ne: ['कर नम्बर (NIF)', 'तपाईंसँग पोर्चुगिज कर नम्बर (NIF) छ? त्यो के हो?'],
+        bn: ['কর নম্বর (NIF)', 'আপনার কি পর্তুগিজ কর নম্বর (NIF) আছে? সেটি কত?'],
+        uk: ['Податковий номер (NIF)', 'У вас є португальський податковий номер (NIF)? Який він?'],
+        ru: ['Налоговый номер (NIF)', 'У вас есть португальский налоговый номер (NIF)? Какой?'],
+        ro: ['Cod fiscal (NIF)', 'Aveți cod fiscal portughez (NIF)? Care este?'],
+        ar: ['الرقم الضريبي (NIF)', 'هل لديك رقم ضريبي برتغالي (NIF)؟ ما هو؟']
+      },
+      niss: {
+        pt: ['N.º da Segurança Social', 'Tem número da Segurança Social? Qual é?'],
+        en: ['Social Security number', 'Do you have a Social Security number? What is it?'],
+        fr: ['Numéro de Sécurité sociale', 'Avez-vous un numéro de Sécurité sociale ? Lequel ?'],
+        es: ['Número de la Seguridad Social', '¿Tiene número de la Seguridad Social? ¿Cuál es?'],
+        de: ['Sozialversicherungsnummer', 'Haben Sie eine Sozialversicherungsnummer? Wie lautet sie?'],
+        it: ['Numero di previdenza sociale', 'Ha un numero di previdenza sociale? Qual è?'],
+        zh: ['社会保障号', '您有社会保障号吗？号码是多少？'],
+        ja: ['社会保障番号', '社会保障番号はありますか？番号を教えてください。'],
+        hi: ['सामाजिक सुरक्षा संख्या', 'क्या आपके पास सामाजिक सुरक्षा संख्या है? वह क्या है?'],
+        ur: ['سوشل سیکیورٹی نمبر', 'کیا آپ کے پاس سوشل سیکیورٹی نمبر ہے؟ وہ کیا ہے؟'],
+        pa: ['ਸੋਸ਼ਲ ਸਿਕਿਓਰਿਟੀ ਨੰਬਰ', 'ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਸੋਸ਼ਲ ਸਿਕਿਓਰਿਟੀ ਨੰਬਰ ਹੈ? ਉਹ ਕੀ ਹੈ?'],
+        ne: ['सामाजिक सुरक्षा नम्बर', 'तपाईंसँग सामाजिक सुरक्षा नम्बर छ? त्यो के हो?'],
+        bn: ['সামাজিক নিরাপত্তা নম্বর', 'আপনার কি সামাজিক নিরাপত্তা নম্বর আছে? সেটি কত?'],
+        uk: ['Номер соціального страхування', 'У вас є номер соціального страхування? Який він?'],
+        ru: ['Номер социального страхования', 'У вас есть номер социального страхования? Какой?'],
+        ro: ['Număr de asigurări sociale', 'Aveți număr de asigurări sociale? Care este?'],
+        ar: ['رقم الضمان الاجتماعي', 'هل لديك رقم ضمان اجتماعي؟ ما هو؟']
+      },
+      utente: {
+        pt: ['N.º de utente de saúde', 'Tem número de utente do Serviço Nacional de Saúde? Qual é?'],
+        en: ['Health service number', 'Do you have a National Health Service user number? What is it?'],
+        fr: ["Numéro d'usager de santé", "Avez-vous un numéro d'usager du Service national de santé ? Lequel ?"],
+        es: ['Número de usuario sanitario', '¿Tiene número de usuario del Servicio Nacional de Salud? ¿Cuál es?'],
+        de: ['Gesundheitsnummer', 'Haben Sie eine Nummer beim nationalen Gesundheitsdienst? Wie lautet sie?'],
+        it: ['Numero di utente sanitario', 'Ha un numero di utente del Servizio Sanitario Nazionale? Qual è?'],
+        zh: ['医疗卡号', '您有国家医疗服务号码吗？号码是多少？'],
+        ja: ['医療利用者番号', '国民保健サービスの利用者番号はありますか？番号を教えてください。'],
+        hi: ['स्वास्थ्य सेवा संख्या', 'क्या आपके पास राष्ट्रीय स्वास्थ्य सेवा की उपयोगकर्ता संख्या है? वह क्या है?'],
+        ur: ['ہیلتھ سروس نمبر', 'کیا آپ کے پاس قومی ہیلتھ سروس کا نمبر ہے؟ وہ کیا ہے؟'],
+        pa: ['ਸਿਹਤ ਸੇਵਾ ਨੰਬਰ', 'ਕੀ ਤੁਹਾਡੇ ਕੋਲ ਰਾਸ਼ਟਰੀ ਸਿਹਤ ਸੇਵਾ ਦਾ ਨੰਬਰ ਹੈ? ਉਹ ਕੀ ਹੈ?'],
+        ne: ['स्वास्थ्य सेवा नम्बर', 'तपाईंसँग राष्ट्रिय स्वास्थ्य सेवाको नम्बर छ? त्यो के हो?'],
+        bn: ['স্বাস্থ্যসেবা নম্বর', 'আপনার কি জাতীয় স্বাস্থ্যসেবার নম্বর আছে? সেটি কত?'],
+        uk: ['Номер пацієнта', "У вас є номер пацієнта Національної служби здоров'я? Який він?"],
+        ru: ['Номер пациента', 'У вас есть номер пациента Национальной службы здравоохранения? Какой?'],
+        ro: ['Număr de utilizator sănătate', 'Aveți număr de utilizator al Serviciului Național de Sănătate? Care este?'],
+        ar: ['رقم المستخدم الصحي', 'هل لديك رقم مستخدم في الخدمة الصحية الوطنية؟ ما هو؟']
+      },
+      profissao: {
+        pt: ['Profissão', 'Qual é a sua profissão?'],
+        en: ['Occupation', 'What is your occupation?'],
+        fr: ['Profession', 'Quelle est votre profession ?'],
+        es: ['Profesión', '¿Cuál es su profesión?'],
+        de: ['Beruf', 'Was ist Ihr Beruf?'],
+        it: ['Professione', 'Qual è la sua professione?'],
+        zh: ['职业', '您的职业是什么？'],
+        ja: ['職業', 'ご職業は何ですか？'],
+        hi: ['पेशा', 'आपका पेशा क्या है?'],
+        ur: ['پیشہ', 'آپ کا پیشہ کیا ہے؟'],
+        pa: ['ਪੇਸ਼ਾ', 'ਤੁਹਾਡਾ ਪੇਸ਼ਾ ਕੀ ਹੈ?'],
+        ne: ['पेशा', 'तपाईंको पेशा के हो?'],
+        bn: ['পেশা', 'আপনার পেশা কী?'],
+        uk: ['Професія', 'Яка ваша професія?'],
+        ru: ['Профессия', 'Кем вы работаете?'],
+        ro: ['Profesie', 'Care este profesia dumneavoastră?'],
+        ar: ['المهنة', 'ما مهنتك؟']
+      },
+      situacaoProfissional: {
+        pt: ['Situação profissional', 'Neste momento trabalha, está desempregado, estuda ou é reformado?'],
+        en: ['Employment status', 'Are you currently working, unemployed, studying or retired?'],
+        fr: ['Situation professionnelle', 'Actuellement, vous travaillez, vous êtes au chômage, étudiant ou retraité ?'],
+        es: ['Situación laboral', '¿Actualmente trabaja, está en paro, estudia o está jubilado?'],
+        de: ['Beschäftigung', 'Arbeiten Sie zurzeit, sind Sie arbeitslos, in Ausbildung oder in Rente?'],
+        it: ['Situazione lavorativa', 'Attualmente lavora, è disoccupato, studia o è in pensione?'],
+        zh: ['就业状况', '您目前是在工作、失业、上学还是已退休？'],
+        ja: ['就業状況', '現在、働いていますか？それとも無職、学生、退職者ですか？'],
+        hi: ['रोज़गार की स्थिति', 'क्या आप इस समय काम करते हैं, बेरोज़गार हैं, पढ़ते हैं या सेवानिवृत्त हैं?'],
+        ur: ['روزگار کی صورتحال', 'کیا آپ اس وقت کام کرتے ہیں، بے روزگار ہیں، پڑھتے ہیں یا ریٹائرڈ ہیں؟'],
+        pa: ['ਰੁਜ਼ਗਾਰ ਦੀ ਸਥਿਤੀ', 'ਕੀ ਤੁਸੀਂ ਇਸ ਵੇਲੇ ਕੰਮ ਕਰਦੇ ਹੋ, ਬੇਰੁਜ਼ਗਾਰ ਹੋ, ਪੜ੍ਹਦੇ ਹੋ ਜਾਂ ਸੇਵਾਮੁਕਤ ਹੋ?'],
+        ne: ['रोजगारको अवस्था', 'तपाईं अहिले काम गर्नुहुन्छ, बेरोजगार हुनुहुन्छ, पढ्नुहुन्छ वा सेवानिवृत्त हुनुहुन्छ?'],
+        bn: ['কর্মসংস্থানের অবস্থা', 'আপনি কি এখন কাজ করেন, বেকার, পড়াশোনা করেন নাকি অবসরপ্রাপ্ত?'],
+        uk: ['Зайнятість', 'Ви зараз працюєте, безробітні, навчаєтеся чи на пенсії?'],
+        ru: ['Занятость', 'Вы сейчас работаете, не работаете, учитесь или на пенсии?'],
+        ro: ['Situația profesională', 'În prezent lucrați, sunteți șomer, studiați sau sunteți pensionar?'],
+        ar: ['الوضع المهني', 'هل تعمل حاليًا، أم أنت عاطل عن العمل، أم طالب، أم متقاعد؟']
+      },
+      habilitacoes: {
+        pt: ['Escolaridade', 'Qual é a sua escolaridade? Até que ano estudou?'],
+        en: ['Education level', 'What is your level of education? Up to what year did you study?'],
+        fr: ["Niveau d'études", "Quel est votre niveau d'études ?"],
+        es: ['Nivel de estudios', '¿Cuál es su nivel de estudios? ¿Hasta qué curso estudió?'],
+        de: ['Schulbildung', 'Was ist Ihr höchster Schul- oder Bildungsabschluss?'],
+        it: ['Titolo di studio', 'Qual è il suo titolo di studio?'],
+        zh: ['教育程度', '您的教育程度是什么？读到几年级？'],
+        ja: ['最終学歴', '最終学歴を教えてください。'],
+        hi: ['शिक्षा', 'आपने कहाँ तक पढ़ाई की है?'],
+        ur: ['تعلیم', 'آپ نے کہاں تک تعلیم حاصل کی ہے؟'],
+        pa: ['ਵਿੱਦਿਅਕ ਯੋਗਤਾ', 'ਤੁਸੀਂ ਕਿੱਥੇ ਤੱਕ ਪੜ੍ਹਾਈ ਕੀਤੀ ਹੈ?'],
+        ne: ['शैक्षिक योग्यता', 'तपाईंले कहाँसम्म पढ्नुभएको छ?'],
+        bn: ['শিক্ষাগত যোগ্যতা', 'আপনি কতদূর পর্যন্ত পড়াশোনা করেছেন?'],
+        uk: ['Освіта', 'Яка у вас освіта?'],
+        ru: ['Образование', 'Какое у вас образование?'],
+        ro: ['Studii', 'Ce studii aveți?'],
+        ar: ['المستوى الدراسي', 'ما مستواك الدراسي؟']
+      },
+      estadoCivil: {
+        pt: ['Estado civil', 'Qual é o seu estado civil? Solteiro, casado, divorciado ou viúvo?'],
+        en: ['Marital status', 'What is your marital status? Single, married, divorced or widowed?'],
+        fr: ['Situation familiale', 'Êtes-vous célibataire, marié, divorcé ou veuf ?'],
+        es: ['Estado civil', '¿Cuál es su estado civil? ¿Soltero, casado, divorciado o viudo?'],
+        de: ['Familienstand', 'Wie ist Ihr Familienstand? Ledig, verheiratet, geschieden oder verwitwet?'],
+        it: ['Stato civile', 'Qual è il suo stato civile? Celibe o nubile, sposato, divorziato o vedovo?'],
+        zh: ['婚姻状况', '您的婚姻状况是？未婚、已婚、离婚还是丧偶？'],
+        ja: ['婚姻状況', '未婚ですか、既婚ですか？離婚、または死別されていますか？'],
+        hi: ['वैवाहिक स्थिति', 'आपकी वैवाहिक स्थिति क्या है? अविवाहित, विवाहित, तलाकशुदा या विधुर/विधवा?'],
+        ur: ['ازدواجی حیثیت', 'آپ کی ازدواجی حیثیت کیا ہے؟ غیر شادی شدہ، شادی شدہ، طلاق یافتہ یا بیوہ/رنڈوا؟'],
+        pa: ['ਵਿਆਹੁਤਾ ਸਥਿਤੀ', 'ਤੁਹਾਡੀ ਵਿਆਹੁਤਾ ਸਥਿਤੀ ਕੀ ਹੈ? ਕੁਆਰੇ, ਵਿਆਹੇ, ਤਲਾਕਸ਼ੁਦਾ ਜਾਂ ਵਿਧਵਾ/ਰੰਡੇ?'],
+        ne: ['वैवाहिक स्थिति', 'तपाईंको वैवाहिक स्थिति के हो? अविवाहित, विवाहित, सम्बन्धविच्छेद वा विधवा/विधुर?'],
+        bn: ['বৈবাহিক অবস্থা', 'আপনার বৈবাহিক অবস্থা কী? অবিবাহিত, বিবাহিত, তালাকপ্রাপ্ত নাকি বিধবা/বিপত্নীক?'],
+        uk: ['Сімейний стан', 'Який ваш сімейний стан? Неодружені, одружені, розлучені чи вдівець/вдова?'],
+        ru: ['Семейное положение', 'Какое у вас семейное положение? Не в браке, в браке, в разводе или вдовец/вдова?'],
+        ro: ['Stare civilă', 'Care este starea dumneavoastră civilă? Necăsătorit, căsătorit, divorțat sau văduv?'],
+        ar: ['الحالة الاجتماعية', 'ما حالتك الاجتماعية؟ أعزب، متزوج، مطلق أم أرمل؟']
+      },
+      naturalidade: {
+        pt: ['Naturalidade', 'Onde nasceu? Em que país e em que cidade ou localidade?'],
+        en: ['Place of birth', 'Where were you born? In which country and which town or city?'],
+        fr: ['Lieu de naissance', 'Où êtes-vous né ? Dans quel pays et dans quelle ville ?'],
+        es: ['Lugar de nacimiento', '¿Dónde nació? ¿En qué país y en qué ciudad o pueblo?'],
+        de: ['Geburtsort', 'Wo sind Sie geboren? In welchem Land und in welcher Stadt?'],
+        it: ['Luogo di nascita', 'Dove è nato? In quale paese e in quale città?'],
+        zh: ['出生地', '您在哪里出生？哪个国家、哪个城市？'],
+        ja: ['出生地', 'どこで生まれましたか？国と町を教えてください。'],
+        hi: ['जन्म स्थान', 'आपका जन्म कहाँ हुआ था? किस देश और किस शहर या गाँव में?'],
+        ur: ['جائے پیدائش', 'آپ کہاں پیدا ہوئے تھے؟ کس ملک اور کس شہر یا گاؤں میں؟'],
+        pa: ['ਜਨਮ ਸਥਾਨ', 'ਤੁਹਾਡਾ ਜਨਮ ਕਿੱਥੇ ਹੋਇਆ ਸੀ? ਕਿਸ ਦੇਸ਼ ਅਤੇ ਕਿਸ ਸ਼ਹਿਰ ਜਾਂ ਪਿੰਡ ਵਿੱਚ?'],
+        ne: ['जन्म स्थान', 'तपाईं कहाँ जन्मनुभएको हो? कुन देश र कुन सहर वा गाउँमा?'],
+        bn: ['জন্মস্থান', 'আপনি কোথায় জন্মগ্রহণ করেছেন? কোন দেশে এবং কোন শহর বা গ্রামে?'],
+        uk: ['Місце народження', 'Де ви народилися? У якій країні та в якому місті?'],
+        ru: ['Место рождения', 'Где вы родились? В какой стране и в каком городе?'],
+        ro: ['Locul nașterii', 'Unde v-ați născut? În ce țară și în ce oraș sau localitate?'],
+        ar: ['مكان الولادة', 'أين وُلدت؟ في أي بلد وأي مدينة أو قرية؟']
+      },
+      morada: {
+        pt: ['Morada', 'Qual é a sua morada completa? Onde mora?'],
+        en: ['Address', 'What is your full address? Where do you live?'],
+        fr: ['Adresse', 'Quelle est votre adresse complète ? Où habitez-vous ?'],
+        es: ['Dirección', '¿Cuál es su dirección completa? ¿Dónde vive?'],
+        de: ['Anschrift', 'Wie lautet Ihre vollständige Adresse? Wo wohnen Sie?'],
+        it: ['Indirizzo', 'Qual è il suo indirizzo completo? Dove abita?'],
+        zh: ['住址', '您的完整住址是什么？您住在哪里？'],
+        ja: ['住所', '住所をすべて教えてください。どこに住んでいますか？'],
+        hi: ['पता', 'आपका पूरा पता क्या है? आप कहाँ रहते हैं?'],
+        ur: ['پتہ', 'آپ کا پورا پتہ کیا ہے؟ آپ کہاں رہتے ہیں؟'],
+        pa: ['ਪਤਾ', 'ਤੁਹਾਡਾ ਪੂਰਾ ਪਤਾ ਕੀ ਹੈ? ਤੁਸੀਂ ਕਿੱਥੇ ਰਹਿੰਦੇ ਹੋ?'],
+        ne: ['ठेगाना', 'तपाईंको पूरा ठेगाना के हो? तपाईं कहाँ बस्नुहुन्छ?'],
+        bn: ['ঠিকানা', 'আপনার পুরো ঠিকানা কী? আপনি কোথায় থাকেন?'],
+        uk: ['Адреса', 'Яка ваша повна адреса? Де ви живете?'],
+        ru: ['Адрес', 'Какой ваш полный адрес? Где вы живёте?'],
+        ro: ['Adresă', 'Care este adresa dumneavoastră completă? Unde locuiți?'],
+        ar: ['العنوان', 'ما عنوانك الكامل؟ أين تسكن؟']
+      },
+      morRua: {
+        pt: ['Rua', 'Qual é o nome da rua onde mora?'],
+        en: ['Street', 'What is the name of the street where you live?'],
+        fr: ['Rue', 'Quel est le nom de la rue où vous habitez ?'],
+        es: ['Calle', '¿Cómo se llama la calle donde vive?'],
+        de: ['Straße', 'Wie heißt die Straße, in der Sie wohnen?'],
+        it: ['Via', 'Come si chiama la via in cui abita?'],
+        zh: ['街道', '您住在哪条街？'],
+        ja: ['通り', 'お住まいの通りの名前は何ですか？'],
+        hi: ['सड़क', 'आप जिस सड़क पर रहते हैं उसका नाम क्या है?'],
+        ur: ['سڑک', 'آپ جس سڑک پر رہتے ہیں اس کا نام کیا ہے؟'],
+        pa: ['ਸੜਕ', 'ਤੁਸੀਂ ਜਿਸ ਸੜਕ ਉੱਤੇ ਰਹਿੰਦੇ ਹੋ ਉਸਦਾ ਨਾਮ ਕੀ ਹੈ?'],
+        ne: ['सडक', 'तपाईं बस्ने सडकको नाम के हो?'],
+        bn: ['রাস্তা', 'আপনি যে রাস্তায় থাকেন তার নাম কী?'],
+        uk: ['Вулиця', 'Як називається вулиця, де ви живете?'],
+        ru: ['Улица', 'Как называется улица, где вы живёте?'],
+        ro: ['Strada', 'Cum se numește strada pe care locuiți?'],
+        ar: ['الشارع', 'ما اسم الشارع الذي تسكن فيه؟']
+      },
+      morPorta: {
+        pt: ['N.º de porta e andar', 'Qual é o número da porta? E o andar?'],
+        en: ['Door number and floor', 'What is the door number? And the floor?'],
+        fr: ['Numéro et étage', "Quel est le numéro de la porte ? Et l'étage ?"],
+        es: ['Número y piso', '¿Cuál es el número del portal? ¿Y el piso?'],
+        de: ['Hausnummer und Etage', 'Wie ist die Hausnummer? Und in welchem Stock?'],
+        it: ['Numero civico e piano', 'Qual è il numero civico? E il piano?'],
+        zh: ['门牌号和楼层', '门牌号是多少？住几楼？'],
+        ja: ['番地と階', '番地は何番ですか？何階ですか？'],
+        hi: ['मकान नंबर और मंज़िल', 'आपका मकान नंबर क्या है? और कौन सी मंज़िल?'],
+        ur: ['مکان نمبر اور منزل', 'آپ کا مکان نمبر کیا ہے؟ اور کون سی منزل؟'],
+        pa: ['ਮਕਾਨ ਨੰਬਰ ਅਤੇ ਮੰਜ਼ਿਲ', 'ਤੁਹਾਡਾ ਮਕਾਨ ਨੰਬਰ ਕੀ ਹੈ? ਅਤੇ ਕਿਹੜੀ ਮੰਜ਼ਿਲ?'],
+        ne: ['घर नम्बर र तला', 'तपाईंको घर नम्बर कति हो? र कुन तला?'],
+        bn: ['বাড়ির নম্বর ও তলা', 'আপনার বাড়ির নম্বর কত? আর কোন তলা?'],
+        uk: ['Номер будинку і поверх', 'Який номер будинку? І який поверх?'],
+        ru: ['Номер дома и этаж', 'Какой номер дома? И какой этаж?'],
+        ro: ['Număr și etaj', 'Care este numărul casei? Și etajul?'],
+        ar: ['رقم المنزل والطابق', 'ما رقم المنزل؟ وفي أي طابق؟']
+      },
+      morCP: {
+        pt: ['Código postal', 'Qual é o código postal da sua morada?'],
+        en: ['Postcode', 'What is the postcode of your address?'],
+        fr: ['Code postal', 'Quel est le code postal de votre adresse ?'],
+        es: ['Código postal', '¿Cuál es el código postal de su dirección?'],
+        de: ['Postleitzahl', 'Wie lautet die Postleitzahl Ihrer Adresse?'],
+        it: ['CAP', 'Qual è il CAP del suo indirizzo?'],
+        zh: ['邮政编码', '您住址的邮政编码是多少？'],
+        ja: ['郵便番号', '住所の郵便番号は何ですか？'],
+        hi: ['पोस्टल कोड', 'आपके पते का पोस्टल कोड क्या है?'],
+        ur: ['پوسٹل کوڈ', 'آپ کے پتے کا پوسٹل کوڈ کیا ہے؟'],
+        pa: ['ਡਾਕ ਕੋਡ', 'ਤੁਹਾਡੇ ਪਤੇ ਦਾ ਡਾਕ ਕੋਡ ਕੀ ਹੈ?'],
+        ne: ['हुलाक कोड', 'तपाईंको ठेगानाको हुलाक कोड के हो?'],
+        bn: ['পোস্ট কোড', 'আপনার ঠিকানার পোস্ট কোড কত?'],
+        uk: ['Поштовий індекс', 'Який поштовий індекс вашої адреси?'],
+        ru: ['Почтовый индекс', 'Какой почтовый индекс вашего адреса?'],
+        ro: ['Cod poștal', 'Care este codul poștal al adresei dumneavoastră?'],
+        ar: ['الرمز البريدي', 'ما الرمز البريدي لعنوانك؟']
+      },
+      contactos: {
+        pt: ['Contactos', 'Qual é o seu número de telemóvel? Tem também email?'],
+        en: ['Contacts', 'What is your mobile phone number? Do you also have an email?'],
+        fr: ['Contacts', 'Quel est votre numéro de portable ? Avez-vous aussi une adresse e-mail ?'],
+        es: ['Contactos', '¿Cuál es su número de móvil? ¿Tiene también correo electrónico?'],
+        de: ['Kontakt', 'Wie lautet Ihre Handynummer? Haben Sie auch eine E-Mail-Adresse?'],
+        it: ['Contatti', "Qual è il suo numero di cellulare? Ha anche un'e-mail?"],
+        zh: ['联系方式', '您的手机号码是多少？您有电子邮箱吗？'],
+        ja: ['連絡先', '携帯電話の番号を教えてください。メールアドレスもありますか？'],
+        hi: ['संपर्क', 'आपका मोबाइल नंबर क्या है? क्या आपका ईमेल भी है?'],
+        ur: ['رابطہ', 'آپ کا موبائل نمبر کیا ہے؟ کیا آپ کا ای میل بھی ہے؟'],
+        pa: ['ਸੰਪਰਕ', 'ਤੁਹਾਡਾ ਮੋਬਾਈਲ ਨੰਬਰ ਕੀ ਹੈ? ਕੀ ਤੁਹਾਡਾ ਈਮੇਲ ਵੀ ਹੈ?'],
+        ne: ['सम्पर्क', 'तपाईंको मोबाइल नम्बर के हो? तपाईंको इमेल पनि छ?'],
+        bn: ['যোগাযোগ', 'আপনার মোবাইল নম্বর কত? আপনার কি ইমেইলও আছে?'],
+        uk: ['Контакти', 'Який ваш номер мобільного телефону? У вас є також електронна пошта?'],
+        ru: ['Контакты', 'Какой ваш номер мобильного телефона? У вас есть также электронная почта?'],
+        ro: ['Contact', 'Care este numărul dumneavoastră de telefon mobil? Aveți și e-mail?'],
+        ar: ['الاتصال', 'ما رقم هاتفك المحمول؟ هل لديك أيضًا بريد إلكتروني؟']
+      }
+    };
+
+    const DB_LINGUA = 'sip_lingua';
+    function linguaAtual() {
+      let c = '';
+      try { c = localStorage.getItem(DB_LINGUA) || ''; } catch (e) { c = ''; }
+      return LINGUAS.find(l => l.c === c) || null;
+    }
+
+    function aplicarLingua() {
+      const lg = linguaAtual();
+      const btn = document.getElementById('btnLingua');
+      if (btn) {
+        btn.innerHTML = lg ? `${lg.f} ${escaparHtml(lg.n)}` : '🌐 Língua';
+        btn.classList.toggle('ativa', !!lg);
+      }
+      for (const [chave, sel] of Object.entries(LINGUA_ALVOS)) {
+        document.querySelectorAll(sel).forEach(el => {
+          const temBase = el.querySelector(':scope > .tr-base');
+          if (!lg) {
+            if (temBase) el.textContent = el.dataset.trOrig || temBase.textContent;
+            return;
+          }
+          if (!temBase) {
+            const orig = el.textContent.trim();
+            el.dataset.trOrig = orig;
+            el.textContent = '';
+            const base = document.createElement('span');
+            base.className = 'tr-base';
+            base.textContent = orig.split(' / ')[0].trim();
+            el.appendChild(base);
+          }
+          let extra = el.querySelector(':scope > .tr-extra');
+          if (!extra) {
+            extra = document.createElement('span');
+            extra.className = 'tr-extra so-pessoa';
+            el.appendChild(extra);
+          }
+          const t = (LINGUA_TR[chave] || {})[lg.c];
+          extra.innerHTML = t
+            ? `<span class="tr-lbl" lang="${lg.c}" dir="${lg.rtl ? 'rtl' : 'ltr'}">${escaparHtml(t[0])}</span><button type="button" class="tr-fala" title="Fazer a pergunta em ${escaparHtml(lg.pt)}" aria-label="Fazer a pergunta em ${escaparHtml(lg.pt)}" onclick="event.preventDefault(); event.stopPropagation(); perguntarCampo('${chave}')">🔊</button>`
+            : '';
+        });
+      }
+    }
+
+    function abrirEscolherLingua() {
+      const atual = (linguaAtual() || {}).c || '';
+      const lista = document.getElementById('listaLinguas');
+      lista.innerHTML = `<button type="button" class="lingua-op so-pt ${atual ? '' : 'sel'}" onclick="escolherLingua('')">🇵🇹 Só português</button>` +
+        LINGUAS.map(l => `<button type="button" class="lingua-op ${l.c === atual ? 'sel' : ''}" onclick="escolherLingua('${l.c}')"><span class="lingua-f">${l.f}</span><span><b lang="${l.c}">${escaparHtml(l.n)}</b><small>${escaparHtml(l.pt)}</small></span></button>`).join('');
+      document.getElementById('modalLingua').classList.add('open');
+    }
+
+    function escolherLingua(c) {
+      try { if (c) localStorage.setItem(DB_LINGUA, c); else localStorage.removeItem(DB_LINGUA); } catch (e) {}
+      document.getElementById('modalLingua').classList.remove('open');
+      aplicarLingua();
+      const lg = linguaAtual();
+      mostrarToast(lg ? `Campos traduzidos para ${lg.pt}. Toque em 🔊 para fazer a pergunta.` : 'Só português.');
+      if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch (e) {} }
+    }
+
+    function vozParaLingua(codigo) {
+      if (!('speechSynthesis' in window)) return null;
+      const vozes = speechSynthesis.getVoices() || [];
+      const norm = s => String(s || '').replace('_', '-').toLowerCase();
+      const alvo = norm(codigo);
+      const base = alvo.split('-')[0];
+      return vozes.find(v => norm(v.lang) === alvo) || vozes.find(v => norm(v.lang).split('-')[0] === base) || null;
+    }
+
+    let perguntaAtual = null;
+    function falarPerguntaAtual() {
+      const nota = document.getElementById('perguntaNota');
+      if (!perguntaAtual) return;
+      const { texto, lg } = perguntaAtual;
+      if (!('speechSynthesis' in window)) {
+        nota.textContent = 'Este telemóvel não consegue falar. Mostre o texto à pessoa.';
+        return;
+      }
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(texto);
+        u.lang = lg.voz;
+        const v = vozParaLingua(lg.voz);
+        if (v) u.voice = v;
+        u.rate = 0.9;
+        u.onerror = () => { nota.textContent = `Não foi possível falar em ${lg.pt}. Mostre o texto à pessoa.`; };
+        speechSynthesis.speak(u);
+        const temVozes = (speechSynthesis.getVoices() || []).length > 0;
+        nota.textContent = (!v && temVozes)
+          ? `Este telemóvel pode não ter voz em ${lg.pt}. Se não ouvir nada, mostre o texto à pessoa.`
+          : 'Mostre também este ecrã à pessoa.';
+      } catch (e) {
+        nota.textContent = 'Mostre o texto à pessoa.';
+      }
+    }
+
+    function perguntarCampo(chave) {
+      const lg = linguaAtual();
+      const t = LINGUA_TR[chave];
+      if (!lg || !t || !t[lg.c]) return;
+      perguntaAtual = { texto: t[lg.c][1], lg };
+      const txt = document.getElementById('perguntaTexto');
+      txt.textContent = t[lg.c][1];
+      txt.setAttribute('lang', lg.c);
+      txt.setAttribute('dir', lg.rtl ? 'rtl' : 'ltr');
+      document.getElementById('perguntaLingua').textContent = `${lg.f} ${lg.n}`;
+      document.getElementById('perguntaPT').textContent = t.pt[1];
+      document.getElementById('modalPergunta').classList.add('open');
+      falarPerguntaAtual();
+    }
+
+    function fecharPergunta() {
+      try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById('modalPergunta').classList.remove('open');
+    }
 
     const CAMPOS_PADRAO = [
       { key: "tituloOcorrencia", label: "Título da Ocorrência", visivel: true, altura: 38 },
@@ -11792,6 +12421,7 @@
         });
       }
       renderizarExtras();
+      aplicarLingua();
     }
 
     function renderizarDefinicoes() {
@@ -13923,6 +14553,7 @@
       await iniciarArmazenamento();
       registarServiceWorker();
       try { montarCartoesForm(); atualizarCartoesForm(); } catch (e) { console.warn('Formulários', e); }
+      try { aplicarLingua(); if ('speechSynthesis' in window) speechSynthesis.getVoices(); } catch (e) { console.warn('Língua', e); }
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -13998,7 +14629,8 @@
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
       'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
       '📋 Formulários: ficha LTE com as perguntas oficiais (secções I a VIII, Fontes e Observações), (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.',
-      'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.'
+      'Fotografias numa só linha: tirar com a câmara ou anexar da galeria.',
+      'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
