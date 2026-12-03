@@ -30,7 +30,33 @@
       border: 1px solid #93c5fd; background: #eff6ff; color: #1e3a8a; border-radius: 999px;
       width: 30px; height: 30px; padding: 0; font-size: 0.95rem; line-height: 1; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      position: absolute; top: 6px; right: 8px; z-index: 4;
     }
+    .cab-foto {
+      position: absolute; top: 6px; right: 8px; width: 40px; height: 40px; border-radius: 50%;
+      object-fit: cover; border: 2px solid #93c5fd; background: #fff; z-index: 4;
+    }
+    .topbar.com-foto .btn-noturno { right: 54px; }
+    .corte-janela {
+      position: relative; width: 260px; height: 260px; max-width: 100%; margin: 0 auto 10px;
+      overflow: hidden; border-radius: 12px; background: #0f172a; touch-action: none; cursor: grab; user-select: none;
+    }
+    .corte-janela img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; pointer-events: none; }
+    .corte-mascara {
+      position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+      box-shadow: 0 0 0 400px rgba(15, 23, 42, 0.6); outline: 2px solid #fff; outline-offset: -2px;
+    }
+    .corte-zoom { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .corte-zoom input { flex: 1; }
+    .cab-foto-cfg { display: flex; align-items: center; gap: 12px; }
+    .cab-foto-previa { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #93c5fd; flex: 0 0 auto; }
+    .cab-foto-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cab-foto-botoes .btn { width: auto; }
+    @media (max-width: 600px) {
+      .cab-foto { width: 34px; height: 34px; top: 5px; right: 6px; }
+      .topbar.com-foto .btn-noturno { right: 46px; }
+    }
+    @media (max-width: 600px) { .btn-noturno { width: 26px; height: 26px; font-size: 0.85rem; top: 5px; right: 6px; } }
     .relogio-linha { display: flex; align-items: center; gap: 6px; }
     html.modo-noturno .btn-noturno { filter: invert(1) hue-rotate(180deg); background: #1e293b; border-color: #475569; }
 
@@ -59,6 +85,7 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 96px;
+      overflow-x: clip;
     }
 
     .topbar {
@@ -184,6 +211,13 @@
       max-width: 220px;
     }
 
+    /* Posições calculadas em ajustarCabecalho(): usam todo o espaço livre sem tapar o lado esquerdo */
+    .topbar.cab-ajustado .topbar-box-top-center { max-width: none; }
+    .topbar.cab-ajustado .topbar-box-right-stack {
+      position: absolute; right: 9px; bottom: 5px; margin: 0; z-index: 3; gap: 1px;
+    }
+    .topbar.cab-ajustado .topbar-box-mini { max-width: 100%; }
+
     .is-hidden-empty {
       display: none !important;
     }
@@ -253,6 +287,10 @@
 
     .panel { display: none; }
     .panel.active { display: block; }
+    .panel.entrar-dir { animation: painelDaDireita 0.22s ease-out; }
+    .panel.entrar-esq { animation: painelDaEsquerda 0.22s ease-out; }
+    @keyframes painelDaDireita { from { transform: translateX(36px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+    @keyframes painelDaEsquerda { from { transform: translateX(-36px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
     .card {
       background: var(--card);
@@ -335,6 +373,40 @@
 
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* Pessoa / Empresa-Entidade */
+    .tipo-interv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tipo-interv-btn {
+      padding: 9px 6px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff;
+      font-weight: 800; font-size: 0.86rem; color: #334155; cursor: pointer;
+    }
+    .tipo-interv-btn.ativo { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+    #panelRegisto:not(.modo-entidade) .so-entidade { display: none !important; }
+    #panelRegisto.modo-entidade .so-pessoa { display: none !important; }
+    #panelRegisto.modo-entidade .row-3 { grid-template-columns: 1fr; }
+    .ajuda-emp { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 12px; padding: 10px; margin: -2px 0 14px; }
+    .ajuda-emp-titulo { font-weight: 800; font-size: 0.9rem; color: #1e3a8a; }
+    .ajuda-emp-titulo small { font-weight: 600; color: #64748b; }
+    .ajuda-emp-sub { font-size: 0.76rem; color: #334155; margin: 4px 0 8px; line-height: 1.35; }
+    .ajuda-emp-passo { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
+    .ajuda-emp-num { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #1d4ed8; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .ajuda-emp-passo.feito .ajuda-emp-num { background: #16a34a; font-size: 0; }
+    .ajuda-emp-passo.feito .ajuda-emp-num::after { content: '✓'; font-size: 0.9rem; }
+    .ajuda-emp-txt { flex: 1 1 auto; min-width: 0; font-size: 0.84rem; color: #0f172a; line-height: 1.2; }
+    .ajuda-emp-txt small { display: block; font-size: 0.72rem; color: #64748b; font-weight: 600; }
+    .ajuda-emp-passo .btn { width: auto; flex: 0 0 auto; }
+    .ajuda-emp-colar { width: 100%; padding: 11px; font-size: 0.95rem; margin-top: 2px; }
+    .ajuda-emp-info { font-size: 0.76rem; color: #334155; margin-top: 6px; }
+    .ajuda-emp-info:empty { display: none; }
+    .ajuda-emp-mais { margin-top: 6px; font-size: 0.78rem; color: #475569; }
+    .ajuda-emp-mais summary { cursor: pointer; font-weight: 700; }
+    .ent-rep-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
+    .ent-rep-titulo { font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 8px; }
+    .ent-rep-titulo small { font-weight: 600; color: #64748b; }
+    .escolher-pessoa-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; background: #fff; }
+    .escolher-pessoa-item:active { background: #eff6ff; }
+    .escolher-pessoa-sec { font-size: 0.75rem; font-weight: 800; color: #475569; margin: 8px 0 4px; text-transform: uppercase; }
+    .tag-entidade { background: #7c3aed !important; color: #fff !important; }
     .row-nasc-idade { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 
     @media (max-width: 640px) {
@@ -367,6 +439,9 @@
       font-weight: 700;
     }
 
+    .porta-letras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .porta-letras button { flex: 1 1 0; min-width: 30px; padding: 6px 0; font-size: 0.85rem; font-weight: 600; border: 1px solid #cbd5e1; border-radius: 6px; background: #f1f5f9; color: #1e293b; cursor: pointer; }
+    .porta-letras button:active { background: #dbeafe; }
     .req-state.is-empty,
     select.req-state.is-empty,
     .prof-req-state.is-empty,
@@ -410,8 +485,12 @@
     }
 
     .detencao-box.detido-ativo {
-      background: #fee2e2;
-      border-color: #dc2626;
+      background: #dcfce7;
+      border-color: #16a34a;
+    }
+    #caixaDetencao .bolinha-item.detencao-sim.selected .bolinha-circulo {
+      border-color: #16a34a;
+      background: #16a34a;
     }
 
     .danos-box {
@@ -442,6 +521,7 @@
       margin-bottom: 8px;
     }
 
+    .fracao-nivel { display: inline-flex; align-items: center; gap: 14px; margin-left: 6px; }
     .andar-num-row input {
       width: 96px;
       text-align: center;
@@ -1649,10 +1729,12 @@
         <small>Sistema de Identificação Profissional</small>
         <div class="relogio-linha">
           <div id="relogio" class="clock">--/--/---- • --:--:--</div>
-          <button type="button" id="btnModoNoturno" class="btn-noturno" onclick="alternarModoNoturno()" aria-label="Modo noturno" title="Modo noturno">🌙</button>
         </div>
       </div>
     </div>
+
+    <img id="hdrFoto" class="cab-foto is-hidden-empty" alt="" />
+    <button type="button" id="btnModoNoturno" class="btn-noturno" onclick="alternarModoNoturno()" aria-label="Modo noturno" title="Modo noturno">🌙</button>
 
     <!-- 1.ª Caixa centrada no topo do cabeçalho -->
     <div id="hdrBoxInstituicao" class="topbar-box-top-center is-hidden-empty"></div>
@@ -1666,10 +1748,10 @@
   </div>
 
   <div class="nav-tabs">
-    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAba('registo')">Registo</button>
-    <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAba('profissionais')">Profissionais</button>
-    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAba('historico')">Histórico (<span id="histCount">0</span>)</button>
-    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAba('definicoes')">Definições</button>
+    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAbaComMemoria('registo')">Registo</button>
+    <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAbaComMemoria('profissionais')">Profissionais</button>
+    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAbaComMemoria('historico')">Histórico (<span id="histCount">0</span>)</button>
+    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAbaComMemoria('definicoes')">Definições</button>
   </div>
 
   <!-- ABA 1: REGISTO -->
@@ -1794,7 +1876,8 @@
       <div class="row-3">
         <div class="field">
           <label for="ocoPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="ocoPorta" value="N.º " oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
+          <input type="text" id="ocoPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
+          <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','⌫')" aria-label="Apagar">⌫</button></div>
         </div>
         <div class="field">
           <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
@@ -1803,6 +1886,7 @@
               <label for="ocoAndarNum" style="margin:0; white-space:nowrap;">Andar:</label>
               <input type="text" id="ocoAndarNum" inputmode="numeric" maxlength="3" placeholder="Ex: 2" oninput="aoMudarAndarBuilder('oco'); guardarContexto()" />
               <span class="sufixo-ordinal">.º</span>
+              <span class="fracao-nivel" id="fracaoNivel_oco"></span>
             </div>
             <div class="fracao-bolinhas-grid" id="fracaoGrid_oco"></div>
           </div>
@@ -1818,7 +1902,25 @@
     <div class="card sec-ident" id="boxIdentificacao">
       <div class="card-title">Identificação / Identification</div>
 
-      <button type="button" class="btn btn-leitor" onclick="abrirLeitorDoc()">
+      <div class="tipo-interv" role="radiogroup" aria-label="Tipo de interveniente">
+        <button type="button" id="btnTipoPessoa" class="tipo-interv-btn ativo" onclick="definirTipoInterveniente('pessoa')">👤 Pessoa</button>
+        <button type="button" id="btnTipoEntidade" class="tipo-interv-btn" onclick="definirTipoInterveniente('entidade')">🏢 Empresa / Entidade</button>
+      </div>
+
+      <div class="assoc-status-bar so-entidade" style="margin-bottom:10px;">
+        <div id="entAssocResumo" style="font-size:0.86rem; font-weight:800; color:#0c4a6e;">
+          Ocorrência associada: Nenhuma (Registo independente)
+        </div>
+        <div style="font-size:0.76rem; color:#475569; margin-top:2px;">
+          A ligação exige sempre a sua confirmação e pode ser desassociada a qualquer momento.
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="abrirSeletorOcorrenciaEnt()">Escolher Ocorrência</button>
+          <button type="button" class="btn btn-warning btn-sm" style="width:100%;" onclick="desassociarOcorrenciaEntFormulario()">Desassociar</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-leitor so-pessoa" onclick="abrirLeitorDoc()">
         📷 Ler Cartão de Cidadão / Documento
       </button>
 
@@ -1837,16 +1939,53 @@
           <option value="Peão">Peão</option>
           <option value="Representante Legal">Representante Legal</option>
           <option value="Participante">Participante</option>
+          <option value="Usufrutuário">Usufrutuário</option>
           <option value="Outro">Outro</option>
         </select>
       </div>
 
+      <div class="field so-entidade">
+        <label for="tipoEntidadeSelect">Tipo de Entidade / Entity Type</label>
+        <div id="wrapTipoEntidade">
+          <select id="tipoEntidadeSelect" class="req-state is-empty" data-req="tipoEntidade" onchange="tratarOutroSimples('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade'); avaliarCoresObrigatorios()"></select>
+        </div>
+        <div id="manWrapTipoEntidade" class="manual-box" style="display:none;">
+          <input type="text" id="tipoEntidadeManual" class="req-state is-empty" data-req="tipoEntidade" placeholder="Escreva o tipo de entidade" oninput="avaliarCoresObrigatorios()" />
+          <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade'); avaliarCoresObrigatorios()">↩ Lista</button>
+        </div>
+      </div>
+
+      <div id="lugarNifEntidade"></div>
+      <div class="so-entidade ajuda-emp">
+        <div class="ajuda-emp-titulo">⚡ Preencher os dados da empresa <small>(opcional)</small></div>
+        <div class="ajuda-emp-sub">Escreva o NIPC acima e siga os passos. Em cada página que abrir: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b> e volte à app: preenche sozinha. Se não preencher, carregue em <b>Colar</b>.</div>
+        <div class="ajuda-emp-passo" id="passoSicae">
+          <span class="ajuda-emp-num">1</span>
+          <div class="ajuda-emp-txt"><b>Denominação e CAE</b><small>Registo oficial (SICAE)</small></div>
+          <button type="button" class="btn btn-accent btn-sm" onclick="consultarSICAE()">Abrir SICAE</button>
+        </div>
+        <div class="ajuda-emp-passo" id="passoRacius">
+          <span class="ajuda-emp-num">2</span>
+          <div class="ajuda-emp-txt"><b>Morada da sede</b><small>Racius (precisa da denominação)</small></div>
+          <button type="button" class="btn btn-accent btn-sm" onclick="abrirRacius()">Abrir Racius</button>
+        </div>
+        <button type="button" class="btn btn-success ajuda-emp-colar" onclick="colarDoSICAE()">📋 Colar o que copiei</button>
+        <div id="nipcConsultaInfo" class="ajuda-emp-info"></div>
+        <details class="ajuda-emp-mais">
+          <summary>Outras opções</summary>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" id="btnPreencherNIPC" class="btn btn-neutral btn-sm" style="width:auto;" onclick="preencherPorNIPC()">Abrir NIF.pt</button>
+            <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+          </div>
+        </details>
+      </div>
+
       <div class="field" data-cfg-field="nome">
-        <label for="nome" data-label-key="nome">Nome Completo / Full Name</label>
+        <label for="nome"><span data-label-key="nome" class="so-pessoa">Nome Completo / Full Name</span><span class="so-entidade">Denominação / Firma — Company Name</span></label>
         <input type="text" id="nome" class="req-state is-empty maiusculas" data-req="nome" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
       </div>
 
-      <div class="row-nasc-idade">
+      <div class="row-nasc-idade so-pessoa">
         <div class="field" data-cfg-field="dataNasc">
           <label for="dataNasc" data-label-key="dataNasc">Data de Nascimento / Date of Birth</label>
           <input type="date" id="dataNasc" class="req-state is-empty" data-req="dataNasc" onchange="calcularIdade(); avaliarCoresObrigatorios()" />
@@ -1857,7 +1996,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="tipoDoc">
           <label for="tipoDocSelect" data-label-key="tipoDoc">Tipo de Documento / Document Type</label>
           <div id="wrapTipoDoc">
@@ -1879,7 +2018,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="validadeDoc">
           <label for="validadeDoc" data-label-key="validadeDoc">Validade do Documento / Expiry Date</label>
           <input type="date" id="validadeDoc" class="req-state is-empty" data-req="validadeDoc" onchange="avaliarCoresObrigatorios()" />
@@ -1890,7 +2029,7 @@
         </div>
       </div>
 
-      <div class="row" data-cfg-field="filiacao">
+      <div class="row so-pessoa" data-cfg-field="filiacao">
         <div class="field">
           <label for="pai" data-label-key="pai">Filiação — Pai / Parentage — Father</label>
           <input type="text" id="pai" class="req-state is-empty maiusculas" data-req="pai" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
@@ -1902,22 +2041,31 @@
       </div>
 
       <div class="row-3">
-        <div class="field" data-cfg-field="nif">
-          <label for="nif" data-label-key="nif">NIF / Tax ID</label>
+        <div class="field" id="campoNif" data-cfg-field="nif">
+          <label for="nif"><span data-label-key="nif" class="so-pessoa">NIF / Tax ID</span><span class="so-entidade">NIPC / Company Tax ID</span></label>
           <input type="text" id="nif" inputmode="numeric" maxlength="9" class="req-state is-empty" data-req="nif" oninput="validarNIF(); avaliarCoresObrigatorios()" />
           <div id="nifMsg" class="nif-status"></div>
         </div>
-        <div class="field" data-cfg-field="niss">
+        <div class="field so-pessoa" data-cfg-field="niss">
           <label for="niss" data-label-key="niss">N.º Segurança Social / Social Security No.</label>
           <input type="text" id="niss" inputmode="numeric" />
         </div>
-        <div class="field" data-cfg-field="utente">
+        <div class="field so-pessoa" data-cfg-field="utente">
           <label for="utente" data-label-key="utente">N.º de Utente / Health No.</label>
           <input type="text" id="utente" inputmode="numeric" />
         </div>
       </div>
 
-      <div class="row">
+      <div class="so-entidade">
+        <div class="field">
+          <label for="entCae">CAE / Atividade Principal — Main Activity</label>
+          <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
+        </div>
+
+
+      </div>
+
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="profissao">
           <label for="profissao" data-label-key="profissao">Profissão / Occupation</label>
           <input type="text" id="profissao" class="req-state is-empty" data-req="profissao" oninput="avaliarCoresObrigatorios()" />
@@ -1934,7 +2082,7 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row so-pessoa">
         <div class="field" data-cfg-field="habilitacoes">
           <label for="habilitacoesSelect" data-label-key="habilitacoes">Habilitações Literárias / Education Level</label>
           <div id="wrapHabilitacoes">
@@ -1959,7 +2107,7 @@
     </div>
 
     <!-- Naturalidade -->
-    <div class="card sec-nat" data-cfg-section="naturalidade">
+    <div class="card sec-nat so-pessoa" data-cfg-section="naturalidade">
       <div class="card-title"><span data-label-key="naturalidade">Naturalidade / Place of Birth</span></div>
       <div class="row">
         <div class="field">
@@ -1971,7 +2119,7 @@
         </div>
         <div class="field" id="boxPaisNat" style="display:none;">
           <label for="paisNat">País / Country</label>
-          <select id="paisNat" onchange="avaliarCoresObrigatorios()"></select>
+          <select id="paisNat" class="req-state is-empty" data-req="paisNat" onchange="avaliarCoresObrigatorios()"></select>
         </div>
       </div>
 
@@ -1979,30 +2127,30 @@
         <div class="field">
           <label for="natDistrito">Distrito / District</label>
           <div id="wrapNatDistrito">
-            <select id="natDistrito" class="req-state is-empty" data-req="naturalidade" onchange="aoMudarGeo('nat', 'distrito'); avaliarCoresObrigatorios()"></select>
+            <select id="natDistrito" class="req-state is-empty" data-req="natDistrito" onchange="aoMudarGeo('nat', 'distrito'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapNatDistrito" class="manual-box" style="display:none;">
-            <input type="text" id="natDistritoManual" class="req-state is-empty" data-req="naturalidade" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="natDistritoManual" class="req-state is-empty" data-req="natDistrito" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('nat', 'distrito'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="natConcelho">Concelho / Municipality</label>
           <div id="wrapNatConcelho">
-            <select id="natConcelho" onchange="aoMudarGeo('nat', 'concelho'); avaliarCoresObrigatorios()"></select>
+            <select id="natConcelho" class="req-state is-empty" data-req="natConcelho" onchange="aoMudarGeo('nat', 'concelho'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapNatConcelho" class="manual-box" style="display:none;">
-            <input type="text" id="natConcelhoManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="natConcelhoManual" class="req-state is-empty" data-req="natConcelho" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('nat', 'concelho'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="natFreguesia">Freguesia / Parish</label>
           <div id="wrapNatFreguesia">
-            <select id="natFreguesia" onchange="aoMudarGeo('nat', 'freguesia'); avaliarCoresObrigatorios()"></select>
+            <select id="natFreguesia" class="req-state is-empty" data-req="natFreguesia" onchange="aoMudarGeo('nat', 'freguesia'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapNatFreguesia" class="manual-box" style="display:none;">
-            <input type="text" id="natFreguesiaManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="natFreguesiaManual" class="req-state is-empty" data-req="natFreguesia" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('nat', 'freguesia'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
@@ -2012,13 +2160,13 @@
     <!-- Morada Completa -->
     <div class="card sec-morada" data-cfg-section="morada">
       <div class="card-title">
-        <span data-label-key="morada">Morada Completa / Full Address</span>
+        <span><span data-label-key="morada" class="so-pessoa">Morada Completa / Full Address</span><span class="so-entidade">Morada da Sede / Registered Office</span></span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('morada')">📍 GPS</button>
       </div>
 
       <div id="caixaMesmaMorada" class="same-addr-box">
         <div style="font-size:0.84rem; font-weight:800; color:#0f172a;">
-          A morada de residência é a mesma morada do local da ocorrência?
+          <span class="so-pessoa">A morada de residência é a mesma morada do local da ocorrência?</span><span class="so-entidade">A morada da sede é a mesma morada do local da ocorrência?</span>
         </div>
         <div class="bolinhas-group">
           <label id="bolinhaSim" class="bolinha-item" onclick="escolherMesmaMorada('SIM')">
@@ -2036,30 +2184,30 @@
         <div class="field">
           <label for="morDistrito">Distrito / District</label>
           <div id="wrapMorDistrito">
-            <select id="morDistrito" class="req-state is-empty" data-req="morada" onchange="aoMudarGeo('mor', 'distrito'); avaliarCoresObrigatorios()"></select>
+            <select id="morDistrito" class="req-state is-empty" data-req="morDistrito" onchange="aoMudarGeo('mor', 'distrito'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapMorDistrito" class="manual-box" style="display:none;">
-            <input type="text" id="morDistritoManual" class="req-state is-empty" data-req="morada" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="morDistritoManual" class="req-state is-empty" data-req="morDistrito" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('mor', 'distrito'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="morConcelho">Concelho / Municipality</label>
           <div id="wrapMorConcelho">
-            <select id="morConcelho" onchange="aoMudarGeo('mor', 'concelho'); avaliarCoresObrigatorios()"></select>
+            <select id="morConcelho" class="req-state is-empty" data-req="morConcelho" onchange="aoMudarGeo('mor', 'concelho'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapMorConcelho" class="manual-box" style="display:none;">
-            <input type="text" id="morConcelhoManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="morConcelhoManual" class="req-state is-empty" data-req="morConcelho" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('mor', 'concelho'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
         <div class="field">
           <label for="morFreguesia">Freguesia / Parish</label>
           <div id="wrapMorFreguesia">
-            <select id="morFreguesia" onchange="aoMudarGeo('mor', 'freguesia'); avaliarCoresObrigatorios()"></select>
+            <select id="morFreguesia" class="req-state is-empty" data-req="morFreguesia" onchange="aoMudarGeo('mor', 'freguesia'); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapMorFreguesia" class="manual-box" style="display:none;">
-            <input type="text" id="morFreguesiaManual" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="morFreguesiaManual" class="req-state is-empty" data-req="morFreguesia" oninput="avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaGeo('mor', 'freguesia'); avaliarCoresObrigatorios()">↩ Lista</button>
           </div>
         </div>
@@ -2067,14 +2215,15 @@
 
       <div class="field">
         <label for="morRua">Rua / Street</label>
-        <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morada" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
+        <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morRua" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
         <div id="sugMorRua" class="street-suggestions"></div>
       </div>
 
       <div class="row-3">
         <div class="field">
           <label for="morPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="morPorta" value="N.º " oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
+          <input type="text" id="morPorta" value="N.º " class="req-state is-empty" data-req="morPorta" inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
+          <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','⌫')" aria-label="Apagar">⌫</button></div>
         </div>
         <div class="field">
           <label for="morAndarNum">Andar e Fração / Floor & Unit</label>
@@ -2083,26 +2232,65 @@
               <label for="morAndarNum" style="margin:0; white-space:nowrap;">Andar:</label>
               <input type="text" id="morAndarNum" inputmode="numeric" maxlength="3" placeholder="Ex: 2" oninput="aoMudarAndarBuilder('mor'); avaliarCoresObrigatorios()" />
               <span class="sufixo-ordinal">.º</span>
+              <span class="fracao-nivel" id="fracaoNivel_mor"></span>
             </div>
             <div class="fracao-bolinhas-grid" id="fracaoGrid_mor"></div>
           </div>
         </div>
         <div class="field">
           <label for="morCP">Código Postal / Postal Code</label>
-          <input type="text" id="morCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('morCP'); avaliarCoresObrigatorios()" />
+          <input type="text" id="morCP" class="req-state is-empty" data-req="morCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('morCP'); avaliarCoresObrigatorios()" />
         </div>
       </div>
     </div>
 
     <!-- Contactos e Email -->
     <div class="card sec-contactos">
-      <div class="card-title">Contactos / Contacts</div>
+      <div class="card-title"><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></div>
       <div id="listaContactosDinamicos"></div>
       <div class="field" data-cfg-field="email">
-        <label for="email" data-label-key="email">Email / Correio Eletrónico</label>
+        <label for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
         <input type="email" id="email" autocomplete="off" placeholder="Opcional (ex: nome@email.pt)" />
       </div>
     </div>
+
+    <!-- Representante (só empresa / entidade) -->
+    <div class="card so-entidade" id="cardRepresentante">
+          <div class="card-title">👤 Representante no local <small style="font-weight:600; color:#64748b; text-transform:none;">(opcional)</small></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEscolherPessoa()">👤 Puxar / Ligar pessoa já identificada</button>
+            <button type="button" id="btnDesligarRep" class="btn btn-warning btn-sm" style="width:auto; display:none;" onclick="desligarRepresentante()">Desligar</button>
+          </div>
+          <div id="entRepLigadoInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin:-4px 0 8px;"></div>
+          <div class="field">
+            <label for="entRepNome">Nome</label>
+            <input type="text" id="entRepNome" class="maiusculas" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="entRepCargo">Cargo / Função</label>
+            <input type="text" id="entRepCargo" list="listaCargosRep" placeholder="Ex: Gerente, Funcionário, Responsável de turno" />
+            <datalist id="listaCargosRep">
+              <option value="Gerente"></option><option value="Sócio-Gerente"></option><option value="Administrador"></option>
+              <option value="Funcionário"></option><option value="Responsável de turno"></option><option value="Encarregado"></option>
+              <option value="Presidente da Direção"></option><option value="Administrador do Condomínio"></option><option value="Segurança"></option>
+            </datalist>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="entRepTipoDoc">Tipo de Documento</label>
+              <select id="entRepTipoDoc"></select>
+            </div>
+            <div class="field">
+              <label for="entRepNumDoc">N.º do Documento</label>
+              <input type="text" id="entRepNumDoc" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="entRepContacto">Contacto</label>
+            <input type="text" id="entRepContacto" inputmode="tel" />
+          </div>
+        </div>
+
 
     <!-- Campos Extra (retângulo próprio, só aparece quando existem campos extra visíveis) -->
     <div class="card sec-extras" id="cardCamposExtra" style="display:none;">
@@ -2118,6 +2306,16 @@
       </div>
       <div class="collapse-body">
         <button type="button" class="btn btn-leitor" onclick="abrirLeitorVeiculo()">📷 Ler Certificado de Matrícula</button>
+        <div class="field">
+          <label for="tipoAssocVeiculoSelect">Tipo de Associação / Association Type</label>
+          <div id="wrapTipoAssocVeiculo">
+            <select id="tipoAssocVeiculoSelect" onchange="tratarOutroSimples('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo')"></select>
+          </div>
+          <div id="manWrapTipoAssocVeiculo" class="manual-box" style="display:none;">
+            <input type="text" id="tipoAssocVeiculoManual" placeholder="Escreva o tipo de associação" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo')">↩ Lista</button>
+          </div>
+        </div>
         <div class="row">
           <div class="field">
             <label for="tipoMatricula">Tipo de Matrícula / Plate Type</label>
@@ -2201,6 +2399,14 @@
           </div>
         </div>
 
+        <div class="field">
+          <div class="condutor-quick-row">
+            <label for="titularVeiculo" style="margin:0;">Titular ou Proprietário / Owner</label>
+            <button type="button" class="btn-pull-condutor" onclick="preencherTitularDoInterveniente()">Puxar interveniente</button>
+          </div>
+          <input type="text" id="titularVeiculo" placeholder="Opcional" />
+        </div>
+
         <div class="field" style="margin-top:6px; margin-bottom:0;" data-cfg-field="observacoesVeiculo">
           <label for="observacoesVeiculo" data-label-key="observacoesVeiculo">Observações sobre o Veículo</label>
           <textarea id="observacoesVeiculo" rows="2" placeholder="Observações específicas sobre a viatura..."></textarea>
@@ -2232,12 +2438,15 @@
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
+    <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
+      Gravar Identificação
+    </button>
     <div class="grid-2" style="gap:10px;">
-      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar()">
-        Gravar Identificação
+      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.92rem;" onclick="associarOutroInterveniente('pessoa')">
+        ➕ 👤 Associar pessoa
       </button>
-      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="associarOutroInterveniente()">
-        Associar Outro interveniente
+      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.92rem;" onclick="associarOutroInterveniente('entidade')">
+        ➕ 🏢 Associar empresa
       </button>
     </div>
   </div>
@@ -2477,8 +2686,12 @@
   <!-- ABA 4: DEFINIÇÕES -->
   <div id="panelDefinicoes" class="panel">
     <!-- A MINHA CONTA -->
-    <div class="card" id="boxConta">
-      <div class="card-title">👤 A minha conta</div>
+    <div class="card collapsible-card" id="boxConta">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxConta')">
+        <div class="card-title" style="margin:0;">👤 A minha conta <span id="contaBadgeTopo"></span></div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
       <div class="conta-linha"><span>Nome</span><span id="contaNome">—</span></div>
       <div class="conta-linha"><span>Utilizador</span><span id="contaUtilizador">—</span></div>
       <div class="conta-linha"><span>Versão da aplicação</span><span id="contaVersao">—</span></div>
@@ -2497,6 +2710,7 @@
           <button type="button" class="btn btn-danger" onclick="pedirTerminarSessao()">🚪 Terminar sessão</button>
         </div>
         <button type="button" class="btn btn-teal" onclick="mostrarNovidades(true)">🎉 Novidades desta versão</button>
+      </div>
       </div>
     </div>
 
@@ -2520,6 +2734,18 @@
             <label for="cfgCabAgenteMat">3.ª Caixa — Parte inferior lado direito (por baixo da 2.ª)</label>
             <input type="text" id="cfgCabAgenteMat" placeholder="Ex: Ag. 123456 / M-0000" oninput="guardarCabecalhoCfg()" />
           </div>
+        </div>
+        <div class="field" style="margin:12px 0 0;">
+          <label>Fotografia pequena no cabeçalho (opcional)</label>
+          <div class="cab-foto-cfg">
+            <img id="cfgCabFotoPrevia" class="cab-foto-previa" alt="" style="display:none;" />
+            <div class="cab-foto-botoes">
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('inputCabFoto').click()">📷 Escolher / tirar foto</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnRemoverCabFoto" style="display:none;" onclick="removerFotoCabecalho()">🗑️ Remover</button>
+            </div>
+          </div>
+          <input type="file" id="inputCabFoto" accept="image/*" style="display:none;" onchange="aoEscolherFotoCabecalho(event)" />
+          <div class="admin-sub" style="margin-top:4px;">A foto fica guardada só neste telemóvel.</div>
         </div>
       </div>
     </div>
@@ -2568,6 +2794,8 @@
               <option value="habilitacoes">Habilitações Literárias</option>
               <option value="docs">Tipos de Documento</option>
               <option value="estados">Estados Civis</option>
+              <option value="tiposEntidade">Tipos de Entidade (Empresa, Associação…)</option>
+              <option value="tiposAssocVeiculo">Tipos de Associação do Veículo</option>
               <option value="seguradoras">Companhias de Seguro</option>
               <option value="cores">Cores de Viatura</option>
               <option value="marcas">Marcas de Viatura</option>
@@ -2643,8 +2871,12 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Cópia de Segurança e Manutenção</div>
+    <div class="card collapsible-card" id="boxCopiaSeguranca">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCopiaSeguranca')">
+        <div class="card-title" style="margin:0;">Cópia de Segurança e Manutenção</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
       <div id="infoArmazenamento" class="storage-info"></div>
       <div class="grid-2" style="margin-bottom:10px;">
         <button type="button" class="btn btn-accent" onclick="exportarBackup()">Exportar Backup (JSON)</button>
@@ -2653,6 +2885,7 @@
       <input type="file" id="inputImportarBackup" accept=".json,application/json" style="display:none;" onchange="importarBackup(event)" />
       <button type="button" class="btn btn-warning" style="margin-bottom:10px;" onclick="iniciarReporOrdemPorUso()">Repor ordem por uso</button>
       <button type="button" class="btn btn-danger" onclick="iniciarLimpezaHistorico()">Limpar Histórico Todo</button>
+      </div>
     </div>
   </div>
 
@@ -2766,6 +2999,39 @@
       <div class="grid-2">
         <button type="button" class="btn btn-neutral" onclick="fecharModalEditarOpcao()">Cancelar</button>
         <button type="button" class="btn btn-primary" onclick="guardarEdicaoOpcao()">Guardar Alteração</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESCOLHER PESSOA JÁ IDENTIFICADA (REPRESENTANTE) -->
+  <div id="modalEscolherPessoa" class="modal-bg">
+    <div class="modal-card">
+      <div class="leitor-topo">
+        <h3 style="margin:0; color:#1e3a8a;">👤 Escolher pessoa</h3>
+        <button type="button" class="leitor-fechar" onclick="fecharEscolherPessoa()" aria-label="Fechar">✕</button>
+      </div>
+      <input type="search" id="pesquisaPessoaRep" placeholder="🔍 Procurar por nome ou n.º de documento" oninput="renderizarEscolherPessoa()" style="margin:10px 0;" autocomplete="off" />
+      <div id="listaEscolherPessoa"></div>
+    </div>
+  </div>
+
+  <!-- RECORTAR FOTO DO CABEÇALHO -->
+  <div id="modalCortarFoto" class="modal-bg">
+    <div class="modal-card" style="max-width:360px;">
+      <h3 style="margin:0 0 4px; color:#1e3a8a;">✂️ Ajustar fotografia</h3>
+      <div class="admin-sub" style="margin-bottom:10px;">Arraste a foto com o dedo e aproxime ou afaste (com dois dedos ou com a barra). Fica só o que está dentro do círculo.</div>
+      <div id="corteJanela" class="corte-janela">
+        <img id="corteImagem" alt="" draggable="false" />
+        <div class="corte-mascara"></div>
+      </div>
+      <div class="corte-zoom">
+        <span>➖</span>
+        <input type="range" id="corteZoom" min="1" max="5" step="0.01" value="1" oninput="aoMudarZoomCorte(this.value)" />
+        <span>➕</span>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="fecharCorteFoto()">Cancelar</button>
+        <button type="button" class="btn btn-success" onclick="guardarCorteFoto()">Guardar</button>
       </div>
     </div>
   </div>
@@ -3483,6 +3749,34 @@
       "Yamaha": ["FZ", "FZR", "MT-03", "MT-07", "MT-09", "TMAX", "Tracer", "XMAX", "XT", "Ténéré"]
     };
 
+    const TIPOS_ENTIDADE_PADRAO = [
+      'Empresa (Sociedade)',
+      'Empresário em Nome Individual',
+      'Associação',
+      'Fundação',
+      'Cooperativa',
+      'Condomínio',
+      'Entidade Pública',
+      'Instituição de Ensino',
+      'IPSS / Instituição de Solidariedade',
+      'Clube / Coletividade',
+      'Organização Religiosa',
+      'Partido / Sindicato'
+    ];
+
+    const TIPOS_ASSOC_VEICULO_PADRAO = [
+      'Veículo com Furto no Interior',
+      'Veículo Furtado',
+      'Furto de Chapas de Matrícula',
+      'Roubo',
+      'Carjacking',
+      'Item Envolvido',
+      'Veículo Recuperado',
+      'Veículo em Estado de Abandono',
+      'Veículo Danificado',
+      'Veículo Envolvido em Acidente'
+    ];
+
     const CORES_PADRAO = [
       "Branco", "Preto", "Cinzento", "Prata", "Azul", "Vermelho",
       "Verde", "Amarelo", "Castanho", "Bege", "Laranja", "Dourado", "Roxo", "Bordô"
@@ -3588,6 +3882,8 @@
       estados: [...ESTADOS_CIVIS_PADRAO],
       seguradoras: [...SEGURADORAS_PADRAO],
       cores: [...CORES_PADRAO],
+      tiposEntidade: [...TIPOS_ENTIDADE_PADRAO],
+      tiposAssocVeiculo: [...TIPOS_ASSOC_VEICULO_PADRAO],
       marcasModelos: JSON.parse(JSON.stringify(MARCAS_MODELOS_PADRAO)),
       profCategorias: [...PROF_CATEGORIAS_PADRAO],
       profPostos: JSON.parse(JSON.stringify(PROF_POSTOS_PADRAO)),
@@ -3606,6 +3902,8 @@
     cfg.estados = fundirListaPadrao(cfg.estados, ESTADOS_CIVIS_PADRAO);
     cfg.seguradoras = fundirListaPadrao(cfg.seguradoras, SEGURADORAS_PADRAO);
     cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
+    cfg.tiposEntidade = fundirListaPadrao(cfg.tiposEntidade, TIPOS_ENTIDADE_PADRAO);
+    cfg.tiposAssocVeiculo = fundirListaPadrao(cfg.tiposAssocVeiculo, TIPOS_ASSOC_VEICULO_PADRAO);
     cfg.marcasModelos = fundirMapaListas(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
     cfg.profCategorias = fundirListaPadrao(cfg.profCategorias, PROF_CATEGORIAS_PADRAO);
     cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
@@ -3718,7 +4016,176 @@
         bAg.textContent = vAg;
         bAg.classList.toggle('is-hidden-empty', !vAg);
       }
+      const foto = cab.foto || '';
+      const hFoto = document.getElementById('hdrFoto');
+      if (hFoto) {
+        if (foto) hFoto.src = foto; else hFoto.removeAttribute('src');
+        hFoto.classList.toggle('is-hidden-empty', !foto);
+        const bar = document.querySelector('.topbar');
+        if (bar) bar.classList.toggle('com-foto', !!foto);
+      }
+      const prev = document.getElementById('cfgCabFotoPrevia');
+      if (prev) { if (foto) prev.src = foto; prev.style.display = foto ? 'block' : 'none'; }
+      const bRem = document.getElementById('btnRemoverCabFoto');
+      if (bRem) bRem.style.display = foto ? 'inline-block' : 'none';
+      ajustarCabecalho();
     }
+
+    // Foto do cabeçalho: o utilizador ajusta o círculo (arrastar + zoom) e guarda-se só o círculo
+    const porId = (id) => document.getElementById(id);
+    const corte = { img: null, url: '', V: 260, base: 1, zoom: 1, tx: 0, ty: 0, ponteiros: new Map(), distInicial: 0, zoomInicial: 1 };
+    function aoEscolherFotoCabecalho(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      if (corte.url) URL.revokeObjectURL(corte.url);
+      corte.url = URL.createObjectURL(f);
+      const img = porId('corteImagem');
+      img.onload = () => {
+        porId('modalCortarFoto').classList.add('open');
+        requestAnimationFrame(() => {
+          corte.V = porId('corteJanela').clientWidth || 260;
+          porId('corteJanela').style.height = corte.V + 'px';
+          corte.base = Math.max(corte.V / img.naturalWidth, corte.V / img.naturalHeight);
+          corte.zoom = 1;
+          porId('corteZoom').value = 1;
+          const esc = corte.base;
+          corte.tx = (corte.V - img.naturalWidth * esc) / 2;
+          corte.ty = (corte.V - img.naturalHeight * esc) / 2;
+          desenharCorte();
+        });
+      };
+      img.onerror = () => mostrarToast('Não foi possível abrir a imagem.');
+      img.src = corte.url;
+    }
+    function limitarCorte() {
+      const img = porId('corteImagem');
+      const esc = corte.base * corte.zoom;
+      const w = img.naturalWidth * esc, h = img.naturalHeight * esc;
+      corte.tx = Math.min(0, Math.max(corte.V - w, corte.tx));
+      corte.ty = Math.min(0, Math.max(corte.V - h, corte.ty));
+    }
+    function desenharCorte() {
+      limitarCorte();
+      porId('corteImagem').style.transform = `translate(${corte.tx}px, ${corte.ty}px) scale(${corte.base * corte.zoom})`;
+    }
+    function definirZoomCorte(z, cx, cy) {
+      z = Math.min(5, Math.max(1, z));
+      const antes = corte.base * corte.zoom, depois = corte.base * z;
+      if (cx === undefined) { cx = corte.V / 2; cy = corte.V / 2; }
+      // Mantém fixo o ponto da foto que está debaixo de (cx, cy)
+      corte.tx = cx - (cx - corte.tx) * (depois / antes);
+      corte.ty = cy - (cy - corte.ty) * (depois / antes);
+      corte.zoom = z;
+      porId('corteZoom').value = z;
+      desenharCorte();
+    }
+    function aoMudarZoomCorte(v) { definirZoomCorte(parseFloat(v)); }
+    (function ligarGestosCorte() {
+      const j = porId('corteJanela');
+      if (!j) return;
+      const pos = (e) => { const r = j.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      j.addEventListener('pointerdown', (e) => {
+        j.setPointerCapture(e.pointerId);
+        corte.ponteiros.set(e.pointerId, pos(e));
+        if (corte.ponteiros.size === 2) {
+          const [a, b] = [...corte.ponteiros.values()];
+          corte.distInicial = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+          corte.zoomInicial = corte.zoom;
+        }
+      });
+      j.addEventListener('pointermove', (e) => {
+        if (!corte.ponteiros.has(e.pointerId)) return;
+        const anterior = corte.ponteiros.get(e.pointerId);
+        const atual = pos(e);
+        corte.ponteiros.set(e.pointerId, atual);
+        if (corte.ponteiros.size === 1) {
+          corte.tx += atual.x - anterior.x;
+          corte.ty += atual.y - anterior.y;
+          desenharCorte();
+        } else if (corte.ponteiros.size === 2) {
+          const [a, b] = [...corte.ponteiros.values()];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          definirZoomCorte(corte.zoomInicial * d / corte.distInicial, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        }
+      });
+      const fim = (e) => { corte.ponteiros.delete(e.pointerId); };
+      j.addEventListener('pointerup', fim);
+      j.addEventListener('pointercancel', fim);
+      j.addEventListener('wheel', (e) => { e.preventDefault(); const p = pos(e); definirZoomCorte(corte.zoom * (e.deltaY < 0 ? 1.1 : 0.9), p.x, p.y); }, { passive: false });
+    })();
+    function fecharCorteFoto() {
+      porId('modalCortarFoto').classList.remove('open');
+      corte.ponteiros.clear();
+      if (corte.url) { URL.revokeObjectURL(corte.url); corte.url = ''; }
+    }
+    function guardarCorteFoto() {
+      const img = porId('corteImagem');
+      const esc = corte.base * corte.zoom;
+      const sx = -corte.tx / esc, sy = -corte.ty / esc, lado = corte.V / esc;
+      const c = document.createElement('canvas');
+      c.width = c.height = 200;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 200, 200);
+      ctx.drawImage(img, sx, sy, lado, lado, 0, 0, 200, 200);
+      if (!cfg.cabecalho) cfg.cabecalho = {};
+      cfg.cabecalho.foto = c.toDataURL('image/jpeg', 0.85);
+      salvarCfg();
+      renderizarCabecalhoCaixas();
+      fecharCorteFoto();
+      mostrarToast('Foto do cabeçalho guardada.');
+    }
+    function removerFotoCabecalho() {
+      if (cfg.cabecalho) delete cfg.cabecalho.foto;
+      salvarCfg();
+      renderizarCabecalhoCaixas();
+    }
+
+    // Dá às caixas do cabeçalho todo o espaço livre à direita, sem nunca tapar o logótipo,
+    // o "SIP", o subtítulo, a data/hora nem o botão do modo noturno.
+    function ajustarCabecalho() {
+      const bar = document.querySelector('.topbar');
+      if (!bar) return;
+      const R = bar.getBoundingClientRect();
+      if (!R.width) return;
+      bar.classList.add('cab-ajustado');
+      const lua = document.getElementById('btnModoNoturno');
+      const luaEsq = lua ? lua.getBoundingClientRect().left - R.left : R.width - 8;
+      // (a foto fica à direita do 🌙, por isso o 🌙 continua a ser o limite)
+      const h1 = bar.querySelector('.brand h1');
+      const relogio = document.getElementById('relogio');
+      const borda = 9;
+      // 1.ª caixa (topo): centrada; se o texto for grande, usa o espaço entre o "SIP" e o botão 🌙
+      const topo = document.getElementById('hdrBoxInstituicao');
+      if (topo && !topo.classList.contains('is-hidden-empty') && h1) {
+        const esq = h1.getBoundingClientRect().left - R.left + Math.ceil(medirTexto(h1)) + 10;
+        const dir = luaEsq - 6;
+        const disponivel = Math.max(60, dir - esq);
+        topo.style.transform = 'none';
+        topo.style.maxWidth = disponivel + 'px';
+        topo.style.left = '0px';
+        const w = Math.min(topo.scrollWidth + 2, disponivel);
+        let x = (R.width - w) / 2;
+        if (x < esq) x = esq;
+        if (x + w > dir) x = dir - w;
+        topo.style.left = Math.round(x) + 'px';
+      }
+      // 2.ª e 3.ª caixas (em baixo à direita): do fim da data/hora até à margem direita
+      const pilha = bar.querySelector('.topbar-box-right-stack');
+      if (pilha && relogio) {
+        const esq = relogio.getBoundingClientRect().right - R.left + 6;
+        pilha.style.maxWidth = Math.max(80, R.width - borda - esq) + 'px';
+      }
+    }
+    function medirTexto(elem) {
+      const r = document.createRange();
+      r.selectNodeContents(elem);
+      return r.getBoundingClientRect().width;
+    }
+    window.addEventListener('resize', () => ajustarCabecalho());
+    window.addEventListener('load', () => ajustarCabecalho());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarCabecalho());
 
     function sincronizarInputsCabecalhoCfg() {
       const cab = cfg.cabecalho || {};
@@ -3998,6 +4465,9 @@
           popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
           popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
           popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+          popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+          popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+          popularTipoDocRep();
           popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
           atualizarPostosProf(lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria'), document.getElementById('manWrapProfCategoria').style.display !== 'none');
           popularMarcas();
@@ -4034,6 +4504,122 @@
       if (!el) return;
       el.value = new Date().toTimeString().slice(0, 5);
       mostrarToast('Hora atual preenchida.');
+    }
+
+    // ---------- mudar de separador a deslizar o dedo na horizontal ----------
+    const ORDEM_ABAS = ['registo', 'profissionais', 'historico', 'definicoes'];
+    function abaAtual() {
+      return ORDEM_ABAS.find(k => document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1)).classList.contains('active')) || 'registo';
+    }
+    (function ligarDeslizarAbas() {
+      const nomePainel = (k) => 'panel' + k.charAt(0).toUpperCase() + k.slice(1);
+      let g = null;          // gesto em curso
+      let aAnimar = false;
+      const algoAberto = () => !!document.querySelector('.modal-bg.open, .sheet-bg.open, .cam-ecra.open, .acesso-ecra.aberto, .bio-ecra.aberto');
+      const zonaProibida = (alvo) => {
+        if (!alvo || !alvo.closest) return true;
+        // Só bloqueia o campo onde se está a escrever (para mexer no cursor) e zonas com gestos próprios
+        if (alvo === document.activeElement && alvo.matches('input, textarea, [contenteditable="true"]')) return true;
+        if (alvo.closest('textarea, input[type="range"], canvas, video, .corte-janela, .sem-deslizar')) return true;
+        for (let e = alvo; e && e !== document.body; e = e.parentElement) {
+          if (e.scrollWidth > e.clientWidth + 2) {
+            const ox = getComputedStyle(e).overflowX;
+            if (ox === 'auto' || ox === 'scroll') return true;
+          }
+        }
+        return false;
+      };
+      const limpar = (painel) => {
+        if (!painel) return;
+        painel.style.transition = '';
+        painel.style.transform = '';
+        painel.style.opacity = '';
+      };
+      document.addEventListener('touchstart', (e) => {
+        g = null;
+        if (aAnimar || e.touches.length !== 1 || algoAberto() || zonaProibida(e.target)) return;
+        const t = e.touches[0];
+        g = { x: t.clientX, y: t.clientY, t: Date.now(), modo: null, dx: 0, amostras: [], painel: document.getElementById(nomePainel(abaAtual())) };
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!g) return;
+        if (e.touches.length !== 1) { limpar(g.painel); g = null; return; }
+        const t = e.touches[0];
+        const dx = t.clientX - g.x, dy = t.clientY - g.y;
+        if (!g.modo) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          // Decide a direção pelos primeiros milímetros: mais horizontal do que vertical = mudar de separador
+          g.modo = Math.abs(dx) > Math.abs(dy) * 0.9 ? 'h' : 'v';
+          if (g.modo === 'v') { g = null; return; }
+          if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (_) {} }
+        }
+        const i = ORDEM_ABAS.indexOf(abaAtual());
+        const semVizinho = (dx < 0 && i === ORDEM_ABAS.length - 1) || (dx > 0 && i === 0);
+        g.dx = semVizinho ? dx * 0.25 : dx;   // resistência nas pontas
+        const agora = Date.now();
+        g.amostras.push({ x: dx, t: agora });
+        while (g.amostras.length > 2 && agora - g.amostras[0].t > 120) g.amostras.shift();
+        g.painel.style.transition = 'none';
+        g.painel.style.transform = `translateX(${g.dx}px)`;
+        g.painel.style.opacity = String(Math.max(0.55, 1 - Math.abs(g.dx) / (window.innerWidth * 1.4)));
+      }, { passive: true });
+      const acabar = (e) => {
+        if (!g || g.modo !== 'h') { g = null; return; }
+        const { painel, dx, amostras } = g;
+        g = null;
+        // Velocidade nos últimos instantes do gesto (px/ms)
+        let vel = 0;
+        if (amostras.length >= 2) {
+          const a0 = amostras[0], a1 = amostras[amostras.length - 1];
+          vel = Math.abs(a1.x - a0.x) / Math.max(a1.t - a0.t, 1);
+        }
+        const i = ORDEM_ABAS.indexOf(abaAtual());
+        const j = dx < 0 ? i + 1 : i - 1;
+        const rapido = vel > 0.3;   // um "piparote" rápido também conta
+        const longe = Math.abs(dx) > Math.min(110, window.innerWidth * 0.25);
+        if (j < 0 || j >= ORDEM_ABAS.length || !(longe || (rapido && Math.abs(dx) > 35))) {
+          painel.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          painel.style.transform = '';
+          painel.style.opacity = '';
+          setTimeout(() => limpar(painel), 220);
+          return;
+        }
+        // Sai o separador atual para o lado do dedo…
+        aAnimar = true;
+        // Afasta-se só ~1/5 do ecrã (a desvanecer) e o seguinte entra logo
+        const curto = Math.max(Math.abs(dx), window.innerWidth * 0.2);
+        painel.style.transition = 'transform 0.08s linear, opacity 0.08s linear';
+        painel.style.transform = `translateX(${dx < 0 ? -curto : curto}px)`;
+        painel.style.opacity = '0.25';
+        setTimeout(() => {
+          limpar(painel);
+          abrirAbaComMemoria(ORDEM_ABAS[j]);
+          const novo = document.getElementById(nomePainel(ORDEM_ABAS[j]));
+          const entrada = window.innerWidth * 0.2;
+          novo.style.transition = 'none';
+          novo.style.transform = `translateX(${dx < 0 ? entrada : -entrada}px)`;
+          novo.style.opacity = '0.25';
+          void novo.offsetWidth;
+          novo.style.transition = 'transform 0.17s cubic-bezier(.2,.8,.2,1), opacity 0.17s ease-out';
+          novo.style.transform = '';
+          novo.style.opacity = '';
+          setTimeout(() => { limpar(novo); aAnimar = false; }, 190);
+        }, 80);
+      };
+      document.addEventListener('touchend', acabar, { passive: true });
+      document.addEventListener('touchcancel', () => { if (g) limpar(g.painel); g = null; }, { passive: true });
+    })();
+
+    // Cada separador lembra-se da posição onde foi deixado (o primeiro acesso abre no topo)
+    const posicaoAbas = {};
+    function abrirAbaComMemoria(aba) {
+      const atual = abaAtual();
+      if (atual === aba) return;
+      posicaoAbas[atual] = window.scrollY;
+      abrirAba(aba);
+      const y = posicaoAbas[aba] || 0;
+      window.scrollTo(0, y);
+      requestAnimationFrame(() => window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight)));
     }
 
     function abrirAba(aba) {
@@ -4094,10 +4680,31 @@
       }
     }
 
+    // R/C e Cave ficam na linha do andar; Esquerdo/Direito/Frente/Trás na linha de baixo
+    const FRACAO_NIVEL = ['R/C', 'Cave'];
+    const FRACAO_PARES = [['Esquerdo', 'Direito'], ['Frente', 'Trás']];
     function renderizarBolinhasFracao(prefix) {
       const grid = document.getElementById(`fracaoGrid_${prefix}`);
       if (!grid) return;
       const selecionadas = fracoesSelecionadas[prefix] || [];
+      const bolinha = (op) => {
+        const sel = selecionadas.includes(op);
+        const safeOp = op.replace(/'/g, "\\'");
+        return `
+          <label class="fracao-bolinha ${sel ? 'selected' : ''}" onclick="event.preventDefault(); alternarFracaoBolinha('${prefix}', '${safeOp}')">
+            <span class="fracao-circulo"></span>
+            <span>${op}</span>
+          </label>
+        `;
+      };
+      const nivel = document.getElementById(`fracaoNivel_${prefix}`);
+      if (nivel) {
+        nivel.innerHTML = FRACAO_NIVEL.map(bolinha).join('');
+        // Ordem no ecrã: Esquerdo e Direito (os mais usados) ficam à direita, mais perto do polegar.
+        // O texto gravado continua "Esquerdo/Direito" antes de "Frente/Trás" (ex.: "2.º Esquerdo Frente").
+        grid.innerHTML = ['Frente', 'Trás', 'Esquerdo', 'Direito'].map(bolinha).join('');
+        return;
+      }
       grid.innerHTML = OPCOES_FRACAO_PADRAO.map(op => {
         const sel = selecionadas.includes(op);
         const safeOp = op.replace(/'/g, "\\'");
@@ -4114,6 +4721,13 @@
       const inp = document.getElementById(`${prefix}AndarNum`);
       if (!inp) return;
       inp.value = inp.value.replace(/\D/g, '').slice(0, 3);
+      // Um andar com número não pode ser R/C nem Cave
+      const lista = fracoesSelecionadas[prefix] || [];
+      if (inp.value && lista.some(x => FRACAO_NIVEL.includes(x))) {
+        fracoesSelecionadas[prefix] = lista.filter(x => !FRACAO_NIVEL.includes(x));
+        renderizarBolinhasFracao(prefix);
+        avaliarCoresObrigatorios();
+      }
     }
 
     function alternarFracaoBolinha(prefix, opcao) {
@@ -4123,19 +4737,22 @@
 
       if (idx >= 0) {
         lista.splice(idx, 1);
+      } else if (FRACAO_NIVEL.includes(opcao)) {
+        // R/C ou Cave: só um deles, sem número de andar, e com no máximo uma opção da linha de baixo
+        lista = lista.filter(x => !FRACAO_NIVEL.includes(x));
+        const laterais = lista.filter(x => !FRACAO_NIVEL.includes(x));
+        lista = [opcao, ...laterais.slice(-1)];
+        const inp = document.getElementById(`${prefix}AndarNum`);
+        if (inp && inp.value) { inp.value = ''; }
       } else {
-        if (opcao === 'R/C') {
-          lista = lista.filter(x => x !== 'Cave');
-        } else if (opcao === 'Cave') {
-          lista = lista.filter(x => x !== 'R/C');
-        }
-
-        if (lista.length >= 2) {
-          lista.shift();
-          mostrarToast('Máximo de 2 opções na fração.');
-        }
+        // Esquerdo/Direito e Frente/Trás nunca juntos
+        const par = FRACAO_PARES.find(pp => pp.includes(opcao)) || [];
+        lista = lista.filter(x => !par.includes(x));
+        // Com R/C ou Cave só pode haver uma opção da linha de baixo
+        if (lista.some(x => FRACAO_NIVEL.includes(x))) lista = lista.filter(x => FRACAO_NIVEL.includes(x));
         lista.push(opcao);
       }
+      lista.sort((x, y) => OPCOES_FRACAO_PADRAO.indexOf(x) - OPCOES_FRACAO_PADRAO.indexOf(y));
 
       fracoesSelecionadas[prefix] = lista;
       renderizarBolinhasFracao(prefix);
@@ -4200,11 +4817,594 @@
       renderizarBolinhasFracao(prefix);
     }
 
-    function associarOutroInterveniente() {
+    // ---------- Pessoa / Empresa-Entidade ----------
+    let tipoIntervenienteAtual = 'pessoa';
+    let repLigadoId = null;
+    function atualizarRepLigado() {
+      const info = document.getElementById('entRepLigadoInfo');
+      const btn = document.getElementById('btnDesligarRep');
+      const r = repLigadoId !== null ? registos.find(x => x.id === repLigadoId) : null;
+      if (!r) repLigadoId = null;
+      info.textContent = r ? `Ligado ao registo de: ${r.nome || 'Sem nome'} (${r.qualidade || 'Interveniente'})` : '';
+      btn.style.display = r ? '' : 'none';
+    }
+    function desligarRepresentante() {
+      abrirModalConfirmar('Desligar representante',
+        'Pretende desligar o representante? Os dados do representante são limpos do formulário.',
+        'Desligar', () => {
+          repLigadoId = null;
+          ['entRepNome', 'entRepCargo', 'entRepNumDoc', 'entRepContacto'].forEach(id => { document.getElementById(id).value = ''; });
+          definirTipoDocRep('');
+          atualizarRepLigado();
+          mostrarToast('Representante desligado e dados limpos.');
+        });
+    }
+    function resumoGrupo(grupoId) {
+      const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId);
+      if (!membros.length) return '';
+      const ref = membros.find(m => m.tituloOcorrencia || m.localOcorrencia) || membros[0];
+      return `${ref.tituloOcorrencia || 'Ocorrência'} — ${ref.dataPT || ''} (${membros.length} registo(s))`;
+    }
+    function atualizarResumoAssociacaoEnt() {
+      const el = document.getElementById('entAssocResumo');
+      if (!el) return;
+      const txt = grupoOcorrenciaAtual ? resumoGrupo(grupoOcorrenciaAtual) : '';
+      el.textContent = txt ? `Ocorrência associada: ${txt}` : 'Ocorrência associada: Nenhuma (Registo independente)';
+      el.style.color = txt ? '#15803d' : '#0c4a6e';
+    }
+    function abrirSeletorOcorrenciaEnt() {
+      modoModalAssociar = 'ent_form';
+      registoParaAssociarId = null;
+      document.getElementById('tituloModalAssociar').textContent = 'Escolher Ocorrência para Associar a Empresa / Entidade';
+      document.getElementById('pesquisaAssociar').value = '';
+      renderizarOpcoesAssociar();
+      document.getElementById('modalAssociar').classList.add('open');
+    }
+    async function associarFormularioAOcorrencia(grupoId) {
+      const ref = registos.find(x => x.grupoOcorrenciaId === grupoId);
+      grupoOcorrenciaAtual = grupoId;
+      if (ref) {
+        dataGrupoAtual = ref.dataISO || dataGrupoAtual;
+        const atual = JSON.parse(localStorage.getItem(DB_CTX)) || {};
+        localStorage.setItem(DB_CTX, JSON.stringify({
+          ...atual,
+          tituloOcorrencia: ref.tituloOcorrencia || '', detencao: ref.detido ? 'SIM' : 'NAO',
+          nuipc: ref.nuipc || '', npp: ref.npp || '',
+          dataOcorrencia: ref.dataOcorrencia || ref.dataISO || '', horaOcorrencia: ref.horaOcorrencia || '',
+          qualidade: document.getElementById('qualidade').value,
+          ocoDistrito: ref.ocoDist || '', ocoConcelho: ref.ocoConc || '', ocoFreguesia: ref.ocoFreg || '',
+          ocoRua: ref.ocoRua || '', ocoPorta: ref.ocoPorta || '', ocoAndar: ref.ocoAndar || '', ocoCP: ref.ocoCP || '',
+          grupoOcorrenciaId: grupoId, dataGrupo: dataGrupoAtual || null
+        }));
+        await carregarContexto();
+      }
+      guardarContexto();
+      atualizarResumoAssociacaoEnt();
+      avaliarCoresObrigatorios();
+    }
+    function desassociarOcorrenciaEntFormulario() {
+      if (!grupoOcorrenciaAtual || !resumoGrupo(grupoOcorrenciaAtual)) {
+        grupoOcorrenciaAtual = null; atualizarResumoAssociacaoEnt();
+        mostrarToast('Este formulário já está independente.');
+        return;
+      }
+      abrirModalConfirmar(
+        'Desassociar ocorrência',
+        `Pretende desassociar esta empresa / entidade da ocorrência "${resumoGrupo(grupoOcorrenciaAtual)}" e gravá-la como registo independente?`,
+        'Desassociar',
+        () => {
+          grupoOcorrenciaAtual = null;
+          dataGrupoAtual = null;
+          guardarContexto();
+          atualizarResumoAssociacaoEnt();
+          mostrarToast('Ocorrência desassociada.');
+        }
+      );
+    }
+    function definirTipoInterveniente(tipo) {
+      tipoIntervenienteAtual = tipo === 'entidade' ? 'entidade' : 'pessoa';
+      const ent = tipoIntervenienteAtual === 'entidade';
+      document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
+      document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent);
+      document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
+      // Em modo Empresa, o NIPC fica logo a seguir ao Tipo de Entidade
+      const campoNif = document.getElementById('campoNif');
+      const lugar = document.getElementById('lugarNifEntidade');
+      const casaPessoa = document.getElementById('campoNiss') || document.querySelector('[data-cfg-field="niss"]');
+      if (ent && campoNif.parentElement !== lugar) lugar.appendChild(campoNif);
+      if (!ent && campoNif.parentElement === lugar && casaPessoa) casaPessoa.parentElement.insertBefore(campoNif, casaPessoa);
+      atualizarResumoAssociacaoEnt();
+      validarNIF();
+      avaliarCoresObrigatorios();
+    }
+    function popularTipoDocRep() {
+      const sel = document.getElementById('entRepTipoDoc');
+      if (!sel) return;
+      const atual = sel.value;
+      sel.innerHTML = '<option value="">— Selecionar —</option>' +
+        [...cfg.docs].sort((a, b) => a.localeCompare(b, 'pt')).map(d => `<option value="${escaparHtml(d)}">${escaparHtml(d)}</option>`).join('') +
+        '<option value="Outro">Outro</option>';
+      if (atual && Array.from(sel.options).some(o => o.value === atual)) sel.value = atual;
+    }
+    function definirTipoDocRep(valor) {
+      const sel = document.getElementById('entRepTipoDoc');
+      if (!sel) return;
+      if (valor && !Array.from(sel.options).some(o => o.value === valor)) {
+        const o = document.createElement('option'); o.value = valor; o.textContent = valor; sel.appendChild(o);
+      }
+      sel.value = valor || '';
+    }
+    function limparEntidade() {
+      ['entCae', 'entRepNome', 'entRepCargo', 'entRepNumDoc', 'entRepContacto', 'tipoEntidadeManual'].forEach(id => {
+        const e = document.getElementById(id); if (e) e.value = '';
+      });
+      voltarListaSimples('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      const t = document.getElementById('tipoEntidadeSelect'); if (t) t.value = '';
+      popularTipoDocRep();
+      definirTipoDocRep('');
+      repLigadoId = null;
+      atualizarRepLigado();
+      const ni = document.getElementById('nipcConsultaInfo'); if (ni) ni.textContent = '';
+      ['passoSicae', 'passoRacius'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('feito'); });
+    }
+    // ---------- Consulta automática no NIF.pt ----------
+    const CH_NIFPT_CHAVE = 'sip_nifpt_chave';
+    const CH_NIFPT_CACHE = 'sip_nifpt_cache';
+    const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
+    function abrirPaginaNIFpt(nipc, motivo) {
+      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar o que copiei.';
+      mostrarToast(motivo);
+      esperarColagem();
+      window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
+    }
+    function aplicarDadosNIFpt(nipc, rec) {
+      const info = [];
+      const nomeEl = document.getElementById('nome');
+      if (rec.title && !nomeEl.value.trim()) { nomeEl.value = String(rec.title).toLocaleUpperCase('pt-PT'); info.push('denominação'); }
+      const cae = [rec.cae, rec.activity].filter(Boolean).map(String).join(' — ');
+      const caeEl = document.getElementById('entCae');
+      if (cae && !caeEl.value.trim()) { caeEl.value = cae; info.push('CAE'); }
+      const ruaEl = document.getElementById('morRua');
+      if (rec.address && !ruaEl.value.trim()) { ruaEl.value = String(rec.address); info.push('morada'); }
+      const cpEl = document.getElementById('morCP');
+      if (rec.pc4 && !cpEl.value.trim()) { cpEl.value = `${rec.pc4}-${rec.pc3 || '000'}`; formatarCP('morCP'); }
+      const c = rec.contacts || {};
+      const emailEl = document.getElementById('email');
+      if (c.email && !emailEl.value.trim()) { emailEl.value = String(c.email); info.push('email'); }
+      if (c.phone) {
+        const atuais = obterContactosLista();
+        if (!atuais.length) { renderizarContactosDinamicos([String(c.phone)]); info.push('telefone'); }
+      }
+      const extra = [rec.city, rec.status ? `Estado: ${rec.status}` : ''].filter(Boolean).join(' • ');
+      document.getElementById('nipcConsultaInfo').textContent =
+        `NIF.pt: ${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
+        (info.length ? `Preenchido: ${info.join(', ')}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
+      avaliarCoresObrigatorios();
+    }
+    async function preencherPorNIPC() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
+      let cache = {};
+      try { cache = JSON.parse(localStorage.getItem(CH_NIFPT_CACHE)) || {}; } catch (_) {}
+      const emCache = cache[nipc];
+      if (emCache && Date.now() - emCache.quando < 30 * 864e5) { aplicarDadosNIFpt(nipc, emCache.dados); return; }
+
+      const chave = localStorage.getItem(CH_NIFPT_CHAVE) || '';
+      if (!chave) { abrirPaginaNIFpt(nipc, 'A consulta automática não está configurada.'); return; }
+      if (!navigator.onLine) { mostrarToast('Sem internet. Tente mais tarde.'); return; }
+      const ultima = Number(localStorage.getItem(CH_NIFPT_ULTIMA)) || 0;
+      const espera = Math.ceil((60000 - (Date.now() - ultima)) / 1000);
+      if (espera > 0) { abrirPaginaNIFpt(nipc, `O NIF.pt só permite 1 consulta por minuto (faltam ${espera} s).`); return; }
+
+      const btn = document.getElementById('btnPreencherNIPC');
+      btn.disabled = true; btn.textContent = '⏳ A consultar…';
+      localStorage.setItem(CH_NIFPT_ULTIMA, String(Date.now()));
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 12000);
+        const resp = await fetch(`https://www.nif.pt/?json=1&q=${nipc}&key=${encodeURIComponent(chave)}`, { signal: ctrl.signal });
+        clearTimeout(t);
+        const j = await resp.json();
+        const rec = j && j.records && (j.records[nipc] || j.records[Number(nipc)]);
+        const semChave = /key necessary|key/i.test(String((j && j.message) || '')) || (rec && /key necessary/i.test(String(rec.title || '')));
+        if (semChave) {
+          abrirPaginaNIFpt(nipc, 'O NIF.pt não aceitou a chave (confirme se foi ativada).');
+        } else if (j && j.result === 'success' && rec && rec.title) {
+          cache[nipc] = { dados: rec, quando: Date.now() };
+          const chaves = Object.keys(cache);
+          if (chaves.length > 300) chaves.sort((a, b) => cache[a].quando - cache[b].quando).slice(0, chaves.length - 300).forEach(k => delete cache[k]);
+          try { localStorage.setItem(CH_NIFPT_CACHE, JSON.stringify(cache)); } catch (_) {}
+          aplicarDadosNIFpt(nipc, rec);
+        } else if (j && j.result === 'success' && j.nif_validation === false) {
+          document.getElementById('nipcConsultaInfo').textContent = 'O NIF.pt indica que este NIPC não é válido.';
+        } else if (j && j.result === 'success') {
+          abrirPaginaNIFpt(nipc, 'O NIF.pt não tem dados desta entidade.');
+        } else {
+          const m = String((j && j.message) || '');
+          abrirPaginaNIFpt(nipc, /limit|credit/i.test(m)
+            ? 'Atingido o limite de consultas gratuitas do NIF.pt.'
+            : 'O NIF.pt não respondeu como esperado.');
+        }
+      } catch (_) {
+        abrirPaginaNIFpt(nipc, 'Não foi possível fazer a consulta automática.');
+      } finally {
+        btn.disabled = false; btn.textContent = '⚡ Preencher pelo NIPC';
+      }
+    }
+
+    function consultarSICAE() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
+      document.getElementById('nipcConsultaInfo').textContent =
+        'Passo 1 aberto (SICAE): "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha.';
+      esperarColagem();
+      window.open(`http://www.sicae.pt/Detalhe.aspx?NIPC=${nipc}`, '_blank', 'noopener');
+    }
+
+    // Colagem automática ao voltar à app depois de abrir o SICAE / Racius / NIF.pt
+    let esperaColagemAte = 0;
+    let ultimoTextoColado = '';
+    function esperarColagem() { esperaColagemAte = Date.now() + 10 * 60 * 1000; }
+    function textoReconhecido(t) {
+      return /CAE\s*PRINCIPAL/i.test(t) || /Firma\s*\/?\s*Denomina/i.test(t) ||
+        (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(t) && /(^|\n)\s*Morada\s*(\n|$)/.test(t)) ||
+        (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(t) && /Morada/.test(t)) ||
+        /NIF:\s*\d{9}\s+\d{4}-\d{3}/.test(String(t).replace(/\s+/g, ' '));
+    }
+    async function tentarColagemAutomatica() {
+      if (!esperaColagemAte || Date.now() > esperaColagemAte) return;
+      if (tipoIntervenienteAtual !== 'entidade' || abaAtual() !== 'registo') return;
+      let texto = '';
+      try { texto = await navigator.clipboard.readText(); } catch (_) { return; }
+      if (!texto || texto === ultimoTextoColado || !textoReconhecido(texto)) return;
+      await colarDoSICAE(texto);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') setTimeout(tentarColagemAutomatica, 500);
+    });
+    window.addEventListener('focus', () => setTimeout(tentarColagemAutomatica, 500));
+
+    async function colarDoSICAE(textoDado) {
+      const info = (m) => { document.getElementById('nipcConsultaInfo').textContent = m; mostrarToast(m); };
+      let texto = typeof textoDado === 'string' ? textoDado : '';
+      if (!texto) {
+        try { texto = await navigator.clipboard.readText(); }
+        catch (_) {
+          info('O telemóvel não deixou ler o que copiou. Permita o acesso à área de transferência.');
+          return;
+        }
+      }
+      if (textoReconhecido(texto)) ultimoTextoColado = texto;
+      const t = String(texto || '').replace(/\s+/g, ' ').trim();
+      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, Racius, NIF.pt ou Empresite.'); return; }
+
+      // Página da Racius (NIF completo, morada e CAE)
+      if (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(texto) && /(^|\n)\s*Morada\s*(\n|$)/.test(texto) && !/Endere[çc]o e contato/i.test(texto)) {
+        await colarRacius(String(texto), info);
+        return;
+      }
+
+      // Página do Empresite (morada completa)
+      if (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(texto) && /Morada\s+[^\n]*\d{4}-\d{3}/.test(texto)) {
+        await colarEmpresite(String(texto), info);
+        return;
+      }
+
+      // Página do NIF.pt: "Nome / NIF: 123456789 / 0000-000 Localidade"
+      const mNifpt = t.match(/(?:\d{3} \d{3} \d{3}\s+)?([^\n]*?)\s*NIF:\s*(\d{9})\s+(\d{4}-\d{3})\s+(.+?)(?:\s+Quanto faturou|\s+Informação Financeira|$)/i);
+      if (mNifpt && !/CAE\s*PRINCIPAL/i.test(t)) {
+        const nomeLinha = (String(texto).split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+          .find((l, i, arr) => arr[i + 1] && /^NIF:\s*\d{9}/i.test(arr[i + 1])) || '').trim();
+        const nifEl2 = document.getElementById('nif');
+        const atual = nifEl2.value.replace(/\D/g, '');
+        if (atual && atual !== mNifpt[2]) {
+          info(`Atenção: o texto copiado é do NIPC ${mNifpt[2]}, diferente do escrito. Nada foi preenchido.`);
+          return;
+        }
+        const feitos2 = [];
+        if (!atual) { nifEl2.value = mNifpt[2]; validarNIF(); feitos2.push('NIPC'); }
+        const nome = (nomeLinha || mNifpt[1].replace(/^.*\d{3} \d{3} \d{3}\s*/, '')).trim().toLocaleUpperCase('pt-PT');
+        const nomeEl2 = document.getElementById('nome');
+        if (nome && !nomeEl2.value.trim()) { nomeEl2.value = nome; feitos2.push('denominação'); }
+        const cpEl = document.getElementById('morCP');
+        if (!cpEl.value.trim()) { cpEl.value = mNifpt[3]; formatarCP('morCP'); feitos2.push('código postal'); }
+        const local = mNifpt[4].trim();
+        document.getElementById('nipcConsultaInfo').textContent = (feitos2.length
+          ? `Preenchido do NIF.pt: ${feitos2.join(', ')}.`
+          : 'Os campos já estavam preenchidos.') +
+          ` Localidade: ${local}. O NIF.pt não mostra a rua — complete a morada da sede.`;
+        avaliarCoresObrigatorios();
+        mostrarToast(feitos2.length ? 'Dados do NIF.pt colados!' : 'Nada para preencher.');
+        return;
+      }
+
+      const mPrin = t.match(/CAE\s*PRINCIPAL\s*:?\s*(\d{5})/i) || t.match(/^(\d{5})$/);
+      const secs = [...t.matchAll(/CAE\s*SECUND[ÁA]RIO\s*\d*\s*:?\s*(\d{5})/gi)].map(m => m[1]);
+      const mNome = t.match(/Firma\s*\/?\s*Denomina[çc][ãa]o\s*:?\s*(.+?)\s+NIPC\b/i);
+      const mNipc = t.match(/NIPC\s*:?\s*(\d{9})/i);
+
+      if (!mPrin && !mNome) {
+        info('Não encontrei dados no texto copiado. Na página do SICAE, Racius, NIF.pt ou Empresite use "Selecionar tudo" e "Copiar".');
+        return;
+      }
+      const nifEl = document.getElementById('nif');
+      const nipcAtual = nifEl.value.replace(/\D/g, '');
+      if (mNipc && nipcAtual && mNipc[1] !== nipcAtual) {
+        info(`Atenção: o texto copiado é do NIPC ${mNipc[1]}, diferente do escrito. Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      if (mNipc && !nipcAtual) { nifEl.value = mNipc[1]; validarNIF(); feitos.push('NIPC'); }
+      if (mPrin) {
+        document.getElementById('entCae').value = mPrin[1] + (secs.length ? ` (secundário: ${secs.join(', ')})` : '');
+        feitos.push('CAE');
+      }
+      const nomeEl = document.getElementById('nome');
+      if (mNome && mNome[1].trim()) {
+        const nome = mNome[1].trim().toLocaleUpperCase('pt-PT');
+        if (!nomeEl.value.trim() || nomeEl.value.trim() === nome) { nomeEl.value = nome; feitos.push('denominação'); }
+      }
+      if (feitos.length) document.getElementById('passoSicae').classList.add('feito');
+      document.getElementById('nipcConsultaInfo').textContent = feitos.length
+        ? `✓ Passo 1 feito — preenchido do SICAE: ${feitos.join(', ')}. Agora o passo 2 (morada).`
+        : 'Os campos já estavam preenchidos.';
+      avaliarCoresObrigatorios();
+      mostrarToast(feitos.length ? 'Dados do SICAE colados!' : 'Nada para preencher.');
+    }
+
+    // ---------- Empresite (morada da sede) ----------
+    function normEmp(t) {
+      return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+    function abrirEmpresite() {
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nome) { mostrarToast('Preencha primeiro a Denominação (por exemplo com o SICAE).'); return; }
+      const SUFIXOS = /\b(LDA|LIMITADA|S ?A|SA|SGPS|UNIPESSOAL|SOCIEDADE UNIPESSOAL|SOC|E FILHOS|CRL|C R L|ACE|EIRL)\b/g;
+      let base = normEmp(nome).replace(SUFIXOS, ' ').replace(/\s+/g, ' ').trim();
+      if (!base) base = normEmp(nome);
+      const slug = base.replace(/ /g, '-');
+      document.getElementById('nipcConsultaInfo').textContent =
+        'No Empresite: "Selecionar tudo" → "Copiar" e depois carregue em 📋 Colar o que copiei. Se abrir outra empresa ou "não encontrado", pesquise o nome na caixa "Pesquisar" do Empresite.';
+      window.open(`https://empresite.jornaldenegocios.pt/${encodeURIComponent(slug)}.html`, '_blank', 'noopener');
+    }
+    const ABREV_RUA = { R: 'Rua', RUA: 'Rua', AV: 'Avenida', AVE: 'Avenida', AVENIDA: 'Avenida', CAM: 'Caminho', TV: 'Travessa', TRAV: 'Travessa', LG: 'Largo', PC: 'Praça', PCA: 'Praça', PR: 'Praça', ESTR: 'Estrada', EST: 'Estrada', URB: 'Urbanização', BC: 'Beco', AL: 'Alameda', CALC: 'Calçada', QTA: 'Quinta', BR: 'Bairro', BAIRRO: 'Bairro', ZI: 'Zona Industrial', LUG: 'Lugar', LGR: 'Lugar', PQ: 'Parque', RTA: 'Rotunda', EN: 'EN', ER: 'ER' };
+    const MINUSC_RUA = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'em']);
+    function arrumarRua(t) {
+      const palavras = String(t || '').replace(/\b(Dr|Dra|Eng|Prof|Sto|Sta|Sr|Sra|Pe|Cel|Gen|Cap|Alm|Cmdt)\.(?=\S)/gi, '$1. ').trim().split(/\s+/);
+      return palavras.map((w, i) => {
+        const limpo = w.replace(/\./g, '').toUpperCase();
+        if (i === 0 && ABREV_RUA[limpo]) return ABREV_RUA[limpo];
+        if (/\d/.test(w)) return w.toUpperCase();
+        const lw = w.toLocaleLowerCase('pt-PT');
+        if (i > 0 && MINUSC_RUA.has(lw)) return lw;
+        return lw.charAt(0).toLocaleUpperCase('pt-PT') + lw.slice(1);
+      }).join(' ');
+    }
+    function encontrarGeoEmpresite(localidade, distritoTxt) {
+      const L = ' ' + normEmp(localidade) + ' ';
+      const D = normEmp(distritoTxt);
+      let distritos = Object.keys(GEO_PT);
+      if (/MADEIRA|FUNCHAL|PORTO SANTO/.test(D)) distritos = ['Região Autónoma da Madeira'];
+      else if (/ACORES|PONTA DELGADA|ANGRA|HORTA|MIGUEL|TERCEIRA|FAIAL|PICO/.test(D)) distritos = ['Região Autónoma dos Açores'];
+      else {
+        const d = distritos.find(x => D.includes(normEmp(x)));
+        if (d) distritos = [d];
+      }
+      let melhor = null;
+      for (const d of distritos) {
+        for (const c of Object.keys(GEO_PT[d] || {})) {
+          const nc = normEmp(c);
+          const temC = L.includes(' ' + nc + ' ');
+          let f = '';
+          for (const fr of GEO_PT[d][c]) {
+            const nf = normEmp(fr);
+            if (L.includes(' ' + nf + ' ') && nf.length > normEmp(f).length) f = fr;
+          }
+          const pont = (temC ? 10 : 0) + (f ? 5 + normEmp(f).length / 100 : 0) + (distritos.length === 1 ? 1 : 0);
+          if ((temC || (f && distritos.length === 1)) && (!melhor || pont > melhor.pont)) melhor = { d, c, f, pont };
+        }
+      }
+      if (melhor) return melhor;
+      return distritos.length === 1 ? { d: distritos[0], c: '', f: '' } : null;
+    }
+    async function colarEmpresite(texto, info) {
+      const linha = (re) => { const m = texto.match(re); return m ? m[1].trim() : ''; };
+      const morada = linha(/Morada\s+([^\n]+)/);
+      const freguesiaTxt = linha(/Freguesia\s+([^\n]+)/);
+      const distritoTxt = linha(/Distrito\s+([^\n]+)/);
+      const razao = linha(/Raz[ãa]o Social\s+([^\n]+)/i);
+      const nifParcial = linha(/\bNIF\s+(\d{3,9})/);
+      const atividade = linha(/\nAtividade\s+([^\n]+)/);
+      const telefone = linha(/Telefone\s+(\+?[\d ]{9,})/);
+
+      const nifEl = document.getElementById('nif');
+      const atual = nifEl.value.replace(/\D/g, '');
+      if (nifParcial && atual && !atual.startsWith(nifParcial) && !(nifParcial.length === 9 && nifParcial === atual)) {
+        info(`Atenção: esta página é de outra empresa (NIF começa por ${nifParcial}). Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      const nomeEl = document.getElementById('nome');
+      if (razao && !nomeEl.value.trim()) { nomeEl.value = razao.toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
+      if (nifParcial.length === 9 && !atual) { nifEl.value = nifParcial; validarNIF(); feitos.push('NIPC'); }
+
+      const partes = morada.split(',').map(x => x.trim()).filter(Boolean);
+      const iCP = partes.findIndex(x => /^\d{4}-\d{3}$/.test(x));
+      const ruaNum = iCP > 0 ? partes.slice(0, iCP).join(', ') : (partes[0] || '');
+      const localidade = freguesiaTxt || (iCP >= 0 ? (partes[iCP + 1] || '') : '');
+      const distTexto = distritoTxt || (iCP >= 0 ? partes.slice(iCP + 2).join(', ') : '');
+
+      const geo = await aplicarMoradaSede(ruaNum, iCP >= 0 ? partes[iCP] : '', localidade, distTexto, feitos);
+      const caeEl = document.getElementById('entCae');
+      if (atividade) {
+        const c = caeEl.value.trim();
+        if (!c) { caeEl.value = atividade; feitos.push('atividade'); }
+        else if (/^\d{5}/.test(c) && !c.includes('—')) {
+          const m = c.match(/^(\d{5})(.*)$/);
+          caeEl.value = `${m[1]} — ${atividade}${m[2]}`; feitos.push('atividade');
+        }
+      }
+      if (telefone && !obterContactosLista().length) { renderizarContactosDinamicos([telefone.replace(/\s+/g, '')]); feitos.push('telefone'); }
+      terminarColagemMorada('Empresite', feitos, geo);
+    }
+
+    async function aplicarMoradaSede(ruaNum, cp, localidade, distTexto, feitos, semFreguesia = false) {
+      const geo = encontrarGeoEmpresite(localidade, distTexto);
+      if (geo && semFreguesia) geo.f = '';
+      if (geo && geo.d) {
+        await definirGeo('mor', geo.d, geo.c || '', geo.f || '');
+        feitos.push(['distrito', geo.c ? 'concelho' : '', geo.f ? 'freguesia' : ''].filter(Boolean).join('/'));
+      }
+      let rua = ruaNum, porta = '', resto = '';
+      const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?º?\s*)?(\d+(?:\s?[A-Za-z](?![\/A-Za-z.]))?(?:[-\/]\d+[A-Za-z]?)?)(?:[\s,]+(.*))?$/);
+      if (mNum) { rua = mNum[1]; porta = mNum[2].replace(/\s+/g, ''); resto = (mNum[3] || '').trim(); }
+      if (resto) {
+        const r = resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
+        definirAndarFraçãoTexto('mor', r);
+        feitos.push('andar');
+      }
+      if (rua) { document.getElementById('morRua').value = arrumarRua(rua); feitos.push('rua'); }
+      if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
+
+      if (cp) { document.getElementById('morCP').value = cp; formatarCP('morCP'); feitos.push('código postal'); }
+      document.getElementById('bolinhaSim').classList.remove('selected');
+      document.getElementById('bolinhaNao').classList.add('selected');
+      escolhaMesmaMorada = 'NAO';
+      return geo;
+    }
+
+    function terminarColagemMorada(origem, feitos, geo) {
+      avaliarCoresObrigatorios();
+      if (geo && geo.c && !geo.f) setTimeout(() => pesquisarCodigoPostalAuto('mor', true), 50);
+      if (feitos.length) document.getElementById('passoRacius').classList.add('feito');
+      const avisoGeo = geo && geo.c && geo.f ? '' : (geo && geo.c ? ' Escolha a freguesia.' : ' Confirme o concelho/freguesia (não foi possível escolher tudo sozinho).');
+      document.getElementById('nipcConsultaInfo').textContent = feitos.length
+        ? `✓ Passo 2 feito — preenchido da ${origem === 'Empresite' ? 'página do Empresite' : origem}: ${feitos.join(', ')}. Confirme a morada.${avisoGeo}`
+        : 'Não encontrei dados para preencher.';
+      mostrarToast(feitos.length ? `Dados da ${origem} colados!` : 'Nada para preencher.');
+    }
+
+    function slugRacius(nome) {
+      return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+    function abrirRacius() {
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nome) { mostrarToast('Preencha primeiro a Denominação (por exemplo com o SICAE).'); return; }
+      document.getElementById('nipcConsultaInfo').textContent =
+        'Passo 2 aberto (Racius): "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha. Se não for a empresa certa, escreva o NIPC na pesquisa da Racius.';
+      esperarColagem();
+      window.open(`https://www.racius.com/${slugRacius(nome)}/`, '_blank', 'noopener');
+    }
+    async function colarRacius(texto, info) {
+      const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const iNif = linhas.findIndex((l, i) => (/^NIF$/i.test(l) && /^\d{9}$/.test(linhas[i + 1] || '')) || /^NIF\s+\d{9}$/i.test(l));
+      const nif = iNif >= 0 ? (linhas[iNif].match(/\d{9}/) || [linhas[iNif + 1]])[0] : '';
+      const nome = iNif > 0 ? linhas[iNif - 1] : '';
+      const iMor = linhas.findIndex(l => /^Morada$/i.test(l));
+      const linhaMorada = iMor >= 0 ? (linhas[iMor + 1] || '') : '';
+      const concelho = iMor >= 0 ? (linhas[iMor + 2] || '') : '';
+      const regiao = iMor >= 0 ? (linhas[iMor + 3] || '') : '';
+      const iCaeTit = linhas.findIndex((l, i) => /^CAE$/i.test(l) && /^\d{5}\s*-/.test(linhas[i + 1] || ''));
+      const caes = [];
+      if (iCaeTit >= 0) for (let i = iCaeTit + 1; i < linhas.length && /^\d{5}\s*-/.test(linhas[i]); i++) {
+        const m = linhas[i].match(/^(\d{5})\s*-\s*(.*)$/); caes.push({ cod: m[1], desc: m[2] });
+      }
+
+      const nifEl = document.getElementById('nif');
+      const atual = nifEl.value.replace(/\D/g, '');
+      if (nif && atual && nif !== atual) {
+        info(`Atenção: esta página da Racius é do NIF ${nif}, diferente do escrito. Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      if (nif && !atual) { nifEl.value = nif; validarNIF(); feitos.push('NIPC'); }
+      const nomeEl = document.getElementById('nome');
+      if (nome && !nomeEl.value.trim()) { nomeEl.value = nome.toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
+
+      const mCP = linhaMorada.match(/^(.*?)[\s,]*(\d{4}-\d{3})\b/);
+      const ruaNum = mCP ? mCP[1] : linhaMorada;
+      const cp = mCP ? mCP[2] : '';
+      const geo = linhaMorada ? await aplicarMoradaSede(ruaNum, cp, concelho, regiao, feitos, true) : null;
+
+      const caeEl = document.getElementById('entCae');
+      if (caes.length) {
+        const c = caeEl.value.trim();
+        if (!c) {
+          caeEl.value = `${caes[0].cod} — ${caes[0].desc}` + (caes.length > 1 ? ` (secundário: ${caes.slice(1).map(x => x.cod).join(', ')})` : '');
+          feitos.push('CAE');
+        } else {
+          const m = c.match(/^(\d{5})(?!\s*—)(.*)$/);
+          const igual = m && caes.find(x => x.cod === m[1]);
+          if (igual) { caeEl.value = `${m[1]} — ${igual.desc}${m[2]}`; feitos.push('descrição do CAE'); }
+        }
+      }
+      terminarColagemMorada('Racius', feitos, geo);
+    }
+
+    function consultarNIPCOnline() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIPC ou a denominação.'); return; }
+      const termo = nipc ? `NIPC ${nipc}` : `"${nome}" NIPC`;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(termo)}`, '_blank', 'noopener');
+    }
+
+    // Escolher uma pessoa já identificada para representante
+    function abrirEscolherPessoa() {
+      document.getElementById('pesquisaPessoaRep').value = '';
+      renderizarEscolherPessoa();
+      document.getElementById('modalEscolherPessoa').classList.add('open');
+    }
+    function fecharEscolherPessoa() {
+      document.getElementById('modalEscolherPessoa').classList.remove('open');
+    }
+    function renderizarEscolherPessoa() {
+      const q = (document.getElementById('pesquisaPessoaRep').value || '').trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && r.tipoInterveniente !== 'entidade' && r.nome);
+      const corresponde = (r) => !q || `${r.nome} ${r.numDoc || ''} ${r.nif || ''}`.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q);
+      const daOcorrencia = grupoOcorrenciaAtual ? pessoas.filter(r => r.grupoOcorrenciaId === grupoOcorrenciaAtual && corresponde(r)) : [];
+      const outras = pessoas.filter(r => !daOcorrencia.includes(r) && corresponde(r)).slice(0, 40);
+      const item = (r) => `<div class="escolher-pessoa-item" onclick="usarPessoaComoRepresentante(${r.id})">
+          <strong>${escaparHtml(r.nome)}</strong>
+          <div class="admin-sub">${escaparHtml([r.qualidade, [r.tipoDoc, r.numDoc].filter(Boolean).join(' '), r.dataPT].filter(Boolean).join(' • '))}</div>
+        </div>`;
+      let html = '';
+      if (daOcorrencia.length) html += '<div class="escolher-pessoa-sec">Nesta ocorrência</div>' + daOcorrencia.map(item).join('');
+      if (outras.length) html += `<div class="escolher-pessoa-sec">${q ? 'Resultados no histórico' : 'Últimas pessoas identificadas'}</div>` + outras.map(item).join('');
+      if (!html) html = '<div class="admin-vazio">Nenhuma pessoa encontrada.</div>';
+      document.getElementById('listaEscolherPessoa').innerHTML = html;
+    }
+    function usarPessoaComoRepresentante(id) {
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      fecharEscolherPessoa();
+      abrirModalConfirmar(
+        'Confirmar representante',
+        `Pretende preencher e ligar "${r.nome || 'Sem nome'}" (${r.qualidade || 'Interveniente'}) como representante desta empresa / entidade?`,
+        'Ligar Representante',
+        () => {
+          document.getElementById('entRepNome').value = r.nome || '';
+          definirTipoDocRep(r.tipoDoc || '');
+          document.getElementById('entRepNumDoc').value = r.numDoc || '';
+          const cts = Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1].filter(Boolean);
+          document.getElementById('entRepContacto').value = cts[0] || '';
+          repLigadoId = r.id;
+          atualizarRepLigado();
+          mostrarToast('Representante preenchido e ligado!');
+        }
+      );
+    }
+
+    function associarOutroInterveniente(tipoSeguinte) {
       const d = recolherDados();
       const temDadosPessoa = Boolean(
         d.nome || d.nif || d.numDoc || d.dataNasc || d.profissao ||
-        (d.contactos && d.contactos.length) || d.email || d.matricula
+        (d.contactos && d.contactos.length) || d.email || d.matricula ||
+        d.cae || d.repNome
       );
 
       if (temDadosPessoa) {
@@ -4251,6 +5451,8 @@
       }
       guardarContexto();
 
+      definirTipoInterveniente(tipoSeguinte === 'entidade' ? 'entidade' : 'pessoa');
+      atualizarResumoAssociacaoEnt();
       const alvoSecao = document.getElementById('boxIdentificacao');
       if (alvoSecao) {
         alvoSecao.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4282,8 +5484,8 @@
         const reqAttr = isFirst ? 'data-req="contacto1"' : '';
         const cfgAttr = isFirst ? 'data-cfg-field="contacto1"' : '';
         const lblText = isFirst
-          ? '<span data-label-key="contacto1">Contacto 1 / Contact 1</span>'
-          : `Contacto ${idx + 1} / Contact ${idx + 1}`;
+          ? '<span data-label-key="contacto1" class="so-pessoa">Contacto 1 / Contact 1</span><span class="so-entidade">Contacto da Empresa / Entidade</span>'
+          : `<span class="so-pessoa">Contacto ${idx + 1} / Contact ${idx + 1}</span><span class="so-entidade">Contacto ${idx + 1} da Empresa / Entidade</span>`;
         const acaoBtn = isFirst
           ? `<button type="button" class="btn-plus-contact" aria-label="Adicionar contacto" title="Adicionar contacto" onclick="adicionarCampoContacto()">+</button>`
           : `<button type="button" class="btn-remove-contact" aria-label="Remover contacto" title="Remover contacto" onclick="removerCampoContacto(${idx})">×</button>`;
@@ -4335,7 +5537,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       const digitos = el.value.replace(/\D/g, '').slice(0, 7);
-      el.value = digitos.length > 4 ? `${digitos.slice(0, 4)}-${digitos.slice(4)}` : digitos;
+      el.value = digitos.length > 4 ? `${digitos.slice(0, 4)}-${digitos.slice(4)}` : digitos;      if (id === 'morCP' && typeof avaliarCoresObrigatorios === 'function') avaliarCoresObrigatorios();
     }
 
     function popularLista(selId, itens, valorOutro = 'Outro', usageCategoria = null) {
@@ -4520,6 +5722,36 @@
       mostrarToast('Condutor preenchido com o interveniente.');
     }
 
+    // N.º de porta: abre o teclado numérico e põe o cursor depois de "N.º "
+    function cursorNoFimPorta(el) {
+      if (!/^N\.º/.test(el.value)) el.value = 'N.º ' + el.value.replace(/^\s+/, '');
+      setTimeout(() => { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (_) {} }, 0);
+    }
+
+    // Botões de letras do N.º de porta (o teclado numérico não tem letras)
+    function letraPorta(id, l) {
+      const el = document.getElementById(id);
+      let num = el.value.replace(/^N\.º\s*/, '');
+      if (l === '⌫') num = num.slice(0, -1).replace(/\s+$/, '');
+      else if (l === 's/n') num = 's/n';
+      else num = (num.replace(/s\/n/i, '').trim() + ' ' + l).trim();
+      el.value = 'N.º ' + num;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (document.activeElement === el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (_) {} }
+    }
+
+    function preencherTitularDoInterveniente() {
+      const nome = document.getElementById('nome').value.trim();
+      if (!nome) {
+        mostrarToast(tipoIntervenienteAtual === 'entidade'
+          ? 'Preencha primeiro a Denominação / Firma.'
+          : 'Preencha primeiro o Nome Completo do interveniente.');
+        return;
+      }
+      document.getElementById('titularVeiculo').value = nome.toLocaleUpperCase('pt-PT');
+      mostrarToast('Titular / proprietário preenchido com o interveniente.');
+    }
+
     function formatarMatricula() {
       const tipo = document.getElementById('tipoMatricula').value;
       const el = document.getElementById('matricula');
@@ -4565,6 +5797,9 @@
       }
       if (anterior.condutorVeiculo) {
         document.getElementById('condutorVeiculo').value = anterior.condutorVeiculo;
+      }
+      if (anterior.titularVeiculo && !document.getElementById('titularVeiculo').value.trim()) {
+        document.getElementById('titularVeiculo').value = anterior.titularVeiculo;
       }
       if (anterior.numCartaConducao) {
         document.getElementById('numCartaConducao').value = anterior.numCartaConducao;
@@ -4624,7 +5859,7 @@
       }, 1500);
     }
 
-    async function pesquisarCodigoPostalAuto(prefix) {
+    async function pesquisarCodigoPostalAuto(prefix, manterCP = false) {
       if (!navigator.onLine) return;
       const rua = (document.getElementById(`${prefix}Rua`).value || '').trim();
       if (rua.length < 3 || /^gps:/i.test(rua)) return;
@@ -4643,6 +5878,8 @@
         const mesmo = () => (document.getElementById(`${prefix}Rua`).value || '').trim() === rua;
         const dados = await pedidoNominatim(url, mesmo);
         if (!Array.isArray(dados)) return;
+
+        if (prefix === 'mor') escolherFreguesiaPeloMapa(prefix, dados, rua);
 
         let cpEncontrado = '';
         for (const item of dados) {
@@ -4665,7 +5902,7 @@
           }
         }
 
-        if (cpEncontrado) {
+        if (cpEncontrado && !(manterCP && document.getElementById(`${prefix}CP`).value.trim())) {
           const elCP = document.getElementById(`${prefix}CP`);
           if (elCP) {
             elCP.value = cpEncontrado;
@@ -4675,6 +5912,50 @@
           }
         }
       } catch (_) {}
+    }
+
+    // Escolhe a freguesia a partir da resposta do mapa, só quando é seguro:
+    // mesma rua, mesmo concelho e nome igual a uma freguesia da lista.
+    function palavrasRua(t) {
+      const n = normalizarTextoGeo(String(t || '').replace(/\bDr\.?\s/gi, 'Doutor ').replace(/\bEng\.?\s/gi, 'Engenheiro ').replace(/\bProf\.?\s/gi, 'Professor '));
+      const tipos = new Set(['rua', 'avenida', 'caminho', 'travessa', 'largo', 'praca', 'estrada', 'beco', 'alameda', 'calcada', 'urbanizacao', 'bairro', 'lugar', 'rotunda', 'quinta', 'parque', 'de', 'da', 'do', 'das', 'dos', 'e']);
+      return n.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !tipos.has(w));
+    }
+    function escolherFreguesiaPeloMapa(prefix, dados, rua) {
+      if (!Array.isArray(dados) || lerGeo(prefix, 'freguesia')) return '';
+      const dist = lerGeo(prefix, 'distrito'), conc = lerGeo(prefix, 'concelho');
+      if (!dist || !conc || !GEO_PT[dist] || !GEO_PT[dist][conc]) return '';
+      const lista = GEO_PT[dist][conc];
+      const nConc = normalizarTextoGeo(conc);
+      const nossas = palavrasRua(rua);
+      if (!nossas.length) return '';
+      for (const item of dados) {
+        const a = item.address || {};
+        const deles = new Set(palavrasRua(a.road || a.pedestrian || ''));
+        if (!nossas.every(w => deles.has(w))) continue;
+        const cidade = [a.city, a.town, a.municipality, a.county, a.village].filter(Boolean).map(normalizarTextoGeo);
+        if (!cidade.includes(nConc)) continue;
+        const cands = [a.city_district, a.suburb, a.village, a.town, a.quarter, a.hamlet].filter(Boolean).map(normalizarTextoGeo);
+        let escolhida = '';
+        for (const c of cands) {
+          escolhida = lista.find(f => normalizarTextoGeo(f) === c) || '';
+          if (escolhida) break;
+          const contem = lista.filter(f => normalizarTextoGeo(f).includes(c));
+          if (contem.length === 1) { escolhida = contem[0]; break; }
+        }
+        if (escolhida) {
+          const selF = document.getElementById(`${prefix}Freguesia`);
+          selF.value = escolhida;
+          avaliarCoresObrigatorios();
+          mostrarToast(`Freguesia escolhida pelo mapa: ${escolhida}. Confirme.`);
+          const info = document.getElementById('nipcConsultaInfo');
+          if (info && info.textContent.includes('Escolha a freguesia')) {
+            info.textContent = info.textContent.replace('Escolha a freguesia.', `Freguesia escolhida pelo mapa: ${escolhida} (confirme).`);
+          }
+          return escolhida;
+        }
+      }
+      return '';
     }
 
     function aplicarSugestaoRua(prefix, nomeRua) {
@@ -5045,10 +6326,10 @@
         let distNorm = normalizarTextoGeo(dist);
         if (mapasIngles[distNorm]) distNorm = normalizarTextoGeo(mapasIngles[distNorm]);
 
-        const optD = Array.from(selD.options).find(o => {
-          if (!o.value || o.value === 'Outro') return false;
+        const opsD = Array.from(selD.options).filter(o => o.value && o.value !== 'Outro');
+        const optD = opsD.find(o => normalizarTextoGeo(o.value) === distNorm) || opsD.find(o => {
           const vNorm = normalizarTextoGeo(o.value);
-          return vNorm === distNorm || distNorm.includes(vNorm) || vNorm.includes(distNorm);
+          return distNorm.includes(vNorm) || vNorm.includes(distNorm);
         });
 
         if (optD) {
@@ -5064,10 +6345,10 @@
         let concNorm = normalizarTextoGeo(conc);
         if (mapasIngles[concNorm]) concNorm = normalizarTextoGeo(mapasIngles[concNorm]);
 
-        const optC = Array.from(selC.options).find(o => {
-          if (!o.value || o.value === 'Outro') return false;
+        const opsC = Array.from(selC.options).filter(o => o.value && o.value !== 'Outro');
+        const optC = opsC.find(o => normalizarTextoGeo(o.value) === concNorm) || opsC.find(o => {
           const vNorm = normalizarTextoGeo(o.value);
-          return vNorm === concNorm || concNorm.includes(vNorm) || vNorm.includes(concNorm);
+          return concNorm.includes(vNorm) || vNorm.includes(concNorm);
         });
 
         if (optC) {
@@ -5081,10 +6362,10 @@
 
       if (freg) {
         const fregNorm = normalizarTextoGeo(freg);
-        const optF = Array.from(selF.options).find(o => {
-          if (!o.value || o.value === 'Outro') return false;
+        const opsF = Array.from(selF.options).filter(o => o.value && o.value !== 'Outro');
+        const optF = opsF.find(o => normalizarTextoGeo(o.value) === fregNorm) || opsF.find(o => {
           const vNorm = normalizarTextoGeo(o.value);
-          return vNorm === fregNorm || vNorm.includes(fregNorm) || fregNorm.includes(vNorm);
+          return vNorm.includes(fregNorm) || fregNorm.includes(vNorm);
         });
 
         if (optF) {
@@ -5132,8 +6413,27 @@
       };
     }
 
+    function limparMoradaResidencia() {
+      popularDistritos('mor');
+      ['manWrapMorDistrito', 'manWrapMorConcelho', 'manWrapMorFreguesia'].forEach(mw => {
+        document.getElementById(mw).style.display = 'none';
+      });
+      ['wrapMorDistrito', 'wrapMorConcelho', 'wrapMorFreguesia'].forEach(w => {
+        document.getElementById(w).style.display = 'block';
+      });
+      document.getElementById('morRua').value = '';
+      document.getElementById('morPorta').value = 'N.º ';
+      limparAndarFração('mor');
+      document.getElementById('morCP').value = '';
+    }
+
     async function escolherMesmaMorada(opcao) {
+      const anterior = escolhaMesmaMorada;
       escolhaMesmaMorada = opcao;
+      if (opcao === 'NAO' && anterior === 'SIM') {
+        limparMoradaResidencia();
+        mostrarToast('Morada limpa. Escreva a morada correta.');
+      }
       document.getElementById('bolinhaSim').classList.toggle('selected', opcao === 'SIM');
       document.getElementById('bolinhaNao').classList.toggle('selected', opcao === 'NAO');
       document.getElementById('caixaMesmaMorada').classList.add('is-filled');
@@ -5227,7 +6527,8 @@
       const msg = document.getElementById('nifMsg');
       if (!v) { msg.textContent = ''; msg.className = 'nif-status'; return; }
       const ok = validarNIFPT(v);
-      msg.textContent = ok ? '✓ NIF válido' : '✕ NIF inválido';
+      const rotulo = tipoIntervenienteAtual === 'entidade' ? 'NIPC' : 'NIF';
+      msg.textContent = ok ? `✓ ${rotulo} válido` : `✕ ${rotulo} inválido`;
       msg.className = `nif-status ${ok ? 'nif-valid' : 'nif-invalid'}`;
     }
 
@@ -5255,7 +6556,18 @@
           lerGeo('mor', 'distrito') || lerGeo('mor', 'concelho') || lerGeo('mor', 'freguesia') ||
           document.getElementById('morRua').value.trim()
         ),
-        contacto1: contactos.length > 0
+        natDistrito: Boolean(lerGeo('nat', 'distrito')),
+        natConcelho: Boolean(lerGeo('nat', 'concelho')),
+        natFreguesia: Boolean(lerGeo('nat', 'freguesia')),
+        paisNat: Boolean(document.getElementById('paisNat').value.trim()),
+        morDistrito: Boolean(lerGeo('mor', 'distrito')),
+        morConcelho: Boolean(lerGeo('mor', 'concelho')),
+        morFreguesia: Boolean(lerGeo('mor', 'freguesia')),
+        morRua: Boolean(document.getElementById('morRua').value.trim()),
+        morPorta: /\d|s\/?n/i.test(document.getElementById('morPorta').value.replace(/^N\.º\s*/, '')),
+        morCP: /^\d{4}-\d{3}$/.test(document.getElementById('morCP').value.trim()),
+        contacto1: contactos.length > 0,
+        tipoEntidade: Boolean(lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade'))
       };
 
       document.querySelectorAll('.req-state[data-req]').forEach(el => {
@@ -5958,6 +7270,8 @@
       registarUsoOpcao('situacoes', d.situacaoProfissional);
       registarUsoOpcao('habilitacoes', d.habilitacoes);
       registarUsoOpcao('estados', d.estadoCivil);
+      if (d.tipoInterveniente === 'entidade') registarUsoOpcao('tiposEntidade', d.tipoEntidade);
+      registarUsoOpcao('tiposAssocVeiculo', d.tipoAssocVeiculo);
       registarUsoOpcao('seguradoras', d.seguradora);
       registarUsoOpcao('cores', d.cor);
       if (d.marca) {
@@ -6024,6 +7338,8 @@
       const seguradora = lerSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'manWrapSeguradora');
       const apolice = document.getElementById('apolice').value.trim();
       const condutorVeiculo = document.getElementById('condutorVeiculo').value.trim();
+      const titularVeiculo = document.getElementById('titularVeiculo').value.trim();
+      const tipoAssocVeiculo = lerSeletorOuManual('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'manWrapTipoAssocVeiculo');
       const numCartaConducao = document.getElementById('numCartaConducao').value.trim();
       const observacoesVeiculo = document.getElementById('observacoesVeiculo').value.trim();
       const tituloOcorrencia = lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco');
@@ -6107,12 +7423,35 @@
         seguradora,
         apolice,
         condutorVeiculo,
+        titularVeiculo,
+        tipoAssocVeiculo,
         numCartaConducao,
         observacoesVeiculo,
         observacoes: document.getElementById('observacoes').value.trim(),
         fotosDoc: [...fotosDocumentoAtuais],
         audios: audiosAtuais.map(a => ({ id: a.id, mime: a.mime, dados: a.dados, duracao: a.duracao, criado: a.criado })),
-        extras: lerExtras()
+        extras: lerExtras(),
+        ...dadosTipoInterveniente()
+      };
+    }
+    function dadosTipoInterveniente() {
+      if (tipoIntervenienteAtual !== 'entidade') {
+        return { tipoInterveniente: 'pessoa' };
+      }
+      return {
+        tipoInterveniente: 'entidade',
+        tipoEntidade: lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade'),
+        cae: document.getElementById('entCae').value.trim(),
+        repNome: document.getElementById('entRepNome').value.trim().toLocaleUpperCase('pt-PT'),
+        repCargo: document.getElementById('entRepCargo').value.trim(),
+        repTipoDoc: document.getElementById('entRepTipoDoc').value,
+        repNumDoc: document.getElementById('entRepNumDoc').value.trim(),
+        repContacto: document.getElementById('entRepContacto').value.trim(),
+        repLigadoId: repLigadoId,
+        // Campos que só fazem sentido para pessoas ficam vazios
+        dataNasc: '', idade: '', tipoDoc: '', cartaoProfEntidade: '', numDoc: '', validadeDoc: '', emissaoDoc: '',
+        pai: '', mae: '', niss: '', utente: '', profissao: '', situacaoProfissional: '', habilitacoes: '', estadoCivil: '',
+        origemNat: '', paisNat: '', natDist: '', natConc: '', natFreg: '', naturalidade: ''
       };
     }
 
@@ -6122,6 +7461,16 @@
         const c = cfg.campos.find(x => x.key === k);
         return !c || c.visivel !== false;
       };
+      if (d.tipoInterveniente === 'entidade') {
+        if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
+        if (visivel('qualidade') && !d.qualidade) faltas.push('Qualidade / Role');
+        if (!d.tipoEntidade) faltas.push('Tipo de Entidade');
+        if (!d.nome) faltas.push('Denominação / Firma');
+        if (!d.nif) faltas.push('NIPC');
+        if (visivel('morada') && !d.morada) faltas.push('Morada da Sede');
+        if (visivel('contacto1') && (!d.contactos || !d.contactos.length)) faltas.push('Contacto da Empresa / Entidade');
+        return faltas;
+      }
       if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
       if (visivel('qualidade') && !d.qualidade) faltas.push('Qualidade / Role');
       if (visivel('nome') && !d.nome) faltas.push('Nome Completo / Full Name');
@@ -6193,7 +7542,7 @@
     }
 
     function limparPessoa() {
-      ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
+      ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -6213,6 +7562,7 @@
       voltarListaSimples('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo');
       voltarListaSimples('corSelect', 'corManual', 'wrapCor', 'manWrapCor');
       voltarListaSimples('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora');
+      voltarListaSimples('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo');
       document.getElementById('tipoMatricula').value = 'PT';
       definirCardRecolhivel('boxViatura', false);
 
@@ -6261,7 +7611,12 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+      popularTipoDocRep();
       popularMarcas();
+      limparEntidade();
+      definirTipoInterveniente('pessoa');
 
       avaliarCoresObrigatorios();
     }
@@ -6311,6 +7666,19 @@
       formatarCP('ocoCP');
 
       document.getElementById('qualidade').value = r.qualidade || '';
+      limparEntidade();
+      definirTipoInterveniente(r.tipoInterveniente === 'entidade' ? 'entidade' : 'pessoa');
+      if (r.tipoInterveniente === 'entidade') {
+        await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
+        document.getElementById('entCae').value = r.cae || '';
+        document.getElementById('entRepNome').value = r.repNome || '';
+        document.getElementById('entRepCargo').value = r.repCargo || '';
+        definirTipoDocRep(r.repTipoDoc || '');
+        document.getElementById('entRepNumDoc').value = r.repNumDoc || '';
+        document.getElementById('entRepContacto').value = r.repContacto || '';
+        repLigadoId = r.repLigadoId ?? null;
+        atualizarRepLigado();
+      }
       document.getElementById('nome').value = r.nome || '';
       document.getElementById('dataNasc').value = r.dataNasc || '';
       calcularIdade();
@@ -6367,9 +7735,11 @@
       await definirSeletorOuManual('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora', r.seguradora || '');
       document.getElementById('apolice').value = r.apolice || '';
       document.getElementById('condutorVeiculo').value = r.condutorVeiculo || '';
+      document.getElementById('titularVeiculo').value = r.titularVeiculo || '';
+      await definirSeletorOuManual('tipoAssocVeiculoSelect', 'tipoAssocVeiculoManual', 'wrapTipoAssocVeiculo', 'manWrapTipoAssocVeiculo', r.tipoAssocVeiculo || '');
       document.getElementById('numCartaConducao').value = r.numCartaConducao || '';
       document.getElementById('observacoesVeiculo').value = r.observacoesVeiculo || '';
-      definirCardRecolhivel('boxViatura', Boolean(r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.condutorVeiculo || r.numCartaConducao || r.observacoesVeiculo));
+      definirCardRecolhivel('boxViatura', Boolean(r.titularVeiculo || r.tipoAssocVeiculo || r.matricula || r.marca || r.modelo || r.cor || r.seguradora || r.apolice || r.condutorVeiculo || r.numCartaConducao || r.observacoesVeiculo));
       document.getElementById('observacoes').value = r.observacoes || '';
 
       fotosDocumentoAtuais = Array.isArray(r.fotosDoc) ? [...r.fotosDoc] : [];
@@ -7002,6 +8372,35 @@
         ? r.contactos
         : [r.contacto1, r.contacto2].filter(Boolean);
 
+      if (r.tipoInterveniente === 'entidade') {
+        const rep = [r.repNome, r.repCargo, [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '), r.repContacto ? `Contacto ${r.repContacto}` : ''].filter(Boolean).join(' — ');
+        linhas.push(
+          `• ENTIDADE — ${r.qualidade || 'Sem qualidade'}`,
+          r.tipoEntidade ? `  - Tipo: ${r.tipoEntidade}` : '',
+          r.nome ? `  - Denominação: ${r.nome}` : '',
+          r.nif ? `  - NIPC: ${r.nif}` : '',
+          r.cae ? `  - CAE / Atividade: ${r.cae}` : '',
+          r.morada ? `  - Sede: ${r.morada}` : '',
+          listaCts.length ? `  - Contactos: ${listaCts.join(' / ')}` : '',
+          r.email ? `  - Email: ${r.email}` : '',
+          rep ? `  - Representante: ${rep}` : '',
+          r.matricula ? `  - Viatura: ${[r.matricula, [r.marca, r.modelo, r.cor].filter(Boolean).join(' ')].filter(Boolean).join(' — ')}` : '',
+        r.tipoAssocVeiculo ? `  - Tipo de Associação do Veículo: ${r.tipoAssocVeiculo}` : '',
+          (r.seguradora || r.apolice) ? `  - Seguro: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
+          r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+        r.titularVeiculo ? `  - Titular / Proprietário: ${r.titularVeiculo}` : '',
+          r.numCartaConducao ? `  - N.º Carta de Condução: ${r.numCartaConducao}` : '',
+          r.observacoesVeiculo ? `  - Observações do Veículo: ${r.observacoesVeiculo}` : '',
+          r.observacoes ? `  - Observações: ${r.observacoes}` : ''
+        );
+        if (r.extras) {
+          for (const ex of cfg.extras) {
+            if (r.extras[ex.id]) linhas.push(`  - ${ex.label}: ${r.extras[ex.id]}`);
+          }
+        }
+        return linhas.filter(Boolean).join('\n');
+      }
+
       linhas.push(
         `• INTERVENIENTE — ${r.qualidade || 'Sem qualidade'}${r.detido ? ' [DETIDO: SIM]' : ''}`,
         r.nome ? `  - Nome: ${r.nome}` : '',
@@ -7022,9 +8421,11 @@
         r.morada ? `  - Morada: ${r.morada}` : '',
         listaCts.length ? `  - Contactos: ${listaCts.join(' / ')}` : '',
         r.email ? `  - Email: ${r.email}` : '',
-        r.matricula ? `  - Viatura: ${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '',
+        r.matricula ? `  - Viatura: ${[r.matricula, [r.marca, r.modelo, r.cor].filter(Boolean).join(' ')].filter(Boolean).join(' — ')}` : '',
+        r.tipoAssocVeiculo ? `  - Tipo de Associação do Veículo: ${r.tipoAssocVeiculo}` : '',
         (r.seguradora || r.apolice) ? `  - Seguro: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
         r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+        r.titularVeiculo ? `  - Titular / Proprietário: ${r.titularVeiculo}` : '',
         r.numCartaConducao ? `  - N.º Carta de Condução: ${r.numCartaConducao}` : '',
         r.observacoesVeiculo ? `  - Observações do Veículo: ${r.observacoesVeiculo}` : '',
         r.observacoes ? `  - Observações: ${r.observacoes}` : ''
@@ -7547,6 +8948,30 @@
     }
 
     function confirmarAssociacao(grupoDestinoId, registoDestinoId) {
+      if (modoModalAssociar === 'ent_form') {
+        let grupoFinal = grupoDestinoId;
+        const alvo = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : null;
+        if (!grupoFinal && !alvo) return;
+        const resumo = alvo
+          ? `${alvo.tituloOcorrencia || 'Ocorrência'} — ${alvo.nome || alvo.localOcorrencia || alvo.dataPT || ''}`
+          : resumoGrupo(grupoFinal);
+        fecharModalAssociar();
+        abrirModalConfirmar(
+          'Confirmar associação de ocorrência',
+          `Pretende associar esta empresa / entidade à ocorrência "${resumo}"? Os dados da ocorrência (título, NUIPC, local e data) serão preenchidos.`,
+          'Confirmar Associação',
+          async () => {
+            if (alvo) {
+              grupoFinal = alvo.grupoOcorrenciaId || `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+              alvo.grupoOcorrenciaId = grupoFinal;
+              persistirRegistos();
+            }
+            await associarFormularioAOcorrencia(grupoFinal);
+            mostrarToast('Ocorrência associada ao formulário!');
+          }
+        );
+        return;
+      }
       if (modoModalAssociar === 'prof_form') {
         let grupoFinal = grupoDestinoId;
         let resumo = '';
@@ -7787,7 +9212,9 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div style="min-width:0; flex:1 1 auto;">
               <div>
-                <span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>
+                ${r.tipoInterveniente === 'entidade'
+                  ? '<span class="hist-tipo-tag tag-civil tag-entidade">🏢 ENTIDADE</span>'
+                  : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
                 <span class="hist-badge">${r.qualidade || 'Sem qualidade'}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
@@ -7823,7 +9250,16 @@
               ${linhaHist('Local da Ocorrência', r.localOcorrencia)}
             ` : (r.detido ? linhaHist('Detido', 'Sim', 'hist-detido-destaque') : '')}
             ${linhaHist('Qualidade', r.qualidade)}
-            ${linhaHist('Nome Completo', r.nome)}
+            ${r.tipoInterveniente === 'entidade' ? `
+              ${linhaHist('Tipo de Entidade', r.tipoEntidade)}
+              ${linhaHist('Denominação / Firma', r.nome)}
+              ${linhaHist('NIPC', r.nif)}
+              ${linhaHist('CAE / Atividade', r.cae)}
+              ${linhaHist('Representante', [r.repNome, r.repCargo].filter(Boolean).join(' — '))}
+              ${linhaHist('Documento do Representante', [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '))}
+              ${linhaHist('Contacto do Representante', r.repContacto)}
+              ${(() => { const l = r.repLigadoId != null ? registos.find(x => x.id === r.repLigadoId) : null; return l ? linhaHist('Representante ligado ao registo de', escaparHtml(l.nome || 'Sem nome')) : ''; })()}
+            ` : linhaHist('Nome Completo', r.nome)}
             ${linhaHist('Data de Nascimento', r.dataNasc ? `${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}` : '')}
             ${linhaHist('Tipo de Documento', r.tipoDoc)}
             ${r.tipoDoc === 'Cartão Profissional / Cédula' ? linhaHist('Entidade / Ordem / Função', r.cartaoProfEntidade) : ''}
@@ -7832,7 +9268,7 @@
             ${linhaHist('Emissão do Documento', formatarDataPT(r.emissaoDoc))}
             ${linhaHist('Filiação — Pai', r.pai)}
             ${linhaHist('Filiação — Mãe', r.mae)}
-            ${linhaHist('NIF', r.nif)}
+            ${r.tipoInterveniente === 'entidade' ? '' : linhaHist('NIF', r.nif)}
             ${linhaHist('N.º Segurança Social (NISS)', r.niss)}
             ${linhaHist('N.º de Utente', r.utente)}
             ${linhaHist('Profissão', r.profissao)}
@@ -7840,13 +9276,15 @@
             ${linhaHist('Habilitações Literárias', r.habilitacoes)}
             ${linhaHist('Estado Civil', r.estadoCivil)}
             ${linhaHist('Naturalidade', r.naturalidade)}
-            ${linhaHist('Morada Completa', r.morada)}
+            ${linhaHist(r.tipoInterveniente === 'entidade' ? 'Morada da Sede' : 'Morada Completa', r.morada)}
             ${listaCts.length ? linhaHist('Contactos', listaCts.join(' / ')) : ''}
             ${linhaHist('Email', r.email)}
             ${linhaHist('Viatura', r.matricula ? `${r.matricula} (${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')})` : '')}
             ${linhaHist('Companhia de Seguro', r.seguradora)}
             ${linhaHist('N.º de Apólice', r.apolice)}
+            ${linhaHist('Tipo de Associação do Veículo', r.tipoAssocVeiculo)}
             ${linhaHist('Condutor', r.condutorVeiculo)}
+            ${linhaHist('Titular / Proprietário', r.titularVeiculo)}
             ${linhaHist('N.º Carta de Condução', r.numCartaConducao)}
             ${linhaHist('Observações sobre o Veículo', r.observacoesVeiculo)}
             ${linhaHist('Observações da Ocorrência', r.observacoes)}
@@ -8000,6 +9438,8 @@
       if (alvo === 'habilitacoes') return { lista: cfg.habilitacoes, subChave: null };
       if (alvo === 'docs') return { lista: cfg.docs, subChave: null };
       if (alvo === 'estados') return { lista: cfg.estados, subChave: null };
+      if (alvo === 'tiposEntidade') return { lista: cfg.tiposEntidade, subChave: null };
+      if (alvo === 'tiposAssocVeiculo') return { lista: cfg.tiposAssocVeiculo, subChave: null };
       if (alvo === 'seguradoras') return { lista: cfg.seguradoras, subChave: null };
       if (alvo === 'cores') return { lista: cfg.cores, subChave: null };
       if (alvo === 'profCategorias') return { lista: cfg.profCategorias, subChave: null };
@@ -8024,6 +9464,9 @@
 
     function sincronizarListasAposAlteracaoCfg() {
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+      popularTipoDocRep();
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
       popularLista('tipoDocSelect', cfg.docs, 'Outro', 'docs');
@@ -10531,6 +11974,9 @@
       popularLista('estadoCivilSelect', cfg.estados, 'Outro', 'estados');
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
+      popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+      popularTipoDocRep();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
       atualizarPostosProf('', false);
       popularDistritosHospitais();
@@ -10582,9 +12028,12 @@
       'Envio de sugestões e problemas diretamente na aplicação, com resposta do administrador.',
       'Entrada rápida com impressão digital ou rosto (opcional, em Definições → A minha conta).',
       'Modo noturno: toque no 🌙 no cabeçalho.',
+      'Identificação de empresas e entidades (NIPC, tipo, sede e representante).',
+      'Fotografia no cabeçalho e mudança de separador a deslizar o dedo.',
       'Leitura do Cartão de Cidadão e do Certificado de Matrícula com a câmara.',
       'Gravação de áudio nas Observações, com transcrição.',
-      'Sugestões de ruas enquanto escreve.'
+      'Sugestões de ruas enquanto escreve.',
+      'Botões de letras (A–E e s/n) no N.º de porta.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
@@ -10906,6 +12355,10 @@
         return;
       }
       const cfgRemota = cfgSnap && cfgSnap.exists ? cfgSnap.data() : {};
+      try {
+        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', String(cfgRemota.nifptChave));
+        else localStorage.removeItem('sip_nifpt_chave');
+      } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
         ecraBloqueado('⏸️', 'Aplicação em pausa', 'A aplicação foi temporariamente desativada pelo administrador. Tente mais tarde.', { tentar: true });
@@ -11362,7 +12815,16 @@
     }
     function fecharMinhasSugestoes() { el('modalMinhasSugestoes').classList.remove('open'); }
 
+    function atualizarBadgeTopo() {
+      const n = [el('contaBadgeRespostas'), el('contaBadgeAdmin')]
+        .reduce((t, e) => t + (parseInt((e && e.textContent) || '0', 10) || 0), 0);
+      const b = el('contaBadgeTopo');
+      if (b) b.innerHTML = n ? `<span class="conta-badge">${n}</span>` : '';
+    }
     async function atualizarBadges() {
+      try { await atualizarBadgesInterno(); } finally { atualizarBadgeTopo(); }
+    }
+    async function atualizarBadgesInterno() {
       if (!acessoAtual || !navigator.onLine) return;
       try {
         const q = await fbDb.collection('sugestoes').where('uid', '==', acessoAtual.uid).where('vistaPeloAutor', '==', false).get();
@@ -11453,6 +12915,9 @@
         } else {
           html += `<button type="button" class="btn btn-success" style="margin-bottom:10px;" onclick="mostrarFormConta=true; credenciaisCriadas=null; renderAdminContas();">➕ Nova conta</button>`;
         }
+        html += `<div class="field" style="margin-bottom:10px;">
+          <input type="search" id="adminPesquisa" placeholder="🔍 Procurar por nome ou utilizador / matrícula" value="${escaparHtml(pesquisaContas)}" oninput="filtrarContas(this.value)" autocapitalize="none" spellcheck="false" />
+          <div class="admin-sub" id="adminPesquisaInfo" style="margin-top:4px;"></div></div>`;
         if (tentativas.length) {
           html += `<div class="admin-aviso"><strong>⚠️ Tentativas de entrada noutro telemóvel</strong>
             ${tentativas.slice(0, 10).map(t => `<div class="admin-sub">• ${escaparHtml(t.utilizador)} — ${escaparHtml(t.dispositivoInfo || '')} — ${dataHora(t.quando)}</div>`).join('')}
@@ -11464,7 +12929,7 @@
             : c.admin ? '<span class="admin-estado adm">Administrador</span>'
             : c.dispositivo ? '<span class="admin-estado ok">Ativa</span>'
             : '<span class="admin-estado pendente">Por ativar</span>';
-          return `<div class="admin-item">
+          return `<div class="admin-item admin-conta" data-procura="${escaparHtml(normalizarProcura((c.nome || '') + ' ' + (c.utilizador || '')))}">
             <div class="admin-item-topo">
               <div><div class="admin-nome">${escaparHtml(c.nome || '(sem nome)')}${eu ? ' (você)' : ''}</div>
                 <div class="admin-sub">👤 ${escaparHtml(c.utilizador || '')}</div></div>
@@ -11483,11 +12948,32 @@
             </div>`}
           </div>`;
         }).join('');
+        html += '<div class="admin-vazio" id="adminSemResultados" style="display:none;">Nenhuma conta encontrada.</div>';
         el('adminCorpo').innerHTML = html;
+        if (pesquisaContas) filtrarContas(pesquisaContas);
         el('adminCorpo').dataset.contas = JSON.stringify(contas.map(c => ({ id: c.id, nome: c.nome, utilizador: c.utilizador })));
       } catch (e) {
         adminErro(e);
       }
+    }
+    let pesquisaContas = '';
+    function normalizarProcura(t) {
+      return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    function filtrarContas(texto) {
+      pesquisaContas = texto || '';
+      const termos = normalizarProcura(pesquisaContas).split(/\s+/).filter(Boolean);
+      const itens = document.querySelectorAll('#adminCorpo .admin-conta');
+      let visiveis = 0;
+      itens.forEach(it => {
+        const ok = termos.every(t => (it.dataset.procura || '').includes(t));
+        it.style.display = ok ? '' : 'none';
+        if (ok) visiveis++;
+      });
+      const info = el('adminPesquisaInfo');
+      if (info) info.textContent = termos.length ? `${visiveis} de ${itens.length} conta(s)` : '';
+      const vazio = el('adminSemResultados');
+      if (vazio) vazio.style.display = termos.length && !visiveis ? 'block' : 'none';
     }
     function nomeConta(id) {
       try { const c = JSON.parse(el('adminCorpo').dataset.contas || '[]').find(x => x.id === id); return c ? (c.nome || c.utilizador) : ''; } catch (_) { return ''; }
@@ -11692,6 +13178,16 @@
               <button type="button" class="btn btn-primary btn-sm" onclick="guardarDiasOffline()">Guardar</button>
             </div>
           </div>
+          <div class="admin-item">
+            <div class="admin-nome">Chave do NIF.pt (consulta de empresas)</div>
+            <div class="admin-sub" style="margin-bottom:8px;">Permite o botão "⚡ Preencher pelo NIPC". É partilhada por todas as contas (limite gratuito: 1 por minuto, 10 por hora, 100 por dia). Acima do limite, a aplicação abre a página do NIF.pt.
+              ${c.nifptChave ? `<br><strong style="color:#15803d;">✓ Configurada (termina em …${escaparHtml(String(c.nifptChave).slice(-4))})</strong>` : '<br><strong>Não configurada.</strong>'}</div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="cfgNifptChave" placeholder="Colar a chave aqui" autocomplete="off" spellcheck="false" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarChaveNifpt()">Guardar</button>
+            </div>
+            ${c.nifptChave ? '<button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="removerChaveNifpt()">Remover chave</button>' : ''}
+          </div>
           <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO})</div>`;
       } catch (e) { adminErro(e); }
     }
@@ -11706,6 +13202,18 @@
       const d = Math.round(Number(el('cfgDiasOffline').value));
       if (!(d >= 1 && d <= 60)) { mostrarToast('Escolha entre 1 e 60 dias.'); return; }
       guardarConfigGeral({ diasOffline: d }, 'Guardado.');
+    }
+    function guardarChaveNifpt() {
+      const k = el('cfgNifptChave').value.trim();
+      if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { mostrarToast('A chave não parece correta.'); return; }
+      try { localStorage.setItem('sip_nifpt_chave', k); } catch (_) {}
+      guardarConfigGeral({ nifptChave: k }, 'Chave do NIF.pt guardada.');
+    }
+    function removerChaveNifpt() {
+      abrirModalConfirmar('Remover chave', 'O botão "Preencher pelo NIPC" passa a abrir a página do NIF.pt.', 'Remover', () => {
+        try { localStorage.removeItem('sip_nifpt_chave'); } catch (_) {}
+        guardarConfigGeral({ nifptChave: firebase.firestore.FieldValue.delete() }, 'Chave removida.');
+      });
     }
     async function guardarConfigGeral(dados, msg) {
       try { await fbDb.doc('config/geral').update(dados); mostrarToast(msg); renderAdminApp(); }
