@@ -4954,7 +4954,10 @@
         clearTimeout(t);
         const j = await resp.json();
         const rec = j && j.records && (j.records[nipc] || j.records[Number(nipc)]);
-        if (j && j.result === 'success' && rec) {
+        const semChave = /key necessary|key/i.test(String((j && j.message) || '')) || (rec && /key necessary/i.test(String(rec.title || '')));
+        if (semChave) {
+          abrirPaginaNIFpt(nipc, 'O NIF.pt não aceitou a chave (confirme se foi ativada).');
+        } else if (j && j.result === 'success' && rec && rec.title) {
           cache[nipc] = { dados: rec, quando: Date.now() };
           const chaves = Object.keys(cache);
           if (chaves.length > 300) chaves.sort((a, b) => cache[a].quando - cache[b].quando).slice(0, chaves.length - 300).forEach(k => delete cache[k]);
