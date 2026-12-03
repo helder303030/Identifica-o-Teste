@@ -5239,6 +5239,7 @@
 
     function terminarColagemMorada(origem, feitos, geo) {
       avaliarCoresObrigatorios();
+      if (geo && geo.c && !geo.f) setTimeout(() => pesquisarCodigoPostalAuto('mor', true), 50);
       if (feitos.length) document.getElementById('passoRacius').classList.add('feito');
       const avisoGeo = geo && geo.c && geo.f ? '' : (geo && geo.c ? ' Escolha a freguesia.' : ' Confirme o concelho/freguesia (não foi possível escolher tudo sozinho).');
       document.getElementById('nipcConsultaInfo').textContent = feitos.length
@@ -5808,7 +5809,7 @@
       }, 1500);
     }
 
-    async function pesquisarCodigoPostalAuto(prefix) {
+    async function pesquisarCodigoPostalAuto(prefix, manterCP = false) {
       if (!navigator.onLine) return;
       const rua = (document.getElementById(`${prefix}Rua`).value || '').trim();
       if (rua.length < 3 || /^gps:/i.test(rua)) return;
@@ -5827,6 +5828,8 @@
         const mesmo = () => (document.getElementById(`${prefix}Rua`).value || '').trim() === rua;
         const dados = await pedidoNominatim(url, mesmo);
         if (!Array.isArray(dados)) return;
+
+        if (prefix === 'mor') escolherFreguesiaPeloMapa(prefix, dados, rua);
 
         let cpEncontrado = '';
         for (const item of dados) {
@@ -5849,7 +5852,7 @@
           }
         }
 
-        if (cpEncontrado) {
+        if (cpEncontrado && !(manterCP && document.getElementById(`${prefix}CP`).value.trim())) {
           const elCP = document.getElementById(`${prefix}CP`);
           if (elCP) {
             elCP.value = cpEncontrado;
@@ -5859,6 +5862,50 @@
           }
         }
       } catch (_) {}
+    }
+
+    // Escolhe a freguesia a partir da resposta do mapa, só quando é seguro:
+    // mesma rua, mesmo concelho e nome igual a uma freguesia da lista.
+    function palavrasRua(t) {
+      const n = normalizarTextoGeo(String(t || '').replace(/\bDr\.?\s/gi, 'Doutor ').replace(/\bEng\.?\s/gi, 'Engenheiro ').replace(/\bProf\.?\s/gi, 'Professor '));
+      const tipos = new Set(['rua', 'avenida', 'caminho', 'travessa', 'largo', 'praca', 'estrada', 'beco', 'alameda', 'calcada', 'urbanizacao', 'bairro', 'lugar', 'rotunda', 'quinta', 'parque', 'de', 'da', 'do', 'das', 'dos', 'e']);
+      return n.split(/[^a-z0-9]+/).filter(w => w.length > 2 && !tipos.has(w));
+    }
+    function escolherFreguesiaPeloMapa(prefix, dados, rua) {
+      if (!Array.isArray(dados) || lerGeo(prefix, 'freguesia')) return '';
+      const dist = lerGeo(prefix, 'distrito'), conc = lerGeo(prefix, 'concelho');
+      if (!dist || !conc || !GEO_PT[dist] || !GEO_PT[dist][conc]) return '';
+      const lista = GEO_PT[dist][conc];
+      const nConc = normalizarTextoGeo(conc);
+      const nossas = palavrasRua(rua);
+      if (!nossas.length) return '';
+      for (const item of dados) {
+        const a = item.address || {};
+        const deles = new Set(palavrasRua(a.road || a.pedestrian || ''));
+        if (!nossas.every(w => deles.has(w))) continue;
+        const cidade = [a.city, a.town, a.municipality, a.county, a.village].filter(Boolean).map(normalizarTextoGeo);
+        if (!cidade.includes(nConc)) continue;
+        const cands = [a.city_district, a.suburb, a.village, a.town, a.quarter, a.hamlet].filter(Boolean).map(normalizarTextoGeo);
+        let escolhida = '';
+        for (const c of cands) {
+          escolhida = lista.find(f => normalizarTextoGeo(f) === c) || '';
+          if (escolhida) break;
+          const contem = lista.filter(f => normalizarTextoGeo(f).includes(c));
+          if (contem.length === 1) { escolhida = contem[0]; break; }
+        }
+        if (escolhida) {
+          const selF = document.getElementById(`${prefix}Freguesia`);
+          selF.value = escolhida;
+          avaliarCoresObrigatorios();
+          mostrarToast(`Freguesia escolhida pelo mapa: ${escolhida}. Confirme.`);
+          const info = document.getElementById('nipcConsultaInfo');
+          if (info && info.textContent.includes('Escolha a freguesia')) {
+            info.textContent = info.textContent.replace('Escolha a freguesia.', `Freguesia escolhida pelo mapa: ${escolhida} (confirme).`);
+          }
+          return escolhida;
+        }
+      }
+      return '';
     }
 
     function aplicarSugestaoRua(prefix, nomeRua) {
