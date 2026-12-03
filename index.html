@@ -2018,7 +2018,7 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
             <button type="button" id="btnPreencherNIPC" class="btn btn-primary btn-sm" style="width:auto;" onclick="preencherPorNIPC()">⚡ Preencher pelo NIPC</button>
             <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="consultarSICAE()">🏛️ CAE no SICAE</button>
-            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar do SICAE</button>
+            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar do SICAE / NIF.pt</button>
             <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
           </div>
           <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
@@ -4903,7 +4903,7 @@
     const CH_NIFPT_CACHE = 'sip_nifpt_cache';
     const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
     function abrirPaginaNIFpt(nipc, motivo) {
-      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Copie os dados da página que abriu.';
+      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar do SICAE / NIF.pt.';
       mostrarToast(motivo);
       window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
     }
@@ -4986,7 +4986,7 @@
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
       document.getElementById('nipcConsultaInfo').textContent =
-        'No SICAE: toque sem largar no texto → "Selecionar tudo" → "Copiar". Depois volte aqui e carregue em 📋 Colar do SICAE.';
+        'No SICAE: toque sem largar no texto → "Selecionar tudo" → "Copiar". Depois volte aqui e carregue em 📋 Colar do SICAE / NIF.pt.';
       window.open(`http://www.sicae.pt/Detalhe.aspx?NIPC=${nipc}`, '_blank', 'noopener');
     }
 
@@ -4999,7 +4999,35 @@
         return;
       }
       const t = String(texto || '').replace(/\s+/g, ' ').trim();
-      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE.'); return; }
+      if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE ou do NIF.pt.'); return; }
+
+      // Página do NIF.pt: "Nome / NIF: 123456789 / 0000-000 Localidade"
+      const mNifpt = t.match(/(?:\d{3} \d{3} \d{3}\s+)?([^\n]*?)\s*NIF:\s*(\d{9})\s+(\d{4}-\d{3})\s+(.+?)(?:\s+Quanto faturou|\s+Informação Financeira|$)/i);
+      if (mNifpt && !/CAE\s*PRINCIPAL/i.test(t)) {
+        const nomeLinha = (String(texto).split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+          .find((l, i, arr) => arr[i + 1] && /^NIF:\s*\d{9}/i.test(arr[i + 1])) || '').trim();
+        const nifEl2 = document.getElementById('nif');
+        const atual = nifEl2.value.replace(/\D/g, '');
+        if (atual && atual !== mNifpt[2]) {
+          info(`Atenção: o texto copiado é do NIPC ${mNifpt[2]}, diferente do escrito. Nada foi preenchido.`);
+          return;
+        }
+        const feitos2 = [];
+        if (!atual) { nifEl2.value = mNifpt[2]; validarNIF(); feitos2.push('NIPC'); }
+        const nome = (nomeLinha || mNifpt[1].replace(/^.*\d{3} \d{3} \d{3}\s*/, '')).trim().toLocaleUpperCase('pt-PT');
+        const nomeEl2 = document.getElementById('nome');
+        if (nome && !nomeEl2.value.trim()) { nomeEl2.value = nome; feitos2.push('denominação'); }
+        const cpEl = document.getElementById('morCP');
+        if (!cpEl.value.trim()) { cpEl.value = mNifpt[3]; formatarCP('morCP'); feitos2.push('código postal'); }
+        const local = mNifpt[4].trim();
+        document.getElementById('nipcConsultaInfo').textContent = (feitos2.length
+          ? `Preenchido do NIF.pt: ${feitos2.join(', ')}.`
+          : 'Os campos já estavam preenchidos.') +
+          ` Localidade: ${local}. O NIF.pt não mostra a rua — complete a morada da sede.`;
+        avaliarCoresObrigatorios();
+        mostrarToast(feitos2.length ? 'Dados do NIF.pt colados!' : 'Nada para preencher.');
+        return;
+      }
 
       const mPrin = t.match(/CAE\s*PRINCIPAL\s*:?\s*(\d{5})/i) || t.match(/^(\d{5})$/);
       const secs = [...t.matchAll(/CAE\s*SECUND[ÁA]RIO\s*\d*\s*:?\s*(\d{5})/gi)].map(m => m[1]);
@@ -5007,7 +5035,7 @@
       const mNipc = t.match(/NIPC\s*:?\s*(\d{9})/i);
 
       if (!mPrin && !mNome) {
-        info('Não encontrei o CAE no texto copiado. No SICAE use "Selecionar tudo" e "Copiar".');
+        info('Não encontrei dados no texto copiado. Na página do SICAE ou do NIF.pt use "Selecionar tudo" e "Copiar".');
         return;
       }
       const nifEl = document.getElementById('nif');
