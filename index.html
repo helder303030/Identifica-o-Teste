@@ -2009,7 +2009,8 @@
 
       <div class="field nao-animal" data-cfg-field="qualidade">
         <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
-        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="avaliarCoresObrigatorios(); guardarContexto()">
+        <div id="wrapQualidade">
+        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto()">
           <option value="">— Selecionar —</option>
           <option value="Suspeito">Suspeito</option>
           <option value="Vítima">Vítima</option>
@@ -2023,8 +2024,15 @@
           <option value="Representante Legal">Representante Legal</option>
           <option value="Participante">Participante</option>
           <option value="Usufrutuário">Usufrutuário</option>
+          <option value="Tutor">Tutor</option>
+          <option value="Proprietário">Proprietário</option>
           <option value="Outro">Outro</option>
         </select>
+        </div>
+        <div id="manWrapQualidade" class="manual-box" style="display:none;">
+          <input type="text" id="qualidadeManual" class="req-state is-empty" data-req="qualidade" placeholder="Escreva a qualidade" oninput="aoEscreverQualidade()" />
+          <button type="button" class="btn-list-back" onclick="definirQualidade(''); avaliarCoresObrigatorios(); guardarContexto()">↩ Lista</button>
+        </div>
       </div>
 
       <div class="field so-entidade">
@@ -5278,7 +5286,7 @@
       if (ent && campoNif.parentElement !== lugar) lugar.appendChild(campoNif);
       if (!ent && campoNif.parentElement === lugar && casaPessoa) casaPessoa.parentElement.insertBefore(campoNif, casaPessoa);
       const qual = document.getElementById('qualidade');
-      if (ent && !qual.value) { qual.value = 'Lesado/Ofendido'; if (typeof guardarContexto === 'function') guardarContexto(); }
+      if (ent && !qual.value) { definirQualidade('Lesado/Ofendido'); if (typeof guardarContexto === 'function') guardarContexto(); }
       atualizarResumoAssociacaoEnt();
       validarNIF();
       avaliarCoresObrigatorios();
@@ -6346,7 +6354,7 @@
 
       const selQualidade = document.getElementById('qualidade');
       if (selQualidade) {
-        selQualidade.value = '';
+        definirQualidade('');
         avaliarCoresObrigatorios();
       }
       guardarContexto();
@@ -6519,6 +6527,45 @@
       const ok = validarCartaoCidadaoPT(compacto);
       msg.textContent = ok ? '✓ N.º do Cartão de Cidadão válido' : '✕ N.º do Cartão de Cidadão inválido (verifique os dígitos)';
       msg.className = `nif-status ${ok ? 'nif-valid' : 'nif-invalid'}`;
+    }
+
+    // Qualidade: lista com "Outro" que abre caixa para escrever. O texto escrito fica numa opção extra do
+    // próprio seletor, para que tudo o que lê document.getElementById('qualidade').value continue a funcionar.
+    function opcaoQualidadeManual(criar) {
+      const sel = document.getElementById('qualidade');
+      let o = sel.querySelector('option[data-manual]');
+      if (!o && criar) { o = document.createElement('option'); o.dataset.manual = '1'; sel.appendChild(o); }
+      return o;
+    }
+    function aoMudarQualidade() {
+      const sel = document.getElementById('qualidade');
+      if (sel.value !== 'Outro') return;
+      document.getElementById('wrapQualidade').style.display = 'none';
+      document.getElementById('manWrapQualidade').style.display = 'flex';
+      const inp = document.getElementById('qualidadeManual');
+      inp.value = '';
+      sel.value = '';
+      inp.focus();
+    }
+    function aoEscreverQualidade() {
+      const sel = document.getElementById('qualidade');
+      const v = document.getElementById('qualidadeManual').value.trim();
+      if (v) { const o = opcaoQualidadeManual(true); o.value = v; o.textContent = v; sel.value = v; }
+      else { const o = opcaoQualidadeManual(false); if (o) o.remove(); sel.value = ''; }
+      avaliarCoresObrigatorios();
+      guardarContexto();
+    }
+    function definirQualidade(valor) {
+      const sel = document.getElementById('qualidade');
+      const manual = opcaoQualidadeManual(false);
+      if (manual) manual.remove();
+      const existe = valor && Array.from(sel.options).some(o => o.value === valor && valor !== 'Outro');
+      const mostrarManual = !!valor && !existe;
+      document.getElementById('wrapQualidade').style.display = mostrarManual ? 'none' : 'block';
+      document.getElementById('manWrapQualidade').style.display = mostrarManual ? 'flex' : 'none';
+      document.getElementById('qualidadeManual').value = mostrarManual ? valor : '';
+      if (mostrarManual) { const o = opcaoQualidadeManual(true); o.value = valor; o.textContent = valor; }
+      sel.value = valor || '';
     }
 
     function tratarOutroSimples(selId, manId, wrapId, manWrapId, valorOutro = 'Outro') {
@@ -8127,7 +8174,7 @@
       const hEl = document.getElementById('horaOcorrencia');
       delete hEl.dataset.touched;
       hEl.value = new Date().toTimeString().slice(0, 5);
-      document.getElementById('qualidade').value = tipoIntervenienteAtual === 'entidade' ? 'Lesado/Ofendido' : '';
+      definirQualidade(tipoIntervenienteAtual === 'entidade' ? 'Lesado/Ofendido' : '');
       popularDistritos('oco');
       ['manWrapOcoDistrito', 'manWrapOcoConcelho', 'manWrapOcoFreguesia'].forEach(mw => {
         document.getElementById(mw).style.display = 'none';
@@ -8174,7 +8221,7 @@
         hEl.value = c.horaOcorrencia;
         hEl.dataset.touched = '1';
       }
-      if (c.qualidade) document.getElementById('qualidade').value = c.qualidade;
+      if (c.qualidade) definirQualidade(c.qualidade);
       if (c.ocoDistrito || c.ocoConcelho || c.ocoFreguesia) {
         await definirGeo('oco', c.ocoDistrito || '', c.ocoConcelho || '', c.ocoFreguesia || '');
         atualizarAvisoLocalPadrao();
@@ -8642,7 +8689,7 @@
       document.getElementById('ocoCP').value = locOco.cp;
       formatarCP('ocoCP');
 
-      document.getElementById('qualidade').value = r.qualidade || '';
+      definirQualidade(r.qualidade || '');
       limparEntidade();
       definirTipoInterveniente(r.tipoInterveniente || 'pessoa');
       limparAnimal();
@@ -13078,7 +13125,8 @@
       'Freguesia escolhida pelo código postal e janela com o que foi (e não foi) preenchido.',
       'Empresas e pessoas já gravadas aparecem como sugestão ao escrever o nome, o NIF ou o n.º do documento.',
       'Identificação de animais (espécie, raça, microchip, perigosidade, licença e seguro) com tutor / detentor.',
-      'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.'
+      'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
+      'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
