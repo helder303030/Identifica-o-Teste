@@ -15653,7 +15653,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 58;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 59;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
@@ -16259,6 +16259,8 @@
       try {
         const email = await emailParaEntrar(u);
         await fbAuth.signInWithEmailAndPassword(email, pw);
+        // Acabou de escrever a palavra-passe: não pede logo também a impressão digital
+        marcarSessaoBio();
         // onAuthStateChanged trata do resto
       } catch (e) {
         erroAcesso(mensagemErroAuth(e));
@@ -16357,7 +16359,8 @@
     }
     async function terminarSessao() {
       apagarLocal(CH_ACESSO);
-      apagarLocal(CH_BIO);
+      // A preferência da impressão digital / rosto fica guardada: depois de entrar outra vez com
+      // utilizador e palavra-passe, volta a valer (só para a mesma conta).
       acessoAtual = null;
       try { if (fbAuth) await fbAuth.signOut(); } catch (_) {}
       ecraEntrar();
