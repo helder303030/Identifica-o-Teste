@@ -7392,29 +7392,57 @@
       esperarColagem();
       window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
     }
-    function aplicarDadosNIFpt(nipc, rec) {
-      const info = [];
+    // Só para a consulta automática do NIF.pt (o SICAE e a Racius têm o seu próprio preenchimento e não são alterados).
+    // Usa as funções de morada já existentes apenas para ler/escrever os campos.
+    async function aplicarDadosNIFpt(nipc, rec) {
+      const feitos = [];
       const nomeEl = document.getElementById('nome');
-      if (rec.title && !nomeEl.value.trim()) { nomeEl.value = String(rec.title).toLocaleUpperCase('pt-PT'); info.push('denominação'); }
+      if (rec.title && !nomeEl.value.trim()) { nomeEl.value = String(rec.title).toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
       const cae = [rec.cae, rec.activity].filter(Boolean).map(String).join(' — ');
       const caeEl = document.getElementById('entCae');
-      if (cae && !caeEl.value.trim()) { caeEl.value = /^\d/.test(cae) ? `Principal - ${cae}` : cae; info.push('CAE'); }
-      const ruaEl = document.getElementById('morRua');
-      if (rec.address && !ruaEl.value.trim()) { ruaEl.value = String(rec.address); info.push('morada'); }
-      const cpEl = document.getElementById('morCP');
-      if (rec.pc4 && !cpEl.value.trim()) { cpEl.value = `${rec.pc4}-${rec.pc3 || '000'}`; formatarCP('morCP'); }
-      const c = rec.contacts || {};
-      const emailEl = document.getElementById('email');
-      if (c.email && !emailEl.value.trim()) { emailEl.value = String(c.email); info.push('email'); }
-      if (c.phone) {
-        const atuais = obterContactosLista();
-        if (!atuais.length) { renderizarContactosDinamicos([String(c.phone)]); info.push('telefone'); }
+      if (cae && !caeEl.value.trim()) { caeEl.value = /^\d/.test(cae) ? `Principal - ${cae}` : cae; feitos.push('CAE'); }
+
+      // Morada da sede: rua + n.º de porta + código postal + distrito / concelho / freguesia
+      const geoNif = (rec.geo && typeof rec.geo === 'object') ? rec.geo : {};
+      const lugar = (rec.place && typeof rec.place === 'object') ? rec.place : {};
+      const endereco = String(rec.address || lugar.address || '').trim();
+      const pc4 = rec.pc4 || lugar.pc4, pc3 = rec.pc3 || lugar.pc3;
+      const cp = pc4 ? `${pc4}-${String(pc3 || '000').padStart(3, '0')}` : '';
+      const localidade = [geoNif.parish, geoNif.county, rec.city || lugar.city].filter(Boolean).join(' ');
+      let geo = null;
+      const moradaVazia = !document.getElementById('morRua').value.trim() && !lerGeo('mor', 'distrito');
+      if (moradaVazia && (endereco || cp || localidade)) {
+        try {
+          geo = await aplicarMoradaSede(endereco, cp, localidade, String(geoNif.region || ''), feitos);
+          if (geo && geo.c && geoNif.parish && !lerGeo('mor', 'freguesia')) {
+            const f = freguesiaPelaPista('mor', String(geoNif.parish));
+            if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
+          }
+          if (geo && geo.c && !lerGeo('mor', 'freguesia')) {
+            await escolherFreguesiaPeloCP('mor');
+            if (!lerGeo('mor', 'freguesia')) await pesquisarCodigoPostalAuto('mor', true);
+          }
+        } catch (e) { console.warn('Morada do NIF.pt não aplicada', e); }
       }
+
+      // Contactos (só se o NIF.pt os tiver)
+      const c = (rec.contacts && typeof rec.contacts === 'object') ? rec.contacts : {};
+      const emailEl = document.getElementById('email');
+      if (c.email && !emailEl.value.trim()) { emailEl.value = String(c.email); feitos.push('email'); }
+      const telefones = [c.phone, c.mobile, c.tel].filter(Boolean).map(t => String(t).replace(/\s+/g, ''));
+      if (telefones.length && !obterContactosLista().length) { renderizarContactosDinamicos([telefones[0]]); feitos.push('telefone'); }
+
+      avaliarCoresObrigatorios();
+      const r = mensagemMoradaSede(feitos.filter(f => !['denominação', 'CAE', 'email', 'telefone'].includes(f)));
+      const ok = feitos.filter(f => ['denominação', 'CAE'].includes(f)).concat(r.ok, feitos.filter(f => ['email', 'telefone'].includes(f)));
+      const faltam = r.faltam.slice();
+      if (!emailEl.value.trim()) faltam.push('email (o NIF.pt não tem)');
+      if (!obterContactosLista().length) faltam.push('telefone (o NIF.pt não tem)');
       const extra = [rec.city, rec.status ? `Estado: ${rec.status}` : ''].filter(Boolean).join(' • ');
       document.getElementById('nipcConsultaInfo').textContent =
         `NIF.pt: ${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
-        (info.length ? `Preenchido: ${info.join(', ')}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
-      avaliarCoresObrigatorios();
+        (feitos.length ? `Preenchido: ${juntarLista(ok)}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
+      mostrarResultadoColagem('Dados do NIF.pt', ok, faltam, feitos.length ? 'Confirme se os dados estão corretos. O que faltar pode completar com o SICAE / Racius ou à mão.' : 'Os campos já estavam preenchidos, por isso não foram alterados.');
     }
     async function preencherPorNIPC() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
@@ -15670,7 +15698,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 60;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 61;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
