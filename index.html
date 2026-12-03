@@ -436,6 +436,11 @@
     .card-form .card-title { color: var(--form-cor); }
     .lte-nota { font-size: 0.8rem; color: var(--form-cor, #6d28d9); margin: 0 0 10px; font-weight: 600; }
     .lte-sn.tres { grid-template-columns: 1fr 1fr 1fr; }
+    .form-opcoes { display: flex; flex-direction: column; gap: 6px; }
+    .form-opcoes button { text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); font-size: 0.84rem; line-height: 1.3; }
+    .form-opcoes button.sel-esc { background: var(--form-cor, #1d4ed8); border-color: var(--form-cor, #1d4ed8); color: #fff; font-weight: 700; }
+    .form-extra-lbl { display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 8px 0 3px; }
+    .lte-pergunta textarea { width: 100%; }
     .lte-sn button.sel-ns { background: #64748b; border-color: #64748b; color: #fff; }
     .form-critica { font-size: 0.68rem; font-weight: 700; background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
     .form-risco-caixa { margin-top: 10px; border-radius: 10px; color: #fff; font-weight: 800; text-align: center; padding: 10px; font-size: 0.95rem; }
@@ -3107,9 +3112,10 @@
         <div class="row">
           <div class="field">
             <label for="formCfgTipo">Tipo de resposta</label>
-            <select id="formCfgTipo">
+            <select id="formCfgTipo" onchange="aoMudarTipoNovaPergunta()">
               <option value="simnao">Sim / Não</option>
               <option value="simnaons">Sim / Não / NS-NR</option>
+              <option value="escolha">Escolha de uma opção</option>
               <option value="texto">Texto livre</option>
             </select>
           </div>
@@ -3118,7 +3124,16 @@
             <input type="number" id="formCfgPeso" min="0" step="1" value="1" />
           </div>
         </div>
+        <div class="field" id="formCfgOpcoesBox" style="display:none;">
+          <label for="formCfgOpcoes">Opções de resposta (uma por linha)</label>
+          <textarea id="formCfgOpcoes" rows="3"></textarea>
+        </div>
+        <div style="display:flex; gap:14px; margin-bottom:10px; font-size:0.85rem;">
+          <label><input type="checkbox" id="formCfgFontes"> Com campo "Fontes"</label>
+          <label><input type="checkbox" id="formCfgObs"> Com campo "Observações"</label>
+        </div>
         <button type="button" class="btn btn-success" style="width:100%;" onclick="adicionarPerguntaForm()">➕ Adicionar</button>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:100%; margin-top:8px;" onclick="reporPerguntasForm()">↺ Repor perguntas de origem</button>
       </div>
     </div>
 
@@ -7638,6 +7653,106 @@
         qualidade: 'Vítima', risco: true, pessoa: 'vítima', descricao: 'Vítimas em ocorrências de Violência Doméstica (uma ficha por vítima).' }
     };
     const IDS_FORM = Object.keys(FORMULARIOS);
+    // Perguntas de origem (podem ser alteradas em Definições; "Repor perguntas de origem" volta a estas)
+    FORMULARIOS.lte.padrao = [
+            {
+                    "texto": "O menor vive com",
+                    "tipo": "texto"
+            },
+            {
+                    "texto": "I) Antecedentes (sob a forma de indícios ou delitos já comprovados)",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "Sem antecedentes conhecidos de envolvimento anterior em situações delituosas",
+                            "Envolvimento anterior em 1 a 2 situações delituosas",
+                            "Envolvimento anterior em 3 ou mais situações delituosas"
+                    ],
+                    "fontes": false,
+                    "obs": true
+            },
+            {
+                    "texto": "II) Integração escolar",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "Sem problemas de integração escolar (não falta às aulas; bom comportamento)",
+                            "Problemas pontuais de integração escolar (por vezes falta a algumas aulas; algumas situações pontuais de indisciplina e/ou de agressividade com colegas)",
+                            "Muitos problemas de integração escolar (falta regularmente às aulas ou não frequenta a escola; problemas disciplinares frequentes - agressões verbais ou físicas a colegas e a professores/funcionários)"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            },
+            {
+                    "texto": "III) Integração familiar",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "Sem problemas relevantes de integração familiar/institucional",
+                            "Dificuldades pontuais de integração familiar/institucional (alguma conflitualidade no ambiente doméstico; por vezes chega atrasado ou mente; alguns problemas em respeitar a autoridade dos adultos)",
+                            "Muitos problemas de integração familiar/institucional (o ambiente familiar é violento; o jovem passa maioritariamente o tempo sem controlo das figuras parentais ou não respeita a autoridade dos adultos)"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            },
+            {
+                    "texto": "IV) Amigos e conhecidos problemáticos (com ligação a práticas desviantes e delituosas)",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "O jovem relaciona-se maioritariamente com amigos não referenciados como problemáticos",
+                            "Alguns dos amigos do jovem estão referenciados como problemáticos",
+                            "O jovem relaciona-se maioritariamente com amigos que estão referenciados pela prática de ilícitos"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            },
+            {
+                    "texto": "V) Consumo de álcool e drogas",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "A informação disponível sugere não haver consumo de álcool ou drogas",
+                            "A informação disponível sugere haver consumo pontual de álcool ou drogas",
+                            "A informação disponível sugere haver consumo regular e/ou dependência de álcool ou drogas"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            },
+            {
+                    "texto": "VI) Participação em atividades organizadas de tempos livres (ex. Clube de futebol; Clube de jovens)",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "O jovem frequenta com avaliação positiva atividades de tempos livres organizadas",
+                            "O jovem frequenta de forma irregular atividades de tempos livres organizadas",
+                            "O jovem não está integrado/não manifesta interesse por atividades de tempos livres organizadas"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            },
+            {
+                    "texto": "VII) Personalidade e comportamento",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "Sem problemas relevantes de comportamento",
+                            "Com alguns problemas de comportamento (é descrito como verbalmente agressivo, rebelde, contestatário)",
+                            "Com acentuados problemas de comportamento (é descrito como fisicamente agressivo; violento; impulsivo; cruel; protagonista de bullying repetido sobre colegas)"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            },
+            {
+                    "texto": "VIII) Atitude face aos agentes de autoridade e ao sistema de justiça",
+                    "tipo": "escolha",
+                    "opcoes": [
+                            "O jovem respeita a intervenção dos agentes da autoridade e do sistema judicial",
+                            "O jovem demonstra alguma resistência face à intervenção dos agentes da autoridade e do sistema judicial",
+                            "O jovem demonstra raiva, ressentimento/hostilidade face à intervenção da polícia e/ou do sistema judicial"
+                    ],
+                    "fontes": true,
+                    "obs": true
+            }
+    ];
+    FORMULARIOS.rvd.padrao = [];
+    const TIPOS_RESPOSTA = { simnao: 'Sim / Não', simnaons: 'Sim / Não / NS-NR', escolha: 'Escolha de uma opção', texto: 'Texto livre' };
+    // Não numera as perguntas que já trazem número próprio (ex.: "II) Integração escolar")
+    function numeroPergunta(i, texto) { return /^\s*([IVXLC]+|\d+)\s*[).]/i.test(texto || '') ? '' : `${i + 1}. `; }
+    function tipoValido(t) { return TIPOS_RESPOSTA[t] ? t : 'simnao'; }
     const NIVEIS_RISCO = { Baixo: '#16a34a', 'Médio': '#d97706', Elevado: '#dc2626' };
     const estadoForm = {};
     IDS_FORM.forEach(f => { estadoForm[f] = { perguntasRegisto: null, manual: false, avisoDispensado: false }; });
@@ -7651,6 +7766,11 @@
       if (f === 'lte' && Array.isArray(cfg.perguntasLTE)) {
         if (!c.perguntas.length) c.perguntas = cfg.perguntasLTE;
         delete cfg.perguntasLTE;
+        salvarCfg();
+      }
+      if (!c.iniciado) {
+        if (!c.perguntas.length) c.perguntas = JSON.parse(JSON.stringify(FORMULARIOS[f].padrao || []));
+        c.iniciado = true;
         salvarCfg();
       }
       if (FORMULARIOS[f].risco && (!c.limiares || typeof c.limiares !== 'object')) c.limiares = { medio: 4, elevado: 8 };
@@ -7722,9 +7842,13 @@
     // ---------- perguntas e respostas ----------
     function respostasForm(boxId) {
       return Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).map(div => {
-        const sel = div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao, .lte-sn button.sel-ns');
-        const inp = div.querySelector('textarea');
+        const sel = div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao, .lte-sn button.sel-ns, .form-opcoes button.sel-esc');
+        const inp = div.querySelector('textarea.form-resp');
         const x = { p: div.dataset.p, tipo: div.dataset.tipo, r: sel ? sel.dataset.v : (inp ? inp.value.trim() : '') };
+        if (div.dataset.opcoes) { try { x.opcoes = JSON.parse(div.dataset.opcoes); } catch (_) {} }
+        const fo = div.querySelector('textarea.form-fontes'), ob = div.querySelector('textarea.form-obs');
+        if (fo) { x.temFontes = true; x.fontes = fo.value.trim(); }
+        if (ob) { x.temObs = true; x.obs = ob.value.trim(); }
         if (div.dataset.peso) x.peso = Number(div.dataset.peso) || 0;
         if (div.dataset.critica === '1') x.critica = true;
         return x;
@@ -7733,7 +7857,7 @@
     function renderizarPerguntasForm(f, valores, boxId, lista) {
       const atuais = valores || respostasForm(boxId);
       const mapa = {};
-      atuais.forEach(x => { if (x && x.p) mapa[x.p] = x.r || ''; });
+      atuais.forEach(x => { if (x && x.p) mapa[x.p] = x; });
       const box = document.getElementById(boxId);
       if (!lista.length) {
         box.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Ainda não há perguntas. Adicione-as em Definições → 📋 Perguntas dos formulários (${FORMULARIOS[f].curto}).</p>`;
@@ -7742,20 +7866,26 @@
       }
       const risco = FORMULARIOS[f].risco;
       box.innerHTML = lista.map((q, i) => {
-        const v = mapa[q.texto] || '';
-        const tipo = ['texto', 'simnaons'].includes(q.tipo) ? q.tipo : 'simnao';
-        const bot = (val, cls) => `<button type="button" data-v="${val}" class="${v === val ? cls : ''}" data-cls="${cls}" onclick="escolherSNForm(this)">${val}</button>`;
-        const corpo = tipo === 'texto'
-          ? `<textarea rows="2" oninput="atualizarContadoresForm()" placeholder="Resposta">${escaparHtml(v)}</textarea>`
-          : `<div class="lte-sn${tipo === 'simnaons' ? ' tres' : ''}">${bot('Sim', 'sel-sim')}${bot('Não', 'sel-nao')}${tipo === 'simnaons' ? bot('NS/NR', 'sel-ns') : ''}</div>`;
-        const extra = risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '';
-        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}"${extra}><div class="lte-texto">${i + 1}. ${escaparHtml(q.texto)}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
+        const ant = mapa[q.texto] || {};
+        const v = ant.r || '';
+        const tipo = tipoValido(q.tipo);
+        const bot = (val, cls) => `<button type="button" data-v="${escaparHtml(val)}" class="${v === val ? cls : ''}" data-cls="${cls}" onclick="escolherSNForm(this)">${escaparHtml(val)}</button>`;
+        const opcoes = Array.isArray(q.opcoes) ? q.opcoes.filter(Boolean) : [];
+        let corpo;
+        if (tipo === 'texto') corpo = `<textarea class="form-resp" rows="2" oninput="atualizarContadoresForm()" placeholder="Resposta">${escaparHtml(v)}</textarea>`;
+        else if (tipo === 'escolha') corpo = `<div class="form-opcoes">${opcoes.map(o => bot(o, 'sel-esc')).join('')}</div>`;
+        else corpo = `<div class="lte-sn${tipo === 'simnaons' ? ' tres' : ''}">${bot('Sim', 'sel-sim')}${bot('Não', 'sel-nao')}${tipo === 'simnaons' ? bot('NS/NR', 'sel-ns') : ''}</div>`;
+        if (q.fontes) corpo += `<label class="form-extra-lbl">Fontes</label><textarea class="form-fontes" rows="2">${escaparHtml(ant.fontes || '')}</textarea>`;
+        if (q.obs) corpo += `<label class="form-extra-lbl">Observações</label><textarea class="form-obs" rows="2">${escaparHtml(ant.obs || '')}</textarea>`;
+        const extra = (risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '') +
+          (tipo === 'escolha' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '');
+        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
       }).join('');
       atualizarContadoresForm();
     }
     function escolherSNForm(btn) {
       const ja = btn.classList.contains(btn.dataset.cls);
-      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao', 'sel-ns'));
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao', 'sel-ns', 'sel-esc'));
       if (!ja) btn.classList.add(btn.dataset.cls);   // tocar outra vez apaga a resposta
       atualizarContadoresForm();
     }
@@ -7867,7 +7997,7 @@
         const resp = r && Array.isArray(r[f]) ? r[f] : null;
         if (resp && resp.length) {
           // Ao editar: as perguntas tal como foram gravadas, mais as novas que entretanto foram acrescentadas
-          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica }));
+          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcoes: x.opcoes, fontes: !!x.temFontes, obs: !!x.temObs }));
           const novas = cfgForm(f).perguntas.filter(q => !doRegisto.some(d => d.texto === q.texto));
           estadoForm[f].perguntasRegisto = doRegisto.concat(novas);
           renderizarPerguntasForm(f, resp, 'formPerg_' + f, estadoForm[f].perguntasRegisto);
@@ -7930,7 +8060,11 @@
         linhas.push(`  - ${FORMULARIOS[f].nome.toLocaleUpperCase('pt-PT')}:`);
         const rk = r[f + 'Risco'];
         if (rk) linhas.push(`    Nível de risco: ${rk.nivel.toLocaleUpperCase('pt-PT')} (${rk.pontos} ponto(s)${rk.critica ? ', pergunta crítica com "Sim"' : ''})`);
-        r[f].forEach((x, i) => linhas.push(`    ${i + 1}. ${x.p} — ${x.r || '(sem resposta)'}`));
+        r[f].forEach((x, i) => {
+          linhas.push(`    ${numeroPergunta(i, x.p)}${x.p} — ${x.r || '(sem resposta)'}`);
+          if (x.fontes) linhas.push(`       Fontes: ${x.fontes}`);
+          if (x.obs) linhas.push(`       Observações: ${x.obs}`);
+        });
       });
       return linhas;
     }
@@ -7939,7 +8073,8 @@
         if (!Array.isArray(r[f]) || !r[f].length) return '';
         const F = FORMULARIOS[f], rk = r[f + 'Risco'];
         return `<div class="hist-linha"><span class="hist-pergunta">${F.icone} ${F.nome}:</span> ${rk ? `<b style="color:${NIVEIS_RISCO[rk.nivel]};">Risco ${rk.nivel} (${rk.pontos} ponto(s))</b>` : ''}</div>` +
-          r[f].map((x, i) => linhaHist(`${i + 1}. ${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)'))).join('');
+          r[f].map((x, i) => linhaHist(`${numeroPergunta(i, x.p)}${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)') +
+            (x.fontes ? `<br><i>Fontes:</i> ${escaparHtml(x.fontes)}` : '') + (x.obs ? `<br><i>Observações:</i> ${escaparHtml(x.obs)}` : ''))).join('');
       }).join('');
     }
 
@@ -8039,12 +8174,13 @@
         <div class="lte-cfg-item">
           <div>
             <textarea rows="2" onchange="editarPerguntaForm(${i}, 'texto', this.value)">${escaparHtml(q.texto)}</textarea>
+            ${tipoValido(q.tipo) === 'escolha' ? `<label style="font-size:0.75rem; color:#64748b;">Opções (uma por linha)</label><textarea rows="3" onchange="editarPerguntaForm(${i}, 'opcoes', this.value)">${escaparHtml((q.opcoes || []).join('\n'))}</textarea>` : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center;">
               <select onchange="editarPerguntaForm(${i}, 'tipo', this.value)">
-                <option value="simnao" ${!['texto', 'simnaons'].includes(q.tipo) ? 'selected' : ''}>Sim / Não</option>
-                <option value="simnaons" ${q.tipo === 'simnaons' ? 'selected' : ''}>Sim / Não / NS-NR</option>
-                <option value="texto" ${q.tipo === 'texto' ? 'selected' : ''}>Texto livre</option>
+                ${Object.entries(TIPOS_RESPOSTA).map(([k, n]) => `<option value="${k}" ${tipoValido(q.tipo) === k ? 'selected' : ''}>${n}</option>`).join('')}
               </select>
+              <label style="font-size:0.8rem;"><input type="checkbox" ${q.fontes ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'fontes', this.checked)"> Fontes</label>
+              <label style="font-size:0.8rem;"><input type="checkbox" ${q.obs ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'obs', this.checked)"> Observações</label>
               ${F.risco ? `<label style="font-size:0.8rem;">Pontos se "Sim" <input type="number" min="0" step="1" value="${Number(q.peso) || 0}" style="width:60px;" onchange="editarPerguntaForm(${i}, 'peso', this.value)"></label>
               <label style="font-size:0.8rem;"><input type="checkbox" ${q.critica ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'critica', this.checked)"> Crítica (Sim = risco Elevado)</label>` : ''}
             </div>
@@ -8067,16 +8203,26 @@
       const t = document.getElementById('formCfgNova');
       const tipo = document.getElementById('formCfgTipo').value;
       const peso = Number(document.getElementById('formCfgPeso').value) || 0;
-      const linhas = t.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\-–]\s*/, '').trim()).filter(Boolean);
+      let linhas = t.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\-–]\s*/, '').trim()).filter(Boolean);
       if (!linhas.length) { mostrarToast('Escreva a pergunta.'); return; }
+      const opcoes = document.getElementById('formCfgOpcoes').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (tipo === 'escolha') {
+        if (opcoes.length < 2) { mostrarToast('Escreva pelo menos 2 opções (uma por linha).'); return; }
+        linhas = [linhas.join(' ')];
+      }
+      const comFontes = document.getElementById('formCfgFontes').checked, comObs = document.getElementById('formCfgObs').checked;
       let n = 0;
       linhas.forEach(l => {
         if (c.perguntas.some(q => q.texto === l)) return;
         const q = { texto: l, tipo };
+        if (tipo === 'escolha') q.opcoes = opcoes;
+        if (comFontes) q.fontes = true;
+        if (comObs) q.obs = true;
         if (FORMULARIOS[f].risco) q.peso = peso;
         c.perguntas.push(q); n++;
       });
       t.value = '';
+      document.getElementById('formCfgOpcoes').value = '';
       guardarPerguntasForm(n === 1 ? 'Pergunta adicionada.' : `${n} perguntas adicionadas.`);
     }
     function editarPerguntaForm(i, campo, valor) {
@@ -8085,6 +8231,9 @@
       if (campo === 'texto') { const v = (valor || '').trim(); if (!v) { renderizarCfgForms(); return; } q.texto = v; }
       else if (campo === 'peso') q.peso = Math.max(0, Number(valor) || 0);
       else if (campo === 'critica') q.critica = !!valor;
+      else if (campo === 'fontes') q.fontes = !!valor;
+      else if (campo === 'obs') q.obs = !!valor;
+      else if (campo === 'opcoes') q.opcoes = String(valor || '').split('\n').map(x => x.trim()).filter(Boolean);
       else q.tipo = valor;
       guardarPerguntasForm(campo === 'texto' ? 'Pergunta alterada.' : '');
     }
@@ -8099,6 +8248,17 @@
       abrirModalConfirmar('Remover pergunta', `Remover a pergunta "${l[i].texto}"? Os registos já gravados não são alterados.`, 'Remover', () => {
         l.splice(i, 1);
         guardarPerguntasForm('Pergunta removida.');
+      });
+    }
+    function aoMudarTipoNovaPergunta() {
+      document.getElementById('formCfgOpcoesBox').style.display = document.getElementById('formCfgTipo').value === 'escolha' ? '' : 'none';
+    }
+    function reporPerguntasForm() {
+      const f = formCfgSel(), F = FORMULARIOS[f];
+      if (!(F.padrao || []).length) { mostrarToast('Este formulário ainda não tem perguntas de origem.'); return; }
+      abrirModalConfirmar('Repor perguntas de origem', `As perguntas da ficha ${F.curto} voltam às de origem e as alterações feitas aqui perdem-se. Os registos já gravados não são alterados.`, 'Repor', () => {
+        cfgForm(f).perguntas = JSON.parse(JSON.stringify(F.padrao));
+        guardarPerguntasForm('Perguntas de origem repostas.');
       });
     }
     function guardarLimiaresForm() {
@@ -13771,7 +13931,7 @@
       'Puxar o ecrã para baixo atualiza a app por dentro, sem a reiniciar.',
       'Qualidade: "Outro" permite escrever à mão; novas opções Tutor e Proprietário.',
       'Administrador: partilhar o acesso de uma conta nova por link ou por QR code.',
-      '📋 Formulários: ficha LTE (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.'
+      '📋 Formulários: ficha LTE com as perguntas oficiais (secções I a VIII, Fontes e Observações), (suspeitos dos 12 aos 16 anos) e ficha RVD-1L (vítimas de violência doméstica, com cálculo do nível de risco). Uma ficha por pessoa, aviso ao gravar, botão no histórico e perguntas editáveis em Definições.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
