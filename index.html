@@ -5493,7 +5493,13 @@
           signal: ctrl.signal
         });
         const j = await resp.json().catch(() => ({}));
-        if (!resp.ok) throw new Error(resp.status === 400 || resp.status === 403 ? 'chave' : 'servico');
+        if (!resp.ok) {
+          const err = new Error(resp.status === 400 || resp.status === 403 ? 'chave' : 'servico');
+          const ge = (j && j.error) || {};
+          const razoes = (ge.details || []).map(d => d && d.reason).filter(Boolean).join(' ');
+          err.detalhe = `${resp.status} ${razoes} ${ge.status || ''} ${ge.message || ''}`.replace(/\s+/g, ' ').trim();
+          throw err;
+        }
         const tr = j && j.data && j.data.translations && j.data.translations[0];
         if (!tr || !tr.translatedText) throw new Error('servico');
         try { if (typeof registarUsoTraducao === 'function') registarUsoTraducao(texto.length); } catch (_) {}
@@ -5718,6 +5724,17 @@
         semrede: 'Sem internet: não foi possível traduzir.',
         chave: 'O Google não aceitou a chave. Confirme no painel de administração.'
       };
+      const d = String((e && e.detalhe) || '');
+      if (d) {
+        let razao = '';
+        if (/API_KEY_INVALID|key not valid|API key expired/i.test(d)) razao = 'a chave não é válida (foi apagada ou está incompleta). Cole a chave nova no painel de administração.';
+        else if (/REFERRER|referer/i.test(d)) razao = 'a chave não aceita pedidos a partir deste endereço. Confirme os Sites na chave do Google (restrições de sites).';
+        else if (/SERVICE_DISABLED|has not been used|is disabled/i.test(d)) razao = 'a Cloud Translation API ainda não está ativa no projeto (ou acabou de ser ativada: espere uns minutos).';
+        else if (/API_KEY_SERVICE_BLOCKED|API_KEY_.*BLOCKED|are blocked/i.test(d)) razao = 'a chave não tem a Cloud Translation API autorizada nas restrições da API.';
+        else if (/BILLING|billing/i.test(d)) razao = 'falta a faturação ligada ao projeto.';
+        else if (/RATE_LIMIT|QUOTA|quota|exceeded/i.test(d)) razao = 'foi atingido o limite de utilização.';
+        return `O Google recusou: ${razao || 'erro desconhecido.'} [${d.slice(0, 220)}]`;
+      }
       return msgs[e && e.message] || 'Não foi possível traduzir agora. Tente outra vez.';
     }
 
@@ -15616,6 +15633,7 @@
     const VERSAO_APP = '2.0.0';
     const DATA_VERSAO = '02/12/2026';
     const NOVIDADES_VERSAO = [
+      'Tradução: quando o Google recusa, a mensagem mostra a razão exata.',
       'Entrada com conta pessoal (utilizador e palavra-passe).',
       'Cada conta fica associada a um só telemóvel.',
       'Envio de sugestões e problemas diretamente na aplicação, com resposta do administrador.',
