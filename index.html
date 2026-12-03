@@ -387,6 +387,7 @@
     #panelRegisto:not(.modo-animal) .so-animal { display: none !important; }
     #panelRegisto.modo-animal .so-pessoa, #panelRegisto.modo-animal .nao-animal { display: none !important; }
     #panelRegisto:not(.modo-entidade):not(.modo-animal) .so-ent-animal { display: none !important; }
+    #panelRegisto.modo-animal.anim-com-viatura #boxViatura { display: block !important; }
     .anim-pp-aviso { display: none; margin: -4px 0 10px; padding: 8px 10px; border-radius: 10px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-size: 0.82rem; font-weight: 700; }
     .anim-pp-aviso.ativo { display: block; }
     .anim-pp-box { border: 1px dashed #f87171; border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fff7f7; }
@@ -1950,11 +1951,31 @@
         <div class="field">
           <label for="animTipoAssocSelect">Tipo de Associação do Animal</label>
           <div id="wrapAnimTipoAssoc">
-            <select id="animTipoAssocSelect" class="req-state is-empty" data-req="animTipoAssoc" onchange="tratarOutroSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc'); avaliarCoresObrigatorios()"></select>
+            <select id="animTipoAssocSelect" class="req-state is-empty" data-req="animTipoAssoc" onchange="tratarOutroSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc'); aoMudarTipoAssocAnimal(); avaliarCoresObrigatorios()"></select>
           </div>
           <div id="manWrapAnimTipoAssoc" class="manual-box" style="display:none;">
-            <input type="text" id="animTipoAssocManual" class="req-state is-empty" data-req="animTipoAssoc" placeholder="Escreva o tipo de associação" oninput="avaliarCoresObrigatorios()" />
+            <input type="text" id="animTipoAssocManual" class="req-state is-empty" data-req="animTipoAssoc" placeholder="Escreva o tipo de associação" oninput="aoMudarTipoAssocAnimal(); avaliarCoresObrigatorios()" />
             <button type="button" class="btn-list-back" onclick="voltarListaSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc'); avaliarCoresObrigatorios()">↩ Lista</button>
+          </div>
+        </div>
+        <div id="boxMordedura" class="anim-pp-box" style="display:none; border-color:#f59e0b; background:#fffbeb;">
+          <div class="field">
+            <label for="animPapel">Papel deste animal</label>
+            <select id="animPapel" onchange="atualizarResumoOutroAnimal()">
+              <option value="">— Selecionar —</option>
+              <option value="Agressor">Agressor (mordeu / atacou)</option>
+              <option value="Vítima">Vítima (foi mordido / atacado)</option>
+              <option value="Agressor e vítima">Agressor e vítima (morderam-se os dois)</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="animOutroNome">Outro animal envolvido <small style="font-weight:600; color:#64748b;">(se for entre animais)</small></label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEscolherPessoa('animalOutro')">🐾 Puxar animal da ocorrência</button>
+              <button type="button" id="btnDesligarOutroAnimal" class="btn btn-warning btn-sm" style="width:auto; display:none;" onclick="desligarOutroAnimal()">Desligar</button>
+            </div>
+            <input type="text" id="animOutroNome" autocomplete="off" placeholder="Ex: cão castanho do vizinho (se não estiver identificado)" />
+            <div id="animOutroInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin-top:4px;"></div>
           </div>
         </div>
         <div class="field">
@@ -2391,7 +2412,7 @@
     <div class="card so-animal" id="cardTutor">
       <div class="card-title">🧑 Tutor / Detentor <small style="font-weight:600; color:#64748b; text-transform:none;">(opcional)</small></div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-        <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEscolherPessoa()">👤 Puxar / Ligar pessoa já identificada</button>
+        <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEscolherPessoa('tutor')">👤 Puxar / Ligar pessoa já identificada</button>
         <button type="button" id="btnDesligarTutor" class="btn btn-warning btn-sm" style="width:auto; display:none;" onclick="desligarTutor()">Desligar</button>
       </div>
       <div id="tutorLigadoInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin:-4px 0 8px;"></div>
@@ -2553,7 +2574,7 @@
           <div class="field" data-cfg-field="condutorVeiculo">
             <div class="condutor-quick-row">
               <label for="condutorVeiculo" data-label-key="condutorVeiculo" style="margin:0;">Condutor / Driver</label>
-              <button type="button" class="btn-pull-condutor" onclick="preencherCondutorDoInterveniente()">Puxar interveniente</button>
+              <button type="button" class="btn-pull-condutor" onclick="abrirEscolherPessoa('condutor')">Puxar interveniente</button>
             </div>
             <input type="text" id="condutorVeiculo" placeholder="Opcional (se diferente ou igual)" />
           </div>
@@ -2567,7 +2588,7 @@
         <div class="field">
           <div class="condutor-quick-row">
             <label for="titularVeiculo" style="margin:0;">Titular ou Proprietário / Owner</label>
-            <button type="button" class="btn-pull-condutor" onclick="preencherTitularDoInterveniente()">Puxar interveniente</button>
+            <button type="button" class="btn-pull-condutor" onclick="abrirEscolherPessoa('titular')">Puxar interveniente</button>
           </div>
           <input type="text" id="titularVeiculo" placeholder="Opcional" />
         </div>
@@ -3177,7 +3198,7 @@
   <div id="modalEscolherPessoa" class="modal-bg">
     <div class="modal-card">
       <div class="leitor-topo">
-        <h3 style="margin:0; color:#1e3a8a;">👤 Escolher pessoa</h3>
+        <h3 id="tituloEscolherPessoa" style="margin:0; color:#1e3a8a;">👤 Escolher pessoa</h3>
         <button type="button" class="leitor-fechar" onclick="fecharEscolherPessoa()" aria-label="Fechar">✕</button>
       </div>
       <input type="search" id="pesquisaPessoaRep" placeholder="🔍 Procurar por nome ou n.º de documento" oninput="renderizarEscolherPessoa()" style="margin:10px 0;" autocomplete="off" />
@@ -3971,7 +3992,7 @@
 
     const TIPOS_ASSOC_ANIMAL_PADRAO = [
       'Animal Furtado', 'Animal Perdido', 'Animal Encontrado / Errante', 'Maus-tratos', 'Abandono',
-      'Mordedura / Agressão', 'Apreensão', 'Animal Envolvido em Acidente', 'Animal Morto',
+      'Mordedura / Agressão a pessoa', 'Mordedura / Agressão entre animais', 'Apreensão', 'Animal Envolvido em Acidente', 'Atropelamento', 'Animal Morto',
       'Animal Perigoso sem Licença / Seguro', 'Falta de Registo / Microchip'
     ];
     // Espécies de companhia mais comuns em Portugal
@@ -5150,6 +5171,8 @@
       const ani = tipoIntervenienteAtual === 'animal';
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
       document.getElementById('panelRegisto').classList.toggle('modo-animal', ani);
+      if (!ani) document.getElementById('panelRegisto').classList.remove('anim-com-viatura');
+      else if (typeof aoMudarTipoAssocAnimal === 'function') aoMudarTipoAssocAnimal();
       document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent && !ani);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
       document.getElementById('btnTipoAnimal').classList.toggle('ativo', ani);
@@ -5281,6 +5304,41 @@
       mostrarToast(chip ? 'N.º do microchip copiado. No SIAC, cole-o em "Verificar registo".' : 'Abra o SIAC e escreva o n.º do microchip.', 4500);
       window.open('https://www.siac.pt/pt', '_blank', 'noopener');
     }
+    // Tipo de associação: mordedura mostra o papel/outro animal; acidente ou atropelamento abre a viatura
+    function aoMudarTipoAssocAnimal() {
+      const t = normEmp(lerSeletorOuManual('animTipoAssocSelect', 'animTipoAssocManual', 'manWrapAnimTipoAssoc'));
+      document.getElementById('boxMordedura').style.display = /MORD|AGRESS|ATAQU/.test(t) ? '' : 'none';
+      const comViatura = /ACIDENTE|ATROPEL/.test(t);
+      const painel = document.getElementById('panelRegisto');
+      const antes = painel.classList.contains('anim-com-viatura');
+      painel.classList.toggle('anim-com-viatura', comViatura);
+      if (comViatura && !antes) definirCardRecolhivel('boxViatura', true);
+    }
+    let animOutroId = null;
+    function ligarOutroAnimal(id) {
+      const r = registos.find(x => x.id === id);
+      fecharEscolherPessoa();
+      if (!r) return;
+      animOutroId = r.id;
+      document.getElementById('animOutroNome').value = [r.nome, r.animEspecie, r.animRaca].filter(Boolean).join(' — ');
+      // Sugere o papel contrário ao do outro animal
+      const papel = document.getElementById('animPapel');
+      if (!papel.value) papel.value = r.animPapel === 'Agressor' ? 'Vítima' : r.animPapel === 'Vítima' ? 'Agressor' : r.animPapel === 'Agressor e vítima' ? 'Agressor e vítima' : '';
+      atualizarResumoOutroAnimal();
+      mostrarToast('Outro animal ligado.');
+    }
+    function desligarOutroAnimal() {
+      animOutroId = null;
+      document.getElementById('animOutroNome').value = '';
+      atualizarResumoOutroAnimal();
+    }
+    function atualizarResumoOutroAnimal() {
+      const r = animOutroId !== null ? registos.find(x => x.id === animOutroId) : null;
+      if (!r) animOutroId = null;
+      document.getElementById('btnDesligarOutroAnimal').style.display = r ? '' : 'none';
+      document.getElementById('animOutroInfo').textContent = r
+        ? `Ligado ao registo de: ${r.nome || 'animal sem nome'}${r.animPapel ? ` (${r.animPapel})` : ''}` : '';
+    }
     function atualizarTutorLigado() {
       const info = document.getElementById('tutorLigadoInfo');
       const btn = document.getElementById('btnDesligarTutor');
@@ -5305,6 +5363,10 @@
         'tutorNome', 'tutorNumDoc', 'tutorContacto', 'tutorMorada'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
       ['animSexo', 'animEsterilizado', 'animCor', 'animPelo', 'animPorte', 'animEstado'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
       document.getElementById('animPerigoso').value = 'Não';
+      document.getElementById('animPapel').value = '';
+      document.getElementById('animOutroNome').value = '';
+      animOutroId = null;
+      atualizarResumoOutroAnimal();
       voltarListaSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc');
       voltarListaSimples('animEspecieSelect', 'animEspecieManual', 'wrapAnimEspecie', 'manWrapAnimEspecie');
       popularListasAnimal();
@@ -5313,6 +5375,7 @@
       definirTipoDocTutor('');
       tutorLigadoId = null;
       atualizarTutorLigado();
+      aoMudarTipoAssocAnimal();
     }
     async function preencherAnimal(r, comTutor = true) {
       await definirSeletorOuManual('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc', r.animTipoAssoc || '');
@@ -5330,6 +5393,10 @@
       set('animEsterilizado', r.animEsterilizado); set('animIdade', r.animIdade); set('animCor', r.animCor); set('animPelo', r.animPelo);
       set('animPorte', r.animPorte); set('animEstado', r.animEstado); set('animVacina', r.animVacina); set('animSinais', r.animSinais);
       atualizarCaixaPerigoso();
+      set('animPapel', r.animPapel); set('animOutroNome', r.animOutroNome);
+      animOutroId = r.animOutroId ?? null;
+      atualizarResumoOutroAnimal();
+      aoMudarTipoAssocAnimal();
       document.getElementById('animPPAviso').classList.toggle('ativo', r.animPerigoso === 'Potencialmente perigoso' && especieAnimalAtual() === 'Cão' && RACAS_POT_PERIGOSAS.includes(r.animRaca));
       if (comTutor) {
         set('tutorNome', r.tutorNome); definirTipoDocTutor(r.tutorTipoDoc || ''); set('tutorNumDoc', r.tutorNumDoc);
@@ -6030,7 +6097,17 @@
     }
 
     // Escolher uma pessoa já identificada para representante
-    function abrirEscolherPessoa() {
+    // Para que serve a escolha: representante, tutor, condutor, titular da viatura ou outro animal
+    let modoEscolherPessoa = 'rep';
+    const TITULOS_ESCOLHER = {
+      rep: '👤 Escolher representante', tutor: '🧑 Escolher tutor / detentor', condutor: '🚗 Quem é o condutor?',
+      titular: '🚗 Quem é o titular / proprietário?', animalOutro: '🐾 Escolher o outro animal'
+    };
+    function abrirEscolherPessoa(modo = 'rep') {
+      modoEscolherPessoa = modo;
+      document.getElementById('tituloEscolherPessoa').textContent = TITULOS_ESCOLHER[modo] || '👤 Escolher pessoa';
+      document.getElementById('pesquisaPessoaRep').placeholder = modo === 'animalOutro'
+        ? '🔍 Procurar por nome ou microchip' : '🔍 Procurar por nome ou n.º de documento';
       document.getElementById('pesquisaPessoaRep').value = '';
       renderizarEscolherPessoa();
       document.getElementById('modalEscolherPessoa').classList.add('open');
@@ -6041,20 +6118,54 @@
     function renderizarEscolherPessoa() {
       const q = (document.getElementById('pesquisaPessoaRep').value || '').trim().toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && r.nome);
-      const corresponde = (r) => !q || `${r.nome} ${r.numDoc || ''} ${r.nif || ''}`.toLowerCase()
+      const modo = modoEscolherPessoa;
+      const tiposAceites = modo === 'titular' ? ['pessoa', 'entidade'] : modo === 'animalOutro' ? ['animal'] : ['pessoa'];
+      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && tiposAceites.includes(r.tipoInterveniente || 'pessoa')
+        && (r.nome || r.animChip) && r.id !== idEmEdicao);
+      const corresponde = (r) => !q || `${r.nome} ${r.numDoc || ''} ${r.nif || ''} ${r.animChip || ''}`.toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q);
       const daOcorrencia = grupoOcorrenciaAtual ? pessoas.filter(r => r.grupoOcorrenciaId === grupoOcorrenciaAtual && corresponde(r)) : [];
       const outras = pessoas.filter(r => !daOcorrencia.includes(r) && corresponde(r)).slice(0, 40);
-      const item = (r) => `<div class="escolher-pessoa-item" onclick="usarPessoaComoRepresentante(${r.id})">
-          <strong>${escaparHtml(r.nome)}</strong>
-          <div class="admin-sub">${escaparHtml([r.qualidade, [r.tipoDoc, r.numDoc].filter(Boolean).join(' '), r.dataPT].filter(Boolean).join(' • '))}</div>
+      const etiqueta = r => r.tipoInterveniente === 'entidade' ? '🏢 ' : r.tipoInterveniente === 'animal' ? '🐾 ' : '';
+      const sub = r => r.tipoInterveniente === 'animal'
+        ? [r.animEspecie, r.animRaca, r.animPapel, r.animChip].filter(Boolean).join(' • ')
+        : [r.qualidade, r.tipoInterveniente === 'entidade' ? r.nif : [r.tipoDoc, r.numDoc].filter(Boolean).join(' '), r.dataPT].filter(Boolean).join(' • ');
+      const item = (r) => `<div class="escolher-pessoa-item" onclick="escolherPessoaItem(${r.id})">
+          <strong>${etiqueta(r)}${escaparHtml(r.nome || '(sem nome)')}</strong>
+          <div class="admin-sub">${escaparHtml(sub(r))}</div>
         </div>`;
       let html = '';
+      // O interveniente que está a ser preenchido agora (ainda não gravado)
+      const nomeAtual = document.getElementById('nome').value.trim();
+      const tipoAtual = tipoIntervenienteAtual;
+      if ((modo === 'condutor' || modo === 'titular') && nomeAtual && tiposAceites.includes(tipoAtual) && (!q || normEmp(nomeAtual).includes(normEmp(q)))) {
+        html += '<div class="escolher-pessoa-sec">Neste formulário</div>' +
+          `<div class="escolher-pessoa-item" onclick="escolherPessoaItem('atual')"><strong>${tipoAtual === 'entidade' ? '🏢 ' : ''}${escaparHtml(nomeAtual)}</strong>
+            <div class="admin-sub">Interveniente que está a preencher</div></div>`;
+      }
       if (daOcorrencia.length) html += '<div class="escolher-pessoa-sec">Nesta ocorrência</div>' + daOcorrencia.map(item).join('');
       if (outras.length) html += `<div class="escolher-pessoa-sec">${q ? 'Resultados no histórico' : 'Últimas pessoas identificadas'}</div>` + outras.map(item).join('');
-      if (!html) html = '<div class="admin-vazio">Nenhuma pessoa encontrada.</div>';
+      if (!html) html = `<div class="admin-vazio">${modo === 'animalOutro' ? 'Nenhum animal encontrado. Grave primeiro o outro animal na mesma ocorrência (➕ Associar animal).' : 'Nenhuma pessoa encontrada.'}</div>`;
       document.getElementById('listaEscolherPessoa').innerHTML = html;
+    }
+    function escolherPessoaItem(id) {
+      const modo = modoEscolherPessoa;
+      if (modo === 'condutor' || modo === 'titular') {
+        const campo = modo === 'condutor' ? 'condutorVeiculo' : 'titularVeiculo';
+        const nome = id === 'atual' ? document.getElementById('nome').value.trim() : ((registos.find(x => x.id === id) || {}).nome || '');
+        fecharEscolherPessoa();
+        if (!nome) return;
+        document.getElementById(campo).value = nome.toLocaleUpperCase('pt-PT');
+        if (modo === 'condutor' && id !== 'atual') {
+          const r = registos.find(x => x.id === id);
+          const carta = document.getElementById('numCartaConducao');
+          if (r && r.numCartaConducao && !carta.value.trim()) carta.value = r.numCartaConducao;
+        }
+        mostrarToast(modo === 'condutor' ? `Condutor: ${nome}` : `Titular / proprietário: ${nome}`);
+        return;
+      }
+      if (modo === 'animalOutro') { ligarOutroAnimal(id); return; }
+      usarPessoaComoRepresentante(id);
     }
     function usarPessoaComoRepresentante(id) {
       const r = registos.find(x => x.id === id);
@@ -8182,14 +8293,19 @@
           animPelo: v('animPelo'), animPorte: v('animPorte'), animEstado: v('animEstado'), animVacina: v('animVacina'), animSinais: v('animSinais'),
           tutorNome: v('tutorNome').toLocaleUpperCase('pt-PT'), tutorTipoDoc: v('tutorTipoDoc'), tutorNumDoc: v('tutorNumDoc'),
           tutorContacto: v('tutorContacto'), tutorMorada: v('tutorMorada'), tutorLigadoId: tutorLigadoId,
+          animPapel: document.getElementById('boxMordedura').style.display === 'none' ? '' : v('animPapel'),
+          animOutroNome: document.getElementById('boxMordedura').style.display === 'none' ? '' : v('animOutroNome'),
+          animOutroId: document.getElementById('boxMordedura').style.display === 'none' ? null : animOutroId,
           // Campos de pessoa / morada / contactos / viatura ficam vazios
           dataNasc: '', idade: '', tipoDoc: '', cartaoProfEntidade: '', numDoc: '', validadeDoc: '', emissaoDoc: '',
           pai: '', mae: '', nif: '', niss: '', utente: '', profissao: '', situacaoProfissional: '', habilitacoes: '', estadoCivil: '',
           origemNat: '', paisNat: '', natDist: '', natConc: '', natFreg: '', naturalidade: '',
           mesmaMorada: '', morDist: '', morConc: '', morFreg: '', morRua: '', morPorta: '', morAndar: '', morCP: '', morada: '',
           contactos: [], contacto1: '', contacto2: '', email: '',
-          matricula: '', marca: '', modelo: '', cor: '', seguradora: '', apolice: '', condutorVeiculo: '', titularVeiculo: '',
-          tipoAssocVeiculo: '', numCartaConducao: '', observacoesVeiculo: ''
+          ...(document.getElementById('panelRegisto').classList.contains('anim-com-viatura') ? {} : {
+            matricula: '', marca: '', modelo: '', cor: '', seguradora: '', apolice: '', condutorVeiculo: '', titularVeiculo: '',
+            tipoAssocVeiculo: '', numCartaConducao: '', observacoesVeiculo: ''
+          })
         };
       }
       if (tipoIntervenienteAtual !== 'entidade') {
@@ -9159,6 +9275,12 @@
           r.animVacina ? `  - Vacina antirrábica: ${formatarDataPT(r.animVacina)}` : '',
           r.animSinais ? `  - Sinais particulares: ${r.animSinais}` : '',
           tutor ? `  - Tutor / Detentor: ${tutor}` : '',
+          r.animPapel ? `  - Papel na ocorrência: ${r.animPapel}` : '',
+          (r.animOutroNome || r.animOutroId) ? `  - Outro animal envolvido: ${(() => { const o = registos.find(x => x.id === r.animOutroId); return o ? [o.nome, o.animEspecie, o.animPapel ? `(${o.animPapel})` : ''].filter(Boolean).join(' ') : r.animOutroNome; })()}` : '',
+          r.matricula ? `  - Viatura: ${[r.matricula, [r.marca, r.modelo, r.cor].filter(Boolean).join(' ')].filter(Boolean).join(' — ')}` : '',
+          (r.seguradora || r.apolice) ? `  - Seguro da viatura: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
+          r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+          r.titularVeiculo ? `  - Titular / Proprietário da viatura: ${r.titularVeiculo}` : '',
           r.observacoes ? `  - Observações: ${r.observacoes}` : ''
         );
         return linhas.filter(Boolean).join('\n');
@@ -10062,6 +10184,12 @@
               ${linhaHist('Contacto do Tutor', r.tutorContacto)}
               ${linhaHist('Morada do Tutor', r.tutorMorada)}
               ${(() => { const l = r.tutorLigadoId != null ? registos.find(x => x.id === r.tutorLigadoId) : null; return l ? linhaHist('Tutor ligado ao registo de', escaparHtml(l.nome || 'Sem nome')) : ''; })()}
+              ${linhaHist('Papel na ocorrência', r.animPapel)}
+              ${(() => { const o = r.animOutroId != null ? registos.find(x => x.id === r.animOutroId) : null;
+                const outros = registos.filter(x => x.animOutroId === r.id);
+                const txt = [o ? [o.nome, o.animEspecie, o.animPapel ? `(${o.animPapel})` : ''].filter(Boolean).join(' ') : r.animOutroNome,
+                  ...outros.map(x => [x.nome, x.animEspecie, x.animPapel ? `(${x.animPapel})` : ''].filter(Boolean).join(' '))].filter(Boolean);
+                return txt.length ? linhaHist('Outro(s) animal(is) envolvido(s)', escaparHtml([...new Set(txt)].join('; '))) : ''; })()}
             ` : linhaHist('Qualidade', r.qualidade)}
             ${(r.tipoInterveniente || 'pessoa') === 'pessoa' && animaisDoTutor(r.id).length
               ? linhaHist('Tutor do(s) animal(is)', escaparHtml(animaisDoTutor(r.id).map(a => [a.nome, a.animEspecie].filter(Boolean).join(' — ')).join('; '))) : ''}
