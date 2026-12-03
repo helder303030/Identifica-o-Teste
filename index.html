@@ -5483,6 +5483,7 @@
       try { chave = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
       if (!chave) throw new Error('semchave');
       if (!navigator.onLine) throw new Error('semrede');
+      if (typeof traducaoNoLimite === 'function' && await traducaoNoLimite()) throw new Error('limite');
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 12000);
       try {
@@ -5722,7 +5723,8 @@
       const msgs = {
         semchave: 'Sem tradução: falta a chave do Google Tradutor (painel de administração).',
         semrede: 'Sem internet: não foi possível traduzir.',
-        chave: 'O Google não aceitou a chave. Confirme no painel de administração.'
+        chave: 'O Google não aceitou a chave. Confirme no painel de administração.',
+        limite: 'A tradução gratuita deste mês chegou ao limite. Volta a funcionar no dia 1 do próximo mês.'
       };
       const d = String((e && e.detalhe) || '');
       if (d) {
@@ -15634,6 +15636,7 @@
     const DATA_VERSAO = '02/12/2026';
     const NOVIDADES_VERSAO = [
       'Tradução: quando o Google recusa, a mensagem mostra a razão exata.',
+      'Tradução: para sozinha antes de passar o limite gratuito do mês (490 000 caracteres).',
       'Entrada com conta pessoal (utilizador e palavra-passe).',
       'Cada conta fica associada a um só telemóvel.',
       'Envio de sugestões e problemas diretamente na aplicação, com resposta do administrador.',
@@ -16955,6 +16958,26 @@
         caracteres: firebase.firestore.FieldValue.increment(Math.min(Math.round(n), 5000)),
         atualizado: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true }).catch(e => console.warn('Uso da tradução não registado', e));
+      fbDb.doc(`usoTraducaoTotal/${mes}`).set({
+        caracteres: firebase.firestore.FieldValue.increment(Math.min(Math.round(n), 5000)),
+        atualizado: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(e => console.warn('Total da tradução não registado', e));
+      if (totalTradCache.mes === mes) totalTradCache.valor += Math.round(n);
+    }
+    // Para a tradução antes de passar os 500 000 caracteres gratuitos do mês (todas as contas juntas)
+    const LIMITE_TRAD_BLOQUEIO = 490000;
+    let totalTradCache = { mes: '', valor: 0, quando: 0 };
+    async function traducaoNoLimite() {
+      const mes = mesAtualTrad();
+      if (fbDb && (totalTradCache.mes !== mes || Date.now() - totalTradCache.quando > 60000)) {
+        try {
+          const d = await comLimite(fbDb.doc(`usoTraducaoTotal/${mes}`).get(), 6000);
+          totalTradCache = { mes, valor: Number(d.exists && d.data().caracteres) || 0, quando: Date.now() };
+        } catch (_) {
+          if (totalTradCache.mes !== mes) return false;
+        }
+      }
+      return totalTradCache.mes === mes && totalTradCache.valor >= LIMITE_TRAD_BLOQUEIO;
     }
     async function carregarUsoTraducao() {
       const box = el('usoTradBox');
@@ -16970,7 +16993,7 @@
         box.innerHTML = `<strong>Uso este mês:</strong> ${fmt(total)} de ${fmt(LIMITE_TRAD_GRATIS)} caracteres gratuitos (${pct}%) · cerca de ${fmt(Math.round(total / 2500))} conversas
           <div style="height:8px; background:#e2e8f0; border-radius:99px; margin:6px 0; overflow:hidden;"><div style="height:100%; width:${pct}%; background:${cor};"></div></div>
           ${linhas.length ? linhas.map(r => `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${escaparHtml(r.utilizador || 'Conta sem nome')}</span><span>${fmt(r.caracteres)}</span></div>`).join('') : 'Ainda ninguém usou a conversa traduzida este mês.'}
-          <div style="margin-top:4px;">Conta só o que é traduzido pela app; o valor exato está no Google Cloud.</div>`;
+          <div style="margin-top:4px;">A tradução para sozinha aos ${fmt(LIMITE_TRAD_BLOQUEIO)} caracteres e volta no dia 1 do mês seguinte. Conta só o que é traduzido pela app; o valor exato está no Google Cloud.</div>`;
       } catch (_) {
         box.textContent = 'Não foi possível carregar o uso deste mês.';
       }
