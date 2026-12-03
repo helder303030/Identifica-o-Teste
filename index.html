@@ -2027,7 +2027,8 @@
         </div>
         <div class="field" data-cfg-field="numDoc">
           <label for="numDoc" data-label-key="numDoc">N.º do Documento / Document Number</label>
-          <input type="text" id="numDoc" class="req-state is-empty" data-req="numDoc" oninput="validarNumDoc(); avaliarCoresObrigatorios()" />
+          <input type="text" id="numDoc" class="req-state is-empty" data-req="numDoc" autocomplete="off" oninput="validarNumDoc(); avaliarCoresObrigatorios(); sugerirEmpresasGuardadas('numDoc')" onblur="setTimeout(() => fecharSugEmpresa('numDoc'), 200)" />
+          <div id="sugEmpresa_numDoc" class="street-suggestions"></div>
           <div id="numDocMsg" class="nif-status"></div>
         </div>
       </div>
@@ -5252,7 +5253,9 @@
       if (/MADEIRA|FUNCHAL|PORTO SANTO/.test(D)) distritos = ['Região Autónoma da Madeira'];
       else if (/ACORES|PONTA DELGADA|ANGRA|HORTA|MIGUEL|TERCEIRA|FAIAL|PICO/.test(D)) distritos = ['Região Autónoma dos Açores'];
       else {
-        const d = distritos.find(x => D.includes(normEmp(x)));
+        // Nome exato primeiro; senão a palavra inteira mais comprida ("Bragança" não é "Braga")
+        const d = distritos.find(x => normEmp(x) === D) ||
+          distritos.filter(x => (' ' + D + ' ').includes(' ' + normEmp(x) + ' ')).sort((x, y) => y.length - x.length)[0];
         if (d) distritos = [d];
       }
       let melhor = null;
@@ -5424,13 +5427,31 @@
       window.open(`https://www.racius.com/${slugRacius(nome)}/`, '_blank', 'noopener');
     }
     // ---------- Empresas já gravadas: sugerir ao escrever o nome ou o NIF-NIPC ----------
+    // Empresas (modo Empresa) ou pessoas (modo Pessoa) já gravadas, sem repetidos
     function empresasGuardadas() {
+      const ent = tipoIntervenienteAtual === 'entidade';
       const porChave = new Map();
       for (const r of registos) {
-        if (r.tipoInterveniente !== 'entidade' || !(r.nome || r.nif)) continue;
-        const chave = (r.nif || '').replace(/\D/g, '') || normEmp(r.nome);
+        if (r.tipoRegisto === 'profissional' || !r.nome) continue;
+        if ((r.tipoInterveniente === 'entidade') !== ent) continue;
+        const chave = (r.nif || '').replace(/\D/g, '') || (ent ? '' : normEmp(r.numDoc)) || normEmp(r.nome) + '|' + (r.dataNasc || '');
         const atual = porChave.get(chave);
-        if (!atual || String(r.dataISO || r.id || '') > String(atual.dataISO || atual.id || '')) porChave.set(chave, r);
+        if (!atual) { porChave.set(chave, r); continue; }
+        // Junta os registos da mesma pessoa/empresa: o mais recente manda, os antigos completam o que faltar
+        const novo = String(r.dataISO || r.id || '') > String(atual.dataISO || atual.id || '');
+        const [base, cima] = novo ? [atual, r] : [r, atual];
+        const junto = { ...base };
+        for (const [k, v] of Object.entries(cima)) {
+          if (v !== '' && v != null && !(Array.isArray(v) && !v.filter(Boolean).length) && !(k === 'morPorta' && String(v).trim() === 'N.º')) junto[k] = v;
+        }
+        // Morada e naturalidade vêm sempre inteiras do mesmo registo (não misturar partes)
+        const blocos = [['morDist', 'morConc', 'morFreg', 'morRua', 'morPorta', 'morAndar', 'morCP', 'mesmaMorada'],
+          ['origemNat', 'paisNat', 'natDist', 'natConc', 'natFreg']];
+        for (const bloco of blocos) {
+          const fonte = bloco.some(k => k !== 'mesmaMorada' && k !== 'origemNat' && cima[k] && !(k === 'morPorta' && String(cima[k]).trim() === 'N.º')) ? cima : base;
+          bloco.forEach(k => { junto[k] = fonte[k]; });
+        }
+        porChave.set(chave, junto);
       }
       return [...porChave.values()];
     }
@@ -5442,20 +5463,25 @@
     function sugerirEmpresasGuardadas(campo) {
       const box = document.getElementById(`sugEmpresa_${campo}`);
       if (!box) return;
-      if (tipoIntervenienteAtual !== 'entidade') { box.classList.remove('open'); return; }
+      const ent = tipoIntervenienteAtual === 'entidade';
+      if (campo === 'numDoc' && ent) { box.classList.remove('open'); return; }
       const valor = document.getElementById(campo).value.trim();
       const termo = campo === 'nif' ? valor.replace(/\D/g, '') : normEmp(valor);
       if (termo.length < 3) { box.classList.remove('open'); return; }
       const lista = empresasGuardadas().filter(r => campo === 'nif'
         ? (r.nif || '').replace(/\D/g, '').startsWith(termo)
+        : campo === 'numDoc' ? normEmp(r.numDoc).replace(/ /g, '').startsWith(termo.replace(/ /g, ''))
         : normEmp(r.nome).includes(termo));
-      // Não sugerir a própria empresa já preenchida
-      const exata = lista.length === 1 && (campo === 'nif' ? lista[0].nif === valor : normEmp(lista[0].nome) === termo);
+      // Não sugerir o próprio registo já preenchido
+      const exata = lista.length === 1 && (campo === 'nif' ? lista[0].nif === valor
+        : campo === 'numDoc' ? normEmp(lista[0].numDoc) === termo : normEmp(lista[0].nome) === termo);
       if (!lista.length || exata) { box.classList.remove('open'); return; }
       window._empSug = lista.slice(0, 6);
       box.innerHTML = window._empSug.map((r, i) => `
         <div class="street-sug-item" onmousedown="event.preventDefault(); escolherEmpresaGuardada(${i}, '${campo}')">
-          <span>${escaparHtml(r.nome || '(sem nome)')}${r.nif ? ` <small style="color:#64748b;">· ${escaparHtml(r.nif)}</small>` : ''}</span>
+          <span>${escaparHtml(r.nome || '(sem nome)')}${ent
+            ? (r.nif ? ` <small style="color:#64748b;">· ${escaparHtml(r.nif)}</small>` : '')
+            : ((r.dataNasc ? ` <small style="color:#64748b;">· ${escaparHtml(r.dataNasc.split('-').reverse().join('/'))}</small>` : '') + (r.numDoc ? ` <small style="color:#64748b;">· ${escaparHtml(r.numDoc)}</small>` : ''))}</span>
           <span class="street-sug-tag local">Gravada</span>
         </div>`).join('');
       box.classList.add('open');
@@ -5465,6 +5491,7 @@
       fecharSugEmpresa(campo);
       if (!r) return;
       empresaSugerida = r;
+      if (r.tipoInterveniente !== 'entidade') { mostrarPessoaGuardada(r); return; }
       const morada = [[r.morRua, r.morPorta && r.morPorta.trim() !== 'N.º' ? r.morPorta : '', r.morAndar].filter(Boolean).join(' '),
         r.morCP, r.morFreg, r.morConc].filter(Boolean).join(', ');
       const cts = (Array.isArray(r.contactos) ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
@@ -5473,15 +5500,81 @@
         ['Morada da sede', morada], ['Contacto', cts.join(', ')], ['Email', r.email]
       ].filter(x => x[1]);
       document.getElementById('empGuardadaTitulo').textContent = `Adicionar ${r.nome || 'esta empresa'}?`;
+      document.querySelector('#modalEmpresaGuardada p').textContent = 'Quer preencher com os dados já gravados desta empresa?';
       document.getElementById('empGuardadaCorpo').innerHTML = '<ul class="emp-dados">' +
         linhas.map(([k, v]) => `<li><b>${k}:</b> ${escaparHtml(v)}</li>`).join('') + '</ul>' +
         '<p class="col-nota">O representante, a qualidade e os dados da ocorrência não são alterados.</p>';
       document.getElementById('modalEmpresaGuardada').classList.add('open');
     }
+    function moradaTexto(r) {
+      return [[r.morRua, r.morPorta && r.morPorta.trim() !== 'N.º' ? r.morPorta : '', r.morAndar].filter(Boolean).join(' '),
+        r.morCP, r.morFreg, r.morConc].filter(Boolean).join(', ');
+    }
+    function mostrarPessoaGuardada(r) {
+      const data = d => d ? d.split('-').reverse().join('/') : '';
+      const nat = r.origemNat === 'ESTRANGEIRO' ? r.paisNat : [r.natFreg, r.natConc].filter(Boolean).join(', ');
+      const cts = (Array.isArray(r.contactos) ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
+      const linhas = [
+        ['Nome', r.nome], ['Data de nascimento', data(r.dataNasc)],
+        ['Documento', [r.tipoDoc, r.numDoc].filter(Boolean).join(' ') + (r.validadeDoc ? ` (válido até ${data(r.validadeDoc)})` : '')],
+        ['NIF', r.nif], ['Pai', r.pai], ['Mãe', r.mae], ['Naturalidade', nat],
+        ['Morada', r.mesmaMorada === 'SIM' ? 'A mesma do local da ocorrência (registo anterior)' : moradaTexto(r)],
+        ['Contacto', cts.join(', ')], ['Email', r.email], ['Profissão', r.profissao]
+      ].filter(x => x[1]);
+      document.getElementById('empGuardadaTitulo').textContent = `Adicionar ${r.nome}?`;
+      document.querySelector('#modalEmpresaGuardada p').textContent = 'Quer preencher com os dados já gravados desta pessoa?';
+      document.getElementById('empGuardadaCorpo').innerHTML = '<ul class="emp-dados">' +
+        linhas.map(([k, v]) => `<li><b>${k}:</b> ${escaparHtml(v)}</li>`).join('') + '</ul>' +
+        '<p class="col-nota">A qualidade, a ocorrência, o veículo e as observações não são alterados. Confirme se a morada, o documento e os contactos continuam atuais.</p>';
+      document.getElementById('modalEmpresaGuardada').classList.add('open');
+    }
+    async function preencherPessoaGuardada(r) {
+      document.getElementById('nome').value = r.nome || '';
+      document.getElementById('dataNasc').value = r.dataNasc || '';
+      calcularIdade();
+      await definirSeletorOuManual('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'manWrapTipoDoc', r.tipoDoc || '');
+      document.getElementById('cartaoProfEntidade').value = r.cartaoProfEntidade || '';
+      atualizarCampoExtraCartaoProf();
+      document.getElementById('numDoc').value = r.numDoc || '';
+      document.getElementById('validadeDoc').value = r.validadeDoc || '';
+      document.getElementById('emissaoDoc').value = r.emissaoDoc || '';
+      document.getElementById('pai').value = r.pai || '';
+      document.getElementById('mae').value = r.mae || '';
+      document.getElementById('nif').value = r.nif || '';
+      validarNIF();
+      validarNumDoc();
+      document.getElementById('niss').value = r.niss || '';
+      document.getElementById('utente').value = r.utente || '';
+      document.getElementById('profissao').value = r.profissao || '';
+      await definirSeletorOuManual('situacaoProfSelect', 'situacaoProfManual', 'wrapSituacaoProf', 'manWrapSituacaoProf', r.situacaoProfissional || '');
+      await definirSeletorOuManual('habilitacoesSelect', 'habilitacoesManual', 'wrapHabilitacoes', 'manWrapHabilitacoes', r.habilitacoes || '');
+      await definirSeletorOuManual('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'manWrapEstadoCivil', r.estadoCivil || '');
+      document.getElementById('origemNat').value = r.origemNat || 'PT';
+      alternarNaturalidade();
+      if (r.origemNat === 'ESTRANGEIRO') document.getElementById('paisNat').value = r.paisNat || '';
+      else await definirGeo('nat', r.natDist || '', r.natConc || '', r.natFreg || '');
+      // Morada: "a mesma da ocorrência" era de outra ocorrência, por isso passa para os dados escritos
+      escolhaMesmaMorada = 'NAO';
+      document.getElementById('bolinhaSim').classList.remove('selected');
+      document.getElementById('bolinhaNao').classList.add('selected');
+      document.getElementById('caixaMesmaMorada').classList.add('is-filled');
+      await definirGeo('mor', r.morDist || '', r.morConc || '', r.morFreg || '');
+      document.getElementById('morRua').value = r.morRua || '';
+      document.getElementById('morPorta').value = r.morPorta || 'N.º ';
+      definirAndarFraçãoTexto('mor', r.morAndar || '');
+      document.getElementById('morCP').value = r.morCP || '';
+      formatarCP('morCP');
+      const cts = (Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
+      renderizarContactosDinamicos(cts.length ? cts : ['']);
+      document.getElementById('email').value = r.email || '';
+      avaliarCoresObrigatorios();
+      mostrarToast('Dados da pessoa preenchidos. Confirme se continuam atuais.', 4000);
+    }
     async function confirmarEmpresaGuardada() {
       const r = empresaSugerida;
       document.getElementById('modalEmpresaGuardada').classList.remove('open');
       if (!r) return;
+      if (r.tipoInterveniente !== 'entidade') { await preencherPessoaGuardada(r); return; }
       await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
       document.getElementById('nome').value = r.nome || '';
       document.getElementById('nif').value = r.nif || '';
@@ -12288,7 +12381,7 @@
       'Botões de letras (A–E e s/n) no N.º de porta.',
       'Lista oficial completa de concelhos e freguesias (CAOP 2025).',
       'Freguesia escolhida pelo código postal e janela com o que foi (e não foi) preenchido.',
-      'Empresas já gravadas aparecem como sugestão ao escrever o nome ou o NIF-NIPC.'
+      'Empresas e pessoas já gravadas aparecem como sugestão ao escrever o nome, o NIF ou o n.º do documento.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
