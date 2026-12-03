@@ -3083,7 +3083,7 @@
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
-        <p style="font-size:0.82rem; color:#64748b; margin:0 0 10px;">Estas perguntas são usadas na ficha LTE de suspeitos dos 12 aos 16 anos à data da ocorrência (até às 23h59 da véspera do 16.º aniversário). Os registos já gravados guardam as perguntas tal como estavam.</p>
+        <p style="font-size:0.82rem; color:#64748b; margin:0 0 10px;">Estas perguntas são usadas na ficha LTE de suspeitos dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba (à data da ocorrência). Os registos já gravados guardam as perguntas tal como estavam.</p>
         <div id="lteCfgLista"></div>
         <div class="field" style="margin-top:10px;">
           <label for="lteCfgNova">Nova pergunta</label>
@@ -7612,9 +7612,26 @@
       if ((+r[2]) < (+n[2]) || ((+r[2]) === (+n[2]) && (+r[3]) < (+n[3]))) a--;
       return a;
     }
-    function idadeLTE() {
-      const ref = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
-      return idadeNaData(document.getElementById('dataNasc').value, ref);
+    // Para a LTE, a idade só se completa quando o dia de aniversário acaba (conta-se pelo dia anterior)
+    function diaAnteriorISO(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+      if (!m) return '';
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      d.setUTCDate(d.getUTCDate() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+    function estadoIdadeLTE(nascISO, ocoISO, rotuloRef = 'à data da ocorrência') {
+      const ref = ocoISO || obterDataHojeISO();
+      const idade = idadeNaData(nascISO, ref);
+      if (idade === null) return { idade: null, dentro: false, texto: 'Atenção: falta a data de nascimento para confirmar a idade (12 aos 16 anos).' };
+      const legal = idadeNaData(nascISO, diaAnteriorISO(ref));
+      const dentro = legal >= 12 && legal < 16;
+      let texto;
+      if (dentro && idade === 16) texto = `Faz 16 anos neste dia — ainda se aplica a LTE (só completa os 16 quando o dia de aniversário acaba).`;
+      else if (dentro) texto = `Menor com ${idade} anos ${rotuloRef} — aplica-se a Lei Tutelar Educativa.`;
+      else if (idade === 12) texto = `Faz 12 anos neste dia — a LTE só se aplica a partir do dia seguinte.`;
+      else texto = `Atenção: tem ${idade} anos ${rotuloRef}. A LTE aplica-se ${'dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba'}.`;
+      return { idade, dentro, texto };
     }
     function respostasLTENoEcra(boxId = 'ltePerguntas') {
       return Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).map(div => {
@@ -7658,21 +7675,22 @@
     function cartaoLTEVisivel() {
       return document.getElementById('cardLTE').style.display !== 'none';
     }
-    // A LTE aplica-se a suspeitos dos 12 aos 16 anos (até às 23h59 da véspera do 16.º aniversário)
-    function lteAplicavelDados(nascISO, ocoISO, qualidade) {
-      const idade = idadeNaData(nascISO, ocoISO || obterDataHojeISO());
-      return { idade, aplica: idade !== null && idade >= 12 && idade < 16 && qualidade === 'Suspeito' };
+    // A LTE aplica-se a suspeitos dos 12 aos 16 anos — o dia do 16.º aniversário ainda conta; só completa os 16 quando esse dia acaba
+    function lteAplicavelDados(nascISO, ocoISO, qualidade, rotuloRef) {
+      const e = estadoIdadeLTE(nascISO, ocoISO, rotuloRef);
+      return { ...e, aplica: e.dentro && qualidade === 'Suspeito' };
     }
     function lteAplicavel() {
       if (tipoIntervenienteAtual !== 'pessoa') return { idade: null, aplica: false };
-      return lteAplicavelDados(document.getElementById('dataNasc').value, document.getElementById('dataOcorrencia').value, document.getElementById('qualidade').value);
+      return lteAplicavelDados(document.getElementById('dataNasc').value, document.getElementById('dataOcorrencia').value, document.getElementById('qualidade').value,
+        document.getElementById('dataOcorrencia').value ? 'à data da ocorrência' : 'hoje');
     }
     function atualizarCartaoLTE() {
       const card = document.getElementById('cardLTE');
       const btn = document.getElementById('btnAbrirLTE');
       if (!card) return;
       const pessoa = tipoIntervenienteAtual === 'pessoa';
-      const { idade, aplica } = lteAplicavel();
+      const { idade, aplica, dentro, texto } = lteAplicavel();
       const temRespostas = respostasLTENoEcra().some(x => x.r);
       const mostrar = pessoa && (lteManual || temRespostas);
       const estava = cartaoLTEVisivel();
@@ -7681,11 +7699,8 @@
       document.getElementById('btnFecharLTEManual').style.display = mostrar && !temRespostas ? '' : 'none';
       const refTxt = document.getElementById('dataOcorrencia').value ? 'à data da ocorrência' : 'hoje';
       const qual = document.getElementById('qualidade').value;
-      let nota;
-      if (aplica) nota = `Suspeito com ${idade} anos ${refTxt} — aplica-se a Lei Tutelar Educativa.`;
-      else if (idade === null) nota = 'Atenção: falta a data de nascimento para confirmar a idade (12 aos 16 anos).';
-      else if (idade < 12 || idade >= 16) nota = `Atenção: tem ${idade} anos ${refTxt}. A LTE aplica-se dos 12 aos 16 anos (até às 23h59 da véspera do 16.º aniversário).`;
-      else nota = `Atenção: a LTE aplica-se a suspeitos — a qualidade está como "${qual || 'sem qualidade'}".`;
+      let nota = texto;
+      if (dentro && !aplica) nota = `Atenção: a LTE aplica-se a suspeitos — a qualidade está como "${qual || 'sem qualidade'}".`;
       document.getElementById('lteNota').textContent = nota;
       if (mostrar && !estava) {
         if (!document.querySelector('#ltePerguntas .lte-pergunta')) renderizarPerguntasLTE([]);
@@ -7699,7 +7714,7 @@
     }
     function mostrarAvisoLTE() {
       const { idade } = lteAplicavel();
-      document.getElementById('lteAvisoTexto').textContent = `Está a gravar um menor com ${idade} anos como Suspeito. Deseja preencher a ficha da Lei Tutelar Educativa?`;
+      document.getElementById('lteAvisoTexto').textContent = `Está a gravar um menor com ${idade} anos (à data da ocorrência) como Suspeito. Deseja preencher a ficha da Lei Tutelar Educativa?`;
       document.getElementById('modalLTEAviso').classList.add('open');
     }
     function lteAvisoPreencher() {
@@ -7721,12 +7736,9 @@
     }
     function fecharFichaLTE() { document.getElementById('modalFichaLTE').classList.remove('open'); }
     function atualizarNotaFichaLTE() {
-      const idade = idadeNaData(document.getElementById('lteFichaNasc').value, document.getElementById('lteFichaOco').value || obterDataHojeISO());
+      const nasc = document.getElementById('lteFichaNasc').value;
       const nota = document.getElementById('lteFichaNota');
-      if (idade === null) { nota.textContent = ''; return; }
-      nota.textContent = idade >= 12 && idade < 16
-        ? `Menor com ${idade} anos à data da ocorrência — aplica-se a LTE.`
-        : `Atenção: tem ${idade} anos à data da ocorrência. A LTE aplica-se dos 12 aos 16 anos (até às 23h59 da véspera do 16.º aniversário).`;
+      nota.textContent = nasc ? estadoIdadeLTE(nasc, document.getElementById('lteFichaOco').value).texto : '';
     }
     function gravarFichaLTE() {
       const nome = document.getElementById('lteFichaNome').value.trim().toLocaleUpperCase('pt-PT');
