@@ -5303,12 +5303,17 @@
         feitos.push(['distrito', geo.c ? 'concelho' : '', geo.f ? 'freguesia' : ''].filter(Boolean).join('/'));
       }
       let rua = ruaNum, porta = '', resto = '';
-      const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?º?\s*)?(\d+(?:\s?[A-Za-z](?![\/A-Za-z.]))?(?:[-\/]\d+[A-Za-z]?)?)(?:[\s,]+(.*))?$/);
+      // Aceita "Nº 7 A", "n.º 7", "18-A", "18-20" e também "18-Linhó-…" (localidade colada com hífen)
+      const mNum = ruaNum.match(/^(.*?[A-Za-zÀ-ú.])[\s,]+(?:N\.?\s*[º°o]?\.?\s*)?(\d+(?:\s?[A-Za-z](?![\/A-Za-zÀ-ú.]))?(?:-[A-Za-z](?![A-Za-zÀ-ú]))?(?:[-\/]\d+[A-Za-z]?)?)(?:(?:\s*[,\-–]\s*|\s+)(.*))?$/i);
       if (mNum) { rua = mNum[1]; porta = mNum[2].replace(/\s+/g, ''); resto = (mNum[3] || '').trim(); }
       if (resto && /\d|\b(ESQ|DTO?|DIR|FRT|FTE|TRS|RC|R\/C|CV|CAVE|ANDAR|LOJA|FRENTE|TR[AÁ]S|ESQUERDO|DIREITO)\b/i.test(resto)) {
         const r = resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
         definirAndarFraçãoTexto('mor', r);
         feitos.push('andar');
+      }
+      if (resto && geo && geo.c && !lerGeo('mor', 'freguesia')) {
+        const f = freguesiaPelaPista('mor', resto);
+        if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
       }
       if (rua) { document.getElementById('morRua').value = arrumarRua(rua); feitos.push('rua'); }
       if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
@@ -5356,6 +5361,23 @@
         (faltam.length ? ` ⚠ Não preenchido: ${juntarLista(faltam)} — escolha ou escreva à mão.` : ' Confirme a morada.');
       return { ok, faltam, texto };
     }
+    // A morada às vezes traz o nome da freguesia (ex.: "18-Linhó-S.pedro de Penaferrim")
+    function freguesiaPelaPista(prefix, texto) {
+      const dist = lerGeo(prefix, 'distrito'), conc = lerGeo(prefix, 'concelho');
+      const lista = (GEO_PT[dist] || {})[conc];
+      if (!lista) return '';
+      const norm = t => normalizarTextoGeo(String(t).replace(/\bS\.\s*/gi, 'São ').replace(/\bSta\.?\s/gi, 'Santa ').replace(/\bSto\.?\s/gi, 'Santo ')).replace(/\s+/g, ' ').trim();
+      const listaN = lista.map(f => ({ f, n: norm(f) }));
+      const partes = String(texto).split(/\s*[-–,]\s*/).map(norm).filter(x => x.length > 3);
+      for (const p of partes) {
+        const igual = listaN.find(x => x.n === p);
+        if (igual) return igual.f;
+        const esc = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const contem = listaN.filter(x => new RegExp(`(^|[ ,(])${esc}($|[ ,)])`).test(x.n));
+        if (contem.length === 1) return contem[0].f;
+      }
+      return '';
+    }
     async function terminarColagemMorada(origem, feitos, geo) {
       avaliarCoresObrigatorios();
       const info = document.getElementById('nipcConsultaInfo');
@@ -5395,7 +5417,7 @@
     }
     async function colarRacius(texto, info) {
       const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const iNif = linhas.findIndex((l, i) => (/^NIF$/i.test(l) && /^\d{9}$/.test(linhas[i + 1] || '')) || /^NIF\s+\d{9}$/i.test(l));
+      const iNif = linhas.findIndex((l, i) => (/^NIF$/i.test(l) && /^\d{9}$/.test(linhas[i + 1] || '')) || /^NIF\s*\d{9}$/i.test(l));
       const nif = iNif >= 0 ? (linhas[iNif].match(/\d{9}/) || [linhas[iNif + 1]])[0] : '';
       const nome = iNif > 0 ? linhas[iNif - 1] : '';
       const iMor = linhas.findIndex(l => /^Morada$/i.test(l));
