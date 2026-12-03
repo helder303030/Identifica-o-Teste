@@ -384,6 +384,22 @@
     #panelRegisto:not(.modo-entidade) .so-entidade { display: none !important; }
     #panelRegisto.modo-entidade .so-pessoa { display: none !important; }
     #panelRegisto.modo-entidade .row-3 { grid-template-columns: 1fr; }
+    .ajuda-emp { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 12px; padding: 10px; margin: -2px 0 14px; }
+    .ajuda-emp-titulo { font-weight: 800; font-size: 0.9rem; color: #1e3a8a; }
+    .ajuda-emp-titulo small { font-weight: 600; color: #64748b; }
+    .ajuda-emp-sub { font-size: 0.76rem; color: #334155; margin: 4px 0 8px; line-height: 1.35; }
+    .ajuda-emp-passo { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 7px 8px; margin-bottom: 6px; }
+    .ajuda-emp-num { flex: 0 0 26px; height: 26px; border-radius: 50%; background: #1d4ed8; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+    .ajuda-emp-passo.feito .ajuda-emp-num { background: #16a34a; font-size: 0; }
+    .ajuda-emp-passo.feito .ajuda-emp-num::after { content: '✓'; font-size: 0.9rem; }
+    .ajuda-emp-txt { flex: 1 1 auto; min-width: 0; font-size: 0.84rem; color: #0f172a; line-height: 1.2; }
+    .ajuda-emp-txt small { display: block; font-size: 0.72rem; color: #64748b; font-weight: 600; }
+    .ajuda-emp-passo .btn { width: auto; flex: 0 0 auto; }
+    .ajuda-emp-colar { width: 100%; padding: 11px; font-size: 0.95rem; margin-top: 2px; }
+    .ajuda-emp-info { font-size: 0.76rem; color: #334155; margin-top: 6px; }
+    .ajuda-emp-info:empty { display: none; }
+    .ajuda-emp-mais { margin-top: 6px; font-size: 0.78rem; color: #475569; }
+    .ajuda-emp-mais summary { cursor: pointer; font-weight: 700; }
     .ent-rep-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
     .ent-rep-titulo { font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 8px; }
     .ent-rep-titulo small { font-weight: 600; color: #64748b; }
@@ -1936,9 +1952,28 @@
       </div>
 
       <div id="lugarNifEntidade"></div>
-      <div class="so-entidade" style="display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px;">
-        <button type="button" id="btnPreencherNIPC" class="btn btn-primary btn-sm" style="width:auto;" onclick="preencherPorNIPC()">⚡ Preencher pelo NIPC</button>
-        <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+      <div class="so-entidade ajuda-emp">
+        <div class="ajuda-emp-titulo">⚡ Preencher os dados da empresa <small>(opcional)</small></div>
+        <div class="ajuda-emp-sub">Escreva o NIPC acima e siga os passos. Em cada página que abrir: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b>, volte aqui e carregue em <b>Colar</b>.</div>
+        <div class="ajuda-emp-passo" id="passoSicae">
+          <span class="ajuda-emp-num">1</span>
+          <div class="ajuda-emp-txt"><b>Denominação e CAE</b><small>Registo oficial (SICAE)</small></div>
+          <button type="button" class="btn btn-accent btn-sm" onclick="consultarSICAE()">Abrir SICAE</button>
+        </div>
+        <div class="ajuda-emp-passo" id="passoRacius">
+          <span class="ajuda-emp-num">2</span>
+          <div class="ajuda-emp-txt"><b>Morada da sede</b><small>Racius (precisa da denominação)</small></div>
+          <button type="button" class="btn btn-accent btn-sm" onclick="abrirRacius()">Abrir Racius</button>
+        </div>
+        <button type="button" class="btn btn-success ajuda-emp-colar" onclick="colarDoSICAE()">📋 Colar o que copiei</button>
+        <div id="nipcConsultaInfo" class="ajuda-emp-info"></div>
+        <details class="ajuda-emp-mais">
+          <summary>Outras opções</summary>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" id="btnPreencherNIPC" class="btn btn-neutral btn-sm" style="width:auto;" onclick="preencherPorNIPC()">Abrir NIF.pt</button>
+            <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+          </div>
+        </details>
       </div>
 
       <div class="field" data-cfg-field="nome">
@@ -2021,12 +2056,6 @@
         <div class="field">
           <label for="entCae">CAE / Atividade Principal — Main Activity</label>
           <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="consultarSICAE()">🏛️ CAE no SICAE</button>
-            <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar (SICAE / Racius / NIF.pt)</button>
-            <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirRacius()">🏢 Morada na Racius</button>
-          </div>
-          <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
         </div>
 
         <div class="ent-rep-box">
@@ -4908,13 +4937,14 @@
       repLigadoId = null;
       atualizarRepLigado();
       const ni = document.getElementById('nipcConsultaInfo'); if (ni) ni.textContent = '';
+      ['passoSicae', 'passoRacius'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('feito'); });
     }
     // ---------- Consulta automática no NIF.pt ----------
     const CH_NIFPT_CHAVE = 'sip_nifpt_chave';
     const CH_NIFPT_CACHE = 'sip_nifpt_cache';
     const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
     function abrirPaginaNIFpt(nipc, motivo) {
-      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar.';
+      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar o que copiei.';
       mostrarToast(motivo);
       window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
     }
@@ -4997,7 +5027,7 @@
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       if (nipc.length !== 9) { mostrarToast('Escreva primeiro o NIPC (9 algarismos).'); return; }
       document.getElementById('nipcConsultaInfo').textContent =
-        'No SICAE: toque sem largar no texto → "Selecionar tudo" → "Copiar". Depois volte aqui e carregue em 📋 Colar.';
+        'Passo 1 aberto (SICAE): "Selecionar tudo" → "Copiar", volte e carregue em 📋 Colar o que copiei.';
       window.open(`http://www.sicae.pt/Detalhe.aspx?NIPC=${nipc}`, '_blank', 'noopener');
     }
 
@@ -5078,8 +5108,9 @@
         const nome = mNome[1].trim().toLocaleUpperCase('pt-PT');
         if (!nomeEl.value.trim() || nomeEl.value.trim() === nome) { nomeEl.value = nome; feitos.push('denominação'); }
       }
+      if (feitos.length) document.getElementById('passoSicae').classList.add('feito');
       document.getElementById('nipcConsultaInfo').textContent = feitos.length
-        ? `Preenchido do SICAE: ${feitos.join(', ')}. Confirme os dados.`
+        ? `✓ Passo 1 feito — preenchido do SICAE: ${feitos.join(', ')}. Agora o passo 2 (morada).`
         : 'Os campos já estavam preenchidos.';
       avaliarCoresObrigatorios();
       mostrarToast(feitos.length ? 'Dados do SICAE colados!' : 'Nada para preencher.');
@@ -5097,7 +5128,7 @@
       if (!base) base = normEmp(nome);
       const slug = base.replace(/ /g, '-');
       document.getElementById('nipcConsultaInfo').textContent =
-        'No Empresite: "Selecionar tudo" → "Copiar" e depois carregue em 📋 Colar. Se abrir outra empresa ou "não encontrado", pesquise o nome na caixa "Pesquisar" do Empresite.';
+        'No Empresite: "Selecionar tudo" → "Copiar" e depois carregue em 📋 Colar o que copiei. Se abrir outra empresa ou "não encontrado", pesquise o nome na caixa "Pesquisar" do Empresite.';
       window.open(`https://empresite.jornaldenegocios.pt/${encodeURIComponent(slug)}.html`, '_blank', 'noopener');
     }
     const ABREV_RUA = { R: 'Rua', RUA: 'Rua', AV: 'Avenida', AVE: 'Avenida', AVENIDA: 'Avenida', CAM: 'Caminho', TV: 'Travessa', TRAV: 'Travessa', LG: 'Largo', PC: 'Praça', PCA: 'Praça', PR: 'Praça', ESTR: 'Estrada', EST: 'Estrada', URB: 'Urbanização', BC: 'Beco', AL: 'Alameda', CALC: 'Calçada', QTA: 'Quinta', BR: 'Bairro', BAIRRO: 'Bairro', ZI: 'Zona Industrial', LUG: 'Lugar', LGR: 'Lugar', PQ: 'Parque', RTA: 'Rotunda', EN: 'EN', ER: 'ER' };
@@ -5208,9 +5239,10 @@
 
     function terminarColagemMorada(origem, feitos, geo) {
       avaliarCoresObrigatorios();
+      if (feitos.length) document.getElementById('passoRacius').classList.add('feito');
       const avisoGeo = geo && geo.c && geo.f ? '' : (geo && geo.c ? ' Escolha a freguesia.' : ' Confirme o concelho/freguesia (não foi possível escolher tudo sozinho).');
       document.getElementById('nipcConsultaInfo').textContent = feitos.length
-        ? `Preenchido da ${origem === 'Empresite' ? 'página do Empresite' : origem}: ${feitos.join(', ')}. Confirme a morada.${avisoGeo}`
+        ? `✓ Passo 2 feito — preenchido da ${origem === 'Empresite' ? 'página do Empresite' : origem}: ${feitos.join(', ')}. Confirme a morada.${avisoGeo}`
         : 'Não encontrei dados para preencher.';
       mostrarToast(feitos.length ? `Dados da ${origem} colados!` : 'Nada para preencher.');
     }
@@ -5223,7 +5255,7 @@
       const nome = (document.getElementById('nome').value || '').trim();
       if (!nome) { mostrarToast('Preencha primeiro a Denominação (por exemplo com o SICAE).'); return; }
       document.getElementById('nipcConsultaInfo').textContent =
-        'Na Racius: "Selecionar tudo" → "Copiar" e depois carregue em 📋 Colar. Se a página não for da empresa, escreva o NIPC na pesquisa da Racius.';
+        'Passo 2 aberto (Racius): "Selecionar tudo" → "Copiar", volte e carregue em 📋 Colar o que copiei. Se não for a empresa certa, escreva o NIPC na pesquisa da Racius.';
       window.open(`https://www.racius.com/${slugRacius(nome)}/`, '_blank', 'noopener');
     }
     async function colarRacius(texto, info) {
