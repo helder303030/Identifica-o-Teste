@@ -439,6 +439,7 @@
     .form-opcoes { display: flex; flex-direction: column; gap: 6px; }
     .form-opcoes button { text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); font-size: 0.84rem; line-height: 1.3; }
     .form-opcoes button.sel-esc { background: var(--form-cor, #1d4ed8); border-color: var(--form-cor, #1d4ed8); color: #fff; font-weight: 700; }
+    .form-obrig { color: #dc2626; font-weight: 800; }
     .form-extra-lbl { display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 8px 0 3px; }
     .lte-pergunta textarea { width: 100%; }
     .lte-sn button.sel-ns { background: #64748b; border-color: #64748b; color: #fff; }
@@ -7849,6 +7850,7 @@
         const fo = div.querySelector('textarea.form-fontes'), ob = div.querySelector('textarea.form-obs');
         if (fo) { x.temFontes = true; x.fontes = fo.value.trim(); }
         if (ob) { x.temObs = true; x.obs = ob.value.trim(); }
+        if (div.dataset.obrig === '0') x.opcional = true;
         if (div.dataset.peso) x.peso = Number(div.dataset.peso) || 0;
         if (div.dataset.critica === '1') x.critica = true;
         return x;
@@ -7879,7 +7881,7 @@
         if (q.obs) corpo += `<label class="form-extra-lbl">Observações</label><textarea class="form-obs" rows="2">${escaparHtml(ant.obs || '')}</textarea>`;
         const extra = (risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '') +
           (tipo === 'escolha' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '');
-        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
+        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}" data-obrig="${q.opcional ? 0 : 1}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.opcional ? '' : '<span class="form-obrig"> *</span>'}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
       }).join('');
       atualizarContadoresForm();
     }
@@ -7997,7 +7999,7 @@
         const resp = r && Array.isArray(r[f]) ? r[f] : null;
         if (resp && resp.length) {
           // Ao editar: as perguntas tal como foram gravadas, mais as novas que entretanto foram acrescentadas
-          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcoes: x.opcoes, fontes: !!x.temFontes, obs: !!x.temObs }));
+          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, fontes: !!x.temFontes, obs: !!x.temObs }));
           const novas = cfgForm(f).perguntas.filter(q => !doRegisto.some(d => d.texto === q.texto));
           estadoForm[f].perguntasRegisto = doRegisto.concat(novas);
           renderizarPerguntasForm(f, resp, 'formPerg_' + f, estadoForm[f].perguntasRegisto);
@@ -8006,6 +8008,25 @@
         }
       });
       atualizarCartoesForm();
+    }
+
+    // Perguntas obrigatórias por responder numa ficha
+    function faltasForm(boxId) {
+      return Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).filter(div => {
+        if (div.dataset.obrig === '0') return false;
+        if (div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao, .lte-sn button.sel-ns, .form-opcoes button.sel-esc')) return false;
+        const t = div.querySelector('textarea.form-resp');
+        return !(t && t.value.trim());
+      }).map(div => div.dataset.p);
+    }
+    function faltasFormsAbertos() {
+      const out = [];
+      IDS_FORM.forEach(f => {
+        if (!cartaoFormVisivel(f)) return;
+        const F = FORMULARIOS[f];
+        faltasForm('formPerg_' + f).forEach(p => out.push(`${F.icone} Ficha ${F.curto} — ${p}`));
+      });
+      return out;
     }
 
     // ---------- aviso ao gravar ----------
@@ -8080,6 +8101,7 @@
 
     // ---------- botão "📋 Formulários": ficha sem identificação completa ----------
     let fichaFormAtual = null;
+    let gravarFichaComFaltas = false;
     function abrirEscolherFormulario() { document.getElementById('modalFormularios').classList.add('open'); }
     function elegivelForm(f, r) {
       if (r.tipoRegisto === 'profissional' || (r.tipoInterveniente || 'pessoa') !== 'pessoa') return false;
@@ -8129,6 +8151,14 @@
       const resp = respostasForm('fichaFormPerg');
       if (!nome) { mostrarToast(`Escreva o nome ${f === 'lte' ? 'do menor' : 'da vítima'}.`); document.getElementById('fichaFormNome').focus(); return; }
       if (!resp.some(x => x.r)) { mostrarToast('Responda a pelo menos uma pergunta.'); return; }
+      const faltam = faltasForm('fichaFormPerg');
+      if (faltam.length && !gravarFichaComFaltas) {
+        abrirModalConfirmar(`Faltam ${faltam.length} resposta(s) obrigatória(s)`,
+          'Ainda não respondeu a: ' + faltam.join(' · ') + '. Quer gravar mesmo assim?',
+          'Gravar mesmo assim', () => { gravarFichaComFaltas = true; gravarFichaForm(); });
+        return;
+      }
+      gravarFichaComFaltas = false;
       const idade = idadeNaData(nasc, obterDataHojeISO());
       const vazio = {};
       ['npp', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia',
@@ -8179,6 +8209,7 @@
               <select onchange="editarPerguntaForm(${i}, 'tipo', this.value)">
                 ${Object.entries(TIPOS_RESPOSTA).map(([k, n]) => `<option value="${k}" ${tipoValido(q.tipo) === k ? 'selected' : ''}>${n}</option>`).join('')}
               </select>
+              <label style="font-size:0.8rem;"><input type="checkbox" ${q.opcional ? '' : 'checked'} onchange="editarPerguntaForm(${i}, 'obrigatoria', this.checked)"> Obrigatória</label>
               <label style="font-size:0.8rem;"><input type="checkbox" ${q.fontes ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'fontes', this.checked)"> Fontes</label>
               <label style="font-size:0.8rem;"><input type="checkbox" ${q.obs ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'obs', this.checked)"> Observações</label>
               ${F.risco ? `<label style="font-size:0.8rem;">Pontos se "Sim" <input type="number" min="0" step="1" value="${Number(q.peso) || 0}" style="width:60px;" onchange="editarPerguntaForm(${i}, 'peso', this.value)"></label>
@@ -8232,6 +8263,7 @@
       else if (campo === 'peso') q.peso = Math.max(0, Number(valor) || 0);
       else if (campo === 'critica') q.critica = !!valor;
       else if (campo === 'fontes') q.fontes = !!valor;
+      else if (campo === 'obrigatoria') { if (valor) delete q.opcional; else q.opcional = true; }
       else if (campo === 'obs') q.obs = !!valor;
       else if (campo === 'opcoes') q.opcoes = String(valor || '').split('\n').map(x => x.trim()).filter(Boolean);
       else q.tipo = valor;
@@ -9313,6 +9345,7 @@
       if (fichaEmFalta) { mostrarAvisoForm(fichaEmFalta); return; }
       const d = recolherDados();
       const faltas = calcularFaltas(d);
+      if (d.tipoInterveniente === 'pessoa') faltas.push(...faltasFormsAbertos());
       if (faltas.length > 0) {
         pendenteFaltas = d;
         document.getElementById('ulFaltas').innerHTML = faltas
