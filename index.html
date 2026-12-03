@@ -446,9 +446,17 @@
     .form-critica { font-size: 0.68rem; font-weight: 700; background: #fee2e2; color: #b91c1c; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
     .form-risco-caixa { margin-top: 10px; border-radius: 10px; color: #fff; font-weight: 800; text-align: center; padding: 10px; font-size: 0.95rem; }
     .form-risco-caixa small { display: block; font-weight: 600; font-size: 0.75rem; opacity: 0.9; }
-    .btn-form { width: 100%; margin-bottom: 10px; color: var(--form-cor); background: var(--form-claro); border: 1px solid var(--form-borda); font-weight: 700; }
+    /* Botão "Preencher ficha": cor viva e a piscar, para não passar despercebido */
+    .btn-form { display: block; width: 100% !important; margin: 4px 0 14px; padding: 16px 10px !important; font-size: 1.05rem !important; font-weight: 800; color: #fff !important;
+      background: var(--form-vivo, var(--form-cor)) !important; border: 2px solid #fff; border-radius: 12px; letter-spacing: 0.3px;
+      box-shadow: 0 0 0 0 var(--form-vivo, var(--form-cor)); animation: formPiscar 1.1s ease-in-out infinite; }
+    .btn-form::after { content: ' 👈'; }
+    @keyframes formPiscar {
+      0%, 100% { box-shadow: 0 0 0 0 var(--form-vivo); filter: brightness(1); transform: scale(1); }
+      50% { box-shadow: 0 0 0 8px transparent, 0 0 18px 4px var(--form-vivo); filter: brightness(1.25); transform: scale(1.02); }
+    }
+    .act-btn-form.pendente { background: var(--form-vivo) !important; color: #fff !important; border: 2px solid #fff !important; animation: formPiscar 1.1s ease-in-out infinite; }
     .act-btn-form { background: var(--form-claro); color: var(--form-cor); border: 1px solid var(--form-borda); }
-    .act-btn-form.pendente { border-style: dashed; border-width: 2px; }
     .form-sub { font-size: 0.8rem; color: #64748b; font-weight: 600; margin: 4px 0 6px; }
     .form-existente { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-bottom: 6px; border-radius: 8px; border: 1px solid var(--form-borda, #cbd5e1); background: var(--form-claro, #fff); color: var(--text); font-weight: 700; font-size: 0.88rem; }
     .form-existente small { display: block; font-weight: 500; color: #64748b; font-size: 0.75rem; }
@@ -7648,9 +7656,9 @@
     // ==================== FORMULÁRIOS: LTE e RVD-1L ====================
     // Cada ficha fica gravada no registo da própria pessoa: cada menor / cada vítima tem a sua, sem misturar.
     const FORMULARIOS = {
-      lte: { nome: 'Lei Tutelar Educativa', curto: 'LTE', icone: '⚖️', cor: '#6d28d9', claro: '#f5f3ff', borda: '#c4b5fd',
+      lte: { nome: 'Lei Tutelar Educativa', curto: 'LTE', icone: '⚖️', cor: '#6d28d9', claro: '#f5f3ff', borda: '#c4b5fd', vivo: '#c026d3',
         qualidade: 'Suspeito', risco: false, pessoa: 'menor', descricao: 'Suspeitos dos 12 aos 16 anos (o dia do 16.º aniversário ainda conta).' },
-      rvd: { nome: 'Avaliação de Risco RVD-1L', curto: 'RVD-1L', icone: '🛡️', cor: '#0f766e', claro: '#f0fdfa', borda: '#5eead4',
+      rvd: { nome: 'Avaliação de Risco RVD-1L', curto: 'RVD-1L', icone: '🛡️', cor: '#0f766e', claro: '#f0fdfa', borda: '#5eead4', vivo: '#ea580c',
         qualidade: 'Vítima', risco: true, pessoa: 'vítima', descricao: 'Vítimas em ocorrências de Violência Doméstica (uma ficha por vítima).' }
     };
     const IDS_FORM = Object.keys(FORMULARIOS);
@@ -7917,7 +7925,7 @@
     // ---------- cartões no fim do formulário de identificação ----------
     function estiloForm(f) {
       const F = FORMULARIOS[f];
-      return `--form-cor:${F.cor}; --form-claro:${F.claro}; --form-borda:${F.borda};`;
+      return `--form-cor:${F.cor}; --form-claro:${F.claro}; --form-borda:${F.borda}; --form-vivo:${F.vivo};`;
     }
     function montarCartoesForm() {
       const box = document.getElementById('cartoesFormularios');
@@ -7937,7 +7945,7 @@
             <button type="button" id="btnFecharForm_${f}" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharFormManual('${f}')">Fechar ficha ${F.curto}</button>
           </div>
         </div>
-        <button type="button" id="btnAbrirForm_${f}" class="btn btn-sm btn-form" style="display:none; ${estiloForm(f)}" onclick="abrirFormManual('${f}')">${F.icone} Preencher ficha ${F.curto}</button>`;
+        <button type="button" id="btnAbrirForm_${f}" class="btn btn-form" style="display:none; ${estiloForm(f)}" onclick="abrirFormManual('${f}')">${F.icone} PREENCHER FICHA ${F.curto}</button>`;
       }).join('');
     }
     function cartaoFormVisivel(f) {
