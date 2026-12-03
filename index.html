@@ -7385,7 +7385,7 @@
     // ---------- Consulta automática no NIF.pt ----------
     const CH_NIFPT_CHAVE = 'sip_nifpt_chave';
     const CH_NIFPT_CACHE = 'sip_nifpt_cache';
-    const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
+    const URL_FUNCAO_NIFPT = 'https://europe-west1-sip-registos.cloudfunctions.net/nifpt';
     function abrirPaginaNIFpt(nipc, motivo) {
       document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar o que copiei.';
       mostrarToast(motivo);
@@ -7427,19 +7427,36 @@
       const chave = localStorage.getItem(CH_NIFPT_CHAVE) || '';
       if (!chave) { abrirPaginaNIFpt(nipc, 'A consulta automática não está configurada.'); return; }
       if (!navigator.onLine) { mostrarToast('Sem internet. Tente mais tarde.'); return; }
-      const ultima = Number(localStorage.getItem(CH_NIFPT_ULTIMA)) || 0;
-      const espera = Math.ceil((60000 - (Date.now() - ultima)) / 1000);
-      if (espera > 0) { abrirPaginaNIFpt(nipc, `O NIF.pt só permite 1 consulta por minuto (faltam ${espera} s).`); return; }
+      const user = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;
+      if (!user) { abrirPaginaNIFpt(nipc, 'Sem sessão iniciada com internet.'); return; }
 
       const btn = document.getElementById('btnPreencherNIPC');
       btn.disabled = true; btn.textContent = '⏳ A consultar…';
-      localStorage.setItem(CH_NIFPT_ULTIMA, String(Date.now()));
       try {
+        // A consulta passa pelo servidor da app (o NIF.pt não aceita pedidos diretos do telemóvel)
+        const token = await user.getIdToken();
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 12000);
-        const resp = await fetch(`https://www.nif.pt/?json=1&q=${nipc}&key=${encodeURIComponent(chave)}`, { signal: ctrl.signal });
+        const t = setTimeout(() => ctrl.abort(), 20000);
+        const r = await fetch(URL_FUNCAO_NIFPT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ nipc }),
+          signal: ctrl.signal
+        });
         clearTimeout(t);
-        const j = await resp.json();
+        const sv = await r.json().catch(() => ({}));
+        if (!r.ok || !sv.ok) {
+          const motivos = {
+            semchave: 'A consulta automática não está configurada (falta a chave do NIF.pt no painel de administração).',
+            espera: `O NIF.pt só permite 1 consulta por minuto para todos (faltam ${sv.segundos || 60} s).`,
+            sessao: 'A sessão expirou. Feche e abra a aplicação com internet.',
+            conta: 'Esta conta não tem acesso à consulta.',
+            nifpt: 'O NIF.pt não respondeu.'
+          };
+          abrirPaginaNIFpt(nipc, motivos[sv.erro] || 'Não foi possível fazer a consulta automática.');
+          return;
+        }
+        const j = sv.resposta;
         const rec = j && j.records && (j.records[nipc] || j.records[Number(nipc)]);
         const semChave = /key necessary|key/i.test(String((j && j.message) || '')) || (rec && /key necessary/i.test(String(rec.title || '')));
         if (semChave) {
@@ -15653,7 +15670,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 59;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 60;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
@@ -16007,7 +16024,7 @@
       }
       const cfgRemota = cfgSnap && cfgSnap.exists ? cfgSnap.data() : {};
       try {
-        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', String(cfgRemota.nifptChave));
+        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', '1');
         else localStorage.removeItem('sip_nifpt_chave');
         if (cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', String(cfgRemota.tradChave));
         else localStorage.removeItem('sip_trad_chave');
@@ -17006,7 +17023,7 @@
     function guardarChaveNifpt() {
       const k = el('cfgNifptChave').value.trim();
       if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { mostrarToast('A chave não parece correta.'); return; }
-      try { localStorage.setItem('sip_nifpt_chave', k); } catch (_) {}
+      try { localStorage.setItem('sip_nifpt_chave', '1'); } catch (_) {}
       guardarConfigGeral({ nifptChave: k }, 'Chave do NIF.pt guardada.');
     }
     function removerChaveNifpt() {
