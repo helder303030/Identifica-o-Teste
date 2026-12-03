@@ -13369,7 +13369,9 @@
       appLiberada = true;
       esconderEcraAcesso();
       atualizarCartaoConta();
-      bloquearComBio();
+      // Recarregar a página (puxar o ecrã para baixo) não volta a pedir a impressão digital
+      // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
+      if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio();
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
       try { versaoVista = localStorage.getItem(CH_VERSAO_VISTA); } catch (_) {}
@@ -13463,7 +13465,13 @@
       el('ecraBio').classList.add('aberto');
       pedirBio();
     }
+    function marcarSessaoBio() { try { sessionStorage.setItem('sip_bio_sessao', String(Date.now())); } catch (_) {} }
+    function sessaoBioRecente() {
+      try { const t = Number(sessionStorage.getItem('sip_bio_sessao')) || 0; return t > 0 && Date.now() - t < 5 * 60 * 1000; }
+      catch (_) { return false; }
+    }
     function desbloquearBio() {
+      marcarSessaoBio();
       bioBloqueada = false;
       el('ecraBio').classList.remove('aberto');
       el('bioConteudo').innerHTML = '';
@@ -13516,8 +13524,10 @@
         el('btnBioPasse').disabled = false;
       }
     }
+    // Guarda o momento em que a app estava desbloqueada (para o recarregar da página)
+    window.addEventListener('pagehide', () => { if (appLiberada && !bioBloqueada) marcarSessaoBio(); });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { bioEscondidaEm = Date.now(); return; }
+      if (document.hidden) { bioEscondidaEm = Date.now(); if (appLiberada && !bioBloqueada) marcarSessaoBio(); return; }
       if (appLiberada && !bioBloqueada && bioAtiva() && bioEscondidaEm && Date.now() - bioEscondidaEm > BLOQUEAR_APOS_MS) bloquearComBio();
     });
 
