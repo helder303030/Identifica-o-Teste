@@ -375,14 +375,23 @@
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
     /* Pessoa / Empresa-Entidade */
-    .tipo-interv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tipo-interv { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
     .tipo-interv-btn {
-      padding: 9px 6px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff;
-      font-weight: 800; font-size: 0.86rem; color: #334155; cursor: pointer;
+      padding: 9px 4px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff;
+      font-weight: 800; font-size: 0.8rem; line-height: 1.2; color: #334155; cursor: pointer;
     }
     .tipo-interv-btn.ativo { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
     #panelRegisto:not(.modo-entidade) .so-entidade { display: none !important; }
     #panelRegisto.modo-entidade .so-pessoa { display: none !important; }
+    /* Animal */
+    #panelRegisto:not(.modo-animal) .so-animal { display: none !important; }
+    #panelRegisto.modo-animal .so-pessoa, #panelRegisto.modo-animal .nao-animal { display: none !important; }
+    #panelRegisto:not(.modo-entidade):not(.modo-animal) .so-ent-animal { display: none !important; }
+    .anim-pp-aviso { display: none; margin: -4px 0 10px; padding: 8px 10px; border-radius: 10px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-size: 0.82rem; font-weight: 700; }
+    .anim-pp-aviso.ativo { display: block; }
+    .anim-pp-box { border: 1px dashed #f87171; border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #fff7f7; }
+    .anim-chip-msg { font-size: 0.75rem; font-weight: 700; margin-top: 3px; }
+    .tag-animal { background: #b45309 !important; color: #fff !important; }
     #panelRegisto.modo-entidade .row-3 { grid-template-columns: 1fr; }
     .ajuda-emp { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 12px; padding: 10px; margin: -2px 0 14px; }
     .ajuda-emp-titulo { font-weight: 800; font-size: 0.9rem; color: #1e3a8a; }
@@ -1917,9 +1926,10 @@
       <div class="tipo-interv" role="radiogroup" aria-label="Tipo de interveniente">
         <button type="button" id="btnTipoPessoa" class="tipo-interv-btn ativo" onclick="definirTipoInterveniente('pessoa')">👤 Pessoa</button>
         <button type="button" id="btnTipoEntidade" class="tipo-interv-btn" onclick="definirTipoInterveniente('entidade')">🏢 Empresa / Entidade</button>
+        <button type="button" id="btnTipoAnimal" class="tipo-interv-btn" onclick="definirTipoInterveniente('animal')">🐾 Animal</button>
       </div>
 
-      <div class="assoc-status-bar so-entidade" style="margin-bottom:10px;">
+      <div class="assoc-status-bar so-ent-animal" style="margin-bottom:10px;">
         <div id="entAssocResumo" style="font-size:0.86rem; font-weight:800; color:#0c4a6e;">
           Ocorrência associada: Nenhuma (Registo independente)
         </div>
@@ -1936,7 +1946,30 @@
         📷 Ler Cartão de Cidadão / Documento
       </button>
 
-      <div class="field" data-cfg-field="qualidade">
+      <div class="so-animal">
+        <div class="field">
+          <label for="animTipoAssocSelect">Tipo de Associação do Animal</label>
+          <div id="wrapAnimTipoAssoc">
+            <select id="animTipoAssocSelect" class="req-state is-empty" data-req="animTipoAssoc" onchange="tratarOutroSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc'); avaliarCoresObrigatorios()"></select>
+          </div>
+          <div id="manWrapAnimTipoAssoc" class="manual-box" style="display:none;">
+            <input type="text" id="animTipoAssocManual" class="req-state is-empty" data-req="animTipoAssoc" placeholder="Escreva o tipo de associação" oninput="avaliarCoresObrigatorios()" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc'); avaliarCoresObrigatorios()">↩ Lista</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="animEspecieSelect">Espécie</label>
+          <div id="wrapAnimEspecie">
+            <select id="animEspecieSelect" class="req-state is-empty" data-req="animEspecie" onchange="tratarOutroSimples('animEspecieSelect', 'animEspecieManual', 'wrapAnimEspecie', 'manWrapAnimEspecie', 'Outra'); atualizarRacasAnimal(); avaliarCoresObrigatorios()"></select>
+          </div>
+          <div id="manWrapAnimEspecie" class="manual-box" style="display:none;">
+            <input type="text" id="animEspecieManual" class="req-state is-empty" data-req="animEspecie" placeholder="Escreva a espécie" oninput="avaliarCoresObrigatorios()" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('animEspecieSelect', 'animEspecieManual', 'wrapAnimEspecie', 'manWrapAnimEspecie'); atualizarRacasAnimal(); avaliarCoresObrigatorios()">↩ Lista</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field nao-animal" data-cfg-field="qualidade">
         <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
         <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="avaliarCoresObrigatorios(); guardarContexto()">
           <option value="">— Selecionar —</option>
@@ -1994,9 +2027,93 @@
       </div>
 
       <div class="field" data-cfg-field="nome">
-        <label for="nome"><span data-label-key="nome" class="so-pessoa">Nome Completo / Full Name</span><span class="so-entidade">Denominação / Firma — Company Name</span></label>
+        <label for="nome"><span data-label-key="nome" class="so-pessoa">Nome Completo / Full Name</span><span class="so-entidade">Denominação / Firma — Company Name</span><span class="so-animal">Nome do Animal</span></label>
         <input type="text" id="nome" class="req-state is-empty maiusculas" data-req="nome" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios(); sugerirEmpresasGuardadas('nome')" onblur="setTimeout(() => fecharSugEmpresa('nome'), 200)" />
         <div id="sugEmpresa_nome" class="street-suggestions"></div>
+      </div>
+
+      <div class="so-animal">
+        <div class="field">
+          <label for="animChip">N.º do Microchip (transponder)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="animChip" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="15 algarismos" style="flex:1;" oninput="validarChipAnimal(); sugerirEmpresasGuardadas('animChip')" onblur="setTimeout(() => fecharSugEmpresa('animChip'), 200)" />
+            <button type="button" class="btn btn-accent btn-sm" style="width:auto; white-space:nowrap;" onclick="verificarSIAC()">Verificar no SIAC</button>
+          </div>
+          <div id="sugEmpresa_animChip" class="street-suggestions"></div>
+          <div id="animChipMsg" class="anim-chip-msg"></div>
+        </div>
+        <div class="field">
+          <label for="animRacaSelect">Raça</label>
+          <div id="wrapAnimRaca">
+            <select id="animRacaSelect" onchange="tratarOutroSimples('animRacaSelect', 'animRacaManual', 'wrapAnimRaca', 'manWrapAnimRaca', 'Outra'); verificarRacaPerigosa()"></select>
+          </div>
+          <div id="manWrapAnimRaca" class="manual-box" style="display:none;">
+            <input type="text" id="animRacaManual" placeholder="Escreva a raça" oninput="verificarRacaPerigosa()" />
+            <button type="button" class="btn-list-back" onclick="voltarListaSimples('animRacaSelect', 'animRacaManual', 'wrapAnimRaca', 'manWrapAnimRaca'); verificarRacaPerigosa()">↩ Lista</button>
+          </div>
+        </div>
+        <div id="animPPAviso" class="anim-pp-aviso">⚠ Raça potencialmente perigosa (Portaria n.º 422/2004). Confirme a licença de detenção e o seguro de responsabilidade civil.</div>
+        <div class="field">
+          <label for="animPerigoso">Classificação de perigosidade</label>
+          <select id="animPerigoso" onchange="atualizarCaixaPerigoso()">
+            <option value="Não">Não é perigoso</option>
+            <option value="Potencialmente perigoso">Potencialmente perigoso</option>
+            <option value="Perigoso">Perigoso (declarado)</option>
+          </select>
+        </div>
+        <div id="animPPBox" class="anim-pp-box" style="display:none;">
+          <div class="row">
+            <div class="field"><label for="animLicenca">N.º da Licença de Detenção</label><input type="text" id="animLicenca" autocomplete="off" /></div>
+            <div class="field"><label for="animLicencaValidade">Validade da Licença</label><input type="date" id="animLicencaValidade" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="animSeguradora">Companhia de Seguro</label><input type="text" id="animSeguradora" list="listaSeguradorasAnimal" autocomplete="off" /><datalist id="listaSeguradorasAnimal"></datalist></div>
+            <div class="field"><label for="animApolice">N.º da Apólice</label><input type="text" id="animApolice" autocomplete="off" /></div>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label for="animSeguroValidade">Validade do Seguro</label><input type="date" id="animSeguroValidade" /></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="animSexo">Sexo</label>
+            <select id="animSexo"><option value="">— Selecionar —</option><option>Macho</option><option>Fêmea</option><option>Desconhecido</option></select>
+          </div>
+          <div class="field">
+            <label for="animEsterilizado">Esterilizado</label>
+            <select id="animEsterilizado"><option value="">— Selecionar —</option><option>Sim</option><option>Não</option><option>Desconhecido</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="animIdade">Idade aproximada / Data de nascimento</label>
+          <input type="text" id="animIdade" autocomplete="off" placeholder="Ex: 3 anos, 6 meses, 12/05/2021" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="animCor">Cor / Pelagem</label>
+            <select id="animCor"></select>
+          </div>
+          <div class="field">
+            <label for="animPelo">Tipo de Pelo</label>
+            <select id="animPelo"><option value="">— Selecionar —</option><option>Curto</option><option>Médio</option><option>Comprido</option><option>Encaracolado</option><option>Duro / Cerdoso</option><option>Sem pelo</option><option>Penas</option><option>Escamas / Carapaça</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="animPorte">Porte</label>
+            <select id="animPorte"><option value="">— Selecionar —</option><option>Muito pequeno (até 4 kg)</option><option>Pequeno (4 a 10 kg)</option><option>Médio (10 a 25 kg)</option><option>Grande (25 a 45 kg)</option><option>Gigante (mais de 45 kg)</option></select>
+          </div>
+          <div class="field">
+            <label for="animEstado">Estado do Animal</label>
+            <select id="animEstado"><option value="">— Selecionar —</option><option>Saudável</option><option>Ferido</option><option>Doente</option><option>Desnutrido</option><option>Com sinais de maus-tratos</option><option>Morto</option><option>Desconhecido</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="animVacina">Vacina antirrábica (última)</label>
+          <input type="date" id="animVacina" />
+        </div>
+        <div class="field">
+          <label for="animSinais">Sinais particulares</label>
+          <textarea id="animSinais" rows="2" placeholder="Cicatrizes, manchas, coleira, tatuagem, comportamento…"></textarea>
+        </div>
       </div>
 
       <div class="row-nasc-idade so-pessoa">
@@ -2056,7 +2173,7 @@
       </div>
 
       <div class="row-3">
-        <div class="field" id="campoNif" data-cfg-field="nif">
+        <div class="field nao-animal" id="campoNif" data-cfg-field="nif">
           <label for="nif"><span data-label-key="nif" class="so-pessoa">NIF / Tax ID</span><span class="so-entidade">NIF-NIPC / Company Tax ID</span></label>
           <input type="text" id="nif" inputmode="numeric" maxlength="9" class="req-state is-empty" data-req="nif" oninput="validarNIF(); avaliarCoresObrigatorios(); sugerirEmpresasGuardadas('nif')" onblur="setTimeout(() => fecharSugEmpresa('nif'), 200)" />
           <div id="sugEmpresa_nif" class="street-suggestions"></div>
@@ -2174,7 +2291,7 @@
     </div>
 
     <!-- Morada Completa -->
-    <div class="card sec-morada" data-cfg-section="morada">
+    <div class="card sec-morada nao-animal" data-cfg-section="morada">
       <div class="card-title">
         <span><span data-label-key="morada" class="so-pessoa">Morada Completa / Full Address</span><span class="so-entidade">Morada da Sede / Registered Office</span></span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('morada')">📍 GPS</button>
@@ -2261,12 +2378,44 @@
     </div>
 
     <!-- Contactos e Email -->
-    <div class="card sec-contactos">
+    <div class="card sec-contactos nao-animal">
       <div class="card-title"><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></div>
       <div id="listaContactosDinamicos"></div>
       <div class="field" data-cfg-field="email">
         <label for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
         <input type="email" id="email" autocomplete="off" placeholder="Opcional (ex: nome@email.pt)" />
+      </div>
+    </div>
+
+    <!-- Tutor / Detentor (só animal) -->
+    <div class="card so-animal" id="cardTutor">
+      <div class="card-title">🧑 Tutor / Detentor <small style="font-weight:600; color:#64748b; text-transform:none;">(opcional)</small></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="abrirEscolherPessoa()">👤 Puxar / Ligar pessoa já identificada</button>
+        <button type="button" id="btnDesligarTutor" class="btn btn-warning btn-sm" style="width:auto; display:none;" onclick="desligarTutor()">Desligar</button>
+      </div>
+      <div id="tutorLigadoInfo" style="font-size:0.75rem; color:#6b21a8; font-weight:700; margin:-4px 0 8px;"></div>
+      <div class="field">
+        <label for="tutorNome">Nome</label>
+        <input type="text" id="tutorNome" class="maiusculas" autocapitalize="characters" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="tutorTipoDoc">Tipo de Documento</label>
+          <select id="tutorTipoDoc"></select>
+        </div>
+        <div class="field">
+          <label for="tutorNumDoc">N.º do Documento</label>
+          <input type="text" id="tutorNumDoc" autocomplete="off" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="tutorContacto">Contacto</label>
+        <input type="tel" id="tutorContacto" inputmode="tel" autocomplete="off" />
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="tutorMorada">Morada</label>
+        <input type="text" id="tutorMorada" autocomplete="off" />
       </div>
     </div>
 
@@ -2315,7 +2464,7 @@
     </div>
 
     <!-- Viatura (recolhida por defeito e com destaque reforçado) -->
-    <div class="card sec-viatura collapsible-card" id="boxViatura" data-cfg-section="viatura">
+    <div class="card sec-viatura collapsible-card nao-animal" id="boxViatura" data-cfg-section="viatura">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxViatura')">
         <div class="card-title" style="margin:0;"><span data-label-key="viatura">🚗 Viatura / Vehicle</span></div>
         <span class="collapse-arrow">▸</span>
@@ -2446,7 +2595,7 @@
 
     <!-- Fotografia do Documento -->
     <div class="card sec-foto">
-      <div class="card-title">Fotografia do Documento</div>
+      <div class="card-title"><span class="nao-animal">Fotografia do Documento</span><span class="so-animal">Fotografias do Animal</span></div>
       <button type="button" class="btn btn-accent" onclick="document.getElementById('fotoDocCamInput').click()">
         Tirar Fotografia do Documento
       </button>
@@ -2457,12 +2606,15 @@
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
     </button>
-    <div class="grid-2" style="gap:10px;">
-      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.92rem;" onclick="associarOutroInterveniente('pessoa')">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <button type="button" class="btn btn-success" style="padding:12px 4px; font-size:0.84rem;" onclick="associarOutroInterveniente('pessoa')">
         ➕ 👤 Associar pessoa
       </button>
-      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.92rem;" onclick="associarOutroInterveniente('entidade')">
+      <button type="button" class="btn btn-success" style="padding:12px 4px; font-size:0.84rem;" onclick="associarOutroInterveniente('entidade')">
         ➕ 🏢 Associar empresa
+      </button>
+      <button type="button" class="btn btn-success" style="padding:12px 4px; font-size:0.84rem;" onclick="associarOutroInterveniente('animal')">
+        ➕ 🐾 Associar animal
       </button>
     </div>
   </div>
@@ -2812,6 +2964,8 @@
               <option value="estados">Estados Civis</option>
               <option value="tiposEntidade">Tipos de Entidade (Empresa, Associação…)</option>
               <option value="tiposAssocVeiculo">Tipos de Associação do Veículo</option>
+              <option value="tiposAssocAnimal">Tipos de Associação do Animal</option>
+              <option value="especiesAnimal">Espécies de Animais</option>
               <option value="seguradoras">Companhias de Seguro</option>
               <option value="cores">Cores de Viatura</option>
               <option value="marcas">Marcas de Viatura</option>
@@ -3815,6 +3969,37 @@
       'Partido / Sindicato'
     ];
 
+    const TIPOS_ASSOC_ANIMAL_PADRAO = [
+      'Animal Furtado', 'Animal Perdido', 'Animal Encontrado / Errante', 'Maus-tratos', 'Abandono',
+      'Mordedura / Agressão', 'Apreensão', 'Animal Envolvido em Acidente', 'Animal Morto',
+      'Animal Perigoso sem Licença / Seguro', 'Falta de Registo / Microchip'
+    ];
+    // Espécies de companhia mais comuns em Portugal
+    const ESPECIES_ANIMAL_PADRAO = [
+      'Cão', 'Gato', 'Furão', 'Coelho', 'Porquinho-da-índia', 'Hamster', 'Chinchila', 'Rato / Ratazana doméstica', 'Gerbo',
+      'Canário', 'Periquito', 'Caturra', 'Papagaio', 'Agapornis', 'Pombo', 'Galinha', 'Pato',
+      'Tartaruga / Cágado', 'Iguana', 'Gecko', 'Dragão-barbudo', 'Serpente',
+      'Peixe', 'Cavalo', 'Burro', 'Pónei', 'Cabra', 'Ovelha', 'Porco'
+    ];
+    // Portaria n.º 422/2004 (raças potencialmente perigosas e seus cruzamentos)
+    const RACAS_POT_PERIGOSAS = ['Cão de Fila Brasileiro', 'Dogue Argentino', 'Pit Bull Terrier', 'Rottweiler',
+      'Staffordshire Terrier Americano', 'Staffordshire Bull Terrier', 'Tosa Inu', 'Cruzamento de raça potencialmente perigosa'];
+    const RACAS_ANIMAL = {
+      'Cão': ['Sem raça definida (rafeiro)', ...RACAS_POT_PERIGOSAS, 'Akita Inu', 'Beagle', 'Bichon Frisé', 'Bichon Maltês', 'Border Collie', 'Boxer',
+        'Bulldog Francês', 'Bulldog Inglês', 'Caniche', 'Cane Corso', 'Cão da Serra da Estrela', 'Cão da Serra de Aires', 'Cão de Água Português',
+        'Cão de Castro Laboreiro', 'Cão de Gado Transmontano', 'Cão Fila de São Miguel', 'Chihuahua', 'Cocker Spaniel', 'Dálmata', 'Dobermann',
+        'Dogue Alemão', 'Galgo', 'Golden Retriever', 'Husky Siberiano', 'Jack Russell Terrier', 'Labrador Retriever', 'Lulu da Pomerânia',
+        'Mastim Napolitano', 'Pastor Alemão', 'Pastor Australiano', 'Pastor Belga Malinois', 'Pequinês', 'Perdigueiro Português', 'Pinscher',
+        'Podengo Português', 'Pug', 'Rafeiro do Alentejo', 'São Bernardo', 'Schnauzer', 'Setter Irlandês', 'Shar Pei', 'Shih Tzu', 'Teckel',
+        'Weimaraner', 'West Highland White Terrier', 'Yorkshire Terrier'],
+      'Gato': ['Europeu comum / Sem raça definida', 'Abissínio', 'Angorá Turco', 'Azul Russo', 'Bengal', 'Bosques da Noruega', 'British Shorthair',
+        'Devon Rex', 'Exótico', 'Maine Coon', 'Persa', 'Ragdoll', 'Sagrado da Birmânia', 'Scottish Fold', 'Siamês', 'Siberiano', 'Sphynx'],
+      'Coelho': ['Sem raça definida', 'Anão Holandês', 'Belier (orelhas caídas)', 'Cabeça de Leão', 'Angorá', 'Rex', 'Gigante de Flandres'],
+      'Furão': ['Sem raça definida', 'Albino', 'Fuinha (sable)', 'Canela', 'Prateado'],
+      'Cavalo': ['Lusitano', 'Puro-sangue Árabe', 'Puro-sangue Inglês', 'Garrano', 'Sorraia', 'Cruzado', 'Sem raça definida']
+    };
+    const CORES_ANIMAL = ['Preto', 'Branco', 'Castanho', 'Castanho-claro / Bege', 'Dourado / Caramelo', 'Ruivo / Laranja', 'Cinzento',
+      'Creme', 'Preto e branco', 'Preto e castanho', 'Tricolor', 'Tigrado', 'Malhado', 'Merle', 'Tartaruga', 'Fulvo', 'Verde', 'Azul', 'Amarelo'];
     const TIPOS_ASSOC_VEICULO_PADRAO = [
       'Veículo com Furto no Interior',
       'Veículo Furtado',
@@ -3935,6 +4120,8 @@
       cores: [...CORES_PADRAO],
       tiposEntidade: [...TIPOS_ENTIDADE_PADRAO],
       tiposAssocVeiculo: [...TIPOS_ASSOC_VEICULO_PADRAO],
+      tiposAssocAnimal: [...TIPOS_ASSOC_ANIMAL_PADRAO],
+      especiesAnimal: [...ESPECIES_ANIMAL_PADRAO],
       marcasModelos: JSON.parse(JSON.stringify(MARCAS_MODELOS_PADRAO)),
       profCategorias: [...PROF_CATEGORIAS_PADRAO],
       profPostos: JSON.parse(JSON.stringify(PROF_POSTOS_PADRAO)),
@@ -3955,6 +4142,8 @@
     cfg.cores = fundirListaPadrao(cfg.cores, CORES_PADRAO);
     cfg.tiposEntidade = fundirListaPadrao(cfg.tiposEntidade, TIPOS_ENTIDADE_PADRAO);
     cfg.tiposAssocVeiculo = fundirListaPadrao(cfg.tiposAssocVeiculo, TIPOS_ASSOC_VEICULO_PADRAO);
+    cfg.tiposAssocAnimal = fundirListaPadrao(cfg.tiposAssocAnimal, TIPOS_ASSOC_ANIMAL_PADRAO);
+    cfg.especiesAnimal = fundirListaPadrao(cfg.especiesAnimal, ESPECIES_ANIMAL_PADRAO);
     cfg.marcasModelos = fundirMapaListas(cfg.marcasModelos, MARCAS_MODELOS_PADRAO);
     cfg.profCategorias = fundirListaPadrao(cfg.profCategorias, PROF_CATEGORIAS_PADRAO);
     cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
@@ -4517,7 +4706,7 @@
           popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
           popularLista('corSelect', cfg.cores, 'Outro', 'cores');
           popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
-          popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+          popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo'); popularListasAnimal();
           popularTipoDocRep();
           popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
           atualizarPostosProf(lerSeletorOuManual('profCategoriaSelect', 'profCategoriaManual', 'manWrapProfCategoria'), document.getElementById('manWrapProfCategoria').style.display !== 'none');
@@ -4908,7 +5097,8 @@
     function abrirSeletorOcorrenciaEnt() {
       modoModalAssociar = 'ent_form';
       registoParaAssociarId = null;
-      document.getElementById('tituloModalAssociar').textContent = 'Escolher Ocorrência para Associar a Empresa / Entidade';
+      document.getElementById('tituloModalAssociar').textContent = tipoIntervenienteAtual === 'animal'
+        ? 'Escolher Ocorrência para Associar o Animal' : 'Escolher Ocorrência para Associar a Empresa / Entidade';
       document.getElementById('pesquisaAssociar').value = '';
       renderizarOpcoesAssociar();
       document.getElementById('modalAssociar').classList.add('open');
@@ -4943,7 +5133,7 @@
       }
       abrirModalConfirmar(
         'Desassociar ocorrência',
-        `Pretende desassociar esta empresa / entidade da ocorrência "${resumoGrupo(grupoOcorrenciaAtual)}" e gravá-la como registo independente?`,
+        `Pretende desassociar ${tipoIntervenienteAtual === 'animal' ? 'este animal' : 'esta empresa / entidade'} da ocorrência "${resumoGrupo(grupoOcorrenciaAtual)}" e gravá-lo como registo independente?`,
         'Desassociar',
         () => {
           grupoOcorrenciaAtual = null;
@@ -4955,11 +5145,14 @@
       );
     }
     function definirTipoInterveniente(tipo) {
-      tipoIntervenienteAtual = tipo === 'entidade' ? 'entidade' : 'pessoa';
+      tipoIntervenienteAtual = ['entidade', 'animal'].includes(tipo) ? tipo : 'pessoa';
       const ent = tipoIntervenienteAtual === 'entidade';
+      const ani = tipoIntervenienteAtual === 'animal';
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
-      document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent);
+      document.getElementById('panelRegisto').classList.toggle('modo-animal', ani);
+      document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent && !ani);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
+      document.getElementById('btnTipoAnimal').classList.toggle('ativo', ani);
       // Em modo Empresa, o NIPC fica logo a seguir ao Tipo de Entidade
       const campoNif = document.getElementById('campoNif');
       const lugar = document.getElementById('lugarNifEntidade');
@@ -5003,6 +5196,152 @@
       const ni = document.getElementById('nipcConsultaInfo'); if (ni) ni.textContent = '';
       ['passoSicae', 'passoRacius'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.remove('feito'); });
     }
+    // ---------- Animal ----------
+    let tutorLigadoId = null;
+    function popularListasAnimal() {
+      popularLista('animTipoAssocSelect', cfg.tiposAssocAnimal || TIPOS_ASSOC_ANIMAL_PADRAO, 'Outro', 'tiposAssocAnimal');
+      const selE = document.getElementById('animEspecieSelect');
+      if (selE) {
+        const atual = selE.value;
+        selE.innerHTML = '<option value="">— Selecionar —</option>' +
+          (cfg.especiesAnimal || ESPECIES_ANIMAL_PADRAO).map(e => `<option value="${escaparHtml(e)}">${escaparHtml(e)}</option>`).join('') +
+          '<option value="Outra">Outra</option>';
+        if (atual && Array.from(selE.options).some(o => o.value === atual)) selE.value = atual;
+      }
+      const selC = document.getElementById('animCor');
+      if (selC && selC.options.length < 2) {
+        selC.innerHTML = '<option value="">— Selecionar —</option>' + CORES_ANIMAL.map(c => `<option>${escaparHtml(c)}</option>`).join('') + '<option>Outra</option>';
+      }
+      const dl = document.getElementById('listaSeguradorasAnimal');
+      if (dl) dl.innerHTML = (cfg.seguradoras || []).map(x => `<option value="${escaparHtml(x)}"></option>`).join('');
+      const selT = document.getElementById('tutorTipoDoc');
+      if (selT) {
+        const atual = selT.value;
+        selT.innerHTML = '<option value="">— Selecionar —</option>' +
+          [...cfg.docs].sort((a, b) => a.localeCompare(b, 'pt')).map(d => `<option value="${escaparHtml(d)}">${escaparHtml(d)}</option>`).join('') +
+          '<option value="Outro">Outro</option>';
+        if (atual) definirTipoDocTutor(atual);
+      }
+      if (document.getElementById('animRacaSelect') && !document.getElementById('animRacaSelect').options.length) atualizarRacasAnimal();
+    }
+    function definirTipoDocTutor(valor) {
+      const sel = document.getElementById('tutorTipoDoc');
+      if (!sel) return;
+      if (valor && !Array.from(sel.options).some(o => o.value === valor)) {
+        const o = document.createElement('option'); o.value = valor; o.textContent = valor; sel.appendChild(o);
+      }
+      sel.value = valor || '';
+    }
+    function especieAnimalAtual() {
+      return lerSeletorOuManual('animEspecieSelect', 'animEspecieManual', 'manWrapAnimEspecie', ['Outra']);
+    }
+    function atualizarRacasAnimal(valor) {
+      const sel = document.getElementById('animRacaSelect');
+      if (!sel) return;
+      const lista = RACAS_ANIMAL[especieAnimalAtual()];
+      const atual = valor !== undefined ? valor : lerSeletorOuManual('animRacaSelect', 'animRacaManual', 'manWrapAnimRaca', ['Outra']);
+      sel.innerHTML = '<option value="">— Selecionar —</option>' +
+        (lista || []).map(r => `<option value="${escaparHtml(r)}">${escaparHtml(r)}${RACAS_POT_PERIGOSAS.includes(r) ? ' ⚠' : ''}</option>`).join('') +
+        '<option value="Outra">Outra / Escrever</option>';
+      definirSeletorOuManual('animRacaSelect', 'animRacaManual', 'wrapAnimRaca', 'manWrapAnimRaca', atual || '');
+      verificarRacaPerigosa(true);
+    }
+    function racaAnimalAtual() {
+      return lerSeletorOuManual('animRacaSelect', 'animRacaManual', 'manWrapAnimRaca', ['Outra']);
+    }
+    // Ao escolher a raça avisa se é potencialmente perigosa e pede licença e seguro
+    function verificarRacaPerigosa(silencioso = false) {
+      const raca = racaAnimalAtual();
+      const n = normEmp(raca);
+      const pp = especieAnimalAtual() === 'Cão' && raca && (RACAS_POT_PERIGOSAS.some(r => normEmp(r) === n) || /PIT ?BULL|ROTTWEIL|STAFFORD|TOSA|FILA BRASIL|DOGUE ARGENT/.test(n));
+      document.getElementById('animPPAviso').classList.toggle('ativo', Boolean(pp));
+      const selP = document.getElementById('animPerigoso');
+      if (pp && selP.value === 'Não') {
+        selP.value = 'Potencialmente perigoso';
+        if (!silencioso) mostrarToast('⚠ Raça potencialmente perigosa: preencha a licença e o seguro.', 4000);
+      }
+      atualizarCaixaPerigoso();
+    }
+    function atualizarCaixaPerigoso() {
+      const v = document.getElementById('animPerigoso').value;
+      document.getElementById('animPPBox').style.display = v && v !== 'Não' ? '' : 'none';
+    }
+    function validarChipAnimal() {
+      const el = document.getElementById('animChip');
+      el.value = el.value.replace(/\D/g, '').slice(0, 15);
+      const msg = document.getElementById('animChipMsg');
+      const n = el.value.length;
+      if (!n) { msg.textContent = ''; return; }
+      msg.textContent = n === 15 ? '✓ N.º de microchip com 15 algarismos' : `Faltam ${15 - n} algarismo(s) (o microchip tem 15)`;
+      msg.style.color = n === 15 ? '#15803d' : '#b45309';
+    }
+    async function verificarSIAC() {
+      const chip = document.getElementById('animChip').value.trim();
+      if (chip) { try { await navigator.clipboard.writeText(chip); } catch (_) {} }
+      mostrarToast(chip ? 'N.º do microchip copiado. No SIAC, cole-o em "Verificar registo".' : 'Abra o SIAC e escreva o n.º do microchip.', 4500);
+      window.open('https://www.siac.pt/pt', '_blank', 'noopener');
+    }
+    function atualizarTutorLigado() {
+      const info = document.getElementById('tutorLigadoInfo');
+      const btn = document.getElementById('btnDesligarTutor');
+      const r = tutorLigadoId !== null ? registos.find(x => x.id === tutorLigadoId) : null;
+      if (!r) tutorLigadoId = null;
+      info.textContent = r ? `Ligado ao registo de: ${r.nome || 'Sem nome'} (${r.qualidade || 'Interveniente'})` : '';
+      btn.style.display = r ? '' : 'none';
+    }
+    function desligarTutor() {
+      abrirModalConfirmar('Desligar tutor',
+        'Pretende desligar o tutor / detentor? Os dados do tutor são limpos do formulário.',
+        'Desligar', () => {
+          tutorLigadoId = null;
+          ['tutorNome', 'tutorNumDoc', 'tutorContacto', 'tutorMorada'].forEach(id => { document.getElementById(id).value = ''; });
+          definirTipoDocTutor('');
+          atualizarTutorLigado();
+          mostrarToast('Tutor desligado e dados limpos.');
+        });
+    }
+    function limparAnimal() {
+      ['animChip', 'animIdade', 'animSinais', 'animVacina', 'animLicenca', 'animLicencaValidade', 'animSeguradora', 'animApolice', 'animSeguroValidade',
+        'tutorNome', 'tutorNumDoc', 'tutorContacto', 'tutorMorada'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+      ['animSexo', 'animEsterilizado', 'animCor', 'animPelo', 'animPorte', 'animEstado'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+      document.getElementById('animPerigoso').value = 'Não';
+      voltarListaSimples('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc');
+      voltarListaSimples('animEspecieSelect', 'animEspecieManual', 'wrapAnimEspecie', 'manWrapAnimEspecie');
+      popularListasAnimal();
+      atualizarRacasAnimal('');
+      validarChipAnimal();
+      definirTipoDocTutor('');
+      tutorLigadoId = null;
+      atualizarTutorLigado();
+    }
+    async function preencherAnimal(r, comTutor = true) {
+      await definirSeletorOuManual('animTipoAssocSelect', 'animTipoAssocManual', 'wrapAnimTipoAssoc', 'manWrapAnimTipoAssoc', r.animTipoAssoc || '');
+      await definirSeletorOuManual('animEspecieSelect', 'animEspecieManual', 'wrapAnimEspecie', 'manWrapAnimEspecie', r.animEspecie || '');
+      atualizarRacasAnimal(r.animRaca || '');
+      document.getElementById('nome').value = r.nome || '';
+      document.getElementById('animChip').value = r.animChip || '';
+      validarChipAnimal();
+      document.getElementById('animPerigoso').value = r.animPerigoso || 'Não';
+      const set = (id, v) => { const e = document.getElementById(id); if (!e) return;
+        if (e.tagName === 'SELECT' && v && !Array.from(e.options).some(o => o.value === v)) { const o = document.createElement('option'); o.value = v; o.textContent = v; e.appendChild(o); }
+        e.value = v || ''; };
+      set('animLicenca', r.animLicenca); set('animLicencaValidade', r.animLicencaValidade); set('animSeguradora', r.animSeguradora);
+      set('animApolice', r.animApolice); set('animSeguroValidade', r.animSeguroValidade); set('animSexo', r.animSexo);
+      set('animEsterilizado', r.animEsterilizado); set('animIdade', r.animIdade); set('animCor', r.animCor); set('animPelo', r.animPelo);
+      set('animPorte', r.animPorte); set('animEstado', r.animEstado); set('animVacina', r.animVacina); set('animSinais', r.animSinais);
+      atualizarCaixaPerigoso();
+      document.getElementById('animPPAviso').classList.toggle('ativo', r.animPerigoso === 'Potencialmente perigoso' && especieAnimalAtual() === 'Cão' && RACAS_POT_PERIGOSAS.includes(r.animRaca));
+      if (comTutor) {
+        set('tutorNome', r.tutorNome); definirTipoDocTutor(r.tutorTipoDoc || ''); set('tutorNumDoc', r.tutorNumDoc);
+        set('tutorContacto', r.tutorContacto); set('tutorMorada', r.tutorMorada);
+        tutorLigadoId = r.tutorLigadoId ?? null;
+        atualizarTutorLigado();
+      }
+    }
+    function animaisDoTutor(id) {
+      return registos.filter(x => x.tipoInterveniente === 'animal' && x.tutorLigadoId === id);
+    }
+
     // ---------- Consulta automática no NIF.pt ----------
     const CH_NIFPT_CHAVE = 'sip_nifpt_chave';
     const CH_NIFPT_CACHE = 'sip_nifpt_cache';
@@ -5429,12 +5768,15 @@
     // ---------- Empresas já gravadas: sugerir ao escrever o nome ou o NIF-NIPC ----------
     // Empresas (modo Empresa) ou pessoas (modo Pessoa) já gravadas, sem repetidos
     function empresasGuardadas() {
-      const ent = tipoIntervenienteAtual === 'entidade';
+      const modo = tipoIntervenienteAtual;
+      const ent = modo === 'entidade';
       const porChave = new Map();
       for (const r of registos) {
-        if (r.tipoRegisto === 'profissional' || !r.nome) continue;
-        if ((r.tipoInterveniente === 'entidade') !== ent) continue;
-        const chave = (r.nif || '').replace(/\D/g, '') || (ent ? '' : normEmp(r.numDoc)) || normEmp(r.nome) + '|' + (r.dataNasc || '');
+        if (r.tipoRegisto === 'profissional' || !(r.nome || r.animChip)) continue;
+        if ((r.tipoInterveniente || 'pessoa') !== modo) continue;
+        const chave = modo === 'animal'
+          ? (r.animChip || normEmp(r.nome) + '|' + normEmp(r.animEspecie) + '|' + normEmp(r.tutorNome))
+          : (r.nif || '').replace(/\D/g, '') || (ent ? '' : normEmp(r.numDoc)) || normEmp(r.nome) + '|' + (r.dataNasc || '');
         const atual = porChave.get(chave);
         if (!atual) { porChave.set(chave, r); continue; }
         // Junta os registos da mesma pessoa/empresa: o mais recente manda, os antigos completam o que faltar
@@ -5464,22 +5806,25 @@
       const box = document.getElementById(`sugEmpresa_${campo}`);
       if (!box) return;
       const ent = tipoIntervenienteAtual === 'entidade';
-      if (campo === 'numDoc' && ent) { box.classList.remove('open'); return; }
+      const ani = tipoIntervenienteAtual === 'animal';
+      if ((campo === 'numDoc' && (ent || ani)) || (campo === 'animChip' && !ani)) { box.classList.remove('open'); return; }
       const valor = document.getElementById(campo).value.trim();
-      const termo = campo === 'nif' ? valor.replace(/\D/g, '') : normEmp(valor);
+      const termo = campo === 'nif' || campo === 'animChip' ? valor.replace(/\D/g, '') : normEmp(valor);
       if (termo.length < 3) { box.classList.remove('open'); return; }
-      const lista = empresasGuardadas().filter(r => campo === 'nif'
+      const lista = empresasGuardadas().filter(r => campo === 'animChip' ? (r.animChip || '').startsWith(termo) : campo === 'nif'
         ? (r.nif || '').replace(/\D/g, '').startsWith(termo)
         : campo === 'numDoc' ? normEmp(r.numDoc).replace(/ /g, '').startsWith(termo.replace(/ /g, ''))
         : normEmp(r.nome).includes(termo));
       // Não sugerir o próprio registo já preenchido
-      const exata = lista.length === 1 && (campo === 'nif' ? lista[0].nif === valor
+      const exata = lista.length === 1 && (campo === 'animChip' ? lista[0].animChip === termo : campo === 'nif' ? lista[0].nif === valor
         : campo === 'numDoc' ? normEmp(lista[0].numDoc) === termo : normEmp(lista[0].nome) === termo);
       if (!lista.length || exata) { box.classList.remove('open'); return; }
       window._empSug = lista.slice(0, 6);
       box.innerHTML = window._empSug.map((r, i) => `
         <div class="street-sug-item" onmousedown="event.preventDefault(); escolherEmpresaGuardada(${i}, '${campo}')">
-          <span>${escaparHtml(r.nome || '(sem nome)')}${ent
+          <span>${escaparHtml(r.nome || '(sem nome)')}${ani
+            ? ` <small style="color:#64748b;">· ${escaparHtml([r.animEspecie, r.animRaca, r.animChip].filter(Boolean).join(' · '))}</small>`
+            : ent
             ? (r.nif ? ` <small style="color:#64748b;">· ${escaparHtml(r.nif)}</small>` : '')
             : ((r.dataNasc ? ` <small style="color:#64748b;">· ${escaparHtml(r.dataNasc.split('-').reverse().join('/'))}</small>` : '') + (r.numDoc ? ` <small style="color:#64748b;">· ${escaparHtml(r.numDoc)}</small>` : ''))}</span>
           <span class="street-sug-tag local">Gravada</span>
@@ -5491,6 +5836,7 @@
       fecharSugEmpresa(campo);
       if (!r) return;
       empresaSugerida = r;
+      if (r.tipoInterveniente === 'animal') { mostrarAnimalGuardado(r); return; }
       if (r.tipoInterveniente !== 'entidade') { mostrarPessoaGuardada(r); return; }
       const morada = [[r.morRua, r.morPorta && r.morPorta.trim() !== 'N.º' ? r.morPorta : '', r.morAndar].filter(Boolean).join(' '),
         r.morCP, r.morFreg, r.morConc].filter(Boolean).join(', ');
@@ -5526,6 +5872,20 @@
       document.getElementById('empGuardadaCorpo').innerHTML = '<ul class="emp-dados">' +
         linhas.map(([k, v]) => `<li><b>${k}:</b> ${escaparHtml(v)}</li>`).join('') + '</ul>' +
         '<p class="col-nota">A qualidade, a ocorrência, o veículo e as observações não são alterados. Confirme se a morada, o documento e os contactos continuam atuais.</p>';
+      document.getElementById('modalEmpresaGuardada').classList.add('open');
+    }
+    function mostrarAnimalGuardado(r) {
+      const linhas = [
+        ['Nome', r.nome], ['Espécie', r.animEspecie], ['Raça', r.animRaca], ['Microchip', r.animChip],
+        ['Perigosidade', r.animPerigoso && r.animPerigoso !== 'Não' ? r.animPerigoso : ''],
+        ['Sexo', r.animSexo], ['Cor / Pelagem', r.animCor], ['Porte', r.animPorte],
+        ['Tutor', [r.tutorNome, r.tutorContacto].filter(Boolean).join(' — ')]
+      ].filter(x => x[1]);
+      document.getElementById('empGuardadaTitulo').textContent = `Adicionar ${r.nome || 'este animal'}?`;
+      document.querySelector('#modalEmpresaGuardada p').textContent = 'Quer preencher com os dados já gravados deste animal?';
+      document.getElementById('empGuardadaCorpo').innerHTML = '<ul class="emp-dados">' +
+        linhas.map(([k, v]) => `<li><b>${k}:</b> ${escaparHtml(v)}</li>`).join('') + '</ul>' +
+        '<p class="col-nota">O tipo de associação e o estado do animal vêm do registo anterior: confirme se continuam certos.</p>';
       document.getElementById('modalEmpresaGuardada').classList.add('open');
     }
     async function preencherPessoaGuardada(r) {
@@ -5574,6 +5934,12 @@
       const r = empresaSugerida;
       document.getElementById('modalEmpresaGuardada').classList.remove('open');
       if (!r) return;
+      if (r.tipoInterveniente === 'animal') {
+        await preencherAnimal(r);
+        avaliarCoresObrigatorios();
+        mostrarToast('Dados do animal preenchidos. Confirme se continuam atuais.', 4000);
+        return;
+      }
       if (r.tipoInterveniente !== 'entidade') { await preencherPessoaGuardada(r); return; }
       await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
       document.getElementById('nome').value = r.nome || '';
@@ -5675,7 +6041,7 @@
     function renderizarEscolherPessoa() {
       const q = (document.getElementById('pesquisaPessoaRep').value || '').trim().toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && r.tipoInterveniente !== 'entidade' && r.nome);
+      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && r.nome);
       const corresponde = (r) => !q || `${r.nome} ${r.numDoc || ''} ${r.nif || ''}`.toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q);
       const daOcorrencia = grupoOcorrenciaAtual ? pessoas.filter(r => r.grupoOcorrenciaId === grupoOcorrenciaAtual && corresponde(r)) : [];
@@ -5694,6 +6060,22 @@
       const r = registos.find(x => x.id === id);
       if (!r) return;
       fecharEscolherPessoa();
+      if (tipoIntervenienteAtual === 'animal') {
+        abrirModalConfirmar('Confirmar tutor',
+          `Pretende preencher e ligar "${r.nome || 'Sem nome'}" (${r.qualidade || 'Interveniente'}) como tutor / detentor deste animal?`,
+          'Ligar Tutor', () => {
+            document.getElementById('tutorNome').value = r.nome || '';
+            definirTipoDocTutor(r.tipoDoc || '');
+            document.getElementById('tutorNumDoc').value = r.numDoc || '';
+            const cts = Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1].filter(Boolean);
+            document.getElementById('tutorContacto').value = cts[0] || '';
+            document.getElementById('tutorMorada').value = r.morada || '';
+            tutorLigadoId = r.id;
+            atualizarTutorLigado();
+            mostrarToast('Tutor preenchido e ligado!');
+          });
+        return;
+      }
       abrirModalConfirmar(
         'Confirmar representante',
         `Pretende preencher e ligar "${r.nome || 'Sem nome'}" (${r.qualidade || 'Interveniente'}) como representante desta empresa / entidade?`,
@@ -5716,7 +6098,7 @@
       const temDadosPessoa = Boolean(
         d.nome || d.nif || d.numDoc || d.dataNasc || d.profissao ||
         (d.contactos && d.contactos.length) || d.email || d.matricula ||
-        d.cae || d.repNome
+        d.cae || d.repNome || d.animChip || d.animEspecie || d.tutorNome
       );
 
       if (temDadosPessoa) {
@@ -5763,7 +6145,7 @@
       }
       guardarContexto();
 
-      definirTipoInterveniente(tipoSeguinte === 'entidade' ? 'entidade' : 'pessoa');
+      definirTipoInterveniente(tipoSeguinte);
       atualizarResumoAssociacaoEnt();
       const alvoSecao = document.getElementById('boxIdentificacao');
       if (alvoSecao) {
@@ -6912,7 +7294,9 @@
         morPorta: /\d|s\/?n/i.test(document.getElementById('morPorta').value.replace(/^N\.º\s*/, '')),
         morCP: /^\d{4}-\d{3}$/.test(document.getElementById('morCP').value.trim()),
         contacto1: contactos.length > 0,
-        tipoEntidade: Boolean(lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade'))
+        tipoEntidade: Boolean(lerSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'manWrapTipoEntidade')),
+        animTipoAssoc: Boolean(document.getElementById('animTipoAssocSelect') && lerSeletorOuManual('animTipoAssocSelect', 'animTipoAssocManual', 'manWrapAnimTipoAssoc')),
+        animEspecie: Boolean(document.getElementById('animEspecieSelect') && especieAnimalAtual())
       };
 
       document.querySelectorAll('.req-state[data-req]').forEach(el => {
@@ -7616,6 +8000,7 @@
       registarUsoOpcao('habilitacoes', d.habilitacoes);
       registarUsoOpcao('estados', d.estadoCivil);
       if (d.tipoInterveniente === 'entidade') registarUsoOpcao('tiposEntidade', d.tipoEntidade);
+      if (d.tipoInterveniente === 'animal') registarUsoOpcao('tiposAssocAnimal', d.animTipoAssoc);
       registarUsoOpcao('tiposAssocVeiculo', d.tipoAssocVeiculo);
       registarUsoOpcao('seguradoras', d.seguradora);
       registarUsoOpcao('cores', d.cor);
@@ -7780,6 +8165,33 @@
       };
     }
     function dadosTipoInterveniente() {
+      if (tipoIntervenienteAtual === 'animal') {
+        const v = id => (document.getElementById(id).value || '').trim();
+        const pp = v('animPerigoso') !== 'Não';
+        return {
+          tipoInterveniente: 'animal',
+          qualidade: '',
+          animTipoAssoc: lerSeletorOuManual('animTipoAssocSelect', 'animTipoAssocManual', 'manWrapAnimTipoAssoc'),
+          animEspecie: especieAnimalAtual(),
+          animRaca: racaAnimalAtual(),
+          animChip: v('animChip'),
+          animPerigoso: v('animPerigoso'),
+          animLicenca: pp ? v('animLicenca') : '', animLicencaValidade: pp ? v('animLicencaValidade') : '',
+          animSeguradora: pp ? v('animSeguradora') : '', animApolice: pp ? v('animApolice') : '', animSeguroValidade: pp ? v('animSeguroValidade') : '',
+          animSexo: v('animSexo'), animEsterilizado: v('animEsterilizado'), animIdade: v('animIdade'), animCor: v('animCor'),
+          animPelo: v('animPelo'), animPorte: v('animPorte'), animEstado: v('animEstado'), animVacina: v('animVacina'), animSinais: v('animSinais'),
+          tutorNome: v('tutorNome').toLocaleUpperCase('pt-PT'), tutorTipoDoc: v('tutorTipoDoc'), tutorNumDoc: v('tutorNumDoc'),
+          tutorContacto: v('tutorContacto'), tutorMorada: v('tutorMorada'), tutorLigadoId: tutorLigadoId,
+          // Campos de pessoa / morada / contactos / viatura ficam vazios
+          dataNasc: '', idade: '', tipoDoc: '', cartaoProfEntidade: '', numDoc: '', validadeDoc: '', emissaoDoc: '',
+          pai: '', mae: '', nif: '', niss: '', utente: '', profissao: '', situacaoProfissional: '', habilitacoes: '', estadoCivil: '',
+          origemNat: '', paisNat: '', natDist: '', natConc: '', natFreg: '', naturalidade: '',
+          mesmaMorada: '', morDist: '', morConc: '', morFreg: '', morRua: '', morPorta: '', morAndar: '', morCP: '', morada: '',
+          contactos: [], contacto1: '', contacto2: '', email: '',
+          matricula: '', marca: '', modelo: '', cor: '', seguradora: '', apolice: '', condutorVeiculo: '', titularVeiculo: '',
+          tipoAssocVeiculo: '', numCartaConducao: '', observacoesVeiculo: ''
+        };
+      }
       if (tipoIntervenienteAtual !== 'entidade') {
         return { tipoInterveniente: 'pessoa' };
       }
@@ -7806,6 +8218,14 @@
         const c = cfg.campos.find(x => x.key === k);
         return !c || c.visivel !== false;
       };
+      if (d.tipoInterveniente === 'animal') {
+        if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
+        if (!d.animTipoAssoc) faltas.push('Tipo de Associação do Animal');
+        if (!d.animEspecie) faltas.push('Espécie');
+        if (d.animPerigoso !== 'Não' && !d.animLicenca) faltas.push('Licença de Detenção (animal perigoso)');
+        if (d.animPerigoso !== 'Não' && !d.animApolice) faltas.push('Seguro (animal perigoso)');
+        return faltas;
+      }
       if (d.tipoInterveniente === 'entidade') {
         if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
         if (visivel('qualidade') && !d.qualidade) faltas.push('Qualidade / Role');
@@ -7887,6 +8307,7 @@
     }
 
     function limparPessoa() {
+      if (typeof limparAnimal === 'function') limparAnimal();
       ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -7957,7 +8378,7 @@
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
-      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo'); popularListasAnimal();
       popularTipoDocRep();
       popularMarcas();
       limparEntidade();
@@ -8012,7 +8433,9 @@
 
       document.getElementById('qualidade').value = r.qualidade || '';
       limparEntidade();
-      definirTipoInterveniente(r.tipoInterveniente === 'entidade' ? 'entidade' : 'pessoa');
+      definirTipoInterveniente(r.tipoInterveniente || 'pessoa');
+      limparAnimal();
+      if (r.tipoInterveniente === 'animal') await preencherAnimal(r);
       if (r.tipoInterveniente === 'entidade') {
         await definirSeletorOuManual('tipoEntidadeSelect', 'tipoEntidadeManual', 'wrapTipoEntidade', 'manWrapTipoEntidade', r.tipoEntidade || '');
         document.getElementById('entCae').value = r.cae || '';
@@ -8717,6 +9140,29 @@
         ? r.contactos
         : [r.contacto1, r.contacto2].filter(Boolean);
 
+      if (r.tipoInterveniente === 'animal') {
+        const tutor = [r.tutorNome, [r.tutorTipoDoc, r.tutorNumDoc].filter(Boolean).join(' '), r.tutorContacto ? `Contacto ${r.tutorContacto}` : '', r.tutorMorada].filter(Boolean).join(' — ');
+        linhas.push(
+          `• ANIMAL — ${r.animTipoAssoc || 'Sem tipo de associação'}`,
+          r.animEspecie ? `  - Espécie: ${r.animEspecie}` : '',
+          r.nome ? `  - Nome: ${r.nome}` : '',
+          r.animRaca ? `  - Raça: ${r.animRaca}` : '',
+          r.animChip ? `  - Microchip: ${r.animChip}` : '',
+          r.animPerigoso && r.animPerigoso !== 'Não' ? `  - Perigosidade: ${r.animPerigoso}` : '',
+          r.animLicenca ? `  - Licença de Detenção: ${r.animLicenca}${r.animLicencaValidade ? ` (válida até ${formatarDataPT(r.animLicencaValidade)})` : ''}` : '',
+          (r.animSeguradora || r.animApolice) ? `  - Seguro: ${[r.animSeguradora, r.animApolice ? `Apólice ${r.animApolice}` : ''].filter(Boolean).join(' — ')}${r.animSeguroValidade ? ` (válido até ${formatarDataPT(r.animSeguroValidade)})` : ''}` : '',
+          (r.animSexo || r.animEsterilizado) ? `  - Sexo: ${[r.animSexo, r.animEsterilizado ? `Esterilizado: ${r.animEsterilizado}` : ''].filter(Boolean).join(' — ')}` : '',
+          r.animIdade ? `  - Idade / Nascimento: ${r.animIdade}` : '',
+          (r.animCor || r.animPelo) ? `  - Pelagem: ${[r.animCor, r.animPelo ? `pelo ${r.animPelo.toLowerCase()}` : ''].filter(Boolean).join(', ')}` : '',
+          r.animPorte ? `  - Porte: ${r.animPorte}` : '',
+          r.animEstado ? `  - Estado: ${r.animEstado}` : '',
+          r.animVacina ? `  - Vacina antirrábica: ${formatarDataPT(r.animVacina)}` : '',
+          r.animSinais ? `  - Sinais particulares: ${r.animSinais}` : '',
+          tutor ? `  - Tutor / Detentor: ${tutor}` : '',
+          r.observacoes ? `  - Observações: ${r.observacoes}` : ''
+        );
+        return linhas.filter(Boolean).join('\n');
+      }
       if (r.tipoInterveniente === 'entidade') {
         const rep = [r.repNome, r.repCargo, [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '), r.repContacto ? `Contacto ${r.repContacto}` : ''].filter(Boolean).join(' — ');
         linhas.push(
@@ -9559,8 +10005,10 @@
               <div>
                 ${r.tipoInterveniente === 'entidade'
                   ? '<span class="hist-tipo-tag tag-civil tag-entidade">🏢 ENTIDADE</span>'
-                  : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
-                <span class="hist-badge">${r.qualidade || 'Sem qualidade'}</span>
+                  : r.tipoInterveniente === 'animal'
+                    ? '<span class="hist-tipo-tag tag-civil tag-animal">🐾 ANIMAL</span>'
+                    : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
+                <span class="hist-badge">${r.tipoInterveniente === 'animal' ? (r.animTipoAssoc || 'Sem tipo') : (r.qualidade || 'Sem qualidade')}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
                 ${Array.isArray(r.audios) && r.audios.length ? `<span class="hist-badge-fotos">🎙️ ${r.audios.length} Áudio(s)</span>` : ''}
@@ -9594,8 +10042,30 @@
               ${linhaHist('Data/Hora da Ocorrência', `${formatarDataPT(r.dataOcorrencia)} ${r.horaOcorrencia || ''}`.trim())}
               ${linhaHist('Local da Ocorrência', r.localOcorrencia)}
             ` : (r.detido ? linhaHist('Detido', 'Sim', 'hist-detido-destaque') : '')}
-            ${linhaHist('Qualidade', r.qualidade)}
-            ${r.tipoInterveniente === 'entidade' ? `
+            ${r.tipoInterveniente === 'animal' ? `
+              ${linhaHist('Tipo de Associação', r.animTipoAssoc)}
+              ${linhaHist('Espécie', r.animEspecie)}
+              ${linhaHist('Nome do Animal', r.nome)}
+              ${linhaHist('Raça', r.animRaca)}
+              ${linhaHist('Microchip', r.animChip)}
+              ${linhaHist('Perigosidade', r.animPerigoso && r.animPerigoso !== 'Não' ? r.animPerigoso : '', r.animPerigoso && r.animPerigoso !== 'Não' ? 'hist-detido-destaque' : '')}
+              ${linhaHist('Licença de Detenção', [r.animLicenca, r.animLicencaValidade ? `válida até ${formatarDataPT(r.animLicencaValidade)}` : ''].filter(Boolean).join(' — '))}
+              ${linhaHist('Seguro', [r.animSeguradora, r.animApolice ? `Apólice ${r.animApolice}` : '', r.animSeguroValidade ? `válido até ${formatarDataPT(r.animSeguroValidade)}` : ''].filter(Boolean).join(' — '))}
+              ${linhaHist('Sexo', [r.animSexo, r.animEsterilizado ? `Esterilizado: ${r.animEsterilizado}` : ''].filter(Boolean).join(' — '))}
+              ${linhaHist('Idade / Nascimento', r.animIdade)}
+              ${linhaHist('Cor / Pelagem', [r.animCor, r.animPelo].filter(Boolean).join(' — '))}
+              ${linhaHist('Porte', r.animPorte)}
+              ${linhaHist('Estado do Animal', r.animEstado)}
+              ${linhaHist('Vacina antirrábica', formatarDataPT(r.animVacina))}
+              ${linhaHist('Sinais particulares', r.animSinais)}
+              ${linhaHist('Tutor / Detentor', [r.tutorNome, [r.tutorTipoDoc, r.tutorNumDoc].filter(Boolean).join(' ')].filter(Boolean).join(' — '))}
+              ${linhaHist('Contacto do Tutor', r.tutorContacto)}
+              ${linhaHist('Morada do Tutor', r.tutorMorada)}
+              ${(() => { const l = r.tutorLigadoId != null ? registos.find(x => x.id === r.tutorLigadoId) : null; return l ? linhaHist('Tutor ligado ao registo de', escaparHtml(l.nome || 'Sem nome')) : ''; })()}
+            ` : linhaHist('Qualidade', r.qualidade)}
+            ${(r.tipoInterveniente || 'pessoa') === 'pessoa' && animaisDoTutor(r.id).length
+              ? linhaHist('Tutor do(s) animal(is)', escaparHtml(animaisDoTutor(r.id).map(a => [a.nome, a.animEspecie].filter(Boolean).join(' — ')).join('; '))) : ''}
+            ${r.tipoInterveniente === 'animal' ? '' : r.tipoInterveniente === 'entidade' ? `
               ${linhaHist('Tipo de Entidade', r.tipoEntidade)}
               ${linhaHist('Denominação / Firma', r.nome)}
               ${linhaHist('NIF-NIPC', r.nif)}
@@ -9785,6 +10255,8 @@
       if (alvo === 'estados') return { lista: cfg.estados, subChave: null };
       if (alvo === 'tiposEntidade') return { lista: cfg.tiposEntidade, subChave: null };
       if (alvo === 'tiposAssocVeiculo') return { lista: cfg.tiposAssocVeiculo, subChave: null };
+      if (alvo === 'tiposAssocAnimal') return { lista: cfg.tiposAssocAnimal, subChave: null };
+      if (alvo === 'especiesAnimal') return { lista: cfg.especiesAnimal, subChave: null };
       if (alvo === 'seguradoras') return { lista: cfg.seguradoras, subChave: null };
       if (alvo === 'cores') return { lista: cfg.cores, subChave: null };
       if (alvo === 'profCategorias') return { lista: cfg.profCategorias, subChave: null };
@@ -9810,7 +10282,7 @@
     function sincronizarListasAposAlteracaoCfg() {
       popularLista('tituloOcorrenciaSelect', cfg.titulos, 'Outro', 'titulos');
       popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
-      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo'); popularListasAnimal();
       popularTipoDocRep();
       popularLista('situacaoProfSelect', cfg.situacoes, 'Outras situações', 'situacoes');
       popularLista('habilitacoesSelect', cfg.habilitacoes, 'Outro', 'habilitacoes');
@@ -12320,7 +12792,7 @@
       popularLista('seguradoraSelect', cfg.seguradoras, 'Outro', 'seguradoras');
       popularLista('corSelect', cfg.cores, 'Outro', 'cores');
       popularLista('tipoEntidadeSelect', cfg.tiposEntidade, 'Outro', 'tiposEntidade');
-      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo');
+      popularLista('tipoAssocVeiculoSelect', cfg.tiposAssocVeiculo, 'Outro', 'tiposAssocVeiculo'); popularListasAnimal();
       popularTipoDocRep();
       popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
       atualizarPostosProf('', false);
@@ -12381,7 +12853,8 @@
       'Botões de letras (A–E e s/n) no N.º de porta.',
       'Lista oficial completa de concelhos e freguesias (CAOP 2025).',
       'Freguesia escolhida pelo código postal e janela com o que foi (e não foi) preenchido.',
-      'Empresas e pessoas já gravadas aparecem como sugestão ao escrever o nome, o NIF ou o n.º do documento.'
+      'Empresas e pessoas já gravadas aparecem como sugestão ao escrever o nome, o NIF ou o n.º do documento.',
+      'Identificação de animais (espécie, raça, microchip, perigosidade, licença e seguro) com tutor / detentor.'
     ];
     const FIREBASE_CONFIG = {
       apiKey: 'AIzaSyAAMpluEDZ4TXZMdLu1VLiThEwA1-kmaB8',
