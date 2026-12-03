@@ -1935,6 +1935,12 @@
         </div>
       </div>
 
+      <div id="lugarNifEntidade"></div>
+      <div class="so-entidade" style="display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 12px;">
+        <button type="button" id="btnPreencherNIPC" class="btn btn-primary btn-sm" style="width:auto;" onclick="preencherPorNIPC()">⚡ Preencher pelo NIPC</button>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+      </div>
+
       <div class="field" data-cfg-field="nome">
         <label for="nome"><span data-label-key="nome" class="so-pessoa">Nome Completo / Full Name</span><span class="so-entidade">Denominação / Firma — Company Name</span></label>
         <input type="text" id="nome" class="req-state is-empty maiusculas" data-req="nome" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios()" />
@@ -1996,7 +2002,7 @@
       </div>
 
       <div class="row-3">
-        <div class="field" data-cfg-field="nif">
+        <div class="field" id="campoNif" data-cfg-field="nif">
           <label for="nif"><span data-label-key="nif" class="so-pessoa">NIF / Tax ID</span><span class="so-entidade">NIPC / Company Tax ID</span></label>
           <input type="text" id="nif" inputmode="numeric" maxlength="9" class="req-state is-empty" data-req="nif" oninput="validarNIF(); avaliarCoresObrigatorios()" />
           <div id="nifMsg" class="nif-status"></div>
@@ -2016,10 +2022,8 @@
           <label for="entCae">CAE / Atividade Principal — Main Activity</label>
           <input type="text" id="entCae" placeholder="Ex: 56101 — Restaurantes tipo tradicional" />
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-            <button type="button" id="btnPreencherNIPC" class="btn btn-primary btn-sm" style="width:auto;" onclick="preencherPorNIPC()">⚡ Preencher pelo NIPC</button>
             <button type="button" class="btn btn-accent btn-sm" style="width:auto;" onclick="consultarSICAE()">🏛️ CAE no SICAE</button>
             <button type="button" class="btn btn-success btn-sm" style="width:auto;" onclick="colarDoSICAE()">📋 Colar do SICAE / NIF.pt</button>
-            <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
           </div>
           <div id="nipcConsultaInfo" style="font-size:0.75rem; color:#475569; margin-top:4px;"></div>
         </div>
@@ -4864,6 +4868,12 @@
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
       document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
+      // Em modo Empresa, o NIPC fica logo a seguir ao Tipo de Entidade
+      const campoNif = document.getElementById('campoNif');
+      const lugar = document.getElementById('lugarNifEntidade');
+      const casaPessoa = document.getElementById('campoNiss') || document.querySelector('[data-cfg-field="niss"]');
+      if (ent && campoNif.parentElement !== lugar) lugar.appendChild(campoNif);
+      if (!ent && campoNif.parentElement === lugar && casaPessoa) casaPessoa.parentElement.insertBefore(campoNif, casaPessoa);
       atualizarResumoAssociacaoEnt();
       validarNIF();
       avaliarCoresObrigatorios();
