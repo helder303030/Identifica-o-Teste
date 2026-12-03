@@ -15652,7 +15652,9 @@
     // Os registos das identificações NUNCA saem do telemóvel — a nuvem guarda
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
-    const VERSAO_APP = '2.1.0';
+    const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
+    const ATUALIZACAO_APP = 58;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
       'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
@@ -16038,9 +16040,9 @@
         return;
       }
       const ultimo = (loc && loc.uid === user.uid && loc.ultimoAcessoEnviado) || 0;
-      if (Object.keys(atualizacao).length || Date.now() - ultimo > 30 * 60 * 1000 || (loc && loc.versao !== VERSAO_APP)) {
+      if (Object.keys(atualizacao).length || Date.now() - ultimo > 30 * 60 * 1000 || (loc && loc.versao !== VERSAO_COMPLETA)) {
         atualizacao.ultimoAcesso = ts();
-        atualizacao.versao = VERSAO_APP;
+        atualizacao.versao = VERSAO_COMPLETA;
         try { await fbDb.doc('utilizadores/' + user.uid).update(atualizacao); } catch (e) { console.warn('Não foi possível registar o acesso', e); }
       }
 
@@ -16053,7 +16055,7 @@
         diasOffline: Number(cfgRemota.diasOffline) || DIAS_OFFLINE_PADRAO,
         trocarPasse: p.trocarPasse === true,
         ultimoAcessoEnviado: atualizacao.ultimoAcesso ? Date.now() : ultimo,
-        versao: VERSAO_APP
+        versao: VERSAO_COMPLETA
       };
       gravarJSONLocal(CH_ACESSO, acessoAtual);
 
@@ -16089,7 +16091,7 @@
     function atualizarCartaoConta() {
       el('contaNome').textContent = (acessoAtual && acessoAtual.nome) || '—';
       el('contaUtilizador').textContent = (acessoAtual && acessoAtual.utilizador) || '—';
-      el('contaVersao').textContent = `${VERSAO_APP} (${DATA_VERSAO})`;
+      el('contaVersao').textContent = `${VERSAO_APP} (${DATA_VERSAO}) · atualização ${ATUALIZACAO_APP}`;
       el('btnAbrirAdmin').style.display = acessoAtual && acessoAtual.admin ? 'block' : 'none';
       atualizarLinhaBiometria();
     }
@@ -16436,7 +16438,7 @@
         const doc = {
           uid: acessoAtual.uid, nome: acessoAtual.nome || '', utilizador: acessoAtual.utilizador || '',
           tipo: tipoSugestao, texto: texto.slice(0, 4000), estado: 'nova', resposta: '',
-          versao: VERSAO_APP, dispositivo: descricaoDispositivo(), criadoEm: ts(), vistaPeloAutor: true
+          versao: VERSAO_COMPLETA, dispositivo: descricaoDispositivo(), criadoEm: ts(), vistaPeloAutor: true
         };
         if (imagemSugestao) doc.imagem = imagemSugestao;
         await comLimite(fbDb.collection('sugestoes').add(doc), 20000);
@@ -16604,7 +16606,7 @@
             </div>
             <div class="admin-sub">📱 ${c.dispositivo ? escaparHtml(c.dispositivoInfo || 'Telemóvel associado') : 'Nenhum telemóvel associado'}</div>
             <div class="admin-sub">Ativada: ${dataHora(c.ativadoEm)} · Último acesso: ${dataHora(c.ultimoAcesso)}${c.versao ? ' · v' + escaparHtml(c.versao) : ''}</div>
-            ${c.versao && c.versao !== VERSAO_APP ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao)}; a atual é ${VERSAO_APP}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
+            ${c.versao && c.versao !== VERSAO_COMPLETA ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao)}; a atual é ${VERSAO_COMPLETA}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${eu ? '' : `<div class="admin-acoes">
@@ -16982,7 +16984,7 @@
             </div>
             <div id="usoTradBox" class="admin-sub" style="margin-top:10px;">A carregar o uso deste mês…</div>
           </div>
-          <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO})</div>`;
+          <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO}) · atualização ${ATUALIZACAO_APP}</div>`;
         carregarUsoTraducao();
       } catch (e) { adminErro(e); }
     }
