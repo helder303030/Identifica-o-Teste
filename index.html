@@ -472,6 +472,15 @@
     .btn-apagar-breve { display: block; width: 100%; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: center; }
     .btn-apagar-breve.ativo { background: #9a3412; color: #fff; border-color: #9a3412; }
     .aviso-perdido-conta { font-size: 0.8rem; line-height: 1.4; color: #7f1d1d; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 8px 10px; margin: 12px 0 0; }
+    .btn-falta { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 250; border: 0; border-radius: 999px; padding: 10px 14px; background: #b91c1c; color: #fff; font-weight: 700; font-size: 0.85rem; box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer; }
+    .banner-rascunho { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.85rem; }
+    .banner-rascunho-botoes { display: flex; gap: 6px; }
+    .banner-rascunho-botoes .btn { width: auto; }
+    .mic-wrap { position: relative; }
+    .mic-wrap textarea { padding-right: 46px; }
+    .btn-mic { position: absolute; right: 6px; bottom: 8px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; }
+    .btn-mic.ativo { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulsarMic 1.2s infinite; }
+    @keyframes pulsarMic { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); } }
     .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
@@ -1952,8 +1961,12 @@
     <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAbaComMemoria('definicoes')">Definições</button>
   </div>
 
+  <button type="button" id="btnFalta" class="btn-falta" style="display:none;" onclick="irParaCampoEmFalta()"></button>
+
   <!-- ABA 1: REGISTO -->
   <div id="panelRegisto" class="panel active">
+
+    <div id="bannerRascunho" class="banner-rascunho" style="display:none;"></div>
 
     <div id="bannerEdicao" class="edit-banner">
       <span>A editar registo existente. Altere os dados e carregue em Gravar Identificação.</span>
@@ -3065,6 +3078,7 @@
         </div>
       </div>
     </div>
+    <div id="avisoPesquisaHist" class="admin-sub" style="display:none; margin:0 0 10px; font-weight:600;"></div>
     <button type="button" id="btnApagarBreve" class="btn-apagar-breve" style="display:none;" onclick="alternarSoApagar()"></button>
     <button type="button" id="btnApagarJa" class="btn btn-danger btn-sm" style="display:none; margin:-4px 0 12px;" onclick="apagarJaAntigos()"></button>
     <div id="listaHistorico"></div>
@@ -3090,6 +3104,10 @@
         <span><strong>⏱️ Bloquear a app sem utilização</strong><br><small style="color:#475569;" id="txtBloqueio"></small></span>
         <select id="selBloqueio" onchange="alterarMeuBloqueio(this.value)" style="width:auto; max-width:45%;"></select>
       </div>
+      <label class="interruptor" style="margin:12px 0 0;">
+        <span><strong>⬇ Botão «Falta preencher»</strong><br><small style="color:#475569;">No Registo, um botão no canto leva ao próximo campo obrigatório vazio.</small></span>
+        <input type="checkbox" id="chkBotaoFalta" checked onchange="alternarBotaoFalta(this)" />
+      </label>
       <div class="aviso-perdido-conta">📵 <b>Se perder o telemóvel</b> (ou for roubado), avise logo o administrador: ele bloqueia a conta e apaga os dados da app nesse telemóvel. Pode avisar a partir de qualquer telemóvel, abrindo <b>sip-registos.web.app</b> → «Esqueci-me da palavra-passe / não consigo entrar». Guarde o backup também fora do telemóvel (Drive ou email) para o poder recuperar.</div>
       <div class="conta-botoes">
         <button type="button" class="btn btn-neutral" onclick="abrirContactoAdmin()">🆘 Contactar o administrador</button>
@@ -7493,6 +7511,7 @@
         document.getElementById('btnTab' + cap).classList.toggle('active', k === aba);
       });
       if (aba === 'definicoes') atualizarInfoArmazenamento();
+      setTimeout(atualizarBotaoFalta, 50);
       if (aba === 'profissionais') {
         atualizarDatalistEntidadesProf();
         atualizarResumoAssociacaoProf();
@@ -9463,6 +9482,7 @@
     }
 
     function registarRuaLocal(prefix, rua) {
+      if (recolhaSilenciosa) return;
       const rLimpa = (rua || '').trim();
       if (!rLimpa || /^gps:/i.test(rLimpa)) return;
       const chave = chaveGeoRua(prefix);
@@ -11421,6 +11441,220 @@
       mostrarToast('Texto inserido nas Observações.');
     }
 
+    // ----- Rascunho automático do registo (encriptado, só no telemóvel) -----
+    const IDB_CHAVE_RASCUNHO = 'rascunho';
+    let recolhaSilenciosa = false, manterRascunho = false, temporizadorRascunho = null, rascunhoPendente = null, rascunhoDesfazer = null;
+    function formTemDados(d) {
+      return !!(d && ['nome', 'numDoc', 'nif', 'dataNasc', 'pai', 'mae', 'email', 'matricula', 'observacoes', 'observacoesVeiculo', 'animChip', 'animNome']
+        .some(k => d[k] && String(d[k]).trim()));
+    }
+    async function guardarRascunhoAgora() {
+      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
+      if (!appLiberada || (cofreAtivo() && !cofreAberto()) || !idbLigacao) return;
+      let d;
+      recolhaSilenciosa = true;
+      try { d = recolherDados(); } catch (_) { return; } finally { recolhaSilenciosa = false; }
+      if (!formTemDados(d)) return;
+      const r = { dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now() };
+      try { await idbGravar(IDB_CHAVE_RASCUNHO, cofreAberto() ? await cifrarValor(r) : r); } catch (e) { console.warn('Rascunho não guardado', e); }
+    }
+    function agendarRascunho() {
+      clearTimeout(temporizadorRascunho);
+      temporizadorRascunho = setTimeout(guardarRascunhoAgora, 2500);
+    }
+    function apagarRascunho() {
+      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
+      rascunhoPendente = null;
+      try { if (idbLigacao) idbGravar(IDB_CHAVE_RASCUNHO, null).catch(() => {}); } catch (_) {}
+      const b = document.getElementById('bannerRascunho'); if (b && !rascunhoDesfazer) b.style.display = 'none';
+    }
+    async function lerRascunho() {
+      if (!idbLigacao) return null;
+      try {
+        let v = await idbLer(IDB_CHAVE_RASCUNHO);
+        if (eEnvelope(v)) { if (!cofreAberto()) return null; v = await decifrarValor(v); }
+        return v && v.dados ? v : null;
+      } catch (_) { return null; }
+    }
+    function quantoTempo(t) {
+      const m = Math.round((Date.now() - t) / 60000);
+      if (m < 1) return 'agora mesmo';
+      if (m < 60) return `há ${m} min`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `há ${h} h`;
+      return `há ${Math.round(h / 24)} dia(s)`;
+    }
+    async function verificarRascunho() {
+      const b = document.getElementById('bannerRascunho');
+      if (!b || rascunhoDesfazer) return;
+      const r = await lerRascunho();
+      rascunhoPendente = r;
+      if (!r) { b.style.display = 'none'; return; }
+      const d = r.dados;
+      const quem = d.nome || d.animNome || d.matricula || 'sem nome';
+      const desc = [quem, d.tituloOcorrencia].filter(Boolean).map(escaparHtml).join(' · ');
+      b.innerHTML = `<div><strong>📝 Tem um registo por acabar</strong><br><span>${desc} · ${quantoTempo(r.quando)}${r.idEmEdicao != null ? ' · (edição)' : ''}</span></div>
+        <div class="banner-rascunho-botoes"><button type="button" class="btn btn-primary btn-sm" onclick="continuarRascunho()">Continuar</button>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="descartarRascunho()">Descartar</button></div>`;
+      b.style.display = '';
+      const painel = document.getElementById('panelRegisto');
+      if (painel && painel.classList.contains('active')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    async function continuarRascunho() {
+      const r = rascunhoPendente || await lerRascunho();
+      if (!r) return;
+      let atual = null;
+      recolhaSilenciosa = true;
+      try { atual = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
+      const aplicar = async () => {
+        rascunhoDesfazer = r;
+        manterRascunho = true;
+        try { await editarRegisto(null, r); } finally { manterRascunho = false; }
+        const b = document.getElementById('bannerRascunho');
+        b.innerHTML = `<div><strong>✅ Rascunho reposto</strong><br><span>Se não era este, carregue em Desfazer.</span></div>
+          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-neutral btn-sm" onclick="desfazerRascunho()">↩️ Desfazer</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="fecharAvisoRascunho()">OK</button></div>`;
+        b.style.display = '';
+      };
+      if (formTemDados(atual) && idEmEdicao === null) {
+        abrirModalConfirmar('Substituir o que está escrito?', 'O formulário já tem dados escritos. Se continuar o rascunho, esses dados são substituídos.', 'Continuar o rascunho', aplicar);
+      } else aplicar();
+    }
+    async function desfazerRascunho() {
+      const r = rascunhoDesfazer;
+      manterRascunho = true;
+      try {
+        if (idEmEdicao !== null) cancelarEdicao();
+        else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
+      } finally { manterRascunho = false; }
+      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
+      try { if (r && idbLigacao) await idbGravar(IDB_CHAVE_RASCUNHO, cofreAberto() ? await cifrarValor(r) : r); } catch (_) {}
+      rascunhoDesfazer = null;
+      mostrarToast('Desfeito. O rascunho continua guardado.');
+      verificarRascunho();
+    }
+    function fecharAvisoRascunho() { rascunhoDesfazer = null; document.getElementById('bannerRascunho').style.display = 'none'; }
+    function descartarRascunho() {
+      abrirModalConfirmar('Descartar rascunho', 'O registo por acabar vai ser apagado. Não é possível desfazer.', 'Descartar', () => { apagarRascunho(); mostrarToast('Rascunho apagado.'); });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const painel = document.getElementById('panelRegisto');
+      if (painel) { painel.addEventListener('input', agendarRascunho, true); painel.addEventListener('change', agendarRascunho, true); }
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && temporizadorRascunho) guardarRascunhoAgora(); });
+
+    // ----- Botão "Falta preencher" (opcional, nas definições de cada um) -----
+    const CH_BOTAO_FALTA = 'sip_botao_falta';
+    function botaoFaltaLigado() { try { return localStorage.getItem(CH_BOTAO_FALTA) !== '0'; } catch (_) { return true; } }
+    function camposEmFalta() {
+      const vistos = new Set();
+      return [...document.querySelectorAll('#panelRegisto .req-state.is-empty')].filter(e => {
+        if (!e.offsetParent || e.disabled) return false;
+        const g = e.dataset.req || e.id;
+        if (vistos.has(g)) return false;
+        vistos.add(g);
+        return true;
+      });
+    }
+    let temporizadorFalta = null, ultimoCampoFalta = null;
+    function atualizarBotaoFalta() {
+      clearTimeout(temporizadorFalta);
+      temporizadorFalta = setTimeout(() => {
+        const b = document.getElementById('btnFalta');
+        if (!b) return;
+        const painel = document.getElementById('panelRegisto');
+        const ativo = botaoFaltaLigado() && painel && painel.classList.contains('active') && appLiberada;
+        const n = ativo ? camposEmFalta().length : 0;
+        b.style.display = n ? '' : 'none';
+        b.textContent = `⬇ Falta preencher (${n})`;
+      }, 150);
+    }
+    function irParaCampoEmFalta() {
+      const lista = camposEmFalta();
+      if (!lista.length) { atualizarBotaoFalta(); return; }
+      // O próximo abaixo do que está à vista; se não houver, volta ao primeiro
+      const i = lista.indexOf(ultimoCampoFalta);
+      const alvo = i >= 0 ? (lista[i + 1] || lista[0]) : (lista.find(e => e.getBoundingClientRect().top > 140) || lista[0]);
+      ultimoCampoFalta = alvo;
+      alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { try { alvo.focus({ preventScroll: true }); } catch (_) {} }, 400);
+    }
+    function alternarBotaoFalta(chk) {
+      try { localStorage.setItem(CH_BOTAO_FALTA, chk.checked ? '1' : '0'); } catch (_) {}
+      atualizarBotaoFalta();
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const chk = document.getElementById('chkBotaoFalta');
+      if (chk) chk.checked = botaoFaltaLigado();
+      document.addEventListener('input', atualizarBotaoFalta, true);
+      document.addEventListener('change', atualizarBotaoFalta, true);
+      document.addEventListener('click', atualizarBotaoFalta, true);
+      setTimeout(atualizarBotaoFalta, 1500);
+    });
+
+    // ----- Ditado por voz em qualquer campo de texto (botão 🎤 no canto) -----
+    const CAMPOS_COM_DITADO = '#animSinais, #observacoesVeiculo, #profObservacoes, .form-resp, .form-fontes, .form-obs, textarea[id^="extra_"]';
+    let recCampo = null, campoDitado = null, btnCampoDitado = null;
+    function adicionarMicrofones(raiz) {
+      if (!suportaDitado()) return;
+      (raiz || document).querySelectorAll(CAMPOS_COM_DITADO).forEach(ta => {
+        if (ta.tagName !== 'TEXTAREA' || ta.dataset.mic) return;
+        ta.dataset.mic = '1';
+        const w = document.createElement('div');
+        w.className = 'mic-wrap';
+        ta.parentNode.insertBefore(w, ta);
+        w.appendChild(ta);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn-mic'; b.textContent = '🎤'; b.title = 'Ditar por voz'; b.setAttribute('aria-label', 'Ditar por voz');
+        b.onclick = () => alternarDitadoCampo(ta, b);
+        w.appendChild(b);
+      });
+    }
+    function alternarDitadoCampo(ta, btn) {
+      if (campoDitado) { const mesmo = campoDitado === ta; pararDitadoCampo(); if (mesmo) return; }
+      if (ditadoAtivo) pararDitado();
+      if (gravador) { mostrarToast('Pare primeiro a gravação.'); return; }
+      if (!navigator.onLine) { mostrarToast('O ditado precisa de internet.'); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recCampo = new SR();
+      recCampo.lang = 'pt-PT'; recCampo.continuous = true; recCampo.interimResults = false;
+      recCampo.onresult = (ev) => {
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          const t = r[0].transcript.trim();
+          if (!t || !r.isFinal) continue;
+          const frase = t.charAt(0).toUpperCase() + t.slice(1);
+          const atual = ta.value;
+          ta.value = atual && !/[\s\n]$/.test(atual) ? atual + ' ' + frase : atual + frase;
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      };
+      recCampo.onerror = (ev) => {
+        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(ev.error)) {
+          mostrarToast(ev.error === 'network' ? 'Sem ligação ao serviço de ditado.' : 'Sem acesso ao microfone.');
+          pararDitadoCampo();
+        }
+      };
+      recCampo.onend = () => { if (campoDitado && recCampo) { try { recCampo.start(); } catch (_) { pararDitadoCampo(); } } };
+      try { recCampo.start(); } catch (_) { mostrarToast('Não foi possível iniciar o ditado.'); return; }
+      campoDitado = ta; btnCampoDitado = btn;
+      btn.classList.add('ativo'); btn.textContent = '⏹';
+      mostrarToast('🎤 A ouvir… toque em ⏹ para parar.');
+    }
+    function pararDitadoCampo() {
+      const r = recCampo;
+      campoDitado = null; recCampo = null;
+      if (r) { try { r.stop(); } catch (_) {} }
+      if (btnCampoDitado) { btnCampoDitado.classList.remove('ativo'); btnCampoDitado.textContent = '🎤'; }
+      btnCampoDitado = null;
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && campoDitado) pararDitadoCampo(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      adicionarMicrofones();
+      new MutationObserver(muts => { if (muts.some(m => m.addedNodes.length)) adicionarMicrofones(); })
+        .observe(document.body, { childList: true, subtree: true });
+    });
+
     // ----- Ditado ao vivo (reconhecimento de voz do telemóvel) -----
     let reconhecimento = null, ditadoAtivo = false;
 
@@ -12015,6 +12249,7 @@
     }
 
     function limparPessoa() {
+      if (!manterRascunho) apagarRascunho();
       if (typeof limparAnimal === 'function') limparAnimal();
       if (typeof limparForms === 'function') limparForms();
       ['nome', 'dataNasc', 'idade', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss', 'utente', 'profissao', 'email', 'matricula', 'apolice', 'condutorVeiculo', 'titularVeiculo', 'numCartaConducao', 'observacoesVeiculo', 'observacoes', 'cartaoProfEntidade'].forEach(id => {
@@ -12107,21 +12342,23 @@
       mostrarToast('Edição cancelada.');
     }
 
-    async function editarRegisto(id) {
-      const r = registos.find(x => x.id === id);
+    async function editarRegisto(id, rascunho) {
+      const r = rascunho ? rascunho.dados : registos.find(x => x.id === id);
       if (!r) return;
 
-      if (r.tipoRegisto === 'profissional') {
+      if (!rascunho && r.tipoRegisto === 'profissional') {
         await editarRegistoProfissional(id);
         return;
       }
 
-      idEmEdicao = r.id;
-      grupoOcorrenciaAtual = r.grupoOcorrenciaId || null;
-      dataGrupoAtual = r.dataISO || null;
-      dataISOEmEdicao = r.dataISO;
-      dataPTEmEdicao = r.dataPT;
-      horaPTEmEdicao = r.horaPT;
+      const original = rascunho && rascunho.idEmEdicao != null ? registos.find(x => x.id === rascunho.idEmEdicao) : null;
+      idEmEdicao = rascunho ? (original ? original.id : null) : r.id;
+      grupoOcorrenciaAtual = rascunho ? (rascunho.grupo || null) : (r.grupoOcorrenciaId || null);
+      dataGrupoAtual = rascunho ? (rascunho.dataGrupo || null) : (r.dataISO || null);
+      const base = rascunho ? original : r;
+      dataISOEmEdicao = base ? base.dataISO : null;
+      dataPTEmEdicao = base ? base.dataPT : null;
+      horaPTEmEdicao = base ? base.horaPT : null;
 
       await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', r.tituloOcorrencia || '');
       escolherDetencao(r.detido ? 'SIM' : 'NAO');
@@ -12229,11 +12466,11 @@
         definirValorExtra(ex, (r.extras && r.extras[ex.id]) ? r.extras[ex.id] : '');
       }
 
-      document.getElementById('bannerEdicao').classList.add('active');
+      if (idEmEdicao !== null) document.getElementById('bannerEdicao').classList.add('active');
       avaliarCoresObrigatorios();
       abrirAba('registo');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      mostrarToast('Modo de edição ativado.');
+      if (!rascunho) mostrarToast('Modo de edição ativado.');
     }
 
     function formatarDataPT(iso) {
@@ -13856,6 +14093,20 @@
       `;
     }
 
+    function textoPesquisaRegisto(r) {
+      const partes = [];
+      const juntar = (v, k) => {
+        if (v == null || k === 'fotosDoc' || k === 'audios' || k === 'foto' || k === 'fotos') return;
+        if (typeof v === 'string') { if (v.length < 2000 && !v.startsWith('data:')) partes.push(v); }
+        else if (typeof v === 'number') partes.push(String(v));
+        else if (Array.isArray(v)) v.forEach(x => juntar(x));
+        else if (typeof v === 'object') Object.entries(v).forEach(([kk, vv]) => juntar(vv, kk));
+      };
+      juntar(r);
+      if (r.dataISO) partes.push(r.dataISO.split('-').reverse().join('/'));
+      if (r.matricula) partes.push(String(r.matricula).replace(/[^A-Za-z0-9]/g, ''));
+      return normalizarProcura(partes.join(' '));
+    }
     let soApagarBreve = false;
     let idsApagarBreve = [];
     function apagarJaAntigos() {
@@ -13894,12 +14145,19 @@
       if (btnJa) { btnJa.style.display = soApagarBreve && nApagar ? '' : 'none'; btnJa.textContent = `Apagar já estes ${nApagar} registo(s)`; }
       idsApagarBreve = Object.keys(faltam).map(Number);
 
+      // Pesquisa: em todas as datas, sem acentos, com várias palavras (todas têm de aparecer)
+      const termos = normalizarProcura(q).split(/\s+/).filter(Boolean);
       const filtrados = registos.filter(r => {
         if (soApagarBreve) return r.id in faltam;
-        if (d && r.dataISO !== d) return false;
-        if (!q) return true;
-        return JSON.stringify(r).toLowerCase().includes(q);
+        if (!termos.length) return !d || r.dataISO === d;
+        const texto = textoPesquisaRegisto(r);
+        return termos.every(t => texto.includes(t));
       });
+      const avisoPesq = document.getElementById('avisoPesquisaHist');
+      if (avisoPesq) {
+        avisoPesq.style.display = termos.length ? '' : 'none';
+        avisoPesq.textContent = termos.length ? `🔎 ${filtrados.length} resultado(s) em todas as datas` : '';
+      }
 
       const lista = document.getElementById('listaHistorico');
       if (!filtrados.length) {
@@ -16650,7 +16908,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 87;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 89;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16970,7 +17228,7 @@
       try {
         if (gravador && gravador.state === 'recording') return true;
         if (camStream) return true;
-        if (ditadoAtivo) return true;
+        if (ditadoAtivo || campoDitado) return true;
         const conv = document.getElementById('modalConversa');
         if (conv && conv.classList.contains('open')) return true;
       } catch (_) {}
@@ -17313,7 +17571,7 @@
       // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
       const bloqueioNormal = () => { if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio(); };
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
-      prepararCofre().then(normal => { if (normal) bloqueioNormal(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
+      prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
       try { versaoVista = localStorage.getItem(CH_VERSAO_VISTA); } catch (_) {}
@@ -17432,6 +17690,7 @@
       el('ecraBio').classList.remove('aberto');
       el('bioConteudo').innerHTML = '';
       setTimeout(verificarApagarAntigos, 1200);
+      setTimeout(verificarRascunho, 600);
     }
     async function pedirBio() {
       if (bioAPedir || !bioBloqueada) return;
