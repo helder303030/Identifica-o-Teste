@@ -367,10 +367,13 @@
       gap: 8px;
     }
 
-    .btn-limpar-card { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-      padding: 3px 9px; text-transform: none; letter-spacing: 0; cursor: pointer; white-space: nowrap; flex: 0 0 auto; margin-left: auto; }
-    .btn-limpar-card:active { background: #e2e8f0; }
-    .collapse-header .btn-limpar-card { margin-right: 8px; }
+    /* Caixote pequeno ao lado do título: margin-right:auto deixa tudo o resto (GPS, Língua…) onde estava */
+    .btn-limpar-card { border: 0; background: transparent; box-shadow: none; padding: 0 2px; margin: 0 auto 0 -2px; min-height: 0; width: auto;
+      font-size: 0.85rem; line-height: 1; opacity: 0.55; cursor: pointer; flex: 0 0 auto; }
+    .btn-limpar-card:active { opacity: 1; }
+    .dica-falta { display: none; position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); z-index: 99999;
+      background: #0f172a; color: #fff; font-weight: 800; font-size: 1rem; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+      max-width: calc(100vw - 32px); text-align: center; pointer-events: none; }
     .collapse-header {
       display: flex;
       justify-content: space-between;
@@ -13443,7 +13446,7 @@
     function pedirLimparQuadro(ev, card) {
       ev.stopPropagation(); ev.preventDefault();
       const n = nomeQuadro(card);
-      abrirModalConfirmar('Limpar ' + n, 'Todos os campos de "' + n + '" vão ficar vazios.', '🧹 Limpar', () => limparQuadro(card));
+      abrirModalConfirmar('Limpar ' + n, 'Todos os campos de "' + n + '" vão ficar vazios.', 'Limpar', () => limparQuadro(card));
     }
     function limparQuadro(card) {
       const id = x => card.querySelector('#' + x);
@@ -13491,19 +13494,20 @@
       try { if (typeof guardarContexto === 'function') guardarContexto(); } catch (_) {}
       try { if (typeof avaliarCoresObrigatorios === 'function') avaliarCoresObrigatorios(); } catch (_) {}
       ultimoCampoFalta = null; atualizarBotaoFalta();
-      mostrarToast('🧹 ' + nomeQuadro(card) + ' limpo.');
+      mostrarToast('🗑️ ' + nomeQuadro(card) + ' limpo.');
     }
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('#panelRegisto .card').forEach(card => {
         if (!card.querySelector('input:not([type=hidden]):not([type=file]), select, textarea')) return;
-        const cab = card.querySelector(':scope > .collapse-header') || card.querySelector(':scope > .card-title');
+        const cab = card.querySelector(':scope > .collapse-header > .card-title') || card.querySelector(':scope > .card-title');
         if (!cab || cab.querySelector('.btn-limpar-card')) return;
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn-limpar-card'; b.textContent = '🧹 Limpar';
-        b.title = 'Limpar os campos deste quadro';
+        b.type = 'button'; b.className = 'btn-limpar-card'; b.textContent = '🗑️';
+        b.title = 'Limpar os campos deste quadro'; b.setAttribute('aria-label', 'Limpar os campos deste quadro');
         b.addEventListener('click', ev => pedirLimparQuadro(ev, card));
-        const seta = cab.querySelector(':scope > .collapse-arrow');
-        if (seta) cab.insertBefore(b, seta); else cab.appendChild(b);
+        // Fica logo a seguir ao título, antes de botões (GPS, Língua) ou do "(opcional)"
+        const antes = [...cab.children].find(x => /^(BUTTON|SMALL)$/.test(x.tagName) || x.querySelector('button'));
+        cab.insertBefore(b, antes || null);
       });
     });
 
@@ -13558,11 +13562,50 @@
       const ctrl = /^(INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName) || alvo.isContentEditable ? alvo
         : alvo.querySelector('input:not([type=hidden]),select,textarea');
       if (!ctrl) { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      repororPerguntaLista();
+      esconderDicaFalta();
+      const temData = ctrl.tagName === 'INPUT' && /^(date|time|datetime-local|month|week)$/i.test(ctrl.type);
+      const pergunta = rotuloCampo(ctrl);
+      // Lista aberta pelo botão: a 1.ª linha ("— Selecionar —") passa a mostrar a pergunta, só desta vez
+      if (ctrl.tagName === 'SELECT' && pergunta) {
+        const o = [...ctrl.options].find(x => x.value === '');
+        if (o) { listaComPergunta = { sel: ctrl, opt: o, txt: o.textContent }; o.textContent = '❓ ' + pergunta; }
+      }
+      // Calendário/relógio: o título do calendário é do telemóvel e não se pode mudar, por isso mostra-se o nome no topo do ecrã
+      if (temData && pergunta) mostrarDicaFalta((ctrl.type === 'time' ? '🕒 ' : '📅 ') + pergunta);
       try { ctrl.focus({ preventScroll: true }); } catch (_) {}
       ctrl.scrollIntoView({ behavior: 'auto', block: 'center' });
-      const temOpcoes = ctrl.tagName === 'SELECT' || (ctrl.tagName === 'INPUT' && /^(date|time|datetime-local|month|week)$/i.test(ctrl.type));
+      const temOpcoes = ctrl.tagName === 'SELECT' || temData;
       if (temOpcoes && typeof ctrl.showPicker === 'function') { try { ctrl.showPicker(); } catch (_) {} }
     }
+    let listaComPergunta = null, temporizadorDicaFalta = null;
+    function rotuloCampo(c) {
+      let l = c.id ? document.querySelector('label[for="' + c.id + '"]') : null;
+      if (!l || !l.offsetParent) { const f = c.closest('.field'); l = f ? f.querySelector('label') : null; }
+      if (!l) return '';
+      const t = l.cloneNode(true); t.querySelectorAll('small, .req-star, button').forEach(x => x.remove());
+      return t.textContent.replace(/\s+/g, ' ').split(' / ')[0].replace(/[*:]\s*$/, '').trim();
+    }
+    function repororPerguntaLista() {
+      if (!listaComPergunta) return;
+      const { opt, txt } = listaComPergunta; listaComPergunta = null;
+      if (opt.isConnected) opt.textContent = txt;
+    }
+    function mostrarDicaFalta(txt) {
+      let d = document.getElementById('dicaFalta');
+      if (!d) { d = document.createElement('div'); d.id = 'dicaFalta'; d.className = 'dica-falta'; document.body.appendChild(d); }
+      d.textContent = txt; d.style.display = 'block';
+      clearTimeout(temporizadorDicaFalta); temporizadorDicaFalta = setTimeout(esconderDicaFalta, 8000);
+    }
+    function esconderDicaFalta() { const d = document.getElementById('dicaFalta'); if (d) d.style.display = 'none'; clearTimeout(temporizadorDicaFalta); }
+    // Ao escolher, ou ao passar para outro campo, a lista volta a dizer "— Selecionar —" e o nome da data desaparece
+    document.addEventListener('change', ev => {
+      if (listaComPergunta && ev.target === listaComPergunta.sel) repororPerguntaLista();
+      if (ev.target && ev.target.type && /^(date|time)/.test(ev.target.type)) esconderDicaFalta();
+    }, true);
+    document.addEventListener('focusin', ev => {
+      if (listaComPergunta && ev.target !== listaComPergunta.sel) repororPerguntaLista();
+    }, true);
     let tecladoFaltaAberto = false;
     function campoDeEscrita(e) {
       if (!e || e === document.body) return false;
@@ -19055,7 +19098,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 103;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 104;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
