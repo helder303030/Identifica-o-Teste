@@ -13452,11 +13452,12 @@
       const i = lista.indexOf(ultimoCampoFalta);
       const alvo = i >= 0 ? (lista[i + 1] || lista[0]) : (lista.find(e => e.getBoundingClientRect().top > 140) || lista[0]);
       ultimoCampoFalta = alvo;
-      // Se estava a escrever (teclado aberto), passa logo para o campo seguinte sem fechar o teclado:
-      // o foco muda no próprio toque, sem esperas. Se o teclado estava fechado, só leva até ao campo.
+      // Se estava a escrever (teclado aberto), passa logo para o campo seguinte sem fechar o teclado.
+      // Se o campo seguinte for uma caixa de texto, abre-a para escrever; nas listas de escolha só leva até lá.
       const aEscrever = tecladoFaltaAberto || campoDeEscrita(document.activeElement);
       tecladoFaltaAberto = false;
-      if (aEscrever) {
+      // Caixa de texto: abre logo para escrever (o foco tem de ser dado no próprio toque para o teclado abrir)
+      if (aEscrever || campoDeEscrita(alvo)) {
         try { alvo.focus({ preventScroll: true }); } catch (_) {}
         alvo.scrollIntoView({ behavior: 'auto', block: 'center' });
       } else {
@@ -18958,7 +18959,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 100;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 101;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
