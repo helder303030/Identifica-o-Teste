@@ -3355,6 +3355,11 @@
           <label for="dpMatricula">Matrícula</label>
           <input type="text" id="dpMatricula" autocomplete="off" placeholder="Ex: M/123456" oninput="guardarDadosProf()" />
         </div>
+        <div class="field" style="margin-bottom:0; margin-top:12px;">
+          <label for="dpNuipcLetras">Letras do NUIPC (da sua esquadra/posto)</label>
+          <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex: SELSB" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
+          <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Ficam escritas sozinhas nos campos NUIPC: ao escrever <b>123/26</b> o ponto aparece sozinho e, depois do último número, as letras (ex: 123/26.0 SELSB).</div>
+        </div>
       </div>
     </div>
 
@@ -6878,7 +6883,8 @@
     function sincronizarDadosProf() {
       const d = cfg.dadosProf || {};
       const v = (id, x) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = x || ''; };
-      v('dpPosto', d.posto); v('dpNome', d.nome); v('dpMatricula', d.matricula);
+      v('dpPosto', d.posto); v('dpNome', d.nome); v('dpMatricula', d.matricula); v('dpNuipcLetras', d.nuipcLetras);
+      atualizarPlaceholdersProc();
       const img = document.getElementById('dpCabPrevia');
       if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
       const rm = document.getElementById('btnDpCabRemover');
@@ -6889,7 +6895,10 @@
       cfg.dadosProf.posto = (document.getElementById('dpPosto').value || '').trim();
       cfg.dadosProf.nome = (document.getElementById('dpNome').value || '').trim();
       cfg.dadosProf.matricula = (document.getElementById('dpMatricula').value || '').trim();
+      const eL = document.getElementById('dpNuipcLetras');
+      if (eL) cfg.dadosProf.nuipcLetras = (eL.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
       salvarCfg();
+      atualizarPlaceholdersProc();
     }
     function aoEscolherCabecalhoDocs(ev) {
       const f = ev.target.files && ev.target.files[0];
@@ -11133,6 +11142,7 @@
       document.getElementById('fichaFormQual').textContent = F.qualidade;
       // Menores de 16 anos (LTE) não têm NUIPC, só NPP
       document.getElementById('fichaFormNuipcLbl').textContent = f === 'lte' ? 'NPP (opcional)' : 'NUIPC (opcional)';
+      atualizarPlaceholdersProc();
       ['fichaFormNome', 'fichaFormNasc', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('fichaFormOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
       // Pessoas já registadas neste telemóvel a quem a ficha se aplica
@@ -13442,9 +13452,96 @@
       const i = lista.indexOf(ultimoCampoFalta);
       const alvo = i >= 0 ? (lista[i + 1] || lista[0]) : (lista.find(e => e.getBoundingClientRect().top > 140) || lista[0]);
       ultimoCampoFalta = alvo;
-      alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => { try { alvo.focus({ preventScroll: true }); } catch (_) {} }, 400);
+      // Se estava a escrever (teclado aberto), passa logo para o campo seguinte sem fechar o teclado:
+      // o foco muda no próprio toque, sem esperas. Se o teclado estava fechado, só leva até ao campo.
+      const aEscrever = tecladoFaltaAberto || campoDeEscrita(document.activeElement);
+      tecladoFaltaAberto = false;
+      if (aEscrever) {
+        try { alvo.focus({ preventScroll: true }); } catch (_) {}
+        alvo.scrollIntoView({ behavior: 'auto', block: 'center' });
+      } else {
+        alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
+    let tecladoFaltaAberto = false;
+    function campoDeEscrita(e) {
+      if (!e || e === document.body) return false;
+      if (e.isContentEditable) return true;
+      if (e.tagName === 'TEXTAREA') return true;
+      return e.tagName === 'INPUT' && /^(text|search|email|tel|url|number|password|)$/i.test(e.type || '');
+    }
+    // No toque, impede que o botão "roube" o foco ao campo onde se está a escrever (era isso que fechava o teclado)
+    (function () {
+      const prender = ev => {
+        const b = document.getElementById('btnFalta');
+        if (!b || !b.contains(ev.target)) return;
+        if (campoDeEscrita(document.activeElement)) { tecladoFaltaAberto = true; ev.preventDefault(); }
+        else tecladoFaltaAberto = false;
+      };
+      document.addEventListener('pointerdown', prender, true);
+      document.addEventListener('mousedown', prender, true);
+      document.addEventListener('touchstart', ev => {
+        const b = document.getElementById('btnFalta');
+        if (b && b.contains(ev.target) && campoDeEscrita(document.activeElement)) {
+          tecladoFaltaAberto = true; ev.preventDefault(); irParaCampoEmFalta();
+        }
+      }, { capture: true, passive: false });
+    })();
+    // ===== Formato automático NUIPC (123/26.0 SELSB) e NPP (45/2026) =====
+    function letrasNuipc() { try { return ((cfg && cfg.dadosProf && cfg.dadosProf.nuipcLetras) || '').toUpperCase(); } catch (_) { return ''; } }
+    function tipoCampoProc(e) {
+      if (!e || e.tagName !== 'INPUT') return null;
+      if (e.id === 'nuipc' || e.id === 'folhaNuipc') return 'nuipc';
+      if (e.id === 'npp' || e.id === 'folhaNpp') return 'npp';
+      if (e.id === 'fichaFormNuipc') {
+        const l = document.getElementById('fichaFormNuipcLbl');
+        return l && /NPP/.test(l.textContent) ? 'npp' : 'nuipc';
+      }
+      return null;
+    }
+    function atualizarPlaceholdersProc() {
+      const L = letrasNuipc(), ano = new Date().getFullYear();
+      const exN = 'Ex: 123/' + String(ano).slice(2) + '.0' + (L ? ' ' + L : '');
+      const exP = 'Ex: 45/' + ano;
+      ['nuipc', 'npp', 'folhaNuipc', 'folhaNpp', 'fichaFormNuipc'].forEach(id => {
+        const e = document.getElementById(id); if (!e) return;
+        const t = tipoCampoProc(e);
+        e.placeholder = (id === 'nuipc' || id === 'npp' ? 'Opcional · ' : '') + (t === 'npp' ? exP : exN);
+        e.setAttribute('autocomplete', 'off');
+      });
+    }
+    function formatarCampoProc(e, aoSair) {
+      const t = tipoCampoProc(e); if (!t) return false;
+      const v = e.value;
+      let n = v;
+      if (t === 'nuipc') {
+        const L = letrasNuipc();
+        if (/^\d+\/\d{2}$/.test(v) && !aoSair) n = v + '.';
+        else if (/^\d+\/\d{2}\.\d$/.test(v) && L) n = v + ' ' + L;
+      } else {
+        const ano = String(new Date().getFullYear());
+        if (/^\d+\/$/.test(v) && !aoSair) n = v + ano;
+        else if (/^\d+$/.test(v) && aoSair) n = v + '/' + ano;
+      }
+      if (n === v) return false;
+      e.value = n;
+      try { e.setSelectionRange(n.length, n.length); } catch (_) {}
+      return true;
+    }
+    // Corre antes do oninput de cada campo (fase de captura), por isso o valor já vai formatado para o rascunho/gravação
+    document.addEventListener('input', ev => {
+      const e = ev.target;
+      if (!tipoCampoProc(e)) return;
+      if (!ev.inputType || !/^insert/.test(ev.inputType)) return;
+      if (e.selectionStart !== e.value.length) return; // só quando se escreve no fim
+      formatarCampoProc(e, false);
+    }, true);
+    document.addEventListener('blur', ev => {
+      const e = ev.target;
+      if (!tipoCampoProc(e)) return;
+      if (formatarCampoProc(e, true)) e.dispatchEvent(new Event('input', { bubbles: true }));
+    }, true);
+    setTimeout(atualizarPlaceholdersProc, 0);
     const CH_POS_FALTA = 'sip_botao_falta_pos';
     function posFalta() { try { return localStorage.getItem(CH_POS_FALTA) || 'meio'; } catch (_) { return 'meio'; } }
     function alterarPosFalta(v) { try { localStorage.setItem(CH_POS_FALTA, v); } catch (_) {} posicionarBotaoFalta(); }
@@ -18861,7 +18958,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 99;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 100;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
