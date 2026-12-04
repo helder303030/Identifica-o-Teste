@@ -487,6 +487,26 @@
     .folha-seg button.ativo, .folha-foto-btns button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
     .folha-foto-btns button:disabled { opacity: 0.35; }
     .folha-foto-btns button.perigo { border-color: #fca5a5; }
+    .fp-zona { position: relative; }
+    #folhaFotos { transition: width 0.2s; width: 100%; }
+    #folhaFotos.editando { width: calc(100% - 96px); }
+    .fp-rotulo { font-size: 0.72rem; font-weight: 700; color: #64748b; margin: 6px 0 3px; }
+    .fp-pag { position: relative; width: 100%; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,0.25); border: 1px solid #cbd5e1; container-type: inline-size; overflow: hidden; color: #000; font-family: Helvetica, Arial, sans-serif; margin-bottom: 8px; }
+    .fp-abs { position: absolute; }
+    .fp-txt { position: absolute; white-space: nowrap; line-height: 1.3; pointer-events: none; }
+    .fp-caixa { border: 1px solid #000; box-sizing: border-box; padding: 0.6% 1%; display: flex; flex-direction: column; justify-content: space-around; line-height: 1.1; }
+    .fp-foto { overflow: hidden; cursor: pointer; }
+    .fp-foto img { position: absolute; left: 50%; top: 50%; max-width: none; transition: transform 0.2s; }
+    .fp-foto.sel { outline: 3px solid #2563eb; outline-offset: -3px; z-index: 2; }
+    .fp-barra { position: absolute; right: 0; width: 88px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #fff; border: 1px solid #93c5fd; border-radius: 12px; padding: 5px; box-shadow: 0 4px 14px rgba(15,23,42,0.2); z-index: 5; transition: top 0.2s; }
+    .fp-barra button { height: 36px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 17px; font-weight: 700; cursor: pointer; padding: 0; color: #1e293b; }
+    .fp-barra button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .fp-barra button:disabled { opacity: 0.3; }
+    .fp-barra button.perigo { border-color: #fca5a5; }
+    .fp-barra .fb-larga { grid-column: span 2; }
+    .fp-barra button.fb-larga { font-size: 13px; }
+    .fb-tam { text-align: center; font-size: 12px; font-weight: 700; color: #334155; }
+    .fp-barra input { font-size: 12px; padding: 5px; min-width: 0; width: 100%; box-sizing: border-box; }
     .folha-foto { display: flex; gap: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; margin-bottom: 8px; background: #f8fafc; }
     .folha-foto-img { width: 96px; height: 96px; flex: none; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 8px; overflow: hidden; }
     .folha-foto-img img { max-width: 96px; max-height: 96px; transition: transform 0.2s; }
@@ -3861,11 +3881,11 @@
         <div class="field"><label for="folhaOcorrencia">Ocorrência associada</label>
           <select id="folhaOcorrencia" onchange="aoMudarOcorrenciaFolha(this.value)"></select></div>
         <div style="display:flex; gap:8px;">
-          <div class="field" style="flex:1;"><label for="folhaNuipc">NUIPC</label><input type="text" id="folhaNuipc" /></div>
-          <div class="field" style="flex:1;"><label for="folhaNpp">NPP</label><input type="text" id="folhaNpp" /></div>
+          <div class="field" style="flex:1;"><label for="folhaNuipc">NUIPC</label><input type="text" id="folhaNuipc" oninput="aoEscreverFolha()" /></div>
+          <div class="field" style="flex:1;"><label for="folhaNpp">NPP</label><input type="text" id="folhaNpp" oninput="aoEscreverFolha()" /></div>
         </div>
         <div class="field"><label for="folhaSubtitulo">Texto por baixo do título (opcional)</label>
-          <input type="text" id="folhaSubtitulo" placeholder="Ex.: Local do furto — Rua …" /></div>
+          <input type="text" id="folhaSubtitulo" placeholder="Ex.: Local do furto — Rua …" oninput="aoEscreverFolha()" /></div>
         <div class="field"><label>Fotografias por folha A4</label>
           <div id="folhaPorPagina" class="folha-seg">
             <button type="button" data-n="1" onclick="definirPorPaginaFolha(1)">1</button>
@@ -3878,7 +3898,25 @@
         </div>
         <input type="file" id="folhaCamara" accept="image/*" capture="environment" style="display:none;" onchange="adicionarFotosFolha(event)" />
         <input type="file" id="folhaGaleria" accept="image/*" multiple style="display:none;" onchange="adicionarFotosFolha(event)" />
-        <div id="folhaFotos"></div>
+        <div class="admin-sub" style="margin-bottom:6px;">👆 Toque numa fotografia para a rodar, mudar de sítio, alinhar ou reduzir.</div>
+        <div class="fp-zona">
+          <div id="folhaFotos"></div>
+          <div id="folhaBarra" class="fp-barra" style="display:none;">
+            <button type="button" title="Rodar para a esquerda" onclick="acaoFotoFolha('rodar', -90)">⟲</button>
+            <button type="button" title="Rodar para a direita" onclick="acaoFotoFolha('rodar', 90)">⟳</button>
+            <button type="button" id="fbSubir" title="Passar para antes" onclick="acaoFotoFolha('mover', -1)">⬆</button>
+            <button type="button" id="fbDescer" title="Passar para depois" onclick="acaoFotoFolha('mover', 1)">⬇</button>
+            <button type="button" id="fbAl_esq" title="Alinhar à esquerda" onclick="acaoFotoFolha('alinh', 'esq')">⇤</button>
+            <button type="button" id="fbAl_dir" title="Alinhar à direita" onclick="acaoFotoFolha('alinh', 'dir')">⇥</button>
+            <button type="button" id="fbAl_centro" class="fb-larga" title="Centrar" onclick="acaoFotoFolha('alinh', 'centro')">↔ Centro</button>
+            <button type="button" id="fbMenos" title="Reduzir" onclick="acaoFotoFolha('tam', -10)">－</button>
+            <button type="button" id="fbMais" title="Aumentar (até ao tamanho máximo)" onclick="acaoFotoFolha('tam', 10)">＋</button>
+            <div id="fbTam" class="fb-larga fb-tam">100%</div>
+            <input type="text" id="fbLegenda" class="fb-larga" title="Texto por baixo da fotografia" onchange="acaoFotoFolha('legenda', this.value)" />
+            <button type="button" class="perigo" title="Apagar fotografia" onclick="acaoFotoFolha('apagar')">🗑️</button>
+            <button type="button" title="Fechar" onclick="escolherFotoFolha(null)">✕</button>
+          </div>
+        </div>
       </div>
       <div class="folha-rodape">
         <button type="button" class="btn btn-primary" onclick="guardarFolha(false)">💾 Guardar</button>
@@ -11695,6 +11733,7 @@
     }
     function mostrarEditorFolha() {
       const f = folhaAtual;
+      fotoSelFolha = null;
       const ocs = ocorrenciasParaAssociar();
       const sel = f.ocorrencia ? f.ocorrencia.chave : '';
       if (sel && !ocs.some(o => o.chave === sel)) ocs.unshift({ chave: sel, desc: f.ocorrencia.desc + ' (já não existe no histórico)' });
@@ -11706,8 +11745,8 @@
       document.querySelectorAll('#folhaPorPagina button').forEach(b => b.classList.toggle('ativo', Number(b.dataset.n) === f.porPagina));
       const dp = cfg.dadosProf || {};
       document.getElementById('folhaSemCabecalho').style.display = dp.cabecalhoImg ? 'none' : '';
-      renderizarFotosFolha();
       document.getElementById('modalFolha').classList.add('open');
+      renderizarFotosFolha();
     }
     function lerCamposFolha() {
       if (!folhaAtual) return;
@@ -11715,50 +11754,171 @@
       folhaAtual.npp = document.getElementById('folhaNpp').value.trim();
       folhaAtual.subtitulo = document.getElementById('folhaSubtitulo').value.trim();
     }
+    function aoEscreverFolha() { lerCamposFolha(); renderizarFotosFolha(); }
     function aoMudarOcorrenciaFolha(v) {
       lerCamposFolha();
       aplicarOcorrenciaFolha(ocorrenciasParaAssociar().find(o => o.chave === v) || null);
       document.getElementById('folhaNuipc').value = folhaAtual.nuipc || '';
       document.getElementById('folhaNpp').value = folhaAtual.npp || '';
+      renderizarFotosFolha();
     }
     function definirPorPaginaFolha(n) {
       folhaAtual.porPagina = n;
       document.querySelectorAll('#folhaPorPagina button').forEach(b => b.classList.toggle('ativo', Number(b.dataset.n) === n));
-    }
-    function renderizarFotosFolha() {
-      const f = folhaAtual;
-      const box = document.getElementById('folhaFotos');
-      if (!f.fotos.length) { box.innerHTML = '<div class="admin-sub" style="text-align:center; padding:14px 0;">Ainda sem fotografias. Use 📷 Câmara ou 🖼️ Galeria.</div>'; return; }
-      box.innerHTML = f.fotos.map((p, i) => `
-        <div class="folha-foto">
-          <div class="folha-foto-img"><img src="${p.src}" style="transform: rotate(${p.rot || 0}deg);" alt="" /></div>
-          <div class="folha-foto-ctl">
-            <input type="text" value="${escaparHtml(p.legenda || '')}" placeholder="Fotograma ${i + 1}" onchange="folhaAtual.fotos[${i}].legenda = this.value.trim()" />
-            <div class="folha-foto-btns">
-              <button type="button" title="Rodar para a esquerda" onclick="rodarFotoFolha(${i}, -90)">⟲</button>
-              <button type="button" title="Rodar para a direita" onclick="rodarFotoFolha(${i}, 90)">⟳</button>
-              <button type="button" title="Subir" onclick="moverFotoFolha(${i}, -1)" ${i === 0 ? 'disabled' : ''}>⬆</button>
-              <button type="button" title="Descer" onclick="moverFotoFolha(${i}, 1)" ${i === f.fotos.length - 1 ? 'disabled' : ''}>⬇</button>
-              <button type="button" title="Apagar" class="perigo" onclick="apagarFotoFolha(${i})">🗑️</button>
-            </div>
-            <div class="folha-foto-btns">
-              ${[['esq', '⇤ Esq.'], ['centro', '↔ Centro'], ['dir', 'Dir. ⇥']].map(([a, t]) => `<button type="button" class="${(p.alinh || 'centro') === a ? 'ativo' : ''}" onclick="folhaAtual.fotos[${i}].alinh='${a}'; renderizarFotosFolha()">${t}</button>`).join('')}
-              <select onchange="folhaAtual.fotos[${i}].tam = Number(this.value)">
-                ${[[100, 'Grande'], [80, 'Médio'], [60, 'Pequeno']].map(([v, t]) => `<option value="${v}"${(p.tam || 100) === v ? ' selected' : ''}>${t}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-        </div>`).join('');
-    }
-    function rodarFotoFolha(i, g) { const p = folhaAtual.fotos[i]; p.rot = (((p.rot || 0) + g) % 360 + 360) % 360; renderizarFotosFolha(); }
-    function moverFotoFolha(i, d) {
-      const a = folhaAtual.fotos, j = i + d;
-      if (j < 0 || j >= a.length) return;
-      [a[i], a[j]] = [a[j], a[i]];
       renderizarFotosFolha();
     }
-    function apagarFotoFolha(i) {
-      abrirModalConfirmar('Apagar fotografia', 'Esta fotografia sai da folha.', 'Apagar', () => { folhaAtual.fotos.splice(i, 1); renderizarFotosFolha(); });
+
+    // ---------- Paginação (a mesma para a pré-visualização e para o PDF), em mm ----------
+    const FOLHA_A4 = { W: 210, H: 297, M: 20, BAIXO: 282 };
+    function medidasFoto(p) {
+      const troca = p.rot === 90 || p.rot === 270;
+      const w = p.w || 4, h = p.h || 3;
+      return troca ? { w: h, h: w } : { w, h };
+    }
+    function paginarFolha(f, cabRatio) {
+      const { W, M, BAIXO } = FOLHA_A4, LARG = W - 2 * M;
+      const porPag = Math.max(1, Math.min(3, Number(f.porPagina) || 2));
+      const fotos = f.fotos.length ? f.fotos : [null];
+      const paginas = [];
+      let n = 0;
+      for (let i = 0; i < fotos.length; i += porPag) {
+        const pi = paginas.length, els = [];
+        let y = 12;
+        if (pi === 0) {
+          if (cabRatio) {
+            let w = LARG, h = w * cabRatio;
+            if (h > 42) { h = 42; w = h / cabRatio; }
+            els.push({ t: 'cab', x: M + (LARG - w) / 2, y, w, h });
+            y += h + 4;
+          }
+          els.push({ t: 'caixa', x: M, y, w: LARG, h: 13 });
+          y += 22;
+          els.push({ t: 'titulo', y });
+          y += 2;
+          if (f.subtitulo) { y += 5; els.push({ t: 'sub', y }); }
+          y += 5;
+        } else {
+          y = 20;
+          els.push({ t: 'mini', y });
+          y += 10;
+        }
+        const slotH = (BAIXO - y) / porPag;
+        for (const p of fotos.slice(i, i + porPag)) {
+          if (!p) break;
+          n++;
+          const d = medidasFoto(p), maxH = slotH - 10;
+          let w = LARG, h = w * d.h / d.w;
+          if (h > maxH) { h = maxH; w = h * d.w / d.h; }
+          const esc = Math.max(20, Math.min(100, p.tam || 100)) / 100;
+          w *= esc; h *= esc;                         // reduz sempre na proporção certa
+          const x = p.alinh === 'esq' ? M : p.alinh === 'dir' ? M + LARG - w : M + (LARG - w) / 2;
+          const yImg = y + (slotH - 10 - h) / 2;
+          els.push({ t: 'foto', p, n, x, y: yImg, w, h, legenda: p.legenda || `Fotograma ${n}`, ly: yImg + h + 5.5, lx: x + w / 2 });
+          y += slotH;
+        }
+        paginas.push(els);
+      }
+      return paginas;
+    }
+    const cacheRatioCab = {};
+    async function ratioCabecalho() {
+      const src = (cfg.dadosProf || {}).cabecalhoImg;
+      if (!src) return 0;
+      const k = src.length + ':' + src.slice(-40);
+      if (!cacheRatioCab[k]) { try { const i = await imagemDe(src); cacheRatioCab[k] = i.naturalHeight / i.naturalWidth; } catch (_) { return 0; } }
+      return cacheRatioCab[k];
+    }
+    async function garantirMedidas(p) {
+      if (p.w && p.h) return;
+      try { const i = await imagemDe(p.src); p.w = i.naturalWidth; p.h = i.naturalHeight; } catch (_) { p.w = 4; p.h = 3; }
+    }
+
+    // ---------- Pré-visualização: a folha tal como vai sair ----------
+    let fotoSelFolha = null;     // id da fotografia escolhida
+    let renderFolhaN = 0;
+    async function renderizarFotosFolha() {
+      const f = folhaAtual;
+      if (!f) return;
+      const nr = ++renderFolhaN;
+      const box = document.getElementById('folhaFotos');
+      await Promise.all(f.fotos.map(garantirMedidas));
+      const cab = await ratioCabecalho();
+      if (nr !== renderFolhaN || !folhaAtual) return;
+      const dp = cfg.dadosProf || {};
+      const pc = (v, base) => (v / base * 100).toFixed(3) + '%';
+      const W = FOLHA_A4.W, H = FOLHA_A4.H, M = FOLHA_A4.M;
+      const fs = pt => `font-size:calc(${(pt * 0.3528 / W * 100).toFixed(3)}cqw);`;
+      const texto = (txt, y, pt, extra) => `<div class="fp-txt" style="top:${pc(y - pt * 0.3528 * 0.95, H)}; ${fs(pt)} ${extra || ''}">${txt}</div>`;
+      const paginas = paginarFolha(f, cab);
+      box.classList.toggle('editando', !!fotoSelFolha && f.fotos.some(p => p.id === fotoSelFolha));
+      box.innerHTML = paginas.map((els, pi) => `
+        <div class="fp-rotulo">Folha ${pi + 1} de ${paginas.length}</div>
+        <div class="fp-pag" onclick="if (event.target === this) escolherFotoFolha(null)">
+          ${els.map(e => {
+            if (e.t === 'cab') return `<img class="fp-abs" src="${dp.cabecalhoImg}" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};" alt="" />`;
+            if (e.t === 'caixa') return `<div class="fp-abs fp-caixa" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)}; ${fs(9)}">
+                <div><b>NUIPC:</b>&nbsp; ${escaparHtml(f.nuipc || '')}</div><div><b>NPP:</b>&nbsp; ${escaparHtml(f.npp || '')}</div></div>`;
+            if (e.t === 'titulo') return texto('<b>FOLHA DE SUPORTE</b>', e.y, 11, 'left:0; right:0; text-align:center;');
+            if (e.t === 'sub') return texto(escaparHtml(f.subtitulo), e.y, 9.5, `left:${pc(M, W)}; right:${pc(M, W)}; text-align:center;`);
+            if (e.t === 'mini') return `<div class="fp-abs" style="left:${pc(M + 2, W)}; top:${pc(e.y - 3, H)}; ${fs(8.5)} line-height:1.45;"><div><b>NUIPC:</b>&nbsp; ${escaparHtml(f.nuipc || '')}</div><div><b>NPP:</b>&nbsp; ${escaparHtml(f.npp || '')}</div></div>`;
+            if (e.t === 'foto') {
+              const p = e.p, rot = p.rot || 0, troca = rot === 90 || rot === 270;
+              const iw = troca ? (e.h / e.w * 100) : 100, ih = troca ? (e.w / e.h * 100) : 100;
+              const sel = p.id === fotoSelFolha;
+              return `<div class="fp-abs fp-foto${sel ? ' sel' : ''}" data-id="${p.id}" onclick="escolherFotoFolha('${p.id}')" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};">
+                  <img src="${p.src}" alt="" style="width:${iw}%; height:${ih}%; transform: translate(-50%, -50%) rotate(${rot}deg);" /></div>
+                ${texto('<b>' + escaparHtml(e.legenda) + '</b>', e.ly, 9, `left:${pc(e.lx - 60, W)}; width:${pc(120, W)}; text-align:center;`)}`;
+            }
+            return '';
+          }).join('')}
+        </div>`).join('') + (f.fotos.length ? '' : '<div class="admin-sub" style="text-align:center; padding:8px 0 4px;">Ainda sem fotografias. Use 📷 Câmara ou 🖼️ Galeria.</div>');
+      posicionarBarraFolha();
+    }
+    function escolherFotoFolha(id) {
+      fotoSelFolha = fotoSelFolha === id ? null : id;
+      renderizarFotosFolha();
+    }
+    function indiceFotoSel() { return folhaAtual ? folhaAtual.fotos.findIndex(p => p.id === fotoSelFolha) : -1; }
+    function posicionarBarraFolha() {
+      const box = document.getElementById('folhaFotos');
+      const barra = document.getElementById('folhaBarra');
+      const i = indiceFotoSel();
+      const el = i >= 0 ? box.querySelector(`.fp-foto[data-id="${fotoSelFolha}"]`) : null;
+      if (!el) { barra.style.display = 'none'; return; }
+      const p = folhaAtual.fotos[i];
+      document.getElementById('fbSubir').disabled = i === 0;
+      document.getElementById('fbDescer').disabled = i === folhaAtual.fotos.length - 1;
+      ['esq', 'centro', 'dir'].forEach(a => document.getElementById('fbAl_' + a).classList.toggle('ativo', (p.alinh || 'centro') === a));
+      document.getElementById('fbTam').textContent = (p.tam || 100) + '%';
+      document.getElementById('fbMenos').disabled = (p.tam || 100) <= 30;
+      document.getElementById('fbMais').disabled = (p.tam || 100) >= 100;
+      document.getElementById('fbLegenda').value = p.legenda || '';
+      document.getElementById('fbLegenda').placeholder = `Fotograma ${i + 1}`;
+      barra.style.display = '';
+      // ao lado da fotografia, alinhada com ela
+      requestAnimationFrame(() => {
+        const rb = box.getBoundingClientRect(), re = el.getBoundingClientRect();
+        let top = re.top - rb.top + re.height / 2 - barra.offsetHeight / 2;
+        top = Math.max(0, Math.min(top, box.offsetHeight - barra.offsetHeight));
+        barra.style.top = top + 'px';
+      });
+    }
+    function acaoFotoFolha(acao, v) {
+      const i = indiceFotoSel();
+      if (i < 0) return;
+      const a = folhaAtual.fotos, p = a[i];
+      if (acao === 'rodar') p.rot = (((p.rot || 0) + v) % 360 + 360) % 360;
+      else if (acao === 'mover') { const j = i + v; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; }
+      else if (acao === 'alinh') p.alinh = v;
+      else if (acao === 'tam') p.tam = Math.max(30, Math.min(100, (p.tam || 100) + v));
+      else if (acao === 'legenda') { p.legenda = String(v || '').trim(); }
+      else if (acao === 'apagar') {
+        abrirModalConfirmar('Apagar fotografia', 'Esta fotografia sai da folha.', 'Apagar', () => { a.splice(indiceFotoSel(), 1); fotoSelFolha = null; renderizarFotosFolha(); });
+        return;
+      }
+      renderizarFotosFolha().then(() => {
+        if (acao === 'mover') { const el = document.querySelector(`#folhaFotos .fp-foto[data-id="${p.id}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      });
     }
     function comprimirFoto(ficheiro) {
       return new Promise((resolve, reject) => {
@@ -11772,7 +11932,7 @@
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
           ctx.drawImage(img, 0, 0, c.width, c.height);
           URL.revokeObjectURL(url);
-          resolve(c.toDataURL('image/jpeg', 0.82));
+          resolve({ src: c.toDataURL('image/jpeg', 0.82), w: c.width, h: c.height });
         };
         img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('imagem')); };
         img.src = url;
@@ -11783,11 +11943,14 @@
       ev.target.value = '';
       if (!fs.length) return;
       mostrarToast('A preparar as fotografias…');
+      let ultimo = null;
       for (const f of fs) {
-        try { folhaAtual.fotos.push({ id: 'p' + Date.now() + Math.random().toString(36).slice(2, 6), src: await comprimirFoto(f), legenda: '', rot: 0, alinh: 'centro', tam: 100 }); }
+        try { const c = await comprimirFoto(f); ultimo = 'p' + Date.now() + Math.random().toString(36).slice(2, 6); folhaAtual.fotos.push({ id: ultimo, src: c.src, w: c.w, h: c.h, legenda: '', rot: 0, alinh: 'centro', tam: 100 }); }
         catch (_) { mostrarToast('Uma das imagens não abriu.'); }
       }
-      renderizarFotosFolha();
+      await renderizarFotosFolha();
+      const el = ultimo && document.querySelector(`#folhaFotos .fp-foto[data-id="${ultimo}"]`);
+      if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
     async function guardarFolha(fechar) {
       lerCamposFolha();
@@ -11806,7 +11969,7 @@
       }
     }
     function fecharEditorFolha(semPerguntar) {
-      const fechar = () => { document.getElementById('modalFolha').classList.remove('open'); folhaAtual = null; };
+      const fechar = () => { document.getElementById('modalFolha').classList.remove('open'); folhaAtual = null; fotoSelFolha = null; };
       if (!semPerguntar && folhaAtual) {
         lerCamposFolha();
         const mudou = JSON.stringify(folhaAtual) !== folhaOriginal;
@@ -11825,14 +11988,14 @@
       });
     }
 
-    // ---------- PDF (A4, igual ao modelo) ----------
+    // ---------- PDF (A4, igual à pré-visualização) ----------
     function imagemDe(src) {
       return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
     }
     async function fotoRodada(p) {
-      const img = await imagemDe(p.src);
       const rot = p.rot || 0;
-      if (!rot) return { src: p.src, w: img.naturalWidth, h: img.naturalHeight };
+      if (!rot) return p.src;
+      const img = await imagemDe(p.src);
       const c = document.createElement('canvas');
       const troca = rot === 90 || rot === 270;
       c.width = troca ? img.naturalHeight : img.naturalWidth;
@@ -11841,70 +12004,40 @@
       ctx.translate(c.width / 2, c.height / 2);
       ctx.rotate(rot * Math.PI / 180);
       ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
-      return { src: c.toDataURL('image/jpeg', 0.85), w: c.width, h: c.height };
+      return c.toDataURL('image/jpeg', 0.85);
     }
     async function gerarPdfFolha(f) {
       if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Biblioteca de PDF indisponível.');
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const W = 210, H = 297, M = 20, LARG = W - 2 * M, BAIXO = H - 15;
+      const { W, M } = FOLHA_A4, LARG = W - 2 * M;
       const dp = cfg.dadosProf || {};
-      const porPag = Math.max(1, Math.min(3, Number(f.porPagina) || 2));
-      const fotos = f.fotos.length ? f.fotos : [null];
-      const paginas = [];
-      for (let i = 0; i < fotos.length; i += porPag) paginas.push(fotos.slice(i, i + porPag));
-      let n = 0;
+      await Promise.all(f.fotos.map(garantirMedidas));
+      const paginas = paginarFolha(f, await ratioCabecalho());
       for (let pi = 0; pi < paginas.length; pi++) {
         if (pi > 0) doc.addPage();
-        let y = 12;
-        if (pi === 0) {
-          // Cabeçalho da esquadra (imagem)
-          if (dp.cabecalhoImg) {
-            try {
-              const ci = await imagemDe(dp.cabecalhoImg);
-              let w = LARG, h = w * ci.naturalHeight / ci.naturalWidth;
-              if (h > 42) { h = 42; w = h * ci.naturalWidth / ci.naturalHeight; }
-              doc.addImage(dp.cabecalhoImg, 'JPEG', M + (LARG - w) / 2, y, w, h);
-              y += h + 4;
-            } catch (_) {}
+        for (const e of paginas[pi]) {
+          if (e.t === 'cab') { try { doc.addImage(dp.cabecalhoImg, 'JPEG', e.x, e.y, e.w, e.h); } catch (_) {} }
+          else if (e.t === 'caixa') {
+            doc.setDrawColor(0); doc.setLineWidth(0.3); doc.rect(e.x, e.y, e.w, e.h);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+            doc.text('NUIPC:', M + 2, e.y + 5); doc.text('NPP:', M + 2, e.y + 10.5);
+            doc.setFont('helvetica', 'normal');
+            doc.text(f.nuipc || '', M + 15, e.y + 5); doc.text(f.npp || '', M + 15, e.y + 10.5);
+          } else if (e.t === 'titulo') {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('FOLHA DE SUPORTE', W / 2, e.y, { align: 'center' });
+          } else if (e.t === 'sub') {
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text(f.subtitulo, W / 2, e.y, { align: 'center', maxWidth: LARG });
+          } else if (e.t === 'mini') {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+            doc.text('NUIPC:', M + 2, e.y); doc.text('NPP:', M + 2, e.y + 4.5);
+            doc.setFont('helvetica', 'normal');
+            doc.text(f.nuipc || '', M + 14, e.y); doc.text(f.npp || '', M + 14, e.y + 4.5);
+          } else if (e.t === 'foto') {
+            doc.addImage(await fotoRodada(e.p), 'JPEG', e.x, e.y, e.w, e.h);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+            doc.text(e.legenda, e.lx, e.ly, { align: 'center', maxWidth: LARG });
           }
-          // Caixa NUIPC / NPP
-          doc.setDrawColor(0); doc.setLineWidth(0.3);
-          doc.rect(M, y, LARG, 13);
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-          doc.text('NUIPC:', M + 2, y + 5); doc.text('NPP:', M + 2, y + 10.5);
-          doc.setFont('helvetica', 'normal');
-          doc.text(f.nuipc || '', M + 15, y + 5); doc.text(f.npp || '', M + 15, y + 10.5);
-          y += 13 + 9;
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
-          doc.text('FOLHA DE SUPORTE', W / 2, y, { align: 'center' });
-          y += 2;
-          if (f.subtitulo) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); y += 5; doc.text(f.subtitulo, W / 2, y, { align: 'center', maxWidth: LARG }); }
-          y += 5;
-        } else {
-          y = 20;
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
-          doc.text('NUIPC:', M + 2, y); doc.text('NPP:', M + 2, y + 4.5);
-          doc.setFont('helvetica', 'normal');
-          doc.text(f.nuipc || '', M + 14, y); doc.text(f.npp || '', M + 14, y + 4.5);
-          y += 10;
-        }
-        // Fotografias: o espaço que sobra dividido em partes iguais
-        const slotH = (BAIXO - y) / porPag;
-        for (const p of paginas[pi]) {
-          if (!p) break;
-          n++;
-          const r = await fotoRodada(p);
-          const maxW = LARG * (p.tam || 100) / 100, maxH = slotH - 10;
-          let w = maxW, h = w * r.h / r.w;
-          if (h > maxH) { h = maxH; w = h * r.w / r.h; }
-          const x = p.alinh === 'esq' ? M : p.alinh === 'dir' ? M + LARG - w : M + (LARG - w) / 2;
-          const yImg = y + (slotH - 10 - h) / 2;
-          doc.addImage(r.src, 'JPEG', x, yImg, w, h);
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-          const cx = p.alinh === 'esq' ? x + w / 2 : p.alinh === 'dir' ? x + w / 2 : W / 2;
-          doc.text(p.legenda || `Fotograma ${n}`, cx, yImg + h + 5.5, { align: 'center', maxWidth: LARG });
-          y += slotH;
         }
       }
       return doc.output('blob');
@@ -17392,7 +17525,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 91;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 92;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
