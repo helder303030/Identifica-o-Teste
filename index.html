@@ -16014,7 +16014,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 75;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 76;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -17136,7 +17136,7 @@
     }
     function textoCredenciais() {
       const c = credenciaisCriadas;
-      const endereco = location.origin + location.pathname.replace(/index\.html$/, '');
+      const endereco = enderecoApp();
       if (c.reposta) return `SIP — Nova palavra-passe\n\nEndereço: ${endereco}\nUtilizador: ${c.utilizador}\nPalavra-passe provisória: ${c.passe}\n\nAo entrar vai ser pedido para escolher uma palavra-passe nova. Os seus registos continuam no telemóvel.`;
       return `SIP — Acesso à aplicação\n\nEndereço: ${endereco}\nUtilizador: ${c.utilizador}\nPalavra-passe provisória: ${c.passe}\n\nNa primeira entrada vai ser pedido para escolher uma palavra-passe nova. A conta fica associada ao telemóvel onde entrar primeiro.`;
     }
@@ -17153,7 +17153,8 @@
       if (navigator.share) { try { await navigator.share({ text: textoCredenciais() }); return; } catch (_) { return; } }
       copiarCredenciais();
     }
-    function enderecoApp() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+    // O link e o QR enviados aos colegas apontam sempre para a app oficial (mesmo que a conta seja criada na app de testes)
+    function enderecoApp() { return ENDERECO_OFICIAL; }
     let promessaQR = null;
     function carregarQR() {
       if (window.qrcode) return Promise.resolve();
