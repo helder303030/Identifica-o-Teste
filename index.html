@@ -9917,6 +9917,7 @@
     }
     const HTML_LEMBRETE_LTE = `<div class="lembrete-lte"><b>📌 Lembrete</b><ul>
       <li>Contactar os Pais ou Encarregados de Educação do menor.</li>
+      <li>Elaborar o Termo de Entrega de Menor.</li>
       <li>Elaborar a Ficha de Sinalização CPCJ da área de residência do menor.</li>
       <li>Enviar a comunicação por email à CPCJ.</li></ul></div>`;
     // Menor de 18 anos como suspeito, vítima ou lesado/ofendido: lembrar a sinalização à CPCJ
@@ -9930,7 +9931,8 @@
       el.style.display = mostrar ? '' : 'none';
       if (mostrar) el.innerHTML = `<b>⚠️ Menor com ${idade} anos (${d.qualidade})</b>
         <div>Tem de ser elaborada a <b>Ficha de Sinalização CPCJ da área de residência do menor</b> e enviada a comunicação por email à CPCJ.</div>
-        <div>Contactar os Pais ou Encarregados de Educação do menor.</div>`;
+        <div>Contactar os Pais ou Encarregados de Educação do menor.</div>` +
+        (d.qualidade === 'Suspeito' && estadoIdadeLTE(d.nasc, d.oco).dentro ? `<div>Menor dos 12 aos 16 anos (LTE): elaborar o <b>Termo de Entrega de Menor</b>.</div>` : '');
     }
     function montarCartoesForm() {
       const box = document.getElementById('cartoesFormularios');
@@ -15974,7 +15976,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 70;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 71;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
