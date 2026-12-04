@@ -5525,6 +5525,17 @@
     // A tradução é feita pelo servidor da SIP: a chave do Google nunca vem para o telemóvel
     // e os limites (total e de cada pessoa) são verificados lá.
     const URL_FUNCAO_TRADUZIR = 'https://europe-west1-sip-registos.cloudfunctions.net/traduzir';
+    // Pedido a uma função do servidor: primeiro pelo próprio endereço da app (/api/…, sem ir a outro domínio,
+    // o que evita bloqueios do navegador da app instalada); se não der, pelo endereço direto da função.
+    async function pedirFuncao(nome, urlDireto, opcoes) {
+      if (/^https:$/.test(location.protocol)) {
+        try {
+          const r = await fetch('/api/' + nome, opcoes);
+          if (r.status !== 404 && /json/i.test(r.headers.get('content-type') || '')) return r;
+        } catch (e) { if (e && e.name === 'AbortError') throw e; }
+      }
+      return fetch(urlDireto, opcoes);
+    }
     async function traduzirTexto(texto, de, para) {
       let ligada = '';
       try { ligada = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
@@ -5540,7 +5551,7 @@
       try {
         let resp;
         try {
-          resp = await fetch(URL_FUNCAO_TRADUZIR, {
+          resp = await pedirFuncao('traduzir', URL_FUNCAO_TRADUZIR, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
             body: JSON.stringify({ q: String(texto).slice(0, 5000), source: de === 'pt' ? 'pt' : codigoGoogle(de), target: codigoGoogle(para) }),
@@ -7568,7 +7579,7 @@
         const token = await user.getIdToken();
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 20000);
-        const r = await fetch(URL_FUNCAO_NIFPT, {
+        const r = await pedirFuncao('nifpt', URL_FUNCAO_NIFPT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ nipc }),
@@ -15997,7 +16008,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 73;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 74;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [

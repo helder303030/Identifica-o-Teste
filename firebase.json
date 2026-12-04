@@ -12,6 +12,15 @@
     ],
     "headers": [
       {
+        "source": "/api/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      },
+      {
         "source": "/@(index.html|sw.js)",
         "headers": [
           {
@@ -41,6 +50,22 @@
             "value": "strict-origin-when-cross-origin"
           }
         ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/traduzir",
+        "function": {
+          "functionId": "traduzir",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/api/nifpt",
+        "function": {
+          "functionId": "nifpt",
+          "region": "europe-west1"
+        }
       }
     ]
   },
