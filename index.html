@@ -469,6 +469,8 @@
     .aviso-endereco-caixa ol { padding-left: 20px; margin: 8px 0 12px; }
     .aviso-endereco-caixa li + li { margin-top: 4px; }
     .aviso-endereco-botoes { display: flex; flex-direction: column; gap: 8px; }
+    .btn-apagar-breve { display: block; width: 100%; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: center; }
+    .btn-apagar-breve.ativo { background: #9a3412; color: #fff; border-color: #9a3412; }
     .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
@@ -3062,6 +3064,7 @@
         </div>
       </div>
     </div>
+    <button type="button" id="btnApagarBreve" class="btn-apagar-breve" style="display:none;" onclick="alternarSoApagar()"></button>
     <div id="listaHistorico"></div>
   </div>
 
@@ -13769,11 +13772,27 @@
       `;
     }
 
+    let soApagarBreve = false;
+    function alternarSoApagar() { soApagarBreve = !soApagarBreve; renderizarHistorico(); }
     function renderizarHistorico() {
       const q = document.getElementById('pesquisaHist').value.trim().toLowerCase();
       const d = document.getElementById('filtroDataHist').value;
 
+      // Registos que vão ser apagados em breve (regra do administrador)
+      const diasApagar = diasApagarAtual();
+      const faltam = {};
+      if (diasApagar > 0) idadesRegistos().forEach(x => { const f = diasApagar - x.idade; if (f >= 0 && f < APAGAR_AVISO_DIAS) faltam[x.r.id] = f; });
+      const nApagar = Object.keys(faltam).length;
+      if (!nApagar) soApagarBreve = false;
+      const btnAp = document.getElementById('btnApagarBreve');
+      if (btnAp) {
+        btnAp.style.display = nApagar ? '' : 'none';
+        btnAp.classList.toggle('ativo', soApagarBreve);
+        btnAp.textContent = soApagarBreve ? `✕ A mostrar só os ${nApagar} registo(s) a apagar em breve — ver todos` : `🗑️ A apagar em breve (${nApagar}) — ver quais`;
+      }
+
       const filtrados = registos.filter(r => {
+        if (soApagarBreve) return r.id in faltam;
         if (d && r.dataISO !== d) return false;
         if (!q) return true;
         return JSON.stringify(r).toLowerCase().includes(q);
@@ -13804,10 +13823,6 @@
         }
       }
 
-      // Registos que vão ser apagados em breve (regra do administrador)
-      const diasApagar = diasApagarAtual();
-      const faltam = {};
-      if (diasApagar > 0) idadesRegistos().forEach(x => { const f = diasApagar - x.idade; if (f >= 0 && f < APAGAR_AVISO_DIAS) faltam[x.r.id] = f; });
       const marcaApagar = (id) => id in faltam
         ? `<div class="marca-apagar">🗑️ Vai ser apagado automaticamente ${faltam[id] === 0 ? 'amanhã' : faltam[id] === 1 ? 'dentro de 1 dia' : `dentro de ${faltam[id]} dias`} — faça backup se precisar</div>` : '';
 
@@ -16532,7 +16547,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 79;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 80;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
