@@ -316,7 +316,7 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     }
 
-    .sec-titulo     { background-color: #f8fafc; border-color: #64748b; }
+    .sec-titulo     { background-color: #eef2ff; border-color: #c7d2fe; border-left: 5px solid #4f46e5; border-radius: 10px; position: relative; padding-top: 10px; padding-bottom: 12px; }
     .sec-processo   { background-color: #e0f2fe; border-color: #0284c7; }
     .sec-ocorrencia { background-color: #fef3c7; border-color: #d97706; }
     .sec-ident      { background-color: #ffffff; border-color: #3b82f6; }
@@ -714,29 +714,24 @@
       box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.22), inset 0 0 12px rgba(22, 163, 74, 0.28) !important;
     }
 
-    .titulo-detencao-row {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 12px;
-      align-items: start;
-    }
-
-    @media (max-width: 640px) {
-      .titulo-detencao-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    /* Título da Ocorrência: a Detenção fica numa linha só, à direita do título (Sim e Não lado a lado) */
+    .titulo-detencao-row { display: block; }
+    .sec-titulo label[for="tituloOcorrenciaSelect"] { min-height: 28px; display: flex; align-items: center; color: #312e81; font-weight: 800; }
     .detencao-box {
+      position: absolute; top: 8px; right: 12px;
       background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 8px 12px;
-      min-height: 58px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 2px 10px;
+      display: flex; flex-direction: row; align-items: center; gap: 8px;
     }
+    .detencao-box > div:first-child { font-size: 0.75rem !important; }
+    .detencao-box .bolinhas-group { margin-top: 0 !important; gap: 10px !important; }
+    .detencao-box .bolinha-item { font-size: 0.85rem; }
+    .detencao-box .bolinha-circulo { width: 16px; height: 16px; }
+    .limpar-tudo-linha { display: flex; justify-content: flex-end; margin: -4px 0 6px; }
+    .btn-limpar-tudo { border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 999px; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; cursor: pointer; }
+    .btn-limpar-tudo:active { background: #fee2e2; }
 
     .detencao-box.detido-ativo {
       background: #dcfce7;
@@ -2092,6 +2087,8 @@
       <span>A editar registo existente. Altere os dados e carregue em Gravar Identificação.</span>
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
+
+    <div class="limpar-tudo-linha"><button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()">🗑️ Limpar tudo</button></div>
 
     <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
@@ -13350,6 +13347,8 @@
           <div class="banner-rascunho-botoes"><button type="button" class="btn btn-neutral btn-sm" onclick="desfazerRascunhoProf()">↩️ Desfazer</button>
           <button type="button" class="btn btn-neutral btn-sm" onclick="fecharAvisoProf()">OK</button></div></div>`;
         box.style.display = '';
+        clearTimeout(temporizadorAvisoReposto);
+        temporizadorAvisoReposto = setTimeout(() => { if (box.querySelector('.flutua') && box.textContent.includes('Profissional reposto')) fecharAvisoProf(); }, 5000);
       };
       if (profTemDados(atual) && profIdEmEdicao === null) abrirModalConfirmar('Substituir o que está escrito?', 'O formulário de profissional já tem dados. Se continuar o rascunho, esses dados são substituídos.', 'Continuar o rascunho', aplicar);
       else aplicar();
@@ -13461,6 +13460,9 @@
           <div class="banner-rascunho-botoes"><button type="button" class="btn btn-neutral btn-sm" onclick="desfazerRascunho()">↩️ Desfazer</button>
           <button type="button" class="btn btn-neutral btn-sm" onclick="fecharAvisoRascunho()">OK</button></div>`;
         b.style.display = '';
+        // Só avisa: desaparece sozinho ao fim de 5 segundos
+        clearTimeout(temporizadorAvisoReposto);
+        temporizadorAvisoReposto = setTimeout(() => { if (b.classList.contains('flutua') && rascunhoDesfazer === r) fecharAvisoRascunho(); }, 5000);
       };
       if (formTemDados(atual) && idEmEdicao === null) {
         abrirModalConfirmar('Substituir o que está escrito?', 'O formulário já tem dados escritos. Se continuar o rascunho, esses dados são substituídos.', 'Continuar o rascunho', aplicar);
@@ -13482,6 +13484,7 @@
       mostrarToast('Desfeito. Voltou ao sítio onde estava; o rascunho continua guardado.');
       verificarRascunho();
     }
+    let temporizadorAvisoReposto = null;
     function fecharAvisoRascunho() { rascunhoDesfazer = null; voltarRascunho = null; const b = document.getElementById('bannerRascunho'); b.style.display = 'none'; b.classList.remove('flutua'); }
     function descartarRascunho() {
       abrirModalConfirmar('Descartar rascunho', 'O registo por acabar vai ser apagado. Não é possível desfazer.', 'Descartar', () => { apagarRascunho(); mostrarToast('Rascunho apagado.'); });
@@ -13496,6 +13499,16 @@
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && temporizadorRascunho) guardarRascunhoAgora(); });
 
+    // ----- 🗑️ Limpar tudo: todas as caixas do registo de uma vez -----
+    function pedirLimparTudo() {
+      abrirModalConfirmar('Limpar tudo', 'Todas as caixas do registo vão ficar vazias.', 'Limpar tudo', () => {
+        if (idEmEdicao !== null) cancelarEdicao();
+        else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
+        try { avaliarCoresObrigatorios(); } catch (_) {}
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        mostrarToast('🗑️ Registo limpo.');
+      });
+    }
     // ----- 🧹 Limpar os campos de um só quadro (retângulo) do registo -----
     function nomeQuadro(card) {
       const tt = card.querySelector('.card-title');
@@ -19192,7 +19205,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 108;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 109;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
