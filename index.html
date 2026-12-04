@@ -488,6 +488,21 @@
     .folha-foto-btns button:disabled { opacity: 0.35; }
     .folha-foto-btns button.perigo { border-color: #fca5a5; }
     .fp-zona { position: relative; }
+    .ver-corpo { background: #e2e8f0; border-radius: 10px; padding: 10px; }
+    .ver-folha .fp-rotulo { color: #475569; }
+    .ver-nota { min-height: 0; }
+    .ver-nota-topo { border-bottom: 1px solid #cbd5e1; margin-bottom: 10px; padding-bottom: 6px; }
+    .ver-nota-topo h2 { margin: 0 0 2px; font-size: 1.2em; }
+    .ver-nota .nota-fig { cursor: default; }
+    .ver-doc { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: 0 1px 6px rgba(15,23,42,0.18); padding: 18px 16px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.4; }
+    .ver-doc-cab { display: block; max-width: 100%; max-height: 110px; margin: 0 auto 12px; }
+    .ver-doc-titulo { font-size: 1.15em; margin: 0 0 10px; }
+    .ver-doc-campo { margin-bottom: 3px; }
+    .ver-doc-risco { font-weight: 800; border: 2px solid; border-radius: 8px; padding: 6px 10px; margin: 10px 0 4px; }
+    .ver-doc-sep { border: 0; border-top: 1px solid #cbd5e1; margin: 10px 0; }
+    .ver-doc-perg { font-weight: 700; margin-top: 10px; }
+    .ver-doc-resp { padding-left: 14px; }
+    .ver-doc-extra { padding-left: 14px; font-style: italic; color: #475569; font-size: 0.92em; }
     .nota-ferramentas { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 5px; margin-bottom: 8px; }
     .nota-ferramentas button { min-width: 36px; height: 36px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 16px; cursor: pointer; color: #1e293b; padding: 0 6px; }
     .nota-ferramentas button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
@@ -4036,6 +4051,17 @@
         <button type="button" class="btn btn-neutral" onclick="pdfNota(null, 'share')">📤 Partilhar</button>
         <button type="button" class="btn btn-accent" onclick="pdfNota(null, 'download')">📄 PDF</button>
       </div>
+    </div>
+  </div>
+
+  <div id="modalVer" class="modal-bg" style="z-index:6900;">
+    <div class="modal-card folha-editor">
+      <div class="folha-topo">
+        <h3 id="verTitulo" style="margin:0; flex:1;">Documento</h3>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="fecharVisualizador()">✕ Fechar</button>
+      </div>
+      <div id="verCorpo" class="folha-corpo ver-corpo"></div>
+      <div id="verBotoes" class="folha-rodape"></div>
     </div>
   </div>
 
@@ -11016,7 +11042,7 @@
         const feito = Array.isArray(r[f]) && r[f].length;
         if (!feito && !aplicaForm(f, dadosFormRegisto(r)).aplica) return '';
         const risco = feito && r[f + 'Risco'] ? ` · risco ${r[f + 'Risco'].nivel}` : '';
-        return `<button type="button" class="act-btn act-btn-form${feito ? '' : ' pendente'}" style="margin-top:6px; min-height:30px; ${estiloForm(f)}" title="Ficha ${F.curto}" onclick="event.stopPropagation(); abrirFormDoRegisto(${r.id}, '${f}')">${F.icone} ${feito ? `Ficha ${F.curto} ✓${risco}` : `Preencher ficha ${F.curto}`}</button>`;
+        return `<button type="button" class="act-btn act-btn-form${feito ? '' : ' pendente'}" style="margin-top:6px; min-height:30px; ${estiloForm(f)}" title="Ficha ${F.curto}" onclick="event.stopPropagation(); ${feito ? 'verFicha' : 'abrirFormDoRegisto'}(${r.id}, '${f}')">${F.icone} ${feito ? `Ficha ${F.curto} ✓${risco}` : `Preencher ficha ${F.curto}`}</button>`;
       }).join(' ');
     }
     function linhasTextoForms(r) {
@@ -11797,7 +11823,7 @@
       const fs = folhasDe(tipo, id);
       if (!fs.length) return '';
       return `<div class="hist-folhas" onclick="event.stopPropagation()">${fs.map((f, i) =>
-        `<button type="button" class="btn-hist-folha" onclick="abrirFolha('${f.id}')">📷 Folha de suporte${fs.length > 1 ? ' ' + (i + 1) : ''} · ${f.fotos.length} foto(s)</button>`).join('')}</div>`;
+        `<button type="button" class="btn-hist-folha" onclick="verFolha('${f.id}')">📷 Folha de suporte${fs.length > 1 ? ' ' + (i + 1) : ''} · ${f.fotos.length} foto(s)</button>`).join('')}</div>`;
     }
     function novaFolhaDaOcorrencia(tipo, id) {
       const r = tipo === 'grupo' ? registos.find(x => x.grupoOcorrenciaId === id) : registos.find(x => x.id === id);
@@ -11825,12 +11851,12 @@
       if (!folhas.length) { box.innerHTML = '<div class="admin-sub">Ainda não tem folhas de suporte.</div>'; return; }
       box.innerHTML = folhas.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(f => `
         <div class="folha-item">
-          <div class="folha-item-info" onclick="abrirFolha('${f.id}')">
+          <div class="folha-item-info" onclick="verFolha('${f.id}')">
             <div class="admin-nome">📷 ${escaparHtml([f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || f.tituloOc || 'Folha sem NUIPC / NPP')}</div>
             <div class="admin-sub">${f.fotos.length} foto(s) · ${new Date(f.atualizadoEm || f.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${f.ocorrencia ? ' · 🔗 ' + escaparHtml(f.ocorrencia.desc) : ''}</div>
           </div>
           <div class="folha-item-botoes">
-            <button type="button" class="btn btn-neutral btn-sm" onclick="abrirFolha('${f.id}')">Editar</button>
+            <button type="button" class="btn btn-neutral btn-sm" onclick="verFolha('${f.id}')">👁️ Ver</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="pdfFolha('${f.id}', 'share')">Partilhar</button>
             <button type="button" class="btn btn-accent btn-sm" onclick="pdfFolha('${f.id}', 'download')">PDF</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="apagarFolha('${f.id}')">🗑️</button>
@@ -12047,24 +12073,16 @@
     // ---------- Pré-visualização: a folha tal como vai sair ----------
     let fotoSelFolha = null;     // id da fotografia escolhida
     let renderFolhaN = 0;
-    async function renderizarFotosFolha() {
-      const f = folhaAtual;
-      if (!f) return;
-      const nr = ++renderFolhaN;
-      const box = document.getElementById('folhaFotos');
-      await Promise.all(f.fotos.map(garantirMedidas));
-      const cab = await ratioCabecalho();
-      if (nr !== renderFolhaN || !folhaAtual) return;
+    function htmlPaginasFolha(f, cab, editavel) {
       const dp = cfg.dadosProf || {};
       const pc = (v, base) => (v / base * 100).toFixed(3) + '%';
       const W = FOLHA_A4.W, H = FOLHA_A4.H, M = FOLHA_A4.M;
       const fs = pt => `font-size:calc(${(pt * 0.3528 / W * 100).toFixed(3)}cqw);`;
       const texto = (txt, y, pt, extra) => `<div class="fp-txt" style="top:${pc(y - pt * 0.3528 * 0.95, H)}; ${fs(pt)} ${extra || ''}">${txt}</div>`;
       const paginas = paginarFolha(f, cab);
-      box.classList.toggle('editando', !!fotoSelFolha && f.fotos.some(p => p.id === fotoSelFolha));
-      box.innerHTML = paginas.map((els, pi) => `
+      return paginas.map((els, pi) => `
         <div class="fp-rotulo">Folha ${pi + 1} de ${paginas.length}</div>
-        <div class="fp-pag" onclick="if (event.target === this) escolherFotoFolha(null)">
+        <div class="fp-pag"${editavel ? ' onclick="if (event.target === this) escolherFotoFolha(null)"' : ''}>
           ${els.map(e => {
             if (e.t === 'cab') return `<img class="fp-abs" src="${dp.cabecalhoImg}" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};" alt="" />`;
             if (e.t === 'caixa') return `<div class="fp-abs fp-caixa" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)}; ${fs(9)}">
@@ -12075,8 +12093,8 @@
             if (e.t === 'foto') {
               const p = e.p, rot = p.rot || 0, troca = rot === 90 || rot === 270;
               const iw = troca ? (e.h / e.w * 100) : 100, ih = troca ? (e.w / e.h * 100) : 100;
-              const sel = p.id === fotoSelFolha;
-              return `<div class="fp-abs fp-foto${sel ? ' sel' : ''}" data-id="${p.id}" onclick="escolherFotoFolha('${p.id}')" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};">
+              const sel = editavel && p.id === fotoSelFolha;
+              return `<div class="fp-abs fp-foto${sel ? ' sel' : ''}" data-id="${p.id}"${editavel ? ` onclick="escolherFotoFolha('${p.id}')"` : ''} style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};">
                   <img src="${p.src}" alt="" style="width:${iw}%; height:${ih}%; transform: translate(-50%, -50%) rotate(${rot}deg);" /></div>
                 ${sel
                   ? `<input type="text" class="fp-leg-input" value="${escaparHtml(p.legendaLivre || ('Fig. ' + e.n + ' - ' + (p.nomeFig || '')))}" onchange="acaoFotoFolha('legenda', this.value)" onkeydown="if (event.key === 'Enter') this.blur()" style="left:${pc(e.lx, W)}; top:${pc(e.ly - 3.6, H)}; width:${pc(e.lw, W)};" />`
@@ -12084,7 +12102,18 @@
             }
             return '';
           }).join('')}
-        </div>`).join('') + (f.fotos.length ? '' : '<div class="admin-sub" style="text-align:center; padding:8px 0 4px;">Ainda sem fotografias. Use 📷 Câmara ou 🖼️ Galeria.</div>');
+        </div>`).join('') + (f.fotos.length || !editavel ? '' : '<div class="admin-sub" style="text-align:center; padding:8px 0 4px;">Ainda sem fotografias. Use 📷 Câmara ou 🖼️ Galeria.</div>');
+    }
+    async function renderizarFotosFolha() {
+      const f = folhaAtual;
+      if (!f) return;
+      const nr = ++renderFolhaN;
+      const box = document.getElementById('folhaFotos');
+      await Promise.all(f.fotos.map(garantirMedidas));
+      const cab = await ratioCabecalho();
+      if (nr !== renderFolhaN || !folhaAtual) return;
+      box.classList.toggle('editando', !!fotoSelFolha && f.fotos.some(p => p.id === fotoSelFolha));
+      box.innerHTML = htmlPaginasFolha(f, cab, true);
       posicionarBarraFolha();
       const dica = document.getElementById('folhaDica');
       if (!f.fotos.length) dica.style.display = 'none';
@@ -12315,7 +12344,7 @@
       const ns = notasDe(tipo, id);
       if (!ns.length) return '';
       return `<div class="hist-folhas" onclick="event.stopPropagation()">${ns.map(n =>
-        `<button type="button" class="btn-hist-folha btn-hist-nota" onclick="abrirNota('${n.id}')">📝 ${escaparHtml(n.titulo || 'Nota')}</button>`).join('')}</div>`;
+        `<button type="button" class="btn-hist-folha btn-hist-nota" onclick="verNota('${n.id}')">📝 ${escaparHtml(n.titulo || 'Nota')}</button>`).join('')}</div>`;
     }
     function textoSimplesNota(html) {
       const d = document.createElement('div'); d.innerHTML = html || '';
@@ -12333,13 +12362,13 @@
         const resumo = textoSimplesNota(n.html).slice(0, 90);
         return `
         <div class="folha-item">
-          <div class="folha-item-info" onclick="abrirNota('${n.id}')">
+          <div class="folha-item-info" onclick="verNota('${n.id}')">
             <div class="admin-nome">📝 ${escaparHtml(n.titulo || 'Nota sem título')}</div>
             <div class="admin-sub">${escaparHtml(resumo || '(sem texto)')}</div>
             <div class="admin-sub">${new Date(n.atualizadoEm || n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${nFotos ? ` · ${nFotos} foto(s)` : ''}${n.ocorrencia ? ' · 🔗 ' + escaparHtml(n.ocorrencia.titulo || n.ocorrencia.desc) : ''}</div>
           </div>
           <div class="folha-item-botoes">
-            <button type="button" class="btn btn-neutral btn-sm" onclick="abrirNota('${n.id}')">Editar</button>
+            <button type="button" class="btn btn-neutral btn-sm" onclick="verNota('${n.id}')">👁️ Ver</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="pdfNota('${n.id}', 'share')">Partilhar</button>
             <button type="button" class="btn btn-accent btn-sm" onclick="pdfNota('${n.id}', 'download')">PDF</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="apagarNota('${n.id}')">🗑️</button>
@@ -12780,6 +12809,153 @@
       try {
         const blob = await gerarPdfNota(n);
         await entregarFicheiroGerado(blob, nomeFicheiroNota(n), 'application/pdf', n.titulo || 'Nota', modo);
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
+    }
+
+    // ==================== VER DOCUMENTO (como uma folha / PDF, com botão Editar) ====================
+    let verAtual = null;   // { tipo, id, f? }
+    function abrirVisualizador(titulo, html, botoes) {
+      document.getElementById('verTitulo').textContent = titulo;
+      const corpo = document.getElementById('verCorpo');
+      corpo.innerHTML = html;
+      document.getElementById('verBotoes').innerHTML = botoes;
+      document.getElementById('modalVer').classList.add('open');
+      corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
+    }
+    function fecharVisualizador() { document.getElementById('modalVer').classList.remove('open'); verAtual = null; }
+    const BOTOES_VER = (editar, partilhar, pdf) => `
+      <button type="button" class="btn btn-warning" onclick="${editar}">✏️ Editar</button>
+      <button type="button" class="btn btn-neutral" onclick="${partilhar}">📤 Partilhar</button>
+      <button type="button" class="btn btn-accent" onclick="${pdf}">📄 PDF</button>`;
+
+    // ---- Folha de suporte ----
+    async function verFolha(id) {
+      await carregarFolhas();
+      const f = folhas.find(x => x.id === id);
+      if (!f) return;
+      f.fotos.forEach(normalizarFotoFolha);
+      await Promise.all(f.fotos.map(garantirMedidas));
+      const cab = await ratioCabecalho();
+      verAtual = { tipo: 'folha', id };
+      abrirVisualizador('📷 Folha de suporte', `<div class="ver-folha">${htmlPaginasFolha(f, cab, false)}</div>`,
+        BOTOES_VER(`fecharVisualizador(); abrirFolha('${id}')`, `pdfFolha('${id}', 'share')`, `pdfFolha('${id}', 'download')`));
+    }
+
+    // ---- Nota ----
+    async function verNota(id) {
+      await carregarNotas();
+      const n = notas.find(x => x.id === id);
+      if (!n) return;
+      verAtual = { tipo: 'nota', id };
+      const info = [new Date(n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }), n.ocorrencia ? n.ocorrencia.desc : ''].filter(Boolean).join(' · ');
+      abrirVisualizador('📝 Nota', `<div class="nota-pagina ver-nota"><div class="ver-nota-topo"><h2>${escaparHtml(n.titulo || 'Nota')}</h2><div class="admin-sub">${escaparHtml(info)}</div></div>${n.html || ''}</div>`,
+        BOTOES_VER(`fecharVisualizador(); abrirNota('${id}')`, `pdfNota('${id}', 'share')`, `pdfNota('${id}', 'download')`));
+      document.querySelectorAll('#verCorpo figure').forEach(fg => fg.classList.remove('sel'));
+    }
+
+    // ---- Fichas LTE / RVD-1L do histórico ----
+    // Modelo comum: a mesma estrutura serve para o ecrã e para o PDF
+    function modeloFicha(r, f) {
+      const F = FORMULARIOS[f], rk = r[f + 'Risco'];
+      const bl = [];
+      bl.push({ t: 'titulo', txt: `Ficha ${F.curto} — ${F.nome}` });
+      const campos = [
+        [f === 'lte' ? 'Nome do menor' : 'Nome da vítima', r.nome],
+        ['Data de nascimento', r.dataNasc ? formatarDataPT(r.dataNasc) : ''],
+        ['Qualidade', r.qualidade],
+        ['Ocorrência', r.tituloOcorrencia],
+        ['Data da ocorrência', [formatarDataPT(r.dataOcorrencia), r.horaOcorrencia].filter(Boolean).join(' ')],
+        ['Local', r.localOcorrencia],
+        ['NUIPC', r.nuipc], ['NPP', r.npp]
+      ].filter(([, v]) => v && String(v).trim());
+      campos.forEach(([k, v]) => bl.push({ t: 'campo', k, v: String(v) }));
+      if (rk) bl.push({ t: 'risco', txt: `Nível de risco: ${rk.nivel} (${rk.pontos} ponto(s)${rk.critica ? ', pergunta crítica com "Sim"' : ''})`, cor: NIVEIS_RISCO[rk.nivel] || '#000' });
+      bl.push({ t: 'sep' });
+      (r[f] || []).forEach((x, i) => {
+        bl.push({ t: 'pergunta', txt: `${numeroPergunta(i, x.p)}${x.p}` });
+        bl.push({ t: 'resposta', txt: x.r || '(sem resposta)' });
+        if (x.npps && x.npps.length) bl.push({ t: 'extra', txt: textoNPPs(x.npps) });
+        if (x.fontes) bl.push({ t: 'extra', txt: 'Fontes: ' + x.fontes });
+        if (x.obs) bl.push({ t: 'extra', txt: 'Observações: ' + x.obs });
+      });
+      const dp = cfg.dadosProf || {};
+      const quem = [dp.posto, dp.nome].filter(Boolean).join(' ') + (dp.matricula ? ` (M/${String(dp.matricula).replace(/^M\//i, '')})` : '');
+      if (quem.trim()) { bl.push({ t: 'sep' }); bl.push({ t: 'campo', k: 'Elaborada por', v: quem }); }
+      return bl;
+    }
+    function htmlModeloFicha(bl) {
+      const dp = cfg.dadosProf || {};
+      return `<div class="ver-doc">${dp.cabecalhoImg ? `<img class="ver-doc-cab" src="${dp.cabecalhoImg}" alt="" />` : ''}${bl.map(b => {
+        if (b.t === 'titulo') return `<h2 class="ver-doc-titulo">${escaparHtml(b.txt)}</h2>`;
+        if (b.t === 'campo') return `<div class="ver-doc-campo"><b>${escaparHtml(b.k)}:</b> ${escaparHtml(b.v)}</div>`;
+        if (b.t === 'risco') return `<div class="ver-doc-risco" style="color:${b.cor}; border-color:${b.cor};">${escaparHtml(b.txt)}</div>`;
+        if (b.t === 'sep') return '<hr class="ver-doc-sep" />';
+        if (b.t === 'pergunta') return `<div class="ver-doc-perg">${escaparHtml(b.txt)}</div>`;
+        if (b.t === 'resposta') return `<div class="ver-doc-resp">${escaparHtml(b.txt)}</div>`;
+        if (b.t === 'extra') return `<div class="ver-doc-extra">${escaparHtml(b.txt)}</div>`;
+        return '';
+      }).join('')}</div>`;
+    }
+    async function gerarPdfModelo(bl) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const W = 210, M = 18, LARG = W - 2 * M, BAIXO = 281;
+      let y = 14;
+      const dp = cfg.dadosProf || {};
+      if (dp.cabecalhoImg) {
+        try {
+          const ci = await imagemDe(dp.cabecalhoImg);
+          let w = LARG, h = w * ci.naturalHeight / ci.naturalWidth;
+          if (h > 38) { h = 38; w = h * ci.naturalWidth / ci.naturalHeight; }
+          doc.addImage(dp.cabecalhoImg, 'JPEG', M + (LARG - w) / 2, y, w, h);
+          y += h + 6;
+        } catch (_) {}
+      } else y = 20;
+      const escrever = (txt, tam, estilo, recuo, cor, depois) => {
+        doc.setFont('helvetica', estilo); doc.setFontSize(tam); doc.setTextColor(...(cor || [0, 0, 0]));
+        const alt = tam * 0.3528 * 1.35;
+        for (const l of doc.splitTextToSize(txt, LARG - (recuo || 0))) {
+          if (y + alt > BAIXO) { doc.addPage(); y = 18; }
+          doc.text(l, M + (recuo || 0), y); y += alt;
+        }
+        y += depois || 0;
+      };
+      const rgb = hex => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16)) : [0, 0, 0]; };
+      for (const b of bl) {
+        if (b.t === 'titulo') escrever(b.txt, 13, 'bold', 0, null, 3);
+        else if (b.t === 'campo') {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+          const k = b.k + ': ', wk = doc.getTextWidth(k);
+          if (y + 5 > BAIXO) { doc.addPage(); y = 18; }
+          doc.setTextColor(0, 0, 0); doc.text(k, M, y);
+          doc.setFont('helvetica', 'normal');
+          const ls = doc.splitTextToSize(b.v, LARG - wk);
+          ls.forEach((l, i) => { if (i && y + 5 > BAIXO) { doc.addPage(); y = 18; } doc.text(l, M + wk, y); y += 4.8; });
+        }
+        else if (b.t === 'risco') { y += 2; escrever(b.txt, 11, 'bold', 0, rgb(b.cor), 2); }
+        else if (b.t === 'sep') { y += 1.5; doc.setDrawColor(150); doc.setLineWidth(0.2); doc.line(M, y, W - M, y); y += 5; }
+        else if (b.t === 'pergunta') { y += 1.5; escrever(b.txt, 10, 'bold', 0, null, 0.5); }
+        else if (b.t === 'resposta') escrever(b.txt, 10, 'normal', 4, null, 0.5);
+        else if (b.t === 'extra') escrever(b.txt, 9, 'italic', 4, [70, 70, 70], 0.5);
+      }
+      return doc.output('blob');
+    }
+    function verFicha(id, f) {
+      const r = registos.find(x => x.id === id);
+      if (!r || !Array.isArray(r[f]) || !r[f].length) { abrirFormDoRegisto(id, f); return; }
+      const F = FORMULARIOS[f];
+      verAtual = { tipo: 'ficha', id, f };
+      abrirVisualizador(`${F.icone} Ficha ${F.curto}`, htmlModeloFicha(modeloFicha(r, f)),
+        BOTOES_VER(`fecharVisualizador(); abrirFormDoRegisto(${id}, '${f}')`, `pdfFicha(${id}, '${f}', 'share')`, `pdfFicha(${id}, '${f}', 'download')`));
+    }
+    async function pdfFicha(id, f, modo) {
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast('Biblioteca de PDF indisponível.'); return; }
+      try {
+        const blob = await gerarPdfModelo(modeloFicha(r, f));
+        const nome = nomeFicheiroSeguro(`Ficha ${FORMULARIOS[f].curto} - ${r.nome || 'sem nome'}`) + '.pdf';
+        await entregarFicheiroGerado(blob, nome, 'application/pdf', `Ficha ${FORMULARIOS[f].curto}`, modo);
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
 
@@ -18299,7 +18475,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 95;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 96;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
