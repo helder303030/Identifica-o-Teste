@@ -488,6 +488,8 @@
     .folha-foto-btns button:disabled { opacity: 0.35; }
     .folha-foto-btns button.perigo { border-color: #fca5a5; }
     .fp-zona { position: relative; }
+    .hist-folhas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .btn-hist-folha { border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .folha-dica { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e3a8a; border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; margin-bottom: 8px; }
     .folha-dica.editar { background: #f0fdf4; border-color: #4ade80; color: #14532d; }
     .folha-dica.pisca { animation: piscaDica 0.7s ease-in-out 3; }
@@ -3503,6 +3505,13 @@
         </label>
       </div>
 
+      <div id="boxCheckFolhasPDF" style="display:none; background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:8px 10px; margin-bottom:10px;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:0.82rem; color:#1e3a8a;">
+          <input type="checkbox" id="chkIncluirFolhasPDF" checked style="width:17px; height:17px; margin:0;" />
+          <span id="txtIncluirFolhasPDF">Incluir a folha de suporte no final do PDF</span>
+        </label>
+      </div>
+
       <div class="doc-choice-card">
         <strong>Documento PDF (.pdf)</strong>
         <small>Formato estruturado e limpo, pronto para enviar como anexo ou imprimir.</small>
@@ -3926,7 +3935,7 @@
         </div>
       </div>
       <div class="folha-rodape">
-        <button type="button" class="btn btn-primary" onclick="guardarFolha(false)">💾 Guardar</button>
+        <button type="button" class="btn btn-primary" onclick="guardarFolha(true)">💾 Guardar</button>
         <button type="button" class="btn btn-neutral" onclick="pdfFolha(null, 'share')">📤 Partilhar</button>
         <button type="button" class="btn btn-accent" onclick="pdfFolha(null, 'download')">📄 PDF</button>
       </div>
@@ -7733,6 +7742,7 @@
         avaliarCoresProfissionais();
       }
       if (aba === 'historico') {
+        recarregarFolhasHist();
         const filtroEl = document.getElementById('filtroDataHist');
         if (filtroEl && !filtroEl.dataset.userCleared && !filtroEl.value) {
           filtroEl.value = obterDataHojeISO();
@@ -11664,13 +11674,44 @@
     let folhaAtual = null;      // folha em edição (cópia)
     let folhaOriginal = '';
     async function carregarFolhas() {
-      folhas = [];
+      let lista = [];
       try {
         let v = await idbLer(IDB_CHAVE_FOLHAS);
         if (eEnvelope(v)) v = cofreAberto() ? await decifrarValor(v) : null;
-        if (Array.isArray(v)) folhas = v;
+        if (Array.isArray(v)) lista = v;
       } catch (e) { console.warn('Folhas', e); }
+      folhas = lista;
       return folhas;
+    }
+    // Folhas ligadas a um registo/ocorrência do histórico (a chave pode ser do grupo ou de um dos registos)
+    function chavesOcorrencia(tipo, id) {
+      const membros = tipo === 'grupo' ? registos.filter(x => x.grupoOcorrenciaId === id) : registos.filter(x => x.id === id);
+      const ch = new Set();
+      if (tipo === 'grupo') ch.add('g:' + id);
+      membros.forEach(m => { ch.add('r:' + m.id); if (m.grupoOcorrenciaId) ch.add('g:' + m.grupoOcorrenciaId); });
+      return ch;
+    }
+    function folhasDe(tipo, id) {
+      if (!Array.isArray(folhas) || !folhas.length) return [];
+      const ch = chavesOcorrencia(tipo, id);
+      return folhas.filter(f => f.ocorrencia && ch.has(f.ocorrencia.chave));
+    }
+    function htmlFolhasHist(tipo, id) {
+      const fs = folhasDe(tipo, id);
+      if (!fs.length) return '';
+      return `<div class="hist-folhas" onclick="event.stopPropagation()">${fs.map((f, i) =>
+        `<button type="button" class="btn-hist-folha" onclick="abrirFolha('${f.id}')">📷 Folha de suporte${fs.length > 1 ? ' ' + (i + 1) : ''} · ${f.fotos.length} foto(s)</button>`).join('')}</div>`;
+    }
+    function novaFolhaDaOcorrencia(tipo, id) {
+      const r = tipo === 'grupo' ? registos.find(x => x.grupoOcorrenciaId === id) : registos.find(x => x.id === id);
+      if (!r) return;
+      novaFolha(r.grupoOcorrenciaId ? 'g:' + r.grupoOcorrenciaId : 'r:' + r.id);
+    }
+    function recarregarFolhasHist() {
+      carregarFolhas().then(() => {
+        const ph = document.getElementById('panelHistorico');
+        if (ph && ph.classList.contains('active')) renderizarHistorico();
+      });
     }
     async function gravarFolhas() {
       if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return false; }
@@ -11718,13 +11759,20 @@
     }
 
     // ---------- editor ----------
+    let folhaVoltarPara = 'ferramentas';
+    function separadorAtualFolha() {
+      const ph = document.getElementById('panelHistorico');
+      return ph && ph.classList.contains('active') ? 'historico' : 'ferramentas';
+    }
     function novaFolha(ocChave) {
+      folhaVoltarPara = separadorAtualFolha();
       folhaAtual = { id: 'f' + Date.now(), nuipc: '', npp: '', subtitulo: '', porPagina: 2, fotos: [], ocorrencia: null, criadoEm: Date.now(), atualizadoEm: Date.now(), nova: true };
       if (ocChave) { const o = ocorrenciasParaAssociar().find(x => x.chave === ocChave); if (o) aplicarOcorrenciaFolha(o); }
       mostrarEditorFolha();
       folhaOriginal = JSON.stringify(folhaAtual);
     }
     async function abrirFolha(id) {
+      folhaVoltarPara = separadorAtualFolha();
       await carregarFolhas();
       const f = folhas.find(x => x.id === id);
       if (!f) return;
@@ -12030,7 +12078,7 @@
       if (await gravarFolhas()) {
         folhaOriginal = JSON.stringify(folhaAtual);
         mostrarToast('Folha guardada.');
-        if (fechar) fecharEditorFolha(true);
+        if (fechar) { fecharEditorFolha(true); abrirAba(folhaVoltarPara); }
         renderizarFerramentas();
       }
     }
@@ -12072,17 +12120,18 @@
       ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
       return c.toDataURL('image/jpeg', 0.85);
     }
-    async function gerarPdfFolha(f) {
+    async function gerarPdfFolha(f, docExistente) {
       if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Biblioteca de PDF indisponível.');
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const doc = docExistente || new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const { W, M } = FOLHA_A4, LARG = W - 2 * M;
       const dp = cfg.dadosProf || {};
       f.fotos.forEach(normalizarFotoFolha);
       await Promise.all(f.fotos.map(garantirMedidas));
       const paginas = paginarFolha(f, await ratioCabecalho());
       for (let pi = 0; pi < paginas.length; pi++) {
-        if (pi > 0) doc.addPage();
+        if (pi > 0 || docExistente) doc.addPage();
+        doc.setTextColor(0, 0, 0);
         for (const e of paginas[pi]) {
           if (e.t === 'cab') { try { doc.addImage(dp.cabecalhoImg, 'JPEG', e.x, e.y, e.w, e.h); } catch (_) {} }
           else if (e.t === 'caixa') {
@@ -12107,7 +12156,7 @@
           }
         }
       }
-      return doc.output('blob');
+      return docExistente ? doc : doc.output('blob');
     }
     function nomeFicheiroFolha(f) {
       const ref = (f.nuipc || f.npp || new Date(f.criadoEm).toISOString().slice(0, 10)).replace(/[^A-Za-z0-9_-]+/g, '_');
@@ -13927,6 +13976,10 @@
       } else {
         boxCheck.style.display = 'none';
       }
+      const nFolhas = folhasDe(tipo, id).length;
+      document.getElementById('boxCheckFolhasPDF').style.display = nFolhas ? 'block' : 'none';
+      document.getElementById('chkIncluirFolhasPDF').checked = true;
+      document.getElementById('txtIncluirFolhasPDF').textContent = nFolhas > 1 ? `Incluir as ${nFolhas} folhas de suporte no final do PDF` : 'Incluir a folha de suporte no final do PDF';
       document.getElementById('modalGerarDocumento').classList.add('open');
     }
 
@@ -13976,6 +14029,7 @@
       }
 
       const incluirFotosNoPDF = document.getElementById('chkIncluirFotosPDF').checked;
+      const folhasIncluir = document.getElementById('boxCheckFolhasPDF').style.display !== 'none' && document.getElementById('chkIncluirFolhasPDF').checked ? folhasDe(tipo, id) : [];
       fecharModalDocumento();
 
       if (formato === 'txt') {
@@ -13990,13 +14044,19 @@
           mostrarToast('Biblioteca PDF indisponível. Atualize a página e tente novamente.');
           return;
         }
-        const blob = gerarBlobPDF(tituloDoc, subtituloDoc, texto, incluirFotosNoPDF ? fotos : []);
+        let blob;
+        if (folhasIncluir.length) {
+          mostrarToast('A gerar o PDF…');
+          const doc = gerarBlobPDF(tituloDoc, subtituloDoc, texto, incluirFotosNoPDF ? fotos : [], true);
+          for (const f of folhasIncluir) await gerarPdfFolha(f, doc);
+          blob = doc.output('blob');
+        } else blob = gerarBlobPDF(tituloDoc, subtituloDoc, texto, incluirFotosNoPDF ? fotos : []);
         const nomeFicheiro = `${baseNome}.pdf`;
         await entregarFicheiroGerado(blob, nomeFicheiro, 'application/pdf', tituloDoc, modo);
       }
     }
 
-    function gerarBlobPDF(titulo, subtitulo, textoCompleto, fotos) {
+    function gerarBlobPDF(titulo, subtitulo, textoCompleto, fotos, devolverDoc) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
@@ -14080,7 +14140,7 @@
         }
       }
 
-      return doc.output('blob');
+      return devolverDoc ? doc : doc.output('blob');
     }
 
     async function entregarFicheiroGerado(blob, nomeFicheiro, mimeType, titulo, modo) {
@@ -14128,52 +14188,73 @@
       }
     }
 
-    async function partilharTextoComFotos(titulo, texto, fotos, prefixoFicheiro) {
+    async function partilharTextoComFotos(titulo, texto, fotos, prefixoFicheiro, folhasJuntar) {
       const files = (fotos || []).map((f, idx) => dataURLParaFile(f, `${prefixoFicheiro}_${idx + 1}.jpg`));
+      if (folhasJuntar && folhasJuntar.length) {
+        mostrarToast('A preparar a folha de suporte…');
+        for (const f of folhasJuntar) {
+          try { files.push(new File([await gerarPdfFolha(f)], nomeFicheiroFolha(f), { type: 'application/pdf' })); }
+          catch (e) { console.warn(e); mostrarToast('Não foi possível gerar a folha de suporte.'); }
+        }
+      }
 
       if (files.length && navigator.share) {
         try {
           if (!navigator.canShare || navigator.canShare({ files })) {
-            await navigator.share({
-              title: titulo,
-              text: texto,
-              files
-            });
+            await navigator.share({ title: titulo, text: texto, files });
             return;
           }
         } catch (err) {
           if (err && err.name === 'AbortError') return;
+          // O telemóvel pode recusar se demorou a preparar: pede mais um toque
+          if (err && err.name === 'NotAllowedError') { pedirToquePartilha(titulo, texto, files); return; }
         }
       }
 
       await partilharTextoSimples(titulo, texto);
     }
+    let partilhaPendente = null;
+    function pedirToquePartilha(titulo, texto, files) {
+      partilhaPendente = { title: titulo, text: texto, files };
+      document.getElementById('sheetPartilhaTitulo').textContent = 'Pronto a partilhar';
+      document.getElementById('sheetPartilhaSub').textContent = `${files.length} ficheiro(s) preparado(s). Toque para escolher a aplicação.`;
+      document.getElementById('sheetPartilhaBotoes').innerHTML = `
+        <button type="button" class="sheet-item item-share-photos" onclick="fecharSheetPartilha(); partilharPendenteAgora()">
+          ${SVG_ICONS.share}<span>Partilhar agora</span>
+        </button>`;
+      document.getElementById('sheetPartilha').classList.add('open');
+    }
+    async function partilharPendenteAgora() {
+      const d = partilhaPendente; partilhaPendente = null;
+      if (!d) return;
+      try { await navigator.share(d); } catch (err) { if (!err || err.name !== 'AbortError') partilharTextoSimples(d.title, d.text); }
+    }
 
-    // Controlo do botão "Partilhar" (1 toque se sem fotos; gaveta se tiver fotos)
+    // Gaveta de partilha: texto, + fotografias, + folhas de suporte
+    function abrirGavetaPartilha(tituloGaveta, alvo, nFotos, nFolhas, chamada) {
+      document.getElementById('sheetPartilhaTitulo').textContent = tituloGaveta;
+      const partes = [nFotos ? `${nFotos} fotografia(s)` : '', nFolhas ? (nFolhas > 1 ? `${nFolhas} folhas de suporte` : '1 folha de suporte') : ''].filter(Boolean).join(' e ');
+      document.getElementById('sheetPartilhaSub').textContent = `${alvo} tem ${partes}. Escolha o que enviar:`;
+      const btn = (modo, icone, texto, classe) => `<button type="button" class="sheet-item ${classe}" onclick="fecharSheetPartilha(); ${chamada}('${modo}')">${icone}<span>${texto}</span></button>`;
+      const folhasTxt = nFolhas > 1 ? `${nFolhas} Folhas de Suporte` : 'Folha de Suporte';
+      document.getElementById('sheetPartilhaBotoes').innerHTML = [
+        btn('texto', SVG_ICONS.text, 'Apenas Texto', 'item-share-text'),
+        nFotos ? btn('fotos', SVG_ICONS.camera, `Texto + ${nFotos} Fotografia(s)`, 'item-share-photos') : '',
+        nFolhas ? btn('folhas', SVG_ICONS.doc, `Texto + ${folhasTxt} (PDF)`, 'item-share-photos') : '',
+        nFotos && nFolhas ? btn('tudo', SVG_ICONS.share, `Texto + Fotografias + ${folhasTxt}`, 'item-share-photos') : ''
+      ].join('');
+      document.getElementById('sheetPartilha').classList.add('open');
+    }
+
+    // Controlo do botão "Partilhar" (1 toque se não houver anexos; gaveta se houver)
     function acionarPartilhaIndividual(id) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
       const fotos = Array.isArray(r.fotosDoc) ? r.fotosDoc : [];
+      const nFolhas = folhasDe('individual', id).length;
       const titulo = r.tipoRegisto === 'profissional' ? 'Profissional' : 'Identificação';
-
-      if (fotos.length === 0) {
-        partilharTextoSimples(titulo, textoPessoaIndividual(r, true));
-        return;
-      }
-
-      document.getElementById('sheetPartilhaTitulo').textContent = `Partilhar — ${r.nome || titulo}`;
-      document.getElementById('sheetPartilhaSub').textContent = `Este registo tem ${fotos.length} fotografia(s) anexada(s). Escolha o formato:`;
-      document.getElementById('sheetPartilhaBotoes').innerHTML = `
-        <button type="button" class="sheet-item item-share-text" onclick="fecharSheetPartilha(); executarPartilhaIndividualModo(${id}, 'texto')">
-          ${SVG_ICONS.text}
-          <span>Partilhar Apenas Texto</span>
-        </button>
-        <button type="button" class="sheet-item item-share-photos" onclick="fecharSheetPartilha(); executarPartilhaIndividualModo(${id}, 'fotos')">
-          ${SVG_ICONS.camera}
-          <span>Partilhar Texto + ${fotos.length} Fotografia(s)</span>
-        </button>
-      `;
-      document.getElementById('sheetPartilha').classList.add('open');
+      if (!fotos.length && !nFolhas) { partilharTextoSimples(titulo, textoPessoaIndividual(r, true)); return; }
+      abrirGavetaPartilha(`Partilhar — ${r.nome || titulo}`, 'Este registo', fotos.length, nFolhas, `executarPartilhaIndividualModo.bind(null, ${id})`);
     }
 
     function executarPartilhaIndividualModo(id, modo) {
@@ -14181,40 +14262,25 @@
       if (!r) return;
       const titulo = r.tipoRegisto === 'profissional' ? 'Profissional' : 'Identificação';
       const texto = textoPessoaIndividual(r, true);
-      if (modo === 'fotos') {
-        partilharTextoComFotos(titulo, texto, r.fotosDoc || [], `doc_${r.id}`);
-      } else {
-        partilharTextoSimples(titulo, texto);
-      }
+      if (modo === 'texto') { partilharTextoSimples(titulo, texto); return; }
+      const fotos = modo === 'fotos' || modo === 'tudo' ? (r.fotosDoc || []) : [];
+      const fls = modo === 'folhas' || modo === 'tudo' ? folhasDe('individual', id) : [];
+      partilharTextoComFotos(titulo, texto, fotos, `doc_${r.id}`, fls);
     }
 
+    function fotosDoGrupo(membros) {
+      const todas = [];
+      membros.forEach(m => { if (Array.isArray(m.fotosDoc)) todas.push(...m.fotosDoc); });
+      return todas;
+    }
     function acionarPartilhaGrupo(grupoId) {
       const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId).reverse();
       if (!membros.length) return;
-      const todasFotos = [];
-      membros.forEach(m => {
-        if (Array.isArray(m.fotosDoc)) todasFotos.push(...m.fotosDoc);
-      });
+      const todasFotos = fotosDoGrupo(membros);
+      const nFolhas = folhasDe('grupo', grupoId).length;
       const titulo = membros[0].tituloOcorrencia || 'Ocorrência';
-
-      if (todasFotos.length === 0) {
-        partilharTextoSimples(titulo, textoOcorrenciaAgrupada(membros));
-        return;
-      }
-
-      document.getElementById('sheetPartilhaTitulo').textContent = `Partilhar Ocorrência — ${titulo}`;
-      document.getElementById('sheetPartilhaSub').textContent = `Esta ocorrência tem ${todasFotos.length} fotografia(s) anexada(s). Escolha o formato:`;
-      document.getElementById('sheetPartilhaBotoes').innerHTML = `
-        <button type="button" class="sheet-item item-share-text" onclick="fecharSheetPartilha(); executarPartilhaGrupoModo('${grupoId}', 'texto')">
-          ${SVG_ICONS.text}
-          <span>Partilhar Ocorrência (Apenas Texto)</span>
-        </button>
-        <button type="button" class="sheet-item item-share-photos" onclick="fecharSheetPartilha(); executarPartilhaGrupoModo('${grupoId}', 'fotos')">
-          ${SVG_ICONS.camera}
-          <span>Partilhar Ocorrência + ${todasFotos.length} Fotografia(s)</span>
-        </button>
-      `;
-      document.getElementById('sheetPartilha').classList.add('open');
+      if (!todasFotos.length && !nFolhas) { partilharTextoSimples(titulo, textoOcorrenciaAgrupada(membros)); return; }
+      abrirGavetaPartilha(`Partilhar Ocorrência — ${titulo}`, 'Esta ocorrência', todasFotos.length, nFolhas, `executarPartilhaGrupoModo.bind(null, '${grupoId}')`);
     }
 
     function executarPartilhaGrupoModo(grupoId, modo) {
@@ -14222,15 +14288,10 @@
       if (!membros.length) return;
       const titulo = membros[0].tituloOcorrencia || 'Ocorrência';
       const texto = textoOcorrenciaAgrupada(membros);
-      if (modo === 'fotos') {
-        const todasFotos = [];
-        membros.forEach(m => {
-          if (Array.isArray(m.fotosDoc)) todasFotos.push(...m.fotosDoc);
-        });
-        partilharTextoComFotos(titulo, texto, todasFotos, `ocorrencia_${grupoId}`);
-      } else {
-        partilharTextoSimples(titulo, texto);
-      }
+      if (modo === 'texto') { partilharTextoSimples(titulo, texto); return; }
+      const fotos = modo === 'fotos' || modo === 'tudo' ? fotosDoGrupo(membros) : [];
+      const fls = modo === 'folhas' || modo === 'tudo' ? folhasDe('grupo', grupoId) : [];
+      partilharTextoComFotos(titulo, texto, fotos, `ocorrencia_${grupoId}`, fls);
     }
 
     function fecharSheetPartilha() {
@@ -14255,6 +14316,10 @@
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); abrirModalAssociar(${id})">
           ${SVG_ICONS.link}
           <span>Associar a Outra Ocorrência</span>
+        </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaFolhaDaOcorrencia('individual', ${id})">
+          ${SVG_ICONS.camera}
+          <span>Nova Folha de Suporte (fotografias)</span>
         </button>
       `;
 
@@ -14288,6 +14353,10 @@
       document.getElementById('sheetMaisSub').textContent = `Ocorrência agrupada (${membros.length} registo(s))`;
 
       document.getElementById('sheetMaisBotoes').innerHTML = `
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaFolhaDaOcorrencia('grupo', '${grupoId}')">
+          ${SVG_ICONS.camera}
+          <span>Nova Folha de Suporte (fotografias)</span>
+        </button>
         <button type="button" class="sheet-item item-danger" onclick="fecharSheetMaisAcoes(); iniciarExclusaoGrupo('${grupoId}')">
           ${SVG_ICONS.trash}
           <span>Apagar Ocorrência Completa (${membros.length} registos)</span>
@@ -14658,6 +14727,7 @@
                 ${r.dataPT} ${r.horaPT} ${mostrarContextoOcorrencia && r.tituloOcorrencia ? `• ${r.tituloOcorrencia}` : ''}
               </small>
               ${botoesFormHistorico(r)}
+              ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) : ''}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -14901,6 +14971,7 @@
                 <div class="group-title">${tituloGrupo}</div>
                 <div class="group-sub">${subGrupo}</div>
                 ${marcaApagar(b.membros[0].id)}
+                ${htmlFolhasHist('grupo', b.grupoId)}
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -17594,7 +17665,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 93;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 94;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -18257,7 +18328,7 @@
       // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
       const bloqueioNormal = () => { if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio(); };
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
-      prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
+      prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
       try { versaoVista = localStorage.getItem(CH_VERSAO_VISTA); } catch (_) {}
@@ -18377,6 +18448,7 @@
       el('bioConteudo').innerHTML = '';
       setTimeout(verificarApagarAntigos, 1200);
       setTimeout(verificarRascunho, 600);
+      recarregarFolhasHist();
     }
     async function pedirBio() {
       if (bioAPedir || !bioBloqueada) return;
