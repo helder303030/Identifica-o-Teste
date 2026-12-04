@@ -13661,6 +13661,10 @@
       return true;
     }
     function controloPreenchido(e) {
+      // Data e hora da ocorrência entram sempre sozinhas: não contam
+      if (/^(dataOcorrencia|horaOcorrencia)$/.test(e.id)) return false;
+      // O local padrão das Definições também não conta como "escrito"
+      if (/^oco(Distrito|Concelho|Freguesia)$/.test(e.id) && localPadraoAtivo()) return false;
       if (e.type === 'checkbox' || e.type === 'radio') return e.checked !== e.defaultChecked;
       if (e.tagName === 'SELECT') {
         const o = e.options[e.selectedIndex];
@@ -13668,9 +13672,15 @@
         // Listas sem linha vazia (ex.: Portugal/Estrangeiro): a 1.ª opção é a de origem
         return !(e.selectedIndex === 0 && ![...e.options].some(x => x.defaultSelected));
       }
-      if (/^(date|time|datetime-local)$/.test(e.type) && /^(dataOcorrencia|horaOcorrencia)$/.test(e.id)) return !!e.dataset.touched && !!e.value;
       const v = (e.value || '').trim();
       return v !== '' && v !== 'N.º' && v !== (e.defaultValue || '').trim();
+    }
+    function localPadraoAtivo() {
+      const lp = (cfg && cfg.localPadrao) || {};
+      try {
+        return !!lp.distrito && lerGeo('oco', 'distrito') === lp.distrito &&
+          lerGeo('oco', 'concelho') === (lp.concelho || '') && lerGeo('oco', 'freguesia') === (lp.freguesia || '');
+      } catch (_) { return false; }
     }
     function quadroTemDados(card) {
       if (card.id === 'boxIdentificacao' && typeof detencaoAtual !== 'undefined') { /* a detenção está noutro quadro */ }
@@ -13687,7 +13697,7 @@
         if (cheio) algum = true;
       });
       const tit = painel.querySelector('.sec-titulo');
-      if (tit && (quadroTemDados(tit) || (typeof detencaoAtual !== 'undefined' && detencaoAtual === 'SIM'))) algum = true;
+      if (tit && quadroTemDados(tit)) algum = true; // a Detenção não conta
       const t = painel.querySelector('.btn-limpar-tudo'); if (t) t.classList.toggle('tem-lixo', algum);
     }
     let temporizadorCaixotes = null;
@@ -19392,7 +19402,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 111;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 112;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
