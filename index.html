@@ -371,7 +371,7 @@
     .btn-limpar-card { border: 0; background: transparent; box-shadow: none; padding: 0 2px; margin: 0 auto 0 -2px; min-height: 0; width: auto;
       font-size: 0.85rem; line-height: 1; opacity: 0.55; cursor: pointer; flex: 0 0 auto; }
     .btn-limpar-card:active { opacity: 1; }
-    .dica-falta { display: none; position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 50%; transform: translateX(-50%); z-index: 99999;
+    .dica-falta { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 99999;
       background: #0f172a; color: #fff; font-weight: 800; font-size: 1rem; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
       max-width: calc(100vw - 32px); text-align: center; pointer-events: none; }
     .collapse-header {
@@ -13527,6 +13527,13 @@
     let temporizadorFalta = null, ultimoCampoFalta = null;
     // Só aparece depois de se tocar na primeira caixa do registo; volta a esconder-se num registo novo
     let faltaIniciado = false;
+    // Ao levar a página ao topo (sem estar a escrever numa caixa), o botão esconde-se até se tocar outra vez numa caixa
+    window.addEventListener('scroll', () => {
+      if (!faltaIniciado || window.scrollY > 10) return;
+      const a = document.activeElement;
+      if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.closest('#panelRegisto')) return;
+      faltaIniciado = false; ultimoCampoFalta = null; atualizarBotaoFalta();
+    }, { passive: true });
     document.addEventListener('focusin', ev => {
       const t = ev.target;
       if (faltaIniciado || !t || !/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || !t.closest('#panelRegisto')) return;
@@ -13595,6 +13602,10 @@
       let d = document.getElementById('dicaFalta');
       if (!d) { d = document.createElement('div'); d.id = 'dicaFalta'; d.className = 'dica-falta'; document.body.appendChild(d); }
       d.textContent = txt; d.style.display = 'block';
+      // O calendário do telemóvel abre ao centro do ecrã: a etiqueta fica encostada à linha de cima dele
+      const H = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const metadeCal = txt.startsWith('🕒') ? 250 : 270;
+      d.style.top = Math.max(10, Math.round(H / 2 - metadeCal - d.offsetHeight - 6)) + 'px';
       clearTimeout(temporizadorDicaFalta); temporizadorDicaFalta = setTimeout(esconderDicaFalta, 8000);
     }
     function esconderDicaFalta() { const d = document.getElementById('dicaFalta'); if (d) d.style.display = 'none'; clearTimeout(temporizadorDicaFalta); }
@@ -19098,7 +19109,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 104;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 105;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
