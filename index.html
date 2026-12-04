@@ -519,6 +519,16 @@
     .nota-fig.al-esq { margin-left: 0; margin-right: auto; }
     .nota-fig img { width: 100%; height: auto; display: block; }
     .nota-fig.sel { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .nota-pagina { position: relative; }
+    .nota-fig.livre { position: relative; height: 0; margin: 0; width: auto; outline: none !important; z-index: 2; }
+    .nota-fig.livre .livre-caixa { position: absolute; display: block; }
+    .nota-fig.livre.sel .livre-caixa { outline: 3px dashed #2563eb; outline-offset: 2px; touch-action: none; cursor: move; }
+    .nota-pega { position: absolute; right: -13px; bottom: -13px; width: 26px; height: 26px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); touch-action: none; cursor: nwse-resize; }
+    .nota-fig:not(.sel) .nota-pega { display: none; }
+    .nota-barra-fig .nf-livre { width: auto; padding: 0 8px; font-size: 13px; }
+    html.modal-aberto, html.modal-aberto body { overflow: hidden; }
+    .modal-bg, .folha-corpo { overscroll-behavior: contain; }
+    .folha-editor { max-height: calc(100% - 20px); }
     .nota-barra-fig { position: absolute; left: 50%; transform: translateX(-50%); width: 286px; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: #fff; border: 1px solid #93c5fd; border-radius: 12px; padding: 5px; box-shadow: 0 4px 14px rgba(15,23,42,0.25); z-index: 5; }
     .nota-barra-fig button { width: 34px; height: 34px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0; color: #1e293b; }
     .nota-barra-fig button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
@@ -3184,21 +3194,36 @@
 
   <!-- ABA: FERRAMENTAS -->
   <div id="panelFerramentas" class="panel">
-    <div class="card">
-      <div class="card-title">📷 Folhas de suporte fotográfico</div>
-      <div class="admin-sub" style="margin-bottom:10px;">Fotografias numa folha A4 com o cabeçalho da esquadra, NUIPC / NPP e "Fotograma N". Gera PDF para partilhar ou imprimir. Fica guardado só neste telemóvel, protegido.</div>
-      <button type="button" class="btn btn-primary" onclick="novaFolha()">➕ Nova folha de suporte</button>
-      <div id="listaFolhas" style="margin-top:12px;"></div>
+    <div class="card collapsible-card open" id="boxFerrFolhas">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrFolhas')">
+        <div class="card-title" style="margin:0;">📷 Folhas de suporte fotográfico</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <div class="admin-sub" style="margin-bottom:10px;">Fotografias numa folha A4 com o cabeçalho da esquadra, NUIPC / NPP e "Fig. N". Gera PDF para partilhar ou imprimir. Fica guardado só neste telemóvel, protegido.</div>
+        <button type="button" class="btn btn-primary" onclick="novaFolha()">➕ Nova folha de suporte</button>
+        <div id="listaFolhas" style="margin-top:12px;"></div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">📝 Notas</div>
-      <div class="admin-sub" style="margin-bottom:10px;">Uma folha de texto com formatação, fotografias e ditado por voz. Pode associar a uma ocorrência, partilhar ou gerar PDF. Fica guardada só neste telemóvel, protegida.</div>
-      <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Nova nota</button>
-      <div id="listaNotas" style="margin-top:12px;"></div>
+    <div class="card collapsible-card open" id="boxFerrNotas">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrNotas')">
+        <div class="card-title" style="margin:0;">📝 Notas</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <div class="admin-sub" style="margin-bottom:10px;">Uma folha de texto com formatação, fotografias e ditado por voz. Pode associar a uma ocorrência, partilhar ou gerar PDF. Fica guardada só neste telemóvel, protegida.</div>
+        <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Nova nota</button>
+        <div id="listaNotas" style="margin-top:12px;"></div>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-title">🔜 Em breve</div>
-      <div class="admin-sub">📇 Contactos (CPCJ, hospitais e os meus contactos)</div>
+    <div class="card collapsible-card" id="boxFerrBreve">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrBreve')">
+        <div class="card-title" style="margin:0;">🔜 Em breve</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <div class="admin-sub">📇 Contactos (CPCJ, hospitais e os meus contactos)</div>
+      </div>
     </div>
   </div>
 
@@ -3994,7 +4019,7 @@
       <div class="folha-rodape">
         <button type="button" class="btn btn-primary" onclick="guardarFolha(true)">💾 Guardar</button>
         <button type="button" class="btn btn-neutral" onclick="pdfFolha(null, 'share')">📤 Partilhar</button>
-        <button type="button" class="btn btn-accent" onclick="pdfFolha(null, 'download')">📄 PDF</button>
+        <button type="button" class="btn btn-accent" onclick="pdfFolha(null, 'download')">📄 Gerar PDF</button>
       </div>
     </div>
   </div>
@@ -4038,6 +4063,7 @@
             <button type="button" id="nfAl_esq" title="Alinhar à esquerda" onclick="acaoFigNota('alinh', 'esq')">⇤</button>
             <button type="button" id="nfAl_centro" title="Centrar" onclick="acaoFigNota('alinh', 'centro')">↔</button>
             <button type="button" id="nfAl_dir" title="Alinhar à direita" onclick="acaoFigNota('alinh', 'dir')">⇥</button>
+            <button type="button" id="nfLivre" class="nf-livre" title="Mexer livremente com o dedo" onclick="alternarLivreNota()">✋ Livre</button>
             <button type="button" id="nfMenos" title="Reduzir" onclick="acaoFigNota('tam', -10)">－</button>
             <span id="nfTam" class="fb-tam">100%</span>
             <button type="button" id="nfMais" title="Aumentar" onclick="acaoFigNota('tam', 10)">＋</button>
@@ -4049,7 +4075,7 @@
       <div class="folha-rodape">
         <button type="button" class="btn btn-primary" onclick="guardarNota(true)">💾 Guardar</button>
         <button type="button" class="btn btn-neutral" onclick="pdfNota(null, 'share')">📤 Partilhar</button>
-        <button type="button" class="btn btn-accent" onclick="pdfNota(null, 'download')">📄 PDF</button>
+        <button type="button" class="btn btn-accent" onclick="pdfNota(null, 'download')">📄 Gerar PDF</button>
       </div>
     </div>
   </div>
@@ -11858,7 +11884,7 @@
           <div class="folha-item-botoes">
             <button type="button" class="btn btn-neutral btn-sm" onclick="verFolha('${f.id}')">👁️ Ver</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="pdfFolha('${f.id}', 'share')">Partilhar</button>
-            <button type="button" class="btn btn-accent btn-sm" onclick="pdfFolha('${f.id}', 'download')">PDF</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="pdfFolha('${f.id}', 'download')">Gerar PDF</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="apagarFolha('${f.id}')">🗑️</button>
           </div>
         </div>`).join('');
@@ -12370,7 +12396,7 @@
           <div class="folha-item-botoes">
             <button type="button" class="btn btn-neutral btn-sm" onclick="verNota('${n.id}')">👁️ Ver</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="pdfNota('${n.id}', 'share')">Partilhar</button>
-            <button type="button" class="btn btn-accent btn-sm" onclick="pdfNota('${n.id}', 'download')">PDF</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="pdfNota('${n.id}', 'download')">Gerar PDF</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="apagarNota('${n.id}')">🗑️</button>
           </div>
         </div>`;
@@ -12402,6 +12428,7 @@
       const ed = document.getElementById('notaEditor');
       ed.innerHTML = notaAtual.html || '<p><br></p>';
       ed.querySelectorAll('figure.nota-fig').forEach(f => { f.setAttribute('contenteditable', 'false'); f.classList.remove('sel'); });
+      ed.querySelectorAll('.nota-pega').forEach(p => p.remove());
       mostrarAssocNota();
       document.getElementById('notaBarraFig').style.display = 'none';
       document.getElementById('modalNota').classList.add('open');
@@ -12412,6 +12439,7 @@
     function htmlLimpoNota() {
       const ed = document.getElementById('notaEditor').cloneNode(true);
       ed.querySelectorAll('figure.nota-fig').forEach(f => f.classList.remove('sel'));
+      ed.querySelectorAll('.nota-pega').forEach(p => p.remove());
       return ed.innerHTML;
     }
     function lerNotaDoEditor() {
@@ -12589,24 +12617,72 @@
         mostrarToast('👆 Toque na fotografia para a ajustar.');
       }
     }
+    // Fotografias da nota: "na linha" (no meio do texto) ou "livre" (mexe-se com o dedo para qualquer sítio)
+    function eLivre(fig) { return !!fig && fig.classList.contains('livre'); }
+    function aplicarLivre(fig) {
+      const cx = fig.querySelector('.livre-caixa');
+      if (!cx) return;
+      cx.style.left = Number(fig.dataset.x || 0) + '%';
+      cx.style.top = Number(fig.dataset.dy || 0) + 'em';
+      cx.style.width = Number(fig.dataset.tam || 100) + '%';
+    }
+    function alternarLivreNota() {
+      const fig = figSelNota;
+      if (!fig) return;
+      const img = fig.querySelector('img');
+      const t = Number(fig.dataset.tam || 100);
+      if (!eLivre(fig)) {
+        fig.dataset.x = fig.classList.contains('al-esq') ? 0 : fig.classList.contains('al-dir') ? 100 - t : (100 - t) / 2;
+        fig.dataset.dy = 0;
+        const cx = document.createElement('span'); cx.className = 'livre-caixa';
+        img.replaceWith(cx); cx.appendChild(img);
+        cx.insertAdjacentHTML('beforeend', '<span class="nota-pega" title="Arrastar para mudar o tamanho"></span>');
+        fig.classList.add('livre'); fig.style.width = '';
+        aplicarLivre(fig);
+        mostrarToast('✋ Arraste a fotografia com o dedo. O canto azul muda o tamanho.');
+      } else {
+        const x = Number(fig.dataset.x || 0);
+        const cx = fig.querySelector('.livre-caixa');
+        cx.replaceWith(img);
+        fig.classList.remove('livre', 'al-esq', 'al-centro', 'al-dir');
+        fig.classList.add(x < 3 ? 'al-esq' : x > 97 - t ? 'al-dir' : 'al-centro');
+        delete fig.dataset.x; delete fig.dataset.dy;
+        fig.style.width = t + '%';
+      }
+      escolherFigNota(fig);
+    }
+    function passoTam(t, d) { return d < 0 ? (t > 20 ? t - 10 : t - 5) : (t >= 20 ? t + 10 : t + 5); }
     function escolherFigNota(fig) {
       document.querySelectorAll('#notaEditor figure.nota-fig.sel').forEach(f => f.classList.remove('sel'));
+      document.querySelectorAll('#notaEditor .nota-pega').forEach(p => { if (!fig || !fig.contains(p)) p.style.display = 'none'; });
       figSelNota = fig;
       const barra = document.getElementById('notaBarraFig');
       if (!fig) { barra.style.display = 'none'; return; }
       fig.classList.add('sel');
+      const livre = eLivre(fig);
+      if (livre) {
+        let pega = fig.querySelector('.nota-pega');
+        if (!pega) { fig.querySelector('.livre-caixa').insertAdjacentHTML('beforeend', '<span class="nota-pega"></span>'); pega = fig.querySelector('.nota-pega'); }
+        pega.style.display = '';
+      }
       barra.style.display = '';
       const t = Number(fig.dataset.tam || 100);
       document.getElementById('nfTam').textContent = t + '%';
-      document.getElementById('nfMenos').disabled = t <= 30;
+      document.getElementById('nfMenos').disabled = t <= 5;
       document.getElementById('nfMais').disabled = t >= 100;
-      ['esq', 'centro', 'dir'].forEach(a => document.getElementById('nfAl_' + a).classList.toggle('ativo', fig.classList.contains('al-' + a)));
+      const x = Number(fig.dataset.x || 0);
+      const al = livre ? (Math.abs(x) < 1 ? 'esq' : Math.abs(x - (100 - t)) < 1 ? 'dir' : Math.abs(x - (100 - t) / 2) < 1 ? 'centro' : '') : '';
+      ['esq', 'centro', 'dir'].forEach(a => document.getElementById('nfAl_' + a).classList.toggle('ativo', livre ? al === a : fig.classList.contains('al-' + a)));
+      document.getElementById('nfLivre').classList.toggle('ativo', livre);
       document.getElementById('nfSubir').disabled = !fig.previousElementSibling;
       document.getElementById('nfDescer').disabled = !fig.nextElementSibling;
       requestAnimationFrame(() => {
         const zona = document.getElementById('notaZona');
-        const rz = zona.getBoundingClientRect(), rf = fig.getBoundingClientRect();
-        barra.style.top = Math.max(0, rf.top - rz.top + 6) + 'px';
+        const alvo = livre ? fig.querySelector('.livre-caixa') : fig;
+        const rz = zona.getBoundingClientRect(), rf = alvo.getBoundingClientRect();
+        let top = rf.top - rz.top - barra.offsetHeight - 8;
+        if (top < 0) top = rf.bottom - rz.top + 8;
+        barra.style.top = Math.max(0, Math.min(top, zona.offsetHeight - barra.offsetHeight)) + 'px';
       });
     }
     async function rodarImagem(src, graus) {
@@ -12622,19 +12698,76 @@
     async function acaoFigNota(acao, v) {
       const fig = figSelNota;
       if (!fig) return;
+      const livre = eLivre(fig);
       if (acao === 'rodar') { const img = fig.querySelector('img'); img.src = await rodarImagem(img.src, v); }
       else if (acao === 'mover') {
         if (v < 0 && fig.previousElementSibling) fig.previousElementSibling.before(fig);
         else if (v > 0 && fig.nextElementSibling) fig.nextElementSibling.after(fig);
         fig.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
-      else if (acao === 'alinh') { fig.classList.remove('al-esq', 'al-centro', 'al-dir'); fig.classList.add('al-' + v); }
-      else if (acao === 'tam') { const t = Math.max(30, Math.min(100, Number(fig.dataset.tam || 100) + v)); fig.dataset.tam = t; fig.style.width = t + '%'; }
+      else if (acao === 'alinh') {
+        if (livre) { const t = Number(fig.dataset.tam || 100); fig.dataset.x = v === 'esq' ? 0 : v === 'dir' ? 100 - t : (100 - t) / 2; aplicarLivre(fig); }
+        else { fig.classList.remove('al-esq', 'al-centro', 'al-dir'); fig.classList.add('al-' + v); }
+      }
+      else if (acao === 'tam') {
+        const t0 = Number(fig.dataset.tam || 100), t = Math.max(5, Math.min(100, passoTam(t0, v)));
+        fig.dataset.tam = t;
+        if (livre) { fig.dataset.x = Number(fig.dataset.x || 0) + (t0 - t) / 2; aplicarLivre(fig); } else fig.style.width = t + '%';
+      }
       else if (acao === 'apagar') {
         abrirModalConfirmar('Apagar fotografia', 'Esta fotografia sai da nota.', 'Apagar', () => { fig.remove(); escolherFigNota(null); });
         return;
       }
       escolherFigNota(fig);
+    }
+    // Arrastar (mover) e puxar o canto (tamanho) das fotografias livres
+    let arrastoNota = null;
+    document.addEventListener('pointerdown', ev => {
+      const cx = ev.target.closest && ev.target.closest('#notaEditor figure.nota-fig.livre .livre-caixa');
+      if (!cx) return;
+      const fig = cx.closest('figure');
+      if (fig !== figSelNota) return;            // primeiro toque só escolhe
+      ev.preventDefault();
+      const ed = document.getElementById('notaEditor');
+      const larg = ed.clientWidth - parseFloat(getComputedStyle(ed).paddingLeft) - parseFloat(getComputedStyle(ed).paddingRight);
+      arrastoNota = { fig, pega: ev.target.classList.contains('nota-pega'), x0: ev.clientX, y0: ev.clientY,
+        X: Number(fig.dataset.x || 0), DY: Number(fig.dataset.dy || 0), T: Number(fig.dataset.tam || 100), larg,
+        em: parseFloat(getComputedStyle(ed).fontSize) || 15, id: ev.pointerId };
+      try { cx.setPointerCapture(ev.pointerId); } catch (_) {}
+      document.getElementById('notaBarraFig').style.display = 'none';
+    }, { passive: false });
+    document.addEventListener('pointermove', ev => {
+      const a = arrastoNota;
+      if (!a || ev.pointerId !== a.id) return;
+      ev.preventDefault();
+      const dx = (ev.clientX - a.x0) / a.larg * 100;
+      if (a.pega) {
+        a.fig.dataset.tam = Math.round(Math.max(5, Math.min(100, a.T + dx)));
+      } else {
+        a.fig.dataset.x = Math.max(-a.T + 5, Math.min(95, a.X + dx)).toFixed(2);
+        a.fig.dataset.dy = (a.DY + (ev.clientY - a.y0) / a.em).toFixed(3);
+      }
+      aplicarLivre(a.fig);
+    }, { passive: false });
+    function fimArrastoNota(ev) {
+      const a = arrastoNota;
+      if (!a || ev.pointerId !== a.id) return;
+      arrastoNota = null;
+      reancorarLivre(a.fig, a.em);
+      escolherFigNota(a.fig);
+    }
+    document.addEventListener('pointerup', fimArrastoNota);
+    document.addEventListener('pointercancel', fimArrastoNota);
+    // A fotografia livre fica "presa" ao parágrafo que está por cima dela (assim acompanha o texto)
+    function reancorarLivre(fig, em) {
+      const ed = document.getElementById('notaEditor');
+      const topo = fig.offsetTop + Number(fig.dataset.dy || 0) * em;
+      const blocos = [...ed.children].filter(c => c !== fig && !c.classList.contains('livre'));
+      let ancora = null;
+      for (const b of blocos) { if (b.offsetTop <= topo) ancora = b; else break; }
+      if (ancora) ancora.after(fig); else ed.prepend(fig);
+      fig.dataset.dy = ((topo - fig.offsetTop) / em).toFixed(3);
+      aplicarLivre(fig);
     }
 
     // ---------- ditado por voz para a nota ----------
@@ -12701,7 +12834,11 @@
       let soltos = [];
       const fecharSoltos = () => { if (soltos.length) { blocos.push({ tipo: 'p', runs: soltos, al: 'left' }); soltos = []; } };
       raiz.childNodes.forEach(no => {
-        if (no.nodeType === 1 && no.tagName === 'FIGURE') {
+        if (no.nodeType === 1 && no.tagName === 'FIGURE' && no.classList.contains('livre')) {
+          fecharSoltos();
+          const img = no.querySelector('img');
+          if (img) blocos.push({ tipo: 'livre', src: img.getAttribute('src'), tam: Number(no.dataset.tam || 100), x: Number(no.dataset.x || 0), dy: Number(no.dataset.dy || 0) });
+        } else if (no.nodeType === 1 && no.tagName === 'FIGURE') {
           fecharSoltos();
           const img = no.querySelector('img');
           if (img) blocos.push({ tipo: 'fig', src: img.getAttribute('src'), tam: Number(no.dataset.tam || 100), al: no.classList.contains('al-esq') ? 'left' : no.classList.contains('al-dir') ? 'right' : 'center' });
@@ -12735,7 +12872,19 @@
       doc.setDrawColor(160); doc.setLineWidth(0.2); doc.line(M, y, W - M, y); y += 7;
       doc.setTextColor(0, 0, 0);
       const fonte = r => doc.setFont('helvetica', r.b && r.i ? 'bolditalic' : r.b ? 'bold' : r.i ? 'italic' : 'normal');
+      const MM_POR_EM = 10.5 * 0.3528 * 1.4 / 1.45;   // 1 linha do ecrã ≈ 1 linha do PDF
       for (const bl of blocosDaNota(n.html)) {
+        if (bl.tipo === 'livre') {
+          try {
+            const img = await imagemDe(bl.src);
+            let w = LARG * bl.tam / 100, h = w * img.naturalHeight / img.naturalWidth;
+            if (h > BAIXO - 18) { h = BAIXO - 18; w = h * img.naturalWidth / img.naturalHeight; }
+            const x = Math.max(0, Math.min(W - w, M + LARG * bl.x / 100));
+            const yi = Math.max(14, Math.min(BAIXO - h, y + bl.dy * MM_POR_EM));
+            doc.addImage(bl.src, 'JPEG', x, yi, w, h);
+          } catch (_) {}
+          continue;
+        }
         if (bl.tipo === 'fig') {
           try {
             const img = await imagemDe(bl.src);
@@ -12826,7 +12975,7 @@
     const BOTOES_VER = (editar, partilhar, pdf) => `
       <button type="button" class="btn btn-warning" onclick="${editar}">✏️ Editar</button>
       <button type="button" class="btn btn-neutral" onclick="${partilhar}">📤 Partilhar</button>
-      <button type="button" class="btn btn-accent" onclick="${pdf}">📄 PDF</button>`;
+      <button type="button" class="btn btn-accent" onclick="${pdf}">📄 Gerar PDF</button>`;
 
     // ---- Folha de suporte ----
     async function verFolha(id) {
@@ -12958,6 +13107,22 @@
         await entregarFicheiroGerado(blob, nome, 'application/pdf', `Ficha ${FORMULARIOS[f].curto}`, modo);
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
+
+    // ----- Com uma janela aberta, o fundo não mexe; com o teclado aberto, a janela cabe no espaço visível -----
+    function ajustarModaisAbertos() {
+      document.documentElement.classList.toggle('modal-aberto', !!document.querySelector('.modal-bg.open'));
+      const vv = window.visualViewport;
+      document.querySelectorAll('.modal-bg').forEach(m => {
+        if (vv && m.classList.contains('open') && m.querySelector('.folha-editor')) {
+          m.style.top = vv.offsetTop + 'px'; m.style.height = vv.height + 'px'; m.style.bottom = 'auto';
+        } else if (m.style.height) { m.style.top = ''; m.style.height = ''; m.style.bottom = ''; }
+      });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const obs = new MutationObserver(ajustarModaisAbertos);
+      document.querySelectorAll('.modal-bg').forEach(m => obs.observe(m, { attributes: true, attributeFilter: ['class'] }));
+      if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarModaisAbertos); visualViewport.addEventListener('scroll', ajustarModaisAbertos); }
+    });
 
     // ----- Rascunho automático do registo (encriptado, só no telemóvel) -----
     const IDB_CHAVE_RASCUNHO = 'rascunho';
@@ -18475,7 +18640,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 96;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 97;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
