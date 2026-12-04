@@ -6820,7 +6820,7 @@
       try { guardarAudiosPendentes(); } catch (_) {}
       try { if (localStorage.getItem(DB_REGISTOS) !== null && idbLigacao) localStorage.removeItem(DB_REGISTOS); } catch (_) {}
       guardarRecuperacaoCofre();
-      if (prfPendente) await ligarCofreAoDedo(prfPendente);
+      if (prfPendente) await ligarCofreAoDedo(prfPendente); else if (bioAtiva()) { try { await ligarCofreAoDispositivo(); } catch (_) {} }
     }
 
     // Cópia de recuperação no servidor (só é entregue logo a seguir a entrar com a palavra-passe)
@@ -6883,6 +6883,46 @@
       } catch (_) { return false; }
     }
 
+    // Telemóveis sem PRF: a chave dos dados fica trancada com uma chave do próprio telemóvel
+    // (gerada pelo Chrome, não exportável, guardada só nesta app). Só é usada depois de o telemóvel
+    // confirmar o dedo / rosto.
+    const IDB_CHAVE_DISP = 'chaveDispositivo';
+    async function ligarCofreAoDispositivo() {
+      if (!cofreBruta || !idbLigacao) return false;
+      const c = lerCofre();
+      if (!c) return false;
+      const k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      await idbGravar(IDB_CHAVE_DISP, k);
+      const r = await cifrarBytes(k, cofreBruta);
+      c.disp = { iv: bytesB64(r.iv), ct: bytesB64(r.ct) };
+      gravarCofre(c);
+      return true;
+    }
+    async function abrirCofreComDispositivo() {
+      const c = lerCofre();
+      if (!c || !c.disp || !idbLigacao) return false;
+      try {
+        const k = await idbLer(IDB_CHAVE_DISP);
+        if (!k) return false;
+        await abrirCofreComBruta(await decifrarBytes(k, b64Bytes(c.disp.iv), b64Bytes(c.disp.ct)));
+        return true;
+      } catch (_) { return false; }
+    }
+    async function desligarCofreDoDispositivo() {
+      const c = lerCofre();
+      if (c) { delete c.disp; delete c.bio; gravarCofre(c); }
+      try { if (idbLigacao) await idbGravar(IDB_CHAVE_DISP, null); } catch (_) {}
+    }
+    // Depois de abrir com a palavra-passe: deixar o dedo pronto para a próxima vez
+    async function prepararDedoAposPasse() {
+      try {
+        const c = lerCofre();
+        if (!c || !cofreAberto()) return;
+        if (prfPendente) { await ligarCofreAoDedo(prfPendente); return; }
+        if (bioAtiva() && !c.bio && !c.disp) await ligarCofreAoDispositivo();
+      } catch (e) { console.warn('Dedo não ligado', e); }
+    }
+
     // Depois de mudar a palavra-passe: voltar a trancar a chave com a nova
     async function cofreAposMudarPasse(atual, nova) {
       if (!cofreAtivo()) { await criarCofre(nova); return; }
@@ -6902,6 +6942,7 @@
     }
     async function apagarCofreEDados() {
       try { localStorage.removeItem(CH_COFRE); } catch (_) {}
+      try { if (idbLigacao) await idbGravar(IDB_CHAVE_DISP, null); } catch (_) {}
       apagarSessaoCofre();
       cofreChave = null; cofreBruta = null; cofreEnvelopes = {};
       registos = [];
@@ -6926,7 +6967,7 @@
       if (passeRecente) {
         const pw = passeRecente; passeRecente = null;
         if (!c) { await criarCofre(pw); mostrarAvisoCofreAtivado(); return true; }
-        if (await abrirCofreComPasse(pw)) return true;
+        if (await abrirCofreComPasse(pw)) { await prepararDedoAposPasse(); return true; }
         // A palavra-passe mudou noutro sítio (ex.: reposta pelo administrador): recuperar e trancar com a nova
         if (await recuperarCofre()) { await trancarComPasse(pw); guardarRecuperacaoCofre(); return true; }
       }
@@ -6934,7 +6975,7 @@
       const sess = lerSessaoCofre();
       if (sess) { try { await abrirCofreComBruta(sess); return true; } catch (_) {} }
       // Tem de desbloquear: com o dedo (se o telemóvel o permitir) ou com a palavra-passe
-      if (bioAtiva() && !c.semPRF) bloquearComBio(); else ecraCofrePasse();
+      if (bioAtiva() && (!c.semPRF || c.disp)) bloquearComBio(); else ecraCofrePasse();
       return false;
     }
 
@@ -6972,8 +7013,9 @@
           } catch (_) {}
         }
         if (!ok) { erro('Palavra-passe incorreta.'); btn.disabled = false; btn.textContent = 'Abrir'; return; }
-        if (prfPendente) await ligarCofreAoDedo(prfPendente);
+        await prepararDedoAposPasse();
         desbloquearBio();
+        sugerirAtivarDedo();
       } catch (e) {
         erro('Não foi possível abrir. Tente de novo.');
         btn.disabled = false; btn.textContent = 'Abrir';
@@ -7014,6 +7056,18 @@
         erro(/invalid-credential|wrong-password/.test((e && e.code) || '') ? 'Palavra-passe incorreta.' : mensagemErroAuth(e));
         btn.disabled = false; btn.textContent = 'Ativar a proteção';
       }
+    }
+    // Abriu com a palavra-passe e o telemóvel tem impressão digital desligada: sugerir (no máximo 1 vez por semana)
+    async function sugerirAtivarDedo() {
+      try {
+        if (bioAtiva() || !(await bioDisponivel())) return;
+        const ult = Number(localStorage.getItem('sip_sugestao_dedo')) || 0;
+        if (Date.now() - ult < 7 * 86400000) return;
+        localStorage.setItem('sip_sugestao_dedo', String(Date.now()));
+        setTimeout(() => abrirModalConfirmar('Impressão digital / rosto',
+          'Quer ativar a impressão digital ou o rosto? Assim, ao abrir a app, basta o dedo e não precisa de escrever a palavra-passe.',
+          'Ativar', () => { const chk = el('chkBiometria'); if (chk) { chk.checked = true; alternarBiometria(chk); } }), 600);
+      } catch (_) {}
     }
     function adiarAtivarCofre() { desbloquearBio(); mostrarToast('Vai ser pedido outra vez da próxima vez que abrir a app.'); }
 
@@ -16571,7 +16625,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 83;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 84;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -17244,6 +17298,7 @@
     async function alternarBiometria(chk) {
       if (!chk.checked) {
         try { localStorage.removeItem(CH_BIO); } catch (_) {}
+        try { await desligarCofreDoDispositivo(); } catch (_) {}
         mostrarToast('Entrada com impressão digital / rosto desligada.');
         return;
       }
@@ -17263,9 +17318,9 @@
         // Ligar já o dedo aos registos protegidos (se o telemóvel devolver o segredo PRF)
         try {
           const c = lerCofre();
-          if (c) { delete c.bio; delete c.semPRF; gravarCofre(c); }
+          if (c) { delete c.bio; delete c.disp; delete c.semPRF; gravarCofre(c); }
           const prf = prfDoResultado(cred);
-          if (prf && cofreAberto()) await ligarCofreAoDedo(prf);
+          if (cofreAberto()) { if (prf) await ligarCofreAoDedo(prf); else await ligarCofreAoDispositivo(); }
         } catch (_) {}
         mostrarToast('Pronto! Da próxima vez entra só com o dedo ou a cara.');
       } catch (e) {
@@ -17321,12 +17376,12 @@
         if (c && !prf) { c.semPRF = true; gravarCofre(c); }
         if (c && !cofreAberto()) {
           if (prf && c.bio && await abrirCofreComDedo(prf)) { desbloquearBio(); return; }
+          if (!prf && c.disp && await abrirCofreComDispositivo()) { desbloquearBio(); return; }
           prfPendente = prf;
-          ecraCofrePasse(prf ? 'Só desta vez: escreva a palavra-passe para ligar a impressão digital aos registos protegidos. Das próximas vezes basta o dedo.'
-            : 'Este telemóvel não permite abrir os registos protegidos só com o dedo. Escreva a sua palavra-passe (funciona sem internet).');
+          ecraCofrePasse('Só desta vez: escreva a palavra-passe para ligar a impressão digital aos registos protegidos. Das próximas vezes basta o dedo.');
           return;
         }
-        if (prf && c && !c.bio && cofreAberto()) await ligarCofreAoDedo(prf);
+        if (c && cofreAberto() && !c.bio && !c.disp) { if (prf) await ligarCofreAoDedo(prf); else await ligarCofreAoDispositivo(); }
         desbloquearBio();
       } catch (e) {
         // Cancelado ou sem gesto do utilizador: fica o botão para tentar de novo
