@@ -516,6 +516,7 @@
     .nota-ferramentas { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 5px; margin-bottom: 8px; }
     .nota-ferramentas button { min-width: 36px; height: 36px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 16px; cursor: pointer; color: #1e293b; padding: 0 6px; }
     .nota-ferramentas button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .nota-prov { color: #94a3b8; font-style: italic; }
     .nota-ferramentas button.a-ouvir { background: #dc2626; border-color: #dc2626; color: #fff; animation: pulsarMic 1.2s infinite; }
     .nota-pagina { background: #fff; color: #0f172a; min-height: 60vh; border: 1px solid #cbd5e1; box-shadow: 0 1px 6px rgba(15,23,42,0.18); padding: 18px 16px; font-family: Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.45; outline: none; overflow-wrap: anywhere; }
     .nota-pagina:focus { border-color: #60a5fa; }
@@ -4078,6 +4079,7 @@
           <button type="button" title="Desfazer" onclick="cmdNota('undo')">↶</button>
           <button type="button" title="Refazer" onclick="cmdNota('redo')">↷</button>
           <button type="button" id="nbMic" title="Ditar por voz" onclick="alternarDitadoNota()">🎤</button>
+          <button type="button" title="Traduzir" onclick="abrirTraducaoNota()">🌐</button>
           <button type="button" title="Tirar fotografia" onclick="document.getElementById('notaCamara').click()">📷</button>
           <button type="button" title="Fotografia da galeria" onclick="document.getElementById('notaGaleria').click()">🖼️</button>
         </div>
@@ -4118,6 +4120,30 @@
       </div>
       <div id="verCorpo" class="folha-corpo ver-corpo"></div>
       <div id="verBotoes" class="folha-rodape"></div>
+    </div>
+  </div>
+
+  <!-- TRADUZIR TEXTO DA NOTA -->
+  <div id="modalTradNota" class="modal-bg" style="z-index:7300;">
+    <div class="modal-card" style="max-height:90vh; overflow-y:auto;">
+      <h3 style="margin:0 0 6px 0;">🌐 Traduzir</h3>
+      <p id="tradNotaOrigem" style="margin:0 0 10px 0; font-size:0.85rem; color:#475569;"></p>
+      <div class="grid-2" style="gap:8px;">
+        <div class="field" style="margin-bottom:8px;"><label for="tradNotaDe">De</label><select id="tradNotaDe"></select></div>
+        <div class="field" style="margin-bottom:8px;"><label for="tradNotaPara">Para</label><select id="tradNotaPara"></select></div>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;" id="btnTradNotaIr" onclick="executarTraducaoNota()">Traduzir</button>
+      <div id="tradNotaEstado" style="font-size:0.85rem; margin:8px 0 0; color:#b91c1c;"></div>
+      <div id="tradNotaResWrap" style="display:none; margin-top:10px;">
+        <label for="tradNotaRes" style="font-weight:700; font-size:0.85rem;">Tradução</label>
+        <textarea id="tradNotaRes" rows="7" style="width:100%; margin-top:4px;"></textarea>
+        <div class="grid-2" style="gap:8px; margin-top:8px;">
+          <button type="button" class="btn btn-accent" onclick="inserirTraducaoNota('fim')">➕ Pôr no fim da nota</button>
+          <button type="button" class="btn btn-accent" id="btnTradNotaSubst" onclick="inserirTraducaoNota('subst')">🔁 Trocar o texto escolhido</button>
+          <button type="button" class="btn btn-neutral" onclick="copiarTraducaoNota()">📋 Copiar</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-neutral" style="width:100%; margin-top:10px;" onclick="document.getElementById('modalTradNota').classList.remove('open')">Fechar</button>
     </div>
   </div>
 
@@ -12538,7 +12564,7 @@
     function htmlLimpoNota() {
       const ed = document.getElementById('notaEditor').cloneNode(true);
       ed.querySelectorAll('figure.nota-fig').forEach(f => f.classList.remove('sel'));
-      ed.querySelectorAll('.nota-pega').forEach(p => p.remove());
+      ed.querySelectorAll('.nota-pega, .nota-prov').forEach(p => p.remove());
       return ed.innerHTML;
     }
     function lerNotaDoEditor() {
@@ -12879,18 +12905,24 @@
       if (ditadoAtivo) pararDitado();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const r = new SR();
-      r.lang = 'pt-PT'; r.continuous = true; r.interimResults = false;
+      // interimResults: as palavras aparecem (a cinzento) enquanto se fala e ficam fixas no fim da frase
+      r.lang = 'pt-PT'; r.continuous = true; r.interimResults = true;
       r.onresult = ev => {
+        let interino = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const res = ev.results[i];
+          if (!res.isFinal) { interino += res[0].transcript; continue; }
           const t = res[0].transcript.trim();
-          if (!t || !res.isFinal) continue;
+          if (!t) continue;
+          tirarProvNota();
           reporCursorNota();
-          const antes = notaRange ? (notaRange.startContainer.textContent || '').slice(0, notaRange.startOffset) : '';
+          const antes = textoAntesCursorNota();
           const frase = (antes && !/\s$/.test(antes) ? ' ' : '') + (/[.!?]\s*$/.test(antes) || !antes.trim() ? t.charAt(0).toUpperCase() + t.slice(1) : t);
           document.execCommand('insertText', false, frase);
           guardarCursorNota();
         }
+        interino = interino.trim();
+        if (interino) mostrarProvNota(interino); else tirarProvNota();
       };
       r.onerror = ev => {
         if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(ev.error)) {
@@ -12904,7 +12936,109 @@
       const b = document.getElementById('nbMic'); b.classList.add('a-ouvir'); b.textContent = '⏹';
       mostrarToast('🎤 A ouvir… fale e o texto aparece onde está o cursor.');
     }
+    // ---------- traduzir a nota (todo o texto, ou só o que estiver selecionado) ----------
+    let tradNotaRange = null;
+    function abrirTraducaoNota() {
+      if (recNota) pararDitadoNota();
+      const ed = document.getElementById('notaEditor');
+      const sel = window.getSelection();
+      tradNotaRange = (sel && sel.rangeCount && !sel.isCollapsed && ed.contains(sel.anchorNode)) ? sel.getRangeAt(0).cloneRange() : null;
+      const texto = tradNotaRange ? tradNotaRange.toString() : textoDaNotaParaTraduzir();
+      if (!texto.trim()) { mostrarToast('A nota ainda não tem texto para traduzir.'); return; }
+      const opcoes = (sel) => '<option value="pt">🇵🇹 Português</option>' + LINGUAS.map(l => `<option value="${l.c}">${l.f} ${l.pt}</option>`).join('');
+      const de = document.getElementById('tradNotaDe'), para = document.getElementById('tradNotaPara');
+      if (!de.options.length) {
+        de.innerHTML = opcoes(); para.innerHTML = opcoes();
+        let ult = 'en'; try { ult = localStorage.getItem('sip_trad_nota_para') || 'en'; } catch (_) {}
+        de.value = 'pt'; para.value = ult;
+      }
+      document.getElementById('tradNotaOrigem').textContent = tradNotaRange
+        ? `Vai traduzir só o texto que escolheu (${texto.trim().length} letras).`
+        : `Vai traduzir o texto todo da nota (${texto.trim().length} letras). Para traduzir só uma parte, selecione-a antes de carregar em 🌐.`;
+      document.getElementById('btnTradNotaSubst').style.display = tradNotaRange ? '' : 'none';
+      document.getElementById('tradNotaEstado').textContent = '';
+      document.getElementById('tradNotaResWrap').style.display = 'none';
+      document.getElementById('modalTradNota').classList.add('open');
+    }
+    function textoDaNotaParaTraduzir() {
+      const ed = document.getElementById('notaEditor').cloneNode(true);
+      ed.querySelectorAll('figure, .nota-pega, .nota-prov').forEach(x => x.remove());
+      ed.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+      ed.querySelectorAll('p, div, li, h1, h2, h3').forEach(b => b.append('\n'));
+      return ed.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    }
+    async function executarTraducaoNota() {
+      const de = document.getElementById('tradNotaDe').value, para = document.getElementById('tradNotaPara').value;
+      const est = document.getElementById('tradNotaEstado'), btn = document.getElementById('btnTradNotaIr');
+      if (de === para) { est.textContent = 'Escolha línguas diferentes em "De" e "Para".'; return; }
+      try { localStorage.setItem('sip_trad_nota_para', para); } catch (_) {}
+      const texto = (tradNotaRange ? tradNotaRange.toString() : textoDaNotaParaTraduzir()).slice(0, 5000);
+      est.style.color = '#475569'; est.textContent = 'A traduzir…'; btn.disabled = true;
+      try {
+        const t = await traduzirTexto(texto, de, para);
+        document.getElementById('tradNotaRes').value = t;
+        document.getElementById('tradNotaResWrap').style.display = '';
+        est.textContent = texto.length >= 5000 ? 'Só foram traduzidas as primeiras 5000 letras.' : '';
+      } catch (e) {
+        est.style.color = '#b91c1c';
+        est.textContent = msgErroTraducao(e).replace(' O texto dito fica escrito em cima.', '').replace('toque em 🔁 Tentar de novo', 'carregue outra vez em Traduzir').replace('Toque em 🔁 Tentar de novo.', 'Carregue outra vez em Traduzir.');
+      } finally { btn.disabled = false; }
+    }
+    function inserirTraducaoNota(modo) {
+      const t = document.getElementById('tradNotaRes').value.trim();
+      if (!t) return;
+      const ed = document.getElementById('notaEditor');
+      document.getElementById('modalTradNota').classList.remove('open');
+      ed.focus({ preventScroll: true });
+      const sel = window.getSelection();
+      if (modo === 'subst' && tradNotaRange) {
+        sel.removeAllRanges(); sel.addRange(tradNotaRange);
+        document.execCommand('insertText', false, t);
+      } else {
+        // Fica em parágrafos novos, depois de tudo o que já está na nota
+        let ultimo = null;
+        t.split(/\n+/).forEach(l => { const pp = document.createElement('p'); pp.textContent = l; ed.appendChild(pp); ultimo = pp; });
+        const rg = document.createRange(); rg.selectNodeContents(ultimo); rg.collapse(false);
+        sel.removeAllRanges(); sel.addRange(rg);
+        ultimo.scrollIntoView({ block: 'nearest' });
+      }
+      guardarCursorNota();
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+      mostrarToast('🌐 Tradução colocada na nota.');
+    }
+    async function copiarTraducaoNota() {
+      const t = document.getElementById('tradNotaRes').value;
+      try { await navigator.clipboard.writeText(t); mostrarToast('📋 Tradução copiada.'); }
+      catch (_) { const a = document.getElementById('tradNotaRes'); a.select(); document.execCommand('copy'); mostrarToast('📋 Tradução copiada.'); }
+    }
+    let provNota = null;
+    function textoAntesCursorNota() {
+      const ed = document.getElementById('notaEditor');
+      if (!notaRange || !ed.contains(notaRange.startContainer)) return '';
+      let bloco = notaRange.startContainer.nodeType === 1 ? notaRange.startContainer : notaRange.startContainer.parentNode;
+      while (bloco && bloco !== ed && !/^(P|DIV|LI|H1|H2|H3|BLOCKQUOTE)$/.test(bloco.tagName)) bloco = bloco.parentNode;
+      const rg = document.createRange();
+      rg.selectNodeContents(bloco || ed);
+      try { rg.setEnd(notaRange.startContainer, notaRange.startOffset); } catch (_) { return ''; }
+      return rg.toString();
+    }
+    function mostrarProvNota(t) {
+      if (!provNota || !provNota.isConnected) {
+        reporCursorNota();
+        const sel = window.getSelection(); if (!sel.rangeCount) return;
+        const rg = sel.getRangeAt(0).cloneRange(); rg.collapse(true);
+        provNota = document.createElement('span'); provNota.className = 'nota-prov'; provNota.contentEditable = 'false';
+        rg.insertNode(provNota);
+        const r2 = document.createRange(); r2.setStartBefore(provNota); r2.collapse(true);
+        sel.removeAllRanges(); sel.addRange(r2); notaRange = r2.cloneRange();
+      }
+      const antes = textoAntesCursorNota();
+      provNota.textContent = (antes && !/\s$/.test(antes) ? ' ' : '') + t;
+      provNota.scrollIntoView({ block: 'nearest' });
+    }
+    function tirarProvNota() { if (provNota) { provNota.remove(); provNota = null; } }
     function pararDitadoNota() {
+      tirarProvNota();
       const r = recNota; recNota = null;
       if (r) { try { r.stop(); } catch (_) {} }
       const b = document.getElementById('nbMic'); if (b) { b.classList.remove('a-ouvir'); b.textContent = '🎤'; }
@@ -19205,7 +19339,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 109;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 110;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
