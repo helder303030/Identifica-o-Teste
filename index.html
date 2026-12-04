@@ -488,6 +488,14 @@
     .folha-foto-btns button:disabled { opacity: 0.35; }
     .folha-foto-btns button.perigo { border-color: #fca5a5; }
     .fp-zona { position: relative; }
+    .folha-dica { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e3a8a; border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; margin-bottom: 8px; }
+    .folha-dica.editar { background: #f0fdf4; border-color: #4ade80; color: #14532d; }
+    .folha-dica.pisca { animation: piscaDica 0.7s ease-in-out 3; }
+    @keyframes piscaDica { 50% { background: #bfdbfe; transform: scale(1.02); } }
+    .fp-leg-input { position: absolute; z-index: 3; font-size: 13px !important; padding: 3px 5px !important; border: 2px solid #2563eb !important; border-radius: 6px; background: #fff; box-sizing: border-box; min-width: 120px; font-weight: 700; }
+    .folha-assoc { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; background: #f8fafc; }
+    .folha-assoc .btn { width: auto; }
+    .folha-assoc-desc { font-size: 0.84rem; font-weight: 600; color: #1e3a8a; margin-bottom: 6px; }
     #folhaFotos { transition: width 0.2s; width: 100%; }
     #folhaFotos.editando { width: calc(100% - 96px); }
     .fp-rotulo { font-size: 0.72rem; font-weight: 700; color: #64748b; margin: 6px 0 3px; }
@@ -3878,8 +3886,8 @@
       </div>
       <div class="folha-corpo">
         <div id="folhaSemCabecalho" class="aviso-folha">Ainda não carregou o cabeçalho da esquadra. Vá a Definições → 🪪 Dados profissionais. Sem ele, a folha sai sem cabeçalho.</div>
-        <div class="field"><label for="folhaOcorrencia">Ocorrência associada</label>
-          <select id="folhaOcorrencia" onchange="aoMudarOcorrenciaFolha(this.value)"></select></div>
+        <div class="field"><label>Ocorrência associada</label>
+          <div id="folhaOcorrencia" class="folha-assoc"></div></div>
         <div style="display:flex; gap:8px;">
           <div class="field" style="flex:1;"><label for="folhaNuipc">NUIPC</label><input type="text" id="folhaNuipc" oninput="aoEscreverFolha()" /></div>
           <div class="field" style="flex:1;"><label for="folhaNpp">NPP</label><input type="text" id="folhaNpp" oninput="aoEscreverFolha()" /></div>
@@ -3898,7 +3906,7 @@
         </div>
         <input type="file" id="folhaCamara" accept="image/*" capture="environment" style="display:none;" onchange="adicionarFotosFolha(event)" />
         <input type="file" id="folhaGaleria" accept="image/*" multiple style="display:none;" onchange="adicionarFotosFolha(event)" />
-        <div class="admin-sub" style="margin-bottom:6px;">👆 Toque numa fotografia para a rodar, mudar de sítio, alinhar ou reduzir.</div>
+        <div id="folhaDica" class="folha-dica" style="display:none;"></div>
         <div class="fp-zona">
           <div id="folhaFotos"></div>
           <div id="folhaBarra" class="fp-barra" style="display:none;">
@@ -3912,7 +3920,6 @@
             <button type="button" id="fbMenos" title="Reduzir" onclick="acaoFotoFolha('tam', -10)">－</button>
             <button type="button" id="fbMais" title="Aumentar (até ao tamanho máximo)" onclick="acaoFotoFolha('tam', 10)">＋</button>
             <div id="fbTam" class="fb-larga fb-tam">100%</div>
-            <input type="text" id="fbLegenda" class="fb-larga" title="Texto por baixo da fotografia" onchange="acaoFotoFolha('legenda', this.value)" />
             <button type="button" class="perigo" title="Apagar fotografia" onclick="acaoFotoFolha('apagar')">🗑️</button>
             <button type="button" title="Fechar" onclick="escolherFotoFolha(null)">✕</button>
           </div>
@@ -11650,7 +11657,7 @@
     }
 
     // ==================== FERRAMENTAS: FOLHA DE SUPORTE FOTOGRÁFICO ====================
-    // Cada folha: { id, nuipc, npp, subtitulo, porPagina, fotos: [{ id, src, legenda, rot, alinh, tam }], ocorrencia, criadoEm, atualizadoEm }
+    // Cada folha: { id, nuipc, npp, subtitulo, porPagina, fotos: [{ id, src, w, h, nomeFig, legendaLivre, rot, alinh, tam }], ocorrencia, criadoEm, atualizadoEm }
     // Guardadas encriptadas no telemóvel (como os registos).
     const IDB_CHAVE_FOLHAS = 'folhasSuporte';
     let folhas = null;          // lista carregada
@@ -11681,7 +11688,7 @@
       box.innerHTML = folhas.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(f => `
         <div class="folha-item">
           <div class="folha-item-info" onclick="abrirFolha('${f.id}')">
-            <div class="admin-nome">📷 ${escaparHtml([f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || 'Sem NUIPC / NPP')}</div>
+            <div class="admin-nome">📷 ${escaparHtml([f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || 'Folha sem NUIPC / NPP')}</div>
             <div class="admin-sub">${f.fotos.length} foto(s) · ${new Date(f.atualizadoEm || f.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${f.ocorrencia ? ' · 🔗 ' + escaparHtml(f.ocorrencia.desc) : ''}</div>
           </div>
           <div class="folha-item-botoes">
@@ -11705,9 +11712,9 @@
         const ref = membros.find(m => m.nuipc || m.npp || m.tituloOcorrencia) || r;
         const nomes = membros.filter(m => m.tipoRegisto !== 'profissional').map(m => m.nome).filter(Boolean).slice(0, 2).join(', ');
         const desc = [ref.tituloOcorrencia, ref.nuipc && 'NUIPC ' + ref.nuipc, ref.npp && 'NPP ' + ref.npp, r.dataPT, nomes].filter(Boolean).join(' · ');
-        lista.push({ chave, nuipc: ref.nuipc || '', npp: ref.npp || '', desc: desc || 'Registo sem dados' });
+        lista.push({ chave, nuipc: ref.nuipc || '', npp: ref.npp || '', titulo: ref.tituloOcorrencia || '', desc: desc || 'Registo sem dados' });
       }
-      return lista.slice(0, 80);
+      return lista;
     }
 
     // ---------- editor ----------
@@ -11727,18 +11734,15 @@
     }
     function aplicarOcorrenciaFolha(o) {
       if (!o) { folhaAtual.ocorrencia = null; return; }
-      folhaAtual.ocorrencia = { chave: o.chave, desc: o.desc };
+      folhaAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
       if (o.nuipc) folhaAtual.nuipc = o.nuipc;
       if (o.npp) folhaAtual.npp = o.npp;
     }
     function mostrarEditorFolha() {
       const f = folhaAtual;
       fotoSelFolha = null;
-      const ocs = ocorrenciasParaAssociar();
-      const sel = f.ocorrencia ? f.ocorrencia.chave : '';
-      if (sel && !ocs.some(o => o.chave === sel)) ocs.unshift({ chave: sel, desc: f.ocorrencia.desc + ' (já não existe no histórico)' });
-      document.getElementById('folhaOcorrencia').innerHTML = '<option value="">— Sem ocorrência associada —</option>' +
-        ocs.map(o => `<option value="${escaparHtml(o.chave)}"${o.chave === sel ? ' selected' : ''}>${escaparHtml(o.desc)}</option>`).join('');
+      f.fotos.forEach(normalizarFotoFolha);
+      mostrarAssocFolha();
       document.getElementById('folhaNuipc').value = f.nuipc || '';
       document.getElementById('folhaNpp').value = f.npp || '';
       document.getElementById('folhaSubtitulo').value = f.subtitulo || '';
@@ -11755,12 +11759,46 @@
       folhaAtual.subtitulo = document.getElementById('folhaSubtitulo').value.trim();
     }
     function aoEscreverFolha() { lerCamposFolha(); renderizarFotosFolha(); }
-    function aoMudarOcorrenciaFolha(v) {
+    function mostrarAssocFolha() {
+      const f = folhaAtual, box = document.getElementById('folhaOcorrencia');
+      if (!f.ocorrencia) {
+        box.innerHTML = `<div class="admin-sub" style="margin-bottom:6px;">Sem ocorrência associada.</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirAssociarFolha()">🔗 Associar a uma ocorrência</button>`;
+        return;
+      }
+      const existe = ocorrenciasParaAssociar().some(o => o.chave === f.ocorrencia.chave);
+      box.innerHTML = `<div class="folha-assoc-desc">🔗 ${escaparHtml(f.ocorrencia.desc)}${existe ? '' : ' <i>(já não existe no histórico)</i>'}</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="abrirAssociarFolha()">Mudar</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="desassociarFolha()">Desassociar</button>
+        </div>`;
+    }
+    function abrirAssociarFolha() {
       lerCamposFolha();
-      aplicarOcorrenciaFolha(ocorrenciasParaAssociar().find(o => o.chave === v) || null);
+      modoModalAssociar = 'folha';
+      registoParaAssociarId = null;
+      document.getElementById('tituloModalAssociar').textContent = 'Associar a folha a uma ocorrência';
+      document.getElementById('pesquisaAssociar').value = '';
+      renderizarOpcoesAssociar();
+      const m = document.getElementById('modalAssociar');
+      m.style.zIndex = '7300';
+      m.classList.add('open');
+    }
+    function associarFolhaA(chave) {
+      const o = ocorrenciasParaAssociar().find(x => x.chave === chave);
+      fecharModalAssociar();
+      if (!o || !folhaAtual) return;
+      aplicarOcorrenciaFolha(o);
       document.getElementById('folhaNuipc').value = folhaAtual.nuipc || '';
       document.getElementById('folhaNpp').value = folhaAtual.npp || '';
+      mostrarAssocFolha();
       renderizarFotosFolha();
+      mostrarToast('Folha associada à ocorrência.');
+    }
+    function desassociarFolha() {
+      abrirModalConfirmar('Desassociar a folha', 'A folha deixa de estar ligada a esta ocorrência. O NUIPC e o NPP escritos ficam como estão.', 'Desassociar', () => {
+        folhaAtual.ocorrencia = null; mostrarAssocFolha(); mostrarToast('Folha desassociada.');
+      });
     }
     function definirPorPaginaFolha(n) {
       folhaAtual.porPagina = n;
@@ -11770,6 +11808,21 @@
 
     // ---------- Paginação (a mesma para a pré-visualização e para o PDF), em mm ----------
     const FOLHA_A4 = { W: 210, H: 297, M: 20, BAIXO: 282 };
+    function normalizarFotoFolha(p) {
+      if (p.legenda !== undefined) { if (p.nomeFig === undefined) p.legendaLivre = p.legenda || null; delete p.legenda; }
+      if (p.nomeFig === undefined) p.nomeFig = '';
+    }
+    function legendaFotoFolha(p, n) {
+      if (p.legendaLivre) return p.legendaLivre;
+      return p.nomeFig ? `Fig. ${n} - ${p.nomeFig}` : `Fig. ${n}`;
+    }
+    function definirLegendaFoto(p, n, v) {
+      v = String(v || '').trim();
+      const m = v.match(/^fig\.?\s*\d+\s*(?:[-–—:]\s*)?(.*)$/i);
+      if (!v) { p.nomeFig = ''; p.legendaLivre = null; }
+      else if (m) { p.nomeFig = m[1].trim(); p.legendaLivre = null; }
+      else { p.legendaLivre = v; p.nomeFig = ''; }
+    }
     function medidasFoto(p) {
       const troca = p.rot === 90 || p.rot === 270;
       const w = p.w || 4, h = p.h || 3;
@@ -11813,7 +11866,7 @@
           w *= esc; h *= esc;                         // reduz sempre na proporção certa
           const x = p.alinh === 'esq' ? M : p.alinh === 'dir' ? M + LARG - w : M + (LARG - w) / 2;
           const yImg = y + (slotH - 10 - h) / 2;
-          els.push({ t: 'foto', p, n, x, y: yImg, w, h, legenda: p.legenda || `Fotograma ${n}`, ly: yImg + h + 5.5, lx: x + w / 2 });
+          els.push({ t: 'foto', p, n, x, y: yImg, w, h, legenda: legendaFotoFolha(p, n), ly: yImg + h + 5, lx: x, lw: M + LARG - x });
           y += slotH;
         }
         paginas.push(els);
@@ -11867,12 +11920,23 @@
               const sel = p.id === fotoSelFolha;
               return `<div class="fp-abs fp-foto${sel ? ' sel' : ''}" data-id="${p.id}" onclick="escolherFotoFolha('${p.id}')" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};">
                   <img src="${p.src}" alt="" style="width:${iw}%; height:${ih}%; transform: translate(-50%, -50%) rotate(${rot}deg);" /></div>
-                ${texto('<b>' + escaparHtml(e.legenda) + '</b>', e.ly, 9, `left:${pc(e.lx - 60, W)}; width:${pc(120, W)}; text-align:center;`)}`;
+                ${sel
+                  ? `<input type="text" class="fp-leg-input" value="${escaparHtml(p.legendaLivre || ('Fig. ' + e.n + ' - ' + (p.nomeFig || '')))}" onchange="acaoFotoFolha('legenda', this.value)" onkeydown="if (event.key === 'Enter') this.blur()" style="left:${pc(e.lx, W)}; top:${pc(e.ly - 3.6, H)}; width:${pc(e.lw, W)};" />`
+                  : texto('<b>' + escaparHtml(e.legenda) + '</b>', e.ly, 9, `left:${pc(e.lx, W)}; width:${pc(e.lw, W)}; text-align:left; white-space:normal;`)}`;
             }
             return '';
           }).join('')}
         </div>`).join('') + (f.fotos.length ? '' : '<div class="admin-sub" style="text-align:center; padding:8px 0 4px;">Ainda sem fotografias. Use 📷 Câmara ou 🖼️ Galeria.</div>');
       posicionarBarraFolha();
+      const dica = document.getElementById('folhaDica');
+      if (!f.fotos.length) dica.style.display = 'none';
+      else {
+        dica.style.display = '';
+        dica.classList.toggle('editar', indiceFotoSel() >= 0);
+        dica.innerHTML = indiceFotoSel() >= 0
+          ? '✏️ Use os botões ao lado para ajustar. A legenda escreve-se por baixo da fotografia. Toque fora da fotografia para terminar.'
+          : '👆 <b>Toque numa fotografia para a ajustar</b>: rodar, mudar de sítio, alinhar, reduzir ou escrever a legenda.';
+      }
     }
     function escolherFotoFolha(id) {
       fotoSelFolha = fotoSelFolha === id ? null : id;
@@ -11892,8 +11956,6 @@
       document.getElementById('fbTam').textContent = (p.tam || 100) + '%';
       document.getElementById('fbMenos').disabled = (p.tam || 100) <= 30;
       document.getElementById('fbMais').disabled = (p.tam || 100) >= 100;
-      document.getElementById('fbLegenda').value = p.legenda || '';
-      document.getElementById('fbLegenda').placeholder = `Fotograma ${i + 1}`;
       barra.style.display = '';
       // ao lado da fotografia, alinhada com ela
       requestAnimationFrame(() => {
@@ -11911,7 +11973,7 @@
       else if (acao === 'mover') { const j = i + v; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; }
       else if (acao === 'alinh') p.alinh = v;
       else if (acao === 'tam') p.tam = Math.max(30, Math.min(100, (p.tam || 100) + v));
-      else if (acao === 'legenda') { p.legenda = String(v || '').trim(); }
+      else if (acao === 'legenda') definirLegendaFoto(p, i + 1, v);
       else if (acao === 'apagar') {
         abrirModalConfirmar('Apagar fotografia', 'Esta fotografia sai da folha.', 'Apagar', () => { a.splice(indiceFotoSel(), 1); fotoSelFolha = null; renderizarFotosFolha(); });
         return;
@@ -11945,12 +12007,16 @@
       mostrarToast('A preparar as fotografias…');
       let ultimo = null;
       for (const f of fs) {
-        try { const c = await comprimirFoto(f); ultimo = 'p' + Date.now() + Math.random().toString(36).slice(2, 6); folhaAtual.fotos.push({ id: ultimo, src: c.src, w: c.w, h: c.h, legenda: '', rot: 0, alinh: 'centro', tam: 100 }); }
+        try { const c = await comprimirFoto(f); ultimo = 'p' + Date.now() + Math.random().toString(36).slice(2, 6); folhaAtual.fotos.push({ id: ultimo, src: c.src, w: c.w, h: c.h, nomeFig: '', legendaLivre: null, rot: 0, alinh: 'centro', tam: 100 }); }
         catch (_) { mostrarToast('Uma das imagens não abriu.'); }
       }
       await renderizarFotosFolha();
-      const el = ultimo && document.querySelector(`#folhaFotos .fp-foto[data-id="${ultimo}"]`);
-      if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const dica = document.getElementById('folhaDica');
+      if (ultimo && dica) {
+        mostrarToast('👆 Toque numa fotografia para a ajustar.');
+        dica.classList.remove('pisca'); void dica.offsetWidth; dica.classList.add('pisca');
+        dica.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
     }
     async function guardarFolha(fechar) {
       lerCamposFolha();
@@ -12012,6 +12078,7 @@
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const { W, M } = FOLHA_A4, LARG = W - 2 * M;
       const dp = cfg.dadosProf || {};
+      f.fotos.forEach(normalizarFotoFolha);
       await Promise.all(f.fotos.map(garantirMedidas));
       const paginas = paginarFolha(f, await ratioCabecalho());
       for (let pi = 0; pi < paginas.length; pi++) {
@@ -12036,7 +12103,7 @@
           } else if (e.t === 'foto') {
             doc.addImage(await fotoRodada(e.p), 'JPEG', e.x, e.y, e.w, e.h);
             doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-            doc.text(e.legenda, e.lx, e.ly, { align: 'center', maxWidth: LARG });
+            doc.text(e.legenda, e.lx, e.ly, { maxWidth: e.lw });
           }
         }
       }
@@ -14254,6 +14321,7 @@
 
     function fecharModalAssociar() {
       registoParaAssociarId = null;
+      document.getElementById('modalAssociar').style.zIndex = '';
       document.getElementById('modalAssociar').classList.remove('open');
     }
 
@@ -14310,6 +14378,7 @@
     }
 
     function confirmarAssociacao(grupoDestinoId, registoDestinoId) {
+      if (modoModalAssociar === 'folha') { associarFolhaA(grupoDestinoId ? 'g:' + grupoDestinoId : 'r:' + registoDestinoId); return; }
       if (modoModalAssociar === 'ent_form') {
         let grupoFinal = grupoDestinoId;
         const alvo = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : null;
@@ -17525,7 +17594,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 92;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 93;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
