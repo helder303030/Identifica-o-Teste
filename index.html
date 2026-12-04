@@ -5522,34 +5522,44 @@
 
     function codigoGoogle(c) { return c === 'zh' ? 'zh-CN' : c === 'pt' ? 'pt-PT' : c; }
 
+    // A tradução é feita pelo servidor da SIP: a chave do Google nunca vem para o telemóvel
+    // e os limites (total e de cada pessoa) são verificados lá.
+    const URL_FUNCAO_TRADUZIR = 'https://europe-west1-sip-registos.cloudfunctions.net/traduzir';
     async function traduzirTexto(texto, de, para) {
-      let chave = '';
-      try { chave = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
-      if (!chave) throw new Error('semchave');
+      let ligada = '';
+      try { ligada = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
+      if (!ligada) throw new Error('semchave');
       if (!navigator.onLine) throw new Error('semrede');
       const noLimite = typeof traducaoNoLimite === 'function' ? await traducaoNoLimite() : false;
       if (noLimite) throw new Error(noLimite === 'pessoal' ? 'limitepessoal' : 'limite');
+      const user = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;
+      if (!user) throw new Error('sessao');
+      const token = await user.getIdToken();
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 12000);
+      const t = setTimeout(() => ctrl.abort(), 20000);
       try {
-        const resp = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(chave)}`, {
+        const resp = await fetch(URL_FUNCAO_TRADUZIR, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ q: texto, source: de === 'pt' ? 'pt' : codigoGoogle(de), target: codigoGoogle(para), format: 'text' }),
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ q: String(texto).slice(0, 5000), source: de === 'pt' ? 'pt' : codigoGoogle(de), target: codigoGoogle(para) }),
           signal: ctrl.signal
         });
         const j = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const err = new Error(resp.status === 400 || resp.status === 403 ? 'chave' : 'servico');
-          const ge = (j && j.error) || {};
-          const razoes = (ge.details || []).map(d => d && d.reason).filter(Boolean).join(' ');
-          err.detalhe = `${resp.status} ${razoes} ${ge.status || ''} ${ge.message || ''}`.replace(/\s+/g, ' ').trim();
+        if (resp.status === 401) throw new Error('sessao');
+        if (resp.status === 403) throw new Error('conta');
+        if (!j || !j.ok || !j.texto) {
+          const err = new Error((j && j.erro) || 'servico');
+          if (j && j.detalhe) err.detalhe = j.detalhe;
+          if (err.message === 'limite' || err.message === 'limitepessoal') {
+            // Atualiza o que o telemóvel sabe, para avisar logo da próxima vez
+            const mes = mesAtualTrad();
+            if (err.message === 'limite') totalTradCache = { mes, valor: LIMITE_TRAD_BLOQUEIO, quando: Date.now() };
+            else meuTradCache = { mes, valor: Number.MAX_SAFE_INTEGER, quando: Date.now() };
+          }
           throw err;
         }
-        const tr = j && j.data && j.data.translations && j.data.translations[0];
-        if (!tr || !tr.translatedText) throw new Error('servico');
-        try { if (typeof registarUsoTraducao === 'function') registarUsoTraducao(texto.length); } catch (_) {}
-        return tr.translatedText;
+        try { if (typeof registarUsoTraducao === 'function') registarUsoTraducao(String(texto).length); } catch (_) {}
+        return j.texto;
       } finally { clearTimeout(t); }
     }
 
@@ -5769,7 +5779,7 @@
     };
     let vozRec = null, vozCtx = '', vozQuem = '';
 
-    const ERROS_SEM_REPETIR = ['semchave', 'limite', 'limitepessoal', 'chave'];
+    const ERROS_SEM_REPETIR = ['semchave', 'limite', 'limitepessoal', 'chave', 'conta'];
     function msgErroTraducao(e) {
       let meuLim = 0;
       try { meuLim = Number(localStorage.getItem('sip_trad_limite')) || 0; } catch (_) {}
@@ -5779,7 +5789,9 @@
         chave: 'O Google não aceitou a chave. Avise o administrador.',
         limite: 'A tradução gratuita deste mês acabou para todos (limite geral). Volta a funcionar no dia 1 do próximo mês. O texto dito fica escrito em cima.',
         limitepessoal: `Chegou ao seu limite de tradução deste mês${meuLim ? ` (${meuLim.toLocaleString('pt-PT')} caracteres)` : ''}. Peça ao administrador para o aumentar. O texto dito fica escrito em cima.`,
-        tempo: 'O Google demorou demasiado a responder. Toque em 🔁 Tentar de novo.'
+        tempo: 'O Google demorou demasiado a responder. Toque em 🔁 Tentar de novo.',
+        sessao: 'A sessão expirou: feche e volte a abrir a aplicação (com internet) e tente de novo.',
+        conta: 'Esta conta não está ativa para traduzir. Fale com o administrador.'
       };
       if (e && e.name === 'AbortError') return msgs.tempo;
       const d = String((e && e.detalhe) || '');
@@ -15976,7 +15988,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 71;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 72;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
@@ -16330,9 +16342,10 @@
       }
       const cfgRemota = cfgSnap && cfgSnap.exists ? cfgSnap.data() : {};
       try {
-        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', '1');
+        // Só um sinal "ligada" ('1'): as chaves ficam no servidor e nunca vêm para o telemóvel
+        if (cfgRemota.nifptLigada || cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', '1');
         else localStorage.removeItem('sip_nifpt_chave');
-        if (cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', String(cfgRemota.tradChave));
+        if (cfgRemota.tradLigada || cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', '1');
         else localStorage.removeItem('sip_trad_chave');
         localStorage.setItem('sip_trad_limite', String(limiteTradDe(p, cfgRemota)));
       } catch (_) {}
@@ -17269,7 +17282,21 @@
       adminCarregar();
       try {
         const s = await comLimite(fbDb.doc('config/geral').get({ source: 'server' }), 15000);
-        const c = s.exists ? s.data() : {};
+        let c = s.exists ? s.data() : {};
+        // As chaves passam para config/segredos (só o administrador e o servidor as leem)
+        if (c.tradChave || c.nifptChave) {
+          const mover = {}, limpar = {};
+          if (c.tradChave) { mover.tradChave = c.tradChave; limpar.tradChave = firebase.firestore.FieldValue.delete(); limpar.tradLigada = true; }
+          if (c.nifptChave) { mover.nifptChave = c.nifptChave; limpar.nifptChave = firebase.firestore.FieldValue.delete(); limpar.nifptLigada = true; }
+          try {
+            await comLimite(fbDb.doc('config/segredos').set(mover, { merge: true }), 15000);
+            await comLimite(fbDb.doc('config/geral').update(limpar), 15000);
+            mostrarToast('As chaves foram passadas para um local protegido (só o administrador e o servidor as leem).', 4500);
+          } catch (e) { console.warn('Não foi possível proteger as chaves', e); }
+        }
+        let seg = {};
+        try { const g = await comLimite(fbDb.doc('config/segredos').get({ source: 'server' }), 15000); seg = g.exists ? g.data() : {}; } catch (_) {}
+        c = { ...c, tradChave: seg.tradChave || c.tradChave, nifptChave: seg.nifptChave || c.nifptChave };
         el('adminCorpo').innerHTML = `
           <div class="interruptor">
             <div><div class="admin-nome">Aplicação ligada</div>
@@ -17296,7 +17323,7 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Chave do Google Tradutor (conversa traduzida)</div>
-            <div class="admin-sub" style="margin-bottom:8px;">Permite o botão "💬 Conversa" na Identificação. É partilhada por todas as contas. Chave da Google Cloud Translation API (começa por "AIza"); restrinja-a a esta API e aos endereços da aplicação.
+            <div class="admin-sub" style="margin-bottom:8px;">Permite o botão "💬 Conversa" na Identificação. É partilhada por todas as contas. Chave da Google Cloud Translation API (começa por "AIza"); fica guardada no servidor e nunca vai para os telemóveis. No Google Cloud, deixe-a restrita só à Cloud Translation API.
               ${c.tradChave ? `<br><strong style="color:#15803d;">✓ Configurada (termina em …${escaparHtml(String(c.tradChave).slice(-4))})</strong>` : '<br><strong>Não configurada.</strong>'}</div>
             <div style="display:flex; gap:8px;">
               <input type="text" id="cfgTradChave" placeholder="Colar a chave aqui" autocomplete="off" spellcheck="false" style="flex:1;" />
@@ -17330,12 +17357,12 @@
       const k = el('cfgNifptChave').value.trim();
       if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { mostrarToast('A chave não parece correta.'); return; }
       try { localStorage.setItem('sip_nifpt_chave', '1'); } catch (_) {}
-      guardarConfigGeral({ nifptChave: k }, 'Chave do NIF.pt guardada.');
+      guardarSegredo('nifptChave', k, 'nifptLigada', 'Chave do NIF.pt guardada.');
     }
     function removerChaveNifpt() {
       abrirModalConfirmar('Remover chave', 'O botão "Preencher pelo NIPC" passa a abrir a página do NIF.pt.', 'Remover', () => {
         try { localStorage.removeItem('sip_nifpt_chave'); } catch (_) {}
-        guardarConfigGeral({ nifptChave: firebase.firestore.FieldValue.delete() }, 'Chave removida.');
+        guardarSegredo('nifptChave', null, 'nifptLigada', 'Chave removida.');
       });
     }
     // Contador de caracteres traduzidos (o gratuito da Google é partilhado por todas as contas)
@@ -17344,21 +17371,9 @@
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
+    // Quem conta os caracteres é o servidor; aqui só se atualiza o que este telemóvel já sabe
     function registarUsoTraducao(n) {
-      const user = fbAuth && fbAuth.currentUser;
-      if (!fbDb || !user || !(n > 0)) return;
       const mes = mesAtualTrad();
-      fbDb.doc(`usoTraducao/${mes}_${user.uid}`).set({
-        uid: user.uid,
-        utilizador: (acessoAtual && (acessoAtual.nome || acessoAtual.utilizador)) || '',
-        mes,
-        caracteres: firebase.firestore.FieldValue.increment(Math.min(Math.round(n), 5000)),
-        atualizado: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(e => console.warn('Uso da tradução não registado', e));
-      fbDb.doc(`usoTraducaoTotal/${mes}`).set({
-        caracteres: firebase.firestore.FieldValue.increment(Math.min(Math.round(n), 5000)),
-        atualizado: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(e => console.warn('Total da tradução não registado', e));
       if (totalTradCache.mes === mes) totalTradCache.valor += Math.round(n);
       if (meuTradCache.mes === mes) meuTradCache.valor += Math.round(n);
     }
@@ -17422,14 +17437,23 @@
     function guardarChaveTrad() {
       const k = el('cfgTradChave').value.trim();
       if (!/^AIza[0-9A-Za-z_-]{30,40}$/.test(k)) { mostrarToast('A chave não parece correta (deve começar por AIza).'); return; }
-      try { localStorage.setItem('sip_trad_chave', k); } catch (_) {}
-      guardarConfigGeral({ tradChave: k }, 'Chave do Google Tradutor guardada.');
+      try { localStorage.setItem('sip_trad_chave', '1'); } catch (_) {}
+      guardarSegredo('tradChave', k, 'tradLigada', 'Chave do Google Tradutor guardada.');
     }
     function removerChaveTrad() {
       abrirModalConfirmar('Remover chave', 'A conversa traduzida deixa de traduzir (só mostra o texto dito).', 'Remover', () => {
         try { localStorage.removeItem('sip_trad_chave'); } catch (_) {}
-        guardarConfigGeral({ tradChave: firebase.firestore.FieldValue.delete() }, 'Chave removida.');
+        guardarSegredo('tradChave', null, 'tradLigada', 'Chave removida.');
       });
+    }
+    // Chaves: ficam em config/segredos; em config/geral fica só o sinal "ligada" (para os telemóveis)
+    async function guardarSegredo(campo, valor, sinal, msg) {
+      const FV = firebase.firestore.FieldValue;
+      try {
+        await fbDb.doc('config/segredos').set({ [campo]: valor ? valor : FV.delete() }, { merge: true });
+        await fbDb.doc('config/geral').update({ [sinal]: valor ? true : FV.delete(), [campo]: FV.delete() });
+        mostrarToast(msg); renderAdminApp();
+      } catch (_) { mostrarToast('Não foi possível guardar.'); }
     }
     async function guardarConfigGeral(dados, msg) {
       try { await fbDb.doc('config/geral').update(dados); mostrarToast(msg); renderAdminApp(); }

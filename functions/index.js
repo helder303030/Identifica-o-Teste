@@ -1,9 +1,12 @@
 /**
+ * Funções do servidor da SIP: nifpt (consulta de empresas) e traduzir (conversa traduzida).
+ * As chaves ficam em config/segredos (só o administrador e o servidor as leem; nunca vão para os telemóveis).
+ *
  * Intermediário do NIF.pt.
  * O site nif.pt não deixa o navegador consultá-lo diretamente (bloqueio CORS),
  * por isso a app pede aqui e esta função consulta o NIF.pt no servidor.
  * - Só responde a contas ativas da app (verifica o início de sessão).
- * - A chave do NIF.pt fica no servidor (config/geral.nifptChave), nunca vai para os telemóveis.
+ * - A chave do NIF.pt fica no servidor (config/segredos.nifptChave), nunca vai para os telemóveis.
  * - Guarda as respostas 30 dias (poupa as consultas gratuitas: 1/min, 10/hora, 100/dia).
  */
 const { onRequest } = require('firebase-functions/v2/https');
@@ -19,7 +22,15 @@ function responder(res, estado, corpo) {
   res.status(estado).json(corpo);
 }
 
-exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeconds: 30, memory: '256MiB' }, async (req, res) => {
+// Lê uma chave: primeiro em config/segredos; se ainda lá não estiver, no sítio antigo (config/geral)
+async function lerChave(nome) {
+  const [seg, geral] = await Promise.all([db.doc('config/segredos').get(), db.doc('config/geral').get()]);
+  const v = (seg.exists && seg.data()[nome]) || (geral.exists && geral.data()[nome]) || '';
+  return { chave: String(v), geral: geral.exists ? geral.data() : {} };
+}
+
+// Cabeçalhos para a app (só os endereços da SIP) e início de sessão; devolve o perfil ou null (já respondeu)
+async function prepararPedido(req, res) {
   const origem = req.get('origin') || '';
   if (ORIGENS.test(origem)) {
     res.set('Access-Control-Allow-Origin', origem);
@@ -28,17 +39,21 @@ exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeco
     res.set('Access-Control-Allow-Methods', 'POST');
     res.set('Access-Control-Max-Age', '3600');
   }
-  if (req.method === 'OPTIONS') { res.status(204).send(''); return; }
-  if (req.method !== 'POST') { responder(res, 405, { erro: 'metodo' }); return; }
-
-  // 1) Só contas ativas da app
+  if (req.method === 'OPTIONS') { res.status(204).send(''); return null; }
+  if (req.method !== 'POST') { responder(res, 405, { erro: 'metodo' }); return null; }
   const m = String(req.get('authorization') || '').match(/^Bearer (.+)$/);
-  if (!m) { responder(res, 401, { erro: 'sessao' }); return; }
+  if (!m) { responder(res, 401, { erro: 'sessao' }); return null; }
   let uid;
   try { uid = (await admin.auth().verifyIdToken(m[1])).uid; }
-  catch (_) { responder(res, 401, { erro: 'sessao' }); return; }
+  catch (_) { responder(res, 401, { erro: 'sessao' }); return null; }
   const perfil = await db.doc(`utilizadores/${uid}`).get();
-  if (!perfil.exists || perfil.data().ativo !== true) { responder(res, 403, { erro: 'conta' }); return; }
+  if (!perfil.exists || perfil.data().ativo !== true) { responder(res, 403, { erro: 'conta' }); return null; }
+  return { uid, ...perfil.data() };
+}
+
+exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeconds: 30, memory: '256MiB' }, async (req, res) => {
+  // 1) Só contas ativas da app
+  if (!(await prepararPedido(req, res))) return;
 
   // 2) NIF-NIPC válido (9 algarismos)
   const nipc = String((req.body && req.body.nipc) || '').replace(/\D/g, '');
@@ -53,8 +68,7 @@ exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeco
   }
 
   // 4) Chave do NIF.pt (só no servidor)
-  const cfg = await db.doc('config/geral').get();
-  const chave = cfg.exists ? String(cfg.data().nifptChave || '') : '';
+  const { chave } = await lerChave('nifptChave');
   if (!chave) { responder(res, 200, { ok: false, erro: 'semchave' }); return; }
 
   // 5) Limite do NIF.pt: 1 consulta por minuto (para todas as contas juntas)
@@ -83,4 +97,87 @@ exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeco
   } catch (e) {
     responder(res, 200, { ok: false, erro: 'nifpt' });
   }
+});
+
+/**
+ * Tradução (conversa traduzida) pelo Google Cloud Translation.
+ * - Só contas ativas.
+ * - A chave do Google fica no servidor.
+ * - Os limites (total do mês e de cada pessoa) são verificados aqui, por isso não se conseguem contornar.
+ * - Só se contam caracteres; o texto da conversa não é guardado.
+ */
+const LIMITE_TOTAL = 490000;       // para antes dos 500 000 gratuitos do mês (todas as contas juntas)
+const LIMITE_PESSOA_PADRAO = 100000;
+const MAX_TEXTO = 5000;
+const LINGUA = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/;
+
+function mesLisboa() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+  return `${p.find(x => x.type === 'year').value}-${p.find(x => x.type === 'month').value}`;
+}
+
+exports.traduzir = onRequest({ region: 'europe-west1', maxInstances: 5, timeoutSeconds: 30, memory: '256MiB' }, async (req, res) => {
+  const perfil = await prepararPedido(req, res);
+  if (!perfil) return;
+
+  const b = req.body || {};
+  const q = typeof b.q === 'string' ? b.q : '';
+  const source = String(b.source || ''), target = String(b.target || '');
+  if (!q.trim() || q.length > MAX_TEXTO || !LINGUA.test(source) || !LINGUA.test(target)) { responder(res, 400, { ok: false, erro: 'pedido' }); return; }
+
+  const { chave, geral } = await lerChave('tradChave');
+  if (!chave) { responder(res, 200, { ok: false, erro: 'semchave' }); return; }
+
+  // Limites do mês
+  const mes = mesLisboa();
+  const refTotal = db.doc(`usoTraducaoTotal/${mes}`);
+  const refPessoa = db.doc(`usoTraducao/${mes}_${perfil.uid}`);
+  const [tot, pes] = await Promise.all([refTotal.get(), refPessoa.get()]);
+  if ((Number(tot.exists && tot.data().caracteres) || 0) >= LIMITE_TOTAL) { responder(res, 200, { ok: false, erro: 'limite' }); return; }
+  const lim = typeof perfil.limiteTrad === 'number' ? perfil.limiteTrad
+    : (typeof geral.tradLimitePadrao === 'number' ? geral.tradLimitePadrao : LIMITE_PESSOA_PADRAO);
+  if (lim > 0 && (Number(pes.exists && pes.data().caracteres) || 0) >= lim) { responder(res, 200, { ok: false, erro: 'limitepessoal' }); return; }
+
+  // Pedido ao Google
+  let r, j;
+  try {
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => ctrl.abort(), 12000);
+    r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(chave)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q, source, target, format: 'text' }),
+      signal: ctrl.signal
+    });
+    clearTimeout(tm);
+    j = await r.json().catch(() => ({}));
+  } catch (_) {
+    responder(res, 200, { ok: false, erro: 'servico' });
+    return;
+  }
+  if (!r.ok) {
+    const ge = (j && j.error) || {};
+    const razoes = (ge.details || []).map(d => d && d.reason).filter(Boolean).join(' ');
+    responder(res, 200, {
+      ok: false,
+      erro: r.status === 400 || r.status === 403 ? 'chave' : 'servico',
+      detalhe: `${r.status} ${razoes} ${ge.status || ''} ${ge.message || ''}`.replace(/\s+/g, ' ').trim().slice(0, 300)
+    });
+    return;
+  }
+  const tr = j && j.data && j.data.translations && j.data.translations[0];
+  if (!tr || !tr.translatedText) { responder(res, 200, { ok: false, erro: 'servico' }); return; }
+
+  // Contar os caracteres (só números)
+  const n = q.length;
+  const agora = admin.firestore.FieldValue.serverTimestamp();
+  const inc = admin.firestore.FieldValue.increment(n);
+  try {
+    await Promise.all([
+      refTotal.set({ caracteres: inc, atualizado: agora }, { merge: true }),
+      refPessoa.set({ uid: perfil.uid, utilizador: String(perfil.nome || perfil.utilizador || '').slice(0, 100), mes, caracteres: inc, atualizado: agora }, { merge: true })
+    ]);
+  } catch (e) { console.error('Contador da tradução', e); }
+
+  responder(res, 200, { ok: true, texto: tr.translatedText });
 });
