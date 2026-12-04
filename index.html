@@ -488,6 +488,32 @@
     .folha-foto-btns button:disabled { opacity: 0.35; }
     .folha-foto-btns button.perigo { border-color: #fca5a5; }
     .fp-zona { position: relative; }
+    .nota-ferramentas { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 5px; margin-bottom: 8px; }
+    .nota-ferramentas button { min-width: 36px; height: 36px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 16px; cursor: pointer; color: #1e293b; padding: 0 6px; }
+    .nota-ferramentas button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .nota-ferramentas button.a-ouvir { background: #dc2626; border-color: #dc2626; color: #fff; animation: pulsarMic 1.2s infinite; }
+    .nota-pagina { background: #fff; color: #0f172a; min-height: 60vh; border: 1px solid #cbd5e1; box-shadow: 0 1px 6px rgba(15,23,42,0.18); padding: 18px 16px; font-family: Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.45; outline: none; overflow-wrap: anywhere; }
+    .nota-pagina:focus { border-color: #60a5fa; }
+    .nota-pagina p { margin: 0 0 6px; }
+    .nota-pagina h2 { font-size: 1.25em; margin: 10px 0 6px; }
+    .nota-pagina h3 { font-size: 1.1em; margin: 8px 0 6px; }
+    .nota-pagina ul, .nota-pagina ol { margin: 0 0 6px; padding-left: 24px; }
+    .nota-fig { margin: 8px 0; display: block; position: relative; cursor: pointer; }
+    .nota-fig.al-centro { margin-left: auto; margin-right: auto; }
+    .nota-fig.al-dir { margin-left: auto; margin-right: 0; }
+    .nota-fig.al-esq { margin-left: 0; margin-right: auto; }
+    .nota-fig img { width: 100%; height: auto; display: block; }
+    .nota-fig.sel { outline: 3px solid #2563eb; outline-offset: 2px; }
+    .nota-barra-fig { position: absolute; left: 50%; transform: translateX(-50%); width: 286px; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: #fff; border: 1px solid #93c5fd; border-radius: 12px; padding: 5px; box-shadow: 0 4px 14px rgba(15,23,42,0.25); z-index: 5; }
+    .nota-barra-fig button { width: 34px; height: 34px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0; color: #1e293b; }
+    .nota-barra-fig button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .nota-barra-fig button:disabled { opacity: 0.3; }
+    .nota-barra-fig button.perigo { border-color: #fca5a5; }
+    .nota-barra-fig .fb-tam { width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-hist-nota { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    .gaveta-opcoes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .gaveta-opcoes label { display: flex; align-items: center; gap: 10px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600; color: #0f172a; cursor: pointer; margin: 0; }
+    .gaveta-opcoes input { width: 20px; height: 20px; margin: 0; }
     .hist-folhas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .btn-hist-folha { border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .folha-dica { background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e3a8a; border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; margin-bottom: 8px; }
@@ -3150,8 +3176,14 @@
       <div id="listaFolhas" style="margin-top:12px;"></div>
     </div>
     <div class="card">
+      <div class="card-title">📝 Notas</div>
+      <div class="admin-sub" style="margin-bottom:10px;">Uma folha de texto com formatação, fotografias e ditado por voz. Pode associar a uma ocorrência, partilhar ou gerar PDF. Fica guardada só neste telemóvel, protegida.</div>
+      <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Nova nota</button>
+      <div id="listaNotas" style="margin-top:12px;"></div>
+    </div>
+    <div class="card">
       <div class="card-title">🔜 Em breve</div>
-      <div class="admin-sub">📝 Notas · 📇 Contactos (CPCJ, hospitais e os meus contactos)</div>
+      <div class="admin-sub">📇 Contactos (CPCJ, hospitais e os meus contactos)</div>
     </div>
   </div>
 
@@ -3509,6 +3541,13 @@
         <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:0.82rem; color:#1e3a8a;">
           <input type="checkbox" id="chkIncluirFolhasPDF" checked style="width:17px; height:17px; margin:0;" />
           <span id="txtIncluirFolhasPDF">Incluir a folha de suporte no final do PDF</span>
+        </label>
+      </div>
+
+      <div id="boxCheckNotasPDF" style="display:none; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:8px 10px; margin-bottom:10px;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:0.82rem; color:#92400e;">
+          <input type="checkbox" id="chkIncluirNotasPDF" checked style="width:17px; height:17px; margin:0;" />
+          <span id="txtIncluirNotasPDF">Incluir a nota no final do PDF</span>
         </label>
       </div>
 
@@ -3901,6 +3940,9 @@
           <div class="field" style="flex:1;"><label for="folhaNuipc">NUIPC</label><input type="text" id="folhaNuipc" oninput="aoEscreverFolha()" /></div>
           <div class="field" style="flex:1;"><label for="folhaNpp">NPP</label><input type="text" id="folhaNpp" oninput="aoEscreverFolha()" /></div>
         </div>
+        <div class="field" id="boxFolhaTituloOc" style="display:none;"><label for="folhaTituloOc">Título da ocorrência <span class="admin-sub">(para o nome do ficheiro)</span></label>
+          <input type="text" id="folhaTituloOc" list="listaTitulosFolha" placeholder="Ex.: Furto" oninput="lerCamposFolha()" />
+          <datalist id="listaTitulosFolha"></datalist></div>
         <div class="field"><label for="folhaSubtitulo">Texto por baixo do título (opcional)</label>
           <input type="text" id="folhaSubtitulo" placeholder="Ex.: Local do furto — Rua …" oninput="aoEscreverFolha()" /></div>
         <div class="field"><label>Fotografias por folha A4</label>
@@ -3938,6 +3980,61 @@
         <button type="button" class="btn btn-primary" onclick="guardarFolha(true)">💾 Guardar</button>
         <button type="button" class="btn btn-neutral" onclick="pdfFolha(null, 'share')">📤 Partilhar</button>
         <button type="button" class="btn btn-accent" onclick="pdfFolha(null, 'download')">📄 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalNota" class="modal-bg" style="z-index:7000;">
+    <div class="modal-card folha-editor">
+      <div class="folha-topo">
+        <h3 style="margin:0; flex:1;">📝 Nota</h3>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="fecharEditorNota()">✕ Fechar</button>
+      </div>
+      <div class="folha-corpo">
+        <div class="field"><label for="notaTitulo">Título</label>
+          <input type="text" id="notaTitulo" placeholder="Ex.: Diligências — Rua …" /></div>
+        <div class="field"><label>Ocorrência associada</label>
+          <div id="notaOcorrencia" class="folha-assoc"></div></div>
+        <div class="nota-ferramentas" onpointerdown="if (event.target.closest('button')) event.preventDefault()">
+          <button type="button" id="nbB" title="Negrito" onclick="cmdNota('bold')"><b>N</b></button>
+          <button type="button" id="nbI" title="Itálico" onclick="cmdNota('italic')"><i>I</i></button>
+          <button type="button" id="nbU" title="Sublinhado" onclick="cmdNota('underline')"><u>S</u></button>
+          <button type="button" id="nbH" title="Título" onclick="cmdNota('titulo')">T</button>
+          <button type="button" id="nbUL" title="Lista" onclick="cmdNota('insertUnorderedList')">•≡</button>
+          <button type="button" id="nbOL" title="Lista numerada" onclick="cmdNota('insertOrderedList')">1.</button>
+          <button type="button" title="Alinhar à esquerda" onclick="cmdNota('justifyLeft')">⇤</button>
+          <button type="button" title="Centrar" onclick="cmdNota('justifyCenter')">↔</button>
+          <button type="button" title="Alinhar à direita" onclick="cmdNota('justifyRight')">⇥</button>
+          <button type="button" title="Desfazer" onclick="cmdNota('undo')">↶</button>
+          <button type="button" title="Refazer" onclick="cmdNota('redo')">↷</button>
+          <button type="button" id="nbMic" title="Ditar por voz" onclick="alternarDitadoNota()">🎤</button>
+          <button type="button" title="Tirar fotografia" onclick="document.getElementById('notaCamara').click()">📷</button>
+          <button type="button" title="Fotografia da galeria" onclick="document.getElementById('notaGaleria').click()">🖼️</button>
+        </div>
+        <input type="file" id="notaCamara" accept="image/*" capture="environment" style="display:none;" onchange="adicionarFotosNota(event)" />
+        <input type="file" id="notaGaleria" accept="image/*" multiple style="display:none;" onchange="adicionarFotosNota(event)" />
+        <div id="notaZona" class="fp-zona">
+          <div id="notaEditor" class="nota-pagina" contenteditable="true" spellcheck="true" autocomplete="off"></div>
+          <div id="notaBarraFig" class="nota-barra-fig" style="display:none;">
+            <button type="button" title="Rodar para a esquerda" onclick="acaoFigNota('rodar', -90)">⟲</button>
+            <button type="button" title="Rodar para a direita" onclick="acaoFigNota('rodar', 90)">⟳</button>
+            <button type="button" id="nfSubir" title="Subir" onclick="acaoFigNota('mover', -1)">⬆</button>
+            <button type="button" id="nfDescer" title="Descer" onclick="acaoFigNota('mover', 1)">⬇</button>
+            <button type="button" id="nfAl_esq" title="Alinhar à esquerda" onclick="acaoFigNota('alinh', 'esq')">⇤</button>
+            <button type="button" id="nfAl_centro" title="Centrar" onclick="acaoFigNota('alinh', 'centro')">↔</button>
+            <button type="button" id="nfAl_dir" title="Alinhar à direita" onclick="acaoFigNota('alinh', 'dir')">⇥</button>
+            <button type="button" id="nfMenos" title="Reduzir" onclick="acaoFigNota('tam', -10)">－</button>
+            <span id="nfTam" class="fb-tam">100%</span>
+            <button type="button" id="nfMais" title="Aumentar" onclick="acaoFigNota('tam', 10)">＋</button>
+            <button type="button" class="perigo" title="Apagar fotografia" onclick="acaoFigNota('apagar')">🗑️</button>
+            <button type="button" title="Fechar" onclick="escolherFigNota(null)">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="folha-rodape">
+        <button type="button" class="btn btn-primary" onclick="guardarNota(true)">💾 Guardar</button>
+        <button type="button" class="btn btn-neutral" onclick="pdfNota(null, 'share')">📤 Partilhar</button>
+        <button type="button" class="btn btn-accent" onclick="pdfNota(null, 'download')">📄 PDF</button>
       </div>
     </div>
   </div>
@@ -7734,7 +7831,7 @@
         document.getElementById('btnTab' + cap).classList.toggle('active', k === aba);
       });
       if (aba === 'definicoes') atualizarInfoArmazenamento();
-      if (aba === 'ferramentas') renderizarFerramentas();
+      if (aba === 'ferramentas') { renderizarFerramentas(); renderizarNotasLista(); }
       setTimeout(atualizarBotaoFalta, 50);
       if (aba === 'profissionais') {
         atualizarDatalistEntidadesProf();
@@ -11708,7 +11805,7 @@
       novaFolha(r.grupoOcorrenciaId ? 'g:' + r.grupoOcorrenciaId : 'r:' + r.id);
     }
     function recarregarFolhasHist() {
-      carregarFolhas().then(() => {
+      Promise.all([carregarFolhas(), carregarNotas()]).then(() => {
         const ph = document.getElementById('panelHistorico');
         if (ph && ph.classList.contains('active')) renderizarHistorico();
       });
@@ -11729,7 +11826,7 @@
       box.innerHTML = folhas.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(f => `
         <div class="folha-item">
           <div class="folha-item-info" onclick="abrirFolha('${f.id}')">
-            <div class="admin-nome">📷 ${escaparHtml([f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || 'Folha sem NUIPC / NPP')}</div>
+            <div class="admin-nome">📷 ${escaparHtml([f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || f.tituloOc || 'Folha sem NUIPC / NPP')}</div>
             <div class="admin-sub">${f.fotos.length} foto(s) · ${new Date(f.atualizadoEm || f.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${f.ocorrencia ? ' · 🔗 ' + escaparHtml(f.ocorrencia.desc) : ''}</div>
           </div>
           <div class="folha-item-botoes">
@@ -11794,10 +11891,15 @@
       document.getElementById('folhaNuipc').value = f.nuipc || '';
       document.getElementById('folhaNpp').value = f.npp || '';
       document.getElementById('folhaSubtitulo').value = f.subtitulo || '';
+      document.getElementById('folhaTituloOc').value = f.tituloOc || '';
+      document.getElementById('listaTitulosFolha').innerHTML = (cfg.titulos || []).map(t => `<option value="${escaparHtml(t)}"></option>`).join('');
+      mostrarTituloOcFolha();
       document.querySelectorAll('#folhaPorPagina button').forEach(b => b.classList.toggle('ativo', Number(b.dataset.n) === f.porPagina));
       const dp = cfg.dadosProf || {};
       document.getElementById('folhaSemCabecalho').style.display = dp.cabecalhoImg ? 'none' : '';
       document.getElementById('modalFolha').classList.add('open');
+      const corpo = document.querySelector('#modalFolha .folha-corpo');
+      corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
       renderizarFotosFolha();
     }
     function lerCamposFolha() {
@@ -11805,6 +11907,14 @@
       folhaAtual.nuipc = document.getElementById('folhaNuipc').value.trim();
       folhaAtual.npp = document.getElementById('folhaNpp').value.trim();
       folhaAtual.subtitulo = document.getElementById('folhaSubtitulo').value.trim();
+      folhaAtual.tituloOc = document.getElementById('folhaTituloOc').value.trim();
+      mostrarTituloOcFolha();
+    }
+    // Sem NUIPC, sem NPP e sem ocorrência: pede o título da ocorrência (vai para o nome do ficheiro)
+    function mostrarTituloOcFolha() {
+      const f = folhaAtual;
+      if (!f) return;
+      document.getElementById('boxFolhaTituloOc').style.display = (!f.nuipc && !f.npp && !f.ocorrencia) ? '' : 'none';
     }
     function aoEscreverFolha() { lerCamposFolha(); renderizarFotosFolha(); }
     function mostrarAssocFolha() {
@@ -11836,7 +11946,7 @@
       const o = ocorrenciasParaAssociar().find(x => x.chave === chave);
       fecharModalAssociar();
       if (!o || !folhaAtual) return;
-      aplicarOcorrenciaFolha(o);
+      aplicarOcorrenciaFolha(o); mostrarTituloOcFolha();
       document.getElementById('folhaNuipc').value = folhaAtual.nuipc || '';
       document.getElementById('folhaNpp').value = folhaAtual.npp || '';
       mostrarAssocFolha();
@@ -11845,7 +11955,7 @@
     }
     function desassociarFolha() {
       abrirModalConfirmar('Desassociar a folha', 'A folha deixa de estar ligada a esta ocorrência. O NUIPC e o NPP escritos ficam como estão.', 'Desassociar', () => {
-        folhaAtual.ocorrencia = null; mostrarAssocFolha(); mostrarToast('Folha desassociada.');
+        folhaAtual.ocorrencia = null; mostrarAssocFolha(); mostrarTituloOcFolha(); mostrarToast('Folha desassociada.');
       });
     }
     function definirPorPaginaFolha(n) {
@@ -12158,9 +12268,11 @@
       }
       return docExistente ? doc : doc.output('blob');
     }
+    function nomeFicheiroSeguro(t) { return String(t).replace(/[\/\\:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 90); }
     function nomeFicheiroFolha(f) {
-      const ref = (f.nuipc || f.npp || new Date(f.criadoEm).toISOString().slice(0, 10)).replace(/[^A-Za-z0-9_-]+/g, '_');
-      return `Folha_de_suporte_${ref}.pdf`;
+      if (f.nuipc) return nomeFicheiroSeguro(`Folha de Suporte NUIPC ${f.nuipc}`) + '.pdf';
+      const titulo = f.tituloOc || (f.ocorrencia && f.ocorrencia.titulo) || '';
+      return nomeFicheiroSeguro(titulo && !f.npp ? `Folha de Suporte (${titulo})` : 'Folha de Suporte') + '.pdf';
     }
     async function pdfFolha(id, modo) {
       await carregarFolhas();
@@ -12171,6 +12283,503 @@
       try {
         const blob = await gerarPdfFolha(f);
         await entregarFicheiroGerado(blob, nomeFicheiroFolha(f), 'application/pdf', 'Folha de suporte', modo);
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
+    }
+
+    // ==================== FERRAMENTAS: NOTAS (página de texto com fotografias) ====================
+    // Cada nota: { id, titulo, html, ocorrencia, criadoEm, atualizadoEm } — guardadas encriptadas no telemóvel.
+    const IDB_CHAVE_NOTAS = 'notas';
+    let notas = null, notaAtual = null, notaOriginal = '', notaVoltarPara = 'ferramentas';
+    let notaRange = null, figSelNota = null;
+    async function carregarNotas() {
+      let lista = [];
+      try {
+        let v = await idbLer(IDB_CHAVE_NOTAS);
+        if (eEnvelope(v)) v = cofreAberto() ? await decifrarValor(v) : null;
+        if (Array.isArray(v)) lista = v;
+      } catch (e) { console.warn('Notas', e); }
+      notas = lista;
+      return notas;
+    }
+    async function gravarNotas() {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return false; }
+      try { await idbGravar(IDB_CHAVE_NOTAS, cofreAberto() ? await cifrarValor(notas) : notas); return true; }
+      catch (e) { console.warn('Notas', e); mostrarToast('Não foi possível guardar (pouco espaço?).'); return false; }
+    }
+    function notasDe(tipo, id) {
+      if (!Array.isArray(notas) || !notas.length) return [];
+      const ch = chavesOcorrencia(tipo, id);
+      return notas.filter(n => n.ocorrencia && ch.has(n.ocorrencia.chave));
+    }
+    function htmlNotasHist(tipo, id) {
+      const ns = notasDe(tipo, id);
+      if (!ns.length) return '';
+      return `<div class="hist-folhas" onclick="event.stopPropagation()">${ns.map(n =>
+        `<button type="button" class="btn-hist-folha btn-hist-nota" onclick="abrirNota('${n.id}')">📝 ${escaparHtml(n.titulo || 'Nota')}</button>`).join('')}</div>`;
+    }
+    function textoSimplesNota(html) {
+      const d = document.createElement('div'); d.innerHTML = html || '';
+      d.querySelectorAll('figure').forEach(f => f.remove());
+      return (d.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    async function renderizarNotasLista() {
+      const box = document.getElementById('listaNotas');
+      if (!box) return;
+      if (cofreAtivo() && !cofreAberto()) { box.innerHTML = '<div class="admin-sub">Abra os registos para ver as notas.</div>'; return; }
+      await carregarNotas();
+      if (!notas.length) { box.innerHTML = '<div class="admin-sub">Ainda não tem notas.</div>'; return; }
+      box.innerHTML = notas.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(n => {
+        const nFotos = (String(n.html).match(/<figure/g) || []).length;
+        const resumo = textoSimplesNota(n.html).slice(0, 90);
+        return `
+        <div class="folha-item">
+          <div class="folha-item-info" onclick="abrirNota('${n.id}')">
+            <div class="admin-nome">📝 ${escaparHtml(n.titulo || 'Nota sem título')}</div>
+            <div class="admin-sub">${escaparHtml(resumo || '(sem texto)')}</div>
+            <div class="admin-sub">${new Date(n.atualizadoEm || n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${nFotos ? ` · ${nFotos} foto(s)` : ''}${n.ocorrencia ? ' · 🔗 ' + escaparHtml(n.ocorrencia.titulo || n.ocorrencia.desc) : ''}</div>
+          </div>
+          <div class="folha-item-botoes">
+            <button type="button" class="btn btn-neutral btn-sm" onclick="abrirNota('${n.id}')">Editar</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="pdfNota('${n.id}', 'share')">Partilhar</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="pdfNota('${n.id}', 'download')">PDF</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="apagarNota('${n.id}')">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ---------- editor ----------
+    function novaNota(ocChave) {
+      notaVoltarPara = separadorAtualFolha();
+      notaAtual = { id: 'n' + Date.now(), titulo: '', html: '<p><br></p>', ocorrencia: null, criadoEm: Date.now(), atualizadoEm: Date.now(), nova: true };
+      if (ocChave) { const o = ocorrenciasParaAssociar().find(x => x.chave === ocChave); if (o) notaAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' }; }
+      mostrarEditorNota();
+    }
+    function novaNotaDaOcorrencia(tipo, id) {
+      const r = tipo === 'grupo' ? registos.find(x => x.grupoOcorrenciaId === id) : registos.find(x => x.id === id);
+      if (r) novaNota(r.grupoOcorrenciaId ? 'g:' + r.grupoOcorrenciaId : 'r:' + r.id);
+    }
+    async function abrirNota(id) {
+      notaVoltarPara = separadorAtualFolha();
+      await carregarNotas();
+      const n = notas.find(x => x.id === id);
+      if (!n) return;
+      notaAtual = JSON.parse(JSON.stringify(n));
+      mostrarEditorNota();
+    }
+    function mostrarEditorNota() {
+      figSelNota = null; notaRange = null;
+      document.getElementById('notaTitulo').value = notaAtual.titulo || '';
+      const ed = document.getElementById('notaEditor');
+      ed.innerHTML = notaAtual.html || '<p><br></p>';
+      ed.querySelectorAll('figure.nota-fig').forEach(f => { f.setAttribute('contenteditable', 'false'); f.classList.remove('sel'); });
+      mostrarAssocNota();
+      document.getElementById('notaBarraFig').style.display = 'none';
+      document.getElementById('modalNota').classList.add('open');
+      const corpo = document.querySelector('#modalNota .folha-corpo');
+      corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
+      notaOriginal = JSON.stringify(lerNotaDoEditor());
+    }
+    function htmlLimpoNota() {
+      const ed = document.getElementById('notaEditor').cloneNode(true);
+      ed.querySelectorAll('figure.nota-fig').forEach(f => f.classList.remove('sel'));
+      return ed.innerHTML;
+    }
+    function lerNotaDoEditor() {
+      if (!notaAtual) return null;
+      notaAtual.titulo = document.getElementById('notaTitulo').value.trim();
+      notaAtual.html = htmlLimpoNota();
+      const { nova, ...resto } = notaAtual;
+      return resto;
+    }
+    function mostrarAssocNota() {
+      const n = notaAtual, box = document.getElementById('notaOcorrencia');
+      if (!n.ocorrencia) {
+        box.innerHTML = `<div class="admin-sub" style="margin-bottom:6px;">Sem ocorrência associada.</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="abrirAssociarNota()">🔗 Associar a uma ocorrência</button>`;
+        return;
+      }
+      const existe = ocorrenciasParaAssociar().some(o => o.chave === n.ocorrencia.chave);
+      box.innerHTML = `<div class="folha-assoc-desc">🔗 ${escaparHtml(n.ocorrencia.desc)}${existe ? '' : ' <i>(já não existe no histórico)</i>'}</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="abrirAssociarNota()">Mudar</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="desassociarNota()">Desassociar</button>
+        </div>`;
+    }
+    function abrirAssociarNota() {
+      modoModalAssociar = 'nota';
+      registoParaAssociarId = null;
+      document.getElementById('tituloModalAssociar').textContent = 'Associar a nota a uma ocorrência';
+      document.getElementById('pesquisaAssociar').value = '';
+      renderizarOpcoesAssociar();
+      const m = document.getElementById('modalAssociar');
+      m.style.zIndex = '7300';
+      m.classList.add('open');
+    }
+    function associarNotaA(chave) {
+      const o = ocorrenciasParaAssociar().find(x => x.chave === chave);
+      fecharModalAssociar();
+      if (!o || !notaAtual) return;
+      notaAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
+      const t = document.getElementById('notaTitulo');
+      if (!t.value.trim() && o.titulo) t.value = o.titulo;
+      mostrarAssocNota();
+      mostrarToast('Nota associada à ocorrência.');
+    }
+    function desassociarNota() {
+      abrirModalConfirmar('Desassociar a nota', 'A nota deixa de estar ligada a esta ocorrência.', 'Desassociar', () => {
+        notaAtual.ocorrencia = null; mostrarAssocNota(); mostrarToast('Nota desassociada.');
+      });
+    }
+    async function guardarNota(fechar, silencioso) {
+      const dados = lerNotaDoEditor();
+      if (!dados) return false;
+      await carregarNotas();
+      dados.atualizadoEm = Date.now();
+      notaAtual.atualizadoEm = dados.atualizadoEm;
+      const copia = JSON.parse(JSON.stringify(dados));
+      const i = notas.findIndex(x => x.id === copia.id);
+      if (i >= 0) notas[i] = copia; else notas.push(copia);
+      if (!(await gravarNotas())) return false;
+      notaAtual.nova = false;
+      notaOriginal = JSON.stringify(lerNotaDoEditor());
+      if (!silencioso) mostrarToast('Nota guardada.');
+      if (fechar) { fecharEditorNota(true); abrirAba(notaVoltarPara); }
+      renderizarNotasLista();
+      return true;
+    }
+    function notaTemConteudo(d) { return !!(d && (d.titulo || textoSimplesNota(d.html) || /<figure/.test(d.html))); }
+    function fecharEditorNota(semPerguntar) {
+      const fechar = () => { pararDitadoNota(); document.getElementById('modalNota').classList.remove('open'); notaAtual = null; figSelNota = null; };
+      if (!semPerguntar && notaAtual) {
+        const d = lerNotaDoEditor();
+        if (JSON.stringify(d) !== notaOriginal && (notaTemConteudo(d) || !notaAtual.nova)) {
+          abrirModalConfirmar('Sair sem guardar?', 'As alterações a esta nota perdem-se.', 'Sair sem guardar', fechar);
+          return;
+        }
+      }
+      fechar();
+    }
+    function apagarNota(id) {
+      abrirModalConfirmar('Apagar nota', 'A nota e as fotografias dela são apagadas deste telemóvel.', 'Apagar', async () => {
+        await carregarNotas();
+        notas = notas.filter(n => n.id !== id);
+        if (await gravarNotas()) { mostrarToast('Nota apagada.'); renderizarNotasLista(); }
+      });
+    }
+    // Se a app for para segundo plano com a nota aberta, guarda sozinha (não se perde o que se escreveu)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden || !notaAtual) return;
+      const d = lerNotaDoEditor();
+      if (JSON.stringify(d) !== notaOriginal && notaTemConteudo(d)) guardarNota(false, true);
+    });
+
+    // ---------- formatação ----------
+    function guardarCursorNota() {
+      const sel = window.getSelection();
+      const ed = document.getElementById('notaEditor');
+      if (sel && sel.rangeCount && ed && ed.contains(sel.anchorNode)) notaRange = sel.getRangeAt(0).cloneRange();
+    }
+    document.addEventListener('selectionchange', () => { if (notaAtual) guardarCursorNota(); });
+    function reporCursorNota() {
+      const ed = document.getElementById('notaEditor');
+      ed.focus({ preventScroll: true });
+      if (notaRange) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(notaRange); }
+    }
+    function cmdNota(cmd, valor) {
+      reporCursorNota();
+      try { document.execCommand('styleWithCSS', false, false); } catch (_) {}
+      if (cmd === 'titulo' || cmd === 'subtitulo') {
+        const tag = cmd === 'titulo' ? 'H2' : 'H3';
+        const bloco = blocoDoCursorNota();
+        document.execCommand('formatBlock', false, bloco && bloco.tagName === tag ? '<p>' : '<' + tag.toLowerCase() + '>');
+      } else document.execCommand(cmd, false, valor || null);
+      guardarCursorNota();
+      atualizarBotoesNota();
+    }
+    function blocoDoCursorNota() {
+      const ed = document.getElementById('notaEditor');
+      let n = notaRange ? notaRange.startContainer : null;
+      while (n && n.parentNode !== ed) n = n.parentNode;
+      return n && n.nodeType === 1 ? n : null;
+    }
+    function atualizarBotoesNota() {
+      const st = c => { try { return document.queryCommandState(c); } catch (_) { return false; } };
+      [['bold', 'nbB'], ['italic', 'nbI'], ['underline', 'nbU'], ['insertUnorderedList', 'nbUL'], ['insertOrderedList', 'nbOL']]
+        .forEach(([c, id]) => { const b = document.getElementById(id); if (b) b.classList.toggle('ativo', st(c)); });
+      const bl = blocoDoCursorNota();
+      document.getElementById('nbH').classList.toggle('ativo', !!bl && bl.tagName === 'H2');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const ed = document.getElementById('notaEditor');
+      if (!ed) return;
+      try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (_) {}
+      ed.addEventListener('keyup', atualizarBotoesNota);
+      ed.addEventListener('mouseup', atualizarBotoesNota);
+      ed.addEventListener('touchend', () => setTimeout(atualizarBotoesNota, 50));
+      // Colar só texto (sem formatação estranha de outras aplicações)
+      ed.addEventListener('paste', ev => {
+        const t = ev.clipboardData && ev.clipboardData.getData('text/plain');
+        if (t == null) return;
+        ev.preventDefault();
+        document.execCommand('insertText', false, t);
+      });
+      ed.addEventListener('click', ev => {
+        const fig = ev.target.closest('figure.nota-fig');
+        escolherFigNota(fig || null);
+      });
+      ed.addEventListener('input', () => { if (!ed.innerHTML.trim()) ed.innerHTML = '<p><br></p>'; });
+    });
+
+    // ---------- fotografias na nota ----------
+    async function adicionarFotosNota(ev) {
+      const fs = [...(ev.target.files || [])];
+      ev.target.value = '';
+      if (!fs.length) return;
+      mostrarToast('A preparar as fotografias…');
+      const ed = document.getElementById('notaEditor');
+      let depois = blocoDoCursorNota();
+      let ultima = null;
+      for (const f of fs) {
+        try {
+          const c = await comprimirFoto(f);
+          const fig = document.createElement('figure');
+          fig.className = 'nota-fig al-centro';
+          fig.setAttribute('contenteditable', 'false');
+          fig.dataset.tam = '100'; fig.style.width = '100%';
+          fig.innerHTML = `<img src="${c.src}" alt="" />`;
+          if (depois && depois.parentNode === ed) depois.after(fig); else ed.appendChild(fig);
+          depois = fig; ultima = fig;
+        } catch (_) { mostrarToast('Uma das imagens não abriu.'); }
+      }
+      if (ultima && !(ultima.nextElementSibling && ultima.nextElementSibling.tagName === 'P')) {
+        const p = document.createElement('p'); p.innerHTML = '<br>'; ultima.after(p);
+      }
+      if (ultima) {
+        ultima.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        mostrarToast('👆 Toque na fotografia para a ajustar.');
+      }
+    }
+    function escolherFigNota(fig) {
+      document.querySelectorAll('#notaEditor figure.nota-fig.sel').forEach(f => f.classList.remove('sel'));
+      figSelNota = fig;
+      const barra = document.getElementById('notaBarraFig');
+      if (!fig) { barra.style.display = 'none'; return; }
+      fig.classList.add('sel');
+      barra.style.display = '';
+      const t = Number(fig.dataset.tam || 100);
+      document.getElementById('nfTam').textContent = t + '%';
+      document.getElementById('nfMenos').disabled = t <= 30;
+      document.getElementById('nfMais').disabled = t >= 100;
+      ['esq', 'centro', 'dir'].forEach(a => document.getElementById('nfAl_' + a).classList.toggle('ativo', fig.classList.contains('al-' + a)));
+      document.getElementById('nfSubir').disabled = !fig.previousElementSibling;
+      document.getElementById('nfDescer').disabled = !fig.nextElementSibling;
+      requestAnimationFrame(() => {
+        const zona = document.getElementById('notaZona');
+        const rz = zona.getBoundingClientRect(), rf = fig.getBoundingClientRect();
+        barra.style.top = Math.max(0, rf.top - rz.top + 6) + 'px';
+      });
+    }
+    async function rodarImagem(src, graus) {
+      const img = await imagemDe(src);
+      const c = document.createElement('canvas');
+      c.width = img.naturalHeight; c.height = img.naturalWidth;
+      const ctx = c.getContext('2d');
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(graus * Math.PI / 180);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      return c.toDataURL('image/jpeg', 0.9);
+    }
+    async function acaoFigNota(acao, v) {
+      const fig = figSelNota;
+      if (!fig) return;
+      if (acao === 'rodar') { const img = fig.querySelector('img'); img.src = await rodarImagem(img.src, v); }
+      else if (acao === 'mover') {
+        if (v < 0 && fig.previousElementSibling) fig.previousElementSibling.before(fig);
+        else if (v > 0 && fig.nextElementSibling) fig.nextElementSibling.after(fig);
+        fig.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      else if (acao === 'alinh') { fig.classList.remove('al-esq', 'al-centro', 'al-dir'); fig.classList.add('al-' + v); }
+      else if (acao === 'tam') { const t = Math.max(30, Math.min(100, Number(fig.dataset.tam || 100) + v)); fig.dataset.tam = t; fig.style.width = t + '%'; }
+      else if (acao === 'apagar') {
+        abrirModalConfirmar('Apagar fotografia', 'Esta fotografia sai da nota.', 'Apagar', () => { fig.remove(); escolherFigNota(null); });
+        return;
+      }
+      escolherFigNota(fig);
+    }
+
+    // ---------- ditado por voz para a nota ----------
+    let recNota = null;
+    function alternarDitadoNota() {
+      if (recNota) { pararDitadoNota(); return; }
+      if (!suportaDitado()) { mostrarToast('Este telemóvel não tem ditado por voz.'); return; }
+      if (!navigator.onLine) { mostrarToast('O ditado precisa de internet.'); return; }
+      if (campoDitado) pararDitadoCampo();
+      if (ditadoAtivo) pararDitado();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const r = new SR();
+      r.lang = 'pt-PT'; r.continuous = true; r.interimResults = false;
+      r.onresult = ev => {
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          const t = res[0].transcript.trim();
+          if (!t || !res.isFinal) continue;
+          reporCursorNota();
+          const antes = notaRange ? (notaRange.startContainer.textContent || '').slice(0, notaRange.startOffset) : '';
+          const frase = (antes && !/\s$/.test(antes) ? ' ' : '') + (/[.!?]\s*$/.test(antes) || !antes.trim() ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+          document.execCommand('insertText', false, frase);
+          guardarCursorNota();
+        }
+      };
+      r.onerror = ev => {
+        if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(ev.error)) {
+          mostrarToast(ev.error === 'network' ? 'Sem ligação ao serviço de ditado.' : 'Sem acesso ao microfone.');
+          pararDitadoNota();
+        }
+      };
+      r.onend = () => { if (recNota === r) { try { r.start(); } catch (_) { pararDitadoNota(); } } };
+      try { r.start(); } catch (_) { mostrarToast('Não foi possível iniciar o ditado.'); return; }
+      recNota = r;
+      const b = document.getElementById('nbMic'); b.classList.add('a-ouvir'); b.textContent = '⏹';
+      mostrarToast('🎤 A ouvir… fale e o texto aparece onde está o cursor.');
+    }
+    function pararDitadoNota() {
+      const r = recNota; recNota = null;
+      if (r) { try { r.stop(); } catch (_) {} }
+      const b = document.getElementById('nbMic'); if (b) { b.classList.remove('a-ouvir'); b.textContent = '🎤'; }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && recNota) pararDitadoNota(); });
+
+    // ---------- PDF da nota (texto verdadeiro, não imagem) ----------
+    function blocosDaNota(html) {
+      const raiz = document.createElement('div'); raiz.innerHTML = html || '';
+      const blocos = [];
+      const runsDe = (no, est, runs) => {
+        if (no.nodeType === 3) { if (no.nodeValue) runs.push({ t: no.nodeValue.replace(/\s+/g, ' '), ...est }); return runs; }
+        if (no.nodeType !== 1) return runs;
+        const tag = no.tagName;
+        if (tag === 'BR') { runs.push({ br: true }); return runs; }
+        if (tag === 'FIGURE') return runs;
+        const st = no.style || {};
+        const e = {
+          b: est.b || tag === 'B' || tag === 'STRONG' || /^(bold|[6-9]00)$/.test(st.fontWeight || ''),
+          i: est.i || tag === 'I' || tag === 'EM' || st.fontStyle === 'italic',
+          u: est.u || tag === 'U' || /underline/.test(st.textDecoration || st.textDecorationLine || '')
+        };
+        no.childNodes.forEach(c => runsDe(c, e, runs));
+        return runs;
+      };
+      let soltos = [];
+      const fecharSoltos = () => { if (soltos.length) { blocos.push({ tipo: 'p', runs: soltos, al: 'left' }); soltos = []; } };
+      raiz.childNodes.forEach(no => {
+        if (no.nodeType === 1 && no.tagName === 'FIGURE') {
+          fecharSoltos();
+          const img = no.querySelector('img');
+          if (img) blocos.push({ tipo: 'fig', src: img.getAttribute('src'), tam: Number(no.dataset.tam || 100), al: no.classList.contains('al-esq') ? 'left' : no.classList.contains('al-dir') ? 'right' : 'center' });
+        } else if (no.nodeType === 1 && (no.tagName === 'UL' || no.tagName === 'OL')) {
+          fecharSoltos();
+          [...no.children].forEach((li, k) => blocos.push({ tipo: 'li', marca: no.tagName === 'UL' ? '•' : (k + 1) + '.', runs: runsDe(li, {}, []), al: 'left' }));
+        } else if (no.nodeType === 1 && /^(P|DIV|H1|H2|H3|BLOCKQUOTE)$/.test(no.tagName)) {
+          fecharSoltos();
+          const al = (no.style && no.style.textAlign) || no.getAttribute('align') || 'left';
+          blocos.push({ tipo: no.tagName === 'H2' || no.tagName === 'H1' ? 'h2' : no.tagName === 'H3' ? 'h3' : 'p', runs: runsDe(no, {}, []), al: al === 'justify' ? 'left' : al });
+        } else soltos.push(...runsDe(no, {}, []));
+      });
+      fecharSoltos();
+      return blocos;
+    }
+    async function gerarPdfNota(n, docExistente) {
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Biblioteca de PDF indisponível.');
+      const { jsPDF } = window.jspdf;
+      const doc = docExistente || new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      if (docExistente) doc.addPage();
+      const W = 210, H = 297, M = 18, LARG = W - 2 * M, BAIXO = H - 16;
+      let y = 20;
+      const novaPag = () => { doc.addPage(); y = 18; };
+      doc.setTextColor(0, 0, 0);
+      // Cabeçalho da nota
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+      doc.splitTextToSize(n.titulo || 'Nota', LARG).forEach(l => { doc.text(l, M, y); y += 6.5; });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+      const info = [new Date(n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }), n.ocorrencia ? n.ocorrencia.desc : ''].filter(Boolean).join(' · ');
+      doc.splitTextToSize(info, LARG).forEach(l => { doc.text(l, M, y); y += 4; });
+      doc.setDrawColor(160); doc.setLineWidth(0.2); doc.line(M, y, W - M, y); y += 7;
+      doc.setTextColor(0, 0, 0);
+      const fonte = r => doc.setFont('helvetica', r.b && r.i ? 'bolditalic' : r.b ? 'bold' : r.i ? 'italic' : 'normal');
+      for (const bl of blocosDaNota(n.html)) {
+        if (bl.tipo === 'fig') {
+          try {
+            const img = await imagemDe(bl.src);
+            let w = LARG * bl.tam / 100, h = w * img.naturalHeight / img.naturalWidth;
+            const maxH = BAIXO - 18;
+            if (h > maxH) { h = maxH; w = h * img.naturalWidth / img.naturalHeight; }
+            if (y + h > BAIXO) novaPag();
+            const x = bl.al === 'left' ? M : bl.al === 'right' ? M + LARG - w : M + (LARG - w) / 2;
+            doc.addImage(bl.src, 'JPEG', x, y, w, h);
+            y += h + 4;
+          } catch (_) {}
+          continue;
+        }
+        const tam = bl.tipo === 'h2' ? 13 : bl.tipo === 'h3' ? 11.5 : 10.5;
+        const base = bl.tipo === 'h2' || bl.tipo === 'h3' ? { b: true } : {};
+        const alt = tam * 0.3528 * 1.4;
+        const indent = bl.tipo === 'li' ? 7 : 0;
+        const larg = LARG - indent;
+        if (bl.tipo === 'h2' || bl.tipo === 'h3') y += 2;
+        // palavras com estilo -> linhas
+        const linhas = [[]];
+        let wLinha = 0;
+        doc.setFontSize(tam);
+        for (const r0 of bl.runs) {
+          if (r0.br) { linhas.push([]); wLinha = 0; continue; }
+          const r = { ...r0, b: r0.b || base.b };
+          fonte(r);
+          for (const parte of r.t.split(/(\s+)/)) {
+            if (!parte) continue;
+            const eEspaco = /^\s+$/.test(parte);
+            const w = doc.getTextWidth(eEspaco ? ' ' : parte);
+            const linha = linhas[linhas.length - 1];
+            if (eEspaco) { if (linha.length) { linha.push({ ...r, t: ' ', w }); wLinha += w; } continue; }
+            if (wLinha + w > larg && linha.length) {
+              while (linha.length && linha[linha.length - 1].t === ' ') wLinha -= linha.pop().w;
+              linhas.push([]); wLinha = 0;
+            }
+            if (w > larg) { // palavra enorme: parte em bocados
+              for (const pedaco of doc.splitTextToSize(parte, larg)) { linhas[linhas.length - 1].push({ ...r, t: pedaco, w: doc.getTextWidth(pedaco) }); linhas.push([]); }
+              wLinha = 0; continue;
+            }
+            linhas[linhas.length - 1].push({ ...r, t: parte, w }); wLinha += w;
+          }
+        }
+        linhas.forEach((ln, k) => {
+          while (ln.length && ln[ln.length - 1].t === ' ') ln.pop();
+          if (y + alt > BAIXO) novaPag();
+          const total = ln.reduce((s, r) => s + r.w, 0);
+          let x = M + indent + (bl.al === 'center' ? (larg - total) / 2 : bl.al === 'right' ? larg - total : 0);
+          if (k === 0 && bl.tipo === 'li') { doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); doc.text(bl.marca, M + 1.5, y); }
+          for (const r of ln) {
+            fonte(r); doc.setFontSize(tam);
+            doc.text(r.t, x, y);
+            if (r.u) { doc.setLineWidth(0.2); doc.setDrawColor(0); doc.line(x, y + 0.8, x + r.w, y + 0.8); }
+            x += r.w;
+          }
+          y += alt;
+        });
+        y += bl.tipo === 'li' ? 0.5 : 2;
+      }
+      return docExistente ? doc : doc.output('blob');
+    }
+    function nomeFicheiroNota(n) { return nomeFicheiroSeguro(`Nota - ${n.titulo || new Date(n.criadoEm).toISOString().slice(0, 10)}`) + '.pdf'; }
+    async function pdfNota(id, modo) {
+      let n;
+      if (id) { await carregarNotas(); n = notas.find(x => x.id === id); }
+      else n = lerNotaDoEditor();
+      if (!n) return;
+      if (!notaTemConteudo(n)) { mostrarToast('A nota está vazia.'); return; }
+      mostrarToast('A gerar o PDF…');
+      try {
+        const blob = await gerarPdfNota(n);
+        await entregarFicheiroGerado(blob, nomeFicheiroNota(n), 'application/pdf', n.titulo || 'Nota', modo);
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
 
@@ -13979,6 +14588,10 @@
       const nFolhas = folhasDe(tipo, id).length;
       document.getElementById('boxCheckFolhasPDF').style.display = nFolhas ? 'block' : 'none';
       document.getElementById('chkIncluirFolhasPDF').checked = true;
+      const nNotas = notasDe(tipo, id).length;
+      document.getElementById('boxCheckNotasPDF').style.display = nNotas ? 'block' : 'none';
+      document.getElementById('chkIncluirNotasPDF').checked = true;
+      document.getElementById('txtIncluirNotasPDF').textContent = nNotas > 1 ? `Incluir as ${nNotas} notas no final do PDF` : 'Incluir a nota no final do PDF';
       document.getElementById('txtIncluirFolhasPDF').textContent = nFolhas > 1 ? `Incluir as ${nFolhas} folhas de suporte no final do PDF` : 'Incluir a folha de suporte no final do PDF';
       document.getElementById('modalGerarDocumento').classList.add('open');
     }
@@ -14030,6 +14643,7 @@
 
       const incluirFotosNoPDF = document.getElementById('chkIncluirFotosPDF').checked;
       const folhasIncluir = document.getElementById('boxCheckFolhasPDF').style.display !== 'none' && document.getElementById('chkIncluirFolhasPDF').checked ? folhasDe(tipo, id) : [];
+      const notasIncluir = document.getElementById('boxCheckNotasPDF').style.display !== 'none' && document.getElementById('chkIncluirNotasPDF').checked ? notasDe(tipo, id) : [];
       fecharModalDocumento();
 
       if (formato === 'txt') {
@@ -14045,9 +14659,10 @@
           return;
         }
         let blob;
-        if (folhasIncluir.length) {
+        if (folhasIncluir.length || notasIncluir.length) {
           mostrarToast('A gerar o PDF…');
           const doc = gerarBlobPDF(tituloDoc, subtituloDoc, texto, incluirFotosNoPDF ? fotos : [], true);
+          for (const n of notasIncluir) await gerarPdfNota(n, doc);
           for (const f of folhasIncluir) await gerarPdfFolha(f, doc);
           blob = doc.output('blob');
         } else blob = gerarBlobPDF(tituloDoc, subtituloDoc, texto, incluirFotosNoPDF ? fotos : []);
@@ -14188,13 +14803,20 @@
       }
     }
 
-    async function partilharTextoComFotos(titulo, texto, fotos, prefixoFicheiro, folhasJuntar) {
+    async function partilharTextoComFotos(titulo, texto, fotos, prefixoFicheiro, folhasJuntar, notasJuntar) {
       const files = (fotos || []).map((f, idx) => dataURLParaFile(f, `${prefixoFicheiro}_${idx + 1}.jpg`));
       if (folhasJuntar && folhasJuntar.length) {
         mostrarToast('A preparar a folha de suporte…');
         for (const f of folhasJuntar) {
           try { files.push(new File([await gerarPdfFolha(f)], nomeFicheiroFolha(f), { type: 'application/pdf' })); }
           catch (e) { console.warn(e); mostrarToast('Não foi possível gerar a folha de suporte.'); }
+        }
+      }
+      if (notasJuntar && notasJuntar.length) {
+        mostrarToast('A preparar a nota…');
+        for (const n of notasJuntar) {
+          try { files.push(new File([await gerarPdfNota(n)], nomeFicheiroNota(n), { type: 'application/pdf' })); }
+          catch (e) { console.warn(e); mostrarToast('Não foi possível gerar a nota.'); }
         }
       }
 
@@ -14230,19 +14852,23 @@
       try { await navigator.share(d); } catch (err) { if (!err || err.name !== 'AbortError') partilharTextoSimples(d.title, d.text); }
     }
 
-    // Gaveta de partilha: texto, + fotografias, + folhas de suporte
-    function abrirGavetaPartilha(tituloGaveta, alvo, nFotos, nFolhas, chamada) {
+    // Gaveta de partilha: escolher o que vai junto ao texto (fotografias, folhas de suporte, notas)
+    function abrirGavetaPartilha(tituloGaveta, alvo, n, chamada) {
       document.getElementById('sheetPartilhaTitulo').textContent = tituloGaveta;
-      const partes = [nFotos ? `${nFotos} fotografia(s)` : '', nFolhas ? (nFolhas > 1 ? `${nFolhas} folhas de suporte` : '1 folha de suporte') : ''].filter(Boolean).join(' e ');
-      document.getElementById('sheetPartilhaSub').textContent = `${alvo} tem ${partes}. Escolha o que enviar:`;
-      const btn = (modo, icone, texto, classe) => `<button type="button" class="sheet-item ${classe}" onclick="fecharSheetPartilha(); ${chamada}('${modo}')">${icone}<span>${texto}</span></button>`;
-      const folhasTxt = nFolhas > 1 ? `${nFolhas} Folhas de Suporte` : 'Folha de Suporte';
-      document.getElementById('sheetPartilhaBotoes').innerHTML = [
-        btn('texto', SVG_ICONS.text, 'Apenas Texto', 'item-share-text'),
-        nFotos ? btn('fotos', SVG_ICONS.camera, `Texto + ${nFotos} Fotografia(s)`, 'item-share-photos') : '',
-        nFolhas ? btn('folhas', SVG_ICONS.doc, `Texto + ${folhasTxt} (PDF)`, 'item-share-photos') : '',
-        nFotos && nFolhas ? btn('tudo', SVG_ICONS.share, `Texto + Fotografias + ${folhasTxt}`, 'item-share-photos') : ''
-      ].join('');
+      const opcoes = [
+        n.fotos ? ['fotos', `📷 ${n.fotos} fotografia(s)`] : null,
+        n.folhas ? ['folhas', n.folhas > 1 ? `🗂️ ${n.folhas} folhas de suporte (PDF)` : '🗂️ Folha de suporte (PDF)'] : null,
+        n.notas ? ['notas', n.notas > 1 ? `📝 ${n.notas} notas (PDF)` : '📝 Nota (PDF)'] : null
+      ].filter(Boolean);
+      document.getElementById('sheetPartilhaSub').textContent = `${alvo} tem anexos. Escolha o que enviar junto com o texto:`;
+      document.getElementById('sheetPartilhaBotoes').innerHTML = `
+        <div class="gaveta-opcoes">${opcoes.map(([k, t]) => `<label><input type="checkbox" class="chk-gaveta" value="${k}" checked /> ${t}</label>`).join('')}</div>
+        <button type="button" class="sheet-item item-share-photos" onclick="const m = [...document.querySelectorAll('.chk-gaveta:checked')].map(c => c.value).join(',') || 'texto'; fecharSheetPartilha(); ${chamada}(m)">
+          ${SVG_ICONS.share}<span>Partilhar</span>
+        </button>
+        <button type="button" class="sheet-item item-share-text" onclick="fecharSheetPartilha(); ${chamada}('texto')">
+          ${SVG_ICONS.text}<span>Apenas Texto</span>
+        </button>`;
       document.getElementById('sheetPartilha').classList.add('open');
     }
 
@@ -14250,11 +14876,10 @@
     function acionarPartilhaIndividual(id) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
-      const fotos = Array.isArray(r.fotosDoc) ? r.fotosDoc : [];
-      const nFolhas = folhasDe('individual', id).length;
+      const n = { fotos: (r.fotosDoc || []).length, folhas: folhasDe('individual', id).length, notas: notasDe('individual', id).length };
       const titulo = r.tipoRegisto === 'profissional' ? 'Profissional' : 'Identificação';
-      if (!fotos.length && !nFolhas) { partilharTextoSimples(titulo, textoPessoaIndividual(r, true)); return; }
-      abrirGavetaPartilha(`Partilhar — ${r.nome || titulo}`, 'Este registo', fotos.length, nFolhas, `executarPartilhaIndividualModo.bind(null, ${id})`);
+      if (!n.fotos && !n.folhas && !n.notas) { partilharTextoSimples(titulo, textoPessoaIndividual(r, true)); return; }
+      abrirGavetaPartilha(`Partilhar — ${r.nome || titulo}`, 'Este registo', n, `executarPartilhaIndividualModo.bind(null, ${id})`);
     }
 
     function executarPartilhaIndividualModo(id, modo) {
@@ -14262,10 +14887,10 @@
       if (!r) return;
       const titulo = r.tipoRegisto === 'profissional' ? 'Profissional' : 'Identificação';
       const texto = textoPessoaIndividual(r, true);
+      const m = String(modo).split(',');
       if (modo === 'texto') { partilharTextoSimples(titulo, texto); return; }
-      const fotos = modo === 'fotos' || modo === 'tudo' ? (r.fotosDoc || []) : [];
-      const fls = modo === 'folhas' || modo === 'tudo' ? folhasDe('individual', id) : [];
-      partilharTextoComFotos(titulo, texto, fotos, `doc_${r.id}`, fls);
+      partilharTextoComFotos(titulo, texto, m.includes('fotos') ? (r.fotosDoc || []) : [], `doc_${r.id}`,
+        m.includes('folhas') ? folhasDe('individual', id) : [], m.includes('notas') ? notasDe('individual', id) : []);
     }
 
     function fotosDoGrupo(membros) {
@@ -14276,11 +14901,10 @@
     function acionarPartilhaGrupo(grupoId) {
       const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId).reverse();
       if (!membros.length) return;
-      const todasFotos = fotosDoGrupo(membros);
-      const nFolhas = folhasDe('grupo', grupoId).length;
+      const n = { fotos: fotosDoGrupo(membros).length, folhas: folhasDe('grupo', grupoId).length, notas: notasDe('grupo', grupoId).length };
       const titulo = membros[0].tituloOcorrencia || 'Ocorrência';
-      if (!todasFotos.length && !nFolhas) { partilharTextoSimples(titulo, textoOcorrenciaAgrupada(membros)); return; }
-      abrirGavetaPartilha(`Partilhar Ocorrência — ${titulo}`, 'Esta ocorrência', todasFotos.length, nFolhas, `executarPartilhaGrupoModo.bind(null, '${grupoId}')`);
+      if (!n.fotos && !n.folhas && !n.notas) { partilharTextoSimples(titulo, textoOcorrenciaAgrupada(membros)); return; }
+      abrirGavetaPartilha(`Partilhar Ocorrência — ${titulo}`, 'Esta ocorrência', n, `executarPartilhaGrupoModo.bind(null, '${grupoId}')`);
     }
 
     function executarPartilhaGrupoModo(grupoId, modo) {
@@ -14288,10 +14912,10 @@
       if (!membros.length) return;
       const titulo = membros[0].tituloOcorrencia || 'Ocorrência';
       const texto = textoOcorrenciaAgrupada(membros);
+      const m = String(modo).split(',');
       if (modo === 'texto') { partilharTextoSimples(titulo, texto); return; }
-      const fotos = modo === 'fotos' || modo === 'tudo' ? fotosDoGrupo(membros) : [];
-      const fls = modo === 'folhas' || modo === 'tudo' ? folhasDe('grupo', grupoId) : [];
-      partilharTextoComFotos(titulo, texto, fotos, `ocorrencia_${grupoId}`, fls);
+      partilharTextoComFotos(titulo, texto, m.includes('fotos') ? fotosDoGrupo(membros) : [], `ocorrencia_${grupoId}`,
+        m.includes('folhas') ? folhasDe('grupo', grupoId) : [], m.includes('notas') ? notasDe('grupo', grupoId) : []);
     }
 
     function fecharSheetPartilha() {
@@ -14320,6 +14944,10 @@
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaFolhaDaOcorrencia('individual', ${id})">
           ${SVG_ICONS.camera}
           <span>Nova Folha de Suporte (fotografias)</span>
+        </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaNotaDaOcorrencia('individual', ${id})">
+          ${SVG_ICONS.edit}
+          <span>Nova Nota</span>
         </button>
       `;
 
@@ -14356,6 +14984,10 @@
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaFolhaDaOcorrencia('grupo', '${grupoId}')">
           ${SVG_ICONS.camera}
           <span>Nova Folha de Suporte (fotografias)</span>
+        </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaNotaDaOcorrencia('grupo', '${grupoId}')">
+          ${SVG_ICONS.edit}
+          <span>Nova Nota</span>
         </button>
         <button type="button" class="sheet-item item-danger" onclick="fecharSheetMaisAcoes(); iniciarExclusaoGrupo('${grupoId}')">
           ${SVG_ICONS.trash}
@@ -14448,6 +15080,7 @@
 
     function confirmarAssociacao(grupoDestinoId, registoDestinoId) {
       if (modoModalAssociar === 'folha') { associarFolhaA(grupoDestinoId ? 'g:' + grupoDestinoId : 'r:' + registoDestinoId); return; }
+      if (modoModalAssociar === 'nota') { associarNotaA(grupoDestinoId ? 'g:' + grupoDestinoId : 'r:' + registoDestinoId); return; }
       if (modoModalAssociar === 'ent_form') {
         let grupoFinal = grupoDestinoId;
         const alvo = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : null;
@@ -14727,7 +15360,7 @@
                 ${r.dataPT} ${r.horaPT} ${mostrarContextoOcorrencia && r.tituloOcorrencia ? `• ${r.tituloOcorrencia}` : ''}
               </small>
               ${botoesFormHistorico(r)}
-              ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) : ''}
+              ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) + htmlNotasHist('individual', r.id) : ''}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -14972,6 +15605,7 @@
                 <div class="group-sub">${subGrupo}</div>
                 ${marcaApagar(b.membros[0].id)}
                 ${htmlFolhasHist('grupo', b.grupoId)}
+                ${htmlNotasHist('grupo', b.grupoId)}
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -17665,7 +18299,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 94;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 95;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -17985,7 +18619,7 @@
       try {
         if (gravador && gravador.state === 'recording') return true;
         if (camStream) return true;
-        if (ditadoAtivo || campoDitado) return true;
+        if (ditadoAtivo || campoDitado || recNota) return true;
         const conv = document.getElementById('modalConversa');
         if (conv && conv.classList.contains('open')) return true;
       } catch (_) {}
