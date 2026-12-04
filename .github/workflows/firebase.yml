@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -76,6 +78,22 @@ jobs:
         run: |
           npx --yes firebase-tools@15.36.0 deploy --only hosting --project sip-registos --non-interactive
           echo "### ✅ Versão oficial publicada: https://sip-registos.web.app" >> "$GITHUB_STEP_SUMMARY"
+
+      # Funções do servidor (intermediário do NIF.pt). São as mesmas para a app oficial e a de teste,
+      # por isso só são publicadas quando a pasta functions/ muda (ou ao correr a publicação à mão).
+      - name: Funções do servidor
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          MUDOU=sim
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$ANTES" ] && ! echo "$ANTES" | grep -q '^0*$' && git cat-file -e "$ANTES" 2>/dev/null; then
+            if git diff --quiet "$ANTES" "${{ github.sha }}" -- functions firebase.json; then MUDOU=nao; fi
+          fi
+          echo "Funções alteradas: $MUDOU"
+          if [ "$MUDOU" = "sim" ]; then
+            (cd functions && npm ci --no-audit --no-fund)
+            npx --yes firebase-tools@15.36.0 deploy --only functions --project sip-registos --non-interactive --force
+          fi
 
       - name: Apagar credenciais
         if: always()

@@ -431,8 +431,18 @@
     .ajuda-emp-colar { width: 100%; padding: 11px; font-size: 0.95rem; margin-top: 2px; }
     .ajuda-emp-info { font-size: 0.76rem; color: #334155; margin-top: 6px; }
     .ajuda-emp-info:empty { display: none; }
-    .ajuda-emp-mais { margin-top: 6px; font-size: 0.78rem; color: #475569; }
-    .ajuda-emp-mais summary { cursor: pointer; font-weight: 700; }
+    .ajuda-emp-auto { width: 100%; padding: 12px; font-size: 1rem; }
+    .ajuda-emp-dica { font-size: 0.74rem; color: #475569; margin: 5px 2px 0; line-height: 1.3; }
+    .ajuda-emp-manual { margin-top: 10px; border-top: 1px dashed #93c5fd; padding-top: 8px; }
+    .ajuda-emp-manual > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 34px 8px 10px; position: relative; font-size: 0.8rem; color: #475569; }
+    .ajuda-emp-manual > summary::-webkit-details-marker { display: none; }
+    .ajuda-emp-manual > summary b { color: #1d4ed8; font-size: 0.9rem; }
+    .ajuda-emp-manual > summary::after { content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: #1d4ed8; }
+    .ajuda-emp-manual[open] > summary::after { content: '▴'; }
+    .ajuda-emp-corpo { padding-top: 8px; }
+    .ajuda-emp-net { width: 100%; margin-top: 6px; }
+    .ia-passos { margin: 0 0 8px; padding-left: 20px; font-size: 0.88rem; line-height: 1.45; color: #1e293b; }
+    .ia-passos li { margin-bottom: 6px; }
     .ent-rep-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
     .ent-rep-titulo { font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 8px; }
     .ent-rep-titulo small { font-weight: 600; color: #64748b; }
@@ -453,6 +463,19 @@
     .form-opcoes button { text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); font-size: 0.84rem; line-height: 1.3; }
     .form-opcoes button.sel-esc { background: var(--form-cor, #1d4ed8); border-color: var(--form-cor, #1d4ed8); color: #fff; font-weight: 700; }
     .form-obrig { color: #dc2626; font-weight: 800; }
+    .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
+    .aviso-cpcj > b:first-child { display: block; margin-bottom: 4px; color: #c2410c; }
+    .aviso-cpcj div + div { margin-top: 4px; }
+    .lembrete-lte { background: #fff7ed; border: 1px solid #fdba74; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; }
+    .lembrete-lte ul { margin: 6px 0 0; padding-left: 20px; }
+    .lembrete-lte li + li { margin-top: 3px; }
+    .form-caixas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-caixas label { display: flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-weight: 600; background: var(--card); }
+    .form-caixas input { width: 18px; height: 18px; accent-color: var(--form-cor, #1d4ed8); }
+    .form-npp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0 4px 10px; border-left: 3px solid var(--form-cor, #1d4ed8); }
+    .form-npp input { width: 130px; flex: 1 1 110px; }
+    .form-npp-lbl { width: 100%; font-size: 0.75rem; font-weight: 700; color: #64748b; }
+    .form-npp-mais { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; border: 1px dashed #94a3b8; background: var(--card); color: var(--text); }
     .form-extra-lbl { display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 8px 0 3px; }
     .lte-pergunta textarea { width: 100%; }
     .lte-sn button.sel-ns { background: #64748b; border-color: #64748b; color: #fff; }
@@ -2173,26 +2196,27 @@
 
       <div id="lugarNifEntidade"></div>
       <div class="so-entidade ajuda-emp">
-        <div class="ajuda-emp-titulo">⚡ Preencher os dados da empresa <small>(opcional)</small></div>
-        <div class="ajuda-emp-sub">Escreva o NIF-NIPC acima e siga os passos. Em cada página que abrir: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b> e volte à app: preenche sozinha. Se não preencher, carregue em <b>Colar</b>.</div>
-        <div class="ajuda-emp-passo" id="passoSicae">
-          <span class="ajuda-emp-num">1</span>
-          <div class="ajuda-emp-txt"><b>Denominação e CAE</b><small>Registo oficial (SICAE)</small></div>
-          <button type="button" class="btn btn-accent btn-sm" onclick="consultarSICAE()">Abrir SICAE</button>
-        </div>
-        <div class="ajuda-emp-passo" id="passoRacius">
-          <span class="ajuda-emp-num">2</span>
-          <div class="ajuda-emp-txt"><b>Morada da sede</b><small>Racius (precisa da denominação)</small></div>
-          <button type="button" class="btn btn-accent btn-sm" onclick="abrirRacius()">Abrir Racius</button>
-        </div>
-        <button type="button" class="ajuda-emp-link" onclick="procurarRacius()">Abriu "Página não encontrada"? Procurar a empresa na Racius pelo NIF-NIPC</button>
-        <button type="button" class="btn btn-success ajuda-emp-colar" onclick="colarDoSICAE()">📋 Colar o que copiei</button>
+        <button type="button" id="btnPreencherNIPC" class="btn btn-primary ajuda-emp-auto" onclick="preencherPorNIPC()">⚡ Preencher dados automaticamente</button>
+        <div class="ajuda-emp-dica">Escreva o NIF-NIPC acima e toque no botão. Preenche a denominação, o CAE e a morada da sede.</div>
         <div id="nipcConsultaInfo" class="ajuda-emp-info"></div>
-        <details class="ajuda-emp-mais">
-          <summary>Outras opções</summary>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-            <button type="button" id="btnPreencherNIPC" class="btn btn-neutral btn-sm" style="width:auto;" onclick="preencherPorNIPC()">Abrir NIF.pt</button>
-            <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+        <details class="ajuda-emp-manual" id="ajudaEmpManual">
+          <summary><span>⚠️ Não preencheu tudo ou deu erro?</span><b>Preencher passo a passo</b></summary>
+          <div class="ajuda-emp-corpo">
+            <div class="ajuda-emp-sub">Pode fazer só um dos passos (ex.: só a morada) ou os dois. Em cada página que abrir: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b> e volte à app: preenche sozinha. Se não preencher, carregue em <b>Colar</b>.</div>
+            <div class="ajuda-emp-passo" id="passoSicae">
+              <span class="ajuda-emp-num">1</span>
+              <div class="ajuda-emp-txt"><b>Denominação e CAE</b><small>Registo oficial (SICAE)</small></div>
+              <button type="button" class="btn btn-accent btn-sm" onclick="consultarSICAE()">Abrir SICAE</button>
+            </div>
+            <div class="ajuda-emp-passo" id="passoRacius">
+              <span class="ajuda-emp-num">2</span>
+              <div class="ajuda-emp-txt"><b>Morada da sede</b><small>Racius (precisa da denominação)</small></div>
+              <button type="button" class="btn btn-accent btn-sm" onclick="abrirRacius()">Abrir Racius</button>
+            </div>
+            <button type="button" class="ajuda-emp-link" onclick="procurarRacius()">Abriu "Página não encontrada" ou outra empresa? Procurar na Racius pelo NIF-NIPC</button>
+            <button type="button" class="btn btn-success ajuda-emp-colar" onclick="colarDoSICAE()">📋 Colar o que copiei</button>
+            <div class="ajuda-emp-dica" style="margin-top:8px;">Não encontra a empresa?</div>
+            <button type="button" class="btn btn-neutral ajuda-emp-net" onclick="consultarNIPCOnline()">✨ Pesquisar com a IA do Google</button>
           </div>
         </details>
       </div>
@@ -2297,6 +2321,7 @@
           <input type="text" id="idade" readonly placeholder="—" />
         </div>
       </div>
+      <div id="avisoCPCJ" class="aviso-cpcj so-pessoa" style="display:none;"></div>
 
       <div class="row so-pessoa">
         <div class="field" data-cfg-field="tipoDoc">
@@ -3585,7 +3610,7 @@
         <div class="field"><label for="fichaFormOco">Data da ocorrência</label>
           <input type="date" id="fichaFormOco" onchange="atualizarNotaFichaForm()" /></div>
       </div>
-      <div class="field"><label for="fichaFormNuipc">NUIPC (opcional)</label>
+      <div class="field"><label for="fichaFormNuipc" id="fichaFormNuipcLbl">NUIPC (opcional)</label>
         <input type="text" id="fichaFormNuipc" autocomplete="off" /></div>
       <p class="form-sub" style="margin:0 0 6px;">Fica gravada no histórico como <b id="fichaFormQual"></b>. Depois pode associar, desassociar, editar ou apagar como qualquer registo.</p>
       <p id="fichaFormNota" class="lte-nota"></p>
@@ -3594,6 +3619,7 @@
         <span id="fichaFormCont" class="lte-contador"></span>
       </div>
       <div id="fichaFormPerg"></div>
+      <div id="fichaFormLembrete"></div>
       <div id="fichaFormRisco"></div>
       <div class="grid-2" style="margin-top:12px;">
         <button type="button" class="btn btn-neutral" onclick="fecharFichaForm()">Cancelar</button>
@@ -3626,6 +3652,23 @@
   </div>
 
   <!-- MODAL DE CONFIRMAÇÃO SEM CABEÇALHO DO NAVEGADOR -->
+  <div id="modalPesquisaIA" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; color:#1e3a8a;">✨ Pesquisar com a IA do Google</h3>
+      <ol class="ia-passos">
+        <li><b>Aguarde</b> uns segundos: a página do Google pode demorar a abrir.</li>
+        <li>Se o Google perguntar <b>"Continuar com esta pesquisa?"</b>, desloque o texto até ao fim e toque em <b>"Sim, continuar"</b>.</li>
+        <li>Quando aparecer a resposta: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b>.</li>
+        <li><b>Volte à aplicação</b>: os dados disponíveis são preenchidos automaticamente.</li>
+      </ol>
+      <label style="display:flex; gap:8px; align-items:center; font-size:0.82rem; color:#475569; margin:4px 0 12px;"><input type="checkbox" id="chkIaNaoMostrar" style="width:auto;" /> Não voltar a mostrar estas instruções</label>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalPesquisaIA').classList.remove('open')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="continuarPesquisaIA()">Abrir pesquisa</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalConfirmar" class="modal-bg">
     <div class="modal-card danger-border">
       <h3 id="confirmarTitulo" style="margin:0 0 8px 0; color:#b91c1c;">Confirmar ação</h3>
@@ -3899,7 +3942,8 @@
       "Desentendimentos Familiares", "Discussão", "Trânsito", "Burla", "Resistência e Coação",
       "Abuso de Confiança", "Extorsão", "Apropriação Ilegítima", "Condução sem Habilitação Legal",
       "Condução Sob o Estado de Embriaguez", "Condução ao Hospital / Morgue",
-      "Ruído de Vizinhança", "Ruído de Obras", "Injúrias", "Ameaças", "Ameaças e Injúrias"
+      "Ruído de Vizinhança", "Ruído de Obras", "Injúrias", "Ameaças", "Ameaças e Injúrias",
+      "Homicídio", "Suicídio", "Tentativa de Suicídio", "Termo de Entrega de Menor"
     ];
 
     const SITUACOES_PROF_PADRAO = [
@@ -7385,36 +7429,102 @@
     // ---------- Consulta automática no NIF.pt ----------
     const CH_NIFPT_CHAVE = 'sip_nifpt_chave';
     const CH_NIFPT_CACHE = 'sip_nifpt_cache';
-    const CH_NIFPT_ULTIMA = 'sip_nifpt_ultima';
+    const URL_FUNCAO_NIFPT = 'https://europe-west1-sip-registos.cloudfunctions.net/nifpt';
+    // Quando o preenchimento automático não dá: explica e abre o "Preencher passo a passo" (SICAE / Racius)
     function abrirPaginaNIFpt(nipc, motivo) {
-      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Na página: "Selecionar tudo" → "Copiar", e depois carregue em 📋 Colar o que copiei.';
+      document.getElementById('nipcConsultaInfo').textContent = motivo + ' Use o "Preencher passo a passo" aqui em baixo.';
       mostrarToast(motivo);
-      esperarColagem();
-      window.open(`https://www.nif.pt/${encodeURIComponent(nipc)}/`, '_blank', 'noopener');
+      abrirPassoAPasso();
     }
-    function aplicarDadosNIFpt(nipc, rec) {
-      const info = [];
+    function abrirPassoAPasso() {
+      const d = document.getElementById('ajudaEmpManual');
+      if (!d) return;
+      d.open = true;
+      setTimeout(() => { try { d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {} }, 150);
+    }
+    // Separa rua / n.º de porta / resto numa morada do NIF.pt. Números que fazem parte do nome da rua
+    // ("Estrada Regional 101", "Rua 25 de Abril", "EN 109") não são o n.º de porta.
+    function partirMoradaNIFpt(txt) {
+      const t = String(txt || '').replace(/\s+/g, ' ').trim();
+      const NUM = '(\\d+(?:\\s?-?[A-Za-z](?![A-Za-zÀ-ú\\/]))?(?:[-\\/]\\d+[A-Za-z]?)?)';
+      // 1) Com indicação explícita: "n.º 203", "nº 7A", "N° 12", "n. 5", "número 3"
+      let m = t.match(new RegExp(`^(.*?)[\\s,]*\\b(?:n\\.?\\s*[º°o]\\.?|n\\.|n[uú]mero|num\\.)\\s*${NUM}(?:\\s*[,\\-–]?\\s*(.*))?$`, 'i'));
+      if (m && m[1].trim()) return { rua: m[1].replace(/[\s,\-–]+$/, ''), porta: m[2].replace(/\s+/g, ''), resto: (m[3] || '').trim() };
+      // 2) Número logo a seguir a uma vírgula: "Rua das Flores, 12, 1º Esq"
+      m = t.match(new RegExp(`^(.*?),\\s*${NUM}(?:\\s*(?:[,\\-–]\\s*|\\s+)(.*))?$`));
+      if (m && m[1].trim() && !/^de\b/i.test(m[3] || '')) return { rua: m[1].trim(), porta: m[2].replace(/\s+/g, ''), resto: (m[3] || '').trim() };
+      // 3) Número no fim, sem vírgula ("Rua das Flores 12"), exceto número de estrada
+      m = t.match(new RegExp(`^(.*[A-Za-zÀ-ú.])\\s+${NUM}$`));
+      if (m && !/\b(estrada|nacional|regional|municipal|EN|ER|EM|IC|IP|A|lote|km)$/i.test(m[1].trim())) return { rua: m[1].trim(), porta: m[2].replace(/\s+/g, ''), resto: '' };
+      return { rua: t, porta: '', resto: '' };
+    }
+
+    // Só para a consulta automática do NIF.pt (o SICAE e a Racius têm o seu próprio preenchimento e não são alterados).
+    // Usa as funções de morada já existentes apenas para ler/escrever os campos.
+    async function aplicarDadosNIFpt(nipc, rec) {
+      const feitos = [];
       const nomeEl = document.getElementById('nome');
-      if (rec.title && !nomeEl.value.trim()) { nomeEl.value = String(rec.title).toLocaleUpperCase('pt-PT'); info.push('denominação'); }
+      if (rec.title && !nomeEl.value.trim()) { nomeEl.value = String(rec.title).toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
       const cae = [rec.cae, rec.activity].filter(Boolean).map(String).join(' — ');
       const caeEl = document.getElementById('entCae');
-      if (cae && !caeEl.value.trim()) { caeEl.value = /^\d/.test(cae) ? `Principal - ${cae}` : cae; info.push('CAE'); }
-      const ruaEl = document.getElementById('morRua');
-      if (rec.address && !ruaEl.value.trim()) { ruaEl.value = String(rec.address); info.push('morada'); }
-      const cpEl = document.getElementById('morCP');
-      if (rec.pc4 && !cpEl.value.trim()) { cpEl.value = `${rec.pc4}-${rec.pc3 || '000'}`; formatarCP('morCP'); }
-      const c = rec.contacts || {};
-      const emailEl = document.getElementById('email');
-      if (c.email && !emailEl.value.trim()) { emailEl.value = String(c.email); info.push('email'); }
-      if (c.phone) {
-        const atuais = obterContactosLista();
-        if (!atuais.length) { renderizarContactosDinamicos([String(c.phone)]); info.push('telefone'); }
+      if (cae && !caeEl.value.trim()) { caeEl.value = /^\d/.test(cae) ? `Principal - ${cae}` : cae; feitos.push('CAE'); }
+
+      // Morada da sede: rua + n.º de porta + código postal + distrito / concelho / freguesia
+      const geoNif = (rec.geo && typeof rec.geo === 'object') ? rec.geo : {};
+      const lugar = (rec.place && typeof rec.place === 'object') ? rec.place : {};
+      const endereco = String(rec.address || lugar.address || '').trim();
+      const pc4 = rec.pc4 || lugar.pc4, pc3 = rec.pc3 || lugar.pc3;
+      const cp = pc4 ? `${pc4}-${String(pc3 || '000').padStart(3, '0')}` : '';
+      const localidade = [geoNif.parish, geoNif.county, rec.city || lugar.city].filter(Boolean).join(' ');
+      let geo = null;
+      const moradaVazia = !document.getElementById('morRua').value.trim() && !lerGeo('mor', 'distrito');
+      if (moradaVazia && (endereco || cp || localidade)) {
+        try {
+          // Distrito / concelho / código postal com a função comum; rua e n.º de porta com a regra própria do NIF.pt
+          geo = await aplicarMoradaSede('', cp, localidade, String(geoNif.region || ''), feitos);
+          const pm = partirMoradaNIFpt(endereco);
+          if (pm.rua) { document.getElementById('morRua').value = arrumarRua(pm.rua); feitos.push('rua'); }
+          if (pm.porta) { document.getElementById('morPorta').value = 'N.º ' + pm.porta.toUpperCase(); feitos.push('n.º de porta'); }
+          if (pm.resto && /\d|\b(ESQ|DTO?|DIR|FRT|FTE|TRS|RC|R\/C|CV|CAVE|ANDAR|FRENTE|TR[AÁ]S|ESQUERDO|DIREITO)\b/i.test(pm.resto)) {
+            const r = pm.resto.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bTRS\b/, 'Trás').replace(/\bRC\b|\bR\/C\b/, 'R/C').replace(/\bCV\b/, 'Cave');
+            definirAndarFraçãoTexto('mor', r);
+            feitos.push('andar');
+          }
+          if (geo && geo.c && pm.resto && !lerGeo('mor', 'freguesia')) {
+            const f = freguesiaPelaPista('mor', pm.resto);
+            if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
+          }
+          if (geo && geo.c && geoNif.parish && !lerGeo('mor', 'freguesia')) {
+            const f = freguesiaPelaPista('mor', String(geoNif.parish));
+            if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
+          }
+          if (geo && geo.c && !lerGeo('mor', 'freguesia')) {
+            await escolherFreguesiaPeloCP('mor');
+            if (!lerGeo('mor', 'freguesia')) await pesquisarCodigoPostalAuto('mor', true);
+          }
+        } catch (e) { console.warn('Morada do NIF.pt não aplicada', e); }
       }
-      const extra = [rec.city, rec.status ? `Estado: ${rec.status}` : ''].filter(Boolean).join(' • ');
-      document.getElementById('nipcConsultaInfo').textContent =
-        `NIF.pt: ${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
-        (info.length ? `Preenchido: ${info.join(', ')}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
+
+      // Contactos (só se o NIF.pt os tiver)
+      const c = (rec.contacts && typeof rec.contacts === 'object') ? rec.contacts : {};
+      const emailEl = document.getElementById('email');
+      if (c.email && !emailEl.value.trim()) { emailEl.value = String(c.email); feitos.push('email'); }
+      const telefones = [c.phone, c.mobile, c.tel].filter(Boolean).map(t => String(t).replace(/\s+/g, ''));
+      if (telefones.length && !obterContactosLista().length) { renderizarContactosDinamicos([telefones[0]]); feitos.push('telefone'); }
+
       avaliarCoresObrigatorios();
+      const r = mensagemMoradaSede(feitos.filter(f => !['denominação', 'CAE', 'email', 'telefone'].includes(f)));
+      const ok = feitos.filter(f => ['denominação', 'CAE'].includes(f)).concat(r.ok, feitos.filter(f => ['email', 'telefone'].includes(f)));
+      const faltam = r.faltam.slice();
+      if (!emailEl.value.trim()) faltam.push('email (dados não disponíveis)');
+      if (!obterContactosLista().length) faltam.push('telefone (dados não disponíveis)');
+      const estadoPT = { active: 'ativa', inactive: 'inativa', closed: 'encerrada', dissolved: 'dissolvida' }[String(rec.status || '').toLowerCase()] || rec.status;
+      const extra = [rec.city, estadoPT ? `Estado: ${estadoPT}` : ''].filter(Boolean).join(' • ');
+      document.getElementById('nipcConsultaInfo').textContent =
+        `${rec.title || nipc}${extra ? ' — ' + extra : ''}. ` +
+        (feitos.length ? `Preenchido: ${juntarLista(ok)}. Confirme os dados.` : 'Os campos já estavam preenchidos (não foram alterados).');
+      if (r.faltam.length) abrirPassoAPasso();
+      mostrarResultadoColagem('Dados', ok, faltam, feitos.length ? 'Confirme se os dados estão corretos. O que faltar pode completar com o SICAE / Racius ou à mão.' : 'Os campos já estavam preenchidos, por isso não foram alterados.');
     }
     async function preencherPorNIPC() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
@@ -7427,23 +7537,40 @@
       const chave = localStorage.getItem(CH_NIFPT_CHAVE) || '';
       if (!chave) { abrirPaginaNIFpt(nipc, 'A consulta automática não está configurada.'); return; }
       if (!navigator.onLine) { mostrarToast('Sem internet. Tente mais tarde.'); return; }
-      const ultima = Number(localStorage.getItem(CH_NIFPT_ULTIMA)) || 0;
-      const espera = Math.ceil((60000 - (Date.now() - ultima)) / 1000);
-      if (espera > 0) { abrirPaginaNIFpt(nipc, `O NIF.pt só permite 1 consulta por minuto (faltam ${espera} s).`); return; }
+      const user = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;
+      if (!user) { abrirPaginaNIFpt(nipc, 'Sem sessão iniciada com internet.'); return; }
 
       const btn = document.getElementById('btnPreencherNIPC');
       btn.disabled = true; btn.textContent = '⏳ A consultar…';
-      localStorage.setItem(CH_NIFPT_ULTIMA, String(Date.now()));
       try {
+        // A consulta passa pelo servidor da app (o NIF.pt não aceita pedidos diretos do telemóvel)
+        const token = await user.getIdToken();
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 12000);
-        const resp = await fetch(`https://www.nif.pt/?json=1&q=${nipc}&key=${encodeURIComponent(chave)}`, { signal: ctrl.signal });
+        const t = setTimeout(() => ctrl.abort(), 20000);
+        const r = await fetch(URL_FUNCAO_NIFPT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ nipc }),
+          signal: ctrl.signal
+        });
         clearTimeout(t);
-        const j = await resp.json();
+        const sv = await r.json().catch(() => ({}));
+        if (!r.ok || !sv.ok) {
+          const motivos = {
+            semchave: 'O preenchimento automático não está configurado (falta a chave no painel de administração).',
+            espera: `O preenchimento automático só permite 1 pesquisa por minuto para todos (faltam ${sv.segundos || 60} s).`,
+            sessao: 'A sessão expirou. Feche e abra a aplicação com internet.',
+            conta: 'Esta conta não tem acesso à consulta.',
+            nifpt: 'O serviço de dados não respondeu.'
+          };
+          abrirPaginaNIFpt(nipc, motivos[sv.erro] || 'Não foi possível fazer a consulta automática.');
+          return;
+        }
+        const j = sv.resposta;
         const rec = j && j.records && (j.records[nipc] || j.records[Number(nipc)]);
         const semChave = /key necessary|key/i.test(String((j && j.message) || '')) || (rec && /key necessary/i.test(String(rec.title || '')));
         if (semChave) {
-          abrirPaginaNIFpt(nipc, 'O NIF.pt não aceitou a chave (confirme se foi ativada).');
+          abrirPaginaNIFpt(nipc, 'O serviço de dados não aceitou a chave (avise o administrador).');
         } else if (j && j.result === 'success' && rec && rec.title) {
           cache[nipc] = { dados: rec, quando: Date.now() };
           const chaves = Object.keys(cache);
@@ -7451,19 +7578,19 @@
           try { localStorage.setItem(CH_NIFPT_CACHE, JSON.stringify(cache)); } catch (_) {}
           aplicarDadosNIFpt(nipc, rec);
         } else if (j && j.result === 'success' && j.nif_validation === false) {
-          document.getElementById('nipcConsultaInfo').textContent = 'O NIF.pt indica que este NIF-NIPC não é válido.';
+          document.getElementById('nipcConsultaInfo').textContent = 'Este NIF-NIPC não é válido. Confirme os algarismos.';
         } else if (j && j.result === 'success') {
-          abrirPaginaNIFpt(nipc, 'O NIF.pt não tem dados desta entidade.');
+          abrirPaginaNIFpt(nipc, 'Não foram encontrados dados desta entidade.');
         } else {
           const m = String((j && j.message) || '');
           abrirPaginaNIFpt(nipc, /limit|credit/i.test(m)
-            ? 'Atingido o limite de consultas gratuitas do NIF.pt.'
-            : 'O NIF.pt não respondeu como esperado.');
+            ? 'Atingido o limite de pesquisas gratuitas de hoje.'
+            : 'O serviço de dados não respondeu como esperado.');
         }
       } catch (_) {
         abrirPaginaNIFpt(nipc, 'Não foi possível fazer a consulta automática.');
       } finally {
-        btn.disabled = false; btn.textContent = '⚡ Preencher pelo NIPC';
+        btn.disabled = false; btn.textContent = '⚡ Preencher dados automaticamente';
       }
     }
 
@@ -7484,7 +7611,82 @@
       return /CAE\s*PRINCIPAL/i.test(t) || /Firma\s*\/?\s*Denomina/i.test(t) ||
         (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(t) && /(^|\n)\s*Morada\s*(\n|$)/.test(t)) ||
         (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(t) && /Morada/.test(t)) ||
-        /NIF:\s*\d{9}\s+\d{4}-\d{3}/.test(String(t).replace(/\s+/g, ' '));
+        /NIF:\s*\d{9}\s+\d{4}-\d{3}/.test(String(t).replace(/\s+/g, ' ')) ||
+        textoDaIA(t);
+    }
+    // ---------- Resposta do Modo IA do Google (formato pedido na pergunta) ----------
+    const IA_CAMPOS = [['Denominação', 'den'], ['NIF', 'nif'], ['Rua', 'rua'], ['N.º de porta', 'porta'], ['Andar', 'andar'], ['Código postal', 'cp'],
+      ['Freguesia', 'freg'], ['Concelho', 'conc'], ['Distrito', 'dist'], ['CAE', 'cae'], ['Atividade', 'ativ'], ['Telefone', 'tel'], ['Email', 'email']];
+    function textoDaIA(t) {
+      return /N\.?\s*[º°o]?\s*de\s+porta\s*\**\s*:/i.test(t) && /C[óo]digo\s+postal\s*\**\s*:/i.test(t) && /Concelho\s*\**\s*:/i.test(t);
+    }
+    function lerRespostaIA(texto) {
+      const linhas = String(texto).replace(/\r/g, '').split(/\n|\s\|\s/).map(l => l.replace(/^[\s*\-•·]+/, '').replace(/\*\*/g, '').trim()).filter(Boolean);
+      const vazio = v => !v || /^[…\.\s?-]*$/.test(v) || /n[ãa]o\s+(dispon|encontrad|indicad|identific|sei)|desconhecid|^n\/?d$|^n\/?a$/i.test(v);
+      const r = {};
+      IA_CAMPOS.forEach(([rot, k]) => {
+        const re = new RegExp('^' + rot.replace(/\./g, '\\.?').replace(/º/g, '[º°o]?').replace(/ó/g, '[óo]').replace(/ç/g, '[çc]').replace(/ã/g, '[ãa]').replace(/\s+/g, '\\s*') + '\\s*:\\s*(.*)$', 'i');
+        // A última ocorrência é a resposta (a primeira pode ser a própria pergunta)
+        for (const l of linhas) { const m = l.match(re); if (m && !vazio(m[1].trim())) r[k] = m[1].trim().replace(/[.;]+$/, ''); }
+      });
+      return r;
+    }
+    async function colarRespostaIA(texto, info) {
+      const r = lerRespostaIA(texto);
+      const nifEl = document.getElementById('nif');
+      const atual = nifEl.value.replace(/\D/g, '');
+      const nifIA = String(r.nif || '').replace(/\D/g, '');
+      if (nifIA.length === 9 && atual.length === 9 && nifIA !== atual) {
+        info(`Atenção: a resposta da IA é de outra empresa (NIF ${nifIA}). Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      const nomeEl = document.getElementById('nome');
+      if (r.den && !nomeEl.value.trim()) { nomeEl.value = r.den.toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
+      if (nifIA.length === 9 && !atual) { nifEl.value = nifIA; validarNIF(); feitos.push('NIF-NIPC'); }
+      const caeEl = document.getElementById('entCae');
+      const codCae = (String(r.cae || '').match(/\d{5}/) || [''])[0];
+      if ((codCae || r.ativ) && !caeEl.value.trim()) { caeEl.value = codCae ? `Principal - ${codCae}${r.ativ ? ' — ' + r.ativ : ''}` : r.ativ; feitos.push('CAE'); }
+
+      let geo = null;
+      if (!document.getElementById('morRua').value.trim() && !lerGeo('mor', 'distrito')) {
+        const cp = (String(r.cp || '').match(/\d{4}\s*-\s*\d{3}/) || [''])[0].replace(/\s+/g, '');
+        geo = await aplicarMoradaSede('', cp, [r.freg, r.conc].filter(Boolean).join(' '), r.dist || '', feitos);
+        if (r.rua) {
+          const pm = partirMoradaNIFpt(r.rua);
+          document.getElementById('morRua').value = arrumarRua(pm.rua || r.rua); feitos.push('rua');
+          const porta = (String(r.porta || '').match(/\d+\s*-?\s*[A-Za-z]?(?:[-\/]\d+)?/) || [''])[0].replace(/\s+/g, '') || pm.porta;
+          if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
+          else if (/s\/?n|sem\s+n/i.test(r.porta || '')) { document.getElementById('morPorta').value = 's/n'; feitos.push('n.º de porta'); }
+        }
+        if (r.andar) {
+          const a = r.andar.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bRC\b|\bR\/C\b/, 'R/C');
+          definirAndarFraçãoTexto('mor', a); feitos.push('andar');
+        }
+        if (geo && geo.c && r.freg && !lerGeo('mor', 'freguesia')) {
+          const f = freguesiaPelaPista('mor', r.freg);
+          if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
+        }
+        if (geo && geo.c && !lerGeo('mor', 'freguesia')) {
+          await escolherFreguesiaPeloCP('mor');
+          if (!lerGeo('mor', 'freguesia')) await pesquisarCodigoPostalAuto('mor', true);
+        }
+      }
+      const emailEl = document.getElementById('email');
+      const email = (String(r.email || '').match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [''])[0];
+      if (email && !emailEl.value.trim()) { emailEl.value = email; feitos.push('email'); }
+      const tel = (String(r.tel || '').match(/\+?\d[\d\s]{8,}\d/) || [''])[0].replace(/\s+/g, '');
+      if (tel && !obterContactosLista().length) { renderizarContactosDinamicos([tel]); feitos.push('telefone'); }
+
+      avaliarCoresObrigatorios();
+      if (!feitos.length) { info('Não encontrei dados para preencher na resposta da IA (ou os campos já estavam preenchidos).'); return; }
+      const rm = mensagemMoradaSede(feitos.filter(f => !['denominação', 'NIF-NIPC', 'CAE', 'email', 'telefone'].includes(f)));
+      const ok = feitos.filter(f => ['denominação', 'NIF-NIPC', 'CAE'].includes(f)).concat(rm.ok, feitos.filter(f => ['email', 'telefone'].includes(f)));
+      const faltam = rm.faltam.slice();
+      if (!emailEl.value.trim()) faltam.push('email (dados não disponíveis)');
+      if (!obterContactosLista().length) faltam.push('telefone (dados não disponíveis)');
+      document.getElementById('nipcConsultaInfo').textContent = `Preenchido com a pesquisa: ${juntarLista(ok)}. Confirme os dados.`;
+      mostrarResultadoColagem('Dados', ok, faltam, 'Confirme com atenção: a IA pode enganar-se.');
     }
     async function tentarColagemAutomatica() {
       if (!esperaColagemAte || Date.now() > esperaColagemAte) return;
@@ -7512,6 +7714,9 @@
       if (textoReconhecido(texto)) ultimoTextoColado = texto;
       const t = String(texto || '').replace(/\s+/g, ' ').trim();
       if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, Racius, NIF.pt ou Empresite.'); return; }
+
+      // Resposta do Modo IA do Google (formato próprio, pedido pela app)
+      if (textoDaIA(texto)) { await colarRespostaIA(String(texto), info); return; }
 
       // Página da Racius (NIF completo, morada e CAE)
       if (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(texto) && /(^|\n)\s*Morada\s*(\n|$)/.test(texto) && !/Endere[çc]o e contato/i.test(texto)) {
@@ -8065,8 +8270,28 @@
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       const nome = (document.getElementById('nome').value || '').trim();
       if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
-      const termo = nipc ? `NIPC ${nipc}` : `"${nome}" NIPC`;
-      window.open(`https://www.google.com/search?q=${encodeURIComponent(termo)}`, '_blank', 'noopener');
+      let saltar = false;
+      try { saltar = localStorage.getItem('sip_ia_instrucoes_vistas') === '1'; } catch (_) {}
+      if (saltar) { abrirPesquisaIA(); return; }
+      document.getElementById('chkIaNaoMostrar').checked = false;
+      document.getElementById('modalPesquisaIA').classList.add('open');
+    }
+    function continuarPesquisaIA() {
+      if (document.getElementById('chkIaNaoMostrar').checked) { try { localStorage.setItem('sip_ia_instrucoes_vistas', '1'); } catch (_) {} }
+      document.getElementById('modalPesquisaIA').classList.remove('open');
+      abrirPesquisaIA();
+    }
+    function abrirPesquisaIA() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
+      // Abre o Modo IA do Google (Gemini) já com a pergunta feita
+      const quem = [nome ? `"${nome}"` : '', nipc ? `NIF/NIPC ${nipc}` : ''].filter(Boolean).join(', ');
+      const pergunta = `Empresa portuguesa ${quem}. Responde só com estas linhas, sem mais texto (escreve "não disponível" se não souberes): ` +
+        IA_CAMPOS.map(c => `${c[0]}: …`).join(' | ');
+      document.getElementById('nipcConsultaInfo').textContent = 'Na resposta da IA: toque sem largar no texto → "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha. Se não preencher, carregue em 📋 Colar o que copiei.';
+      esperarColagem();
+      window.open(`https://www.google.com/search?udm=50&q=${encodeURIComponent(pergunta)}`, '_blank', 'noopener');
     }
 
     // Escolher uma pessoa já identificada para representante
@@ -9364,7 +9589,8 @@
     FORMULARIOS.lte.padrao = [
             {
                     "texto": "O menor vive com",
-                    "tipo": "texto"
+                    "tipo": "multipla",
+                    "opcoes": ["Pai", "Mãe", "Outros"]
             },
             {
                     "texto": "I) Antecedentes (sob a forma de indícios ou delitos já comprovados)",
@@ -9374,6 +9600,7 @@
                             "Envolvimento anterior em 1 a 2 situações delituosas",
                             "Envolvimento anterior em 3 ou mais situações delituosas"
                     ],
+                    "npp": [0, 2, 4],
                     "fontes": false,
                     "obs": true
             },
@@ -9456,7 +9683,7 @@
             }
     ];
     FORMULARIOS.rvd.padrao = [];
-    const TIPOS_RESPOSTA = { simnao: 'Sim / Não', simnaons: 'Sim / Não / NS-NR', escolha: 'Escolha de uma opção', texto: 'Texto livre' };
+    const TIPOS_RESPOSTA = { simnao: 'Sim / Não', simnaons: 'Sim / Não / NS-NR', escolha: 'Escolha de uma opção', multipla: 'Várias opções (caixas)', texto: 'Texto livre' };
     // Não numera as perguntas que já trazem número próprio (ex.: "II) Integração escolar")
     function numeroPergunta(i, texto) { return /^\s*([IVXLC]+|\d+)\s*[).]/i.test(texto || '') ? '' : `${i + 1}. `; }
     function tipoValido(t) { return TIPOS_RESPOSTA[t] ? t : 'simnao'; }
@@ -9478,6 +9705,16 @@
       if (!c.iniciado) {
         if (!c.perguntas.length) c.perguntas = JSON.parse(JSON.stringify(FORMULARIOS[f].padrao || []));
         c.iniciado = true;
+        salvarCfg();
+      }
+      // Ficha LTE: "O menor vive com" passa a caixas (Pai / Mãe / Outros) e os antecedentes passam a ter campos NPP
+      if (f === 'lte' && !c.atualizadoNPP) {
+        c.perguntas.forEach(q => {
+          if (/^o menor vive com/i.test(q.texto || '') && tipoValido(q.tipo) === 'texto') { q.tipo = 'multipla'; q.opcoes = ['Pai', 'Mãe', 'Outros']; }
+          if (/^I\)\s*Antecedentes/.test(q.texto || '') && Array.isArray(q.opcoes) && !Array.isArray(q.npp))
+            q.npp = q.opcoes.map(o => /3 ou mais/i.test(o) ? 4 : (/1 a 2/i.test(o) ? 2 : 0));
+        });
+        c.atualizadoNPP = true;
         salvarCfg();
       }
       if (FORMULARIOS[f].risco && (!c.limiares || typeof c.limiares !== 'object')) c.limiares = { medio: 4, elevado: 8 };
@@ -9553,6 +9790,17 @@
         const inp = div.querySelector('textarea.form-resp');
         const x = { p: div.dataset.p, tipo: div.dataset.tipo, r: sel ? sel.dataset.v : (inp ? inp.value.trim() : '') };
         if (div.dataset.opcoes) { try { x.opcoes = JSON.parse(div.dataset.opcoes); } catch (_) {} }
+        if (div.dataset.tipo === 'multipla') {
+          x.marcadas = Array.from(div.querySelectorAll('.form-caixas input:checked')).map(c => c.value);
+          const ou = div.querySelector('input.form-outros');
+          x.outros = ou && x.marcadas.some(eOpcaoOutros) ? ou.value.trim() : '';
+          x.r = x.marcadas.map(m => eOpcaoOutros(m) && x.outros ? `${m} (${x.outros})` : m).join(', ');
+        }
+        if (div.dataset.npp) {
+          try { x.npp = JSON.parse(div.dataset.npp); } catch (_) {}
+          const nb = sel && sel.parentElement.parentElement.querySelector(`.form-npp[data-op="${CSS.escape(sel.dataset.v)}"]`);
+          if (nb) x.npps = Array.from(nb.querySelectorAll('input')).map(i => i.value.trim()).filter(Boolean);
+        }
         const fo = div.querySelector('textarea.form-fontes'), ob = div.querySelector('textarea.form-obs');
         if (fo) { x.temFontes = true; x.fontes = fo.value.trim(); }
         if (ob) { x.temObs = true; x.obs = ob.value.trim(); }
@@ -9581,12 +9829,28 @@
         const opcoes = Array.isArray(q.opcoes) ? q.opcoes.filter(Boolean) : [];
         let corpo;
         if (tipo === 'texto') corpo = `<textarea class="form-resp" rows="2" oninput="atualizarContadoresForm()" placeholder="Resposta">${escaparHtml(v)}</textarea>`;
-        else if (tipo === 'escolha') corpo = `<div class="form-opcoes">${opcoes.map(o => bot(o, 'sel-esc')).join('')}</div>`;
+        else if (tipo === 'escolha') {
+          const npp = Array.isArray(q.npp) ? q.npp : [];
+          corpo = `<div class="form-opcoes">${opcoes.map((o, k) => {
+            const n = Number(npp[k]) || 0;
+            if (!n) return bot(o, 'sel-esc');
+            const ja = v === o && Array.isArray(ant.npps) ? ant.npps : [];
+            return bot(o, 'sel-esc') + `<div class="form-npp" data-op="${escaparHtml(o)}" data-min="${n}" style="${v === o ? '' : 'display:none;'}">${camposNPP(Math.max(n, ja.length), ja, k === opcoes.length - 1 || /ou mais/i.test(o))}</div>`;
+          }).join('')}</div>`;
+        }
+        else if (tipo === 'multipla') {
+          const marc = Array.isArray(ant.marcadas) ? ant.marcadas : [];
+          const temOutros = marc.some(eOpcaoOutros);
+          corpo = `<div class="form-caixas">${opcoes.map(o => `<label><input type="checkbox" value="${escaparHtml(o)}" ${marc.includes(o) ? 'checked' : ''} onchange="mudarCaixaForm(this)"> ${escaparHtml(o)}</label>`).join('')}</div>` +
+            (opcoes.some(eOpcaoOutros) ? `<div class="form-outros-box" style="${temOutros ? '' : 'display:none;'}"><label class="form-extra-lbl">Quem?</label><input type="text" class="form-outros" value="${escaparHtml(ant.outros || '')}" placeholder="Ex.: avós, tios, instituição" oninput="atualizarContadoresForm()"></div>` : '');
+          if (!marc.length && v && !ant.marcadas) corpo += `<div class="form-sub">Resposta anterior: ${escaparHtml(v)}</div>`;
+        }
         else corpo = `<div class="lte-sn${tipo === 'simnaons' ? ' tres' : ''}">${bot('Sim', 'sel-sim')}${bot('Não', 'sel-nao')}${tipo === 'simnaons' ? bot('NS/NR', 'sel-ns') : ''}</div>`;
         if (q.fontes) corpo += `<label class="form-extra-lbl">Fontes</label><textarea class="form-fontes" rows="2">${escaparHtml(ant.fontes || '')}</textarea>`;
         if (q.obs) corpo += `<label class="form-extra-lbl">Observações</label><textarea class="form-obs" rows="2">${escaparHtml(ant.obs || '')}</textarea>`;
         const extra = (risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '') +
-          (tipo === 'escolha' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '');
+          (tipo === 'escolha' || tipo === 'multipla' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '') +
+          (tipo === 'escolha' && Array.isArray(q.npp) && q.npp.some(Number) ? ` data-npp="${escaparHtml(JSON.stringify(q.npp))}"` : '');
         return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}" data-obrig="${q.opcional ? 0 : 1}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.opcional ? '' : '<span class="form-obrig"> *</span>'}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
       }).join('');
       atualizarContadoresForm();
@@ -9595,6 +9859,32 @@
       const ja = btn.classList.contains(btn.dataset.cls);
       btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao', 'sel-ns', 'sel-esc'));
       if (!ja) btn.classList.add(btn.dataset.cls);   // tocar outra vez apaga a resposta
+      // Campos NPP só aparecem debaixo da opção escolhida
+      btn.parentElement.querySelectorAll('.form-npp').forEach(b => { b.style.display = !ja && b.dataset.op === btn.dataset.v ? '' : 'none'; });
+      atualizarContadoresForm();
+    }
+    function eOpcaoOutros(o) { return /^outr[oa]s?\b/i.test(String(o || '').trim()); }
+    function camposNPP(n, valores, podeMais) {
+      let h = '<span class="form-npp-lbl">NPP n.º</span>';
+      for (let i = 0; i < n; i++) h += `<input type="text" inputmode="numeric" placeholder="NPP n.º ${i + 1}" value="${escaparHtml(valores[i] || '')}" oninput="atualizarContadoresForm()">`;
+      if (podeMais) h += '<button type="button" class="form-npp-mais" onclick="maisCampoNPP(this)">➕ Mais um NPP</button>';
+      return h;
+    }
+    function maisCampoNPP(btn) {
+      const box = btn.parentElement, n = box.querySelectorAll('input').length + 1;
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.inputMode = 'numeric'; inp.placeholder = `NPP n.º ${n}`;
+      inp.oninput = atualizarContadoresForm;
+      box.insertBefore(inp, btn);
+      inp.focus();
+    }
+    function mudarCaixaForm(cx) {
+      const div = cx.closest('.lte-pergunta'), box = div.querySelector('.form-outros-box');
+      if (box) {
+        const on = Array.from(div.querySelectorAll('.form-caixas input:checked')).some(c => eOpcaoOutros(c.value));
+        box.style.display = on ? '' : 'none';
+        if (on && cx.checked && eOpcaoOutros(cx.value)) box.querySelector('input').focus();
+      }
       atualizarContadoresForm();
     }
     // Nível de risco: soma dos pontos das respostas "Sim"; uma pergunta crítica com "Sim" dá logo risco Elevado
@@ -9625,6 +9915,25 @@
       const F = FORMULARIOS[f];
       return `--form-cor:${F.cor}; --form-claro:${F.claro}; --form-borda:${F.borda}; --form-vivo:${F.vivo};`;
     }
+    const HTML_LEMBRETE_LTE = `<div class="lembrete-lte"><b>📌 Lembrete</b><ul>
+      <li>Contactar os Pais ou Encarregados de Educação do menor.</li>
+      <li>Elaborar o Termo de Entrega de Menor.</li>
+      <li>Elaborar a Ficha de Sinalização CPCJ da área de residência do menor.</li>
+      <li>Enviar a comunicação por email à CPCJ.</li></ul></div>`;
+    // Menor de 18 anos como suspeito, vítima ou lesado/ofendido: lembrar a sinalização à CPCJ
+    const QUALIDADES_CPCJ = ['Suspeito', 'Vítima', 'Lesado/Ofendido'];
+    function atualizarAvisoCPCJ() {
+      const el = document.getElementById('avisoCPCJ');
+      if (!el) return;
+      const d = dadosFormAtual();
+      const idade = idadeNaData(d.nasc, d.oco || obterDataHojeISO());
+      const mostrar = tipoIntervenienteAtual === 'pessoa' && idade !== null && idade >= 0 && idade < 18 && QUALIDADES_CPCJ.includes(d.qualidade);
+      el.style.display = mostrar ? '' : 'none';
+      if (mostrar) el.innerHTML = `<b>⚠️ Menor com ${idade} anos (${d.qualidade})</b>
+        <div>Tem de ser elaborada a <b>Ficha de Sinalização CPCJ da área de residência do menor</b> e enviada a comunicação por email à CPCJ.</div>
+        <div>Contactar os Pais ou Encarregados de Educação do menor.</div>` +
+        (d.qualidade === 'Suspeito' && estadoIdadeLTE(d.nasc, d.oco).dentro ? `<div>Menor dos 12 aos 16 anos (LTE): elaborar o <b>Termo de Entrega de Menor</b>.</div>` : '');
+    }
     function montarCartoesForm() {
       const box = document.getElementById('cartoesFormularios');
       if (!box) return;
@@ -9640,6 +9949,7 @@
             <p id="formNota_${f}" class="lte-nota"></p>
             <div id="formPerg_${f}"></div>
             ${F.risco ? `<div id="formRisco_${f}"></div>` : ''}
+            ${f === 'lte' ? HTML_LEMBRETE_LTE : ''}
             <button type="button" id="btnFecharForm_${f}" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharFormManual('${f}')">Fechar ficha ${F.curto}</button>
           </div>
         </div>
@@ -9651,6 +9961,7 @@
       return !!c && c.style.display !== 'none';
     }
     function atualizarCartoesForm() {
+      atualizarAvisoCPCJ();
       if (!document.getElementById('cardForm_lte')) return;
       const pessoa = tipoIntervenienteAtual === 'pessoa';
       const dados = dadosFormAtual();
@@ -9705,7 +10016,7 @@
         const resp = r && Array.isArray(r[f]) ? r[f] : null;
         if (resp && resp.length) {
           // Ao editar: as perguntas tal como foram gravadas, mais as novas que entretanto foram acrescentadas
-          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, fontes: !!x.temFontes, obs: !!x.temObs }));
+          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, npp: x.npp, fontes: !!x.temFontes, obs: !!x.temObs }));
           const novas = cfgForm(f).perguntas.filter(q => !doRegisto.some(d => d.texto === q.texto));
           estadoForm[f].perguntasRegisto = doRegisto.concat(novas);
           renderizarPerguntasForm(f, resp, 'formPerg_' + f, estadoForm[f].perguntasRegisto);
@@ -9721,6 +10032,7 @@
       return Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).filter(div => {
         if (div.dataset.obrig === '0') return false;
         if (div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao, .lte-sn button.sel-ns, .form-opcoes button.sel-esc')) return false;
+        if (div.querySelector('.form-caixas input:checked')) return false;
         const t = div.querySelector('textarea.form-resp');
         return !(t && t.value.trim());
       }).map(div => div.dataset.p);
@@ -9789,18 +10101,21 @@
         if (rk) linhas.push(`    Nível de risco: ${rk.nivel.toLocaleUpperCase('pt-PT')} (${rk.pontos} ponto(s)${rk.critica ? ', pergunta crítica com "Sim"' : ''})`);
         r[f].forEach((x, i) => {
           linhas.push(`    ${numeroPergunta(i, x.p)}${x.p} — ${x.r || '(sem resposta)'}`);
+          if (x.npps && x.npps.length) linhas.push(`       ${textoNPPs(x.npps)}`);
           if (x.fontes) linhas.push(`       Fontes: ${x.fontes}`);
           if (x.obs) linhas.push(`       Observações: ${x.obs}`);
         });
       });
       return linhas;
     }
+    function textoNPPs(l) { return l.length === 1 ? `NPP n.º ${l[0]}` : (l.length === 2 ? `NPP n.º ${l[0]} e NPP n.º ${l[1]}` : `NPP n.ºs ${l.join('; ')}`); }
     function htmlHistoricoForms(r) {
       return IDS_FORM.map(f => {
         if (!Array.isArray(r[f]) || !r[f].length) return '';
         const F = FORMULARIOS[f], rk = r[f + 'Risco'];
         return `<div class="hist-linha"><span class="hist-pergunta">${F.icone} ${F.nome}:</span> ${rk ? `<b style="color:${NIVEIS_RISCO[rk.nivel]};">Risco ${rk.nivel} (${rk.pontos} ponto(s))</b>` : ''}</div>` +
           r[f].map((x, i) => linhaHist(`${numeroPergunta(i, x.p)}${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)') +
+            (x.npps && x.npps.length ? `<br><i>${escaparHtml(textoNPPs(x.npps))}</i>` : '') +
             (x.fontes ? `<br><i>Fontes:</i> ${escaparHtml(x.fontes)}` : '') + (x.obs ? `<br><i>Observações:</i> ${escaparHtml(x.obs)}` : ''))).join('');
       }).join('');
     }
@@ -9824,6 +10139,8 @@
       document.getElementById('fichaFormTitulo').textContent = `${F.icone} Ficha ${F.curto} — ${F.nome}`;
       document.getElementById('fichaFormNomeLbl').textContent = f === 'lte' ? 'Nome do menor' : 'Nome da vítima';
       document.getElementById('fichaFormQual').textContent = F.qualidade;
+      // Menores de 16 anos (LTE) não têm NUIPC, só NPP
+      document.getElementById('fichaFormNuipcLbl').textContent = f === 'lte' ? 'NPP (opcional)' : 'NUIPC (opcional)';
       ['fichaFormNome', 'fichaFormNasc', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('fichaFormOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
       // Pessoas já registadas neste telemóvel a quem a ficha se aplica
@@ -9835,6 +10152,7 @@
         }).join('') + `<div class="form-sub" style="margin-top:10px;">Ou preencha só a ficha:</div>`
         : '';
       renderizarPerguntasForm(f, [], 'fichaFormPerg', cfgForm(f).perguntas);
+      document.getElementById('fichaFormLembrete').innerHTML = f === 'lte' ? HTML_LEMBRETE_LTE : '';
       atualizarNotaFichaForm();
       document.getElementById('modalFichaForm').classList.add('open');
     }
@@ -9878,10 +10196,11 @@
         id: Date.now(), tipoRegisto: 'civil', tipoInterveniente: 'pessoa', grupoOcorrenciaId: null,
         dataISO: oco, dataPT: formatarDataPT(oco), horaPT: new Date().toTimeString().slice(0, 5),
         tituloOcorrencia: f === 'rvd' ? 'Violência Doméstica' : '',
-        detido: false, nuipc: document.getElementById('fichaFormNuipc').value.trim(), dataOcorrencia: oco,
+        detido: false, nuipc: '', dataOcorrencia: oco,
         qualidade: F.qualidade, nome, dataNasc: nasc, idade: idade !== null && idade >= 0 ? `${idade} anos` : '',
         contactos: [], fotosDoc: [], audios: [], extras: {}
       };
+      d[f === 'lte' ? 'npp' : 'nuipc'] = document.getElementById('fichaFormNuipc').value.trim();
       d[f] = resp;
       if (F.risco) d[f + 'Risco'] = calcularRiscoForm(f, resp);
       registos.unshift(d);
@@ -9910,7 +10229,7 @@
         <div class="lte-cfg-item">
           <div>
             <textarea rows="2" onchange="editarPerguntaForm(${i}, 'texto', this.value)">${escaparHtml(q.texto)}</textarea>
-            ${tipoValido(q.tipo) === 'escolha' ? `<label style="font-size:0.75rem; color:#64748b;">Opções (uma por linha)</label><textarea rows="3" onchange="editarPerguntaForm(${i}, 'opcoes', this.value)">${escaparHtml((q.opcoes || []).join('\n'))}</textarea>` : ''}
+            ${['escolha', 'multipla'].includes(tipoValido(q.tipo)) ? `<label style="font-size:0.75rem; color:#64748b;">Opções (uma por linha)</label><textarea rows="3" onchange="editarPerguntaForm(${i}, 'opcoes', this.value)">${escaparHtml((q.opcoes || []).join('\n'))}</textarea>` : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center;">
               <select onchange="editarPerguntaForm(${i}, 'tipo', this.value)">
                 ${Object.entries(TIPOS_RESPOSTA).map(([k, n]) => `<option value="${k}" ${tipoValido(q.tipo) === k ? 'selected' : ''}>${n}</option>`).join('')}
@@ -9943,7 +10262,7 @@
       let linhas = t.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\-–]\s*/, '').trim()).filter(Boolean);
       if (!linhas.length) { mostrarToast('Escreva a pergunta.'); return; }
       const opcoes = document.getElementById('formCfgOpcoes').value.split('\n').map(x => x.trim()).filter(Boolean);
-      if (tipo === 'escolha') {
+      if (tipo === 'escolha' || tipo === 'multipla') {
         if (opcoes.length < 2) { mostrarToast('Escreva pelo menos 2 opções (uma por linha).'); return; }
         linhas = [linhas.join(' ')];
       }
@@ -9952,7 +10271,7 @@
       linhas.forEach(l => {
         if (c.perguntas.some(q => q.texto === l)) return;
         const q = { texto: l, tipo };
-        if (tipo === 'escolha') q.opcoes = opcoes;
+        if (tipo === 'escolha' || tipo === 'multipla') q.opcoes = opcoes;
         if (comFontes) q.fontes = true;
         if (comObs) q.obs = true;
         if (FORMULARIOS[f].risco) q.peso = peso;
@@ -9971,7 +10290,11 @@
       else if (campo === 'fontes') q.fontes = !!valor;
       else if (campo === 'obrigatoria') { if (valor) delete q.opcional; else q.opcional = true; }
       else if (campo === 'obs') q.obs = !!valor;
-      else if (campo === 'opcoes') q.opcoes = String(valor || '').split('\n').map(x => x.trim()).filter(Boolean);
+      else if (campo === 'opcoes') {
+        const antigas = q.opcoes || [], npp = q.npp;
+        q.opcoes = String(valor || '').split('\n').map(x => x.trim()).filter(Boolean);
+        if (Array.isArray(npp)) q.npp = q.opcoes.map((o, k) => Number(npp[antigas.indexOf(o)] ?? npp[k]) || 0);
+      }
       else q.tipo = valor;
       guardarPerguntasForm(campo === 'texto' ? 'Pergunta alterada.' : '');
     }
@@ -9989,7 +10312,7 @@
       });
     }
     function aoMudarTipoNovaPergunta() {
-      document.getElementById('formCfgOpcoesBox').style.display = document.getElementById('formCfgTipo').value === 'escolha' ? '' : 'none';
+      document.getElementById('formCfgOpcoesBox').style.display = ['escolha', 'multipla'].includes(document.getElementById('formCfgTipo').value) ? '' : 'none';
     }
     function reporPerguntasForm() {
       const f = formCfgSel(), F = FORMULARIOS[f];
@@ -15652,7 +15975,9 @@
     // Os registos das identificações NUNCA saem do telemóvel — a nuvem guarda
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
-    const VERSAO_APP = '2.1.0';
+    const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
+    const ATUALIZACAO_APP = 71;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
       'Botão 🌐 Língua na Identificação: campos traduzidos em 16 línguas e 🔊 para fazer a pergunta à pessoa na língua dela.',
@@ -16005,7 +16330,7 @@
       }
       const cfgRemota = cfgSnap && cfgSnap.exists ? cfgSnap.data() : {};
       try {
-        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', String(cfgRemota.nifptChave));
+        if (cfgRemota.nifptChave) localStorage.setItem('sip_nifpt_chave', '1');
         else localStorage.removeItem('sip_nifpt_chave');
         if (cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', String(cfgRemota.tradChave));
         else localStorage.removeItem('sip_trad_chave');
@@ -16038,9 +16363,9 @@
         return;
       }
       const ultimo = (loc && loc.uid === user.uid && loc.ultimoAcessoEnviado) || 0;
-      if (Object.keys(atualizacao).length || Date.now() - ultimo > 30 * 60 * 1000 || (loc && loc.versao !== VERSAO_APP)) {
+      if (Object.keys(atualizacao).length || Date.now() - ultimo > 30 * 60 * 1000 || (loc && loc.versao !== VERSAO_COMPLETA)) {
         atualizacao.ultimoAcesso = ts();
-        atualizacao.versao = VERSAO_APP;
+        atualizacao.versao = VERSAO_COMPLETA;
         try { await fbDb.doc('utilizadores/' + user.uid).update(atualizacao); } catch (e) { console.warn('Não foi possível registar o acesso', e); }
       }
 
@@ -16053,7 +16378,7 @@
         diasOffline: Number(cfgRemota.diasOffline) || DIAS_OFFLINE_PADRAO,
         trocarPasse: p.trocarPasse === true,
         ultimoAcessoEnviado: atualizacao.ultimoAcesso ? Date.now() : ultimo,
-        versao: VERSAO_APP
+        versao: VERSAO_COMPLETA
       };
       gravarJSONLocal(CH_ACESSO, acessoAtual);
 
@@ -16089,7 +16414,7 @@
     function atualizarCartaoConta() {
       el('contaNome').textContent = (acessoAtual && acessoAtual.nome) || '—';
       el('contaUtilizador').textContent = (acessoAtual && acessoAtual.utilizador) || '—';
-      el('contaVersao').textContent = `${VERSAO_APP} (${DATA_VERSAO})`;
+      el('contaVersao').textContent = `${VERSAO_APP} (${DATA_VERSAO}) · atualização ${ATUALIZACAO_APP}`;
       el('btnAbrirAdmin').style.display = acessoAtual && acessoAtual.admin ? 'block' : 'none';
       atualizarLinhaBiometria();
     }
@@ -16257,6 +16582,8 @@
       try {
         const email = await emailParaEntrar(u);
         await fbAuth.signInWithEmailAndPassword(email, pw);
+        // Acabou de escrever a palavra-passe: não pede logo também a impressão digital
+        marcarSessaoBio();
         // onAuthStateChanged trata do resto
       } catch (e) {
         erroAcesso(mensagemErroAuth(e));
@@ -16355,7 +16682,8 @@
     }
     async function terminarSessao() {
       apagarLocal(CH_ACESSO);
-      apagarLocal(CH_BIO);
+      // A preferência da impressão digital / rosto fica guardada: depois de entrar outra vez com
+      // utilizador e palavra-passe, volta a valer (só para a mesma conta).
       acessoAtual = null;
       try { if (fbAuth) await fbAuth.signOut(); } catch (_) {}
       ecraEntrar();
@@ -16436,7 +16764,7 @@
         const doc = {
           uid: acessoAtual.uid, nome: acessoAtual.nome || '', utilizador: acessoAtual.utilizador || '',
           tipo: tipoSugestao, texto: texto.slice(0, 4000), estado: 'nova', resposta: '',
-          versao: VERSAO_APP, dispositivo: descricaoDispositivo(), criadoEm: ts(), vistaPeloAutor: true
+          versao: VERSAO_COMPLETA, dispositivo: descricaoDispositivo(), criadoEm: ts(), vistaPeloAutor: true
         };
         if (imagemSugestao) doc.imagem = imagemSugestao;
         await comLimite(fbDb.collection('sugestoes').add(doc), 20000);
@@ -16604,7 +16932,7 @@
             </div>
             <div class="admin-sub">📱 ${c.dispositivo ? escaparHtml(c.dispositivoInfo || 'Telemóvel associado') : 'Nenhum telemóvel associado'}</div>
             <div class="admin-sub">Ativada: ${dataHora(c.ativadoEm)} · Último acesso: ${dataHora(c.ultimoAcesso)}${c.versao ? ' · v' + escaparHtml(c.versao) : ''}</div>
-            ${c.versao && c.versao !== VERSAO_APP ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao)}; a atual é ${VERSAO_APP}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
+            ${c.versao && c.versao !== VERSAO_COMPLETA ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao)}; a atual é ${VERSAO_COMPLETA}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${eu ? '' : `<div class="admin-acoes">
@@ -16982,7 +17310,7 @@
             </div>
             <div id="usoTradBox" class="admin-sub" style="margin-top:10px;">A carregar o uso deste mês…</div>
           </div>
-          <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO})</div>`;
+          <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO}) · atualização ${ATUALIZACAO_APP}</div>`;
         carregarUsoTraducao();
       } catch (e) { adminErro(e); }
     }
@@ -17001,7 +17329,7 @@
     function guardarChaveNifpt() {
       const k = el('cfgNifptChave').value.trim();
       if (!/^[A-Za-z0-9]{16,64}$/.test(k)) { mostrarToast('A chave não parece correta.'); return; }
-      try { localStorage.setItem('sip_nifpt_chave', k); } catch (_) {}
+      try { localStorage.setItem('sip_nifpt_chave', '1'); } catch (_) {}
       guardarConfigGeral({ nifptChave: k }, 'Chave do NIF.pt guardada.');
     }
     function removerChaveNifpt() {
