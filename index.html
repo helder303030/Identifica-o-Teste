@@ -3352,6 +3352,7 @@
             <option value="Polícia Marítima">Polícia Marítima</option>
             <option value="Guarda Prisional">Guarda Prisional</option>
             <option value="Polícia Municipal">Polícia Municipal</option>
+            <option value="Polícia Municipal (Lisboa / Porto)">Polícia Municipal de Lisboa / Porto</option>
             <option value="Polícia Florestal">Polícia Florestal (Guarda Florestal)</option>
             <option value="ASAE">ASAE</option>
           </select>
@@ -4282,6 +4283,7 @@
       "Polícia Marítima",
       "Guarda Prisional",
       "Polícia Municipal",
+      "Polícia Municipal (Lisboa / Porto)",
       "Polícia Florestal",
       "ASAE",
       "Proteção Civil",
@@ -4301,6 +4303,7 @@
       "Polícia Marítima",
       "Guarda Prisional",
       "Polícia Municipal",
+      "Polícia Municipal (Lisboa / Porto)",
       "Polícia Florestal",
       "ASAE",
       "Segurança Privada / Vigilante"
@@ -4352,6 +4355,13 @@
       "Polícia Municipal": [
         "Comandante", "2.º Comandante", "Graduado-Coordenador", "Agente Graduado Principal", "Agente Graduado",
         "Agente Municipal de 1.ª Classe", "Agente Municipal de 2.ª Classe"
+      ],
+      // Em Lisboa e no Porto a Polícia Municipal tem os postos da PSP e ainda a parte florestal da Câmara
+      "Polícia Municipal (Lisboa / Porto)": [
+        "Superintendente-Chefe", "Superintendente", "Intendente", "Subintendente", "Comissário",
+        "Subcomissário", "Chefe Coordenador", "Chefe Principal", "Chefe", "Agente Coordenador",
+        "Agente Principal", "Agente", "Agente Provisório",
+        "Mestre Florestal Principal", "Mestre Florestal", "Guarda Florestal Principal", "Guarda Florestal"
       ],
       "Polícia Florestal": [
         "Mestre Florestal Principal", "Mestre Florestal", "Guarda Florestal Principal", "Guarda Florestal"
@@ -13587,12 +13597,17 @@
     }
     let temporizadorFalta = null, ultimoCampoFalta = null;
     // Só aparece depois de se tocar na primeira caixa do registo; volta a esconder-se num registo novo
-    let faltaIniciado = false;
+    let faltaIniciado = false, ultimoSaltoFalta = 0;
+    // Tocar numa caixa (mesmo a que já estava selecionada) volta a mostrar o botão
+    document.addEventListener('pointerdown', ev => {
+      const t = ev.target && ev.target.closest && ev.target.closest('input, select, textarea');
+      if (faltaIniciado || !t || !t.closest('#panelRegisto')) return;
+      faltaIniciado = true; atualizarBotaoFalta();
+    }, true);
     // Ao levar a página ao topo (sem estar a escrever numa caixa), o botão esconde-se até se tocar outra vez numa caixa
     window.addEventListener('scroll', () => {
       if (!faltaIniciado || window.scrollY > 10) return;
-      const a = document.activeElement;
-      if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.closest('#panelRegisto')) return;
+      if (Date.now() - ultimoSaltoFalta < 1200) return; // foi o próprio botão que levou a página lá acima
       faltaIniciado = false; ultimoCampoFalta = null; atualizarBotaoFalta();
     }, { passive: true });
     document.addEventListener('focusin', ev => {
@@ -13621,6 +13636,7 @@
       const i = lista.indexOf(ultimoCampoFalta);
       const alvo = i >= 0 ? (lista[i + 1] || lista[0]) : lista[0];
       ultimoCampoFalta = alvo;
+      ultimoSaltoFalta = Date.now();
       tecladoFaltaAberto = false;
       abrirCampoFalta(alvo);
     }
@@ -19175,7 +19191,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 106;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 107;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
