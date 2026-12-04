@@ -3603,7 +3603,7 @@
         <div class="field"><label for="fichaFormOco">Data da ocorrência</label>
           <input type="date" id="fichaFormOco" onchange="atualizarNotaFichaForm()" /></div>
       </div>
-      <div class="field"><label for="fichaFormNuipc">NUIPC (opcional)</label>
+      <div class="field"><label for="fichaFormNuipc" id="fichaFormNuipcLbl">NUIPC (opcional)</label>
         <input type="text" id="fichaFormNuipc" autocomplete="off" /></div>
       <p class="form-sub" style="margin:0 0 6px;">Fica gravada no histórico como <b id="fichaFormQual"></b>. Depois pode associar, desassociar, editar ou apagar como qualquer registo.</p>
       <p id="fichaFormNota" class="lte-nota"></p>
@@ -10109,6 +10109,8 @@
       document.getElementById('fichaFormTitulo').textContent = `${F.icone} Ficha ${F.curto} — ${F.nome}`;
       document.getElementById('fichaFormNomeLbl').textContent = f === 'lte' ? 'Nome do menor' : 'Nome da vítima';
       document.getElementById('fichaFormQual').textContent = F.qualidade;
+      // Menores de 16 anos (LTE) não têm NUIPC, só NPP
+      document.getElementById('fichaFormNuipcLbl').textContent = f === 'lte' ? 'NPP (opcional)' : 'NUIPC (opcional)';
       ['fichaFormNome', 'fichaFormNasc', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('fichaFormOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
       // Pessoas já registadas neste telemóvel a quem a ficha se aplica
@@ -10163,10 +10165,11 @@
         id: Date.now(), tipoRegisto: 'civil', tipoInterveniente: 'pessoa', grupoOcorrenciaId: null,
         dataISO: oco, dataPT: formatarDataPT(oco), horaPT: new Date().toTimeString().slice(0, 5),
         tituloOcorrencia: f === 'rvd' ? 'Violência Doméstica' : '',
-        detido: false, nuipc: document.getElementById('fichaFormNuipc').value.trim(), dataOcorrencia: oco,
+        detido: false, nuipc: '', dataOcorrencia: oco,
         qualidade: F.qualidade, nome, dataNasc: nasc, idade: idade !== null && idade >= 0 ? `${idade} anos` : '',
         contactos: [], fotosDoc: [], audios: [], extras: {}
       };
+      d[f === 'lte' ? 'npp' : 'nuipc'] = document.getElementById('fichaFormNuipc').value.trim();
       d[f] = resp;
       if (F.risco) d[f + 'Risco'] = calcularRiscoForm(f, resp);
       registos.unshift(d);
@@ -15942,7 +15945,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 68;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 69;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
