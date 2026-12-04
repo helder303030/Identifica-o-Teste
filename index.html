@@ -471,6 +471,7 @@
     .aviso-endereco-botoes { display: flex; flex-direction: column; gap: 8px; }
     .btn-apagar-breve { display: block; width: 100%; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: center; }
     .btn-apagar-breve.ativo { background: #9a3412; color: #fff; border-color: #9a3412; }
+    .aviso-perdido-conta { font-size: 0.8rem; line-height: 1.4; color: #7f1d1d; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 8px 10px; margin: 12px 0 0; }
     .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
@@ -3089,7 +3090,9 @@
         <span><strong>⏱️ Bloquear a app sem utilização</strong><br><small style="color:#475569;" id="txtBloqueio"></small></span>
         <select id="selBloqueio" onchange="alterarMeuBloqueio(this.value)" style="width:auto; max-width:45%;"></select>
       </div>
+      <div class="aviso-perdido-conta">📵 <b>Se perder o telemóvel</b> (ou for roubado), avise logo o administrador: ele bloqueia a conta e apaga os dados da app nesse telemóvel. Pode avisar a partir de qualquer telemóvel, abrindo <b>sip-registos.web.app</b> → «Esqueci-me da palavra-passe / não consigo entrar». Guarde o backup também fora do telemóvel (Drive ou email) para o poder recuperar.</div>
       <div class="conta-botoes">
+        <button type="button" class="btn btn-neutral" onclick="abrirContactoAdmin()">🆘 Contactar o administrador</button>
         <button type="button" class="btn btn-admin" id="btnAbrirAdmin" style="display:none;" onclick="abrirAdmin()">🛡️ Painel de Administração <span id="contaBadgeAdmin"></span></button>
         <div class="grid-2">
           <button type="button" class="btn btn-primary" onclick="abrirSugestao()">💬 Enviar sugestão</button>
@@ -3700,8 +3703,8 @@
 
   <div id="modalAjudaEntrar" class="modal-bg" style="z-index:7000;">
     <div class="modal-card" style="max-height:90vh; overflow-y:auto;">
-      <h3>🆘 Não consigo entrar</h3>
-      <p style="font-size:0.85rem; margin-top:0;">Preencha os dados abaixo. Ao carregar em <b>Enviar email</b> abre o email do telemóvel já preenchido para o administrador — só tem de carregar em enviar. Os seus registos no telemóvel <b>não se perdem</b>.</p>
+      <h3 id="ajudaTitulo">🆘 Não consigo entrar</h3>
+      <p style="font-size:0.85rem; margin-top:0;">Preencha os dados abaixo. Ao carregar em <b>Enviar email</b> abre o email do telemóvel já preenchido para o administrador — só tem de carregar em enviar. Se só se esqueceu da palavra-passe, os seus registos no telemóvel <b>não se perdem</b>.</p>
       <div id="ajudaSemEmail" class="acesso-erro"></div>
       <div class="field"><label for="ajNome">Nome completo *</label><input type="text" id="ajNome" autocomplete="name" /></div>
       <div class="field"><label for="ajUtilizador">Nome de utilizador (se se lembrar)</label><input type="text" id="ajUtilizador" autocapitalize="none" spellcheck="false" /></div>
@@ -3709,14 +3712,17 @@
       <div class="field"><label for="ajPosto">Posto / Esquadra / Unidade *</label><input type="text" id="ajPosto" /></div>
       <div class="field"><label for="ajContacto">Contacto telefónico *</label><input type="tel" id="ajContacto" inputmode="tel" /></div>
       <div class="field"><label for="ajMotivo">O que aconteceu? *</label>
-        <select id="ajMotivo">
+        <select id="ajMotivo" onchange="aoMudarMotivoAjuda()">
           <option value="">— Selecionar —</option>
           <option>Esqueci-me da palavra-passe</option>
+          <option>📵 Perdi o telemóvel / foi roubado</option>
+          <option>📱 Tenho telemóvel novo (entrar na mesma conta)</option>
           <option>Diz que a conta está a ser usada noutro telemóvel</option>
           <option>Mudei de telemóvel</option>
           <option>Aparece outra mensagem de erro</option>
           <option>Outro motivo</option>
         </select></div>
+      <div id="ajDicaPerdido" class="aviso-cpcj" style="display:none; font-size:0.82rem;"><b>📵 Telemóvel perdido ou roubado</b>O administrador vai bloquear a conta e apagar os dados da app nesse telemóvel quando ele se ligar à internet. Os ficheiros de backup protegidos ("_protegido") não se abrem sem a sua palavra-passe. Depois, no telemóvel novo, entra com o mesmo utilizador e importa o seu backup (se o tiver guardado fora do telemóvel).</div>
       <div class="field"><label for="ajMensagem">Que mensagem aparece no ecrã? (copie ou escreva o texto)</label><textarea id="ajMensagem" rows="3" placeholder="Ex.: «Esta conta já está associada a outro telemóvel…»"></textarea></div>
       <div class="field"><label for="ajObs">Mais alguma informação</label><textarea id="ajObs" rows="2"></textarea></div>
       <div class="acesso-erro" id="ajErro"></div>
@@ -16644,7 +16650,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 86;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 87;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16990,6 +16996,7 @@
     // ---------- pedido de ajuda (não consigo entrar) ----------
     let emailApoio = '';
     async function abrirAjudaEntrar() {
+      if (!appLiberada) el('ajudaTitulo').textContent = '🆘 Não consigo entrar';
       el('ajErro').classList.remove('ver');
       el('ajudaSemEmail').classList.remove('ver');
       const u = el('acessoUtilizador');
@@ -17005,6 +17012,17 @@
       }
       if (!emailApoio) { el('ajudaSemEmail').textContent = 'O administrador ainda não definiu o email de apoio. Contacte-o diretamente.'; el('ajudaSemEmail').classList.add('ver'); }
     }
+    function aoMudarMotivoAjuda() {
+      el('ajDicaPerdido').style.display = /Perdi o telemóvel/.test(el('ajMotivo').value) ? '' : 'none';
+    }
+    function abrirContactoAdmin() {
+      el('ajudaTitulo').textContent = '🆘 Contactar o administrador';
+      if (acessoAtual) {
+        if (!el('ajUtilizador').value) el('ajUtilizador').value = acessoAtual.utilizador || '';
+        if (!el('ajNome').value) el('ajNome').value = acessoAtual.nome || '';
+      }
+      abrirAjudaEntrar().then(() => { el('ajudaTitulo').textContent = '🆘 Contactar o administrador'; });
+    }
     function enviarAjudaEntrar() {
       const v = id => el(id).value.trim();
       const er = el('ajErro');
@@ -17012,7 +17030,7 @@
       if (falta.length) { er.textContent = 'Falta preencher: ' + falta.join(', ') + '.'; er.classList.add('ver'); return; }
       if (!emailApoio) { er.textContent = 'O administrador ainda não definiu o email de apoio. Contacte-o diretamente.'; er.classList.add('ver'); return; }
       const corpo = [
-        'Pedido de ajuda — SIP (não consigo entrar)', '',
+        'Pedido de ajuda — SIP', '',
         `Nome completo: ${v('ajNome')}`,
         `Utilizador: ${v('ajUtilizador') || '(não indicado)'}`,
         `N.º de agente / matrícula: ${v('ajAgente')}`,
@@ -17025,7 +17043,8 @@
         `Versão da app: ${VERSAO_REPORTADA}`,
         `Data: ${new Date().toLocaleString('pt-PT')}`
       ].join('\n');
-      const assunto = `SIP — Pedido de ajuda: ${v('ajMotivo')} (${v('ajNome')})`;
+      const urgente = /Perdi o telemóvel/.test(v('ajMotivo'));
+      const assunto = `${urgente ? 'URGENTE — ' : ''}SIP — Pedido de ajuda: ${v('ajMotivo').replace(/^[^A-Za-zÀ-ú]+/, '')} (${v('ajNome')})`;
       location.href = `mailto:${encodeURIComponent(emailApoio)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
       setTimeout(() => { el('modalAjudaEntrar').classList.remove('open'); mostrarToast('Se o email não abriu, confirme que tem uma app de email configurada.', 4500); }, 800);
     }
