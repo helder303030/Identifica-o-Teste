@@ -474,6 +474,9 @@
     .btn-apagar-breve { display: block; width: 100%; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: center; }
     .btn-apagar-breve.ativo { background: #9a3412; color: #fff; border-color: #9a3412; }
     .aviso-perdido-conta { font-size: 0.8rem; line-height: 1.4; color: #7f1d1d; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 8px 10px; margin: 12px 0 0; }
+    .campo-destaque { animation: destaqueCampo 0.8s ease-in-out 3; border-radius: 10px; }
+    @keyframes destaqueCampo { 50% { box-shadow: 0 0 0 4px #60a5fa; background: #eff6ff; } }
+    .banner-rascunho.flutua { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 260; margin: 0 auto; max-width: 600px; box-shadow: 0 8px 22px rgba(15,23,42,0.3); }
     .btn-falta { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 250; border: 0; border-radius: 999px; padding: 10px 14px; background: #b91c1c; color: #fff; font-weight: 700; font-size: 0.85rem; box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer; }
     .folha-editor { width: 100%; max-width: 620px; max-height: calc(100dvh - 20px); display: flex; flex-direction: column; padding: 12px; }
     .folha-topo { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -2069,7 +2072,7 @@
     <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAbaComMemoria('definicoes')">Definições</button>
   </div>
 
-  <button type="button" id="btnFalta" class="btn-falta" style="display:none;" onclick="irParaCampoEmFalta()"></button>
+  <button type="button" id="btnFalta" class="btn-falta" style="display:none;" onpointerdown="event.preventDefault()" onclick="irParaCampoEmFalta()"></button>
 
   <!-- ABA 1: REGISTO -->
   <div id="panelRegisto" class="panel active">
@@ -3251,6 +3254,14 @@
         <span><strong>⬇ Botão «Falta preencher»</strong><br><small style="color:#475569;">No Registo, um botão no canto leva ao próximo campo obrigatório vazio.</small></span>
         <input type="checkbox" id="chkBotaoFalta" checked onchange="alternarBotaoFalta(this)" />
       </label>
+      <div class="conta-linha" id="linhaPosFalta" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+        <span style="font-size:0.85rem;">Posição do botão <small style="color:#475569;">(fica sempre por cima do teclado)</small></span>
+        <select id="selPosFalta" onchange="alterarPosFalta(this.value)" style="width:auto; max-width:45%;">
+          <option value="cima">Em cima</option>
+          <option value="meio">Ao meio</option>
+          <option value="baixo">Em baixo</option>
+        </select>
+      </div>
       <div class="aviso-perdido-conta">📵 <b>Se perder o telemóvel</b> (ou for roubado), avise logo o administrador: ele bloqueia a conta e apaga os dados da app nesse telemóvel. Pode avisar a partir de qualquer telemóvel, abrindo <b>sip-registos.web.app</b> → «Esqueci-me da palavra-passe / não consigo entrar». Guarde o backup também fora do telemóvel (Drive ou email) para o poder recuperar.</div>
       <div class="conta-botoes">
         <button type="button" class="btn btn-neutral" onclick="abrirContactoAdmin()">🆘 Contactar o administrador</button>
@@ -13138,7 +13149,8 @@
       recolhaSilenciosa = true;
       try { d = recolherDados(); } catch (_) { return; } finally { recolhaSilenciosa = false; }
       if (!formTemDados(d)) return;
-      const r = { dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now() };
+      const r = { dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now(),
+        campo: ultimoCampoEditado && ultimoCampoEditado.id && document.body.contains(ultimoCampoEditado) ? ultimoCampoEditado.id : null };
       try { await idbGravar(IDB_CHAVE_RASCUNHO, cofreAberto() ? await cifrarValor(r) : r); } catch (e) { console.warn('Rascunho não guardado', e); }
     }
     function agendarRascunho() {
@@ -13172,6 +13184,7 @@
       if (!b || rascunhoDesfazer) return;
       const r = await lerRascunho();
       rascunhoPendente = r;
+      b.classList.remove('flutua');
       if (!r) { b.style.display = 'none'; return; }
       const d = r.dados;
       const quem = d.nome || d.animNome || d.matricula || 'sem nome';
@@ -13183,6 +13196,18 @@
       const painel = document.getElementById('panelRegisto');
       if (painel && painel.classList.contains('active')) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    let ultimoCampoEditado = null, voltarRascunho = null;
+    // Leva ao campo onde a pessoa parou (ou ao primeiro obrigatório por preencher)
+    function irParaCampoDoRascunho(r) {
+      let alvo = r && r.campo ? document.getElementById(r.campo) : null;
+      if (alvo && !alvo.offsetParent) alvo = null;
+      if (!alvo) { const falta = camposEmFalta(); alvo = falta[0] || null; }
+      if (!alvo) return;
+      const caixa = alvo.closest('.field') || alvo;
+      caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      caixa.classList.remove('campo-destaque'); void caixa.offsetWidth; caixa.classList.add('campo-destaque');
+      setTimeout(() => caixa.classList.remove('campo-destaque'), 2600);
+    }
     async function continuarRascunho() {
       const r = rascunhoPendente || await lerRascunho();
       if (!r) return;
@@ -13190,11 +13215,14 @@
       recolhaSilenciosa = true;
       try { atual = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
       const aplicar = async () => {
+        voltarRascunho = { aba: abaAtual(), scroll: window.scrollY };
         rascunhoDesfazer = r;
         manterRascunho = true;
         try { await editarRegisto(null, r); } finally { manterRascunho = false; }
+        setTimeout(() => irParaCampoDoRascunho(r), 450);
         const b = document.getElementById('bannerRascunho');
-        b.innerHTML = `<div><strong>✅ Rascunho reposto</strong><br><span>Se não era este, carregue em Desfazer.</span></div>
+        b.classList.add('flutua');
+        b.innerHTML = `<div><strong>✅ Rascunho reposto</strong><br><span>Está no campo onde parou. Se não era este, carregue em Desfazer.</span></div>
           <div class="banner-rascunho-botoes"><button type="button" class="btn btn-neutral btn-sm" onclick="desfazerRascunho()">↩️ Desfazer</button>
           <button type="button" class="btn btn-neutral btn-sm" onclick="fecharAvisoRascunho()">OK</button></div>`;
         b.style.display = '';
@@ -13213,16 +13241,23 @@
       clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
       try { if (r && idbLigacao) await idbGravar(IDB_CHAVE_RASCUNHO, cofreAberto() ? await cifrarValor(r) : r); } catch (_) {}
       rascunhoDesfazer = null;
-      mostrarToast('Desfeito. O rascunho continua guardado.');
+      document.getElementById('bannerRascunho').classList.remove('flutua');
+      const v = voltarRascunho; voltarRascunho = null;
+      if (v) { abrirAba(v.aba); setTimeout(() => window.scrollTo({ top: v.scroll, behavior: 'instant' }), 60); }
+      mostrarToast('Desfeito. Voltou ao sítio onde estava; o rascunho continua guardado.');
       verificarRascunho();
     }
-    function fecharAvisoRascunho() { rascunhoDesfazer = null; document.getElementById('bannerRascunho').style.display = 'none'; }
+    function fecharAvisoRascunho() { rascunhoDesfazer = null; voltarRascunho = null; const b = document.getElementById('bannerRascunho'); b.style.display = 'none'; b.classList.remove('flutua'); }
     function descartarRascunho() {
       abrirModalConfirmar('Descartar rascunho', 'O registo por acabar vai ser apagado. Não é possível desfazer.', 'Descartar', () => { apagarRascunho(); mostrarToast('Rascunho apagado.'); });
     }
     document.addEventListener('DOMContentLoaded', () => {
       const painel = document.getElementById('panelRegisto');
-      if (painel) { painel.addEventListener('input', agendarRascunho, true); painel.addEventListener('change', agendarRascunho, true); }
+      if (painel) {
+        painel.addEventListener('input', agendarRascunho, true); painel.addEventListener('change', agendarRascunho, true);
+        const marcar = ev => { const t = ev.target; if (t && t.id && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) ultimoCampoEditado = t; };
+        painel.addEventListener('input', marcar, true); painel.addEventListener('focusin', marcar, true);
+      }
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden && temporizadorRascunho) guardarRascunhoAgora(); });
 
@@ -13250,6 +13285,7 @@
         const n = ativo ? camposEmFalta().length : 0;
         b.style.display = n ? '' : 'none';
         b.textContent = `⬇ Falta preencher (${n})`;
+        posicionarBotaoFalta();
       }, 150);
     }
     function irParaCampoEmFalta() {
@@ -13262,6 +13298,22 @@
       alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(() => { try { alvo.focus({ preventScroll: true }); } catch (_) {} }, 400);
     }
+    const CH_POS_FALTA = 'sip_botao_falta_pos';
+    function posFalta() { try { return localStorage.getItem(CH_POS_FALTA) || 'meio'; } catch (_) { return 'meio'; } }
+    function alterarPosFalta(v) { try { localStorage.setItem(CH_POS_FALTA, v); } catch (_) {} posicionarBotaoFalta(); }
+    // Posição medida no espaço visível do ecrã: com o teclado aberto, o botão sobe e fica por cima dele
+    function posicionarBotaoFalta() {
+      const b = document.getElementById('btnFalta');
+      if (!b || b.style.display === 'none') return;
+      const vv = window.visualViewport;
+      const alto = vv ? vv.height : window.innerHeight, topoVis = vv ? vv.offsetTop : 0;
+      const h = b.offsetHeight || 40, pos = posFalta();
+      const y = pos === 'cima' ? 70 : pos === 'baixo' ? alto - h - 14 : (alto - h) / 2;
+      b.style.top = Math.round(topoVis + Math.max(8, y)) + 'px';
+      b.style.bottom = 'auto';
+    }
+    if (window.visualViewport) { visualViewport.addEventListener('resize', posicionarBotaoFalta); visualViewport.addEventListener('scroll', posicionarBotaoFalta); }
+    window.addEventListener('resize', posicionarBotaoFalta);
     function alternarBotaoFalta(chk) {
       try { localStorage.setItem(CH_BOTAO_FALTA, chk.checked ? '1' : '0'); } catch (_) {}
       atualizarBotaoFalta();
@@ -13269,6 +13321,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const chk = document.getElementById('chkBotaoFalta');
       if (chk) chk.checked = botaoFaltaLigado();
+      const selPos = document.getElementById('selPosFalta'); if (selPos) selPos.value = posFalta();
       document.addEventListener('input', atualizarBotaoFalta, true);
       document.addEventListener('change', atualizarBotaoFalta, true);
       document.addEventListener('click', atualizarBotaoFalta, true);
@@ -18640,7 +18693,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 97;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 98;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
