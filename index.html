@@ -2200,8 +2200,8 @@
             </div>
             <button type="button" class="ajuda-emp-link" onclick="procurarRacius()">Abriu "Página não encontrada" ou outra empresa? Procurar na Racius pelo NIF-NIPC</button>
             <button type="button" class="btn btn-success ajuda-emp-colar" onclick="colarDoSICAE()">📋 Colar o que copiei</button>
-            <div class="ajuda-emp-dica" style="margin-top:8px;">Não encontra a empresa em lado nenhum?</div>
-            <button type="button" class="btn btn-neutral ajuda-emp-net" onclick="consultarNIPCOnline()">🔎 Procurar na internet</button>
+            <div class="ajuda-emp-dica" style="margin-top:8px;">Não encontra a empresa?</div>
+            <button type="button" class="btn btn-neutral ajuda-emp-net" onclick="consultarNIPCOnline()">✨ Pesquisar com a IA do Google</button>
           </div>
         </details>
       </div>
@@ -8157,8 +8157,10 @@
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       const nome = (document.getElementById('nome').value || '').trim();
       if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
-      const termo = nipc ? `NIPC ${nipc}` : `"${nome}" NIPC`;
-      window.open(`https://www.google.com/search?q=${encodeURIComponent(termo)}`, '_blank', 'noopener');
+      // Abre o Modo IA do Google (Gemini) já com a pergunta feita
+      const quem = [nome ? `"${nome}"` : '', nipc ? `NIF/NIPC ${nipc}` : ''].filter(Boolean).join(', ');
+      const pergunta = `Empresa portuguesa ${quem}. Indica: denominação completa, NIF/NIPC, morada da sede (rua, n.º de porta, andar, código postal, freguesia, concelho e distrito), CAE e atividade principal, telefone e email.`;
+      window.open(`https://www.google.com/search?udm=50&q=${encodeURIComponent(pergunta)}`, '_blank', 'noopener');
     }
 
     // Escolher uma pessoa já identificada para representante
@@ -15745,7 +15747,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 64;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 65;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
