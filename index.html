@@ -3161,6 +3161,47 @@
       </div>
     </div>
 
+    <!-- Dados profissionais: usados para preencher documentos -->
+    <div class="card collapsible-card" id="boxCfgDadosProf">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgDadosProf')">
+        <div class="card-title" style="margin:0;">🪪 Dados profissionais (para documentos)</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <p class="cfg-ajuda">Estes dados são usados para preencher automaticamente os documentos (Estatuto de Vítima, folha de suporte fotográfico, etc.). Ficam guardados só neste telemóvel e vão nos backups.</p>
+        <div class="field">
+          <label>Cabeçalho da esquadra (imagem)</label>
+          <img id="dpCabPrevia" alt="Cabeçalho da esquadra" style="display:none; width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#fff; margin-bottom:8px;" />
+          <div class="cab-foto-botoes">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('inputDpCab').click()">🖼️ Carregar imagem do cabeçalho</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDpCabRemover" style="display:none;" onclick="removerCabecalhoDocs()">🗑️ Remover</button>
+          </div>
+          <input type="file" id="inputDpCab" accept="image/*" style="display:none;" onchange="aoEscolherCabecalhoDocs(event)" />
+          <div class="admin-sub" style="margin-top:4px;">Uma imagem (foto ou captura) do cabeçalho oficial da sua esquadra, já preenchido. Fica no topo dos documentos.</div>
+        </div>
+        <div class="field">
+          <label for="dpPosto">Posto / Categoria</label>
+          <input type="text" id="dpPosto" list="listaPostos" autocomplete="off" placeholder="Ex: Agente Principal" oninput="guardarDadosProf()" />
+          <datalist id="listaPostos">
+            <option>Agente</option><option>Agente Principal</option><option>Agente Coordenador</option>
+            <option>Chefe</option><option>Chefe Principal</option><option>Chefe Coordenador</option>
+            <option>Subcomissário</option><option>Comissário</option><option>Subintendente</option><option>Intendente</option>
+            <option>Guarda</option><option>Guarda Principal</option><option>Cabo</option><option>Cabo-Chefe</option><option>Cabo-Mor</option>
+            <option>Sargento</option><option>Primeiro-Sargento</option><option>Sargento-Ajudante</option><option>Sargento-Chefe</option>
+            <option>Alferes</option><option>Tenente</option><option>Capitão</option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="dpNome">Nome</label>
+          <input type="text" id="dpNome" autocomplete="off" placeholder="Como aparece nos documentos" oninput="guardarDadosProf()" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="dpMatricula">Matrícula</label>
+          <input type="text" id="dpMatricula" autocomplete="off" placeholder="Ex: M/123456" oninput="guardarDadosProf()" />
+        </div>
+      </div>
+    </div>
+
     <div class="card collapsible-card" id="boxCfgLocalPadrao">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgLocalPadrao')">
         <div class="card-title" style="margin:0;">📍 Local da Ocorrência por Defeito</div>
@@ -6535,6 +6576,55 @@
       if (i2) i2.value = cab.divEsquadra || '';
       if (i3) i3.value = cab.agenteMat || '';
       renderizarCabecalhoCaixas();
+      sincronizarDadosProf();
+    }
+
+    // ---------- dados profissionais (para documentos) ----------
+    function sincronizarDadosProf() {
+      const d = cfg.dadosProf || {};
+      const v = (id, x) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = x || ''; };
+      v('dpPosto', d.posto); v('dpNome', d.nome); v('dpMatricula', d.matricula);
+      const img = document.getElementById('dpCabPrevia');
+      if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
+      const rm = document.getElementById('btnDpCabRemover');
+      if (rm) rm.style.display = d.cabecalhoImg ? '' : 'none';
+    }
+    function guardarDadosProf() {
+      if (!cfg.dadosProf) cfg.dadosProf = {};
+      cfg.dadosProf.posto = (document.getElementById('dpPosto').value || '').trim();
+      cfg.dadosProf.nome = (document.getElementById('dpNome').value || '').trim();
+      cfg.dadosProf.matricula = (document.getElementById('dpMatricula').value || '').trim();
+      salvarCfg();
+    }
+    function aoEscolherCabecalhoDocs(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        // Largura máxima de 1600 px (chega para uma folha A4 nítida e não ocupa muito espaço)
+        const esc = Math.min(1, 1600 / img.naturalWidth);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * esc); c.height = Math.round(img.naturalHeight * esc);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        if (!cfg.dadosProf) cfg.dadosProf = {};
+        cfg.dadosProf.cabecalhoImg = c.toDataURL('image/jpeg', 0.88);
+        try { salvarCfg(); } catch (_) {}
+        sincronizarDadosProf();
+        mostrarToast('Cabeçalho da esquadra guardado.');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível abrir a imagem.'); };
+      img.src = url;
+    }
+    function removerCabecalhoDocs() {
+      abrirModalConfirmar('Remover cabeçalho', 'A imagem do cabeçalho da esquadra vai ser removida deste telemóvel.', 'Remover', () => {
+        if (cfg.dadosProf) delete cfg.dadosProf.cabecalhoImg;
+        salvarCfg(); sincronizarDadosProf();
+      });
     }
 
     function guardarCabecalhoCfg() {
@@ -16908,7 +16998,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 89;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 90;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
