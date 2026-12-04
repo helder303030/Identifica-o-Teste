@@ -463,6 +463,13 @@
     .form-opcoes button { text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--card); color: var(--text); font-size: 0.84rem; line-height: 1.3; }
     .form-opcoes button.sel-esc { background: var(--form-cor, #1d4ed8); border-color: var(--form-cor, #1d4ed8); color: #fff; font-weight: 700; }
     .form-obrig { color: #dc2626; font-weight: 800; }
+    .form-caixas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-caixas label { display: flex; align-items: center; gap: 6px; padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-weight: 600; background: var(--card); }
+    .form-caixas input { width: 18px; height: 18px; accent-color: var(--form-cor, #1d4ed8); }
+    .form-npp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0 4px 10px; border-left: 3px solid var(--form-cor, #1d4ed8); }
+    .form-npp input { width: 130px; flex: 1 1 110px; }
+    .form-npp-lbl { width: 100%; font-size: 0.75rem; font-weight: 700; color: #64748b; }
+    .form-npp-mais { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; border: 1px dashed #94a3b8; background: var(--card); color: var(--text); }
     .form-extra-lbl { display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 8px 0 3px; }
     .lte-pergunta textarea { width: 100%; }
     .lte-sn button.sel-ns { background: #64748b; border-color: #64748b; color: #fff; }
@@ -9573,7 +9580,8 @@
     FORMULARIOS.lte.padrao = [
             {
                     "texto": "O menor vive com",
-                    "tipo": "texto"
+                    "tipo": "multipla",
+                    "opcoes": ["Pai", "Mãe", "Outros"]
             },
             {
                     "texto": "I) Antecedentes (sob a forma de indícios ou delitos já comprovados)",
@@ -9583,6 +9591,7 @@
                             "Envolvimento anterior em 1 a 2 situações delituosas",
                             "Envolvimento anterior em 3 ou mais situações delituosas"
                     ],
+                    "npp": [0, 2, 4],
                     "fontes": false,
                     "obs": true
             },
@@ -9665,7 +9674,7 @@
             }
     ];
     FORMULARIOS.rvd.padrao = [];
-    const TIPOS_RESPOSTA = { simnao: 'Sim / Não', simnaons: 'Sim / Não / NS-NR', escolha: 'Escolha de uma opção', texto: 'Texto livre' };
+    const TIPOS_RESPOSTA = { simnao: 'Sim / Não', simnaons: 'Sim / Não / NS-NR', escolha: 'Escolha de uma opção', multipla: 'Várias opções (caixas)', texto: 'Texto livre' };
     // Não numera as perguntas que já trazem número próprio (ex.: "II) Integração escolar")
     function numeroPergunta(i, texto) { return /^\s*([IVXLC]+|\d+)\s*[).]/i.test(texto || '') ? '' : `${i + 1}. `; }
     function tipoValido(t) { return TIPOS_RESPOSTA[t] ? t : 'simnao'; }
@@ -9687,6 +9696,16 @@
       if (!c.iniciado) {
         if (!c.perguntas.length) c.perguntas = JSON.parse(JSON.stringify(FORMULARIOS[f].padrao || []));
         c.iniciado = true;
+        salvarCfg();
+      }
+      // Ficha LTE: "O menor vive com" passa a caixas (Pai / Mãe / Outros) e os antecedentes passam a ter campos NPP
+      if (f === 'lte' && !c.atualizadoNPP) {
+        c.perguntas.forEach(q => {
+          if (/^o menor vive com/i.test(q.texto || '') && tipoValido(q.tipo) === 'texto') { q.tipo = 'multipla'; q.opcoes = ['Pai', 'Mãe', 'Outros']; }
+          if (/^I\)\s*Antecedentes/.test(q.texto || '') && Array.isArray(q.opcoes) && !Array.isArray(q.npp))
+            q.npp = q.opcoes.map(o => /3 ou mais/i.test(o) ? 4 : (/1 a 2/i.test(o) ? 2 : 0));
+        });
+        c.atualizadoNPP = true;
         salvarCfg();
       }
       if (FORMULARIOS[f].risco && (!c.limiares || typeof c.limiares !== 'object')) c.limiares = { medio: 4, elevado: 8 };
@@ -9762,6 +9781,17 @@
         const inp = div.querySelector('textarea.form-resp');
         const x = { p: div.dataset.p, tipo: div.dataset.tipo, r: sel ? sel.dataset.v : (inp ? inp.value.trim() : '') };
         if (div.dataset.opcoes) { try { x.opcoes = JSON.parse(div.dataset.opcoes); } catch (_) {} }
+        if (div.dataset.tipo === 'multipla') {
+          x.marcadas = Array.from(div.querySelectorAll('.form-caixas input:checked')).map(c => c.value);
+          const ou = div.querySelector('input.form-outros');
+          x.outros = ou && x.marcadas.some(eOpcaoOutros) ? ou.value.trim() : '';
+          x.r = x.marcadas.map(m => eOpcaoOutros(m) && x.outros ? `${m} (${x.outros})` : m).join(', ');
+        }
+        if (div.dataset.npp) {
+          try { x.npp = JSON.parse(div.dataset.npp); } catch (_) {}
+          const nb = sel && sel.parentElement.parentElement.querySelector(`.form-npp[data-op="${CSS.escape(sel.dataset.v)}"]`);
+          if (nb) x.npps = Array.from(nb.querySelectorAll('input')).map(i => i.value.trim()).filter(Boolean);
+        }
         const fo = div.querySelector('textarea.form-fontes'), ob = div.querySelector('textarea.form-obs');
         if (fo) { x.temFontes = true; x.fontes = fo.value.trim(); }
         if (ob) { x.temObs = true; x.obs = ob.value.trim(); }
@@ -9790,12 +9820,28 @@
         const opcoes = Array.isArray(q.opcoes) ? q.opcoes.filter(Boolean) : [];
         let corpo;
         if (tipo === 'texto') corpo = `<textarea class="form-resp" rows="2" oninput="atualizarContadoresForm()" placeholder="Resposta">${escaparHtml(v)}</textarea>`;
-        else if (tipo === 'escolha') corpo = `<div class="form-opcoes">${opcoes.map(o => bot(o, 'sel-esc')).join('')}</div>`;
+        else if (tipo === 'escolha') {
+          const npp = Array.isArray(q.npp) ? q.npp : [];
+          corpo = `<div class="form-opcoes">${opcoes.map((o, k) => {
+            const n = Number(npp[k]) || 0;
+            if (!n) return bot(o, 'sel-esc');
+            const ja = v === o && Array.isArray(ant.npps) ? ant.npps : [];
+            return bot(o, 'sel-esc') + `<div class="form-npp" data-op="${escaparHtml(o)}" data-min="${n}" style="${v === o ? '' : 'display:none;'}">${camposNPP(Math.max(n, ja.length), ja, k === opcoes.length - 1 || /ou mais/i.test(o))}</div>`;
+          }).join('')}</div>`;
+        }
+        else if (tipo === 'multipla') {
+          const marc = Array.isArray(ant.marcadas) ? ant.marcadas : [];
+          const temOutros = marc.some(eOpcaoOutros);
+          corpo = `<div class="form-caixas">${opcoes.map(o => `<label><input type="checkbox" value="${escaparHtml(o)}" ${marc.includes(o) ? 'checked' : ''} onchange="mudarCaixaForm(this)"> ${escaparHtml(o)}</label>`).join('')}</div>` +
+            (opcoes.some(eOpcaoOutros) ? `<div class="form-outros-box" style="${temOutros ? '' : 'display:none;'}"><label class="form-extra-lbl">Quem?</label><input type="text" class="form-outros" value="${escaparHtml(ant.outros || '')}" placeholder="Ex.: avós, tios, instituição" oninput="atualizarContadoresForm()"></div>` : '');
+          if (!marc.length && v && !ant.marcadas) corpo += `<div class="form-sub">Resposta anterior: ${escaparHtml(v)}</div>`;
+        }
         else corpo = `<div class="lte-sn${tipo === 'simnaons' ? ' tres' : ''}">${bot('Sim', 'sel-sim')}${bot('Não', 'sel-nao')}${tipo === 'simnaons' ? bot('NS/NR', 'sel-ns') : ''}</div>`;
         if (q.fontes) corpo += `<label class="form-extra-lbl">Fontes</label><textarea class="form-fontes" rows="2">${escaparHtml(ant.fontes || '')}</textarea>`;
         if (q.obs) corpo += `<label class="form-extra-lbl">Observações</label><textarea class="form-obs" rows="2">${escaparHtml(ant.obs || '')}</textarea>`;
         const extra = (risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '') +
-          (tipo === 'escolha' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '');
+          (tipo === 'escolha' || tipo === 'multipla' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '') +
+          (tipo === 'escolha' && Array.isArray(q.npp) && q.npp.some(Number) ? ` data-npp="${escaparHtml(JSON.stringify(q.npp))}"` : '');
         return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}" data-obrig="${q.opcional ? 0 : 1}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.opcional ? '' : '<span class="form-obrig"> *</span>'}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
       }).join('');
       atualizarContadoresForm();
@@ -9804,6 +9850,32 @@
       const ja = btn.classList.contains(btn.dataset.cls);
       btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('sel-sim', 'sel-nao', 'sel-ns', 'sel-esc'));
       if (!ja) btn.classList.add(btn.dataset.cls);   // tocar outra vez apaga a resposta
+      // Campos NPP só aparecem debaixo da opção escolhida
+      btn.parentElement.querySelectorAll('.form-npp').forEach(b => { b.style.display = !ja && b.dataset.op === btn.dataset.v ? '' : 'none'; });
+      atualizarContadoresForm();
+    }
+    function eOpcaoOutros(o) { return /^outr[oa]s?\b/i.test(String(o || '').trim()); }
+    function camposNPP(n, valores, podeMais) {
+      let h = '<span class="form-npp-lbl">NPP n.º</span>';
+      for (let i = 0; i < n; i++) h += `<input type="text" inputmode="numeric" placeholder="NPP n.º ${i + 1}" value="${escaparHtml(valores[i] || '')}" oninput="atualizarContadoresForm()">`;
+      if (podeMais) h += '<button type="button" class="form-npp-mais" onclick="maisCampoNPP(this)">➕ Mais um NPP</button>';
+      return h;
+    }
+    function maisCampoNPP(btn) {
+      const box = btn.parentElement, n = box.querySelectorAll('input').length + 1;
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.inputMode = 'numeric'; inp.placeholder = `NPP n.º ${n}`;
+      inp.oninput = atualizarContadoresForm;
+      box.insertBefore(inp, btn);
+      inp.focus();
+    }
+    function mudarCaixaForm(cx) {
+      const div = cx.closest('.lte-pergunta'), box = div.querySelector('.form-outros-box');
+      if (box) {
+        const on = Array.from(div.querySelectorAll('.form-caixas input:checked')).some(c => eOpcaoOutros(c.value));
+        box.style.display = on ? '' : 'none';
+        if (on && cx.checked && eOpcaoOutros(cx.value)) box.querySelector('input').focus();
+      }
       atualizarContadoresForm();
     }
     // Nível de risco: soma dos pontos das respostas "Sim"; uma pergunta crítica com "Sim" dá logo risco Elevado
@@ -9914,7 +9986,7 @@
         const resp = r && Array.isArray(r[f]) ? r[f] : null;
         if (resp && resp.length) {
           // Ao editar: as perguntas tal como foram gravadas, mais as novas que entretanto foram acrescentadas
-          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, fontes: !!x.temFontes, obs: !!x.temObs }));
+          const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, npp: x.npp, fontes: !!x.temFontes, obs: !!x.temObs }));
           const novas = cfgForm(f).perguntas.filter(q => !doRegisto.some(d => d.texto === q.texto));
           estadoForm[f].perguntasRegisto = doRegisto.concat(novas);
           renderizarPerguntasForm(f, resp, 'formPerg_' + f, estadoForm[f].perguntasRegisto);
@@ -9930,6 +10002,7 @@
       return Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).filter(div => {
         if (div.dataset.obrig === '0') return false;
         if (div.querySelector('.lte-sn button.sel-sim, .lte-sn button.sel-nao, .lte-sn button.sel-ns, .form-opcoes button.sel-esc')) return false;
+        if (div.querySelector('.form-caixas input:checked')) return false;
         const t = div.querySelector('textarea.form-resp');
         return !(t && t.value.trim());
       }).map(div => div.dataset.p);
@@ -9998,18 +10071,21 @@
         if (rk) linhas.push(`    Nível de risco: ${rk.nivel.toLocaleUpperCase('pt-PT')} (${rk.pontos} ponto(s)${rk.critica ? ', pergunta crítica com "Sim"' : ''})`);
         r[f].forEach((x, i) => {
           linhas.push(`    ${numeroPergunta(i, x.p)}${x.p} — ${x.r || '(sem resposta)'}`);
+          if (x.npps && x.npps.length) linhas.push(`       ${textoNPPs(x.npps)}`);
           if (x.fontes) linhas.push(`       Fontes: ${x.fontes}`);
           if (x.obs) linhas.push(`       Observações: ${x.obs}`);
         });
       });
       return linhas;
     }
+    function textoNPPs(l) { return l.length === 1 ? `NPP n.º ${l[0]}` : (l.length === 2 ? `NPP n.º ${l[0]} e NPP n.º ${l[1]}` : `NPP n.ºs ${l.join('; ')}`); }
     function htmlHistoricoForms(r) {
       return IDS_FORM.map(f => {
         if (!Array.isArray(r[f]) || !r[f].length) return '';
         const F = FORMULARIOS[f], rk = r[f + 'Risco'];
         return `<div class="hist-linha"><span class="hist-pergunta">${F.icone} ${F.nome}:</span> ${rk ? `<b style="color:${NIVEIS_RISCO[rk.nivel]};">Risco ${rk.nivel} (${rk.pontos} ponto(s))</b>` : ''}</div>` +
           r[f].map((x, i) => linhaHist(`${numeroPergunta(i, x.p)}${escaparHtml(x.p)}`, escaparHtml(x.r || '(sem resposta)') +
+            (x.npps && x.npps.length ? `<br><i>${escaparHtml(textoNPPs(x.npps))}</i>` : '') +
             (x.fontes ? `<br><i>Fontes:</i> ${escaparHtml(x.fontes)}` : '') + (x.obs ? `<br><i>Observações:</i> ${escaparHtml(x.obs)}` : ''))).join('');
       }).join('');
     }
@@ -10119,7 +10195,7 @@
         <div class="lte-cfg-item">
           <div>
             <textarea rows="2" onchange="editarPerguntaForm(${i}, 'texto', this.value)">${escaparHtml(q.texto)}</textarea>
-            ${tipoValido(q.tipo) === 'escolha' ? `<label style="font-size:0.75rem; color:#64748b;">Opções (uma por linha)</label><textarea rows="3" onchange="editarPerguntaForm(${i}, 'opcoes', this.value)">${escaparHtml((q.opcoes || []).join('\n'))}</textarea>` : ''}
+            ${['escolha', 'multipla'].includes(tipoValido(q.tipo)) ? `<label style="font-size:0.75rem; color:#64748b;">Opções (uma por linha)</label><textarea rows="3" onchange="editarPerguntaForm(${i}, 'opcoes', this.value)">${escaparHtml((q.opcoes || []).join('\n'))}</textarea>` : ''}
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center;">
               <select onchange="editarPerguntaForm(${i}, 'tipo', this.value)">
                 ${Object.entries(TIPOS_RESPOSTA).map(([k, n]) => `<option value="${k}" ${tipoValido(q.tipo) === k ? 'selected' : ''}>${n}</option>`).join('')}
@@ -10152,7 +10228,7 @@
       let linhas = t.value.split('\n').map(x => x.replace(/^\s*\d+\s*[.)\-–]\s*/, '').trim()).filter(Boolean);
       if (!linhas.length) { mostrarToast('Escreva a pergunta.'); return; }
       const opcoes = document.getElementById('formCfgOpcoes').value.split('\n').map(x => x.trim()).filter(Boolean);
-      if (tipo === 'escolha') {
+      if (tipo === 'escolha' || tipo === 'multipla') {
         if (opcoes.length < 2) { mostrarToast('Escreva pelo menos 2 opções (uma por linha).'); return; }
         linhas = [linhas.join(' ')];
       }
@@ -10161,7 +10237,7 @@
       linhas.forEach(l => {
         if (c.perguntas.some(q => q.texto === l)) return;
         const q = { texto: l, tipo };
-        if (tipo === 'escolha') q.opcoes = opcoes;
+        if (tipo === 'escolha' || tipo === 'multipla') q.opcoes = opcoes;
         if (comFontes) q.fontes = true;
         if (comObs) q.obs = true;
         if (FORMULARIOS[f].risco) q.peso = peso;
@@ -10180,7 +10256,11 @@
       else if (campo === 'fontes') q.fontes = !!valor;
       else if (campo === 'obrigatoria') { if (valor) delete q.opcional; else q.opcional = true; }
       else if (campo === 'obs') q.obs = !!valor;
-      else if (campo === 'opcoes') q.opcoes = String(valor || '').split('\n').map(x => x.trim()).filter(Boolean);
+      else if (campo === 'opcoes') {
+        const antigas = q.opcoes || [], npp = q.npp;
+        q.opcoes = String(valor || '').split('\n').map(x => x.trim()).filter(Boolean);
+        if (Array.isArray(npp)) q.npp = q.opcoes.map((o, k) => Number(npp[antigas.indexOf(o)] ?? npp[k]) || 0);
+      }
       else q.tipo = valor;
       guardarPerguntasForm(campo === 'texto' ? 'Pergunta alterada.' : '');
     }
@@ -10198,7 +10278,7 @@
       });
     }
     function aoMudarTipoNovaPergunta() {
-      document.getElementById('formCfgOpcoesBox').style.display = document.getElementById('formCfgTipo').value === 'escolha' ? '' : 'none';
+      document.getElementById('formCfgOpcoesBox').style.display = ['escolha', 'multipla'].includes(document.getElementById('formCfgTipo').value) ? '' : 'none';
     }
     function reporPerguntasForm() {
       const f = formCfgSel(), F = FORMULARIOS[f];
@@ -15862,7 +15942,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 67;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 68;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
