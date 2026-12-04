@@ -16567,7 +16567,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 81;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 82;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16837,6 +16837,48 @@
       return dias > 0 ? `registos com mais de ${dias} dias são apagados` : 'os registos não são apagados automaticamente';
     }
 
+    // ---------- bloqueio por inatividade ----------
+    // Regra do administrador: geral (config/geral.bloqueioAuto + bloqueioMin) ou própria de cada conta
+    // (utilizadores/{uid}.bloqueioMin: minutos; 0 = nunca). Conta o tempo sem tocar no ecrã (também com a app em segundo plano).
+    const CH_BLOQUEIO_MIN = 'sip_bloqueio_min';
+    const BLOQUEIO_MIN_PADRAO = 5;
+    function minBloqueioDe(conta, cfg) {
+      if (conta && typeof conta.bloqueioMin === 'number') return conta.bloqueioMin;
+      if (cfg && cfg.bloqueioAuto === true) return Number(cfg.bloqueioMin) || BLOQUEIO_MIN_PADRAO;
+      return 0;
+    }
+    function minBloqueioAtual() { try { return Number(localStorage.getItem(CH_BLOQUEIO_MIN)) || 0; } catch (_) { return 0; } }
+    let ultimaAtividade = Date.now();
+    ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev =>
+      document.addEventListener(ev, () => { ultimaAtividade = Date.now(); }, { passive: true, capture: true }));
+    function emUsoSemTocar() {
+      // A gravar áudio, com a câmara aberta, a ditar ou numa conversa traduzida: não bloquear a meio
+      try {
+        if (gravador && gravador.state === 'recording') return true;
+        if (camStream) return true;
+        if (ditadoAtivo) return true;
+        const conv = document.getElementById('modalConversa');
+        if (conv && conv.classList.contains('open')) return true;
+      } catch (_) {}
+      return false;
+    }
+    function verificarInatividade() {
+      const min = minBloqueioAtual();
+      if (!(min > 0) || !appLiberada || bioBloqueada || !acessoAtual) return;
+      if (emUsoSemTocar()) { ultimaAtividade = Date.now(); return; }
+      if (Date.now() - ultimaAtividade < min * 60000) return;
+      if (bioAtiva()) { bloquearComBio(); return; }
+      if (cofreAtivo() && cofreAberto()) { apagarSessaoCofre(); ecraCofrePasse(`Bloqueado por ${min} minuto(s) sem utilização. Escreva a sua palavra-passe para continuar (funciona sem internet).`); }
+    }
+    setInterval(verificarInatividade, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarInatividade(); });
+    // Dados pessoais: o telemóvel (Chrome / teclado) não deve memorizar nem sugerir o que é escrito
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('input:not([autocomplete]), textarea:not([autocomplete])').forEach(i => {
+        if (!/^(checkbox|radio|file|range|color|button|submit|hidden)$/.test(i.type)) i.setAttribute('autocomplete', 'off');
+      });
+    });
+
     // ---------- pedido de ajuda (não consigo entrar) ----------
     let emailApoio = '';
     async function abrirAjudaEntrar() {
@@ -17038,6 +17080,7 @@
         else localStorage.removeItem('sip_trad_chave');
         localStorage.setItem('sip_trad_limite', String(limiteTradDe(p, cfgRemota)));
         localStorage.setItem(CH_APAGAR_DIAS, String(diasApagarDe(p, cfgRemota)));
+        localStorage.setItem(CH_BLOQUEIO_MIN, String(minBloqueioDe(p, cfgRemota)));
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -17675,6 +17718,7 @@
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${htmlApagarConta(c, cfgContas)}
+            ${htmlBloqueioConta(c, cfgContas)}
             ${eu ? '' : `<div class="admin-acoes">
               ${c.ativo
                 ? `<button type="button" class="btn btn-warning" onclick="alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')">⛔ Bloquear</button>`
@@ -17692,6 +17736,34 @@
       } catch (e) {
         adminErro(e);
       }
+    }
+    let bloqueioEdicao = '';
+    function htmlBloqueioConta(c, cfg) {
+      const proprio = typeof c.bloqueioMin === 'number';
+      const min = minBloqueioDe(c, cfg);
+      let html = `<div class="admin-sub">⏱️ Bloqueio por inatividade: <strong>${min > 0 ? `ao fim de ${min} min` : 'desligado'}</strong> · ${proprio ? 'regra própria' : 'regra geral'}</div>`;
+      if (bloqueioEdicao === c.id) {
+        html += `<div class="admin-item" style="border-color:#1d4ed8; margin:6px 0;">
+          <div class="admin-sub" style="margin-bottom:6px;">Bloquear a app de ${escaparHtml(c.nome || c.utilizador || '')} ao fim de quantos minutos sem utilização?</div>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="bloq_${c.id}" min="1" max="120" inputmode="numeric" value="${min > 0 ? min : ''}" placeholder="ex.: 5" style="flex:1;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="guardarBloqueioConta('${c.id}')">Guardar</button>
+          </div>
+          <div class="admin-acoes">
+            <button type="button" class="btn btn-neutral" onclick="alterarConta('${c.id}', {bloqueioMin: firebase.firestore.FieldValue.delete()}, 'Passa a seguir a regra geral.'); bloqueioEdicao='';">Usar a regra geral</button>
+            <button type="button" class="btn btn-neutral" onclick="alterarConta('${c.id}', {bloqueioMin: 0}, 'Esta conta não bloqueia por inatividade.'); bloqueioEdicao='';">Nunca bloquear</button>
+            <button type="button" class="btn btn-neutral" onclick="bloqueioEdicao=''; renderAdminContas();">Cancelar</button>
+          </div></div>`;
+      } else {
+        html += `<div class="admin-acoes"><button type="button" class="btn btn-neutral" onclick="bloqueioEdicao='${c.id}'; renderAdminContas();">⏱️ Mudar bloqueio por inatividade</button></div>`;
+      }
+      return html;
+    }
+    function guardarBloqueioConta(id) {
+      const n = Math.round(Number(el('bloq_' + id).value));
+      if (!(n >= 1 && n <= 120)) { mostrarToast('Escreva um valor entre 1 e 120 minutos.'); return; }
+      bloqueioEdicao = '';
+      alterarConta(id, { bloqueioMin: n }, 'Guardado. O colega recebe a regra na próxima vez que abrir a app com internet.');
     }
     let apagarEdicao = '';
     function htmlApagarConta(c, cfg) {
@@ -18082,6 +18154,19 @@
             </div>
           </div>
           <div class="admin-item">
+            <div class="interruptor" style="padding:0; border:0; margin:0;">
+              <div><div class="admin-nome">Bloquear por inatividade</div>
+                <div class="admin-sub">Se o telemóvel ficar o tempo indicado sem tocarem no ecrã da app, a app bloqueia e pede a impressão digital / rosto (ou a palavra-passe). Não bloqueia a meio de uma gravação de áudio, câmara, ditado ou conversa traduzida. Em "Contas" pode definir um tempo diferente para cada pessoa.</div></div>
+              <input type="checkbox" id="cfgBloqueioAuto" ${c.bloqueioAuto === true ? 'checked' : ''} onchange="alterarBloqueioAuto(this)" />
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+              <span class="admin-sub">Bloquear ao fim de</span>
+              <input type="number" id="cfgBloqueioMin" min="1" max="120" inputmode="numeric" value="${Number(c.bloqueioMin) || BLOQUEIO_MIN_PADRAO}" style="width:80px;" />
+              <span class="admin-sub">minutos</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarBloqueioMin()">Guardar</button>
+            </div>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">Email para pedidos de ajuda</div>
             <div class="admin-sub" style="margin-bottom:8px;">Aparece no ecrã de entrada ("Esqueci-me da palavra-passe / não consigo entrar"): os colegas enviam-lhe um email já preenchido. Este endereço fica visível para quem abrir a app — use de preferência um email só para isto.
               ${emailApoioAdmin ? `<br><strong style="color:#15803d;">✓ ${escaparHtml(emailApoioAdmin)}</strong>` : '<br><strong>Não definido.</strong>'}</div>
@@ -18140,6 +18225,17 @@
       const d = Math.round(Number(el('cfgApagarDias').value));
       if (!(d >= 7 && d <= 3650)) { mostrarToast('Escolha entre 7 e 3650 dias.'); return; }
       guardarConfigGeral({ apagarDias: d }, 'Guardado.');
+    }
+    function alterarBloqueioAuto(chk) {
+      const m = Math.round(Number(el('cfgBloqueioMin').value)) || BLOQUEIO_MIN_PADRAO;
+      if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
+      guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
+        chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+    }
+    function guardarBloqueioMin() {
+      const m = Math.round(Number(el('cfgBloqueioMin').value));
+      if (!(m >= 1 && m <= 120)) { mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
+      guardarConfigGeral({ bloqueioMin: m }, 'Guardado.');
     }
     function guardarDiasOffline() {
       const d = Math.round(Number(el('cfgDiasOffline').value));
