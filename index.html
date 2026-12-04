@@ -369,7 +369,8 @@
 
     /* Caixote pequeno ao lado do título: margin-right:auto deixa tudo o resto (GPS, Língua…) onde estava */
     .btn-limpar-card { border: 0; background: transparent; box-shadow: none; padding: 0 2px; margin: 0 auto 0 -2px; min-height: 0; width: auto;
-      font-size: 0.85rem; line-height: 1; opacity: 0.55; cursor: pointer; flex: 0 0 auto; }
+      font-size: 0.85rem; line-height: 1; color: #334155; opacity: 0.6; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; }
+    .btn-limpar-card.tem-lixo { opacity: 0.9; }
     .btn-limpar-card:active { opacity: 1; }
     .dica-falta { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 99999;
       background: #0f172a; color: #fff; font-weight: 800; font-size: 1rem; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
@@ -719,7 +720,7 @@
     .titulo-detencao-row { display: block; }
     .sec-titulo label[for="tituloOcorrenciaSelect"] { min-height: 28px; display: flex; align-items: center; color: #312e81; font-weight: 800; }
     .detencao-box {
-      position: absolute; top: 8px; right: 12px;
+      width: fit-content; margin-top: 8px;
       background: #ffffff;
       border: 1.5px solid #c7d2fe;
       border-radius: 999px;
@@ -730,8 +731,16 @@
     .detencao-box .bolinhas-group { margin-top: 0 !important; gap: 10px !important; }
     .detencao-box .bolinha-item { font-size: 0.85rem; }
     .detencao-box .bolinha-circulo { width: 16px; height: 16px; }
-    .limpar-tudo-linha { display: flex; justify-content: flex-end; margin: -4px 0 6px; }
-    .btn-limpar-tudo { border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 999px; font-size: 0.78rem; font-weight: 700; padding: 4px 12px; cursor: pointer; }
+    .btn-limpar-tudo { position: absolute; top: 8px; right: 12px; z-index: 1; border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; padding: 3px 11px 3px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    /* Caixote vazio (caixas limpas) / com papéis (há coisas escritas) */
+    .ico-lixo { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; background: currentColor;
+      -webkit-mask: var(--lixo-vazio) center / contain no-repeat; mask: var(--lixo-vazio) center / contain no-repeat; }
+    .tem-lixo .ico-lixo, .ico-lixo.cheio { -webkit-mask-image: var(--lixo-cheio); mask-image: var(--lixo-cheio); }
+    :root {
+      --lixo-vazio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M9 6V3.5h6V6M5.5 6l1.2 14.5h10.6L18.5 6M10 10v7M14 10v7'/%3E%3C/svg%3E");
+      --lixo-cheio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5h17M5.5 9.5l1.2 11h10.6l1.2-11'/%3E%3Cpath d='M3.2 5.6L19.5 1.8M9.6 4.1l-.4-1.7 4.6-1.1.4 1.7'/%3E%3Cpath d='M7.5 9.5a2 2 0 1 1 4 0' fill='black'/%3E%3Cpath d='M12.5 9.5l1.2-3.6 3.2 1-.8 2.6' fill='black'/%3E%3C/svg%3E");
+    }
     .btn-limpar-tudo:active { background: #fee2e2; }
 
     .detencao-box.detido-ativo {
@@ -2089,10 +2098,9 @@
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
 
-    <div class="limpar-tudo-linha"><button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()">🗑️ Limpar tudo</button></div>
-
     <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
+      <button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()" title="Limpar todas as caixas do registo"><span class="ico-lixo"></span> Limpar tudo</button>
       <div class="titulo-detencao-row">
         <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
           <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
@@ -13640,9 +13648,54 @@
         else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
         try { avaliarCoresObrigatorios(); } catch (_) {}
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        mostrarToast('🗑️ Registo limpo.');
+        mostrarToast('🗑️ Registo limpo.'); atualizarCaixotes();
       });
     }
+    // ----- Caixotes cheios/vazios: com papéis quando o quadro tem alguma coisa escrita -----
+    function controloRelevante(e, card) {
+      if (/^(hidden|file|button|submit)$/i.test(e.type) || e.disabled) return false;
+      for (let a = e; a && a !== card; a = a.parentElement) {
+        if (a.classList.contains('collapse-body')) continue; // quadro recolhido continua a contar
+        if (a.style.display === 'none' || getComputedStyle(a).display === 'none') return false;
+      }
+      return true;
+    }
+    function controloPreenchido(e) {
+      if (e.type === 'checkbox' || e.type === 'radio') return e.checked !== e.defaultChecked;
+      if (e.tagName === 'SELECT') {
+        const o = e.options[e.selectedIndex];
+        if (!o || e.value === '' || o.defaultSelected) return false;
+        // Listas sem linha vazia (ex.: Portugal/Estrangeiro): a 1.ª opção é a de origem
+        return !(e.selectedIndex === 0 && ![...e.options].some(x => x.defaultSelected));
+      }
+      if (/^(date|time|datetime-local)$/.test(e.type) && /^(dataOcorrencia|horaOcorrencia)$/.test(e.id)) return !!e.dataset.touched && !!e.value;
+      const v = (e.value || '').trim();
+      return v !== '' && v !== 'N.º' && v !== (e.defaultValue || '').trim();
+    }
+    function quadroTemDados(card) {
+      if (card.id === 'boxIdentificacao' && typeof detencaoAtual !== 'undefined') { /* a detenção está noutro quadro */ }
+      return [...card.querySelectorAll('input, select, textarea')].some(e => controloRelevante(e, card) && controloPreenchido(e));
+    }
+    function atualizarCaixotes() {
+      const painel = document.getElementById('panelRegisto');
+      if (!painel || !painel.classList.contains('active')) return;
+      let algum = false;
+      painel.querySelectorAll('.btn-limpar-card').forEach(b => {
+        const card = b.closest('.card');
+        const cheio = !!card && card.offsetParent !== null && quadroTemDados(card);
+        b.classList.toggle('tem-lixo', cheio);
+        if (cheio) algum = true;
+      });
+      const tit = painel.querySelector('.sec-titulo');
+      if (tit && (quadroTemDados(tit) || (typeof detencaoAtual !== 'undefined' && detencaoAtual === 'SIM'))) algum = true;
+      const t = painel.querySelector('.btn-limpar-tudo'); if (t) t.classList.toggle('tem-lixo', algum);
+    }
+    let temporizadorCaixotes = null;
+    function agendarCaixotes() { clearTimeout(temporizadorCaixotes); temporizadorCaixotes = setTimeout(atualizarCaixotes, 250); }
+    document.addEventListener('input', agendarCaixotes, true);
+    document.addEventListener('change', agendarCaixotes, true);
+    document.addEventListener('click', agendarCaixotes, true);
+    setInterval(atualizarCaixotes, 1500); // apanha também o que é preenchido sozinho (leitor do CC, rascunho, GPS…)
     // ----- 🧹 Limpar os campos de um só quadro (retângulo) do registo -----
     function nomeQuadro(card) {
       const tt = card.querySelector('.card-title');
@@ -13712,7 +13765,7 @@
       try { if (typeof guardarContexto === 'function') guardarContexto(); } catch (_) {}
       try { if (typeof avaliarCoresObrigatorios === 'function') avaliarCoresObrigatorios(); } catch (_) {}
       ultimoCampoFalta = null; atualizarBotaoFalta();
-      mostrarToast('🗑️ ' + nomeQuadro(card) + ' limpo.');
+      mostrarToast('🗑️ ' + nomeQuadro(card) + ' limpo.'); atualizarCaixotes();
     }
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('#panelRegisto .card').forEach(card => {
@@ -13720,7 +13773,7 @@
         const cab = card.querySelector(':scope > .collapse-header > .card-title') || card.querySelector(':scope > .card-title');
         if (!cab || cab.querySelector('.btn-limpar-card')) return;
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'btn-limpar-card'; b.textContent = '🗑️';
+        b.type = 'button'; b.className = 'btn-limpar-card'; b.innerHTML = '<span class="ico-lixo"></span>';
         b.title = 'Limpar os campos deste quadro'; b.setAttribute('aria-label', 'Limpar os campos deste quadro');
         b.addEventListener('click', ev => pedirLimparQuadro(ev, card));
         // Fica logo a seguir ao título, antes de botões (GPS, Língua) ou do "(opcional)"
@@ -19339,7 +19392,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 110;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 111;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
