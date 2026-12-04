@@ -16523,7 +16523,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 77;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 78;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16731,6 +16731,63 @@
         <button type="button" class="acesso-ligacao" onclick="abrirAjudaEntrar()">🆘 Esqueci-me da palavra-passe / não consigo entrar</button>`);
       verificarPrimeiraConfig();
     }
+    // ---------- apagar registos antigos automaticamente ----------
+    // Regra do administrador: geral (config/geral.apagarAuto + apagarDias) ou própria de cada conta
+    // (utilizadores/{uid}.apagarDias: número de dias; 0 = nunca apagar). Conta a data da ocorrência.
+    const CH_APAGAR_DIAS = 'sip_apagar_dias';
+    const CH_APAGAR_AVISO = 'sip_apagar_aviso';
+    const APAGAR_DIAS_PADRAO = 90;
+    const APAGAR_AVISO_DIAS = 7;
+    function diasApagarDe(conta, cfg) {
+      if (conta && typeof conta.apagarDias === 'number') return conta.apagarDias;
+      if (cfg && cfg.apagarAuto === true) return Number(cfg.apagarDias) || APAGAR_DIAS_PADRAO;
+      return 0;
+    }
+    function diasApagarAtual() {
+      try { return Number(localStorage.getItem(CH_APAGAR_DIAS)) || 0; } catch (_) { return 0; }
+    }
+    function dataDoRegisto(r) {
+      const t = r && (r.dataOcorrencia || r.dataISO);
+      if (t && /^\d{4}-\d{2}-\d{2}/.test(t)) { const [a, m, d] = t.slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d).getTime(); }
+      return Number(r && r.id) || Date.now();
+    }
+    // Idade (em dias) de cada registo; numa ocorrência com vários registos conta o mais recente
+    function idadesRegistos() {
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const maisRecenteGrupo = {};
+      registos.forEach(r => { if (r && r.grupoOcorrenciaId) maisRecenteGrupo[r.grupoOcorrenciaId] = Math.max(maisRecenteGrupo[r.grupoOcorrenciaId] || 0, dataDoRegisto(r)); });
+      return registos.map(r => {
+        const d = r && r.grupoOcorrenciaId ? maisRecenteGrupo[r.grupoOcorrenciaId] : dataDoRegisto(r);
+        return { r, idade: Math.floor((hoje.getTime() - d) / 86400000) };
+      });
+    }
+    function verificarApagarAntigos() {
+      const dias = diasApagarAtual();
+      if (!(dias > 0) || !Array.isArray(registos) || !registos.length) return;
+      if (typeof bioBloqueada !== 'undefined' && bioBloqueada) return;
+      if (cofreAtivo() && !cofreAberto()) return;
+      const lista = idadesRegistos();
+      const apagar = lista.filter(x => x.idade > dias && x.r.id !== idEmEdicao).map(x => x.r.id);
+      if (apagar.length) {
+        const ids = new Set(apagar);
+        registos = registos.filter(r => !ids.has(r && r.id));
+        persistirRegistos();
+        try { atualizarContador(); renderizarHistorico(); atualizarInfoArmazenamento(); } catch (_) {}
+        mostrarToast(`🗑️ ${apagar.length} registo(s) com mais de ${dias} dias apagado(s) automaticamente (regra do administrador).`, 5000);
+      }
+      const brevemente = lista.filter(x => x.idade <= dias && x.idade > dias - APAGAR_AVISO_DIAS).length;
+      if (!brevemente) return;
+      const hoje = new Date().toISOString().slice(0, 10);
+      try { if (localStorage.getItem(CH_APAGAR_AVISO) === hoje) return; localStorage.setItem(CH_APAGAR_AVISO, hoje); } catch (_) {}
+      setTimeout(() => abrirModalConfirmar('Registos vão ser apagados',
+        `${brevemente} registo(s) vão ser apagados automaticamente nos próximos ${APAGAR_AVISO_DIAS} dias, porque o administrador definiu que os registos com mais de ${dias} dias (pela data da ocorrência) são apagados deste telemóvel. Se ainda precisar deles, faça agora uma cópia de segurança (backup).`,
+        'Fazer backup', () => exportarBackup()), apagar.length ? 5500 : 0);
+    }
+    setInterval(verificarApagarAntigos, 60 * 60 * 1000);
+    function textoRegraApagar(dias) {
+      return dias > 0 ? `registos com mais de ${dias} dias são apagados` : 'os registos não são apagados automaticamente';
+    }
+
     // ---------- pedido de ajuda (não consigo entrar) ----------
     let emailApoio = '';
     async function abrirAjudaEntrar() {
@@ -16931,6 +16988,7 @@
         if (cfgRemota.tradLigada || cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', '1');
         else localStorage.removeItem('sip_trad_chave');
         localStorage.setItem('sip_trad_limite', String(limiteTradDe(p, cfgRemota)));
+        localStorage.setItem(CH_APAGAR_DIAS, String(diasApagarDe(p, cfgRemota)));
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -17113,6 +17171,7 @@
       bioBloqueada = false;
       el('ecraBio').classList.remove('aberto');
       el('bioConteudo').innerHTML = '';
+      setTimeout(verificarApagarAntigos, 1200);
     }
     async function pedirBio() {
       if (bioAPedir || !bioBloqueada) return;
@@ -17566,6 +17625,7 @@
             ${c.versao && c.versao.split(' @')[0] !== VERSAO_COMPLETA ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao.split(' @')[0])}; a atual é ${VERSAO_COMPLETA}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
+            ${htmlApagarConta(c, cfgContas)}
             ${eu ? '' : `<div class="admin-acoes">
               ${c.ativo
                 ? `<button type="button" class="btn btn-warning" onclick="alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')">⛔ Bloquear</button>`
@@ -17583,6 +17643,34 @@
       } catch (e) {
         adminErro(e);
       }
+    }
+    let apagarEdicao = '';
+    function htmlApagarConta(c, cfg) {
+      const proprio = typeof c.apagarDias === 'number';
+      const dias = diasApagarDe(c, cfg);
+      let html = `<div class="admin-sub">🗑️ Registos antigos: <strong>${dias > 0 ? `apagados ao fim de ${dias} dias` : 'nunca apagados'}</strong> · ${proprio ? 'regra própria' : 'regra geral'}</div>`;
+      if (apagarEdicao === c.id) {
+        html += `<div class="admin-item" style="border-color:#1d4ed8; margin:6px 0;">
+          <div class="admin-sub" style="margin-bottom:6px;">Apagar os registos de ${escaparHtml(c.nome || c.utilizador || '')} ao fim de quantos dias (pela data da ocorrência)?</div>
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="apagar_${c.id}" min="7" max="3650" inputmode="numeric" value="${dias > 0 ? dias : ''}" placeholder="ex.: 60" style="flex:1;" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="guardarApagarConta('${c.id}')">Guardar</button>
+          </div>
+          <div class="admin-acoes">
+            <button type="button" class="btn btn-neutral" onclick="alterarConta('${c.id}', {apagarDias: firebase.firestore.FieldValue.delete()}, 'Passa a seguir a regra geral.'); apagarEdicao='';">Usar a regra geral</button>
+            <button type="button" class="btn btn-neutral" onclick="alterarConta('${c.id}', {apagarDias: 0}, 'Os registos desta conta nunca são apagados automaticamente.'); apagarEdicao='';">Nunca apagar</button>
+            <button type="button" class="btn btn-neutral" onclick="apagarEdicao=''; renderAdminContas();">Cancelar</button>
+          </div></div>`;
+      } else {
+        html += `<div class="admin-acoes"><button type="button" class="btn btn-neutral" onclick="apagarEdicao='${c.id}'; renderAdminContas();">🗑️ Mudar regra dos registos antigos</button></div>`;
+      }
+      return html;
+    }
+    function guardarApagarConta(id) {
+      const n = Math.round(Number(el('apagar_' + id).value));
+      if (!(n >= 7 && n <= 3650)) { mostrarToast('Escreva um valor entre 7 e 3650 dias.'); return; }
+      apagarEdicao = '';
+      alterarConta(id, { apagarDias: n }, 'Guardado. O colega recebe a regra na próxima vez que abrir a app com internet.');
     }
     let limiteTradEdicao = '';
     function htmlLimiteTradConta(c, usado, cfg) {
@@ -17932,6 +18020,19 @@
             </div>
           </div>
           <div class="admin-item">
+            <div class="interruptor" style="padding:0; border:0; margin:0;">
+              <div><div class="admin-nome">Apagar registos antigos automaticamente</div>
+                <div class="admin-sub">Os registos com mais dias do que o indicado (pela data da ocorrência) são apagados dos telemóveis. Cada colega é avisado ${APAGAR_AVISO_DIAS} dias antes, para poder fazer backup. Em "Contas" pode definir uma regra diferente para cada pessoa.</div></div>
+              <input type="checkbox" id="cfgApagarAuto" ${c.apagarAuto === true ? 'checked' : ''} onchange="alterarApagarAuto(this)" />
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+              <span class="admin-sub">Apagar ao fim de</span>
+              <input type="number" id="cfgApagarDias" min="7" max="3650" inputmode="numeric" value="${Number(c.apagarDias) || APAGAR_DIAS_PADRAO}" style="width:90px;" />
+              <span class="admin-sub">dias</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarApagarDias()">Guardar</button>
+            </div>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">Email para pedidos de ajuda</div>
             <div class="admin-sub" style="margin-bottom:8px;">Aparece no ecrã de entrada ("Esqueci-me da palavra-passe / não consigo entrar"): os colegas enviam-lhe um email já preenchido. Este endereço fica visível para quem abrir a app — use de preferência um email só para isto.
               ${emailApoioAdmin ? `<br><strong style="color:#15803d;">✓ ${escaparHtml(emailApoioAdmin)}</strong>` : '<br><strong>Não definido.</strong>'}</div>
@@ -17976,6 +18077,20 @@
       abrirModalConfirmar('Desligar a aplicação',
         'Todos os colegas ficam sem acesso à aplicação (na próxima verificação, com internet) até voltar a ligar. Os registos deles não são apagados.',
         'Desligar', () => guardarConfigGeral({ ligada: false }, 'Aplicação desligada para todos.'));
+    }
+    function alterarApagarAuto(chk) {
+      const d = Math.round(Number(el('cfgApagarDias').value)) || APAGAR_DIAS_PADRAO;
+      if (!chk.checked) { guardarConfigGeral({ apagarAuto: false }, 'Os registos deixam de ser apagados automaticamente (exceto contas com regra própria).'); return; }
+      chk.checked = false;
+      if (!(d >= 7 && d <= 3650)) { mostrarToast('Escolha entre 7 e 3650 dias.'); return; }
+      abrirModalConfirmar('Apagar registos antigos',
+        `Os registos com mais de ${d} dias (pela data da ocorrência) vão ser apagados dos telemóveis de todos os colegas que não tenham regra própria, na próxima vez que abrirem a app com internet. Não é possível recuperá-los depois (só por backup).`,
+        'Ativar', () => guardarConfigGeral({ apagarAuto: true, apagarDias: d }, 'Ativado. Cada colega recebe a regra na próxima vez que abrir a app com internet.'));
+    }
+    function guardarApagarDias() {
+      const d = Math.round(Number(el('cfgApagarDias').value));
+      if (!(d >= 7 && d <= 3650)) { mostrarToast('Escolha entre 7 e 3650 dias.'); return; }
+      guardarConfigGeral({ apagarDias: d }, 'Guardado.');
     }
     function guardarDiasOffline() {
       const d = Math.round(Number(el('cfgDiasOffline').value));
