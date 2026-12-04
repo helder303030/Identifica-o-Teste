@@ -7576,7 +7576,82 @@
       return /CAE\s*PRINCIPAL/i.test(t) || /Firma\s*\/?\s*Denomina/i.test(t) ||
         (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(t) && /(^|\n)\s*Morada\s*(\n|$)/.test(t)) ||
         (/Endere[çc]o e contato|Raz[ãa]o Social/i.test(t) && /Morada/.test(t)) ||
-        /NIF:\s*\d{9}\s+\d{4}-\d{3}/.test(String(t).replace(/\s+/g, ' '));
+        /NIF:\s*\d{9}\s+\d{4}-\d{3}/.test(String(t).replace(/\s+/g, ' ')) ||
+        textoDaIA(t);
+    }
+    // ---------- Resposta do Modo IA do Google (formato pedido na pergunta) ----------
+    const IA_CAMPOS = [['Denominação', 'den'], ['NIF', 'nif'], ['Rua', 'rua'], ['N.º de porta', 'porta'], ['Andar', 'andar'], ['Código postal', 'cp'],
+      ['Freguesia', 'freg'], ['Concelho', 'conc'], ['Distrito', 'dist'], ['CAE', 'cae'], ['Atividade', 'ativ'], ['Telefone', 'tel'], ['Email', 'email']];
+    function textoDaIA(t) {
+      return /N\.?\s*[º°o]?\s*de\s+porta\s*\**\s*:/i.test(t) && /C[óo]digo\s+postal\s*\**\s*:/i.test(t) && /Concelho\s*\**\s*:/i.test(t);
+    }
+    function lerRespostaIA(texto) {
+      const linhas = String(texto).replace(/\r/g, '').split(/\n|\s\|\s/).map(l => l.replace(/^[\s*\-•·]+/, '').replace(/\*\*/g, '').trim()).filter(Boolean);
+      const vazio = v => !v || /^[…\.\s?-]*$/.test(v) || /n[ãa]o\s+(dispon|encontrad|indicad|identific|sei)|desconhecid|^n\/?d$|^n\/?a$/i.test(v);
+      const r = {};
+      IA_CAMPOS.forEach(([rot, k]) => {
+        const re = new RegExp('^' + rot.replace(/\./g, '\\.?').replace(/º/g, '[º°o]?').replace(/ó/g, '[óo]').replace(/ç/g, '[çc]').replace(/ã/g, '[ãa]').replace(/\s+/g, '\\s*') + '\\s*:\\s*(.*)$', 'i');
+        // A última ocorrência é a resposta (a primeira pode ser a própria pergunta)
+        for (const l of linhas) { const m = l.match(re); if (m && !vazio(m[1].trim())) r[k] = m[1].trim().replace(/[.;]+$/, ''); }
+      });
+      return r;
+    }
+    async function colarRespostaIA(texto, info) {
+      const r = lerRespostaIA(texto);
+      const nifEl = document.getElementById('nif');
+      const atual = nifEl.value.replace(/\D/g, '');
+      const nifIA = String(r.nif || '').replace(/\D/g, '');
+      if (nifIA.length === 9 && atual.length === 9 && nifIA !== atual) {
+        info(`Atenção: a resposta da IA é de outra empresa (NIF ${nifIA}). Nada foi preenchido.`);
+        return;
+      }
+      const feitos = [];
+      const nomeEl = document.getElementById('nome');
+      if (r.den && !nomeEl.value.trim()) { nomeEl.value = r.den.toLocaleUpperCase('pt-PT'); feitos.push('denominação'); }
+      if (nifIA.length === 9 && !atual) { nifEl.value = nifIA; validarNIF(); feitos.push('NIF-NIPC'); }
+      const caeEl = document.getElementById('entCae');
+      const codCae = (String(r.cae || '').match(/\d{5}/) || [''])[0];
+      if ((codCae || r.ativ) && !caeEl.value.trim()) { caeEl.value = codCae ? `Principal - ${codCae}${r.ativ ? ' — ' + r.ativ : ''}` : r.ativ; feitos.push('CAE'); }
+
+      let geo = null;
+      if (!document.getElementById('morRua').value.trim() && !lerGeo('mor', 'distrito')) {
+        const cp = (String(r.cp || '').match(/\d{4}\s*-\s*\d{3}/) || [''])[0].replace(/\s+/g, '');
+        geo = await aplicarMoradaSede('', cp, [r.freg, r.conc].filter(Boolean).join(' '), r.dist || '', feitos);
+        if (r.rua) {
+          const pm = partirMoradaNIFpt(r.rua);
+          document.getElementById('morRua').value = arrumarRua(pm.rua || r.rua); feitos.push('rua');
+          const porta = (String(r.porta || '').match(/\d+\s*-?\s*[A-Za-z]?(?:[-\/]\d+)?/) || [''])[0].replace(/\s+/g, '') || pm.porta;
+          if (porta) { document.getElementById('morPorta').value = 'N.º ' + porta.toUpperCase(); feitos.push('n.º de porta'); }
+          else if (/s\/?n|sem\s+n/i.test(r.porta || '')) { document.getElementById('morPorta').value = 's/n'; feitos.push('n.º de porta'); }
+        }
+        if (r.andar) {
+          const a = r.andar.toUpperCase().replace(/\bESQ\b\.?/, 'Esquerdo').replace(/\bDTO?\b\.?/, 'Direito').replace(/\bFRT\b|\bFTE\b/, 'Frente').replace(/\bRC\b|\bR\/C\b/, 'R/C');
+          definirAndarFraçãoTexto('mor', a); feitos.push('andar');
+        }
+        if (geo && geo.c && r.freg && !lerGeo('mor', 'freguesia')) {
+          const f = freguesiaPelaPista('mor', r.freg);
+          if (f) { document.getElementById('morFreguesia').value = f; feitos.push('freguesia'); }
+        }
+        if (geo && geo.c && !lerGeo('mor', 'freguesia')) {
+          await escolherFreguesiaPeloCP('mor');
+          if (!lerGeo('mor', 'freguesia')) await pesquisarCodigoPostalAuto('mor', true);
+        }
+      }
+      const emailEl = document.getElementById('email');
+      const email = (String(r.email || '').match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [''])[0];
+      if (email && !emailEl.value.trim()) { emailEl.value = email; feitos.push('email'); }
+      const tel = (String(r.tel || '').match(/\+?\d[\d\s]{8,}\d/) || [''])[0].replace(/\s+/g, '');
+      if (tel && !obterContactosLista().length) { renderizarContactosDinamicos([tel]); feitos.push('telefone'); }
+
+      avaliarCoresObrigatorios();
+      if (!feitos.length) { info('Não encontrei dados para preencher na resposta da IA (ou os campos já estavam preenchidos).'); return; }
+      const rm = mensagemMoradaSede(feitos.filter(f => !['denominação', 'NIF-NIPC', 'CAE', 'email', 'telefone'].includes(f)));
+      const ok = feitos.filter(f => ['denominação', 'NIF-NIPC', 'CAE'].includes(f)).concat(rm.ok, feitos.filter(f => ['email', 'telefone'].includes(f)));
+      const faltam = rm.faltam.slice();
+      if (!emailEl.value.trim()) faltam.push('email (dados não disponíveis)');
+      if (!obterContactosLista().length) faltam.push('telefone (dados não disponíveis)');
+      document.getElementById('nipcConsultaInfo').textContent = `Preenchido com a pesquisa: ${juntarLista(ok)}. Confirme os dados.`;
+      mostrarResultadoColagem('Dados', ok, faltam, 'Confirme com atenção: a IA pode enganar-se.');
     }
     async function tentarColagemAutomatica() {
       if (!esperaColagemAte || Date.now() > esperaColagemAte) return;
@@ -7604,6 +7679,9 @@
       if (textoReconhecido(texto)) ultimoTextoColado = texto;
       const t = String(texto || '').replace(/\s+/g, ' ').trim();
       if (!t) { info('Não há nada copiado. Copie primeiro a página do SICAE, Racius, NIF.pt ou Empresite.'); return; }
+
+      // Resposta do Modo IA do Google (formato próprio, pedido pela app)
+      if (textoDaIA(texto)) { await colarRespostaIA(String(texto), info); return; }
 
       // Página da Racius (NIF completo, morada e CAE)
       if (/(^|\n)\s*NIF\s*\n?\s*\d{9}/.test(texto) && /(^|\n)\s*Morada\s*(\n|$)/.test(texto) && !/Endere[çc]o e contato/i.test(texto)) {
@@ -8159,7 +8237,10 @@
       if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
       // Abre o Modo IA do Google (Gemini) já com a pergunta feita
       const quem = [nome ? `"${nome}"` : '', nipc ? `NIF/NIPC ${nipc}` : ''].filter(Boolean).join(', ');
-      const pergunta = `Empresa portuguesa ${quem}. Indica: denominação completa, NIF/NIPC, morada da sede (rua, n.º de porta, andar, código postal, freguesia, concelho e distrito), CAE e atividade principal, telefone e email.`;
+      const pergunta = `Empresa portuguesa ${quem}. Responde só com estas linhas, sem mais texto (escreve "não disponível" se não souberes): ` +
+        IA_CAMPOS.map(c => `${c[0]}: …`).join(' | ');
+      document.getElementById('nipcConsultaInfo').textContent = 'Na resposta da IA: toque sem largar no texto → "Selecionar tudo" → "Copiar" e volte à app — preenche sozinha. Se não preencher, carregue em 📋 Colar o que copiei.';
+      esperarColagem();
       window.open(`https://www.google.com/search?udm=50&q=${encodeURIComponent(pergunta)}`, '_blank', 'noopener');
     }
 
@@ -15747,7 +15828,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 65;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 66;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
