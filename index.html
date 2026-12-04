@@ -3343,16 +3343,23 @@
           <div class="admin-sub" style="margin-top:4px;">Uma imagem (foto ou captura) do cabeçalho oficial da sua esquadra, já preenchido. Fica no topo dos documentos.</div>
         </div>
         <div class="field">
+          <label for="dpInstituicao">Instituição</label>
+          <select id="dpInstituicao" onchange="aoMudarInstituicaoDp()">
+            <option value="">— Selecionar —</option>
+            <option value="Polícia">Polícia de Segurança Pública (PSP)</option>
+            <option value="GNR">Guarda Nacional Republicana (GNR)</option>
+            <option value="Polícia Judiciária">Polícia Judiciária (PJ)</option>
+            <option value="Polícia Marítima">Polícia Marítima</option>
+            <option value="Guarda Prisional">Guarda Prisional</option>
+            <option value="Polícia Municipal">Polícia Municipal</option>
+            <option value="Polícia Florestal">Polícia Florestal (Guarda Florestal)</option>
+            <option value="ASAE">ASAE</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="dpPosto">Posto / Categoria</label>
-          <input type="text" id="dpPosto" list="listaPostos" autocomplete="off" placeholder="Ex: Agente Principal" oninput="guardarDadosProf()" />
-          <datalist id="listaPostos">
-            <option>Agente</option><option>Agente Principal</option><option>Agente Coordenador</option>
-            <option>Chefe</option><option>Chefe Principal</option><option>Chefe Coordenador</option>
-            <option>Subcomissário</option><option>Comissário</option><option>Subintendente</option><option>Intendente</option>
-            <option>Guarda</option><option>Guarda Principal</option><option>Cabo</option><option>Cabo-Chefe</option><option>Cabo-Mor</option>
-            <option>Sargento</option><option>Primeiro-Sargento</option><option>Sargento-Ajudante</option><option>Sargento-Chefe</option>
-            <option>Alferes</option><option>Tenente</option><option>Capitão</option>
-          </datalist>
+          <select id="dpPosto" onchange="aoMudarPostoDp()"><option value="">— Escolha primeiro a instituição —</option></select>
+          <input type="text" id="dpPostoOutro" autocomplete="off" placeholder="Escreva o posto / categoria" style="display:none; margin-top:6px;" oninput="guardarDadosProf()" />
         </div>
         <div class="field">
           <label for="dpNome">Nome</label>
@@ -3364,8 +3371,8 @@
         </div>
         <div class="field" style="margin-bottom:0; margin-top:12px;">
           <label for="dpNuipcLetras">Letras do NUIPC (da sua esquadra/posto)</label>
-          <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex: SELSB" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
-          <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Ficam escritas sozinhas nos campos NUIPC: ao escrever <b>123/26</b> o ponto aparece sozinho e, depois do último número, as letras (ex: 123/26.0 SELSB).</div>
+          <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex: ABCDE" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
+          <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Ficam escritas sozinhas nos campos NUIPC: ao escrever <b>123/26</b> o ponto aparece sozinho e, depois do último número, as letras (ex: 123/26.0 ABCDE).</div>
         </div>
       </div>
     </div>
@@ -4272,6 +4279,11 @@
       "Militar",
       "Polícia Judiciária",
       "Perito / Polícia Científica",
+      "Polícia Marítima",
+      "Guarda Prisional",
+      "Polícia Municipal",
+      "Polícia Florestal",
+      "ASAE",
       "Proteção Civil",
       "Segurança Privada / Vigilante",
       "Médico(a)",
@@ -4286,6 +4298,11 @@
       "Militar",
       "Polícia Judiciária",
       "Perito / Polícia Científica",
+      "Polícia Marítima",
+      "Guarda Prisional",
+      "Polícia Municipal",
+      "Polícia Florestal",
+      "ASAE",
       "Segurança Privada / Vigilante"
     ]);
 
@@ -4324,6 +4341,24 @@
         "Coordenador Superior de Investigação Criminal", "Coordenador de Investigação Criminal",
         "Inspetor-Chefe", "Inspetor", "Especialista Superior de Polícia Científica",
         "Especialista de Polícia Científica", "Especialista-Adjunto de Polícia Científica", "Segurança"
+      ],
+      "Polícia Marítima": [
+        "Comandante", "2.º Comandante", "Inspetor", "Subinspetor", "Chefe", "Subchefe",
+        "Agente de 1.ª Classe", "Agente de 2.ª Classe", "Agente de 3.ª Classe"
+      ],
+      "Guarda Prisional": [
+        "Comissário Prisional", "Chefe Principal", "Chefe", "Guarda Principal", "Guarda"
+      ],
+      "Polícia Municipal": [
+        "Comandante", "2.º Comandante", "Graduado-Coordenador", "Agente Graduado Principal", "Agente Graduado",
+        "Agente Municipal de 1.ª Classe", "Agente Municipal de 2.ª Classe"
+      ],
+      "Polícia Florestal": [
+        "Mestre Florestal Principal", "Mestre Florestal", "Guarda Florestal Principal", "Guarda Florestal"
+      ],
+      "ASAE": [
+        "Inspetor-Geral", "Subinspetor-Geral", "Diretor de Serviços", "Chefe de Divisão",
+        "Inspetor Superior", "Inspetor", "Inspetor-Adjunto"
       ],
       "Perito / Polícia Científica": [
         "Especialista Superior de Polícia Científica", "Especialista de Polícia Científica",
@@ -6890,16 +6925,42 @@
     function sincronizarDadosProf() {
       const d = cfg.dadosProf || {};
       const v = (id, x) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = x || ''; };
-      v('dpPosto', d.posto); v('dpNome', d.nome); v('dpMatricula', d.matricula); v('dpNuipcLetras', d.nuipcLetras);
+      v('dpNome', d.nome); v('dpMatricula', d.matricula); v('dpNuipcLetras', d.nuipcLetras);
+      v('dpInstituicao', d.instituicao); preencherPostosDp(d.posto || '');
       atualizarPlaceholdersProc();
       const img = document.getElementById('dpCabPrevia');
       if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
       const rm = document.getElementById('btnDpCabRemover');
       if (rm) rm.style.display = d.cabecalhoImg ? '' : 'none';
     }
+    // Instituição → lista de postos (os mesmos dos Profissionais, por isso as listas editadas nas Definições também contam)
+    function preencherPostosDp(atual) {
+      const inst = document.getElementById('dpInstituicao').value;
+      const sel = document.getElementById('dpPosto'), out = document.getElementById('dpPostoOutro');
+      const lista = inst ? ((cfg.profPostos && cfg.profPostos[inst]) || PROF_POSTOS_PADRAO[inst] || []) : [];
+      const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      sel.innerHTML = (inst ? '<option value="">— Selecionar —</option>' : '<option value="">— Escolha primeiro a instituição —</option>')
+        + lista.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')
+        + (inst || atual ? '<option value="__outro">Outro (escrever)</option>' : '');
+      if (atual && lista.includes(atual)) { sel.value = atual; out.style.display = 'none'; }
+      else if (atual) { sel.value = '__outro'; out.style.display = ''; if (document.activeElement !== out) out.value = atual; }
+      else { sel.value = ''; out.style.display = 'none'; }
+    }
+    function postoDpEscolhido() {
+      const v = document.getElementById('dpPosto').value;
+      return v === '__outro' ? (document.getElementById('dpPostoOutro').value || '').trim() : v;
+    }
+    function aoMudarInstituicaoDp() { preencherPostosDp(''); guardarDadosProf(); }
+    function aoMudarPostoDp() {
+      const out = document.getElementById('dpPostoOutro');
+      out.style.display = document.getElementById('dpPosto').value === '__outro' ? '' : 'none';
+      if (out.style.display === '') out.focus();
+      guardarDadosProf();
+    }
     function guardarDadosProf() {
       if (!cfg.dadosProf) cfg.dadosProf = {};
-      cfg.dadosProf.posto = (document.getElementById('dpPosto').value || '').trim();
+      cfg.dadosProf.instituicao = document.getElementById('dpInstituicao').value || '';
+      cfg.dadosProf.posto = postoDpEscolhido();
       cfg.dadosProf.nome = (document.getElementById('dpNome').value || '').trim();
       cfg.dadosProf.matricula = (document.getElementById('dpMatricula').value || '').trim();
       const eL = document.getElementById('dpNuipcLetras');
@@ -13637,7 +13698,7 @@
         irParaCampoEmFalta();
       }, { capture: true, passive: false });
     })();
-    // ===== Formato automático NUIPC (123/26.0 SELSB) e NPP (45/2026) =====
+    // ===== Formato automático NUIPC (123/26.0 ABCDE) e NPP (45/2026) =====
     function letrasNuipc() { try { return ((cfg && cfg.dadosProf && cfg.dadosProf.nuipcLetras) || '').toUpperCase(); } catch (_) { return ''; } }
     function tipoCampoProc(e) {
       if (!e || e.tagName !== 'INPUT') return null;
@@ -14644,7 +14705,12 @@
         "Bombeiros Voluntários de Alcabideche",
         "Bombeiros Voluntários do Estoril",
         "Serviço Municipal de Proteção Civil",
-        "Segurança Privada / Empresa de Vigilância"
+        "Segurança Privada / Empresa de Vigilância",
+        "Polícia Marítima",
+        "Guarda Prisional — Estabelecimento Prisional",
+        "Polícia Municipal",
+        "Polícia Florestal (Guarda Florestal)",
+        "ASAE — Autoridade de Segurança Alimentar e Económica"
       ];
       const usadas = registos
         .filter(r => r.tipoRegisto === 'profissional' && r.entidade)
@@ -19109,7 +19175,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 105;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 106;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
