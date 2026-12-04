@@ -5538,18 +5538,27 @@
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 20000);
       try {
-        const resp = await fetch(URL_FUNCAO_TRADUZIR, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ q: String(texto).slice(0, 5000), source: de === 'pt' ? 'pt' : codigoGoogle(de), target: codigoGoogle(para) }),
-          signal: ctrl.signal
-        });
+        let resp;
+        try {
+          resp = await fetch(URL_FUNCAO_TRADUZIR, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ q: String(texto).slice(0, 5000), source: de === 'pt' ? 'pt' : codigoGoogle(de), target: codigoGoogle(para) }),
+            signal: ctrl.signal
+          });
+        } catch (e) {
+          if (e && e.name === 'AbortError') throw e;
+          const err = new Error('servico');
+          err.codigo = 'sem ligação ao servidor (' + String((e && e.message) || e).slice(0, 60) + ')';
+          throw err;
+        }
         const j = await resp.json().catch(() => ({}));
         if (resp.status === 401) throw new Error('sessao');
         if (resp.status === 403) throw new Error('conta');
         if (!j || !j.ok || !j.texto) {
           const err = new Error((j && j.erro) || 'servico');
           if (j && j.detalhe) err.detalhe = j.detalhe;
+          err.codigo = `servidor ${resp.status} ${(j && j.erro) || 'sem resposta'}`;
           if (err.message === 'limite' || err.message === 'limitepessoal') {
             // Atualiza o que o telemóvel sabe, para avisar logo da próxima vez
             const mes = mesAtualTrad();
@@ -5807,7 +5816,7 @@
         else if (/^5\d\d/.test(d)) razao = 'o serviço do Google está com problemas neste momento. Tente outra vez daqui a pouco.';
         return `O Google recusou: ${razao || 'erro desconhecido.'} Se continuar, avise o administrador. [${d.slice(0, 160)}]`;
       }
-      return msgs[e && e.message] || 'Não foi possível traduzir agora. Toque em 🔁 Tentar de novo.';
+      return msgs[e && e.message] || ('Não foi possível traduzir agora. Toque em 🔁 Tentar de novo.' + (e && (e.codigo || (e.message && e.message !== 'servico' ? e.message : '')) ? ` [${String(e.codigo || e.message)}]` : ''));
     }
 
     function limparConversa() {
@@ -15988,7 +15997,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 72;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 73;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
