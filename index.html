@@ -13598,8 +13598,9 @@
     let temporizadorFalta = null, ultimoCampoFalta = null;
     // Só aparece depois de se tocar na primeira caixa do registo; volta a esconder-se num registo novo
     let faltaIniciado = false, ultimoSaltoFalta = 0;
-    // Tocar numa caixa (mesmo a que já estava selecionada) volta a mostrar o botão
-    document.addEventListener('pointerdown', ev => {
+    // Tocar numa caixa (mesmo a que já estava selecionada) volta a mostrar o botão.
+    // Usa "click" (toque e largar) e não "pointerdown": arrastar a página com o dedo em cima de uma caixa não conta.
+    document.addEventListener('click', ev => {
       const t = ev.target && ev.target.closest && ev.target.closest('input, select, textarea');
       if (faltaIniciado || !t || !t.closest('#panelRegisto')) return;
       faltaIniciado = true; atualizarBotaoFalta();
@@ -19191,7 +19192,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 107;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 108;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
