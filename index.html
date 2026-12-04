@@ -469,6 +469,7 @@
     .aviso-endereco-caixa ol { padding-left: 20px; margin: 8px 0 12px; }
     .aviso-endereco-caixa li + li { margin-top: 4px; }
     .aviso-endereco-botoes { display: flex; flex-direction: column; gap: 8px; }
+    .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
     .aviso-cpcj > b:first-child { display: block; margin-bottom: 4px; color: #c2410c; }
     .aviso-cpcj div + div { margin-top: 4px; }
@@ -3675,7 +3676,48 @@
     </div>
   </div>
 
-  <div id="modalConfirmar" class="modal-bg">
+  <div id="modalBackupPasse" class="modal-bg">
+    <div class="modal-card">
+      <h3>🔒 Backup protegido</h3>
+      <p id="bpTexto" style="font-size:0.88rem;"></p>
+      <div class="acesso-erro" id="bpErro"></div>
+      <form onsubmit="event.preventDefault(); abrirBackupComPasse();">
+        <div class="field"><input type="password" id="bpPasse" autocomplete="current-password" placeholder="Palavra-passe" /></div>
+        <button type="submit" class="btn btn-primary" id="btnBpAbrir">Abrir backup</button>
+      </form>
+      <button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="document.getElementById('modalBackupPasse').classList.remove('open'); tentativasBackup = 0;">Cancelar</button>
+    </div>
+  </div>
+
+  <div id="modalAjudaEntrar" class="modal-bg" style="z-index:7000;">
+    <div class="modal-card" style="max-height:90vh; overflow-y:auto;">
+      <h3>🆘 Não consigo entrar</h3>
+      <p style="font-size:0.85rem; margin-top:0;">Preencha os dados abaixo. Ao carregar em <b>Enviar email</b> abre o email do telemóvel já preenchido para o administrador — só tem de carregar em enviar. Os seus registos no telemóvel <b>não se perdem</b>.</p>
+      <div id="ajudaSemEmail" class="acesso-erro"></div>
+      <div class="field"><label for="ajNome">Nome completo *</label><input type="text" id="ajNome" autocomplete="name" /></div>
+      <div class="field"><label for="ajUtilizador">Nome de utilizador (se se lembrar)</label><input type="text" id="ajUtilizador" autocapitalize="none" spellcheck="false" /></div>
+      <div class="field"><label for="ajAgente">N.º de agente / matrícula *</label><input type="text" id="ajAgente" /></div>
+      <div class="field"><label for="ajPosto">Posto / Esquadra / Unidade *</label><input type="text" id="ajPosto" /></div>
+      <div class="field"><label for="ajContacto">Contacto telefónico *</label><input type="tel" id="ajContacto" inputmode="tel" /></div>
+      <div class="field"><label for="ajMotivo">O que aconteceu? *</label>
+        <select id="ajMotivo">
+          <option value="">— Selecionar —</option>
+          <option>Esqueci-me da palavra-passe</option>
+          <option>Diz que a conta está a ser usada noutro telemóvel</option>
+          <option>Mudei de telemóvel</option>
+          <option>Aparece outra mensagem de erro</option>
+          <option>Outro motivo</option>
+        </select></div>
+      <div class="field"><label for="ajMensagem">Que mensagem aparece no ecrã? (copie ou escreva o texto)</label><textarea id="ajMensagem" rows="3" placeholder="Ex.: «Esta conta já está associada a outro telemóvel…»"></textarea></div>
+      <div class="field"><label for="ajObs">Mais alguma informação</label><textarea id="ajObs" rows="2"></textarea></div>
+      <div class="acesso-erro" id="ajErro"></div>
+      <button type="button" class="btn btn-primary" onclick="enviarAjudaEntrar()">✉️ Enviar email ao administrador</button>
+      <button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="document.getElementById('modalAjudaEntrar').classList.remove('open')">Cancelar</button>
+      <p style="font-size:0.75rem; color:#64748b; margin:10px 0 0;">Por segurança, o administrador pode ligar-lhe para confirmar que é mesmo você antes de repor a palavra-passe ou libertar o telemóvel.</p>
+    </div>
+  </div>
+
+  <div id="modalConfirmar" class="modal-bg" style="z-index:7500;">
     <div class="modal-card danger-border">
       <h3 id="confirmarTitulo" style="margin:0 0 8px 0; color:#b91c1c;">Confirmar ação</h3>
       <p id="confirmarTexto" style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.45; color:#1e293b;"></p>
@@ -3797,6 +3839,7 @@
     const DB_CFG = 'sip_cfg_v10';
     const DB_RUAS = 'sip_ruas_v10';
     const DB_USAGE = 'sip_usage_v10';
+    let cofreEnvelopesLS = null;
 
     const URL_ASF_VERIFICAR = 'https://www.consumidor.asf.com.pt/servi%C3%A7os/verificar-seguro-atrav%C3%A9s-da-matr%C3%ADcula';
 
@@ -6104,7 +6147,14 @@
       return res;
     }
 
-    let registos = JSON.parse(localStorage.getItem(DB_REGISTOS)) || [];
+    let registos = (() => {
+      try {
+        const v = JSON.parse(localStorage.getItem(DB_REGISTOS));
+        if (Array.isArray(v)) return v;
+        if (v && v.cifrado === 1) cofreEnvelopesLS = v;   // encriptados: abrem-se depois de desbloquear
+      } catch (_) {}
+      return [];
+    })();
     let cfgSalvo = JSON.parse(localStorage.getItem(DB_CFG));
     let cfg = cfgSalvo ? { ...cfgSalvo } : {
       cabecalho: { instituicao: '', divEsquadra: '', agenteMat: '' },
@@ -6550,22 +6600,42 @@
     }
 
     // Grava todos os registos. Usa IndexedDB; se não existir, recorre ao localStorage.
+    // Com o cofre ativo, grava-os encriptados. As gravações são feitas por ordem (a última ganha).
+    let gravacaoEmCurso = null, gravarOutraVez = false;
     function persistirRegistos() {
-      if (idbLigacao) {
-        return idbGravar(IDB_CHAVE_REGISTOS, registos).catch(e => {
-          console.error('Falha ao gravar registos (IndexedDB)', e);
-          avisarFalhaGravacao();
-        });
+      if (gravacaoEmCurso) { gravarOutraVez = true; return gravacaoEmCurso; }
+      gravacaoEmCurso = (async () => {
+        do {
+          gravarOutraVez = false;
+          await gravarRegistosAgora();
+        } while (gravarOutraVez);
+      })().finally(() => { gravacaoEmCurso = null; });
+      return gravacaoEmCurso;
+    }
+    async function gravarRegistosAgora() {
+      const ativo = typeof cofreAtivo === 'function' && cofreAtivo();
+      // Cofre trancado: nunca gravar por cima dos dados encriptados
+      if (ativo && !cofreAberto()) { console.warn('Cofre trancado: gravação adiada'); return; }
+      try {
+        const valor = ativo ? await cifrarValor(registos) : registos;
+        if (idbLigacao) { await idbGravar(IDB_CHAVE_REGISTOS, valor); return; }
+        if (ativo) gravarLocalSeguro(DB_REGISTOS, JSON.stringify({ cifrado: 1, iv: bytesB64(valor.iv), dados: bytesB64(valor.dados) }));
+        else gravarLocalSeguro(DB_REGISTOS, JSON.stringify(registos));
+      } catch (e) {
+        console.error('Falha ao gravar registos', e);
+        avisarFalhaGravacao();
       }
-      gravarLocalSeguro(DB_REGISTOS, JSON.stringify(registos));
-      return Promise.resolve();
     }
 
     async function iniciarArmazenamento() {
       try {
         await abrirIDB();
         const guardados = await idbLer(IDB_CHAVE_REGISTOS);
-        if (Array.isArray(guardados)) {
+        if (eEnvelope(guardados)) {
+          // Registos encriptados: ficam à espera da chave (impressão digital ou palavra-passe)
+          cofreEnvelopes.registos = guardados;
+          try { const a = await idbLer(IDB_CHAVE_AUDIOS); if (eEnvelope(a)) cofreEnvelopes.audios = a; } catch (_) {}
+        } else if (Array.isArray(guardados)) {
           // Se ainda houver registos no localStorage (ex.: gravados por uma versão antiga
           // da app), juntar os que faltam em vez de os descartar
           const antigos = registos;
@@ -6574,7 +6644,7 @@
           registos = emFalta.length ? [...emFalta, ...guardados] : guardados;
           if (emFalta.length) await idbGravar(IDB_CHAVE_REGISTOS, registos);
           if (localStorage.getItem(DB_REGISTOS) !== null) localStorage.removeItem(DB_REGISTOS);
-        } else {
+        } else if (!cofreAtivo()) {
           // Migração: passar os registos do localStorage para o IndexedDB
           await idbGravar(IDB_CHAVE_REGISTOS, registos);
           const confirmados = await idbLer(IDB_CHAVE_REGISTOS);
@@ -6587,10 +6657,399 @@
         console.warn('IndexedDB indisponível, a usar localStorage.', e);
         idbLigacao = null;
       }
+      if (!idbLigacao && cofreEnvelopesLS) cofreEnvelopes.registos = cofreEnvelopesLS;
+      resolverArmazenamento();
       // Pedir ao browser para não apagar os dados automaticamente quando houver pouco espaço
       try {
         if (navigator.storage && navigator.storage.persist) await navigator.storage.persist();
       } catch (_) {}
+    }
+
+    // ==================== ENCRIPTAÇÃO DOS REGISTOS (COFRE) ====================
+    // Os registos e os áudios por gravar ficam guardados encriptados (AES-GCM 256) no telemóvel.
+    // A chave dos dados (aleatória) fica trancada:
+    //  - com a palavra-passe da conta (PBKDF2) — funciona sem internet;
+    //  - com a impressão digital / rosto, nos telemóveis que o permitem (extensão PRF do WebAuthn);
+    //  - uma cópia de recuperação fica no servidor (função "cofre"), entregue só logo a seguir
+    //    a entrar com a palavra-passe (para quando o administrador repõe a palavra-passe).
+    // Os backups são protegidos com uma chave tirada da palavra-passe (podem ser abertos noutro telemóvel).
+    const CH_COFRE = 'sip_cofre_v1';
+    const CH_COFRE_SESSAO = 'sip_cofre_sessao';
+    const COFRE_ITER = 310000;
+    const URL_FUNCAO_COFRE = 'https://europe-west1-sip-registos.cloudfunctions.net/cofre';
+    let cofreChave = null;        // CryptoKey dos dados (só em memória, enquanto a app está aberta)
+    let cofreBruta = null;        // a mesma chave em bytes (para a voltar a trancar)
+    let cofreEnvelopes = {};      // dados encriptados lidos no arranque, à espera da chave
+    let passeRecente = null;      // palavra-passe escrita há instantes (para abrir/criar o cofre)
+    let prfPendente = null;       // resultado do dedo quando o cofre ainda não estava ligado ao dedo
+    let resolverArmazenamento;
+    const armazenamentoPronto = new Promise(r => { resolverArmazenamento = r; });
+
+    const bytesB64 = (u8) => { let s = ''; const b = new Uint8Array(u8); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+    const b64Bytes = (t) => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    function lerCofre() { try { return JSON.parse(localStorage.getItem(CH_COFRE) || 'null'); } catch (_) { return null; } }
+    function gravarCofre(c) { localStorage.setItem(CH_COFRE, JSON.stringify(c)); }
+    function cofreAtivo() { return !!lerCofre(); }
+    function cofreAberto() { return !!cofreChave; }
+    function eEnvelope(v) { return !!(v && typeof v === 'object' && !Array.isArray(v) && v.cifrado === 1 && v.iv && v.dados); }
+
+    async function chaveDaPasse(pw, saltB64, iter) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64Bytes(saltB64), iterations: iter || COFRE_ITER }, base, 256);
+      return new Uint8Array(bits);
+    }
+    const chaveAES = (bruta, usos = ['encrypt', 'decrypt']) => crypto.subtle.importKey('raw', bruta, 'AES-GCM', false, usos);
+    async function cifrarBytes(chave, bytes) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, bytes);
+      return { iv, ct: new Uint8Array(ct) };
+    }
+    async function decifrarBytes(chave, iv, ct) {
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, chave, ct));
+    }
+    async function trancar(brutaParaTrancar, brutaChave) {
+      const r = await cifrarBytes(await chaveAES(brutaChave), brutaParaTrancar);
+      return { iv: bytesB64(r.iv), ct: bytesB64(r.ct) };
+    }
+    async function destrancar(t, brutaChave) {
+      return decifrarBytes(await chaveAES(brutaChave), b64Bytes(t.iv), b64Bytes(t.ct));
+    }
+
+    // Dados ↔ envelope encriptado
+    async function cifrarValor(valor) {
+      const r = await cifrarBytes(cofreChave, new TextEncoder().encode(JSON.stringify(valor)));
+      return { cifrado: 1, iv: r.iv, dados: r.ct.buffer };
+    }
+    async function decifrarValor(env) {
+      const iv = env.iv instanceof Uint8Array ? env.iv : (typeof env.iv === 'string' ? b64Bytes(env.iv) : new Uint8Array(env.iv));
+      const dados = typeof env.dados === 'string' ? b64Bytes(env.dados) : new Uint8Array(env.dados);
+      return JSON.parse(new TextDecoder().decode(await decifrarBytes(cofreChave, iv, dados)));
+    }
+
+    function guardarSessaoCofre() {
+      try { if (cofreBruta) sessionStorage.setItem(CH_COFRE_SESSAO, JSON.stringify({ k: bytesB64(cofreBruta), t: Date.now() })); } catch (_) {}
+    }
+    function apagarSessaoCofre() { try { sessionStorage.removeItem(CH_COFRE_SESSAO); } catch (_) {} }
+    function lerSessaoCofre() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(CH_COFRE_SESSAO) || 'null');
+        if (s && s.k && Date.now() - s.t < BLOQUEAR_APOS_MS) return b64Bytes(s.k);
+      } catch (_) {}
+      return null;
+    }
+
+    // Abre o cofre com a chave dos dados e desencripta o que estava à espera
+    async function abrirCofreComBruta(bruta) {
+      const chave = await chaveAES(bruta);
+      // Confirmar que a chave abre mesmo os dados guardados (antes de os substituir)
+      const envReg = cofreEnvelopes.registos;
+      let lidos = null, audios = null;
+      if (envReg) {
+        const iv = envReg.iv instanceof Uint8Array ? envReg.iv : (typeof envReg.iv === 'string' ? b64Bytes(envReg.iv) : new Uint8Array(envReg.iv));
+        const dados = typeof envReg.dados === 'string' ? b64Bytes(envReg.dados) : new Uint8Array(envReg.dados);
+        lidos = JSON.parse(new TextDecoder().decode(await decifrarBytes(chave, iv, dados)));
+      }
+      cofreChave = chave;
+      cofreBruta = new Uint8Array(bruta);
+      guardarSessaoCofre();
+      if (cofreEnvelopes.audios) { try { audios = await decifrarValor(cofreEnvelopes.audios); } catch (_) {} }
+      if (Array.isArray(lidos)) {
+        const ids = new Set(lidos.map(r => r && r.id));
+        // Registos feitos entretanto (não deve acontecer, mas não se perdem)
+        const novos = (registos || []).filter(r => r && !ids.has(r.id));
+        registos = novos.length ? [...novos, ...lidos] : lidos;
+      }
+      cofreEnvelopes = {};
+      if (Array.isArray(lidos) && registos.length !== lidos.length) persistirRegistos();
+      if (Array.isArray(audios) && audios.length && typeof audiosAtuais !== 'undefined' && !audiosAtuais.length) {
+        audiosAtuais = audios;
+        try { renderizarAudios(); } catch (_) {}
+      }
+      aoAbrirDados();
+      return true;
+    }
+    function aoAbrirDados() {
+      try { atualizarContador(); } catch (_) {}
+      try { renderizarHistorico(); } catch (_) {}
+      try { atualizarInfoArmazenamento(); } catch (_) {}
+      try { atualizarCartoesForm(); } catch (_) {}
+    }
+
+    async function abrirCofreComPasse(pw) {
+      const c = lerCofre();
+      if (!c || !c.pw) return false;
+      try {
+        const bruta = await destrancar(c.pw, await chaveDaPasse(pw, c.salt, c.iter));
+        await abrirCofreComBruta(bruta);
+        return true;
+      } catch (_) { return false; }
+    }
+
+    // Tranca a chave dos dados com a palavra-passe (nova ou atual) e prepara a chave dos backups
+    async function trancarComPasse(pw) {
+      const c = lerCofre() || {};
+      const salt = bytesB64(crypto.getRandomValues(new Uint8Array(16)));
+      const kpw = await chaveDaPasse(pw, salt, COFRE_ITER);
+      c.salt = salt; c.iter = COFRE_ITER;
+      c.pw = await trancar(cofreBruta, kpw);
+      // Chave dos backups: tirada da palavra-passe com outro "sal"; fica guardada trancada com a chave dos dados
+      const bsalt = bytesB64(crypto.getRandomValues(new Uint8Array(16)));
+      c.bk = { salt: bsalt, iter: COFRE_ITER, ...(await trancar(await chaveDaPasse(pw, bsalt, COFRE_ITER), cofreBruta)) };
+      c.utilizador = (acessoAtual && acessoAtual.utilizador) || c.utilizador || '';
+      c.atualizado = Date.now();
+      gravarCofre(c);
+    }
+
+    async function criarCofre(pw) {
+      cofreBruta = crypto.getRandomValues(new Uint8Array(32));
+      cofreChave = await chaveAES(cofreBruta);
+      gravarCofre({ v: 1, utilizador: (acessoAtual && acessoAtual.utilizador) || '', criadoEm: Date.now() });
+      await trancarComPasse(pw);
+      guardarSessaoCofre();
+      // Encriptar o que já existe
+      await persistirRegistos();
+      try { guardarAudiosPendentes(); } catch (_) {}
+      try { if (localStorage.getItem(DB_REGISTOS) !== null && idbLigacao) localStorage.removeItem(DB_REGISTOS); } catch (_) {}
+      guardarRecuperacaoCofre();
+      if (prfPendente) await ligarCofreAoDedo(prfPendente);
+    }
+
+    // Cópia de recuperação no servidor (só é entregue logo a seguir a entrar com a palavra-passe)
+    async function pedirFuncaoCofre(corpo) {
+      const user = fbAuth && fbAuth.currentUser;
+      if (!user || !navigator.onLine) return null;
+      const token = await user.getIdToken();
+      const r = await pedirFuncao('cofre', URL_FUNCAO_COFRE, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(corpo)
+      });
+      return r.json().catch(() => null);
+    }
+    async function guardarRecuperacaoCofre() {
+      try {
+        const j = await pedirFuncaoCofre({ acao: 'guardar', chave: bytesB64(cofreBruta) });
+        if (j && j.ok) { const c = lerCofre(); if (c) { c.recuperacao = Date.now(); gravarCofre(c); } }
+      } catch (e) { console.warn('Recuperação do cofre não guardada', e); }
+    }
+    async function recuperarCofre() {
+      try {
+        const j = await pedirFuncaoCofre({ acao: 'obter' });
+        if (!j || !j.ok || !j.chave) return false;
+        await abrirCofreComBruta(b64Bytes(j.chave));
+        return true;
+      } catch (e) { console.warn('Recuperação do cofre falhou', e); return false; }
+    }
+
+    // Dedo / rosto: o telemóvel devolve um segredo próprio (PRF) que tranca a chave dos dados
+    function saltPRF() {
+      const c = lerCofre();
+      if (c && c.bioSalt) return b64Bytes(c.bioSalt);
+      return new TextEncoder().encode('sip-cofre-prf-v1');
+    }
+    function prfDoResultado(cred) {
+      try {
+        const r = cred.getClientExtensionResults && cred.getClientExtensionResults();
+        const v = r && r.prf && r.prf.results && r.prf.results.first;
+        return v ? new Uint8Array(v) : null;
+      } catch (_) { return null; }
+    }
+    async function ligarCofreAoDedo(prf) {
+      if (!cofreBruta || !prf) return false;
+      const c = lerCofre();
+      if (!c) return false;
+      const b = lerBio();
+      const k = new Uint8Array(await crypto.subtle.digest('SHA-256', prf));
+      c.bio = { cred: b && b.id, ...(await trancar(cofreBruta, k)) };
+      gravarCofre(c);
+      prfPendente = null;
+      return true;
+    }
+    async function abrirCofreComDedo(prf) {
+      const c = lerCofre();
+      if (!c || !c.bio || !prf) return false;
+      try {
+        const k = new Uint8Array(await crypto.subtle.digest('SHA-256', prf));
+        await abrirCofreComBruta(await destrancar(c.bio, k));
+        return true;
+      } catch (_) { return false; }
+    }
+
+    // Depois de mudar a palavra-passe: voltar a trancar a chave com a nova
+    async function cofreAposMudarPasse(atual, nova) {
+      if (!cofreAtivo()) { await criarCofre(nova); return; }
+      if (!cofreAberto()) {
+        const ok = (await abrirCofreComPasse(atual)) || (await recuperarCofre());
+        if (!ok) return;
+      }
+      await trancarComPasse(nova);
+      guardarRecuperacaoCofre();
+    }
+
+    // Os registos deste telemóvel pertencem a outra conta (telemóvel libertado e entregue a outra pessoa)
+    function cofreDeOutraConta() {
+      const c = lerCofre();
+      // Conta pelo nome de utilizador (repor a palavra-passe cria uma conta interna nova com o mesmo utilizador)
+      return !!(c && c.utilizador && acessoAtual && acessoAtual.utilizador && c.utilizador !== acessoAtual.utilizador);
+    }
+    async function apagarCofreEDados() {
+      try { localStorage.removeItem(CH_COFRE); } catch (_) {}
+      apagarSessaoCofre();
+      cofreChave = null; cofreBruta = null; cofreEnvelopes = {};
+      registos = [];
+      try { if (idbLigacao) { await idbGravar(IDB_CHAVE_REGISTOS, []); await idbGravar(IDB_CHAVE_AUDIOS, []); } } catch (_) {}
+      try { localStorage.removeItem(DB_REGISTOS); } catch (_) {}
+      aoAbrirDados();
+    }
+
+    // ---------- ecrãs do cofre ----------
+    // Chamado quando a app fica disponível (conta confirmada): abre ou cria o cofre
+    // Devolve true quando não mostrou nenhum ecrã (segue o bloqueio normal da impressão digital)
+    async function prepararCofre() {
+      await armazenamentoPronto;
+      if (!acessoAtual || acessoAtual.trocarPasse) return true;
+      if (!window.crypto || !crypto.subtle) return true;
+      if (cofreDeOutraConta()) { ecraCofreOutraConta(); return false; }
+      if (cofreAberto()) {
+        if (passeRecente) { const pw = passeRecente; passeRecente = null; if (!lerCofre().pw) await trancarComPasse(pw); }
+        return true;
+      }
+      const c = lerCofre();
+      if (passeRecente) {
+        const pw = passeRecente; passeRecente = null;
+        if (!c) { await criarCofre(pw); mostrarAvisoCofreAtivado(); return true; }
+        if (await abrirCofreComPasse(pw)) return true;
+        // A palavra-passe mudou noutro sítio (ex.: reposta pelo administrador): recuperar e trancar com a nova
+        if (await recuperarCofre()) { await trancarComPasse(pw); guardarRecuperacaoCofre(); return true; }
+      }
+      if (!c) { ecraAtivarCofre(); return false; }
+      const sess = lerSessaoCofre();
+      if (sess) { try { await abrirCofreComBruta(sess); return true; } catch (_) {} }
+      // Tem de desbloquear: com o dedo (se o telemóvel o permitir) ou com a palavra-passe
+      if (bioAtiva() && !c.semPRF) bloquearComBio(); else ecraCofrePasse();
+      return false;
+    }
+
+    function ecraCofrePasse(msg) {
+      bioBloqueada = true;
+      el('bioConteudo').innerHTML = `
+        <div class="acesso-titulo" style="text-align:center;">🔒 Registos protegidos</div>
+        <p class="acesso-texto">${msg ? escaparHtml(msg) : 'Os seus registos estão encriptados neste telemóvel. Escreva a sua palavra-passe para os abrir (funciona sem internet).'}</p>
+        <div class="acesso-erro" id="bioErro"></div>
+        <form onsubmit="event.preventDefault(); confirmarCofrePasse();">
+          <div class="field"><input type="password" id="bioPasse" autocomplete="current-password" placeholder="Palavra-passe" /></div>
+          <button type="submit" class="btn btn-primary" id="btnBioPasse">Abrir</button>
+        </form>
+        ${bioAtiva() ? '<button type="button" class="acesso-ligacao" onclick="bloquearComBio(true)">Usar a impressão digital / rosto</button>' : ''}
+        <button type="button" class="acesso-ligacao" onclick="abrirAjudaEntrar()">Esqueci-me da palavra-passe</button>`;
+      el('ecraBio').classList.add('aberto');
+      setTimeout(() => { const i = el('bioPasse'); if (i) i.focus(); }, 50);
+    }
+    async function confirmarCofrePasse() {
+      const pw = el('bioPasse').value;
+      const er = el('bioErro');
+      const erro = (m) => { er.textContent = m; er.classList.toggle('ver', !!m); };
+      if (!pw) { erro('Escreva a palavra-passe.'); return; }
+      const btn = el('btnBioPasse');
+      btn.disabled = true; btn.textContent = 'A abrir…';
+      try {
+        let ok = await abrirCofreComPasse(pw);
+        if (!ok && fbAuth && fbAuth.currentUser && navigator.onLine) {
+          // Talvez a palavra-passe tenha sido mudada (ex.: reposta): confirmar com o servidor e recuperar
+          try {
+            const user = fbAuth.currentUser;
+            await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pw));
+            ok = await recuperarCofre();
+            if (ok) await trancarComPasse(pw);
+          } catch (_) {}
+        }
+        if (!ok) { erro('Palavra-passe incorreta.'); btn.disabled = false; btn.textContent = 'Abrir'; return; }
+        if (prfPendente) await ligarCofreAoDedo(prfPendente);
+        desbloquearBio();
+      } catch (e) {
+        erro('Não foi possível abrir. Tente de novo.');
+        btn.disabled = false; btn.textContent = 'Abrir';
+      }
+    }
+
+    // Quem já usava a app: ativar a proteção uma vez (confirma a palavra-passe)
+    function ecraAtivarCofre() {
+      bioBloqueada = true;
+      el('bioConteudo').innerHTML = `
+        <div class="acesso-titulo" style="text-align:center;">🔒 Proteger os seus registos</div>
+        ${HTML_AVISO_COFRE}
+        <p class="acesso-texto">Para ativar, confirme a sua palavra-passe (precisa de internet só desta vez).</p>
+        <div class="acesso-erro" id="bioErro"></div>
+        <form onsubmit="event.preventDefault(); confirmarAtivarCofre();">
+          <div class="field"><input type="password" id="bioPasse" autocomplete="current-password" placeholder="Palavra-passe" /></div>
+          <button type="submit" class="btn btn-primary" id="btnBioPasse">Ativar a proteção</button>
+        </form>
+        <button type="button" class="acesso-ligacao" onclick="abrirAjudaEntrar()">Esqueci-me da palavra-passe</button>
+        <button type="button" class="acesso-ligacao" onclick="adiarAtivarCofre()">Sem internet agora — lembrar mais tarde</button>`;
+      el('ecraBio').classList.add('aberto');
+    }
+    async function confirmarAtivarCofre() {
+      const pw = el('bioPasse').value;
+      const er = el('bioErro');
+      const erro = (m) => { er.textContent = m; er.classList.toggle('ver', !!m); };
+      const user = fbAuth && fbAuth.currentUser;
+      if (!pw) { erro('Escreva a palavra-passe.'); return; }
+      if (!user || !navigator.onLine) { erro('Sem ligação à internet. Tente quando tiver rede.'); return; }
+      const btn = el('btnBioPasse');
+      btn.disabled = true; btn.textContent = 'A proteger…';
+      try {
+        await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pw));
+        await criarCofre(pw);
+        desbloquearBio();
+        mostrarToast('🔒 Registos protegidos.', 3500);
+      } catch (e) {
+        erro(/invalid-credential|wrong-password/.test((e && e.code) || '') ? 'Palavra-passe incorreta.' : mensagemErroAuth(e));
+        btn.disabled = false; btn.textContent = 'Ativar a proteção';
+      }
+    }
+    function adiarAtivarCofre() { desbloquearBio(); mostrarToast('Vai ser pedido outra vez da próxima vez que abrir a app.'); }
+
+    function ecraCofreOutraConta() {
+      bioBloqueada = true;
+      el('bioConteudo').innerHTML = `
+        <div class="acesso-titulo" style="text-align:center;">⚠️ Registos de outra conta</div>
+        <p class="acesso-texto">Os registos guardados neste telemóvel foram feitos com outra conta e estão protegidos com a palavra-passe dessa pessoa. Não podem ser abertos com esta conta.</p>
+        <p class="acesso-texto">Para usar a app com a sua conta, esses registos têm de ser apagados deste telemóvel.</p>
+        <button type="button" class="btn btn-danger" onclick="confirmarApagarOutraConta()">Apagar os registos e continuar</button>
+        <button type="button" class="acesso-ligacao" onclick="terminarSessao()">Sair</button>`;
+      el('ecraBio').classList.add('aberto');
+    }
+    function confirmarApagarOutraConta() {
+      abrirModalConfirmar('Apagar registos', 'Os registos de outra conta guardados neste telemóvel vão ser apagados. Não é possível desfazer.', 'Apagar', async () => {
+        await apagarCofreEDados();
+        desbloquearBio();
+        prepararCofre();
+      });
+    }
+
+    const HTML_AVISO_COFRE = `<div class="aviso-cofre">🔒 <b>Os seus dados ficam protegidos</b><br>
+      Todos os registos que introduzir nesta aplicação ficam <b>encriptados no seu telemóvel</b> e só podem ser lidos por si.
+      A sua <b>palavra-passe</b> é a chave desses dados: serve para entrar na app e para os abrir quando a impressão digital não estiver disponível. Também protege as <b>cópias de segurança (backups)</b>.
+      Escolha uma palavra-passe que não use noutros sítios e não a partilhe com ninguém.</div>`;
+    function mostrarAvisoCofreAtivado() {
+      mostrarToast('🔒 Os seus registos estão protegidos com a sua palavra-passe.', 4000);
+    }
+
+    // ---------- backups protegidos ----------
+    async function chaveBackupAtual() {
+      const c = lerCofre();
+      if (!c || !c.bk || !cofreBruta) return null;
+      return { salt: c.bk.salt, iter: c.bk.iter, bruta: await destrancar(c.bk, cofreBruta) };
+    }
+    async function protegerBackup(dados) {
+      const kb = await chaveBackupAtual();
+      if (!kb) return null;
+      const r = await cifrarBytes(await chaveAES(kb.bruta), new TextEncoder().encode(JSON.stringify(dados)));
+      return { sipBackupProtegido: 1, versao: 1, exportadoEm: dados.exportadoEm, salt: kb.salt, iter: kb.iter, iv: bytesB64(r.iv), dados: bytesB64(r.ct) };
+    }
+    async function abrirBackupProtegido(obj, pw) {
+      const k = await chaveDaPasse(pw, obj.salt, obj.iter);
+      const b = await decifrarBytes(await chaveAES(k), b64Bytes(obj.iv), b64Bytes(obj.dados));
+      return JSON.parse(new TextDecoder().decode(b));
     }
 
     function formatarTamanho(bytes) {
@@ -10595,12 +11054,19 @@
     function guardarAudiosPendentes() {
       // Gravações ainda não gravadas no registo ficam guardadas para não se perderem se a app fechar
       if (!idbLigacao) return;
-      idbGravar(IDB_CHAVE_AUDIOS, idEmEdicao ? [] : audiosAtuais).catch(() => {});
+      const lista = idEmEdicao ? [] : audiosAtuais;
+      if (cofreAtivo()) {
+        if (!cofreAberto()) return;
+        cifrarValor(lista).then(v => idbGravar(IDB_CHAVE_AUDIOS, v)).catch(() => {});
+        return;
+      }
+      idbGravar(IDB_CHAVE_AUDIOS, lista).catch(() => {});
     }
 
     async function restaurarAudiosPendentes() {
       try {
-        const lista = await idbLer(IDB_CHAVE_AUDIOS);
+        let lista = await idbLer(IDB_CHAVE_AUDIOS);
+        if (eEnvelope(lista)) lista = cofreAberto() ? await decifrarValor(lista) : null;
         if (Array.isArray(lista) && lista.length && !audiosAtuais.length) {
           audiosAtuais = lista;
           renderizarAudios();
@@ -13898,7 +14364,7 @@
       );
     }
 
-    function exportarBackup() {
+    async function exportarBackup() {
       const dados = {
         versao: 10,
         exportadoEm: new Date().toISOString(),
@@ -13907,16 +14373,23 @@
         ruasLocais,
         usageCounts
       };
-      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+      // Registos protegidos: o backup também fica protegido (abre com a palavra-passe, mesmo noutro telemóvel)
+      let conteudo = dados, protegido = false;
+      if (cofreAtivo()) {
+        if (!cofreAberto()) { mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return; }
+        try { conteudo = await protegerBackup(dados); protegido = !!conteudo; } catch (e) { console.warn('Backup protegido', e); conteudo = null; }
+        if (!conteudo) { mostrarToast('Não foi possível proteger o backup. Saia e volte a entrar com a palavra-passe e tente de novo.', 4500); return; }
+      }
+      const blob = new Blob([JSON.stringify(conteudo, null, protegido ? 0 : 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sip_backup_${obterDataHojeISO()}.json`;
+      a.download = `sip_backup_${obterDataHojeISO()}${protegido ? '_protegido' : ''}.json`;
       a.click();
       URL.revokeObjectURL(url);
       try { localStorage.setItem(LS_ULTIMO_BACKUP, new Date().toISOString()); } catch (_) {}
       atualizarInfoArmazenamento();
-      mostrarToast('Backup exportado!');
+      mostrarToast(protegido ? '🔒 Backup exportado e protegido com a sua palavra-passe.' : 'Backup exportado!', 3500);
     }
 
     function importarBackup(ev) {
@@ -13926,10 +14399,50 @@
       reader.onload = () => {
         try {
           const obj = JSON.parse(reader.result);
+          if (obj && obj.sipBackupProtegido) { pedirPasseBackup(obj); return; }
           if (!obj || !Array.isArray(obj.registos)) {
             mostrarToast('Ficheiro de backup inválido.');
             return;
           }
+          confirmarImportarBackup(obj);
+        } catch (_) {
+          mostrarToast('Erro ao ler ficheiro JSON.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+    // Backup protegido: pede a palavra-passe (a atual; se não abrir, a que usava quando o fez)
+    function pedirPasseBackup(obj, anterior) {
+      el('bpTexto').textContent = anterior
+        ? 'Este backup não abriu com essa palavra-passe. Talvez tenha sido feito com uma palavra-passe anterior: escreva a palavra-passe que usava nessa altura.'
+        : 'Este backup está protegido. Escreva a sua palavra-passe para o abrir.';
+      el('bpPasse').value = '';
+      el('bpErro').classList.remove('ver');
+      backupPorAbrir = obj;
+      el('modalBackupPasse').classList.add('open');
+      setTimeout(() => el('bpPasse').focus(), 80);
+    }
+    let backupPorAbrir = null, tentativasBackup = 0;
+    async function abrirBackupComPasse() {
+      const pw = el('bpPasse').value;
+      if (!pw || !backupPorAbrir) return;
+      const btn = el('btnBpAbrir'); btn.disabled = true; btn.textContent = 'A abrir…';
+      try {
+        const dados = await abrirBackupProtegido(backupPorAbrir, pw);
+        el('modalBackupPasse').classList.remove('open');
+        backupPorAbrir = null; tentativasBackup = 0;
+        if (!dados || !Array.isArray(dados.registos)) { mostrarToast('Ficheiro de backup inválido.'); return; }
+        confirmarImportarBackup(dados);
+      } catch (_) {
+        tentativasBackup++;
+        if (tentativasBackup === 1) pedirPasseBackup(backupPorAbrir, true);
+        else { el('bpErro').textContent = 'A palavra-passe não abre este backup.'; el('bpErro').classList.add('ver'); }
+      } finally { btn.disabled = false; btn.textContent = 'Abrir backup'; }
+    }
+    function confirmarImportarBackup(obj) {
+      {
+        {
           abrirModalConfirmar(
             'Importar backup',
             `O backup contém ${obj.registos.length} registo(s). Deseja restaurar estes dados?`,
@@ -13962,12 +14475,8 @@
               mostrarToast('Backup importado com sucesso!');
             }
           );
-        } catch (_) {
-          mostrarToast('Erro ao ler ficheiro JSON.');
         }
-      };
-      reader.readAsText(file);
-      ev.target.value = '';
+      }
     }
 
     // ==================== LEITOR DE DOCUMENTOS (CÂMARA / FOTOGRAFIA) ====================
@@ -16014,7 +16523,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 76;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 77;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16219,8 +16728,50 @@
           <button type="submit" class="btn btn-primary" id="btnEntrar">Entrar</button>
         </form>
         <button type="button" class="acesso-ligacao" id="ligPrimeiraConfig" style="display:none;" onclick="ecraPrimeiraConfig()">⚙️ Primeira utilização: configurar o administrador</button>
-        <p class="acesso-texto" style="font-size:0.75rem; margin:12px 0 0; text-align:center;">Esqueceu-se da palavra-passe? Peça ao administrador uma conta nova — os seus registos no telemóvel não se perdem.</p>`);
+        <button type="button" class="acesso-ligacao" onclick="abrirAjudaEntrar()">🆘 Esqueci-me da palavra-passe / não consigo entrar</button>`);
       verificarPrimeiraConfig();
+    }
+    // ---------- pedido de ajuda (não consigo entrar) ----------
+    let emailApoio = '';
+    async function abrirAjudaEntrar() {
+      el('ajErro').classList.remove('ver');
+      el('ajudaSemEmail').classList.remove('ver');
+      const u = el('acessoUtilizador');
+      if (u && u.value && !el('ajUtilizador').value) el('ajUtilizador').value = u.value.trim();
+      const er = el('acessoErro');
+      if (er && er.textContent && !el('ajMensagem').value) el('ajMensagem').value = er.textContent.trim();
+      el('modalAjudaEntrar').classList.add('open');
+      if (!emailApoio) {
+        try {
+          const s = await comLimite(fbDb.doc('config/publica').get(), 8000);
+          emailApoio = (s.exists && s.data().emailApoio) || '';
+        } catch (_) {}
+      }
+      if (!emailApoio) { el('ajudaSemEmail').textContent = 'O administrador ainda não definiu o email de apoio. Contacte-o diretamente.'; el('ajudaSemEmail').classList.add('ver'); }
+    }
+    function enviarAjudaEntrar() {
+      const v = id => el(id).value.trim();
+      const er = el('ajErro');
+      const falta = [['ajNome', 'o nome'], ['ajAgente', 'o n.º de agente'], ['ajPosto', 'o posto / esquadra'], ['ajContacto', 'o contacto'], ['ajMotivo', 'o que aconteceu']].filter(([i]) => !v(i)).map(([, n]) => n);
+      if (falta.length) { er.textContent = 'Falta preencher: ' + falta.join(', ') + '.'; er.classList.add('ver'); return; }
+      if (!emailApoio) { er.textContent = 'O administrador ainda não definiu o email de apoio. Contacte-o diretamente.'; er.classList.add('ver'); return; }
+      const corpo = [
+        'Pedido de ajuda — SIP (não consigo entrar)', '',
+        `Nome completo: ${v('ajNome')}`,
+        `Utilizador: ${v('ajUtilizador') || '(não indicado)'}`,
+        `N.º de agente / matrícula: ${v('ajAgente')}`,
+        `Posto / Esquadra / Unidade: ${v('ajPosto')}`,
+        `Contacto: ${v('ajContacto')}`,
+        `O que aconteceu: ${v('ajMotivo')}`,
+        `Mensagem que aparece no ecrã: ${v('ajMensagem') || '(não indicada)'}`,
+        `Mais informação: ${v('ajObs') || '—'}`, '',
+        `Telemóvel: ${typeof descricaoDispositivo === 'function' ? descricaoDispositivo() : navigator.userAgent}`,
+        `Versão da app: ${VERSAO_REPORTADA}`,
+        `Data: ${new Date().toLocaleString('pt-PT')}`
+      ].join('\n');
+      const assunto = `SIP — Pedido de ajuda: ${v('ajMotivo')} (${v('ajNome')})`;
+      location.href = `mailto:${encodeURIComponent(emailApoio)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+      setTimeout(() => { el('modalAjudaEntrar').classList.remove('open'); mostrarToast('Se o email não abriu, confirme que tem uma app de email configurada.', 4500); }, 800);
     }
     async function verificarPrimeiraConfig() {
       try {
@@ -16250,6 +16801,7 @@
       mostrarEcraAcesso(`
         <div class="acesso-titulo">🔑 Escolha a sua palavra-passe</div>
         <p class="acesso-texto">Por segurança, troque a palavra-passe provisória por uma só sua. O administrador não fica a sabê-la.</p>
+        ${HTML_AVISO_COFRE}
         <div class="acesso-erro" id="acessoErro"></div>
         <form onsubmit="event.preventDefault(); trocarPasse(true);">
           ${campoPasse('tpAtual', 'Palavra-passe provisória', 'current-password')}
@@ -16443,7 +16995,9 @@
       atualizarCartaoConta();
       // Recarregar a página (puxar o ecrã para baixo) não volta a pedir a impressão digital
       // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
-      if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio();
+      const bloqueioNormal = () => { if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio(); };
+      // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
+      prepararCofre().then(normal => { if (normal) bloqueioNormal(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
       try { versaoVista = localStorage.getItem(CH_VERSAO_VISTA); } catch (_) {}
@@ -16516,9 +17070,17 @@
           user: { id: new TextEncoder().encode(acessoAtual.uid), name: nome, displayName: (acessoAtual && acessoAtual.nome) || nome },
           pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
           authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
-          attestation: 'none', timeout: 60000
+          attestation: 'none', timeout: 60000,
+          extensions: { prf: { eval: { first: saltPRF() } } }
         } });
         localStorage.setItem(CH_BIO, JSON.stringify({ uid: acessoAtual.uid, id: b64url(cred.rawId) }));
+        // Ligar já o dedo aos registos protegidos (se o telemóvel devolver o segredo PRF)
+        try {
+          const c = lerCofre();
+          if (c) { delete c.bio; delete c.semPRF; gravarCofre(c); }
+          const prf = prfDoResultado(cred);
+          if (prf && cofreAberto()) await ligarCofreAoDedo(prf);
+        } catch (_) {}
         mostrarToast('Pronto! Da próxima vez entra só com o dedo ou a cara.');
       } catch (e) {
         console.warn('Biometria não ativada', e);
@@ -16529,6 +17091,7 @@
     function bloquearComBio() {
       if (!bioAtiva()) return;
       bioBloqueada = true;
+      apagarSessaoCofre();
       el('bioConteudo').innerHTML = `
         <button type="button" class="bio-botao" onclick="pedirBio()" aria-label="Desbloquear">👆</button>
         <p class="acesso-texto">Toque para entrar com a impressão digital ou o rosto.</p>
@@ -16537,13 +17100,16 @@
       el('ecraBio').classList.add('aberto');
       pedirBio();
     }
-    function marcarSessaoBio() { try { sessionStorage.setItem('sip_bio_sessao', String(Date.now())); } catch (_) {} }
+    function marcarSessaoBio() { try { sessionStorage.setItem('sip_bio_sessao', String(Date.now())); } catch (_) {} if (typeof cofreAberto === 'function' && cofreAberto()) guardarSessaoCofre(); }
     function sessaoBioRecente() {
       try { const t = Number(sessionStorage.getItem('sip_bio_sessao')) || 0; return t > 0 && Date.now() - t < 5 * 60 * 1000; }
       catch (_) { return false; }
     }
     function desbloquearBio() {
+      // Com os registos protegidos ainda fechados, não se pode passar sem os abrir
+      if (cofreAtivo() && !cofreAberto() && !cofreDeOutraConta()) { ecraCofrePasse(); return; }
       marcarSessaoBio();
+      guardarSessaoCofre();
       bioBloqueada = false;
       el('ecraBio').classList.remove('aberto');
       el('bioConteudo').innerHTML = '';
@@ -16554,14 +17120,26 @@
       if (!b) { desbloquearBio(); return; }
       bioAPedir = true;
       try {
+        const c = lerCofre();
         const r = await navigator.credentials.get({ publicKey: {
           challenge: desafio(),
           allowCredentials: [{ type: 'public-key', id: deB64url(b.id), transports: ['internal'] }],
-          userVerification: 'required', timeout: 60000
+          userVerification: 'required', timeout: 60000,
+          ...(c ? { extensions: { prf: { eval: { first: saltPRF() } } } } : {})
         } });
         // Confirmar que o telemóvel verificou mesmo o dedo / rosto (indicador "UV" na resposta)
         const dados = new Uint8Array(r.response.authenticatorData);
         if (!(dados[32] & 0x04)) throw Object.assign(new Error('não verificado'), { name: 'NaoVerificado' });
+        const prf = c ? prfDoResultado(r) : null;
+        if (c && !prf) { c.semPRF = true; gravarCofre(c); }
+        if (c && !cofreAberto()) {
+          if (prf && c.bio && await abrirCofreComDedo(prf)) { desbloquearBio(); return; }
+          prfPendente = prf;
+          ecraCofrePasse(prf ? 'Só desta vez: escreva a palavra-passe para ligar a impressão digital aos registos protegidos. Das próximas vezes basta o dedo.'
+            : 'Este telemóvel não permite abrir os registos protegidos só com o dedo. Escreva a sua palavra-passe (funciona sem internet).');
+          return;
+        }
+        if (prf && c && !c.bio && cofreAberto()) await ligarCofreAoDedo(prf);
         desbloquearBio();
       } catch (e) {
         // Cancelado ou sem gesto do utilizador: fica o botão para tentar de novo
@@ -16570,6 +17148,7 @@
       } finally { bioAPedir = false; }
     }
     function bioComPasse() {
+      if (cofreAtivo()) { ecraCofrePasse(); return; }
       el('bioConteudo').innerHTML = `
         <p class="acesso-texto">Escreva a sua palavra-passe (precisa de internet).</p>
         <div class="acesso-erro" id="bioErro"></div>
@@ -16625,11 +17204,13 @@
       erroAcesso('');
       try {
         const email = await emailParaEntrar(u);
+        passeRecente = pw;   // para abrir (ou criar) os registos protegidos
         await fbAuth.signInWithEmailAndPassword(email, pw);
         // Acabou de escrever a palavra-passe: não pede logo também a impressão digital
         marcarSessaoBio();
         // onAuthStateChanged trata do resto
       } catch (e) {
+        passeRecente = null;
         erroAcesso(mensagemErroAuth(e));
         btn.disabled = false; btn.textContent = 'Entrar';
       }
@@ -16694,6 +17275,9 @@
         const cred = firebase.auth.EmailAuthProvider.credential(user.email, atual);
         await user.reauthenticateWithCredential(cred);
         await user.updatePassword(nova);
+        // Registos protegidos: passam a abrir com a nova palavra-passe (ou são protegidos pela primeira vez)
+        try { await armazenamentoPronto; await cofreAposMudarPasse(atual, nova); passeRecente = null; }
+        catch (e) { console.warn('Cofre após mudar a palavra-passe', e); passeRecente = nova; }
         try { await fbDb.doc('utilizadores/' + user.uid).update({ trocarPasse: false }); } catch (_) {}
         if (acessoAtual) { acessoAtual.trocarPasse = false; gravarJSONLocal(CH_ACESSO, acessoAtual); }
         mostrarToast('Palavra-passe alterada.');
@@ -16730,6 +17314,8 @@
       // utilizador e palavra-passe, volta a valer (só para a mesma conta).
       acessoAtual = null;
       try { if (fbAuth) await fbAuth.signOut(); } catch (_) {}
+      // Registos protegidos: fechar o cofre (recarrega a app sem os dados em memória)
+      if (cofreAtivo() && cofreAberto()) { apagarSessaoCofre(); try { sessionStorage.removeItem('sip_bio_sessao'); } catch (_) {} location.reload(); return; }
       ecraEntrar();
     }
 
@@ -17329,6 +17915,7 @@
         }
         let seg = {};
         try { const g = await comLimite(fbDb.doc('config/segredos').get({ source: 'server' }), 15000); seg = g.exists ? g.data() : {}; } catch (_) {}
+        try { const pb = await comLimite(fbDb.doc('config/publica').get({ source: 'server' }), 15000); emailApoioAdmin = (pb.exists && pb.data().emailApoio) || ''; } catch (_) {}
         c = { ...c, tradChave: seg.tradChave || c.tradChave, nifptChave: seg.nifptChave || c.nifptChave };
         el('adminCorpo').innerHTML = `
           <div class="interruptor">
@@ -17342,6 +17929,15 @@
             <div style="display:flex; gap:8px;">
               <input type="number" id="cfgDiasOffline" min="1" max="60" value="${Number(c.diasOffline) || DIAS_OFFLINE_PADRAO}" style="width:90px;" />
               <button type="button" class="btn btn-primary btn-sm" onclick="guardarDiasOffline()">Guardar</button>
+            </div>
+          </div>
+          <div class="admin-item">
+            <div class="admin-nome">Email para pedidos de ajuda</div>
+            <div class="admin-sub" style="margin-bottom:8px;">Aparece no ecrã de entrada ("Esqueci-me da palavra-passe / não consigo entrar"): os colegas enviam-lhe um email já preenchido. Este endereço fica visível para quem abrir a app — use de preferência um email só para isto.
+              ${emailApoioAdmin ? `<br><strong style="color:#15803d;">✓ ${escaparHtml(emailApoioAdmin)}</strong>` : '<br><strong>Não definido.</strong>'}</div>
+            <div style="display:flex; gap:8px;">
+              <input type="email" id="cfgEmailApoio" placeholder="ex.: sip.apoio@gmail.com" autocomplete="off" spellcheck="false" style="flex:1;" value="${escaparHtml(emailApoioAdmin)}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarEmailApoio()">Guardar</button>
             </div>
           </div>
           <div class="admin-item">
@@ -17486,6 +18082,17 @@
         await fbDb.doc('config/segredos').set({ [campo]: valor ? valor : FV.delete() }, { merge: true });
         await fbDb.doc('config/geral').update({ [sinal]: valor ? true : FV.delete(), [campo]: FV.delete() });
         mostrarToast(msg); renderAdminApp();
+      } catch (_) { mostrarToast('Não foi possível guardar.'); }
+    }
+    let emailApoioAdmin = '';
+    async function guardarEmailApoio() {
+      const v = el('cfgEmailApoio').value.trim();
+      if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { mostrarToast('O email não parece correto.'); return; }
+      try {
+        await fbDb.doc('config/publica').set({ emailApoio: v ? v : firebase.firestore.FieldValue.delete() }, { merge: true });
+        emailApoio = v;
+        mostrarToast(v ? 'Email de apoio guardado.' : 'Email de apoio removido.');
+        renderAdminApp();
       } catch (_) { mostrarToast('Não foi possível guardar.'); }
     }
     async function guardarConfigGeral(dados, msg) {
