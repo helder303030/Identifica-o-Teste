@@ -13448,21 +13448,24 @@
     function irParaCampoEmFalta() {
       const lista = camposEmFalta();
       if (!lista.length) { atualizarBotaoFalta(); return; }
-      // O próximo abaixo do que está à vista; se não houver, volta ao primeiro
+      // Vai sempre pela ordem da página, de cima para baixo: o primeiro que falta.
+      // Se esse for o mesmo que se acabou de deixar por preencher, salta para o seguinte.
       const i = lista.indexOf(ultimoCampoFalta);
-      const alvo = i >= 0 ? (lista[i + 1] || lista[0]) : (lista.find(e => e.getBoundingClientRect().top > 140) || lista[0]);
+      const alvo = i >= 0 ? (lista[i + 1] || lista[0]) : lista[0];
       ultimoCampoFalta = alvo;
-      // Se estava a escrever (teclado aberto), passa logo para o campo seguinte sem fechar o teclado.
-      // Se o campo seguinte for uma caixa de texto, abre-a para escrever; nas listas de escolha só leva até lá.
-      const aEscrever = tecladoFaltaAberto || campoDeEscrita(document.activeElement);
       tecladoFaltaAberto = false;
-      // Caixa de texto: abre logo para escrever (o foco tem de ser dado no próprio toque para o teclado abrir)
-      if (aEscrever || campoDeEscrita(alvo)) {
-        try { alvo.focus({ preventScroll: true }); } catch (_) {}
-        alvo.scrollIntoView({ behavior: 'auto', block: 'center' });
-      } else {
-        alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      abrirCampoFalta(alvo);
+    }
+    // Abre o campo para preencher logo: caixa de texto → teclado; lista/data/hora → abre as opções
+    // (quando o telemóvel deixa; no iPhone a lista pode só ficar assinalada).
+    function abrirCampoFalta(alvo) {
+      const ctrl = /^(INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName) || alvo.isContentEditable ? alvo
+        : alvo.querySelector('input:not([type=hidden]),select,textarea');
+      if (!ctrl) { alvo.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      try { ctrl.focus({ preventScroll: true }); } catch (_) {}
+      ctrl.scrollIntoView({ behavior: 'auto', block: 'center' });
+      const temOpcoes = ctrl.tagName === 'SELECT' || (ctrl.tagName === 'INPUT' && /^(date|time|datetime-local|month|week)$/i.test(ctrl.type));
+      if (temOpcoes && typeof ctrl.showPicker === 'function') { try { ctrl.showPicker(); } catch (_) {} }
     }
     let tecladoFaltaAberto = false;
     function campoDeEscrita(e) {
@@ -13471,21 +13474,17 @@
       if (e.tagName === 'TEXTAREA') return true;
       return e.tagName === 'INPUT' && /^(text|search|email|tel|url|number|password|)$/i.test(e.type || '');
     }
-    // No toque, impede que o botão "roube" o foco ao campo onde se está a escrever (era isso que fechava o teclado)
+    // O botão nunca "rouba" o foco ao campo onde se está a escrever (era isso que fechava o teclado).
+    // No toque, a ação corre no fim do toque (touchend), que é quando o telemóvel deixa abrir teclado/listas.
     (function () {
-      const prender = ev => {
-        const b = document.getElementById('btnFalta');
-        if (!b || !b.contains(ev.target)) return;
-        if (campoDeEscrita(document.activeElement)) { tecladoFaltaAberto = true; ev.preventDefault(); }
-        else tecladoFaltaAberto = false;
-      };
+      const noBotao = ev => { const b = document.getElementById('btnFalta'); return b && b.contains(ev.target); };
+      const prender = ev => { if (noBotao(ev)) ev.preventDefault(); };
       document.addEventListener('pointerdown', prender, true);
       document.addEventListener('mousedown', prender, true);
-      document.addEventListener('touchstart', ev => {
-        const b = document.getElementById('btnFalta');
-        if (b && b.contains(ev.target) && campoDeEscrita(document.activeElement)) {
-          tecladoFaltaAberto = true; ev.preventDefault(); irParaCampoEmFalta();
-        }
+      document.addEventListener('touchend', ev => {
+        if (!noBotao(ev)) return;
+        ev.preventDefault(); // evita o clique a seguir (e a perda de foco)
+        irParaCampoEmFalta();
       }, { capture: true, passive: false });
     })();
     // ===== Formato automático NUIPC (123/26.0 SELSB) e NPP (45/2026) =====
@@ -18959,7 +18958,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 101;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 102;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
