@@ -3726,6 +3726,24 @@
     </div>
   </div>
 
+  <div id="modalPerdido" class="modal-bg" style="z-index:7200;">
+    <div class="modal-card">
+      <h3 style="color:#b91c1c;">📵 Telemóvel perdido / roubado</h3>
+      <p style="font-size:0.88rem;">Conta de <b id="perdidoNome"></b>. Ao confirmar:</p>
+      <ul style="font-size:0.85rem; padding-left:18px; margin-top:0;">
+        <li>a conta fica <b>bloqueada</b>;</li>
+        <li>quando esse telemóvel se ligar à internet, <b>todos os dados da app são apagados</b> (registos, fotos, áudios, definições);</li>
+        <li>a cópia de recuperação dos registos no servidor é apagada.</li>
+      </ul>
+      <p style="font-size:0.85rem;">Pode cancelar enquanto o telemóvel não se ligar. Depois de apagados, os registos só se recuperam com um backup.</p>
+      <div class="field"><label for="perdidoConfirma">Para confirmar, escreva o nome de utilizador: <b id="perdidoUtilizador"></b></label>
+        <input type="text" id="perdidoConfirma" autocapitalize="none" spellcheck="false" autocomplete="off" /></div>
+      <div class="acesso-erro" id="perdidoErro"></div>
+      <button type="button" class="btn btn-danger" id="btnPerdido" onclick="confirmarPerdido()">📵 Bloquear e apagar os dados</button>
+      <button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="document.getElementById('modalPerdido').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+
   <div id="modalConfirmar" class="modal-bg" style="z-index:7500;">
     <div class="modal-card danger-border">
       <h3 id="confirmarTitulo" style="margin:0 0 8px 0; color:#b91c1c;">Confirmar ação</h3>
@@ -16626,7 +16644,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 85;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 86;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -17059,6 +17077,44 @@
         ${opcoes.sair !== false ? `<button type="button" class="acesso-ligacao" onclick="terminarSessao()">Terminar sessão</button>` : ''}`);
     }
 
+    // ---------- telemóvel perdido / roubado ----------
+    // O administrador marca o telemóvel (pelo identificador do aparelho) em perdidos/{id}.
+    // Quando este telemóvel se liga à internet, apaga todos os dados da app, com ou sem sessão iniciada.
+    async function verificarPerdido() {
+      if (!navigator.onLine || !fbDb) return false;
+      let id = '';
+      try { id = localStorage.getItem(CH_DISPOSITIVO) || ''; } catch (_) {}
+      if (!id) return false;
+      let snap;
+      try { snap = await comLimite(fbDb.doc('perdidos/' + id).get({ source: 'server' }), 8000); } catch (_) { return false; }
+      if (!snap.exists) return false;
+      await apagarTudoDoTelemovel();
+      if (!snap.data().apagadoEm) {
+        try { await fbDb.doc('perdidos/' + id).update({ apagadoEm: firebase.firestore.FieldValue.serverTimestamp() }); } catch (e) { console.warn('Confirmação não enviada', e); }
+      }
+      try { await fbAuth.signOut(); } catch (_) {}
+      acessoAtual = null; appLiberada = false;
+      try { el('ecraBio').classList.remove('aberto'); } catch (_) {}
+      mostrarEcraAcesso(`
+        <div class="acesso-icone">📵</div>
+        <div class="acesso-titulo" style="text-align:center;">Dados apagados</div>
+        <p class="acesso-texto" style="text-align:center;">Por ordem do administrador, todos os dados desta aplicação foram apagados deste telemóvel e a conta foi bloqueada.</p>
+        <p class="acesso-texto" style="text-align:center;">Se este telemóvel é seu e foi um engano, contacte o administrador.</p>`);
+      return true;
+    }
+    async function apagarTudoDoTelemovel() {
+      registos = [];
+      cofreChave = null; cofreBruta = null; cofreEnvelopes = {};
+      try { if (typeof audiosAtuais !== 'undefined') audiosAtuais = []; } catch (_) {}
+      try {
+        const db = await abrirIDB();
+        await new Promise(r => { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).clear(); tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+      } catch (_) {}
+      try { localStorage.clear(); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      try { aoAbrirDados(); } catch (_) {}
+    }
+
     // ---------- arranque ----------
     function iniciarAcesso() {
       if (!window.firebase || !firebase.initializeApp) {
@@ -17110,6 +17166,7 @@
     }
 
     async function verificarAcessoInterno(manual) {
+      if (await verificarPerdido()) return;
       const user = fbAuth && fbAuth.currentUser;
       if (!user) { ecraEntrar(); return; }
       const loc = lerJSONLocal(CH_ACESSO);
@@ -17745,6 +17802,8 @@
         const usoTradConta = {};
         if (qTrad) qTrad.docs.forEach(d => { const r = d.data(); usoTradConta[r.uid] = Number(r.caracteres) || 0; });
         const cfgContas = qCfg && qCfg.exists ? qCfg.data() : {};
+        perdidosContas = {};
+        try { const qp = await comLimite(fbDb.collection('perdidos').get(), 15000); qp.forEach(d => { perdidosContas[d.id] = d.data(); }); } catch (_) {}
         const contas = qu.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.admin ? 1 : 0) - (a.admin ? 1 : 0) || String(a.nome).localeCompare(String(b.nome), 'pt'));
         const tentativas = qt.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -17811,12 +17870,14 @@
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${htmlApagarConta(c, cfgContas)}
             ${htmlBloqueioConta(c, cfgContas)}
+            ${htmlPerdidoConta(c, perdidosContas)}
             ${eu ? '' : `<div class="admin-acoes">
               ${c.ativo
                 ? `<button type="button" class="btn btn-warning" onclick="alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')">⛔ Bloquear</button>`
                 : `<button type="button" class="btn btn-success" onclick="alterarConta('${c.id}', {ativo:true}, 'Conta desbloqueada.')">✅ Desbloquear</button>`}
               ${c.dispositivo ? `<button type="button" class="btn btn-accent" onclick="pedirLibertar('${c.id}')">📱 Libertar telemóvel</button>` : ''}
               ${c.admin ? '' : `<button type="button" class="btn btn-primary" onclick="pedirReporPasse('${c.id}')">🔑 Repor palavra-passe</button>`}
+              ${c.dispositivo && !perdidosContas[c.dispositivo] ? `<button type="button" class="btn btn-danger" onclick="pedirPerdido('${c.id}')">📵 Telemóvel perdido / roubado</button>` : ''}
               <button type="button" class="btn btn-danger" onclick="pedirRemoverConta('${c.id}')">🗑️ Remover</button>
             </div>`}
           </div>`;
@@ -17828,6 +17889,66 @@
       } catch (e) {
         adminErro(e);
       }
+    }
+    let perdidosContas = {};
+    function htmlPerdidoConta(c, perdidos) {
+      // Telemóveis desta conta marcados como perdidos (o atual ou um anterior)
+      const lista = Object.entries(perdidos).filter(([, d]) => d.uid === c.id || (d.utilizador && d.utilizador === c.utilizador));
+      return lista.map(([id, d]) => `<div class="admin-item" style="border-color:#dc2626; background:#fef2f2; margin:6px 0;">
+          <div class="admin-sub" style="color:#991b1b;"><strong>📵 Telemóvel marcado como perdido / roubado</strong> em ${dataHora(d.marcadoEm)}${d.dispositivoInfo ? ` · ${escaparHtml(d.dispositivoInfo)}` : ''}<br>
+          ${d.apagadoEm ? `✅ <strong>Dados apagados</strong> nesse telemóvel em ${dataHora(d.apagadoEm)}.` : '⏳ À espera que o telemóvel se ligue à internet para apagar os dados.'}</div>
+          <div class="admin-acoes">
+            ${d.apagadoEm
+              ? `<button type="button" class="btn btn-neutral" onclick="cancelarPerdido('${id}', true)">Retirar o aviso</button>`
+              : `<button type="button" class="btn btn-neutral" onclick="cancelarPerdido('${id}', false)">↩️ Cancelar (o telemóvel apareceu)</button>`}
+          </div></div>`).join('');
+    }
+    let perdidoAlvo = null;
+    function pedirPerdido(id) {
+      const linha = JSON.parse(el('adminCorpo').dataset.contas || '[]').find(x => x.id === id);
+      perdidoAlvo = id;
+      el('perdidoUtilizador').textContent = (linha && linha.utilizador) || '';
+      el('perdidoNome').textContent = (linha && (linha.nome || linha.utilizador)) || '';
+      el('perdidoConfirma').value = '';
+      el('perdidoErro').classList.remove('ver');
+      el('modalPerdido').classList.add('open');
+    }
+    async function confirmarPerdido() {
+      const id = perdidoAlvo;
+      const er = el('perdidoErro');
+      const erro = m => { er.textContent = m; er.classList.add('ver'); };
+      const escrito = el('perdidoConfirma').value.trim().toLowerCase();
+      const btn = el('btnPerdido');
+      btn.disabled = true;
+      try {
+        const snap = await comLimite(fbDb.doc('utilizadores/' + id).get(), 15000);
+        if (!snap.exists) { erro('Esta conta já não existe.'); return; }
+        const c = snap.data();
+        if (escrito !== String(c.utilizador || '').toLowerCase()) { erro('O nome de utilizador não está certo. Escreva exatamente: ' + c.utilizador); return; }
+        if (!c.dispositivo) { erro('Esta conta não tem telemóvel associado.'); return; }
+        const lote = fbDb.batch();
+        lote.set(fbDb.doc('perdidos/' + c.dispositivo), { uid: id, utilizador: c.utilizador, nome: c.nome || '', dispositivoInfo: c.dispositivoInfo || '', marcadoEm: ts() });
+        lote.update(fbDb.doc('utilizadores/' + id), { ativo: false });
+        await comLimite(lote.commit(), 15000);
+        // Apagar também a cópia de recuperação dos registos (no servidor)
+        try {
+          const token = await fbAuth.currentUser.getIdToken();
+          await pedirFuncao('cofre', URL_FUNCAO_COFRE, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ acao: 'apagarRecuperacao', utilizador: c.utilizador }) });
+        } catch (e) { console.warn('Recuperação não apagada', e); }
+        el('modalPerdido').classList.remove('open');
+        mostrarToast('📵 Conta bloqueada. Os dados vão ser apagados quando o telemóvel se ligar à internet.', 5000);
+        renderAdminContas();
+      } catch (e) { erro('Não foi possível. Confirme a ligação à internet e tente de novo.'); }
+      finally { btn.disabled = false; }
+    }
+    function cancelarPerdido(idDisp, jaApagado) {
+      abrirModalConfirmar(jaApagado ? 'Retirar o aviso' : 'Cancelar telemóvel perdido',
+        jaApagado ? 'O aviso desaparece desta lista. Os dados desse telemóvel já foram apagados e a conta continua bloqueada até a desbloquear.'
+          : 'Os dados desse telemóvel já não vão ser apagados. A conta continua bloqueada: use "Desbloquear" quando quiser que o colega volte a usar a app. A cópia de recuperação no servidor já foi apagada; volta a ser criada da próxima vez que o colega entrar.',
+        jaApagado ? 'Retirar' : 'Cancelar o apagamento', async () => {
+          try { await fbDb.doc('perdidos/' + idDisp).delete(); mostrarToast('Feito.'); renderAdminContas(); }
+          catch (_) { mostrarToast('Não foi possível. Tente de novo.'); }
+        });
     }
     let bloqueioEdicao = '';
     function htmlBloqueioConta(c, cfg) {

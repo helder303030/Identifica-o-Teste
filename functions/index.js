@@ -201,6 +201,16 @@ exports.cofre = onRequest({ region: 'europe-west1', maxInstances: 3, timeoutSeco
   const ref = db.doc(`cofres/${utilizador}`);
   const acao = req.body && req.body.acao;
 
+  // Telemóvel perdido: o administrador apaga a cópia de recuperação de outra conta
+  if (acao === 'apagarRecuperacao') {
+    if (perfil.admin !== true) { responder(res, 403, { ok: false, erro: 'admin' }); return; }
+    const alvo = String((req.body && req.body.utilizador) || '').toLowerCase();
+    if (!/^[a-z0-9._-]{3,30}$/.test(alvo)) { responder(res, 400, { ok: false, erro: 'utilizador' }); return; }
+    await db.doc(`cofres/${alvo}`).delete();
+    responder(res, 200, { ok: true });
+    return;
+  }
+
   if (acao === 'guardar') {
     const chave = String((req.body && req.body.chave) || '');
     if (!/^[A-Za-z0-9+/]{43}=$/.test(chave)) { responder(res, 400, { ok: false, erro: 'chave' }); return; }
