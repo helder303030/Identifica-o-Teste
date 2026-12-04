@@ -469,6 +469,7 @@
     .aviso-endereco-caixa ol { padding-left: 20px; margin: 8px 0 12px; }
     .aviso-endereco-caixa li + li { margin-top: 4px; }
     .aviso-endereco-botoes { display: flex; flex-direction: column; gap: 8px; }
+    .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
     .aviso-cpcj > b:first-child { display: block; margin-bottom: 4px; color: #c2410c; }
@@ -13803,9 +13804,16 @@
         }
       }
 
+      // Registos que vão ser apagados em breve (regra do administrador)
+      const diasApagar = diasApagarAtual();
+      const faltam = {};
+      if (diasApagar > 0) idadesRegistos().forEach(x => { const f = diasApagar - x.idade; if (f >= 0 && f < APAGAR_AVISO_DIAS) faltam[x.r.id] = f; });
+      const marcaApagar = (id) => id in faltam
+        ? `<div class="marca-apagar">🗑️ Vai ser apagado automaticamente ${faltam[id] === 0 ? 'amanhã' : faltam[id] === 1 ? 'dentro de 1 dia' : `dentro de ${faltam[id]} dias`} — faça backup se precisar</div>` : '';
+
       lista.innerHTML = blocos.map(b => {
         if (b.tipo === 'individual') {
-          return renderizarCardPessoaHTML(b.item, true);
+          return marcaApagar(b.item.id) + renderizarCardPessoaHTML(b.item, true);
         }
 
         const ref = b.membros.find(m => m.tipoRegisto !== 'profissional' && (m.tituloOcorrencia || m.localOcorrencia || m.nuipc || m.npp)) || b.membros[0];
@@ -13830,6 +13838,7 @@
               <div style="min-width:0; flex:1 1 auto;">
                 <div class="group-title">${tituloGrupo}</div>
                 <div class="group-sub">${subGrupo}</div>
+                ${marcaApagar(b.membros[0].id)}
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -16523,7 +16532,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 78;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 79;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16777,11 +16786,16 @@
       }
       const brevemente = lista.filter(x => x.idade <= dias && x.idade > dias - APAGAR_AVISO_DIAS).length;
       if (!brevemente) return;
-      const hoje = new Date().toISOString().slice(0, 10);
-      try { if (localStorage.getItem(CH_APAGAR_AVISO) === hoje) return; localStorage.setItem(CH_APAGAR_AVISO, hoje); } catch (_) {}
+      // No máximo uma vez por semana (o aviso cobre os 7 dias seguintes: cada registo é avisado uma vez)
+      try {
+        const ultimo = Number(localStorage.getItem(CH_APAGAR_AVISO)) || 0;
+        if (Date.now() - ultimo < APAGAR_AVISO_DIAS * 86400000 - 3600000) return;
+        localStorage.setItem(CH_APAGAR_AVISO, String(Date.now()));
+      } catch (_) {}
       setTimeout(() => abrirModalConfirmar('Registos vão ser apagados',
         `${brevemente} registo(s) vão ser apagados automaticamente nos próximos ${APAGAR_AVISO_DIAS} dias, porque o administrador definiu que os registos com mais de ${dias} dias (pela data da ocorrência) são apagados deste telemóvel. Se ainda precisar deles, faça agora uma cópia de segurança (backup).`,
         'Fazer backup', () => exportarBackup()), apagar.length ? 5500 : 0);
+      try { renderizarHistorico(); } catch (_) {}
     }
     setInterval(verificarApagarAntigos, 60 * 60 * 1000);
     function textoRegraApagar(dias) {
