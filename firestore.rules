@@ -48,6 +48,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Chaves dos serviços (Google Tradutor, NIF.pt): só o administrador.
+    // As funções do servidor leem-nas diretamente; nunca vão para os telemóveis dos colegas.
+    match /config/segredos {
+      allow read, write: if admin();
+    }
+
     // Contas dos utilizadores (perfil, estado e telemóvel associado)
     match /utilizadores/{uid} {
       allow read: if (autenticado() && request.auth.uid == uid) || admin();
@@ -112,46 +118,18 @@ service cloud.firestore {
     }
 
     // Contador de caracteres traduzidos na conversa traduzida (um documento por conta e por mês).
-    // Só guarda números; nunca o texto da conversa.
+    // Só guarda números; nunca o texto da conversa. Quem escreve é o servidor (função "traduzir").
     // Total do mês (todas as contas): usado para parar a tradução antes de passar o gratuito
     match /usoTraducaoTotal/{mes} {
       allow read: if ativo();
-      allow create: if ativo()
-        && mes.size() == 7
-        && request.resource.data.keys().hasOnly(['caracteres', 'atualizado'])
-        && request.resource.data.caracteres is int
-        && request.resource.data.caracteres > 0
-        && request.resource.data.caracteres <= 5000;
-      allow update: if ativo()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caracteres', 'atualizado'])
-        && request.resource.data.caracteres is int
-        && request.resource.data.caracteres > resource.data.caracteres
-        && request.resource.data.caracteres <= resource.data.caracteres + 5000;
       allow delete: if admin();
+      allow create, update: if false;
     }
 
     match /usoTraducao/{id} {
-      allow create: if ativo()
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'utilizador', 'mes', 'caracteres', 'atualizado'])
-        && request.resource.data.mes is string
-        && request.resource.data.mes.size() == 7
-        && id == request.resource.data.mes + '_' + request.auth.uid
-        && request.resource.data.utilizador is string
-        && request.resource.data.utilizador.size() < 120
-        && request.resource.data.caracteres is int
-        && request.resource.data.caracteres > 0
-        && request.resource.data.caracteres <= 5000;
-      allow update: if ativo()
-        && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caracteres', 'atualizado', 'utilizador'])
-        && request.resource.data.utilizador is string
-        && request.resource.data.utilizador.size() < 120
-        && request.resource.data.caracteres is int
-        && request.resource.data.caracteres > resource.data.caracteres
-        && request.resource.data.caracteres <= resource.data.caracteres + 5000;
       allow read: if admin() || (ativo() && resource.data.uid == request.auth.uid);
       allow delete: if admin();
+      allow create, update: if false;
     }
 
     // Tudo o resto: fechado
