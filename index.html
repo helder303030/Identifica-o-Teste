@@ -3085,6 +3085,10 @@
         <span><strong>🔒 Entrar com impressão digital / rosto</strong><br><small style="color:#475569;">Pede o dedo ou a cara ao abrir a aplicação.</small></span>
         <input type="checkbox" id="chkBiometria" onchange="alternarBiometria(this)" />
       </label>
+      <div class="interruptor" id="linhaBloqueio" style="margin:12px 0 0;">
+        <span><strong>⏱️ Bloquear a app sem utilização</strong><br><small style="color:#475569;" id="txtBloqueio"></small></span>
+        <select id="selBloqueio" onchange="alterarMeuBloqueio(this.value)" style="width:auto; max-width:45%;"></select>
+      </div>
       <div class="conta-botoes">
         <button type="button" class="btn btn-admin" id="btnAbrirAdmin" style="display:none;" onclick="abrirAdmin()">🛡️ Painel de Administração <span id="contaBadgeAdmin"></span></button>
         <div class="grid-2">
@@ -16567,7 +16571,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 82;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 83;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -16847,7 +16851,38 @@
       if (cfg && cfg.bloqueioAuto === true) return Number(cfg.bloqueioMin) || BLOQUEIO_MIN_PADRAO;
       return 0;
     }
-    function minBloqueioAtual() { try { return Number(localStorage.getItem(CH_BLOQUEIO_MIN)) || 0; } catch (_) { return 0; } }
+    const CH_BLOQUEIO_MEU = 'sip_bloqueio_meu';
+    const OPCOES_BLOQUEIO = [1, 2, 3, 5, 10, 15, 30, 60];
+    function minBloqueioAdmin() { try { return Number(localStorage.getItem(CH_BLOQUEIO_MIN)) || 0; } catch (_) { return 0; } }
+    function minBloqueioMeu() { try { return Number(localStorage.getItem(CH_BLOQUEIO_MEU)) || 0; } catch (_) { return 0; } }
+    // O colega pode escolher um tempo mais curto do que o do administrador (nunca mais comprido)
+    function minBloqueioAtual() {
+      const adm = minBloqueioAdmin(), meu = minBloqueioMeu();
+      if (adm > 0) return meu > 0 ? Math.min(meu, adm) : adm;
+      return meu;
+    }
+    function atualizarLinhaBloqueio() {
+      const sel = el('selBloqueio'), txt = el('txtBloqueio');
+      if (!sel || !txt) return;
+      const adm = minBloqueioAdmin(), meu = minBloqueioMeu(), atual = minBloqueioAtual();
+      const ops = OPCOES_BLOQUEIO.filter(m => !(adm > 0) || m < adm);
+      sel.innerHTML = (adm > 0 ? `<option value="0">${adm} min (máx.)</option>` : '<option value="0">Desligado</option>')
+        + ops.map(m => `<option value="${m}">${m} min</option>`).join('');
+      sel.value = String(adm > 0 && !(meu > 0 && meu < adm) ? 0 : (ops.includes(meu) ? meu : 0));
+      const semMetodo = !bioAtiva() && !cofreAtivo();
+      txt.textContent = (adm > 0
+        ? `O administrador definiu no máximo ${adm} min. Pode escolher menos.`
+        : 'Pede o dedo / rosto (ou a palavra-passe) depois deste tempo sem tocar no ecrã.')
+        + (atual > 0 && semMetodo ? ' Só funciona depois de proteger os registos ou ativar a impressão digital.' : '');
+    }
+    function alterarMeuBloqueio(v) {
+      const m = Number(v) || 0;
+      try { if (m > 0) localStorage.setItem(CH_BLOQUEIO_MEU, String(m)); else localStorage.removeItem(CH_BLOQUEIO_MEU); } catch (_) {}
+      ultimaAtividade = Date.now();
+      atualizarLinhaBloqueio();
+      const a = minBloqueioAtual();
+      mostrarToast(a > 0 ? `A app bloqueia ao fim de ${a} minuto(s) sem utilização.` : 'Bloqueio por inatividade desligado.');
+    }
     let ultimaAtividade = Date.now();
     ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev =>
       document.addEventListener(ev, () => { ultimaAtividade = Date.now(); }, { passive: true, capture: true }));
@@ -17165,6 +17200,7 @@
       el('contaVersao').textContent = `${VERSAO_APP} (${DATA_VERSAO}) · atualização ${ATUALIZACAO_APP}`;
       el('btnAbrirAdmin').style.display = acessoAtual && acessoAtual.admin ? 'block' : 'none';
       atualizarLinhaBiometria();
+      atualizarLinhaBloqueio();
     }
 
     // ---------- modo noturno ----------
