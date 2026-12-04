@@ -2064,6 +2064,8 @@
     </div>
   </div>
 
+  <div id="bannerPorAcabar" style="display:none;"></div>
+
   <div class="nav-tabs">
     <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAbaComMemoria('registo')">Registo</button>
     <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAbaComMemoria('profissionais')">Profissionais</button>
@@ -2072,7 +2074,7 @@
     <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAbaComMemoria('definicoes')">Definições</button>
   </div>
 
-  <button type="button" id="btnFalta" class="btn-falta" style="display:none;" onpointerdown="event.preventDefault()" onclick="irParaCampoEmFalta()"></button>
+  <button type="button" id="btnFalta" class="btn-falta" style="display:none;" onclick="irParaCampoEmFalta()"></button>
 
   <!-- ABA 1: REGISTO -->
   <div id="panelRegisto" class="panel active">
@@ -12253,13 +12255,14 @@
       folhaAtual.nova = false;
       if (await gravarFolhas()) {
         folhaOriginal = JSON.stringify(folhaAtual);
+        apagarRascunhoFolha();
         mostrarToast('Folha guardada.');
         if (fechar) { fecharEditorFolha(true); abrirAba(folhaVoltarPara); }
         renderizarFerramentas();
       }
     }
     function fecharEditorFolha(semPerguntar) {
-      const fechar = () => { document.getElementById('modalFolha').classList.remove('open'); folhaAtual = null; fotoSelFolha = null; };
+      const fechar = () => { document.getElementById('modalFolha').classList.remove('open'); folhaAtual = null; fotoSelFolha = null; apagarRascunhoFolha(); setTimeout(verificarOutrosRascunhos, 300); };
       if (!semPerguntar && folhaAtual) {
         lerCamposFolha();
         const mudou = JSON.stringify(folhaAtual) !== folhaOriginal;
@@ -13135,6 +13138,150 @@
       if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarModaisAbertos); visualViewport.addEventListener('scroll', ajustarModaisAbertos); }
     });
 
+    // ==================== RASCUNHOS: PROFISSIONAIS e FOLHA DE SUPORTE ====================
+    const IDB_CHAVE_RASC_PROF = 'rascunhoProf', IDB_CHAVE_RASC_FOLHA = 'rascunhoFolha';
+    let manterRascunhoProf = false, tempRascProf = null, ultimoCampoProf = null, desfazerProf = null;
+    async function gravarRascunhoKV(chave, v) {
+      if (!idbLigacao && !v) return;
+      try { await idbGravar(chave, v == null ? null : (cofreAberto() ? await cifrarValor(v) : v)); } catch (e) { console.warn('Rascunho', e); }
+    }
+    async function lerRascunhoKV(chave) {
+      try {
+        let v = await idbLer(chave);
+        if (eEnvelope(v)) { if (!cofreAberto()) return null; v = await decifrarValor(v); }
+        return v || null;
+      } catch (_) { return null; }
+    }
+    function profTemDados(d) {
+      return !!(d && ['nome', 'entidade', 'identNum', 'viatura', 'numElementos', 'observacoes', 'episodio', 'vitimaNome', 'danosDetalhe'].some(k => d[k] && String(d[k]).trim()));
+    }
+    async function guardarRascunhoProfAgora() {
+      clearTimeout(tempRascProf); tempRascProf = null;
+      if (!appLiberada || (cofreAtivo() && !cofreAberto())) return;
+      let d; try { d = recolherDadosProfissional(); } catch (_) { return; }
+      if (!profTemDados(d)) return;
+      await gravarRascunhoKV(IDB_CHAVE_RASC_PROF, { dados: d, idEmEdicao: profIdEmEdicao, grupo: profGrupoSelecionadoId || null, resumo: profOcorrenciaResumoTexto,
+        campo: ultimoCampoProf && ultimoCampoProf.id && document.body.contains(ultimoCampoProf) ? ultimoCampoProf.id : null, quando: Date.now() });
+    }
+    function apagarRascunhoProf() { clearTimeout(tempRascProf); tempRascProf = null; gravarRascunhoKV(IDB_CHAVE_RASC_PROF, null); }
+    document.addEventListener('DOMContentLoaded', () => {
+      const painel = document.getElementById('panelProfissionais');
+      if (!painel) return;
+      const agendar = ev => {
+        const t = ev.target; if (t && t.id && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) ultimoCampoProf = t;
+        clearTimeout(tempRascProf); tempRascProf = setTimeout(guardarRascunhoProfAgora, 2500);
+      };
+      painel.addEventListener('input', agendar, true); painel.addEventListener('change', agendar, true);
+    });
+
+    // Folha de suporte: enquanto está aberta e tem alterações por guardar, fica uma cópia de segurança
+    let ultimoRascFolha = '';
+    async function verificarRascunhoFolhaAberta() {
+      if (!folhaAtual || !document.getElementById('modalFolha').classList.contains('open')) return;
+      if (!appLiberada || (cofreAtivo() && !cofreAberto())) return;
+      lerCamposFolha();
+      const atual = JSON.stringify(folhaAtual);
+      if (atual === ultimoRascFolha) return;
+      ultimoRascFolha = atual;
+      const temAlgo = folhaAtual.fotos.length || folhaAtual.nuipc || folhaAtual.npp || folhaAtual.tituloOc || folhaAtual.ocorrencia;
+      if (atual === folhaOriginal || !temAlgo) await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, null);
+      else await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, { folha: JSON.parse(atual), original: folhaOriginal ? JSON.parse(folhaOriginal).atualizadoEm || null : null, quando: Date.now() });
+    }
+    function apagarRascunhoFolha() { ultimoRascFolha = ''; gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, null); }
+    setInterval(verificarRascunhoFolhaAberta, 3000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      verificarRascunhoFolhaAberta();
+      if (tempRascProf) guardarRascunhoProfAgora();
+    });
+
+    // ---------- aviso "por acabar" (aparece em qualquer separador) ----------
+    async function verificarOutrosRascunhos() {
+      const box = document.getElementById('bannerPorAcabar');
+      if (!box || desfazerProf) return;
+      const [rp, rf] = await Promise.all([lerRascunhoKV(IDB_CHAVE_RASC_PROF), lerRascunhoKV(IDB_CHAVE_RASC_FOLHA)]);
+      const editorAberto = document.getElementById('modalFolha').classList.contains('open');
+      const linhas = [];
+      if (rp && rp.dados) {
+        const d = rp.dados;
+        const desc = [d.categoria, d.nome || d.entidade || d.viatura].filter(Boolean).map(escaparHtml).join(' · ') || 'sem nome';
+        linhas.push(`<div class="banner-rascunho"><div><strong>👮 Tem um profissional por acabar</strong><br><span>${desc} · ${quantoTempo(rp.quando)}${rp.idEmEdicao != null ? ' · (edição)' : ''}</span></div>
+          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-primary btn-sm" onclick="continuarRascunhoProf()">Continuar</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="descartarRascunhoOutro('prof')">Descartar</button></div></div>`);
+      }
+      if (rf && rf.folha && !editorAberto) {
+        const f = rf.folha;
+        const desc = [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp, f.tituloOc || (f.ocorrencia && f.ocorrencia.titulo)].filter(Boolean).map(escaparHtml).join(' · ') || 'sem NUIPC / NPP';
+        linhas.push(`<div class="banner-rascunho"><div><strong>📷 Tem uma folha de suporte por acabar</strong><br><span>${desc} · ${f.fotos.length} foto(s) · ${quantoTempo(rf.quando)}</span></div>
+          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-primary btn-sm" onclick="continuarRascunhoFolha()">Continuar</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="descartarRascunhoOutro('folha')">Descartar</button></div></div>`);
+      }
+      box.innerHTML = linhas.join('');
+      box.style.display = linhas.length ? '' : 'none';
+    }
+    function descartarRascunhoOutro(tipo) {
+      abrirModalConfirmar('Descartar rascunho', tipo === 'prof' ? 'O profissional por acabar vai ser apagado.' : 'A folha de suporte por acabar vai ser apagada (a versão já guardada, se existir, fica como estava).', 'Descartar', async () => {
+        if (tipo === 'prof') await gravarRascunhoKV(IDB_CHAVE_RASC_PROF, null); else await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, null);
+        mostrarToast('Rascunho apagado.');
+        verificarOutrosRascunhos();
+      });
+    }
+    async function continuarRascunhoFolha() {
+      const rf = await lerRascunhoKV(IDB_CHAVE_RASC_FOLHA);
+      if (!rf || !rf.folha) return;
+      await carregarFolhas();
+      folhaVoltarPara = separadorAtualFolha();
+      const guardada = folhas.find(x => x.id === rf.folha.id);
+      folhaAtual = rf.folha;
+      mostrarEditorFolha();
+      folhaOriginal = guardada ? JSON.stringify({ ...guardada, nova: false }) : '';
+      ultimoRascFolha = JSON.stringify(folhaAtual);
+      document.getElementById('bannerPorAcabar').style.display = 'none';
+      mostrarToast('Folha reposta. Carregue em 💾 Guardar quando terminar.');
+    }
+    async function continuarRascunhoProf() {
+      const rp = await lerRascunhoKV(IDB_CHAVE_RASC_PROF);
+      if (!rp || !rp.dados) return;
+      let atual = null; try { atual = recolherDadosProfissional(); } catch (_) {}
+      const aplicar = async () => {
+        const voltar = { aba: abaAtual(), scroll: window.scrollY };
+        manterRascunhoProf = true;
+        try { await editarRegistoProfissional(null, rp); } finally { manterRascunhoProf = false; }
+        desfazerProf = { rp, voltar };
+        setTimeout(() => {
+          let alvo = rp.campo ? document.getElementById(rp.campo) : null;
+          if (alvo && !alvo.offsetParent) alvo = null;
+          if (!alvo) return;
+          const caixa = alvo.closest('.field') || alvo;
+          caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          caixa.classList.remove('campo-destaque'); void caixa.offsetWidth; caixa.classList.add('campo-destaque');
+          setTimeout(() => caixa.classList.remove('campo-destaque'), 2600);
+        }, 450);
+        const box = document.getElementById('bannerPorAcabar');
+        box.innerHTML = `<div class="banner-rascunho flutua"><div><strong>✅ Profissional reposto</strong><br><span>Está no campo onde parou. Se não era este, carregue em Desfazer.</span></div>
+          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-neutral btn-sm" onclick="desfazerRascunhoProf()">↩️ Desfazer</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="fecharAvisoProf()">OK</button></div></div>`;
+        box.style.display = '';
+      };
+      if (profTemDados(atual) && profIdEmEdicao === null) abrirModalConfirmar('Substituir o que está escrito?', 'O formulário de profissional já tem dados. Se continuar o rascunho, esses dados são substituídos.', 'Continuar o rascunho', aplicar);
+      else aplicar();
+    }
+    async function desfazerRascunhoProf() {
+      const d = desfazerProf; desfazerProf = null;
+      manterRascunhoProf = true;
+      try {
+        profIdEmEdicao = null; profDataISOEmEdicao = null; profDataPTEmEdicao = null; profHoraPTEmEdicao = null;
+        document.getElementById('bannerEdicaoProf').classList.remove('active');
+        limparFormularioProfissional(false);
+      } finally { manterRascunhoProf = false; }
+      clearTimeout(tempRascProf); tempRascProf = null;
+      if (d) await gravarRascunhoKV(IDB_CHAVE_RASC_PROF, d.rp);
+      if (d && d.voltar) { abrirAba(d.voltar.aba); setTimeout(() => window.scrollTo({ top: d.voltar.scroll, behavior: 'instant' }), 60); }
+      mostrarToast('Desfeito. Voltou ao sítio onde estava; o rascunho continua guardado.');
+      verificarOutrosRascunhos();
+    }
+    function fecharAvisoProf() { desfazerProf = null; const b = document.getElementById('bannerPorAcabar'); b.style.display = 'none'; b.innerHTML = ''; verificarOutrosRascunhos(); }
+
     // ----- Rascunho automático do registo (encriptado, só no telemóvel) -----
     const IDB_CHAVE_RASCUNHO = 'rascunho';
     let recolhaSilenciosa = false, manterRascunho = false, temporizadorRascunho = null, rascunhoPendente = null, rascunhoDesfazer = null;
@@ -13302,14 +13449,32 @@
     function posFalta() { try { return localStorage.getItem(CH_POS_FALTA) || 'meio'; } catch (_) { return 'meio'; } }
     function alterarPosFalta(v) { try { localStorage.setItem(CH_POS_FALTA, v); } catch (_) {} posicionarBotaoFalta(); }
     // Posição medida no espaço visível do ecrã: com o teclado aberto, o botão sobe e fica por cima dele
+    // Altura do ecrã sem teclado e altura do teclado (medida quando ele abre; guardada para a próxima vez)
+    let alturaSemTeclado = window.innerHeight, larguraMedida = window.innerWidth;
+    function medirTeclado() {
+      const vv = window.visualViewport;
+      if (window.innerWidth !== larguraMedida) { larguraMedida = window.innerWidth; alturaSemTeclado = window.innerHeight; }
+      alturaSemTeclado = Math.max(alturaSemTeclado, window.innerHeight, vv ? vv.height : 0);
+      const kb = vv ? alturaSemTeclado - vv.height : 0;
+      if (kb > 150) { try { localStorage.setItem('sip_teclado_alt', String(Math.round(kb))); } catch (_) {} }
+      return kb;
+    }
+    // As 3 posições ficam na zona do teclado: "Em cima" encostado à linha de cima do teclado,
+    // "Em baixo" no fundo do ecrã e "Ao meio" entre as duas. Com o teclado aberto, fica sempre logo acima dele.
     function posicionarBotaoFalta() {
       const b = document.getElementById('btnFalta');
       if (!b || b.style.display === 'none') return;
       const vv = window.visualViewport;
-      const alto = vv ? vv.height : window.innerHeight, topoVis = vv ? vv.offsetTop : 0;
+      const kbAgora = medirTeclado();
+      const H = alturaSemTeclado;
+      let kb = 0; try { kb = Number(localStorage.getItem('sip_teclado_alt')) || 0; } catch (_) {}
+      if (!kb) kb = Math.round(H * 0.4);
       const h = b.offsetHeight || 40, pos = posFalta();
-      const y = pos === 'cima' ? 70 : pos === 'baixo' ? alto - h - 14 : (alto - h) / 2;
-      b.style.top = Math.round(topoVis + Math.max(8, y)) + 'px';
+      const yCima = H - kb - h - 6, yBaixo = H - h - 14;
+      let y = pos === 'cima' ? yCima : pos === 'baixo' ? yBaixo : (yCima + yBaixo) / 2;
+      if (vv && kbAgora > 150) y = Math.min(y, vv.offsetTop + vv.height - h - 6);   // teclado aberto: logo acima dele
+      if (vv) y = Math.max(vv.offsetTop + 8, y);
+      b.style.top = Math.round(y) + 'px';
       b.style.bottom = 'auto';
     }
     if (window.visualViewport) { visualViewport.addEventListener('resize', posicionarBotaoFalta); visualViewport.addEventListener('scroll', posicionarBotaoFalta); }
@@ -14611,6 +14776,7 @@
     }
 
     function limparFormularioProfissional(manterGrupo = false) {
+      if (!manterRascunhoProf) apagarRascunhoProf();
       const grupoAnterior = profGrupoSelecionadoId;
       const resumoAnterior = profOcorrenciaResumoTexto;
 
@@ -14652,15 +14818,17 @@
       mostrarToast('Edição de profissional cancelada.');
     }
 
-    async function editarRegistoProfissional(id) {
-      const r = registos.find(x => x.id === id && x.tipoRegisto === 'profissional');
+    async function editarRegistoProfissional(id, rascunho) {
+      const r = rascunho ? rascunho.dados : registos.find(x => x.id === id && x.tipoRegisto === 'profissional');
       if (!r) return;
 
-      profIdEmEdicao = r.id;
-      profDataISOEmEdicao = r.dataISO;
-      profDataPTEmEdicao = r.dataPT;
-      profHoraPTEmEdicao = r.horaPT;
-      profGrupoSelecionadoId = r.grupoOcorrenciaId || null;
+      const original = rascunho && rascunho.idEmEdicao != null ? registos.find(x => x.id === rascunho.idEmEdicao) : null;
+      const base = rascunho ? original : r;
+      profIdEmEdicao = rascunho ? (original ? original.id : null) : r.id;
+      profDataISOEmEdicao = base ? base.dataISO : null;
+      profDataPTEmEdicao = base ? base.dataPT : null;
+      profHoraPTEmEdicao = base ? base.horaPT : null;
+      profGrupoSelecionadoId = rascunho ? (rascunho.grupo || null) : (r.grupoOcorrenciaId || null);
 
       if (profGrupoSelecionadoId) {
         const ref = registos.find(x => x.grupoOcorrenciaId === profGrupoSelecionadoId);
@@ -14712,11 +14880,11 @@
       document.getElementById('profObservacoes').value = r.observacoes || '';
 
       definirCardRecolhivel('boxTransporteHospitalar', Boolean(r.recusouTransporte || r.vitimaNome || r.hospital || r.episodio || r.horaEntrada));
-      document.getElementById('bannerEdicaoProf').classList.add('active');
+      if (profIdEmEdicao !== null) document.getElementById('bannerEdicaoProf').classList.add('active');
       avaliarCoresProfissionais();
       abrirAba('profissionais');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      mostrarToast('Modo de edição de profissional ativado.');
+      if (!rascunho) mostrarToast('Modo de edição de profissional ativado.');
     }
 
     // ==================== HISTÓRICO E PARTILHA ====================
@@ -18693,7 +18861,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 98;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 99;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -19356,7 +19524,7 @@
       // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
       const bloqueioNormal = () => { if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio(); };
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
-      prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
+      prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); setTimeout(verificarOutrosRascunhos, 900); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
       try { versaoVista = localStorage.getItem(CH_VERSAO_VISTA); } catch (_) {}
@@ -19476,6 +19644,7 @@
       el('bioConteudo').innerHTML = '';
       setTimeout(verificarApagarAntigos, 1200);
       setTimeout(verificarRascunho, 600);
+      setTimeout(verificarOutrosRascunhos, 700);
       recarregarFolhasHist();
     }
     async function pedirBio() {
