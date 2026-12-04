@@ -441,6 +441,8 @@
     .ajuda-emp-manual[open] > summary::after { content: '▴'; }
     .ajuda-emp-corpo { padding-top: 8px; }
     .ajuda-emp-net { width: 100%; margin-top: 6px; }
+    .ia-passos { margin: 0 0 8px; padding-left: 20px; font-size: 0.88rem; line-height: 1.45; color: #1e293b; }
+    .ia-passos li { margin-bottom: 6px; }
     .ent-rep-box { border: 1px dashed #94a3b8; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
     .ent-rep-titulo { font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 8px; }
     .ent-rep-titulo small { font-weight: 600; color: #64748b; }
@@ -3635,6 +3637,23 @@
   </div>
 
   <!-- MODAL DE CONFIRMAÇÃO SEM CABEÇALHO DO NAVEGADOR -->
+  <div id="modalPesquisaIA" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; color:#1e3a8a;">✨ Pesquisar com a IA do Google</h3>
+      <ol class="ia-passos">
+        <li><b>Aguarde</b> uns segundos: a página do Google pode demorar a abrir.</li>
+        <li>Se o Google perguntar <b>"Continuar com esta pesquisa?"</b>, desloque o texto até ao fim e toque em <b>"Sim, continuar"</b>.</li>
+        <li>Quando aparecer a resposta: <b>toque sem largar no texto → "Selecionar tudo" → "Copiar"</b>.</li>
+        <li><b>Volte à aplicação</b>: os dados disponíveis são preenchidos automaticamente.</li>
+      </ol>
+      <label style="display:flex; gap:8px; align-items:center; font-size:0.82rem; color:#475569; margin:4px 0 12px;"><input type="checkbox" id="chkIaNaoMostrar" style="width:auto;" /> Não voltar a mostrar estas instruções</label>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalPesquisaIA').classList.remove('open')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="continuarPesquisaIA()">Abrir pesquisa</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalConfirmar" class="modal-bg">
     <div class="modal-card danger-border">
       <h3 id="confirmarTitulo" style="margin:0 0 8px 0; color:#b91c1c;">Confirmar ação</h3>
@@ -8232,6 +8251,21 @@
     }
 
     function consultarNIPCOnline() {
+      const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
+      const nome = (document.getElementById('nome').value || '').trim();
+      if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
+      let saltar = false;
+      try { saltar = localStorage.getItem('sip_ia_instrucoes_vistas') === '1'; } catch (_) {}
+      if (saltar) { abrirPesquisaIA(); return; }
+      document.getElementById('chkIaNaoMostrar').checked = false;
+      document.getElementById('modalPesquisaIA').classList.add('open');
+    }
+    function continuarPesquisaIA() {
+      if (document.getElementById('chkIaNaoMostrar').checked) { try { localStorage.setItem('sip_ia_instrucoes_vistas', '1'); } catch (_) {} }
+      document.getElementById('modalPesquisaIA').classList.remove('open');
+      abrirPesquisaIA();
+    }
+    function abrirPesquisaIA() {
       const nipc = (document.getElementById('nif').value || '').replace(/\D/g, '');
       const nome = (document.getElementById('nome').value || '').trim();
       if (!nipc && !nome) { mostrarToast('Escreva primeiro o NIF-NIPC ou a denominação.'); return; }
@@ -15828,7 +15862,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 66;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 67;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     const DATA_VERSAO = '03/12/2026';
     const NOVIDADES_VERSAO = [
