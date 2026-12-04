@@ -3065,6 +3065,7 @@
       </div>
     </div>
     <button type="button" id="btnApagarBreve" class="btn-apagar-breve" style="display:none;" onclick="alternarSoApagar()"></button>
+    <button type="button" id="btnApagarJa" class="btn btn-danger btn-sm" style="display:none; margin:-4px 0 12px;" onclick="apagarJaAntigos()"></button>
     <div id="listaHistorico"></div>
   </div>
 
@@ -13773,6 +13774,22 @@
     }
 
     let soApagarBreve = false;
+    let idsApagarBreve = [];
+    function apagarJaAntigos() {
+      const ids = new Set(idsApagarBreve);
+      if (!ids.size) return;
+      abrirModalConfirmar('Apagar registos',
+        `Os ${ids.size} registo(s) que iam ser apagados automaticamente vão ser apagados já deste telemóvel. Não é possível desfazer (só por backup). Se ainda precisar deles, faça antes uma cópia de segurança.`,
+        'Apagar já', () => {
+          registos = registos.filter(r => !ids.has(r && r.id));
+          soApagarBreve = false;
+          persistirRegistos();
+          atualizarContador();
+          renderizarHistorico();
+          try { atualizarInfoArmazenamento(); } catch (_) {}
+          mostrarToast(`${ids.size} registo(s) apagado(s).`);
+        });
+    }
     function alternarSoApagar() { soApagarBreve = !soApagarBreve; renderizarHistorico(); }
     function renderizarHistorico() {
       const q = document.getElementById('pesquisaHist').value.trim().toLowerCase();
@@ -13790,6 +13807,9 @@
         btnAp.classList.toggle('ativo', soApagarBreve);
         btnAp.textContent = soApagarBreve ? `✕ A mostrar só os ${nApagar} registo(s) a apagar em breve — ver todos` : `🗑️ A apagar em breve (${nApagar}) — ver quais`;
       }
+      const btnJa = document.getElementById('btnApagarJa');
+      if (btnJa) { btnJa.style.display = soApagarBreve && nApagar ? '' : 'none'; btnJa.textContent = `Apagar já estes ${nApagar} registo(s)`; }
+      idsApagarBreve = Object.keys(faltam).map(Number);
 
       const filtrados = registos.filter(r => {
         if (soApagarBreve) return r.id in faltam;
@@ -16547,7 +16567,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 80;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 81;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
