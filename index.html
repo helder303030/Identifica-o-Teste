@@ -548,6 +548,36 @@
     .nota-barra-fig button.perigo { border-color: #fca5a5; }
     .nota-barra-fig .fb-tam { width: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .btn-hist-nota { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    .btn-hist-est { border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; }
+    /* Estatuto de vítima */
+    .est-sec { font-weight: 800; color: #5b21b6; font-size: 0.92rem; margin: 14px 0 6px; border-bottom: 1px solid #ddd6fe; padding-bottom: 3px; }
+    .est-assin-op { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+    .est-assin-op label { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 0.9rem; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--text); }
+    .est-assin-op input { width: auto; margin: 0; }
+    #estAssinCanvas { width: 100%; border: 1px dashed #94a3b8; border-radius: 8px; background: #fff; touch-action: none; display: block; }
+    .est-dica { font-size: 0.8rem; color: #6d28d9; background: #f5f3ff; border-radius: 8px; padding: 6px 8px; margin-top: 6px; }
+    .est-doc h3 { font-size: 1.05rem; margin: 14px 0 6px; }
+    .est-doc h4 { font-size: 1rem; margin: 14px 0 4px; }
+    .est-titulo { text-align: center; font-size: 1.3rem; margin: 0 0 10px; }
+    .est-sep { border: 0; border-top: 3px solid #000; margin: 12px 0; }
+    .est-tab { width: 100%; border-collapse: separate; border-spacing: 0 2px; font-size: 0.85rem; }
+    .est-tab th, .est-tab td { background: #d9d9d9; padding: 6px 8px; text-align: left; vertical-align: middle; }
+    .est-tab th { width: 42%; font-weight: 700; }
+    .est-tab th small { display: block; font-weight: 400; font-size: 0.75rem; margin-top: 2px; }
+    .est-texto { margin: 12px 0; font-size: 0.85rem; }
+    .est-texto summary { font-weight: 700; color: #5b21b6; cursor: pointer; }
+    .est-texto p { margin: 4px 0 6px; text-align: justify; }
+    .est-h5, .est-pi { margin-left: 14px !important; }
+    .est-li { margin: 2px 0 2px 18px; }
+    .est-lii { margin-left: 30px; } .est-lo { margin-left: 44px; }
+    .est-caixa { background: #d9d9d9; padding: 8px 10px; margin: 12px 0; font-size: 0.85rem; }
+    .est-caixa ul { margin: 4px 0 0; padding-left: 18px; }
+    .est-assin { text-align: center; margin-top: 8px; }
+    .est-assin small { display: block; font-size: 0.72rem; margin-top: 2px; }
+    .est-assin-linha { border-top: 1px solid #000; width: 75%; margin: 0 auto; }
+    .est-assin-img { max-width: 60%; max-height: 70px; display: block; margin: 0 auto; }
+    .est-assin-dados { font-size: 0.85rem; }
+    .btn-form-est { background: #f5f3ff !important; border: 2px solid #8b5cf6 !important; color: #5b21b6 !important; }
     .gaveta-opcoes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .gaveta-opcoes label { display: flex; align-items: center; gap: 10px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600; color: #0f172a; cursor: pointer; margin: 0; }
     .gaveta-opcoes input { width: 20px; height: 20px; margin: 0; }
@@ -2974,6 +3004,7 @@
 
     <!-- Fichas (LTE, RVD-1L): aparecem no fim, quando se aplicam ou quando são abertas -->
     <div id="cartoesFormularios"></div>
+    <button type="button" id="btnEstatutoForm" class="btn btn-form btn-form-est" style="display:none;" onclick="estatutoDoFormulario()">⚖️ ESTATUTO DE VÍTIMA</button>
 
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
@@ -3248,6 +3279,17 @@
         <div id="listaNotas" style="margin-top:12px;"></div>
       </div>
     </div>
+    <div class="card collapsible-card open" id="boxFerrEstatuto">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrEstatuto')">
+        <div class="card-title" style="margin:0;">⚖️ Estatuto de Vítima</div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <div class="admin-sub" style="margin-bottom:10px;">O documento oficial preenchido com os dados da vítima / lesado e os seus dados profissionais. Pode associar a uma ocorrência, partilhar (ex.: enviar por email ao lesado) ou gerar PDF para imprimir. Fica guardado só neste telemóvel, protegido.</div>
+        <button type="button" class="btn btn-primary" onclick="novoEstatuto()">➕ Novo estatuto de vítima</button>
+        <div id="listaEstatutos" style="margin-top:12px;"></div>
+      </div>
+    </div>
     <div class="card collapsible-card" id="boxFerrContactos">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrContactos')">
         <div class="card-title" style="margin:0;">📇 Contactos</div>
@@ -3420,9 +3462,18 @@
           <label for="dpNome">Nome</label>
           <input type="text" id="dpNome" autocomplete="off" placeholder="Como aparece nos documentos" oninput="guardarDadosProf()" />
         </div>
-        <div class="field" style="margin-bottom:0;">
+        <div class="field">
           <label for="dpMatricula">Matrícula</label>
           <input type="text" id="dpMatricula" autocomplete="off" placeholder="Ex: M/123456" oninput="guardarDadosProf()" />
+        </div>
+        <div class="field">
+          <label for="dpSubunidade">Local / Subunidade</label>
+          <input type="text" id="dpSubunidade" autocomplete="off" placeholder="Ex: 00ª Esquadra - Abcde" oninput="guardarDadosProf()" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="dpTelefone">Contacto da unidade (telefone)</label>
+          <input type="tel" id="dpTelefone" autocomplete="off" inputmode="tel" placeholder="Ex: 210 000 000" oninput="guardarDadosProf()" />
+          <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Sai no Estatuto de Vítima: "Ligue para este número sempre que precisar de contactar esta autoridade".</div>
         </div>
         <div class="field" id="dpNuipcWrap" style="margin-bottom:0; margin-top:12px;">
           <label for="dpNuipcLetras">Letras do NUIPC (da sua esquadra)</label>
@@ -4165,6 +4216,70 @@
         <button type="button" class="btn btn-neutral" onclick="pdfNota(null, 'share')">📤 Partilhar</button>
         <button type="button" class="btn btn-accent" onclick="pdfNota(null, 'download')">📄 Gerar PDF</button>
       </div>
+    </div>
+  </div>
+
+  <div id="modalEstatuto" class="modal-bg" style="z-index:7000;">
+    <div class="modal-card folha-editor">
+      <div class="folha-topo">
+        <h3 style="margin:0; flex:1;">⚖️ Estatuto de Vítima</h3>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="fecharEditorEstatuto()">✕ Fechar</button>
+      </div>
+      <div class="folha-corpo">
+        <div class="field"><label>Ocorrência associada</label>
+          <div id="estOcorrencia" class="folha-assoc"></div></div>
+        <div class="est-sec">2. Dados da vítima / lesado</div>
+        <div class="field"><label for="estNome">Nome</label><input type="text" id="estNome" autocomplete="off" style="text-transform:uppercase;" /></div>
+        <div class="field"><label for="estNasc">Data de nascimento</label><input type="date" id="estNasc" onchange="mostrarDicaEspecial()" /></div>
+        <div class="field"><label for="estMorada">Morada</label><input type="text" id="estMorada" autocomplete="off" /></div>
+        <div class="field"><label for="estTel">Telefone</label><input type="tel" id="estTel" autocomplete="off" inputmode="tel" /></div>
+        <div class="field"><label for="estDoc">Documento de identificação (tipo e n.º)</label><input type="text" id="estDoc" autocomplete="off" placeholder="Ex: Cartão de Cidadão n.º 12345678" /></div>
+        <div class="row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field"><label for="estNif">NIF</label><input type="text" id="estNif" autocomplete="off" inputmode="numeric" /></div>
+          <div class="field"><label for="estNiss">NISS</label><input type="text" id="estNiss" autocomplete="off" inputmode="numeric" /></div>
+        </div>
+        <div class="field"><label for="estRelacao">Relação com o/a suspeito/a</label><input type="text" id="estRelacao" autocomplete="off" list="estRelacoes" placeholder="Escolha ou escreva" /><datalist id="estRelacoes"></datalist></div>
+        <div class="field"><label class="chk-linha" style="display:flex; gap:8px; align-items:center; font-weight:700;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0;" /> Vítima especialmente vulnerável</label>
+          <div id="estDicaEspecial" class="est-dica" style="display:none;"></div></div>
+        <div class="field"><label for="estEmail">Email da vítima (não sai no documento)</label><input type="email" id="estEmail" autocomplete="off" inputmode="email" placeholder="Para lhe enviar o PDF" />
+          <div class="admin-sub" style="margin-top:3px;">Ao tocar em Partilhar, o email fica copiado: escolha o Gmail / Email e cole no destinatário.</div></div>
+        <div class="est-sec">1. Processo e autoridade</div>
+        <div class="row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field"><label for="estNuipc">NUIPC</label><input type="text" id="estNuipc" autocomplete="off" /></div>
+          <div class="field"><label for="estData">Atribuído em</label><input type="date" id="estData" onchange="mostrarDicaEspecial()" /></div>
+        </div>
+        <div class="field"><label for="estAutoridade">Autoridade responsável</label><input type="text" id="estAutoridade" autocomplete="off" /></div>
+        <div class="field"><label for="estAgente">Nome da/do agente</label><input type="text" id="estAgente" autocomplete="off" /></div>
+        <div class="field"><label for="estAutTel">Telefone (contacto da unidade)</label><input type="tel" id="estAutTel" autocomplete="off" inputmode="tel" /></div>
+        <div class="field"><label for="estSubunidade">Local / Subunidade</label><input type="text" id="estSubunidade" autocomplete="off" /></div>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="reporAutoridadeEstatuto()">↺ Repor das Definições (Dados profissionais)</button>
+        <div class="est-sec">Assinatura</div>
+        <div class="est-assin-op" onchange="mostrarAssinaturaEstatuto()">
+          <label><input type="radio" name="estAssin" value="dados" checked /> 🪪 Os meus dados no lugar da assinatura</label>
+          <label><input type="radio" name="estAssin" value="linha" /> ✍️ Linha para assinar à mão (imprimir)</label>
+          <label><input type="radio" name="estAssin" value="dedo" /> ☝️ Assinar com o dedo</label>
+        </div>
+        <div id="estAssinDica" class="admin-sub"></div>
+        <div id="estAssinZona" style="display:none; margin-top:6px;">
+          <canvas id="estAssinCanvas"></canvas>
+          <button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px;" onclick="limparAssinaturaEstatuto()">🧽 Limpar assinatura</button>
+        </div>
+      </div>
+      <div class="folha-rodape">
+        <button type="button" class="btn btn-primary" onclick="guardarEstatuto(true)">💾 Guardar</button>
+        <button type="button" class="btn btn-neutral" onclick="pdfEstatuto(null, 'share')">📤 Partilhar</button>
+        <button type="button" class="btn btn-accent" onclick="pdfEstatuto(null, 'download')">📄 Gerar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalEstPessoa" class="modal-bg" style="z-index:7300;" onclick="fecharEscolherPessoaEst()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#5b21b6;">👤 Escolher a vítima / lesado</h3>
+      <div class="admin-sub" style="margin-bottom:8px;">Os dados da pessoa (nome, nascimento, morada, documento, NIF, NISS, contactos) passam para o estatuto. As vítimas e lesados aparecem primeiro.</div>
+      <input type="search" id="estPessoaPesq" placeholder="Pesquisar por nome, ocorrência ou NUIPC..." oninput="renderizarPessoasEst()" style="margin-bottom:10px;" />
+      <div id="estPessoaLista" style="max-height:320px; overflow-y:auto;"></div>
+      <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharEscolherPessoaEst()">Fechar</button>
     </div>
   </div>
 
@@ -7031,6 +7146,7 @@
       const d = cfg.dadosProf || {};
       const v = (id, x) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = x || ''; };
       v('dpNome', d.nome); v('dpMatricula', d.matricula); v('dpNuipcLetras', d.nuipcLetras);
+      v('dpSubunidade', d.subunidade); v('dpTelefone', d.telefone);
       v('dpInstituicao', d.instituicao); preencherPostosDp(d.posto || ''); mostrarLetrasNuipcDp();
       atualizarPlaceholdersProc();
       const img = document.getElementById('dpCabPrevia');
@@ -7072,6 +7188,9 @@
       cfg.dadosProf.posto = postoDpEscolhido();
       cfg.dadosProf.nome = (document.getElementById('dpNome').value || '').trim();
       cfg.dadosProf.matricula = (document.getElementById('dpMatricula').value || '').trim();
+      const eSu = document.getElementById('dpSubunidade'), eTe = document.getElementById('dpTelefone');
+      if (eSu) cfg.dadosProf.subunidade = (eSu.value || '').trim();
+      if (eTe) cfg.dadosProf.telefone = (eTe.value || '').trim();
       const eL = document.getElementById('dpNuipcLetras');
       if (eL) cfg.dadosProf.nuipcLetras = (eL.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10);
       salvarCfg();
@@ -11350,6 +11469,8 @@
     }
     function atualizarCartoesForm() {
       atualizarAvisoCPCJ();
+      const bEst = document.getElementById('btnEstatutoForm');
+      if (bEst) bEst.style.display = tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value) ? '' : 'none';
       if (!document.getElementById('cardForm_lte')) return;
       const pessoa = tipoIntervenienteAtual === 'pessoa';
       const dados = dadosFormAtual();
@@ -12267,7 +12388,7 @@
       novaFolha(r.grupoOcorrenciaId ? 'g:' + r.grupoOcorrenciaId : 'r:' + r.id);
     }
     function recarregarFolhasHist() {
-      Promise.all([carregarFolhas(), carregarNotas()]).then(() => {
+      Promise.all([carregarFolhas(), carregarNotas(), carregarEstatutos()]).then(() => {
         const ph = document.getElementById('panelHistorico');
         if (ph && ph.classList.contains('active')) renderizarHistorico();
       });
@@ -12793,6 +12914,7 @@
       if (!box) return;
       if (cofreAtivo() && !cofreAberto()) { box.innerHTML = '<div class="admin-sub">Abra os registos para ver as notas.</div>'; return; }
       await carregarNotas();
+      renderizarEstatutosLista();
       if (!notas.length) { box.innerHTML = '<div class="admin-sub">Ainda não tem notas.</div>'; return; }
       box.innerHTML = notas.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(n => {
         const nFotos = (String(n.html).match(/<figure/g) || []).length;
@@ -13478,6 +13600,778 @@
         const blob = await gerarPdfNota(n);
         await entregarFicheiroGerado(blob, nomeFicheiroNota(n), 'application/pdf', n.titulo || 'Nota', modo);
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
+    }
+
+
+    // ==================== FERRAMENTAS: ESTATUTO DE VÍTIMA ====================
+    // Cada estatuto: { id, v: { nome, dataNasc, morada, telefone, documento, nif, niss, relacao, email }, nuipc, data,
+    //   especial, aut: { autoridade, agente, telefone, subunidade }, assinatura: 'dados'|'linha'|'dedo', assinaturaImg,
+    //   pessoaId, ocorrencia, criadoEm, atualizadoEm }
+    // Guardados encriptados no telemóvel (como as notas).
+    const IDB_CHAVE_ESTATUTOS = 'estatutosVitima';
+    let estatutos = null, estAtual = null, estOriginal = '', estVoltarPara = 'ferramentas';
+    const QUALIDADES_ESTATUTO = ['Vítima', 'Lesado/Ofendido'];
+    const AUTORIDADE_NOME = {
+      'Polícia': 'Polícia de Segurança Pública', 'GNR': 'Guarda Nacional Republicana', 'Polícia Judiciária': 'Polícia Judiciária',
+      'Polícia Marítima': 'Polícia Marítima', 'Guarda Prisional': 'Corpo da Guarda Prisional', 'Polícia Municipal': 'Polícia Municipal',
+      'Polícia Municipal (Lisboa / Porto)': 'Polícia Municipal', 'Polícia Florestal': 'Polícia Florestal', 'ASAE': 'Autoridade de Segurança Alimentar e Económica'
+    };
+    const RELACOES_SUSPEITO = ['Cônjuge', 'Ex-cônjuge', 'Companheiro(a)', 'Ex-companheiro(a)', 'Namorado(a)', 'Ex-namorado(a)', 'Pai', 'Mãe', 'Filho(a)', 'Enteado(a)', 'Padrasto', 'Madrasta', 'Irmão(ã)', 'Avô / Avó', 'Neto(a)', 'Outro familiar', 'Vizinho(a)', 'Colega', 'Conhecido(a)', 'Desconhecido(a)', 'Nenhuma'];
+
+    // Texto do modelo oficial (págs. 2 a 7). Tipos: h2 secção, h3 direito, h4 subtítulo, h5 subtítulo recuado,
+    // p parágrafo, pi parágrafo recuado, li ponto, lii ponto recuado, lo sub-ponto, sep linha grossa, direitos (índice)
+    const ESTATUTO_TEXTO = [
+      ['h2', '3. Estes são os seus direitos'],
+      ['p', 'Foram estabelecidos especificamente para proteger as pessoas que foram vítimas de um crime. Estes direitos são seus desde o momento em que lhe é atribuído o estatuto de vítima, ou seja, a partir de agora.'],
+      ['direitos'],
+      ['h3', 'Direito a ter apoio para comunicar', 'd1'],
+      ['h4', 'Tem alguma deficiência ou incapacidade auditiva ou relacionada com a fala?'],
+      ['p', 'Sempre que precisar de prestar declarações durante o processo, tem direito a intérprete de língua gestual, de leitura labial ou de expressão escrita, a atribuir consoante a sua situação. Pode também requerer essa nomeação sempre que entender, sem custos, podendo inclusive indicar alguém. Se não puder falar e souber escrever, as perguntas são-lhe feitas oralmente e responde por escrito.'],
+      ['p', 'Se tiver direito a intérprete e essa pessoa faltar, adia-se o procedimento para o qual ia precisar de intérprete.'],
+      ['h4', 'É estrangeiro/a e não fala bem português?'],
+      ['p', 'Tem direito a uma pessoa que faça a tradução sempre que participar no processo. Também tem direito a que todas as decisões que lhe dizem respeito lhe sejam comunicadas numa língua que compreenda. Além disso, o Ministério Público deve entregar-lhe o certificado de denúncia traduzido, sem qualquer custo para si.'],
+      ['h3', 'Direito a apresentar queixa ou denúncia do crime', 'd2'],
+      ['h4', 'Pode apresentar queixa ou denúncia junto das autoridades policiais ou no tribunal'],
+      ['p', 'Pode apresentar denúncia ou queixa do crime de que foi vítima junto de qualquer autoridade policial. Por exemplo, num posto da GNR, numa esquadra da PSP ou departamento da Polícia Judiciária. Também pode contactar o Ministério Público, em qualquer tribunal ou departamento de investigação de ação penal (DIAP). Pode ainda apresentar a sua queixa através da internet, em https://queixaselectronicas.mai.gov.pt'],
+      ['h4', 'Vive em Portugal, mas o crime aconteceu noutro país da União Europeia?'],
+      ['p', 'Seja qual for a sua nacionalidade, pode apresentar em Portugal denúncia do que aconteceu noutro país da União Europeia. Se vive em Portugal e não teve oportunidade de fazer a denúncia no país onde aconteceu o crime, pode fazê-lo junto das autoridades portuguesas.'],
+      ['p', 'As autoridades portuguesas vão entrar em contacto com as autoridades do país onde foi vítima desse crime.'],
+      ['h4', 'Vive noutro país da União Europeia e foi vítima de um crime em Portugal?'],
+      ['p', 'Seja qual for a sua nacionalidade, se for residente noutro país da União Europeia e tiver sido vítima de um crime em Portugal, é assegurada a recolha de declarações imediatamente após a denúncia. Sempre que possível, poderá ser ouvido/a em teleconferência ou videoconferência, que lhe permite falar em direto com as autoridades, com ou sem vídeo.'],
+      ['h3', 'Direito a ser acompanhado/a', 'd3'],
+      ['h4', 'Ter consigo alguém em quem confie'],
+      ['p', 'Pode pedir para ter alguém consigo desde a primeira vez que falar com as autoridades policiais ou com o Ministério Público. Essa pessoa pode ser um/a técnico/a de apoio à vítima ou alguém escolhido por si. Se mudar de ideias, pode dispensar este apoio em qualquer momento.'],
+      ['p', 'Pode ter esse acompanhamento sempre que participar no processo. Por exemplo, durante a fase de investigação, durante o julgamento ou se prestar declarações para memória futura, ou seja, se prestar declarações a um/a juiz/juíza, para que, se o Tribunal assim decidir, possam ser usadas no julgamento sem ter de as repetir nessa altura.'],
+      ['h5', 'Em alguns momentos pode não ser possível ter alguém consigo'],
+      ['pi', 'Isso acontece se as autoridades acharem que ter alguém consigo naquele momento pode ser prejudicial para si ou para o processo.'],
+      ['h3', 'Direito a ter um/uma advogado/a', 'd4'],
+      ['p', 'Pode ter um/uma advogado/a consigo em qualquer momento do processo. Se precisar e não puder pagar um/uma advogado/a, consulte a secção “O que fazer se precisar de ajuda para pagar os custos do processo”.'],
+      ['h5', 'As crianças têm de ter um/uma advogado/a em algumas situações'],
+      ['pi', 'O/A advogado/a é indispensável sempre que as crianças ou jovens com menos de 18 anos tenham representantes legais (pais ou uma pessoa que o tribunal tenha decidido que ficaria a tomar conta da criança ou jovem) que possam ter interesses em conflito com os seus.'],
+      ['h3', 'Direito a ter proteção', 'd5'],
+      ['h4', 'Receber informações sobre serviços públicos e organizações que lhe podem dar apoio'],
+      ['p', 'Esses serviços podem fornecer-lhe apoio psicológico, económico e social, entre outros.'],
+      ['pi', '**Para saber que apoios existem e como fazer o pedido**, obtenha informações junto das autoridades policiais ou do Ministério Público.'],
+      ['h4', 'Ter proteção policial, processual, psicológica e social'],
+      ['p', 'Pode receber proteção policial e processual adequada à sua situação. Além disso, sempre que o Ministério Público ou o tribunal considerar necessário, pode atribuir-lhe apoio psicológico ou apoio social.'],
+      ['p', 'O grau de proteção a receber depende das necessidades de cada pessoa, e em especial da idade, no caso das crianças e jovens com menos de 18 anos.'],
+      ['h4', 'Proteção durante a recolha de provas'],
+      ['h5', 'Responder apenas às perguntas necessárias para descobrir o que aconteceu'],
+      ['pi', 'Só tem de responder a perguntas diretamente relacionadas com o processo, ou seja, que sirvam para descobrir a verdade sobre o crime de que foi vítima.'],
+      ['h5', 'Prestar declarações num ambiente confortável e seguro'],
+      ['pi', 'Tem direito a prestar declarações num ambiente informal e reservado, num local onde se sinta confortável e em segurança. As autoridades devem mostrar que valorizam a sua decisão de denunciar o crime e devem impedir que sofra pressões por ter tomado essa decisão.'],
+      ['h5', 'Fazer um exame médico o mais rapidamente possível'],
+      ['pi', 'Se for necessário, devem fazer-lhe um exame médico assim que as autoridades sejam informadas do crime. Esse exame deve incluir apenas o indispensável para provar o crime e não deve ter de ser repetido.'],
+      ['h5', 'Direito a que lhe devolvam os seus objetos rapidamente'],
+      ['pi', 'Em regra, se durante a investigação for preciso analisar objetos seus para recolher provas, eles devem ser analisados e devolvidos logo.'],
+      ['pi', 'Em alguns casos pode não ser possível devolver-lhe os seus objetos rapidamente. Isso acontece se as autoridades perceberem que vai ser preciso usar esses objetos como prova durante o processo ou se existirem razões para terem de ser entregues ao Estado.'],
+      ['h4', 'Proteção para evitar o encontro com os/as suspeitos/as do crime'],
+      ['h5', 'Não ter de se cruzar com suspeitos/as do crime ou arguidos/as'],
+      ['pi', 'Sempre que durante o processo precise de ir ao tribunal ou outro local relacionado com o processo, as autoridades vão evitar que se encontre com os/as arguidos e com os/as suspeitos/as do crime. A sua família também poderá ter direito a esta proteção.'],
+      ['h5', 'Ter proteção policial'],
+      ['pi', 'Se for necessário, as autoridades policiais podem intervir para proteger a sua segurança e a sua vida privada. Esta proteção poderá estender-se à sua família ou a pessoas com as quais tenha uma relação semelhante à relação entre pessoas da mesma família (alguém com quem viva em união de facto, por exemplo).'],
+      ['h3', 'Direito a saber como funciona o processo', 'd6'],
+      ['h4', 'Quando há uma denúncia ou queixa, começa-se uma investigação'],
+      ['p', 'Se houver uma denúncia ou queixa, o Ministério Público começa uma investigação, que serve para perceber o que aconteceu e se é possível reunir provas de que houve um crime. À fase em que se faz a investigação chama-se “inquérito”.'],
+      ['p', 'Quando começar a investigação, é muito provável que lhe peçam para testemunhar porque o conhecimento que tem daquilo que aconteceu é muito importante para descobrir a verdade.'],
+      ['h4', 'Durante a fase de investigação vão ser recolhidas provas'],
+      ['p', 'Em regra, a investigação é feita pelas autoridades policiais e dirigida pelo Ministério Público, que recolhem as provas. A investigação também pode ser feita diretamente pelo Ministério Público.'],
+      ['p', 'Para recolher as provas, pode ser necessário:'],
+      ['li', 'ouvir o que tem para contar (assim como as outras vítimas, se existirem)'],
+      ['li', 'ouvir o/a arguido'],
+      ['li', 'ouvir testemunhas'],
+      ['li', 'examinar o local do crime para procurar provas'],
+      ['li', 'pedir-lhe que descreva a pessoa ou pessoas que praticaram o crime, perguntar-lhe se já as tinha visto antes e em que condições'],
+      ['li', 'mostrar-lhe um grupo de pessoas para ver se reconhece a pessoa ou pessoas que praticaram o crime'],
+      ['li', 'mostrar-lhe fotografias de várias pessoas para ver se reconhece a fotografia da pessoa ou pessoas que praticaram o crime'],
+      ['li', 'pedir a avaliação de especialistas – especialistas em balística (que analisam a trajetória da bala), em psicologia (que avaliam a personalidade dos/das suspeitos/as), ou em medicina (que avaliam lesões que possa ter sofrido), por exemplo'],
+      ['li', 'pedir documentos que possam ser importantes – por exemplo, relatórios médicos do hospital ou centro médico onde recebeu atendimento, listas de chamadas telefónicas feitas pelo/pela agressor/ora.'],
+      ['h4', '**Nesta fase pode ser possível recorrer à mediação penal e resolver o processo sem ir a tribunal, mas só em alguns casos -** Por exemplo, não pode recorrer à mediação penal se for vítima de violência doméstica.'],
+      ['h5', 'A mediação penal só está disponível para alguns tipos de crime'],
+      ['pi', 'Não é possível recorrer à mediação penal em crimes cujo processo se inicia independentemente da vontade da vítima (crimes públicos). A mediação penal permite resolver um processo relacionado com um crime sem ter de ir a tribunal e pode ser utilizada apenas em situações em que estejam reunidas as seguintes condições:'],
+      ['lii', 'o crime só poder ser investigado se for apresentada uma queixa pela vítima ou por outra pessoa (a possibilidade dessa pessoa fazer queixa tem de estar prevista na lei)'],
+      ['lii', 'o processo só poder avançar se, no final da investigação, a vítima ou a pessoa que fez a queixa se tornar assistente nesse processo e apresentar a sua própria acusação (chamada acusação particular)'],
+      ['lii', 'ser um crime contra as pessoas ou contra o património e punível com pena de prisão até 5 anos'],
+      ['lii', 'não ser um crime contra a liberdade ou autodeterminação sexual'],
+      ['lii', 'a vítima ter, pelo menos, 16 anos'],
+      ['lii', 'o Ministério Público determinar que se recorra à mediação penal'],
+      ['lii', 'o processo estar em fase de inquérito'],
+      ['lii', 'se houver vontade da vítima e do/a suspeito/a da prática de crime.'],
+      ['h3', 'Direito a participar no processo e a acompanhá-lo', 'd7'],
+      ['h4', 'Ajudar na investigação'],
+      ['p', 'Pode dar informações e apresentar provas, às autoridades policiais e ao Ministério Público, que possam ajudar a descobrir o que aconteceu.'],
+      ['h4', 'Participar no processo diretamente'],
+      ['p', 'Se quiser ter um papel mais ativo no processo, pode tornar-se assistente. Se for assistente, pode ajudar o Ministério Público na investigação. Pode, por exemplo:'],
+      ['li', 'apresentar provas'],
+      ['li', 'pedir ao Ministério Público que recolha provas que ache necessárias'],
+      ['li', 'fazer um pedido formal, através do/da seu/sua advogado/a, para que voltem a ser avaliadas as decisões com as quais não concorda.'],
+      ['p', 'Essas provas e acontecimentos podem ser usados na investigação e ajudar a decidir se o processo deve ou não seguir para julgamento.'],
+      ['p', 'Para ser assistente, vai precisar de ter um/uma advogado/a e poderá ter de pagar custos relacionados com o tribunal. Se não puder pagar os custos do tribunal ou o/a advogado/a, consulte a secção “O que fazer se precisar de ajuda para pagar os custos do processo".'],
+      ['h4', 'Consultar documentos e acompanhar o processo'],
+      ['p', 'Sempre que isso não ponha em causa o segredo de justiça, poderá:'],
+      ['li', 'consultar o processo'],
+      ['li', 'pedir cópias de determinados documentos relacionados com o processo'],
+      ['li', 'receber informação sobre:'],
+      ['lo', 'o que o Ministério Público decidiu fazer em relação à denúncia – se o processo vai seguir ou não'],
+      ['lo', 'o estado do processo'],
+      ['lo', 'decisões do tribunal que digam respeito ao/à arguido/a – por exemplo, a aplicação de medidas de coação como a prisão preventiva'],
+      ['lo', 'se o/a arguido/a está num estabelecimento prisional ou está em liberdade'],
+      ['lo', 'se o/a arguido/a vai a julgamento ou não'],
+      ['lo', 'o local e a data do julgamento'],
+      ['lo', 'a sentença do tribunal – ou seja, se o tribunal condenou ou não condenou o/a arguido/a.'],
+      ['p', 'Também pode escolher não receber estas informações, exceto nos casos em que forem obrigatórias por lei. Por exemplo, a notificação do local e data do julgamento.'],
+      ['h3', 'Direito a pedir uma indemnização', 'd8'],
+      ['h4', 'Pedir uma indemnização e receber uma resposta o mais rapidamente possível'],
+      ['p', 'Durante este processo, pode pedir também uma indemnização pelos danos que o crime lhe causou. Para isso, vai precisar de apresentar provas dos danos e dos prejuízos que teve.'],
+      ['p', 'Se decidir fazer este pedido e não tiver meios económicos para pagar os custos relacionados com o processo, pode apresentar um pedido de apoio à Segurança Social. Consulte a secção “O que fazer se precisar de ajuda para pagar os custos do processo”.'],
+      ['p', 'Tem direito a uma resposta ao seu pedido com a brevidade possível.'],
+      ['h3', 'Direito a apresentar queixa das autoridades', 'd9'],
+      ['p', 'Pode apresentar uma queixa contra as autoridades policiais que participaram na investigação, o Ministério Público ou o tribunal, caso considere que alguma destas autoridades não cumpriu com os seus deveres.'],
+      ['sep'],
+      ['h2', '4. Estes são os seus deveres'],
+      ['p', 'Para manter este estatuto tem o dever de colaborar para que o processo se resolva. Isso implica:'],
+      ['li', 'colaborar com as autoridades policiais, o Ministério Público e os tribunais para que se descubra a verdade'],
+      ['li', 'informar as autoridades de tudo o que possa ser útil para a investigação, dizendo a verdade'],
+      ['li', 'não tentar prejudicar a investigação de qualquer forma, agindo sempre de boa-fé'],
+      ['li', 'estar presente sempre que as autoridades chamarem.'],
+      ['sep'],
+      ['h2', '5. O que fazer se precisar de ajuda para pagar os custos do processo'],
+      ['p', 'Se não tiver meios económicos para pagar as despesas relacionadas com o processo, pode pedir proteção jurídica. Esta proteção pode incluir:'],
+      ['li', 'aconselhamento com um/uma advogado/a'],
+      ['li', 'a nomeação de um/uma advogado/a'],
+      ['li', 'não ter de pagar os custos do tribunal ou pagar apenas uma parte desses custos.'],
+      ['h5', 'Como pedir'],
+      ['pi', 'Para ter acesso a este apoio, pode falar diretamente com a Segurança Social. Também pode pedir ao Ministério Público que faça o pedido por si.'],
+      ['h5', 'Que condições tem de reunir para receber apoio judiciário'],
+      ['pi', 'Para conhecer as condições necessárias para receber este apoio, informe-se junto da Segurança Social.'],
+      ['h5', 'Também pode pedir uma indemnização para reembolso dos custos do processo'],
+      ['pi', 'Pode pedir uma indemnização pelos danos que o crime lhe causou e usá-la para pagar as despesas que tiver com este processo. Para mais informação, consulte a secção “Direito a pedir uma indemnização”.']
+    ];
+    const ESTATUTO_VALIDADE = ['quando o processo acabar', 'se comunicar por escrito às autoridades policiais ou ao Ministério Público que não quer continuar a ter este estatuto', 'se houver motivos fortes para acreditar que não havia razão para a denúncia que levou a que lhe fosse atribuído estatuto de vítima.'];
+
+    // ---------- guardar / carregar ----------
+    async function carregarEstatutos() {
+      let lista = [];
+      try {
+        let v = await idbLer(IDB_CHAVE_ESTATUTOS);
+        if (eEnvelope(v)) v = cofreAberto() ? await decifrarValor(v) : null;
+        if (Array.isArray(v)) lista = v;
+      } catch (e) { console.warn('Estatutos', e); }
+      estatutos = lista;
+      return estatutos;
+    }
+    async function gravarEstatutos() {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return false; }
+      try { await idbGravar(IDB_CHAVE_ESTATUTOS, cofreAberto() ? await cifrarValor(estatutos) : estatutos); return true; }
+      catch (e) { console.warn('Estatutos', e); mostrarToast('Não foi possível guardar (pouco espaço?).'); return false; }
+    }
+    function estatutosDe(tipo, id) {
+      if (!Array.isArray(estatutos) || !estatutos.length) return [];
+      const ch = chavesOcorrencia(tipo, id);
+      return estatutos.filter(e => e.ocorrencia && ch.has(e.ocorrencia.chave));
+    }
+    function htmlEstatutosHist(tipo, id) {
+      const es = estatutosDe(tipo, id);
+      if (!es.length) return '';
+      return `<div class="hist-folhas" onclick="event.stopPropagation()">${es.map(e =>
+        `<button type="button" class="btn-hist-folha btn-hist-est" onclick="verEstatuto('${e.id}')">⚖️ Estatuto de vítima · ${escaparHtml(e.v.nome || 'sem nome')}</button>`).join('')}</div>`;
+    }
+    async function renderizarEstatutosLista() {
+      const box = document.getElementById('listaEstatutos');
+      if (!box) return;
+      if (cofreAtivo() && !cofreAberto()) { box.innerHTML = '<div class="admin-sub">Abra os registos para ver os estatutos.</div>'; return; }
+      await carregarEstatutos();
+      if (!estatutos.length) { box.innerHTML = '<div class="admin-sub">Ainda não tem estatutos de vítima.</div>'; return; }
+      box.innerHTML = estatutos.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(e => `
+        <div class="folha-item">
+          <div class="folha-item-info" onclick="verEstatuto('${e.id}')">
+            <div class="admin-nome">⚖️ ${escaparHtml(e.v.nome || 'Vítima sem nome')}</div>
+            <div class="admin-sub">${escaparHtml([e.nuipc && 'NUIPC ' + e.nuipc, e.data && 'Atribuído em ' + formatarDataPT(e.data), e.especial ? 'Especialmente vulnerável' : ''].filter(Boolean).join(' · ') || '—')}</div>
+            <div class="admin-sub">${new Date(e.atualizadoEm || e.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${e.ocorrencia ? ' · 🔗 ' + escaparHtml(e.ocorrencia.titulo || e.ocorrencia.desc) : ''}</div>
+          </div>
+          <div class="folha-item-botoes">
+            <button type="button" class="btn btn-neutral btn-sm" onclick="verEstatuto('${e.id}')">👁️ Ver</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="pdfEstatuto('${e.id}', 'share')">Partilhar</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="pdfEstatuto('${e.id}', 'download')">Gerar PDF</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="apagarEstatuto('${e.id}')">🗑️</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // ---------- dados de partida ----------
+    function autoridadeDosDadosProf() {
+      const dp = cfg.dadosProf || {};
+      const mat = dp.matricula ? 'M/' + String(dp.matricula).replace(/^M\//i, '') : '';
+      return {
+        autoridade: AUTORIDADE_NOME[dp.instituicao] || dp.instituicao || '',
+        agente: [dp.nome, mat].filter(Boolean).join(' '),
+        posto: dp.posto || '',
+        telefone: dp.telefone || '',
+        subunidade: dp.subunidade || ((cfg.cabecalho && cfg.cabecalho.divEsquadra) || '')
+      };
+    }
+    function idadeEm(nascISO, refISO) {
+      if (!nascISO) return null;
+      const n = new Date(nascISO), r = refISO ? new Date(refISO) : new Date();
+      if (isNaN(n)) return null;
+      let a = r.getFullYear() - n.getFullYear();
+      if (r.getMonth() < n.getMonth() || (r.getMonth() === n.getMonth() && r.getDate() < n.getDate())) a--;
+      return a;
+    }
+    // Especialmente vulnerável: violência doméstica, menores e idosos (a app sugere, o agente confirma)
+    function sugerirEspecial(r, titulo) {
+      const t = String(titulo || '').toLowerCase();
+      const idade = idadeEm(r && r.dataNasc);
+      return /dom[eé]stica|maus[- ]tratos|sexual|tr[aá]fico de pessoas/.test(t) || (idade !== null && (idade < 18 || idade >= 65));
+    }
+    function vitimaDeRegisto(r) {
+      const cts = (Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
+      return {
+        nome: r.nome || '', dataNasc: r.dataNasc || '', morada: moradaTexto(r), telefone: cts.join(' / '),
+        documento: [r.tipoDoc, r.numDoc].filter(Boolean).join(' n.º '), nif: r.nif || '', niss: r.niss || '',
+        relacao: '', email: r.email || ''
+      };
+    }
+    function estatutoVazio() {
+      return {
+        id: 'e' + Date.now(), v: { nome: '', dataNasc: '', morada: '', telefone: '', documento: '', nif: '', niss: '', relacao: '', email: '' },
+        nuipc: '', data: obterDataHojeISO(), especial: false, aut: autoridadeDosDadosProf(), assinatura: 'dados', assinaturaImg: '',
+        pessoaId: null, ocorrencia: null, criadoEm: Date.now(), atualizadoEm: Date.now(), nova: true
+      };
+    }
+    function chaveOcDoRegisto(r) { return r.grupoOcorrenciaId ? 'g:' + r.grupoOcorrenciaId : 'r:' + r.id; }
+    function nuipcDaOcorrencia(r) {
+      if (r.nuipc) return r.nuipc;
+      if (!r.grupoOcorrenciaId) return '';
+      const m = registos.find(x => x.grupoOcorrenciaId === r.grupoOcorrenciaId && x.nuipc);
+      return m ? m.nuipc : '';
+    }
+    function aplicarPessoaEstatuto(r) {
+      estAtual.v = vitimaDeRegisto(r);
+      estAtual.pessoaId = r.id;
+      estAtual.nuipc = nuipcDaOcorrencia(r) || estAtual.nuipc;
+      estAtual.especial = sugerirEspecial(r, r.tituloOcorrencia);
+      if (registos.some(x => x.id === r.id)) {
+        const o = ocorrenciasParaAssociar().find(x => x.chave === chaveOcDoRegisto(r));
+        if (o) estAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
+      }
+    }
+
+    // ---------- abrir ----------
+    function novoEstatuto() {
+      estVoltarPara = separadorAtualFolha();
+      estAtual = estatutoVazio();
+      mostrarEditorEstatuto();
+    }
+    function novoEstatutoDeRegisto(id) {
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      estVoltarPara = separadorAtualFolha();
+      estAtual = estatutoVazio();
+      aplicarPessoaEstatuto(r);
+      mostrarEditorEstatuto();
+    }
+    // A partir do formulário do Registo (a pessoa que está a ser registada)
+    function estatutoDoFormulario() {
+      let d;
+      try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; }
+      estVoltarPara = 'registo';
+      estAtual = estatutoVazio();
+      if (idEmEdicao) {
+        const r = registos.find(x => x.id === idEmEdicao);
+        if (r) aplicarPessoaEstatuto({ ...r, ...d, id: r.id, grupoOcorrenciaId: r.grupoOcorrenciaId });
+      } else {
+        estAtual.v = vitimaDeRegisto(d);
+        estAtual.nuipc = d.nuipc || '';
+        estAtual.especial = sugerirEspecial(d, d.tituloOcorrencia);
+      }
+      mostrarEditorEstatuto();
+      if (!idEmEdicao) mostrarToast('Depois de gravar o registo, pode associar o estatuto à ocorrência.');
+    }
+    async function abrirEstatuto(id) {
+      estVoltarPara = separadorAtualFolha();
+      await carregarEstatutos();
+      const e = estatutos.find(x => x.id === id);
+      if (!e) return;
+      estAtual = JSON.parse(JSON.stringify(e));
+      mostrarEditorEstatuto();
+    }
+
+    // ---------- editor ----------
+    const CAMPOS_EST_V = [['estNome', 'nome'], ['estNasc', 'dataNasc'], ['estMorada', 'morada'], ['estTel', 'telefone'], ['estDoc', 'documento'], ['estNif', 'nif'], ['estNiss', 'niss'], ['estRelacao', 'relacao'], ['estEmail', 'email']];
+    const CAMPOS_EST_A = [['estAutoridade', 'autoridade'], ['estAgente', 'agente'], ['estAutTel', 'telefone'], ['estSubunidade', 'subunidade']];
+    function mostrarEditorEstatuto() {
+      const e = estAtual;
+      CAMPOS_EST_V.forEach(([id, k]) => { document.getElementById(id).value = e.v[k] || ''; });
+      CAMPOS_EST_A.forEach(([id, k]) => { document.getElementById(id).value = (e.aut && e.aut[k]) || ''; });
+      document.getElementById('estNuipc').value = e.nuipc || '';
+      document.getElementById('estData').value = e.data || '';
+      document.getElementById('estEspecial').checked = !!e.especial;
+      document.getElementById('estRelacoes').innerHTML = RELACOES_SUSPEITO.map(x => `<option value="${x}"></option>`).join('');
+      document.querySelectorAll('input[name="estAssin"]').forEach(r => { r.checked = r.value === (e.assinatura || 'dados'); });
+      mostrarAssocEstatuto();
+      mostrarAssinaturaEstatuto();
+      mostrarDicaEspecial();
+      document.getElementById('modalEstatuto').classList.add('open');
+      const corpo = document.querySelector('#modalEstatuto .folha-corpo');
+      corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
+      estOriginal = JSON.stringify(lerEstatutoDoEditor());
+    }
+    function lerEstatutoDoEditor() {
+      if (!estAtual) return null;
+      const e = estAtual;
+      CAMPOS_EST_V.forEach(([id, k]) => { e.v[k] = document.getElementById(id).value.trim(); });
+      e.v.nome = e.v.nome.toLocaleUpperCase('pt-PT');
+      if (!e.aut) e.aut = {};
+      CAMPOS_EST_A.forEach(([id, k]) => { e.aut[k] = document.getElementById(id).value.trim(); });
+      e.nuipc = document.getElementById('estNuipc').value.trim();
+      e.data = document.getElementById('estData').value;
+      e.especial = document.getElementById('estEspecial').checked;
+      const a = document.querySelector('input[name="estAssin"]:checked');
+      e.assinatura = a ? a.value : 'dados';
+      const { nova, ...resto } = e;
+      return resto;
+    }
+    function mostrarDicaEspecial() {
+      const d = lerEstatutoDoEditor(), dica = document.getElementById('estDicaEspecial');
+      const idade = idadeEm(d.v.dataNasc, d.data);
+      const t = estAtual.ocorrencia ? String(estAtual.ocorrencia.titulo || '').toLowerCase() : '';
+      const motivos = [];
+      if (idade !== null && idade < 18) motivos.push('menor de idade (' + idade + ' anos)');
+      if (idade !== null && idade >= 65) motivos.push('idoso/a (' + idade + ' anos)');
+      if (/dom[eé]stica/.test(t)) motivos.push('violência doméstica');
+      dica.textContent = motivos.length ? 'Sugestão: ' + motivos.join(', ') + ' → normalmente é especialmente vulnerável.' : '';
+      dica.style.display = motivos.length ? '' : 'none';
+    }
+    function mostrarAssocEstatuto() {
+      const e = estAtual, box = document.getElementById('estOcorrencia');
+      const pessoa = `<button type="button" class="btn btn-neutral btn-sm" onclick="abrirEscolherPessoaEst()">👤 Preencher com uma pessoa do histórico</button>`;
+      if (!e.ocorrencia) {
+        box.innerHTML = `<div class="admin-sub" style="margin-bottom:6px;">Sem ocorrência associada.</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="abrirAssociarEstatuto()">🔗 Associar a uma ocorrência</button>${pessoa}</div>`;
+        return;
+      }
+      const existe = ocorrenciasParaAssociar().some(o => o.chave === e.ocorrencia.chave);
+      box.innerHTML = `<div class="folha-assoc-desc">🔗 ${escaparHtml(e.ocorrencia.desc)}${existe ? '' : ' <i>(já não existe no histórico)</i>'}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="abrirAssociarEstatuto()">Mudar</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="desassociarEstatuto()">Desassociar</button>
+          ${pessoa}
+        </div>`;
+    }
+    function abrirAssociarEstatuto() {
+      modoModalAssociar = 'estatuto';
+      registoParaAssociarId = null;
+      document.getElementById('tituloModalAssociar').textContent = 'Associar o estatuto a uma ocorrência';
+      document.getElementById('pesquisaAssociar').value = '';
+      renderizarOpcoesAssociar();
+      const m = document.getElementById('modalAssociar');
+      m.style.zIndex = '7300';
+      m.classList.add('open');
+    }
+    function associarEstatutoA(chave) {
+      const o = ocorrenciasParaAssociar().find(x => x.chave === chave);
+      fecharModalAssociar();
+      if (!o || !estAtual) return;
+      lerEstatutoDoEditor();
+      estAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
+      const n = document.getElementById('estNuipc');
+      if (!n.value.trim() && o.nuipc) n.value = o.nuipc;
+      mostrarAssocEstatuto(); mostrarDicaEspecial();
+      mostrarToast('Estatuto associado à ocorrência.');
+    }
+    function desassociarEstatuto() {
+      abrirModalConfirmar('Desassociar o estatuto', 'O estatuto deixa de estar ligado a esta ocorrência.', 'Desassociar', () => {
+        lerEstatutoDoEditor();
+        estAtual.ocorrencia = null; mostrarAssocEstatuto(); mostrarDicaEspecial(); mostrarToast('Estatuto desassociado.');
+      });
+    }
+    // Escolher a vítima / lesado entre as pessoas do histórico
+    function abrirEscolherPessoaEst() {
+      document.getElementById('estPessoaPesq').value = '';
+      renderizarPessoasEst();
+      document.getElementById('modalEstPessoa').classList.add('open');
+      setTimeout(() => document.getElementById('estPessoaPesq').focus(), 80);
+    }
+    function fecharEscolherPessoaEst() { document.getElementById('modalEstPessoa').classList.remove('open'); }
+    function renderizarPessoasEst() {
+      const q = semAcentosCt(document.getElementById('estPessoaPesq').value.trim().toLowerCase());
+      const lista = registos.filter(r => r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && r.nome)
+        .filter(r => !q || semAcentosCt([r.nome, r.qualidade, r.tituloOcorrencia, r.nuipc].join(' ').toLowerCase()).includes(q))
+        .sort((a, b) => (QUALIDADES_ESTATUTO.includes(b.qualidade) ? 1 : 0) - (QUALIDADES_ESTATUTO.includes(a.qualidade) ? 1 : 0))
+        .slice(0, 60);
+      document.getElementById('estPessoaLista').innerHTML = lista.length ? lista.map(r =>
+        `<button type="button" class="form-existente" onclick="escolherPessoaEst(${r.id})">${QUALIDADES_ESTATUTO.includes(r.qualidade) ? '⚖️ ' : ''}${escaparHtml(r.nome)} <small>${escaparHtml([r.qualidade, r.tituloOcorrencia, r.nuipc && 'NUIPC ' + r.nuipc, r.dataPT].filter(Boolean).join(' · '))}</small></button>`).join('')
+        : '<div class="admin-sub">Nenhuma pessoa encontrada.</div>';
+    }
+    function escolherPessoaEst(id) {
+      const r = registos.find(x => x.id === id);
+      fecharEscolherPessoaEst();
+      if (!r || !estAtual) return;
+      lerEstatutoDoEditor();
+      const aut = estAtual.aut, data = estAtual.data, assin = estAtual.assinatura;
+      aplicarPessoaEstatuto(r);
+      estAtual.aut = aut; estAtual.data = data; estAtual.assinatura = assin;
+      mostrarEditorEstatutoMantendoOriginal();
+      mostrarToast('Dados de ' + (r.nome || 'pessoa') + ' preenchidos.');
+    }
+    function mostrarEditorEstatutoMantendoOriginal() { const o = estOriginal; mostrarEditorEstatuto(); estOriginal = o; }
+    function reporAutoridadeEstatuto() {
+      const a = autoridadeDosDadosProf();
+      CAMPOS_EST_A.forEach(([id, k]) => { document.getElementById(id).value = a[k] || ''; });
+      if (estAtual) { if (!estAtual.aut) estAtual.aut = {}; estAtual.aut.posto = a.posto; }
+      mostrarToast('Dados da autoridade repostos das Definições.');
+    }
+
+    // ---------- assinatura ----------
+    let estCanvasPronto = false, estDesenhou = false;
+    function mostrarAssinaturaEstatuto() {
+      const a = document.querySelector('input[name="estAssin"]:checked');
+      const modo = a ? a.value : 'dados';
+      const zona = document.getElementById('estAssinZona');
+      zona.style.display = modo === 'dedo' ? '' : 'none';
+      document.getElementById('estAssinDica').textContent = modo === 'dados'
+        ? 'No lugar da assinatura saem os seus dados (posto, nome, matrícula e subunidade). Ideal para enviar por email.'
+        : modo === 'linha' ? 'Fica a linha em branco para assinar à mão depois de imprimir.'
+        : 'Assine com o dedo no quadro em baixo. A assinatura vai para o PDF.';
+      if (modo === 'dedo') prepararCanvasEstatuto();
+    }
+    function prepararCanvasEstatuto() {
+      const c = document.getElementById('estAssinCanvas');
+      const larg = Math.max(260, c.parentElement.clientWidth || 300);
+      c.width = larg * 2; c.height = 140 * 2; c.style.height = '140px';
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      estDesenhou = false;
+      if (estAtual && estAtual.assinaturaImg) {
+        const img = new Image();
+        img.onload = () => { ctx.drawImage(img, 0, 0, c.width, c.height); estDesenhou = true; };
+        img.src = estAtual.assinaturaImg;
+      }
+      if (estCanvasPronto) return;
+      estCanvasPronto = true;
+      let aDesenhar = false, ult = null;
+      const ponto = ev => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * c.width / r.width, (ev.clientY - r.top) * c.height / r.height]; };
+      c.addEventListener('pointerdown', ev => { ev.preventDefault(); aDesenhar = true; ult = ponto(ev); try { c.setPointerCapture(ev.pointerId); } catch (_) {} });
+      c.addEventListener('pointermove', ev => {
+        if (!aDesenhar) return;
+        ev.preventDefault();
+        const p = ponto(ev), ctx = c.getContext('2d');
+        ctx.strokeStyle = '#0b1f5c'; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(ult[0], ult[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+        ult = p; estDesenhou = true;
+      });
+      const fim = () => { if (!aDesenhar) return; aDesenhar = false; if (estAtual && estDesenhou) estAtual.assinaturaImg = c.toDataURL('image/png'); };
+      c.addEventListener('pointerup', fim); c.addEventListener('pointercancel', fim); c.addEventListener('pointerleave', fim);
+    }
+    function limparAssinaturaEstatuto() {
+      if (estAtual) estAtual.assinaturaImg = '';
+      const c = document.getElementById('estAssinCanvas'), ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      estDesenhou = false;
+    }
+
+    // ---------- guardar / fechar / apagar ----------
+    function estatutoTemConteudo(d) { return !!(d && (d.v.nome || d.v.documento || d.v.morada || d.nuipc)); }
+    async function guardarEstatuto(fechar, silencioso) {
+      const dados = lerEstatutoDoEditor();
+      if (!dados) return false;
+      await carregarEstatutos();
+      dados.atualizadoEm = Date.now();
+      estAtual.atualizadoEm = dados.atualizadoEm;
+      const copia = JSON.parse(JSON.stringify(dados));
+      const i = estatutos.findIndex(x => x.id === copia.id);
+      if (i >= 0) estatutos[i] = copia; else estatutos.push(copia);
+      if (!(await gravarEstatutos())) return false;
+      estAtual.nova = false;
+      estOriginal = JSON.stringify(lerEstatutoDoEditor());
+      if (!silencioso) mostrarToast('Estatuto guardado.');
+      if (fechar) { fecharEditorEstatuto(true); abrirAba(estVoltarPara); }
+      renderizarEstatutosLista();
+      recarregarFolhasHist();
+      return true;
+    }
+    function fecharEditorEstatuto(semPerguntar) {
+      const fechar = () => { document.getElementById('modalEstatuto').classList.remove('open'); estAtual = null; };
+      if (!semPerguntar && estAtual) {
+        const d = lerEstatutoDoEditor();
+        if (JSON.stringify(d) !== estOriginal && (estatutoTemConteudo(d) || !estAtual.nova)) {
+          abrirModalConfirmar('Sair sem guardar?', 'As alterações a este estatuto perdem-se.', 'Sair sem guardar', fechar);
+          return;
+        }
+      }
+      fechar();
+    }
+    function apagarEstatuto(id) {
+      abrirModalConfirmar('Apagar estatuto de vítima', 'O estatuto é apagado deste telemóvel.', 'Apagar', async () => {
+        await carregarEstatutos();
+        estatutos = estatutos.filter(e => e.id !== id);
+        if (await gravarEstatutos()) { mostrarToast('Estatuto apagado.'); renderizarEstatutosLista(); recarregarFolhasHist(); }
+      });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden || !estAtual) return;
+      const d = lerEstatutoDoEditor();
+      if (JSON.stringify(d) !== estOriginal && estatutoTemConteudo(d)) guardarEstatuto(false, true);
+    });
+
+    // ---------- linhas das tabelas (ecrã e PDF usam as mesmas) ----------
+    function linhasAutoridadeEst(e) {
+      const a = e.aut || {};
+      return [
+        ['Autoridade responsável', a.autoridade],
+        ['Nome da/do agente', a.agente],
+        ['Telefone', a.telefone, 'Ligue para este número sempre que precisar de contactar esta autoridade'],
+        ['Local/Subunidade', a.subunidade],
+        ['Número Único Identificador do Processo Crime (NUIPC):', e.nuipc || (letrasNuipc() ? '          /          ' + letrasNuipc() : '')]
+      ];
+    }
+    function linhasVitimaEst(e) {
+      const v = e.v || {};
+      const l = [
+        ['Nome', v.nome], ['Data de Nascimento', v.dataNasc ? formatarDataPT(v.dataNasc) : ''], ['Morada', v.morada], ['Telefone', v.telefone],
+        ['Documento de Identificação (tipo e n.º)', v.documento], ['NIF (número de identificação fiscal)', v.nif],
+        ['NISS (número de identificação da Segurança Social)', v.niss], ['Relação com o/a suspeito/a', v.relacao]
+      ];
+      if (e.especial) l.push(['Vítima especialmente vulnerável', 'Sim']);
+      return l;
+    }
+    function dadosAssinanteEst(e) {
+      const a = e.aut || {};
+      const dp = cfg.dadosProf || {};
+      const posto = a.posto !== undefined ? a.posto : (dp.posto || '');
+      return { l1: [posto, a.agente].filter(Boolean).join(' '), l2: [a.subunidade, a.autoridade].filter(Boolean).join(' — ') };
+    }
+
+    // ---------- ver no ecrã ----------
+    function htmlTextoNegrito(t) { return escaparHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+    async function verEstatuto(id) {
+      await carregarEstatutos();
+      const e = estatutos.find(x => x.id === id);
+      if (!e) return;
+      verAtual = { tipo: 'estatuto', id };
+      const tab = linhas => `<table class="est-tab">${linhas.map(([k, v, s]) => `<tr><th>${escaparHtml(k)}${s ? `<small>${escaparHtml(s)}</small>` : ''}</th><td>${escaparHtml(v || '')}</td></tr>`).join('')}</table>`;
+      const d = e.data ? formatarDataPT(e.data) : '___ / ___ / ______';
+      const s = dadosAssinanteEst(e);
+      const assin = e.assinatura === 'dados' ? `<div class="est-assin-dados"><b>${escaparHtml(s.l1)}</b><br>${escaparHtml(s.l2)}</div>`
+        : e.assinatura === 'dedo' && e.assinaturaImg ? `<img src="${e.assinaturaImg}" alt="Assinatura" class="est-assin-img" /><div class="est-assin-linha"></div>`
+        : '<div class="est-assin-linha" style="margin-top:34px;"></div>';
+      const legenda = e.assinatura === 'dados' ? '(quem representa a autoridade que atribui este estatuto)' : '(assinatura de quem representa a autoridade que atribui este estatuto)';
+      const html = `<div class="ver-doc est-doc">
+        <h2 class="est-titulo">Estatuto de vítima</h2>
+        <p><b>Este documento prova que lhe foi atribuído o estatuto de vítima de um crime</b><br>Nele pode consultar:</p>
+        <ol><li>os dados de identificação da autoridade que lhe atribui este estatuto</li><li>os seus dados</li><li>os seus direitos</li><li>os seus deveres</li><li>informação sobre o que fazer se precisar de ajuda para pagar os custos do processo.</li></ol>
+        <hr class="est-sep" /><h3>1. Autoridade que lhe atribuiu o estatuto</h3>${tab(linhasAutoridadeEst(e))}
+        <h3>2. Os seus dados de identificação</h3>${tab(linhasVitimaEst(e))}
+        <details class="est-texto"><summary>Ver os direitos, deveres e custos do processo (texto do modelo)</summary>${ESTATUTO_TEXTO.map(([t, x]) => {
+          if (t === 'direitos') return '';
+          if (t === 'sep') return '<hr class="est-sep" />';
+          if (t === 'h2') return `<h3>${escaparHtml(x)}</h3>`;
+          if (t === 'h3') return `<h4>${escaparHtml(x)}</h4>`;
+          if (t === 'h4') return `<p class="est-h4">${htmlTextoNegrito(x.includes('**') ? x : '**' + x + '**')}</p>`;
+          if (t === 'h5') return `<p class="est-h5"><b>${escaparHtml(x)}</b></p>`;
+          if (t === 'pi') return `<p class="est-pi">${htmlTextoNegrito(x)}</p>`;
+          if (t === 'li') return `<div class="est-li">• ${escaparHtml(x)}</div>`;
+          if (t === 'lii') return `<div class="est-li est-lii">• ${escaparHtml(x)}</div>`;
+          if (t === 'lo') return `<div class="est-li est-lo">○ ${escaparHtml(x)}</div>`;
+          return `<p>${htmlTextoNegrito(x)}</p>`;
+        }).join('')}</details>
+        <div class="est-caixa"><b>Estatuto atribuído em</b> ${escaparHtml(d)}<div class="est-assin">${assin}<small>${legenda}</small></div></div>
+        <div class="est-caixa"><b>Até quando é válido este estatuto?</b><br>Este estatuto deixa de ser válido em qualquer uma destas situações:<ul>${ESTATUTO_VALIDADE.map(x => `<li>${escaparHtml(x)}</li>`).join('')}</ul></div>
+        <div class="est-caixa">Este documento é feito em duplicado. Uma cópia fica para si e a outra para a autoridade que lhe atribuiu o estatuto.</div>
+      </div>`;
+      abrirVisualizador('⚖️ Estatuto de vítima', html,
+        BOTOES_VER(`fecharVisualizador(); abrirEstatuto('${id}')`, `pdfEstatuto('${id}', 'share')`, `pdfEstatuto('${id}', 'download')`));
+    }
+
+    // ---------- PDF (igual ao modelo) ----------
+    async function gerarPdfEstatuto(e) {
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Biblioteca de PDF indisponível.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const W = 210, M = 18, LARG = W - 2 * M, TOPO = 18, BAIXO = 282;
+      const CINZA = 217;
+      let y = TOPO;
+      const altLinha = tam => tam * 0.3528 * 1.25;
+      const novaPag = () => { doc.addPage(); y = TOPO; };
+      const garantir = h => { if (y + h > BAIXO) novaPag(); };
+      // Texto com **negrito**, justificado, com recuo
+      const pedacos = t => String(t).split(/(\*\*.+?\*\*)/).filter(Boolean).map(s => s.startsWith('**') ? { t: s.slice(2, -2), b: true } : { t: s, b: false });
+      const paragrafo = (txt, tam, recuo, opc) => {
+        opc = opc || {};
+        const larg = LARG - (recuo || 0), alt = altLinha(tam);
+        // separa em palavras com estilo
+        const palavras = [];
+        pedacos(txt).forEach(p => p.t.split(/(\s+)/).forEach(w => { if (w && !/^\s+$/.test(w)) palavras.push({ t: w, b: p.b || !!opc.negrito }); }));
+        doc.setFontSize(tam);
+        const linhas = [[]];
+        let wl = 0;
+        const esp = () => { doc.setFont('helvetica', 'normal'); return doc.getTextWidth(' '); };
+        for (const w of palavras) {
+          doc.setFont('helvetica', w.b ? 'bold' : 'normal');
+          w.w = doc.getTextWidth(w.t);
+          const add = (linhas[linhas.length - 1].length ? esp() : 0) + w.w;
+          if (wl + add > larg && linhas[linhas.length - 1].length) { linhas.push([w]); wl = w.w; }
+          else { linhas[linhas.length - 1].push(w); wl += add; }
+        }
+        linhas.forEach((ln, i) => {
+          garantir(alt);
+          const ultima = i === linhas.length - 1;
+          const soma = ln.reduce((s, w) => s + w.w, 0);
+          const gap = !ultima && opc.justificar !== false && ln.length > 1 ? (larg - soma) / (ln.length - 1) : esp();
+          let x = M + (recuo || 0);
+          if (opc.centrar) x = M + (LARG - (soma + esp() * (ln.length - 1))) / 2;
+          if (i === 0 && opc.marca) { doc.setFont('helvetica', 'normal'); doc.text(opc.marca, M + (recuo || 0) - (opc.recuoMarca || 4.5), y); }
+          ln.forEach(w => {
+            doc.setFont('helvetica', w.b ? 'bold' : 'normal'); doc.setFontSize(tam);
+            if (/^https?:\/\//.test(w.t)) { doc.setTextColor(5, 99, 193); doc.textWithLink(w.t, x, y, { url: w.t }); doc.setDrawColor(5, 99, 193); doc.setLineWidth(0.2); doc.line(x, y + 0.6, x + w.w, y + 0.6); doc.setTextColor(0); }
+            else doc.text(w.t, x, y);
+            x += w.w + gap;
+          });
+          y += alt;
+        });
+      };
+      const titulo = (txt, tam, antes, depois) => { y += antes || 0; garantir(altLinha(tam) + 8); doc.setFont('helvetica', 'bold'); doc.setFontSize(tam); doc.setTextColor(0); doc.splitTextToSize(txt, LARG).forEach(l => { doc.text(l, M, y); y += altLinha(tam); }); y += depois || 0; };
+      const linhaGrossa = () => { y += 2; garantir(10); doc.setDrawColor(0); doc.setLineWidth(0.9); doc.line(M, y, M + LARG * 0.92, y); y += 7; };
+      const tabela = linhas => {
+        const LAB = 64, padX = 3, padY = 2.6, X0 = M - 2, LT = LARG + 0;
+        for (const [k, v, sub] of linhas) {
+          doc.setFontSize(9.5); doc.setFont('helvetica', 'bold');
+          const lk = doc.splitTextToSize(k, LAB - padX);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+          const ls = sub ? doc.splitTextToSize(sub, LAB - padX) : [];
+          doc.setFontSize(10);
+          const lv = doc.splitTextToSize(String(v || ''), LT - LAB - padX * 2);
+          const hEsq = lk.length * altLinha(9.5) + (ls.length ? 1 + ls.length * altLinha(9) : 0);
+          const h = Math.max(9.2, Math.max(hEsq, lv.length * altLinha(10)) + padY * 2);
+          garantir(h + 1);
+          doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(X0, y, LT, h, 'F');
+          let yy = y + padY + 2.9;
+          if (!ls.length) yy = y + (h - hEsq) / 2 + 2.9;
+          doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+          lk.forEach(l => { doc.text(l, X0 + padX, yy); yy += altLinha(9.5); });
+          if (ls.length) { yy += 1; doc.setFont('helvetica', 'normal'); doc.setFontSize(9); ls.forEach(l => { doc.text(l, X0 + padX, yy); yy += altLinha(9); }); }
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+          let yv = y + (h - lv.length * altLinha(10)) / 2 + 3.1;
+          lv.forEach(l => { doc.text(l, X0 + LAB + padX, yv); yv += altLinha(10); });
+          y += h + 0.7;
+        }
+      };
+
+      // ---- Página 1 ----
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(0);
+      doc.text('Estatuto de vítima', W / 2, y + 4, { align: 'center' });
+      y += 16;
+      paragrafo('**Este documento prova que lhe foi atribuído o estatuto de vítima de um crime**', 10);
+      y += 0.5;
+      paragrafo('Nele pode consultar:', 10);
+      y += 0.8;
+      ['os dados de identificação da autoridade que lhe atribui este estatuto', 'os seus dados', 'os seus direitos', 'os seus deveres', 'informação sobre o que fazer se precisar de ajuda para pagar os custos do processo.']
+        .forEach((t, i) => paragrafo(t, 10, 9, { marca: (i + 1) + '.', recuoMarca: 5, justificar: false }));
+      y += 6;
+      linhaGrossa();
+      titulo('1. Autoridade que lhe atribuiu o estatuto', 15, 0, 0.5);
+      tabela(linhasAutoridadeEst(e));
+      y += 6;
+      titulo('2. Os seus dados de identificação', 15, 0, 0.5);
+      tabela(linhasVitimaEst(e));
+      y += 8;
+      if (y < BAIXO - 4) { doc.setDrawColor(0); doc.setLineWidth(0.9); doc.line(M - 1, y, M + LARG * 0.93, y); }
+
+      // ---- Direitos, deveres e custos ----
+      novaPag();
+      const paginasDir = {}; let posIndice = null;
+      for (const item of ESTATUTO_TEXTO) {
+        const [t, x, ref] = item;
+        if (t === 'h2') titulo(x, 15, 3, 2);
+        else if (t === 'h3') { titulo(x, 14.5, 5, 2.5); paginasDir[ref] = doc.internal.getNumberOfPages(); }
+        else if (t === 'h4') { y += 3; garantir(12); paragrafo(x.includes('**') ? x : '**' + x + '**', 10.5, 0, { justificar: x.includes('**') }); y += 0.2; }
+        else if (t === 'h5') { y += 2.5; garantir(12); paragrafo('**' + x + '**', 9.8, 5, { justificar: false }); y += 0.6; }
+        else if (t === 'p') { paragrafo(x, 10); y += 1.6; }
+        else if (t === 'pi') { paragrafo(x, 10, 5); y += 1.6; }
+        else if (t === 'li') { paragrafo(x, 10, 12, { marca: '•', recuoMarca: 6 }); y += 1; }
+        else if (t === 'lii') { paragrafo(x, 10, 17, { marca: '•', recuoMarca: 5 }); y += 0.6; }
+        else if (t === 'lo') { paragrafo(x, 10, 23, { marca: 'o', recuoMarca: 5 }); y += 0.3; }
+        else if (t === 'sep') { y += 4; linhaGrossa(); }
+        else if (t === 'direitos') { posIndice = { pag: doc.internal.getNumberOfPages(), y: y + 1 }; y += 9 * altLinha(9.8) + 4; }
+      }
+      // Índice dos direitos com o número da página verdadeiro
+      if (posIndice) {
+        const nomes = ESTATUTO_TEXTO.filter(i => i[0] === 'h3');
+        doc.setPage(posIndice.pag);
+        let yi = posIndice.y + 2.5;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.8);
+        nomes.forEach(([, x, ref]) => { doc.text(`${x} (página ${paginasDir[ref]})`, M + 3, yi); yi += altLinha(9.8); });
+        doc.setPage(doc.internal.getNumberOfPages());
+      }
+
+      // ---- Caixa da data / assinatura ----
+      y += 10;
+      const hCaixa = 34;
+      garantir(hCaixa + 70);
+      doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(M - 2, y, LARG + 2, hCaixa, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(0);
+      doc.text('Estatuto atribuído em', M, y + 5);
+      doc.setFont('helvetica', 'normal');
+      const dt = e.data ? formatarDataPT(e.data) : '        /        /';
+      doc.text(dt, M + 46, y + 5);
+      const cx = W / 2, yLinha = y + 25;
+      const s = dadosAssinanteEst(e);
+      if (e.assinatura === 'dados') {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
+        doc.text(s.l1 || '', cx, y + 17, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+        doc.text(doc.splitTextToSize(s.l2 || '', LARG - 20)[0] || '', cx, y + 22.5, { align: 'center' });
+        doc.setFontSize(8.5);
+        doc.text('(quem representa a autoridade que atribui este estatuto)', cx, y + 30, { align: 'center' });
+      } else {
+        if (e.assinatura === 'dedo' && e.assinaturaImg) {
+          try { doc.addImage(e.assinaturaImg, 'PNG', cx - 30, y + 6.5, 60, 18); } catch (_) {}
+        }
+        doc.setDrawColor(0); doc.setLineWidth(0.25); doc.line(cx - 50, yLinha, cx + 50, yLinha);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+        doc.text('(assinatura de quem representa a autoridade que atribui este estatuto)', cx, yLinha + 4, { align: 'center' });
+        if (e.assinatura === 'dedo' && s.l1) { doc.setFontSize(8); doc.text(s.l1, cx, yLinha + 8, { align: 'center' }); }
+      }
+      y += hCaixa + 10;
+      // ---- Validade ----
+      const yV = y;
+      let hV = 0;
+      doc.setFontSize(9.5);
+      const linhasV = ESTATUTO_VALIDADE.map(t => doc.splitTextToSize(t, LARG - 16));
+      hV = 6 + 6 + linhasV.reduce((s2, l) => s2 + l.length * altLinha(9.5) + 0.6, 0) + 3;
+      doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(M + 2, yV, LARG - 2, hV, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('Até quando é válido este estatuto?', M + 3.5, yV + 4.8);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(60);
+      doc.text('Este estatuto deixa de ser válido em qualquer uma destas situações:', M + 3.5, yV + 10);
+      let yy = yV + 15.5;
+      linhasV.forEach(ls => { doc.text('•', M + 3.5, yy); ls.forEach(l => { doc.text(l, M + 7.5, yy); yy += altLinha(9.5); }); yy += 0.6; });
+      doc.setTextColor(0);
+      y = yV + hV + 10;
+      // ---- Duplicado ----
+      doc.setFontSize(9.5);
+      const ld = doc.splitTextToSize('Este documento é feito em duplicado. Uma cópia fica para si e a outra para a autoridade que lhe atribuiu o estatuto.', LARG - 2);
+      garantir(ld.length * altLinha(9.5) + 3);
+      doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(M - 2, y, LARG + 2, ld.length * altLinha(9.5) + 2.5, 'F');
+      doc.setFont('helvetica', 'normal');
+      let yd = y + 3.6; ld.forEach(l => { doc.text(l, M - 0.5, yd); yd += altLinha(9.5); });
+      return doc.output('blob');
+    }
+    function nomeFicheiroEstatuto(e) { return nomeFicheiroSeguro(`Estatuto de vitima - ${(e.v && e.v.nome) || 'sem nome'}`) + '.pdf'; }
+    async function pdfEstatuto(id, modo) {
+      let e;
+      if (id) { await carregarEstatutos(); e = estatutos.find(x => x.id === id); }
+      else e = lerEstatutoDoEditor();
+      if (!e) return;
+      if (!estatutoTemConteudo(e)) { mostrarToast('Preencha primeiro os dados da vítima.'); return; }
+      // Ao partilhar: o email do lesado fica copiado para colar no destinatário
+      if (modo === 'share' && e.v && e.v.email) {
+        try { await navigator.clipboard.writeText(e.v.email); mostrarToast('Email copiado (' + e.v.email + '). Cole-o no destinatário.'); } catch (_) {}
+      } else mostrarToast('A gerar o PDF…');
+      try {
+        const blob = await gerarPdfEstatuto(e);
+        await entregarFicheiroGerado(blob, nomeFicheiroEstatuto(e), 'application/pdf', 'Estatuto de vítima', modo);
+      } catch (err) { console.warn(err); mostrarToast('Não foi possível gerar o PDF.'); }
     }
 
     // ==================== VER DOCUMENTO (como uma folha / PDF, com botão Editar) ====================
@@ -14231,7 +15125,7 @@
     }
     function tipoCampoProc(e) {
       if (!e || e.tagName !== 'INPUT') return null;
-      if (e.id === 'nuipc' || e.id === 'folhaNuipc') return 'nuipc';
+      if (e.id === 'nuipc' || e.id === 'folhaNuipc' || e.id === 'estNuipc') return 'nuipc';
       if (e.id === 'npp' || e.id === 'folhaNpp') return 'npp';
       if (e.id === 'fichaFormNuipc') {
         const l = document.getElementById('fichaFormNuipcLbl');
@@ -14243,7 +15137,7 @@
       const L = letrasNuipc(), ano = new Date().getFullYear();
       const exN = nuipcAutoAtivo() ? 'Ex: 1234/' + String(ano).slice(2) + '.0' + (L ? ' ' + L : '') : 'Ex: 1234/' + String(ano).slice(2) + '.0';
       const exP = 'Ex: 45/' + ano;
-      ['nuipc', 'npp', 'folhaNuipc', 'folhaNpp', 'fichaFormNuipc'].forEach(id => {
+      ['nuipc', 'npp', 'folhaNuipc', 'folhaNpp', 'fichaFormNuipc', 'estNuipc'].forEach(id => {
         const e = document.getElementById(id); if (!e) return;
         const t = tipoCampoProc(e);
         e.placeholder = (id === 'nuipc' || id === 'npp' ? 'Opcional · ' : '') + (t === 'npp' ? exP : exN);
@@ -16207,7 +17101,7 @@
       }
     }
 
-    async function partilharTextoComFotos(titulo, texto, fotos, prefixoFicheiro, folhasJuntar, notasJuntar) {
+    async function partilharTextoComFotos(titulo, texto, fotos, prefixoFicheiro, folhasJuntar, notasJuntar, estatutosJuntar) {
       const files = (fotos || []).map((f, idx) => dataURLParaFile(f, `${prefixoFicheiro}_${idx + 1}.jpg`));
       if (folhasJuntar && folhasJuntar.length) {
         mostrarToast('A preparar a folha de suporte…');
@@ -16221,6 +17115,13 @@
         for (const n of notasJuntar) {
           try { files.push(new File([await gerarPdfNota(n)], nomeFicheiroNota(n), { type: 'application/pdf' })); }
           catch (e) { console.warn(e); mostrarToast('Não foi possível gerar a nota.'); }
+        }
+      }
+      if (estatutosJuntar && estatutosJuntar.length) {
+        mostrarToast('A preparar o estatuto de vítima…');
+        for (const e of estatutosJuntar) {
+          try { files.push(new File([await gerarPdfEstatuto(e)], nomeFicheiroEstatuto(e), { type: 'application/pdf' })); }
+          catch (err) { console.warn(err); mostrarToast('Não foi possível gerar o estatuto de vítima.'); }
         }
       }
 
@@ -16262,7 +17163,8 @@
       const opcoes = [
         n.fotos ? ['fotos', `📷 ${n.fotos} fotografia(s)`] : null,
         n.folhas ? ['folhas', n.folhas > 1 ? `🗂️ ${n.folhas} folhas de suporte (PDF)` : '🗂️ Folha de suporte (PDF)'] : null,
-        n.notas ? ['notas', n.notas > 1 ? `📝 ${n.notas} notas (PDF)` : '📝 Nota (PDF)'] : null
+        n.notas ? ['notas', n.notas > 1 ? `📝 ${n.notas} notas (PDF)` : '📝 Nota (PDF)'] : null,
+        n.estatutos ? ['estatutos', n.estatutos > 1 ? `⚖️ ${n.estatutos} estatutos de vítima (PDF)` : '⚖️ Estatuto de vítima (PDF)'] : null
       ].filter(Boolean);
       document.getElementById('sheetPartilhaSub').textContent = `${alvo} tem anexos. Escolha o que enviar junto com o texto:`;
       document.getElementById('sheetPartilhaBotoes').innerHTML = `
@@ -16280,9 +17182,9 @@
     function acionarPartilhaIndividual(id) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
-      const n = { fotos: (r.fotosDoc || []).length, folhas: folhasDe('individual', id).length, notas: notasDe('individual', id).length };
+      const n = { fotos: (r.fotosDoc || []).length, folhas: folhasDe('individual', id).length, notas: notasDe('individual', id).length, estatutos: estatutosDe('individual', id).length };
       const titulo = r.tipoRegisto === 'profissional' ? 'Profissional' : 'Identificação';
-      if (!n.fotos && !n.folhas && !n.notas) { partilharTextoSimples(titulo, textoPessoaIndividual(r, true)); return; }
+      if (!n.fotos && !n.folhas && !n.notas && !n.estatutos) { partilharTextoSimples(titulo, textoPessoaIndividual(r, true)); return; }
       abrirGavetaPartilha(`Partilhar — ${r.nome || titulo}`, 'Este registo', n, `executarPartilhaIndividualModo.bind(null, ${id})`);
     }
 
@@ -16294,7 +17196,7 @@
       const m = String(modo).split(',');
       if (modo === 'texto') { partilharTextoSimples(titulo, texto); return; }
       partilharTextoComFotos(titulo, texto, m.includes('fotos') ? (r.fotosDoc || []) : [], `doc_${r.id}`,
-        m.includes('folhas') ? folhasDe('individual', id) : [], m.includes('notas') ? notasDe('individual', id) : []);
+        m.includes('folhas') ? folhasDe('individual', id) : [], m.includes('notas') ? notasDe('individual', id) : [], m.includes('estatutos') ? estatutosDe('individual', id) : []);
     }
 
     function fotosDoGrupo(membros) {
@@ -16305,9 +17207,9 @@
     function acionarPartilhaGrupo(grupoId) {
       const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId).reverse();
       if (!membros.length) return;
-      const n = { fotos: fotosDoGrupo(membros).length, folhas: folhasDe('grupo', grupoId).length, notas: notasDe('grupo', grupoId).length };
+      const n = { fotos: fotosDoGrupo(membros).length, folhas: folhasDe('grupo', grupoId).length, notas: notasDe('grupo', grupoId).length, estatutos: estatutosDe('grupo', grupoId).length };
       const titulo = membros[0].tituloOcorrencia || 'Ocorrência';
-      if (!n.fotos && !n.folhas && !n.notas) { partilharTextoSimples(titulo, textoOcorrenciaAgrupada(membros)); return; }
+      if (!n.fotos && !n.folhas && !n.notas && !n.estatutos) { partilharTextoSimples(titulo, textoOcorrenciaAgrupada(membros)); return; }
       abrirGavetaPartilha(`Partilhar Ocorrência — ${titulo}`, 'Esta ocorrência', n, `executarPartilhaGrupoModo.bind(null, '${grupoId}')`);
     }
 
@@ -16319,7 +17221,7 @@
       const m = String(modo).split(',');
       if (modo === 'texto') { partilharTextoSimples(titulo, texto); return; }
       partilharTextoComFotos(titulo, texto, m.includes('fotos') ? fotosDoGrupo(membros) : [], `ocorrencia_${grupoId}`,
-        m.includes('folhas') ? folhasDe('grupo', grupoId) : [], m.includes('notas') ? notasDe('grupo', grupoId) : []);
+        m.includes('folhas') ? folhasDe('grupo', grupoId) : [], m.includes('notas') ? notasDe('grupo', grupoId) : [], m.includes('estatutos') ? estatutosDe('grupo', grupoId) : []);
     }
 
     function fecharSheetPartilha() {
@@ -16354,6 +17256,13 @@
           <span>Nova Nota</span>
         </button>
       `;
+      if (!isProf && (r.tipoInterveniente || 'pessoa') === 'pessoa') {
+        botoes += `
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${id})">
+          ${SVG_ICONS.edit}
+          <span>⚖️ Estatuto de Vítima${QUALIDADES_ESTATUTO.includes(r.qualidade) ? '' : ' (' + escaparHtml(r.qualidade || 'sem qualidade') + ')'}</span>
+        </button>`;
+      }
 
       if (r.grupoOcorrenciaId) {
         botoes += `
@@ -16393,6 +17302,11 @@
           ${SVG_ICONS.edit}
           <span>Nova Nota</span>
         </button>
+        ${membros.filter(m => m.tipoRegisto !== 'profissional' && (m.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(m.qualidade)).map(m => `
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id})">
+          ${SVG_ICONS.edit}
+          <span>⚖️ Estatuto de Vítima — ${escaparHtml(m.nome || 'sem nome')}</span>
+        </button>`).join('')}
         <button type="button" class="sheet-item item-danger" onclick="fecharSheetMaisAcoes(); iniciarExclusaoGrupo('${grupoId}')">
           ${SVG_ICONS.trash}
           <span>Apagar Ocorrência Completa (${membros.length} registos)</span>
@@ -16485,6 +17399,7 @@
     function confirmarAssociacao(grupoDestinoId, registoDestinoId) {
       if (modoModalAssociar === 'folha') { associarFolhaA(grupoDestinoId ? 'g:' + grupoDestinoId : 'r:' + registoDestinoId); return; }
       if (modoModalAssociar === 'nota') { associarNotaA(grupoDestinoId ? 'g:' + grupoDestinoId : 'r:' + registoDestinoId); return; }
+      if (modoModalAssociar === 'estatuto') { associarEstatutoA(grupoDestinoId ? 'g:' + grupoDestinoId : 'r:' + registoDestinoId); return; }
       if (modoModalAssociar === 'ent_form') {
         let grupoFinal = grupoDestinoId;
         const alvo = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : null;
@@ -16764,7 +17679,7 @@
                 ${r.dataPT} ${r.horaPT} ${mostrarContextoOcorrencia && r.tituloOcorrencia ? `• ${r.tituloOcorrencia}` : ''}
               </small>
               ${botoesFormHistorico(r)}
-              ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) + htmlNotasHist('individual', r.id) : ''}
+              ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) + htmlNotasHist('individual', r.id) + htmlEstatutosHist('individual', r.id) : ''}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -17010,6 +17925,7 @@
                 ${marcaApagar(b.membros[0].id)}
                 ${htmlFolhasHist('grupo', b.grupoId)}
                 ${htmlNotasHist('grupo', b.grupoId)}
+                ${htmlEstatutosHist('grupo', b.grupoId)}
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -17547,16 +18463,17 @@
     async function exportarBackup() {
       if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return; }
       // Notas e folhas de suporte (com as fotografias) também vão na cópia
-      try { await Promise.all([carregarFolhas(), carregarNotas()]); } catch (_) {}
+      try { await Promise.all([carregarFolhas(), carregarNotas(), carregarEstatutos()]); } catch (_) {}
       const dados = {
-        versao: 11,
+        versao: 12,
         exportadoEm: new Date().toISOString(),
         registos,
         cfg,
         ruasLocais,
         usageCounts,
         notas: Array.isArray(notas) ? notas : [],
-        folhasSuporte: Array.isArray(folhas) ? folhas : []
+        folhasSuporte: Array.isArray(folhas) ? folhas : [],
+        estatutosVitima: Array.isArray(estatutos) ? estatutos : []
       };
       // Registos protegidos: o backup também fica protegido (abre com a palavra-passe, mesmo noutro telemóvel)
       let conteudo = dados, protegido = false;
@@ -17632,7 +18549,8 @@
             'Importar backup',
             `O backup contém ${obj.registos.length} registo(s)` +
               (Array.isArray(obj.notas) ? `, ${obj.notas.length} nota(s)` : '') +
-              (Array.isArray(obj.folhasSuporte) ? ` e ${obj.folhasSuporte.length} folha(s) de suporte` : '') +
+              (Array.isArray(obj.folhasSuporte) ? `, ${obj.folhasSuporte.length} folha(s) de suporte` : '') +
+              (Array.isArray(obj.estatutosVitima) ? ` e ${obj.estatutosVitima.length} estatuto(s) de vítima` : '') +
               `. Deseja restaurar estes dados?`,
             'Restaurar Backup',
             async () => {
@@ -17641,6 +18559,7 @@
               // Cópias antigas (sem notas/folhas) não apagam as notas e folhas que já existem
               if (Array.isArray(obj.notas)) { notas = obj.notas; await gravarNotas(); }
               if (Array.isArray(obj.folhasSuporte)) { folhas = obj.folhasSuporte; await gravarFolhas(); }
+              if (Array.isArray(obj.estatutosVitima)) { estatutos = obj.estatutosVitima; await gravarEstatutos(); }
               try { renderizarFerramentas(); renderizarNotasLista(); } catch (_) {}
               if (obj.cfg) {
                 cfg = obj.cfg;
@@ -19715,7 +20634,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 116;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 117;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
