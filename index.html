@@ -1226,7 +1226,15 @@
       padding: 12px 16px 24px 16px;
       box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.25);
       animation: slideUpSheet 0.18s ease-out;
+      max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     }
+    .sheet-sec { font-size: 0.78rem; font-weight: 800; color: #5b21b6; margin: 6px 0 6px; }
+    .sheet-pessoa-est { border: 1.5px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .sheet-pessoa-est .nome { font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 6px; }
+    .sheet-pessoa-est .nome small { font-weight: 600; color: #64748b; }
+    .sheet-pessoa-est .botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sheet-pessoa-est button { border: 1.5px solid #c4b5fd; background: #fff; color: #4c1d95; border-radius: 8px; padding: 8px 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .sheet-pessoa-est button.feito { border-color: #86efac; background: #f0fdf4; color: #166534; }
 
     @keyframes slideUpSheet {
       from { transform: translateY(100%); }
@@ -18231,15 +18239,11 @@
           ${SVG_ICONS.edit}
           <span>Nova Nota</span>
         </button>
-        ${membros.filter(m => m.tipoRegisto !== 'profissional' && (m.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(m.qualidade)).map(m => `
-        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id})">
-          ${SVG_ICONS.edit}
-          <span>${estatutoExistente('estatuto', m.id) ? '✅' : '⚖️'} Estatuto de Vítima — ${escaparHtml(m.nome || 'sem nome')}${estatutoExistente('estatuto', m.id) ? ' (já feito)' : ''}</span>
-        </button>
-        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id}, 'comprovativo')">
-          ${SVG_ICONS.edit}
-          <span>${estatutoExistente('comprovativo', m.id) ? '✅' : '🧾'} Comprovativo — ${escaparHtml(m.nome || 'sem nome')}${estatutoExistente('comprovativo', m.id) ? ' (já feito)' : ''}</span>
-        </button>`).join('')}
+        ${(() => { const vs = membros.filter(m => podeTerEstatuto(m)); return vs.length ? `<div class="sheet-sec">⚖️ Estatuto de vítima e comprovativo</div>` + vs.map(m => {
+          const e1 = estatutoExistente('estatuto', m.id), e2 = estatutoExistente('comprovativo', m.id);
+          return `<div class="sheet-pessoa-est"><div class="nome">${escaparHtml(m.nome || 'sem nome')} <small>· ${escaparHtml(m.qualidade)}</small></div><div class="botoes">
+            <button type="button" class="${e1 ? 'feito' : ''}" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id})">${e1 ? '✅' : '⚖️'} Estatuto</button>
+            <button type="button" class="${e2 ? 'feito' : ''}" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id}, 'comprovativo')">${e2 ? '✅' : '🧾'} Comprovativo</button></div></div>`; }).join('') : ''; })()}
         <button type="button" class="sheet-item item-danger" onclick="fecharSheetMaisAcoes(); iniciarExclusaoGrupo('${grupoId}')">
           ${SVG_ICONS.trash}
           <span>Apagar Ocorrência Completa (${membros.length} registos)</span>
@@ -21570,7 +21574,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 139;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 140;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
