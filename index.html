@@ -956,6 +956,10 @@
 
     /* Título da Ocorrência: a Detenção fica numa linha só, à direita do título (Sim e Não lado a lado) */
     .titulo-detencao-row { display: block; }
+    .marca-obrig { color: #dc2626; font-weight: 800; white-space: nowrap; }
+    .marca-obrig small { font-size: 0.7rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
+    @keyframes obrigPiscar { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.45); } }
+    .obrig-piscar { animation: obrigPiscar 0.8s ease-in-out 4; border-radius: 10px; }
     .sec-titulo label[for="tituloOcorrenciaSelect"] { min-height: 28px; display: flex; align-items: center; color: #312e81; font-weight: 800; }
     .detencao-box {
       width: fit-content; margin-top: 8px;
@@ -2422,7 +2426,7 @@
       <div class="titulo-detencao-row">
         <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
           <div class="titulo-cab">
-          <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
+          <label for="tituloOcorrenciaSelect"><span data-label-key="tituloOcorrencia">Título da Ocorrência</span><span class="marca-obrig" id="marcaObrigTitulo">&nbsp;* <small>(obrigatório)</small></span></label>
           <div class="titulo-botoes">
             <button type="button" id="btnPorAcabar" class="btn-por-acabar" onclick="alternarPorAcabar()" aria-expanded="false" aria-controls="caixaPorAcabar" title="Registos e fichas por acabar" style="display:none;">📝<span class="pa-pal">Por acabar</span><span class="pa-badge">0</span></button>
             <button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()" title="Limpar todas as caixas do registo"><span class="ico-lixo"></span> Limpar tudo</button>
@@ -2635,7 +2639,7 @@
       </div>
 
       <div class="field nao-animal nao-veiculo" data-cfg-field="qualidade">
-        <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
+        <label for="qualidade"><span data-label-key="qualidade">Qualidade / Role</span><span class="marca-obrig" id="marcaObrigQualidade">&nbsp;* <small>(obrigatória)</small></span></label>
         <div id="wrapQualidade">
         <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm(); avisarSegundoSuspeitoVD()">
           <option value="">— Selecionar —</option>
@@ -10578,6 +10582,7 @@
         d.cae || d.repNome || d.animChip || d.animEspecie || d.tutorNome
       );
 
+      if (temDadosPessoa && pararSeFaltaObrig(d)) return;
       if (temDadosPessoa) {
         if (!grupoOcorrenciaAtual) {
           grupoOcorrenciaAtual = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -20436,11 +20441,50 @@
       return faltas;
     }
 
+    // Título da Ocorrência e Qualidade: obrigatórios por defeito; o administrador pode desligar um ou os dois (config geral)
+    const CH_OBRIG = 'sip_obrig';
+    function obrigatoriosAtivos() {
+      let o = {}; try { o = JSON.parse(localStorage.getItem(CH_OBRIG)) || {}; } catch (_) {}
+      return { titulo: o.titulo !== false, qualidade: o.qualidade !== false };
+    }
+    function atualizarMarcasObrig() {
+      const o = obrigatoriosAtivos();
+      const t = document.getElementById('marcaObrigTitulo'), q = document.getElementById('marcaObrigQualidade');
+      if (t) t.style.display = o.titulo ? '' : 'none';
+      if (q) q.style.display = o.qualidade ? '' : 'none';
+    }
+    function camposObrigEmFalta(d) {
+      const o = obrigatoriosAtivos(), f = [];
+      const vis = k => { const c = cfg.campos.find(x => x.key === k); return !c || c.visivel !== false; };
+      if (o.titulo && vis('tituloOcorrencia') && !d.tituloOcorrencia) f.push({ nome: 'Título da Ocorrência', id: 'tituloOcorrenciaSelect' });
+      if (o.qualidade && vis('qualidade') && ['pessoa', 'entidade'].includes(d.tipoInterveniente || 'pessoa') && !d.qualidade) f.push({ nome: 'Qualidade', id: 'qualidade' });
+      return f;
+    }
+    function irParaCampoObrig(id) {
+      const e = document.getElementById(id); if (!e) return;
+      const alvo = e.offsetParent ? e : (document.getElementById(id === 'qualidade' ? 'qualidadeManual' : 'tituloOcorrenciaManual') || e);
+      const caixa = alvo.closest('.field') || alvo;
+      caixa.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      caixa.classList.remove('obrig-piscar'); void caixa.offsetWidth; caixa.classList.add('obrig-piscar');
+      setTimeout(() => { caixa.classList.remove('obrig-piscar'); try { alvo.focus({ preventScroll: true }); } catch (_) {} }, 3300);
+    }
+    // Devolve true (e avisa) se faltar um campo obrigatório
+    function pararSeFaltaObrig(d) {
+      const f = camposObrigEmFalta(d);
+      if (!f.length) return false;
+      mostrarAvisoCentral('⛔', 'Falta preencher', [
+        f.map(x => x.nome).join(' e ') + (f.length > 1 ? ' são obrigatórios.' : (f[0].id === 'qualidade' ? ' é obrigatória.' : ' é obrigatório.')),
+        'Sem ' + (f.length > 1 ? 'estes campos' : 'este campo') + ' não é possível gravar.'
+      ], { tipo: 'erro', botoes: [{ txt: 'Ir para o campo', cls: 'btn-primary', fn: () => irParaCampoObrig(f[0].id) }] });
+      return true;
+    }
+
     function tentarGravar() {
       if (pararSeRvdIncompleta(tentarGravar)) return;
       const fichaEmFalta = precisaAvisoForm();
       if (fichaEmFalta) { mostrarAvisoForm(fichaEmFalta); return; }
       const d = recolherDados();
+      if (pararSeFaltaObrig(d)) return;
       if (pararSeDuplicado(d, d.grupoOcorrenciaId || grupoOcorrenciaAtual, tentarGravar)) return;
       const faltas = calcularFaltas(d);
       if (d.tipoInterveniente === 'pessoa') faltas.push(...faltasFormsAbertos());
@@ -23158,6 +23202,7 @@
         });
       }
       atualizarDicaViatura();
+      atualizarMarcasObrig();
       renderizarExtras();
       aplicarLingua();
     }
@@ -25405,7 +25450,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 183;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 184;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26002,6 +26047,8 @@
         localStorage.setItem('sip_trad_limite', String(limiteTradDe(p, cfgRemota)));
         localStorage.setItem(CH_APAGAR_DIAS, String(diasApagarDe(p, cfgRemota)));
         localStorage.setItem(CH_BLOQUEIO_MIN, String(minBloqueioDe(p, cfgRemota)));
+        localStorage.setItem(CH_OBRIG, JSON.stringify({ titulo: cfgRemota.obrigTitulo !== false, qualidade: cfgRemota.obrigQualidade !== false }));
+        atualizarMarcasObrig();
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -27157,6 +27204,18 @@
             </div>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">Campos obrigatórios no Registo</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Ligado: não é possível gravar sem o campo preenchido (fica marcado com *). Desligado: só avisa, como os outros campos. Vale para todos os colegas, na próxima vez que abrirem a app com internet.</div>
+            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+              <div class="admin-nome" style="font-size:.9rem;">Título da Ocorrência obrigatório</div>
+              <input type="checkbox" id="cfgObrigTitulo" ${c.obrigTitulo !== false ? 'checked' : ''} onchange="alterarObrig('obrigTitulo', this)" />
+            </div>
+            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+              <div class="admin-nome" style="font-size:.9rem;">Qualidade obrigatória</div>
+              <input type="checkbox" id="cfgObrigQualidade" ${c.obrigQualidade !== false ? 'checked' : ''} onchange="alterarObrig('obrigQualidade', this)" />
+            </div>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">Email para pedidos de ajuda</div>
             <div class="admin-sub" style="margin-bottom:8px;">Aparece no ecrã de entrada ("Esqueci-me da palavra-passe / não consigo entrar"): os colegas enviam-lhe um email já preenchido. Este endereço fica visível para quem abrir a app — use de preferência um email só para isto.
               ${emailApoioAdmin ? `<br><strong style="color:#15803d;">✓ ${escaparHtml(emailApoioAdmin)}</strong>` : '<br><strong>Não definido.</strong>'}</div>
@@ -27221,6 +27280,11 @@
       if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
       guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
         chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+    }
+    function alterarObrig(chave, chk) {
+      const nome = chave === 'obrigTitulo' ? 'Título da Ocorrência' : 'Qualidade';
+      guardarConfigGeral({ [chave]: chk.checked }, chk.checked ? `${nome}: passa a ser obrigatório.` : `${nome}: deixa de ser obrigatório (só avisa).`);
+      try { const o = obrigatoriosAtivos(); o[chave === 'obrigTitulo' ? 'titulo' : 'qualidade'] = chk.checked; localStorage.setItem(CH_OBRIG, JSON.stringify(o)); atualizarMarcasObrig(); } catch (_) {}
     }
     function guardarBloqueioMin() {
       const m = Math.round(Number(el('cfgBloqueioMin').value));
