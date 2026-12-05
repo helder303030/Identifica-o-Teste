@@ -18610,7 +18610,7 @@
     // O registo que está no formulário é o "ativo"; a ficha (RVD, ACT, Estatuto…) da mesma pessoa vai junto, na mesma linha.
     // Fichas de pessoas já gravadas / à parte, LTE e notas ficam numa linha própria.
     const NOMES_FORM_RASC = { rvd: '🛡️ Ficha RVD-1L', act: '🏗️ Comunicação ACT', estatuto: '⚖️ Estatuto de Vítima', lte: '⚖️ Ficha LTE', nota: '📝 Nota' };
-    const RASC_LIMITE = 10, RASC_DIAS = 7, IDB_CHAVE_RASC_INDICE = 'rascIndice';
+    const RASC_LIMITE = 15, RASC_DIAS = 7, IDB_CHAVE_RASC_INDICE = 'rascIndice';
     let rascIndice = [], rascIndiceCarregado = false, rascCarregar = null, rascFila = Promise.resolve();
     let rascAtivoId = null, rascFormAtual = null, fichaRascId = null, rascAvisoLimite = false, porAcabarAutoAberto = false;
     let recolhaSilenciosa = false, manterRascunho = false, temporizadorRascunho = null, temporizadorRascForm = null, ultimoCampoEditado = null;
@@ -18627,6 +18627,15 @@
       const h = Math.round(m / 60);
       if (h < 24) return `há ${h} h`;
       return `há ${Math.round(h / 24)} dia(s)`;
+    }
+    // Qualquer campo escrito ou escolhido no Registo (o que entra sozinho — data, hora, local padrão — não conta)
+    function registoTemAlgumCampo() {
+      try {
+        if (Array.isArray(fotosDocumentoAtuais) && fotosDocumentoAtuais.length) return true;
+      } catch (_) {}
+      // Depois de gravar um interveniente, os dados da ocorrência ficam no ecrã para o próximo: sozinhos não são um rascunho
+      const daOcorrencia = c => grupoOcorrenciaAtual && (c.classList.contains('sec-titulo') || c.id === 'boxProcesso' || c.id === 'boxLocalOcorrencia');
+      return [...document.querySelectorAll('#panelRegisto .card')].some(c => !daOcorrencia(c) && quadroTemDados(c));
     }
     function formTemDados(d) {
       if (d && ((d.rvdR && d.rvdR.atualizado) || (d.act && d.act.atualizado))) return true;
@@ -18707,7 +18716,7 @@
       let d;
       recolhaSilenciosa = true;
       try { d = recolherDados(); } catch (_) { return undefined; } finally { recolhaSilenciosa = false; }
-      if (!formTemDados(d) && !rascFormAtual) return null;
+      if (!formTemDados(d) && !registoTemAlgumCampo() && !rascFormAtual) return null;
       if (!rascAtivoId) rascAtivoId = novoIdRasc();
       return { id: rascAtivoId, tipo: 'registo', dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now(),
         campo: ultimoCampoEditado && ultimoCampoEditado.id && document.body.contains(ultimoCampoEditado) ? ultimoCampoEditado.id : null,
@@ -24952,7 +24961,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 174;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 175;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
