@@ -4272,8 +4272,9 @@
           </div>
           <div id="estCampoCrime">
             <div class="field"><label for="estCrimeSel">Tipo de crime</label>
-              <select id="estCrimeSel" onchange="aoMudarSelOutro('estCrimeSel', 'estCrime')"></select>
-              <input type="text" id="estCrime" autocomplete="off" placeholder="Escreva o tipo de crime" style="display:none; margin-top:6px;" /></div>
+              <select id="estCrimeSel" onchange="aoMudarSelOutro('estCrimeSel', 'estCrime'); if (estAtual) estAtual.crimeSugerido = false; mostrarDicaCrime()"></select>
+              <input type="text" id="estCrime" autocomplete="off" placeholder="Escreva o tipo de crime" style="display:none; margin-top:6px;" />
+              <div id="estCrimeDica" class="est-dica" style="display:none;"></div></div>
             <div class="field"><label for="estLegisSel">Legislação aplicável (opcional)</label>
               <select id="estLegisSel" onchange="aoMudarSelOutro('estLegisSel', 'estLegis')"></select>
               <input type="text" id="estLegis" autocomplete="off" placeholder="Escreva a legislação" style="display:none; margin-top:6px;" /></div>
@@ -13654,6 +13655,20 @@
       'Polícia Municipal (Lisboa / Porto)': 'Polícia Municipal', 'Polícia Florestal': 'Polícia Florestal', 'ASAE': 'Autoridade de Segurança Alimentar e Económica'
     };
     const TIPOS_CRIME_COMP = ['Crimes Contra o Património', 'Crimes Contra as Pessoas', 'Crimes Contra a Propriedade'];
+    // Tipo de crime sugerido pelo título da ocorrência (organização do Código Penal); o agente confirma
+    function sugerirTipoCrime(titulo) {
+      const t = semAcentosCt(String(titulo || '').toLowerCase());
+      if (!t) return '';
+      if (/furto|roubo|\bdano|abuso de confianca|usurpacao|alteracao de marcos|esticao/.test(t)) return 'Crimes Contra a Propriedade';
+      if (/burla|extorsao|infidelidade|recetacao|receptacao|usura|fraude|cartao de pagamento|abuso de cartao|apropriacao/.test(t)) return 'Crimes Contra o Património';
+      if (/ofensa|agressao|homicidio|domestica|maus.?tratos|ameaca|coacao|sequestro|rapto|injuria|difamacao|sexual|violacao|abuso sexual|importunacao|perseguicao|stalking|trafico de pessoas|devassa|gravacoes|fotografias ilicitas|omissao de auxilio|exposicao|abandono|rixa|escravidao|mutilacao|lenocinio|pornografia|aliciamento|violencia/.test(t)) return 'Crimes Contra as Pessoas';
+      return '';
+    }
+    function aplicarSugestaoCrime(titulo) {
+      if (!estAtual || estAtual.tipo !== 'comprovativo' || estAtual.crime) return;
+      const c = sugerirTipoCrime(titulo);
+      if (c) { estAtual.crime = c; estAtual.crimeSugerido = true; }
+    }
     const LEGISLACAO_COMP = ['Lei n.º 112/2009, de 16 de setembro (violência doméstica)'];
     // Caixa de seleção com "Outro (escrever)"
     function preencherSelOutro(selId, inpId, lista, valor, vazio) {
@@ -14172,12 +14187,14 @@
       // Comprovativo: aproveita o estatuto já feito a esta pessoa (mesmos dados e mesma data)
       if (estAtual.tipo === 'comprovativo' && Array.isArray(estatutos)) {
         const ja = estatutos.filter(x => x.tipo !== 'comprovativo' && x.pessoaId === r.id).sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0))[0];
+        if (ja && ja.especial && /dom[eé]stica/i.test(ja.crimeEv || '') && !estAtual.legislacao) estAtual.legislacao = LEGISLACAO_COMP[0];
         if (ja) { estAtual.v = { ...estAtual.v, ...JSON.parse(JSON.stringify(ja.v)) }; estAtual.nuipc = ja.nuipc || estAtual.nuipc; estAtual.data = ja.data || estAtual.data; estAtual.especial = !!ja.especial; estAtual.assinatura = ja.assinatura || estAtual.assinatura; estAtual.assinaturaImg = ja.assinaturaImg || ''; }
       }
       if (registos.some(x => x.id === r.id)) {
         const o = ocorrenciasParaAssociar().find(x => x.chave === chaveOcDoRegisto(r));
         if (o) estAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
       }
+      aplicarSugestaoCrime(r.tituloOcorrencia || (estAtual.ocorrencia && estAtual.ocorrencia.titulo));
     }
 
     // ---------- abrir ----------
@@ -14281,6 +14298,7 @@
       preencherSelOutro('estCrimeEvSel', 'estCrimeEv', CRIMES_EV, e.crimeEv || '');
       preencherSelOutro('estSituacaoSel', 'estSituacao', SITUACOES_EV, e.situacaoEv || '', '— Nenhuma —');
       preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, e.crime || '');
+      mostrarDicaCrime();
       preencherSelOutro('estLegisSel', 'estLegis', LEGISLACAO_COMP, e.legislacao || '', '— Nenhuma —');
       document.querySelectorAll('input[name="estRazao"]').forEach(r => { r.checked = r.value === (e.razao || 'a'); });
       mostrarRazaoComp();
@@ -14313,8 +14331,14 @@
       e.especial = document.getElementById('estEspecial').checked;
       const a = document.querySelector('input[name="estAssin"]:checked');
       e.assinatura = a ? a.value : 'dados';
-      const { nova, ...resto } = e;
+      const { nova, crimeSugerido, ...resto } = e;
       return resto;
+    }
+    function mostrarDicaCrime() {
+      const d = document.getElementById('estCrimeDica');
+      const ok = estAtual && estAtual.crimeSugerido && lerSelOutro('estCrimeSel', 'estCrime') === estAtual.crime;
+      d.textContent = ok ? 'Escolhido pelo título da ocorrência — confirme.' : '';
+      d.style.display = ok ? '' : 'none';
     }
     function mostrarCamposEv() {
       document.getElementById('estCamposEv').style.display = document.getElementById('estEspecial').checked ? '' : 'none';
@@ -14368,6 +14392,10 @@
       estAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
       const n = document.getElementById('estNuipc');
       if (!n.value.trim() && o.nuipc) n.value = o.nuipc;
+      if (estAtual.tipo === 'comprovativo' && !lerSelOutro('estCrimeSel', 'estCrime')) {
+        estAtual.crime = ''; aplicarSugestaoCrime(o.titulo);
+        if (estAtual.crime) { preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, estAtual.crime); mostrarDicaCrime(); }
+      }
       mostrarAssocEstatuto(); mostrarDicaEspecial();
       mostrarToast('Estatuto associado à ocorrência.');
     }
@@ -21191,7 +21219,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 122;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 123;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
