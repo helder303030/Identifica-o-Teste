@@ -17516,13 +17516,18 @@
     }
 
     async function exportarBackup() {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return; }
+      // Notas e folhas de suporte (com as fotografias) também vão na cópia
+      try { await Promise.all([carregarFolhas(), carregarNotas()]); } catch (_) {}
       const dados = {
-        versao: 10,
+        versao: 11,
         exportadoEm: new Date().toISOString(),
         registos,
         cfg,
         ruasLocais,
-        usageCounts
+        usageCounts,
+        notas: Array.isArray(notas) ? notas : [],
+        folhasSuporte: Array.isArray(folhas) ? folhas : []
       };
       // Registos protegidos: o backup também fica protegido (abre com a palavra-passe, mesmo noutro telemóvel)
       let conteudo = dados, protegido = false;
@@ -17596,11 +17601,18 @@
         {
           abrirModalConfirmar(
             'Importar backup',
-            `O backup contém ${obj.registos.length} registo(s). Deseja restaurar estes dados?`,
+            `O backup contém ${obj.registos.length} registo(s)` +
+              (Array.isArray(obj.notas) ? `, ${obj.notas.length} nota(s)` : '') +
+              (Array.isArray(obj.folhasSuporte) ? ` e ${obj.folhasSuporte.length} folha(s) de suporte` : '') +
+              `. Deseja restaurar estes dados?`,
             'Restaurar Backup',
-            () => {
+            async () => {
               registos = obj.registos;
               persistirRegistos();
+              // Cópias antigas (sem notas/folhas) não apagam as notas e folhas que já existem
+              if (Array.isArray(obj.notas)) { notas = obj.notas; await gravarNotas(); }
+              if (Array.isArray(obj.folhasSuporte)) { folhas = obj.folhasSuporte; await gravarFolhas(); }
+              try { renderizarFerramentas(); renderizarNotasLista(); } catch (_) {}
               if (obj.cfg) {
                 cfg = obj.cfg;
                 if (!cfg.cabecalho) cfg.cabecalho = { instituicao: '', divEsquadra: '', agenteMat: '' };
@@ -19674,7 +19686,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 114;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 115;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
