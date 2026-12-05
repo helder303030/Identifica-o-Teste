@@ -1852,6 +1852,10 @@
     /* Câmara com moldura para enquadrar o cartão */
     .cam-ecra { position: fixed; inset: 0; z-index: 3000; background: #000; display: none; flex-direction: column; }
     .cam-ecra.open { display: flex; }
+    .btn-mat-cam { flex: 0 0 auto; width: 44px; height: 40px; border-radius: 10px; border: 1px solid #93c5fd; background: #eff6ff; font-size: 1.2rem; cursor: pointer; padding: 0; }
+    .mat-resultado { position: absolute; left: 16px; right: 16px; bottom: 16px; background: #fff; border-radius: 14px; padding: 14px; text-align: center; display: none; }
+    .mat-resultado.open { display: block; }
+    .mat-placa { display: inline-block; font: 800 1.9rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 3px; border: 3px solid #0f172a; border-left: 18px solid #1d4ed8; border-radius: 8px; padding: 4px 14px; margin: 6px 0 12px; color: #0f172a; background: #fff; }
     .cam-zona { position: relative; flex: 1; overflow: hidden; }
     .cam-zona video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cam-moldura { position: absolute; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); pointer-events: none; }
@@ -2947,7 +2951,10 @@
           </div>
           <div class="field" data-cfg-field="matricula">
             <label for="matricula" data-label-key="matricula">Matrícula / License Plate</label>
-            <input type="text" id="matricula" placeholder="AA-00-BB" oninput="formatarMatricula(); aoMudarMatricula()" />
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="text" id="matricula" placeholder="AA-00-BB" oninput="formatarMatricula(); aoMudarMatricula()" style="flex:1; min-width:0;" />
+              <button type="button" class="btn-mat-cam" onclick="abrirLeitorMatricula()" title="Ler a matrícula com a câmara" aria-label="Ler a matrícula com a câmara">📷</button>
+            </div>
           </div>
         </div>
 
@@ -4617,6 +4624,33 @@
       <button type="button" class="cam-btn" id="camLanterna" onclick="alternarLanterna()" style="visibility:hidden">🔦 Luz</button>
     </div>
   </div>
+
+  <!-- LER MATRÍCULA COM A CÂMARA -->
+  <div id="matEcra" class="cam-ecra" role="dialog" aria-label="Ler matrícula">
+    <div class="cam-zona" id="matZona">
+      <video id="matVideo" playsinline muted autoplay></video>
+      <div class="cam-moldura" id="matMoldura">
+        <span class="cam-canto tl"></span><span class="cam-canto tr"></span><span class="cam-canto bl"></span><span class="cam-canto br"></span>
+      </div>
+      <div class="cam-texto" id="matTextoTopo">Aponte para a <u>matrícula</u> e encha o retângulo</div>
+      <div class="cam-texto" id="matTextoBaixo"><small id="matEstado">A preparar o leitor…</small></div>
+      <div class="mat-resultado" id="matResultado">
+        <div style="font-weight:700; color:#334155;">Matrícula lida:</div>
+        <div class="mat-placa" id="matPlaca"></div>
+        <div style="font-size:0.8rem; color:#64748b; margin-bottom:10px;">Confirme se está certa antes de usar.</div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" style="flex:1; background:#64748b;" onclick="repetirLeituraMatricula()">↻ Ler outra vez</button>
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="usarMatriculaLida()">✔️ Usar</button>
+        </div>
+      </div>
+    </div>
+    <div class="cam-barra">
+      <button type="button" class="cam-btn" onclick="fecharLeitorMatricula()">✕ Cancelar</button>
+      <button type="button" class="cam-btn" onclick="document.getElementById('matFotoInput').click()">🖼️ Fotografia</button>
+      <button type="button" class="cam-btn" id="matLanterna" onclick="alternarLanternaMatricula()" style="visibility:hidden">🔦 Luz</button>
+    </div>
+  </div>
+  <input type="file" id="matFotoInput" accept="image/*" capture="environment" style="display:none" onchange="aoEscolherFotoMatricula(event)" />
 
   <!-- MODAL LEITOR DE DOCUMENTOS (CÂMARA / FOTOGRAFIA) -->
   <div id="modalLeitorDoc" class="modal-bg">
@@ -14403,6 +14437,225 @@
       ]);
     }
 
+    // ==================== LER MATRÍCULA COM A CÂMARA ====================
+    // Lê a matrícula no próprio telemóvel (mesmo leitor de texto dos documentos), sem enviar imagens.
+    // Matrículas portuguesas: AA-00-AA, 00-AA-00, 00-00-AA, AA-00-00. Só aceita quando lê igual 2 vezes.
+    let matStream = null, matAtivo = false, matLida = '', matUltima = '', matLanternaLigada = false, matOcupado = false;
+    const PROPORCAO_MOLDURA_MAT = 3.4;
+    const MAT_LETRA = { '0': 'O', '1': 'I', '2': 'Z', '5': 'S', '8': 'B', '6': 'G', '4': 'A', '7': 'T' };
+    const MAT_NUM = { 'O': '0', 'Q': '0', 'D': '0', 'U': '0', 'I': '1', 'L': '1', 'T': '7', 'Z': '2', 'S': '5', 'B': '8', 'G': '6', 'A': '4' };
+    const MAT_PADROES = ['LLNNLL', 'NNLLNN', 'NNNNLL', 'LLNNNN'];
+
+    // Procura no texto lido uma matrícula portuguesa (corrige O/0, I/1, S/5… conforme a posição)
+    function lerMatPTDaCamara(texto) {
+      const cands = [];
+      const ajustar = (b, custoBase) => MAT_PADROES.forEach((pad, pi) => {
+        let r = '', trocas = 0;
+        for (let k = 0; k < 6; k++) {
+          const c = b[k];
+          if (pad[k] === 'L') { if (/[A-Z]/.test(c)) r += c; else if (MAT_LETRA[c]) { r += MAT_LETRA[c]; trocas++; } else return; }
+          else { if (/[0-9]/.test(c)) r += c; else if (MAT_NUM[c]) { r += MAT_NUM[c]; trocas++; } else return; }
+        }
+        cands.push({ m: r.match(/.{2}/g).join('-'), pont: custoBase + trocas * 2 + (pi === 0 ? 0 : 0.3) });
+      });
+      String(texto || '').toUpperCase().split(/\n+/).forEach(l => {
+        // 1) Pelos grupos separados (hífen/espaço): 3 grupos de 2 (um grupo de 3 perde um carácter a mais)
+        const toks = l.split(/[^A-Z0-9]+/).filter(Boolean);
+        for (let i = 0; i + 3 <= toks.length; i++) {
+          const g = toks.slice(i, i + 3);
+          if (!g.every(t => t.length === 2 || t.length === 3)) continue;
+          const opcoes = g.map(t => t.length === 2 ? [[t, 0]] : [[t.slice(1), 1.5], [t.slice(0, 2), 1.5], [t[0] + t[2], 1.5]]);
+          opcoes[0].forEach(([a, ca]) => opcoes[1].forEach(([b, cb]) => opcoes[2].forEach(([c, cc]) => ajustar(a + b + c, ca + cb + cc))));
+        }
+        // 2) Texto corrido (sem separadores lidos): janelas de 6 caracteres
+        const limpo = l.replace(/[^A-Z0-9]/g, '');
+        const temSep = toks.length > 1;
+        for (let i = 0; i + 6 <= limpo.length; i++) ajustar(limpo.slice(i, i + 6), (temSep ? 2 : 0) + (limpo.length - 6) * 0.1);
+      });
+      if (!cands.length) return '';
+      cands.sort((a, b) => a.pont - b.pont);
+      return cands[0].pont <= 4 ? cands[0].m : '';
+    }
+
+    function lerMatEstrDaCamara(texto) {
+      const linhas = String(texto || '').toUpperCase().split(/\n+/).map(l => l.replace(/[^A-Z0-9 \-]/g, '').trim()).filter(l => l.replace(/[^A-Z0-9]/g, '').length >= 4);
+      linhas.sort((a, b) => b.replace(/[^A-Z0-9]/g, '').length - a.replace(/[^A-Z0-9]/g, '').length);
+      return (linhas[0] || '').slice(0, 12);
+    }
+
+    // Prepara a imagem: cinzento, contraste, limiar (Otsu) e tamanho próprio para o leitor
+    function prepararImagemMatricula(fonte, sx, sy, sw, sh) {
+      const esc = Math.min(3, 1100 / sw);
+      const c = document.createElement('canvas');
+      c.width = Math.round(sw * esc); c.height = Math.round(sh * esc);
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(fonte, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      const img = g.getImageData(0, 0, c.width, c.height), d = img.data, n = c.width * c.height;
+      const cinz = new Uint8ClampedArray(n), hist = new Array(256).fill(0);
+      for (let i = 0; i < n; i++) { const v = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) | 0; cinz[i] = v; hist[v]++; }
+      let soma = 0; for (let t = 0; t < 256; t++) soma += t * hist[t];
+      let sB = 0, wB = 0, melhor = 0, limiar = 127;
+      for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += t * hist[t]; const mB = sB / wB, mF = (soma - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > melhor) { melhor = v; limiar = t; } }
+      for (let i = 0; i < n; i++) { const v = cinz[i] > limiar ? 255 : 0; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+      g.putImageData(img, 0, 0);
+      return c;
+    }
+
+    async function lerTextoMatricula(canvas) {
+      const w = await obterWorkerOCR();
+      await w.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ' });
+      try {
+        let { data } = await w.recognize(canvas);
+        if (!/[A-Z0-9]{2}.*[A-Z0-9]{2}.*[A-Z0-9]{2}/.test(data.text || '')) {
+          await w.setParameters({ tessedit_pageseg_mode: '7' });
+          ({ data } = await w.recognize(canvas));
+        }
+        return data.text || '';
+      }
+      finally { try { await w.setParameters({ tessedit_char_whitelist: '', tessedit_pageseg_mode: '6' }); } catch (_) {} }
+    }
+
+    function matEstrangeira() { return (document.getElementById('tipoMatricula') || {}).value === 'ESTRANGEIRA'; }
+    function matDoTextoCamara(t) { return matEstrangeira() ? lerMatEstrDaCamara(t) : lerMatPTDaCamara(t); }
+
+    async function abrirLeitorMatricula() {
+      if (leituraOcupada) { mostrarToast('Aguarde: o leitor de documentos está ocupado.'); return; }
+      matLida = ''; matUltima = '';
+      document.getElementById('matResultado').classList.remove('open');
+      document.getElementById('matTextoTopo').innerHTML = 'Aponte para a <u>matrícula</u> e encha o retângulo';
+      document.getElementById('matEstado').textContent = 'A preparar o leitor…';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { document.getElementById('matFotoInput').click(); return; }
+      try {
+        matStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      } catch (e) { matStream = null; document.getElementById('matFotoInput').click(); return; }
+      const video = document.getElementById('matVideo');
+      video.srcObject = matStream;
+      document.getElementById('matEcra').classList.add('open');
+      try { await video.play(); } catch (_) {}
+      const pista = matStream.getVideoTracks()[0];
+      try {
+        const cap = pista.getCapabilities ? pista.getCapabilities() : {};
+        if (cap.focusMode && cap.focusMode.includes('continuous')) await pista.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        document.getElementById('matLanterna').style.visibility = cap.torch ? 'visible' : 'hidden';
+      } catch (_) {}
+      matLanternaLigada = false;
+      posicionarMolduraMatricula();
+      window.addEventListener('resize', posicionarMolduraMatricula);
+      video.addEventListener('loadedmetadata', posicionarMolduraMatricula, { once: true });
+      try { await obterWorkerOCR(); } catch (e) { document.getElementById('matEstado').textContent = e.message || 'Não foi possível carregar o leitor.'; return; }
+      matAtivo = true;
+      cicloLeituraMatricula();
+    }
+
+    function posicionarMolduraMatricula() {
+      const zona = document.getElementById('matZona'), m = document.getElementById('matMoldura');
+      const cw = zona.clientWidth, ch = zona.clientHeight;
+      if (!cw || !ch) return;
+      const w = cw * 0.88, h = w / PROPORCAO_MOLDURA_MAT, x = (cw - w) / 2, y = (ch - h) / 2 - ch * 0.06;
+      Object.assign(m.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      document.getElementById('matTextoTopo').style.top = Math.max(12, y - 40) + 'px';
+      document.getElementById('matTextoBaixo').style.top = (y + h + 14) + 'px';
+    }
+
+    // Zona do retângulo nas coordenadas do vídeo (o vídeo está em "cover")
+    function zonaMolduraMatricula(video) {
+      const zona = document.getElementById('matZona'), m = document.getElementById('matMoldura');
+      const vw = video.videoWidth, vh = video.videoHeight, cw = zona.clientWidth, ch = zona.clientHeight;
+      const esc = Math.max(cw / vw, ch / vh), ox = (cw - vw * esc) / 2, oy = (ch - vh * esc) / 2;
+      const x = (m.offsetLeft - ox) / esc, y = (m.offsetTop - oy) / esc, w = m.offsetWidth / esc, h = m.offsetHeight / esc;
+      const sx = Math.max(0, x), sy = Math.max(0, y);
+      return [sx, sy, Math.min(vw - sx, w), Math.min(vh - sy, h)];
+    }
+
+    async function cicloLeituraMatricula() {
+      const video = document.getElementById('matVideo');
+      while (matAtivo) {
+        if (!video.videoWidth || matOcupado) { await new Promise(r => setTimeout(r, 300)); continue; }
+        matOcupado = true;
+        try {
+          document.getElementById('matEstado').textContent = 'A procurar a matrícula…';
+          const [sx, sy, sw, sh] = zonaMolduraMatricula(video);
+          const txt = await lerTextoMatricula(prepararImagemMatricula(video, sx, sy, sw, sh));
+          if (!matAtivo) break;
+          const m = matDoTextoCamara(txt);
+          if (m && m === matUltima) { mostrarMatriculaLida(m); break; }
+          matUltima = m;
+          document.getElementById('matEstado').textContent = m ? `A confirmar ${m}…` : 'Aproxime e alinhe a matrícula no retângulo · boa luz';
+        } catch (e) { console.warn('Leitura da matrícula', e); }
+        finally { matOcupado = false; }
+        await new Promise(r => setTimeout(r, 150));
+      }
+    }
+
+    function mostrarMatriculaLida(m) {
+      matAtivo = false; matLida = m;
+      document.getElementById('matPlaca').textContent = m;
+      document.getElementById('matEstado').textContent = 'Matrícula encontrada.';
+      document.getElementById('matResultado').classList.add('open');
+      try { navigator.vibrate && navigator.vibrate(80); } catch (_) {}
+    }
+
+    function repetirLeituraMatricula() {
+      document.getElementById('matResultado').classList.remove('open');
+      matLida = ''; matUltima = '';
+      if (matStream) { matAtivo = true; cicloLeituraMatricula(); }
+      else { fecharLeitorMatricula(); document.getElementById('matFotoInput').click(); }
+    }
+
+    function usarMatriculaLida() {
+      const m = matLida;
+      fecharLeitorMatricula();
+      if (!m) return;
+      const el = document.getElementById('matricula');
+      el.value = m;
+      formatarMatricula();
+      try { aoMudarMatricula(); } catch (_) {}
+      try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
+      mostrarToast('Matrícula preenchida: ' + el.value);
+    }
+
+    function fecharLeitorMatricula() {
+      matAtivo = false;
+      window.removeEventListener('resize', posicionarMolduraMatricula);
+      if (matStream) { matStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); matStream = null; }
+      const v = document.getElementById('matVideo'); if (v) v.srcObject = null;
+      document.getElementById('matEcra').classList.remove('open');
+      document.getElementById('matResultado').classList.remove('open');
+    }
+
+    async function alternarLanternaMatricula() {
+      if (!matStream) return;
+      try { matLanternaLigada = !matLanternaLigada; await matStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: matLanternaLigada }] }); } catch (_) {}
+    }
+
+    // Sem câmara ao vivo: ler a partir de uma fotografia (tenta a imagem inteira e faixas horizontais)
+    async function aoEscolherFotoMatricula(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      mostrarToast('A ler a matrícula…');
+      try {
+        const bmp = await createImageBitmap(f);
+        const W = bmp.width, H = bmp.height;
+        const zonas = [[0, 0, W, H]];
+        for (let i = 0; i < 5; i++) zonas.push([0, H * i / 6, W, H / 3]);
+        let m = '';
+        for (const [x, y, w, h] of zonas) {
+          const esc = Math.min(1, 1600 / w);
+          const c = document.createElement('canvas'); c.width = w * esc; c.height = h * esc;
+          c.getContext('2d').drawImage(bmp, x, y, w, h, 0, 0, c.width, c.height);
+          m = matDoTextoCamara(await lerTextoMatricula(prepararImagemMatricula(c, 0, 0, c.width, c.height)));
+          if (m) break;
+        }
+        if (!m) { mostrarToast('Não consegui ler a matrícula. Tente mais perto e com boa luz.'); return; }
+        if (!document.getElementById('matEcra').classList.contains('open')) {
+          document.getElementById('matEcra').classList.add('open');
+          document.getElementById('matTextoTopo').textContent = '';
+        }
+        mostrarMatriculaLida(m);
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível ler a fotografia.'); }
+    }
+
     // ==================== COMUNICAÇÃO DE ACIDENTE DE TRABALHO (ACT) ====================
     // Uma comunicação por sinistrado (vítima ou lesado/ofendido) em ocorrências de "Acidente de Trabalho".
     // Fica gravada no registo da pessoa (r.act). Centros locais da ACT pelo concelho do acidente
@@ -22893,7 +23146,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 155;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 156;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

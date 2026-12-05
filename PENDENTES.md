@@ -12,11 +12,9 @@ Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
 5. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições.
 6. **Tornar o repositório privado** — GitHub → Settings → Change visibility → Make private (feito pelo dono).
 
-7. **Ler a matrícula com a câmara** nos veículos (preencher a matrícula sozinho; marca/modelo/cor a estudar).
-
 ## Mais técnico, para mais tarde
-8. Dividir o código em ficheiros mais pequenos.
-9. Testes automáticos.
+7. Dividir o código em ficheiros mais pequenos.
+8. Testes automáticos.
 
 ## Regras a lembrar
 - Modelos e capturas de ecrã sempre em branco ou com dados inventados.
