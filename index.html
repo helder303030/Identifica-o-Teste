@@ -351,7 +351,30 @@
     .btn-act-form { --form-cor:#b45309; --form-vivo:#d97706; }
     .btn-rvd-form { --form-cor:#0f766e; --form-vivo:#ea580c; }
     .btn-rvd-form.feito { animation: none; background: #f0fdfa !important; color: #0f766e !important; border: 1.5px solid #5eead4; box-shadow: none; }
-    .rvd-card { max-width: 640px; width: 100%; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+    .rvd-card { max-width: 640px; width: 100%; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .rvd-rodape { display: grid; grid-template-columns: 0.55fr 1.5fr 1.1fr 0.55fr; gap: 6px; margin-top: 6px; flex-shrink: 0; }
+    .rvd-rodape .btn { margin: 0; padding-left: 4px; padding-right: 4px; }
+    .rvd-mais-fundo { position: absolute; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: flex-end; z-index: 5; border-radius: inherit; }
+    .rvd-mais-fundo.open { display: flex; }
+    .rvd-mais { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(15,23,42,0.2); max-height: 80%; overflow-y: auto; }
+    .rvd-mais .rvd-mais-info { font-size: 0.76rem; color: #475569; margin: 0 2px 8px; line-height: 1.35; }
+    .rvd-mais button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 6px; font-weight: 700; font-size: 0.9rem; color: #0f172a; cursor: pointer; }
+    .rvd-mais button.perigo { color: #b91c1c; background: #fef2f2; }
+    .rvd-mais button.fechar { background: #e2e8f0; justify-content: center; }
+    @media (max-width: 640px) {
+      #modalRvd { padding: 0; }
+      #modalRvd .rvd-card { max-height: none; height: 100vh; height: 100dvh; border-radius: 0; border: 0; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+      #modalRvd .rvd-topo h3 { font-size: 1rem; }
+      #modalRvd .rvd-topo h3 small { display: none; }
+      #modalRvd .rvd-topo .btn { padding: 4px 10px; min-height: 0; }
+      #modalRvd #rvdInfo { display: none; }
+      #modalRvd .rvd-vitima-topo { font-size: 0.76rem; padding: 3px 8px; margin: 3px 0; }
+      #modalRvd .rvd-vitima-topo span { font-size: 0.7rem; }
+      #modalRvd .rvd-passo { padding: 3px 2px; font-size: 0.74rem; }
+      #modalRvd .rvd-estado { padding: 4px 8px; font-size: 0.76rem; margin-bottom: 4px; }
+      #modalRvd .rvd-estado .btn { padding: 4px 10px; min-height: 0; font-size: 0.74rem; }
+      #modalRvd .rvd-mais-fundo { border-radius: 0; }
+    }
     .rvd-topo { display: flex; align-items: center; gap: 8px; }
     .rvd-acoes { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin-top: 6px; }
     .rvd-acoes2 { display: flex; gap: 6px; margin-top: 6px; }
@@ -4736,19 +4759,16 @@
       <div id="rvdPassos" class="rvd-passos"></div>
       <div id="rvdEstado" class="rvd-estado"></div>
       <div id="rvdCorpo" class="rvd-corpo"></div>
-      <div class="grid-2" style="margin-top:6px;">
-        <button type="button" id="rvdAnterior" class="btn btn-neutral btn-sm" onclick="passoRvd(-1)">⬅ Anterior</button>
+      <div class="rvd-rodape">
+        <button type="button" id="rvdAnterior" class="btn btn-neutral btn-sm" onclick="passoRvd(-1)" aria-label="Anterior">⬅</button>
         <button type="button" id="rvdSeguinte" class="btn btn-primary btn-sm" style="background:#0f766e; border-color:#0f766e;" onclick="passoRvd(1)">Seguinte ➜</button>
-      </div>
-      <div class="rvd-acoes">
         <button type="button" id="btnRvdGravar" class="btn btn-primary btn-sm" style="background:#0f766e; border-color:#0f766e;" onclick="gravarRvd()">💾 Gravar</button>
-        <button type="button" class="btn btn-neutral btn-sm" onclick="pdfRvdModal('share')">📤 Partilhar</button>
-        <button type="button" class="btn btn-neutral btn-sm" onclick="pdfRvdModal('download')">📄 Gerar PDF</button>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="abrirMaisRvd()" aria-label="Mais ações" title="Partilhar, PDF, associar…">⋯</button>
       </div>
-      <button type="button" id="btnRvdAssociar" class="btn btn-neutral btn-sm" style="margin-top:6px; display:none;" onclick="associarRvd()">🔗 Associar a uma vítima registada</button>
-      <div class="rvd-acoes2">
-        <button type="button" id="btnRvdDesassociar" class="btn btn-neutral btn-sm" style="display:none;" onclick="desassociarRvd()">✂️ Desassociar</button>
-        <button type="button" id="btnRvdApagar" class="btn btn-neutral btn-sm" style="color:#b91c1c; display:none;" onclick="apagarRvd()">🗑️ Apagar ficha</button>
+      <!-- usados só para saber o que mostrar no menu ⋯ -->
+      <span id="btnRvdAssociar" hidden></span><span id="btnRvdDesassociar" hidden></span><span id="btnRvdApagar" hidden></span>
+      <div id="rvdMaisFundo" class="rvd-mais-fundo" onclick="if (event.target === this) fecharMaisRvd()">
+        <div class="rvd-mais" id="rvdMais"></div>
       </div>
     </div>
   </div>
@@ -15705,7 +15725,6 @@
         </div>
         <div class="rvd-sec"><div class="rvd-sec-tit">🙍 Vítima</div>
           ${vits.length && !(rvdAlvo && rvdAlvo.tipo === 'solta') ? `<div class="rvd-dica">Puxar de uma vítima registada: ${vits.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('vit', ${x.id})">${escaparHtml(x.nome || '(sem nome)')}</button>`).join(' ')}</div>` : ''}
-          ${temPessoaRvd(a.vit) ? `<button type="button" class="rvd-chip rvd-chip-limpar" onclick="limparPessoaRvd('vit')">🗑️ Limpar dados da vítima</button>` : ''}
           ${blocoPessoaRvd('vit')}
           ${campoRvd('Relação da vítima com a pessoa denunciada <span class="rvd-opc">(a vítima é … da pessoa denunciada)</span>', botoesRvd('vit.rel', RVD_RELACOES, a.vit.rel) + (a.vit.rel === 'Outra' ? inputRvd('vit.relOutra', a.vit.relOutra, 'Qual? (ex.: Irmã/o)') : ''), 'vit.rel')}
         </div>
@@ -15720,7 +15739,6 @@
           ${!dens.length && rvdAlvo && rvdAlvo.tipo !== 'solta' ? '<div class="rvd-conselho">💡 <b>Conselho:</b> registe primeiro o/a suspeito/a nesta ocorrência (➕ Associar → 👤 Pessoa, qualidade Suspeito). Assim os dados da pessoa denunciada ficam preenchidos sozinhos.</div>' : ''}
           ${a.den.registoId && dens.some(x => x.id === a.den.registoId) ? '<div class="rvd-dica" style="color:#15803d;">✓ Preenchido com a pessoa registada na ocorrência.' + (a.den.sexo ? '' : ' Falta só escolher o sexo.') + '</div>' : ''}
           ${dens.length ? `<div class="rvd-dica">Puxar da ocorrência: ${dens.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('den', ${x.id})">${escaparHtml(x.nome || '(sem nome)')} <small>${escaparHtml(x.qualidade || '')}</small></button>`).join(' ')}</div>` : ''}
-          ${temPessoaRvd(a.den) ? `<button type="button" class="rvd-chip rvd-chip-limpar" onclick="limparPessoaRvd('den')">🗑️ Limpar dados da pessoa denunciada</button>` : ''}
           ${blocoPessoaRvd('den')}
         </div>
         <div class="rvd-sec"><div class="rvd-sec-tit">📝 Outras informações</div>
@@ -16015,12 +16033,61 @@
     }
     function puxarPessoaRvd(quem, id) {
       const p = registos.find(x => x.id === id); if (!p) return;
-      rvdA[quem] = { ...rvdA[quem], ...pessoaParaRvd(p, rvdA.data) };
+      if (quem === 'den') {
+        const fixo = suspeitoFixoRvd(rvdAlvo);
+        if (fixo && fixo.suspeito.id !== id) { mostrarAvisoCentral('👤', 'O suspeito tem de ser o mesmo', [`Nesta ocorrência o suspeito das outras fichas é ${fixo.suspeito.nome || '(sem nome)'}.`, 'Em Violência Doméstica o suspeito é o mesmo em todas as fichas da mesma ocorrência. Outro suspeito é um processo independente.'], { tipo: 'erro' }); return; }
+      }
+      const atual = rvdA[quem] || {};
+      // outra pessoa: começa do zero (não fica o sexo da anterior); a relação da vítima mantém-se
+      const base = atual.registoId === id ? atual : (quem === 'vit' ? { rel: atual.rel || '', relOutra: atual.relOutra || '' } : {});
+      rvdA[quem] = { ...base, ...pessoaParaRvd(p, rvdA.data) };
       if (quem === 'vit') { if (!rvdA.nuipc) rvdA.nuipc = p.nuipc || ''; if (!rvdA.npp) rvdA.npp = p.npp || ''; }
       renderizarRvd();
       mostrarToast(`Dados de ${p.nome || 'pessoa'} preenchidos. Escolha o sexo${quem === 'vit' ? ' e a relação' : ''}.`);
     }
 
+    // ---------- menu ⋯ (todas as ações da ficha) ----------
+    function abrirMaisRvd() {
+      if (!rvdA || !rvdAlvo) return;
+      const t = rvdAlvo.tipo, gravada = !!(rvdA.atualizado);
+      const den = rvdA.den || {};
+      const it = [];
+      it.push(['📤 Partilhar PDF', "fecharMaisRvd(); pdfRvdModal('share')"]);
+      it.push(['📄 Gerar PDF', "fecharMaisRvd(); pdfRvdModal('download')"]);
+      if (t === 'solta') it.push(['🔗 Associar a uma vítima registada', 'fecharMaisRvd(); associarRvd()']);
+      if ((t === 'registo' || t === 'atual') && gravada) it.push(['✂️ Desassociar da vítima', 'fecharMaisRvd(); desassociarRvd()']);
+      if (t === 'solta' && temPessoaRvd(rvdA.vit)) it.push(['🧹 Limpar dados da vítima', "fecharMaisRvd(); limparPessoaRvd('vit')"]);
+      it.push([den.nome ? '👤 Trocar o suspeito (pessoa denunciada)' : '👤 Associar suspeito (pessoa denunciada)', 'fecharMaisRvd(); associarSuspeitoRvd()']);
+      if (temPessoaRvd(den)) it.push(['✂️ Desassociar suspeito', "fecharMaisRvd(); limparPessoaRvd('den')"]);
+      if (gravada && (t !== 'solta' || rvdAlvo.soltaId)) it.push(['🗑️ Apagar ficha', 'fecharMaisRvd(); apagarRvd()', 'perigo']);
+      document.getElementById('rvdMais').innerHTML = `<div class="rvd-mais-info">${escaparHtml(document.getElementById('rvdInfo').textContent || '')}</div>`
+        + it.map(([txt, fn, cls]) => `<button type="button" class="${cls || ''}" onclick="${fn}">${txt}</button>`).join('')
+        + '<button type="button" class="fechar" onclick="fecharMaisRvd()">Fechar</button>';
+      document.getElementById('rvdMaisFundo').classList.add('open');
+    }
+    function fecharMaisRvd() { const f = document.getElementById('rvdMaisFundo'); if (f) f.classList.remove('open'); }
+    // Suspeito: primeiro os da mesma ocorrência, depois os outros suspeitos registados
+    // Na mesma ocorrência o suspeito é sempre o mesmo em todas as fichas (uma ficha por vítima)
+    function suspeitoFixoRvd(alvo) {
+      const o = outrasRvdDoGrupo(alvo).find(x => x.rvdR.den && x.rvdR.den.registoId && registos.some(y => y.id === x.rvdR.den.registoId));
+      return o ? { suspeito: registos.find(y => y.id === o.rvdR.den.registoId), vitima: o } : null;
+    }
+    function associarSuspeitoRvd() {
+      const fixo = suspeitoFixoRvd(rvdAlvo);
+      if (fixo) {
+        const sp = fixo.suspeito;
+        if ((rvdA.den || {}).registoId === sp.id) { mostrarAvisoCentral('👤', 'Suspeito já associado', [`${sp.nome || 'O suspeito'} já é a pessoa denunciada desta ficha.`, 'Em Violência Doméstica, na mesma ocorrência, o suspeito é o mesmo em todas as fichas.'], { tipo: 'info' }); return; }
+        mostrarEscolhaRvd('👤 Suspeito desta ocorrência', [{ acao: `puxarPessoaRvd('den', ${sp.id})`, nome: sp.nome || '(sem nome)', sub: `${sp.qualidade || ''} · já é o suspeito na ficha de ${fixo.vitima.nome || 'outra vítima'}` }],
+          'Nesta ocorrência a ficha RVD-1L de outra vítima já tem suspeito. Em Violência Doméstica o suspeito é o mesmo em todas as fichas da ocorrência (uma ficha por vítima).');
+        return;
+      }
+      const daOc = denunciadosPossiveisRvd(rvdAlvo);
+      const outros = registos.filter(x => x.qualidade === 'Suspeito' && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && !daOc.some(y => y.id === x.id)).slice(0, 40);
+      const lista = daOc.concat(outros);
+      if (!lista.length) { mostrarAvisoCentral('👤', 'Sem suspeitos registados', ['Registe o suspeito (👤 Pessoa, qualidade Suspeito) ou escreva os dados da pessoa denunciada à mão.'], { tipo: 'info' }); return; }
+      mostrarEscolhaRvd('👤 Quem é a pessoa denunciada?', lista.map(x => ({ acao: `puxarPessoaRvd('den', ${x.id})`, nome: x.nome || '(sem nome)', sub: `${x.qualidade || ''} · ${x.tituloOcorrencia || ''}${daOc.includes(x) ? ' · desta ocorrência' : ''} · ${x.dataPT || ''}` })),
+        'Os dados do suspeito passam para a ficha (nome, idade, documento). O sexo escolhe-se na ficha.');
+    }
     // Enganou-se a puxar? Limpa os dados da pessoa (a relação e o resto da ficha ficam)
     function temPessoaRvd(o) { return !!o && ['nome', 'idade', 'numDoc', 'sexo', 'doc'].some(k => o[k] && String(o[k]).trim()); }
     function limparPessoaRvd(quem) {
@@ -16121,10 +16188,10 @@
     }
     // Desassociar: tira a ficha da vítima mas deixa-a aberta (para gerar o PDF ou associar a outra vítima)
     function desassociarRvd() {
-      if (!rvdAlvo || rvdAlvo.tipo !== 'registo') return;
+      if (!rvdAlvo || (rvdAlvo.tipo !== 'registo' && rvdAlvo.tipo !== 'atual')) return;
       abrirModalConfirmar('Desassociar a ficha RVD-1L', 'A ficha deixa de estar ligada a esta vítima e fica gravada à parte no separador 📋 Fichas (pode associá-la a outra vítima).', 'Desassociar', () => {
-        const r = registos.find(x => x.id === rvdAlvo.id);
-        if (r) { delete r.rvdR; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); }
+        if (rvdAlvo.tipo === 'atual') { rvdPendente = null; try { guardarContexto(); guardarRascunhoAgora(); } catch (e) {} }
+        else { const r = registos.find(x => x.id === rvdAlvo.id); if (r) { delete r.rvdR; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } }
         rvdAlvo = { tipo: 'solta', dados: rvdA };
         guardarFichaSolta('rvd', rvdAlvo, JSON.parse(JSON.stringify(rvdA)));
         document.getElementById('rvdInfo').textContent = 'Ficha desassociada (sem vítima): fica gravada no separador 📋 Fichas. Pode associar a outra vítima.';
@@ -16152,6 +16219,14 @@
         } catch (e) { console.warn(e); }
         rvdAlvo = { tipo: 'registo', id };
         if (sid) removerFichaSolta(sid);
+        try {
+          const fixo = suspeitoFixoRvd(rvdAlvo);
+          if (fixo && (rvdA.den || {}).registoId !== fixo.suspeito.id) {
+            const antes = (rvdA.den || {}).nome;
+            rvdA.den = { ...rvdA.den, ...pessoaParaRvd(fixo.suspeito, rvdA.data) };
+            if (antes && antes !== fixo.suspeito.nome) setTimeout(() => mostrarAvisoCentral('👤', 'Suspeito trocado', [`Nesta ocorrência o suspeito das outras fichas é ${fixo.suspeito.nome || '(sem nome)'}.`, 'Em Violência Doméstica o suspeito é o mesmo em todas as fichas da ocorrência, por isso a pessoa denunciada foi trocada. Confirme o sexo.'], { tipo: 'info' }), 400);
+          }
+        } catch (e) { console.warn(e); }
         lembrarAvaliadorRvd(rvdA);
         guardarRvdNoAlvo(rvdA);
         abrirRvd({ tipo: 'registo', id });
@@ -25203,7 +25278,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 179;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 180;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
