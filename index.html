@@ -3011,6 +3011,7 @@
           <input type="email" id="email" autocomplete="off" placeholder="Email (opcional)" />
         </div>
       </div>
+      <div id="listaEmailsExtra"></div>
     </div>
 
     <!-- Tutor / Detentor (só animal) -->
@@ -10018,7 +10019,7 @@
       formatarCP('morCP');
       const cts = (Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
       renderizarContactosDinamicos(cts.length ? cts : ['']);
-      document.getElementById('email').value = r.email || '';
+      limparEmailsExtra(); document.getElementById('email').value = r.email || ''; distribuirEmails();
       avaliarCoresObrigatorios();
       mostrarToast('Dados da pessoa preenchidos. Confirme se continuam atuais.', 4000);
     }
@@ -10050,7 +10051,7 @@
       formatarCP('morCP');
       const cts = (Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
       renderizarContactosDinamicos(cts.length ? cts : ['']);
-      document.getElementById('email').value = r.email || '';
+      limparEmailsExtra(); document.getElementById('email').value = r.email || ''; distribuirEmails();
       ['passoSicae', 'passoRacius'].forEach(id => document.getElementById(id).classList.add('feito'));
       document.getElementById('nipcConsultaInfo').textContent = `✓ Dados de ${r.nome || 'empresa'} preenchidos a partir de um registo gravado. Confirme se continuam atuais.`;
       avaliarCoresObrigatorios();
@@ -10431,16 +10432,44 @@
 
     // ＋ no canto do quadro dos Contactos: pergunta se é telefone ou email
     let emailPedido = false;
+    // Emails extra: guardados juntos no campo email, separados por "; "
+    function adicionarCampoEmail(valor = '', focar = true) {
+      const box = document.getElementById('listaEmailsExtra');
+      if (!box) return null;
+      const d = document.createElement('div');
+      d.className = 'field contacto-linha';
+      d.innerHTML = '<div class="contact-inline-box"><span class="contacto-ic" aria-hidden="true">✉️</span><input type="email" class="email-extra" autocomplete="off" placeholder="Outro email" aria-label="Outro email" /><button type="button" class="btn-remove-contact" aria-label="Remover email" title="Remover email">×</button></div>';
+      d.querySelector('input').value = valor;
+      d.querySelector('button').onclick = () => { d.remove(); try { agendarRascunho(); } catch (_) {} };
+      box.appendChild(d);
+      const inp = d.querySelector('input');
+      if (focar) { inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return inp;
+    }
+    function valorEmails() {
+      const e = document.getElementById('email');
+      const extras = [...document.querySelectorAll('#listaEmailsExtra .email-extra')].map(i => i.value);
+      return [e ? e.value : '', ...extras].map(v => String(v || '').trim()).filter(Boolean).join('; ');
+    }
+    function distribuirEmails() {
+      const e = document.getElementById('email');
+      if (!e || document.activeElement === e || !/[;,]/.test(e.value)) return;
+      const partes = e.value.split(/[;,]/).map(v => v.trim()).filter(Boolean);
+      e.value = partes.shift() || '';
+      partes.forEach(v => adicionarCampoEmail(v, false));
+    }
+    function limparEmailsExtra() { const b = document.getElementById('listaEmailsExtra'); if (b) b.innerHTML = ''; }
     function atualizarEmailVisivel() {
       const f = document.getElementById('campoEmail'), e = document.getElementById('email');
       if (!f || !e) return;
+      distribuirEmails();
       const ver = emailPedido || !!e.value.trim() || document.activeElement === e;
       f.classList.toggle('email-escondido', !ver);
     }
     function perguntarNovoContacto() {
       mostrarAvisoCentral('➕', 'Adicionar contacto', ['O que quer acrescentar?'], { tipo: 'info', botoes: [
         { txt: '📞 Telefone', cls: 'btn-primary', fn: () => adicionarCampoContacto() },
-        { txt: '✉️ Email', cls: 'btn-primary', fn: () => { emailPedido = true; atualizarEmailVisivel(); const e = document.getElementById('email'); e.focus(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+        { txt: '✉️ Email', cls: 'btn-primary', fn: () => { const fe = document.getElementById('campoEmail'); if (fe && !fe.classList.contains('email-escondido')) { adicionarCampoEmail(); return; } emailPedido = true; atualizarEmailVisivel(); const e = document.getElementById('email'); e.focus(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
       ] });
     }
     function removerCampoContacto(idx) {
@@ -19772,7 +19801,7 @@
       const habilitacoes = lerSeletorOuManual('habilitacoesSelect', 'habilitacoesManual', 'manWrapHabilitacoes');
 
       const contactos = obterContactosLista();
-      const email = document.getElementById('email').value.trim();
+      const email = valorEmails();
 
       const dataFinalISO = idEmEdicao !== null ? (dataISOEmEdicao || dataOcoInput) : dataOcoInput;
       const dataFinalPT = idEmEdicao !== null ? (dataPTEmEdicao || formatarDataPT(dataFinalISO)) : formatarDataPT(dataFinalISO);
@@ -20093,7 +20122,7 @@
 
     function limparPessoa() {
       if (!manterRascunho) soltarRascunhoAtivo();
-      emailPedido = false; setTimeout(() => { try { atualizarEmailVisivel(); } catch (_) {} }, 0);
+      emailPedido = false; limparEmailsExtra(); setTimeout(() => { try { atualizarEmailVisivel(); } catch (_) {} }, 0);
       faltaIniciado = false; ultimoCampoFalta = null; if (typeof atualizarBotaoFalta === 'function') atualizarBotaoFalta();
       if (typeof limparAnimal === 'function') limparAnimal();
       if (typeof limparForms === 'function') limparForms();
@@ -20285,7 +20314,7 @@
         ? r.contactos
         : [r.contacto1, r.contacto2].filter(Boolean);
       renderizarContactosDinamicos(listaCts.length ? listaCts : ['']);
-      document.getElementById('email').value = r.email || '';
+      limparEmailsExtra(); document.getElementById('email').value = r.email || ''; distribuirEmails();
 
       document.getElementById('tipoMatricula').value = r.tipoMatricula || 'PT';
       document.getElementById('matricula').value = r.matricula || '';
@@ -24874,7 +24903,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 169;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 170;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
