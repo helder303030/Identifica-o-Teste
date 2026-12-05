@@ -577,7 +577,8 @@
     .est-assin-linha { border-top: 1px solid #000; width: 75%; margin: 0 auto; }
     .est-assin-img { max-width: 60%; max-height: 70px; display: block; margin: 0 auto; }
     .est-assin-dados { font-size: 0.85rem; }
-    .btn-form-est { background: #f5f3ff !important; border: 2px solid #8b5cf6 !important; color: #5b21b6 !important; }
+    .btn-est-form { display: block; width: auto !important; margin: 2px auto 14px; padding: 8px 18px !important; font-size: 0.85rem !important; font-weight: 700;
+      background: #6d28d9 !important; color: #fff !important; border: none !important; border-radius: 999px; animation: none !important; box-shadow: 0 2px 6px rgba(109,40,217,0.35) !important; }
     .gaveta-opcoes { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .gaveta-opcoes label { display: flex; align-items: center; gap: 10px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; font-weight: 600; color: #0f172a; cursor: pointer; margin: 0; }
     .gaveta-opcoes input { width: 20px; height: 20px; margin: 0; }
@@ -3004,7 +3005,7 @@
 
     <!-- Fichas (LTE, RVD-1L): aparecem no fim, quando se aplicam ou quando são abertas -->
     <div id="cartoesFormularios"></div>
-    <button type="button" id="btnEstatutoForm" class="btn btn-form btn-form-est" style="display:none;" onclick="estatutoDoFormulario()">⚖️ ESTATUTO DE VÍTIMA</button>
+    <button type="button" id="btnEstatutoForm" class="btn-est-form" style="display:none;" onclick="estatutoDoFormulario()">⚖️ Estatuto de Vítima</button>
 
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
@@ -13828,7 +13829,7 @@
       const cts = (Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
       return {
         nome: r.nome || '', dataNasc: r.dataNasc || '', morada: moradaTexto(r), telefone: cts.join(' / '),
-        documento: [r.tipoDoc, r.numDoc].filter(Boolean).join(' n.º '), nif: r.nif || '', niss: r.niss || '',
+        documento: [String(r.tipoDoc || '').split(' / ')[0].trim(), r.numDoc].filter(Boolean).join(' n.º '), nif: r.nif || '', niss: r.niss || '',
         relacao: '', email: r.email || ''
       };
     }
@@ -20634,7 +20635,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 117;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 118;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
