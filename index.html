@@ -552,6 +552,8 @@
     #modalEstatuto.modo-comp .so-est, #modalEstatuto:not(.modo-comp) .so-comp { display: none !important; }
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
+    .est-ev { margin-top: 8px; border: 1px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 10px; }
+    .est-hc { text-align: center; font-weight: 700; margin: 14px 0 6px; } .est-hc span { background: #d9d9d9; padding: 1px 4px; }
     /* Estatuto de vítima */
     .est-sec { font-weight: 800; color: #5b21b6; font-size: 0.92rem; margin: 14px 0 6px; border-bottom: 1px solid #ddd6fe; padding-bottom: 3px; }
     .est-assin-op { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
@@ -4249,8 +4251,17 @@
         <div class="field so-est"><label for="estRelacaoSel">Relação com o/a suspeito/a</label>
           <select id="estRelacaoSel" onchange="aoMudarSelOutro('estRelacaoSel', 'estRelacao')"></select>
           <input type="text" id="estRelacao" autocomplete="off" placeholder="Escreva a relação" style="display:none; margin-top:6px;" /></div>
-        <div class="field so-est"><label class="chk-linha" style="display:flex; gap:8px; align-items:center; font-weight:700;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0;" /> Vítima especialmente vulnerável</label>
-          <div id="estDicaEspecial" class="est-dica" style="display:none;"></div></div>
+        <div class="field so-est"><label class="chk-linha" style="display:flex; gap:8px; align-items:center; font-weight:700;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0;" onchange="mostrarCamposEv()" /> Vítima especialmente vulnerável</label>
+          <div id="estDicaEspecial" class="est-dica" style="display:none;"></div>
+          <div id="estCamposEv" class="est-ev" style="display:none;">
+            <div class="admin-sub" style="margin-bottom:6px;">O documento sai no modelo <b>"Estatuto de vítima especialmente vulnerável"</b>.</div>
+            <div class="field"><label for="estCrimeEvSel">Crime de que foi vítima</label>
+              <select id="estCrimeEvSel" onchange="aoMudarSelOutro('estCrimeEvSel', 'estCrimeEv')"></select>
+              <input type="text" id="estCrimeEv" autocomplete="off" placeholder="Escreva o crime" style="display:none; margin-top:6px;" /></div>
+            <div class="field" style="margin-bottom:0;"><label for="estSituacaoSel">Situação determinante da especial vulnerabilidade</label>
+              <select id="estSituacaoSel" onchange="aoMudarSelOutro('estSituacaoSel', 'estSituacao')"></select>
+              <input type="text" id="estSituacao" autocomplete="off" placeholder="Escreva a situação" style="display:none; margin-top:6px;" /></div>
+          </div></div>
         <div class="field"><label for="estEmail">Email da vítima (não sai no documento)</label><input type="email" id="estEmail" autocomplete="off" inputmode="email" placeholder="Para lhe enviar o PDF" />
           <div class="admin-sub" style="margin-top:3px;">Ao tocar em Partilhar, o email fica copiado: escolha o Gmail / Email e cole no destinatário.</div></div>
         <div class="so-comp">
@@ -13791,6 +13802,265 @@
       ['h5', 'Também pode pedir uma indemnização para reembolso dos custos do processo'],
       ['pi', 'Pode pedir uma indemnização pelos danos que o crime lhe causou e usá-la para pagar as despesas que tiver com este processo. Para mais informação, consulte a secção “Direito a pedir uma indemnização”.']
     ];
+    // Texto do modelo "Estatuto de vítima especialmente vulnerável" (págs. 2 a 13)
+    const ESTATUTO_TEXTO_EV = [
+      ['h2', '3. Estes são os seus direitos'],
+      ['p', 'Foram estabelecidos especificamente para proteger as pessoas que foram vítimas de um crime, tendo ficado numa situação muito vulnerável, por exemplo, devido:'],
+      ['li', 'à sua idade'],
+      ['li', 'ao seu estado de saúde'],
+      ['li', 'ao facto de terem uma deficiência'],
+      ['li', 'ao tipo, ao grau e à duração da vitimização ter resultado em lesões com consequências graves no seu equilíbrio psicológico ou na sua capacidade de se integrar na sociedade.'],
+      ['p', 'Estes direitos são seus desde o momento em que lhe é atribuído o estatuto de vítima, ou seja, a partir de agora. Tem direito a beneficiar deles enquanto o estatuto for válido.'],
+      ['direitos', '', 'd'],
+      ['p', 'Além destes direitos, tem ainda outros se tiver sido **vítima de violência doméstica**'],
+      ['direitos', '', 'v'],
+      ['h3', 'Direito a ter apoio para comunicar', 'd1'],
+      ['h4', 'Tem alguma deficiência ou incapacidade auditiva ou relacionada com a fala?'],
+      ['p', 'Sempre que precisar de prestar declarações durante o processo, tem direito a intérprete de língua gestual, de leitura labial ou de expressão escrita, a atribuir consoante a sua situação. Pode também requerer essa nomeação sempre que entender, sem custos, podendo inclusive indicar alguém. Se não puder falar e souber escrever, as perguntas são-lhe feitas oralmente e responde por escrito.'],
+      ['p', 'Se tiver direito a intérprete e essa pessoa faltar, adia-se o procedimento para o qual ia precisar de intérprete.'],
+      ['h4', 'É estrangeiro/a e não fala bem português?'],
+      ['p', 'Tem direito a uma pessoa que faça a tradução sempre que participar no processo. Também tem direito a que todas as decisões que lhe dizem respeito lhe sejam comunicadas numa língua que compreenda. Além disso, o Ministério Público deve entregar-lhe o certificado de denúncia traduzido, sem qualquer custo para si.'],
+      ['h3', 'Direito a apresentar denúncia ou queixa do crime', 'd2'],
+      ['h4', 'Pode apresentar denúncia ou queixa junto das autoridades policiais ou no tribunal'],
+      ['p', 'Pode apresentar denúncia ou queixa do crime de que foi vítima junto de qualquer autoridade policial. Por exemplo, num posto da GNR, numa esquadra da PSP ou departamento da Polícia Judiciária. Também pode contactar o Ministério Público, em qualquer tribunal ou departamento de investigação de ação penal (DIAP). Pode ainda apresentar a sua queixa através da internet, em https://queixaselectronicas.mai.gov.pt/'],
+      ['h4', 'Vive em Portugal, mas o crime aconteceu noutro país da União Europeia?'],
+      ['p', 'Seja qual for a sua nacionalidade, pode apresentar em Portugal denúncia do que aconteceu noutro país da União Europeia. Se vive em Portugal e não teve oportunidade de fazer a denúncia no país onde aconteceu o crime, pode fazê-lo junto das autoridades portuguesas.'],
+      ['p', 'As autoridades portuguesas vão entrar em contacto com as autoridades do país onde foi vítima desse crime.'],
+      ['h4', 'Vive noutro país da União Europeia e foi vítima de um crime em Portugal?'],
+      ['p', 'Seja qual for a sua nacionalidade, se for residente noutro país da União Europeia e tiver sido vítima de um crime em Portugal, é assegurada a recolha de declarações imediatamente após a denúncia. Sempre que possível, poderá ser ouvido/a em teleconferência ou videoconferência, que lhe permite falar em direto com as autoridades, com ou sem vídeo.'],
+      ['h3', 'Direito a estar acompanhado/a', 'd3'],
+      ['h4', 'Ter consigo alguém em quem confie'],
+      ['p', 'Pode pedir para ter alguém consigo desde a primeira vez que falar com as autoridades policiais ou com o Ministério Público. Essa pessoa pode ser um/uma técnico/a de apoio à vítima ou alguém escolhido por si. Se mudar de ideias, pode dispensar este apoio em qualquer momento.'],
+      ['pi', '**Se pedir para ser acompanhado/a por um/uma técnico/a de apoio à vítima,** será contactada/o pelos serviços de apoio para agendar um atendimento. Durante este atendimento, vai ficar a conhecer a/o técnico/a e será esclarecido/a sobre o objetivo, os participantes e o seu papel nos diferentes momentos do processo. Será também informado/a dos seus direitos e pode ser-lhe atribuído apoio prático e emocional.'],
+      ['pi', 'Pode ter esse acompanhamento sempre que participar no processo. Por exemplo, durante a fase de investigação, durante o julgamento ou se prestar declarações para memória futura, ou seja, se prestar declarações a um/a juiz/juíza, para que, se o Tribunal assim decidir, possam ser usadas no julgamento sem ter de as repetir nessa altura.'],
+      ['pi', 'As crianças e jovens menores de 18 anos de idade, podem ter consigo a sua mãe, o seu pai ou a pessoa que esteja legalmente encarregue de tomar conta de si. Isto não é possível se a pessoa que devia fazer este acompanhamento tenha posições que possam estar em conflito com o melhor interesse da criança ou jovem.'],
+      ['h5', 'Em alguns momentos pode não ser possível ter alguém consigo'],
+      ['pi', 'Isso acontece se as autoridades acharem que ter alguém consigo naquele momento pode ser prejudicial para si ou para a investigação.'],
+      ['h3', 'Direito a ter um/uma advogado/a', 'd4'],
+      ['p', 'Também pode ter um/uma advogado/a consigo em qualquer momento do processo. Se precisar e não puder pagar um/uma advogado/a, consulte a secção “O que fazer se precisar de ajuda para pagar os custos do processo”.'],
+      ['h5', 'As crianças têm direito a ter um/a advogado/a em algumas situações'],
+      ['pi', 'O tribunal ou o Ministério Público podem nomear um/uma advogado/a para as pessoas menores de idade que sejam vítimas. Isto pode acontecer em qualquer das seguintes situações:'],
+      ['lii', 'quando as autoridades considerarem que a pessoa responsável pela representação legal da criança ou jovem tenha posições que possam estar em conflito com o melhor interesse da criança ou jovem.'],
+      ['lii', 'se a criança ou jovem pedir ao tribunal para lhe atribuir um/uma advogado/a e o tribunal considerar que já tem idade e maturidade para tomar esta decisão.'],
+      ['h3', 'Direito a ter proteção', 'd5'],
+      ['h4', 'Receber informações sobre serviços públicos e organizações que lhe podem dar apoio'],
+      ['p', 'Esses serviços podem fornecer-lhe apoio psicológico, económico e social, entre outros.'],
+      ['pi', '**Para saber que apoios existem e como fazer o pedido,** obtenha informações junto das autoridades policiais ou do Ministério Público.'],
+      ['h4', 'Ter proteção policial, processual, psicológica e social'],
+      ['p', 'Pode receber proteção policial e processual adequada à sua situação. Além disso, sempre que o Ministério Público ou o tribunal considerar necessário, pode atribuir-lhe apoio psicológico ou apoio social. No caso de haver um/a técnico/a que responsável pelo seu caso, fale com ele/a se precisar de apoio.'],
+      ['p', 'O grau de proteção a receber depende das necessidades de cada pessoa, e em especial da idade, no caso das crianças.'],
+      ['h4', 'Ter um lugar para viver temporariamente e receber cuidados médicos na localidade onde estiver'],
+      ['p', 'Se for necessário, poderá ficar acolhido/a temporariamente numa estrutura de acolhimento. Neste local, estará em segurança e terá acesso ao que for necessário para o seu dia a dia.'],
+      ['pi', 'Enquanto estiver a viver no local de acolhimento, terá acesso aos serviços de saúde do Serviço Nacional de Saúde dessa área do país. Assim, não precisa de usar os serviços de saúde da localidade onde vive habitualmente.'],
+      ['h4', 'Não pagar para usar o Serviço Nacional de Saúde'],
+      ['p', 'Se precisar de receber cuidados médicos em algum serviço integrado no Serviço Nacional de Saúde, não terá de pagar as taxas moderadoras.'],
+      ['h4', 'Proteção durante a recolha de provas'],
+      ['h5', 'Responder apenas às perguntas necessárias para descobrir o que aconteceu'],
+      ['pi', 'Só tem de responder a perguntas diretamente relacionadas com o processo, ou seja, que sirvam para descobrir a verdade sobre o crime de que foi vítima.'],
+      ['h5', 'Prestar declarações num ambiente confortável, onde tenha privacidade'],
+      ['pi', 'Tem direito a prestar declarações num ambiente informal e reservado, onde a sua privacidade esteja garantida. Sempre que possível, esse espaço deve ser acolhedor e estar preparado para receber também crianças. Deve ser bem iluminado, confortável, tranquilo, isolado do som e num local onde não passem pessoas.'],
+      ['h5', 'Fazer declarações que fiquem registadas para serem usadas no julgamento'],
+      ['pi', 'Durante a investigação, pode pedir para prestar declarações a um/a juiz/a, para que, se o Tribunal assim decidir, possam ser usadas no julgamento sem ter de as repetir nessa altura. Chama-se a estas declarações as “declarações para memória futura”.'],
+      ['pi', 'As crianças ou jovens com menos de 18 anos que foram vítimas de crimes sexuais (violação ou abuso sexual, por exemplo) têm sempre de prestar declarações para memória futura. Quando o fizerem, devem estar acompanhadas de um/uma técnico/a com uma especialização para as apoiar neste tipo de situações. Podem pedir ao tribunal que nomeie uma pessoa ou escolher por si.'],
+      ['h5', 'Prestar declarações sempre à mesma pessoa'],
+      ['pi', 'Se tiver de prestar declarações mais do que uma vez, pode pedir para falar sempre com a mesma pessoa. Pode fazer este pedido quer preste declarações às autoridades policiais quer ao Ministério Público, desde que isso não prejudique o andamento do processo.'],
+      ['pi', 'Se for vítima de violência sexual ou doméstica e precisar de prestar declarações às autoridades policiais, pode ainda pedir para falar com uma mulher ou com um homem, consoante se sentir mais confortável e em segurança.'],
+      ['h5', 'Fazer um exame médico o mais rapidamente possível'],
+      ['pi', 'Se for necessário, devem fazer-lhe um exame médico assim que as autoridades sejam informadas do crime. Esse exame deve incluir apenas o indispensável para provar o crime e não deve ter de ser repetido.'],
+      ['h5', 'Prestar declarações à distância, se isso for necessário para conseguir falar livremente'],
+      ['pi', 'Em alguns momentos do processo, pode ter de prestar declarações na mesma altura que o/a suspeito/a do crime (perante o Ministério Público ou em julgamento, por exemplo). Quando as autoridades considerarem que isso pode causar pressão ou pôr em causa a sua capacidade de falar livremente, pode prestar as suas declarações à distância, através de uma das seguintes tecnologias:'],
+      ['lii', 'videoconferência, que lhe permite ver e ouvir as outras pessoas prestar as declarações em direto, através de vídeo'],
+      ['lii', 'teleconferência, que lhe permite ouvir as outras pessoas e prestar as declarações em direto, através de um equipamento que só reproduz a voz.'],
+      ['h5', 'Direito a que lhe devolvam os seus objetos rapidamente'],
+      ['pi', 'Em regra, se durante a investigação for preciso analisar objetos seus para recolher provas, eles devem ser analisados e devolvidos logo.'],
+      ['pi', 'Em alguns casos pode não ser possível devolver-lhe os seus objetos rapidamente. Isso acontece se as autoridades perceberem que vai ser preciso usar esses objetos como prova durante o processo ou se existirem razões para que tenham de ser entregues ao Estado.'],
+      ['h4', 'Proteção para evitar o encontro com os/as suspeitos/as do crime'],
+      ['h5', 'Não ter de se cruzar com suspeitos/as do crime ou arguidos/as'],
+      ['pi', 'Sempre que durante o processo precise de ir ao tribunal ou outro local relacionado com o processo, as autoridades vão evitar que se encontre com os/as arguidos e com os/as suspeitos/as do crime. A sua família também poderá ter direito a esta proteção.'],
+      ['h5', 'Ter proteção policial'],
+      ['pi', 'Se for necessário, a autoridade policial vai garantir a sua segurança e a da sua família. Esta proteção pode estender-se às pessoas com as quais tenha uma relação semelhante à relação entre pessoas da mesma família (alguém com quem viva em união de facto, por exemplo).'],
+      ['h4', 'Proteção da sua privacidade'],
+      ['h5', 'Não haver público a assistir ao julgamento'],
+      ['pi', 'O/A juiz/juíza pode ordenar que o julgamento seja feito sem público. Em alguns crimes, é proibido o público em todos os momentos do processo.'],
+      ['h5', 'A comunicação social não divulgar informações sobre a sua identidade'],
+      ['pi', 'A comunicação social não pode divulgar informações que permitam identificar as vítimas de crime. Se o fizerem, estarão a cometer um crime.'],
+      ['pi', 'Esta proibição mantém-se com especial cuidado nos casos de ser vítima de:'],
+      ['lii', 'crimes de tráfico de órgãos humanos'],
+      ['lii', 'crimes contra a liberdade e autodeterminação sexual'],
+      ['lii', 'crimes contra a honra'],
+      ['lii', 'crimes contra a reserva da vida privada'],
+      ['lii', 'crimes que tenham sido praticados através da comunicação'],
+      ['pi', 'A proibição mantém-se exceto se a vítima consentir expressamente na revelação da sua identidade ou se o crime for praticado através de órgãos da comunicação social.'],
+      ['pi', 'A identidade de uma criança ou jovem nunca pode ser revelada, mesmo que ela seja vítima de um destes crimes. Nem as pessoas que representam legalmente a criança ou jovem que foi vítima de crime podem dar essa autorização.'],
+      ['h3', 'Direito a saber como funciona o processo', 'd6'],
+      ['h4', 'Quando há uma denúncia ou queixa, começa-se uma investigação'],
+      ['p', 'Se houver uma denúncia ou queixa, o Ministério Público começa uma investigação que serve para perceber o que aconteceu e se é possível reunir provas de que houve um crime. À fase em que se faz a investigação chama-se “inquérito”.'],
+      ['p', 'Quando começar a investigação, é muito provável que lhe peçam para testemunhar porque o conhecimento que tem daquilo que aconteceu é muito importante para descobrir a verdade.'],
+      ['h4', 'Durante a fase de investigação vão ser recolhidas provas'],
+      ['p', 'Em regra, a investigação é feita pelas autoridades policiais e dirigida pelo Ministério Público, que recolhem as provas. No entanto, por vezes, a investigação é feita diretamente pelo Ministério Público.'],
+      ['p', 'Para recolher as provas, pode ser necessário:'],
+      ['li', 'ouvir o que tem para contar (assim como as outras vítimas, se existirem outras vítimas)'],
+      ['li', 'ouvir o/a arguido/a'],
+      ['li', 'ouvir testemunhas'],
+      ['li', 'examinar o local do crime para procurar provas'],
+      ['li', 'pedir-lhe que descreva a pessoa ou pessoas que identificou como responsáveis pelo crime, perguntar-lhe se já as tinha visto antes e em que condições'],
+      ['li', 'mostrar-lhe um grupo de pessoas para ver se reconhece a pessoa ou pessoas que praticaram o crime'],
+      ['li', 'mostrar-lhe fotografias de várias pessoas para ver se reconhece a fotografia da pessoa ou pessoas que praticaram o crime'],
+      ['li', 'pedir a avaliação de especialistas – especialistas em balística (que analisam a trajetória da bala), em psicologia (que avaliam a personalidade das pessoas suspeitas), ou em medicina (que avaliam lesões que possa ter sofrido), por exemplo'],
+      ['li', 'pedir documentos que possam ser importantes – por exemplo, relatórios médicos do hospital ou centro médico onde recebeu atendimento, listas de chamadas telefónicas feitas pelo/a agressor/a.'],
+      ['p', '**Nesta fase pode ser possível recorrer à mediação penal e resolver o processo sem ir a tribunal, mas só em alguns casos.** Por exemplo, não pode recorrer à mediação penal se for vítima de violência doméstica.'],
+      ['p', 'Não é possível recorrer à mediação penal em crimes cujo processo se inicia independentemente da vontade da vítima (crimes públicos). A mediação penal permite resolver um processo relacionado com um crime sem ter de ir a tribunal e pode ser utilizada apenas em situações em que estejam reunidas as seguintes condições:'],
+      ['li', 'o crime só poder ser investigado se for apresentada uma queixa pela vítima ou por outra pessoa (a possibilidade dessa pessoa fazer queixa tem de estar prevista na lei)'],
+      ['li', 'o processo só poder avançar se, no final da investigação, a vítima ou a pessoa que fez a queixa se tornar assistente nesse processo e apresentar a sua própria acusação (chamada acusação particular)'],
+      ['li', 'ser um crime contra as pessoas ou contra o património e punível com pena de prisão até 5 anos'],
+      ['li', 'não ser um crime contra a liberdade ou autodeterminação sexual'],
+      ['li', 'a vítima ter, pelo menos, 16 anos'],
+      ['li', 'o Ministério Público determinar que se recorra à mediação penal'],
+      ['li', 'o processo estar em fase de inquérito'],
+      ['li', 'se houver vontade da vítima e do/a suspeito/a da prática de crime.'],
+      ['h3', 'Direito a participar e acompanhar o processo', 'd7'],
+      ['h4', 'Ajudar com a investigação'],
+      ['p', 'Pode dar informações e apresentar provas, às autoridades policiais e ao Ministério Público, que possam ajudar a descobrir o que aconteceu.'],
+      ['h4', 'As crianças e jovens têm direito a ser ouvidas durante o processo'],
+      ['p', 'As vítimas menores de idade têm o direito a ser ouvidas durante o processo. Quando forem ouvidas, devem ser tidas em conta a sua idade e maturidade.'],
+      ['h4', 'Participar no processo diretamente'],
+      ['p', 'Se quiser ter um papel mais ativo no processo, pode tornar-se assistente. Se for assistente, pode ajudar o Ministério Público na investigação. Pode, por exemplo:'],
+      ['li', 'apresentar provas'],
+      ['li', 'pedir ao Ministério Público que recolha provas que ache necessárias'],
+      ['li', 'fazer um pedido formal, através do/da seu/sua advogado/a, para que voltem a ser avaliadas as decisões com as quais não concorda.'],
+      ['pi', 'Essas provas serão usadas na investigação e vão ajudar a decidir se o processo deve ou não seguir para julgamento.'],
+      ['pi', 'Para ser assistente, vai precisar de ter um/uma advogado/a e poderá ter de pagar custos relacionados com o tribunal. Se não puder pagar os custos do tribunal ou o/a advogado/a, consulte a secção “O que fazer se precisar de ajuda para pagar os custos do processo".'],
+      ['h4', 'Consultar documentos e acompanhar o processo'],
+      ['p', 'Sempre que isso não ponha em causa o segredo de justiça, poderá:'],
+      ['li', 'consultar o processo'],
+      ['li', 'pedir cópias de determinados documentos relacionados com o processo'],
+      ['li', 'receber informação sobre:'],
+      ['lo', 'o que o Ministério Público decidiu fazer em relação à denúncia – se o processo vai seguir ou não'],
+      ['lo', 'o estado do processo'],
+      ['lo', 'decisões do tribunal que digam respeito ao/à arguido/a – por exemplo, a aplicação de medidas de coação como a prisão preventiva'],
+      ['lo', 'se o/a arguido/a está num estabelecimento prisional ou está em liberdade'],
+      ['lo', 'se o/a arguido/a vai a julgamento ou não'],
+      ['lo', 'o local e a data do julgamento'],
+      ['lo', 'a sentença do tribunal – ou seja, se o tribunal condenou ou não condenou o/a arguido/a.'],
+      ['p', 'Também pode escolher não receber estas informações, exceto nos casos em que forem obrigatórias por lei. Por exemplo, a notificação do local e data do julgamento.'],
+      ['h3', 'Direito a pedir uma indemnização', 'd8'],
+      ['h4', 'Pedir uma indemnização e receber uma resposta num prazo razoável'],
+      ['p', 'Durante este processo, pode pedir também uma indemnização pelos danos que o crime lhe causou. Para isso, vai precisar de apresentar provas dos danos e dos prejuízos que teve.'],
+      ['p', 'Mesmo que não peça uma indemnização, se o/a arguido/a for condenado, tem direito a receber uma compensação pelos prejuízos que sofreu. Se não quiser receber esta compensação, tem de comunicar a sua vontade às autoridades.'],
+      ['p', 'Se decidir fazer este pedido e não tiver meios económicos para pagar os custos relacionados com o processo, pode apresentar um pedido de apoio à Segurança Social. Consulte a secção “O que fazer se precisar de ajuda para pagar os custos do processo”. Tem direito a uma resposta ao seu pedido com a brevidade possível.'],
+      ['h5', 'Em alguns casos, o Estado pode adiantar-lhe uma parte do valor da indemnização no caso violência doméstica e outros crimes violentos'],
+      ['pi', 'Para saber se, no seu caso, é possível receber adiantada uma parte do valor da indemnização, contacte a Comissão de Proteção às Vítimas de Crimes, ou poderá, ainda, recorrer a outras entidades, incluindo o Ministério Público, que pode dar informação e efetuar o pedido por si.'],
+      ['h3', 'Direito a apresentar queixa das autoridades', 'd9'],
+      ['p', 'Pode apresentar uma queixa contra as autoridades policiais que participaram na investigação, o Ministério Público ou o tribunal, caso considere que alguma destas autoridades não cumpriu com os seus deveres.'],
+      ['hc', 'Outros direitos da vítima'],
+      ['h3', 'Direito a saber o nome da pessoa responsável pela investigação', 'v1'],
+      ['p', 'Tem direito a saber o nome da pessoa responsável pela investigação e pode entrar em contacto com essa pessoa para obter informações sobre o estado do processo – exceto quando isso prejudicar a investigação.'],
+      ['h3', 'Direito a uma decisão europeia de proteção', 'v2'],
+      ['p', 'Se vive noutro país da União Europeia ou quer deslocar-se para outro país da União Europeia, pode pedir às autoridades portuguesas uma decisão europeia de proteção. Isto significa que se for viver ou viajar para outro Estado-membro, pode pedir para ter acesso a algumas medidas de proteção de que beneficia em Portugal.'],
+      ['h3', 'Direito a uma autorização de residência com celeridade', 'v3'],
+      ['h4', 'É estrangeiro/a e depende de outra pessoa para estar em Portugal?'],
+      ['p', 'Se as autoridades chegarem à conclusão de que, para estar legalmente em Portugal, pode depender da pessoa que foi acusada da prática do crime, poderá ter acesso a uma autorização de residência para si, de forma mais célere.'],
+      ['p', 'Isto é possível quando o Ministério Público acusa a pessoa de ter cometido o crime. Ou seja, quando o Ministério Público termina a investigação e entende que, com base na informação e nas provas que reuniu, tem condições para levar aquela pessoa a julgamento.'],
+      ['h3', 'Direito a ter apoio social', 'v4'],
+      ['h4', 'Receber apoio urgente e adaptado à sua situação'],
+      ['p', 'Tem direito a ajuda personalizada, adaptada à situação em que está, para garantir a sua proteção. Estes apoios vão desde o atendimento que deve receber, a apoios específicos, que podem incluir por exemplo:'],
+      ['li', 'acolhimento numa casa de abrigo ou em respostas de acolhimento de emergência. Neste local estará em segurança e terá acesso ao necessário ao seu dia a dia'],
+      ['li', 'aconselhamento com técnicos/as especializados/as nesta área – por exemplo, na Rede Nacional de Apoio a Vítimas de Violência Doméstica e nos gabinetes de apoio à vítima que funcionam junto do Ministério Público.'],
+      ['h4', 'Obter ajuda para deixar a casa onde vivia'],
+      ['h4', 'Ter um lugar para ficar temporariamente e acesso a cuidados médicos nessa zona'],
+      ['p', 'Se for necessário, poderá ficar acolhido/a temporariamente numa casa abrigo ou numa outra resposta de emergência. Neste local, estará em segurança e terá acesso ao que for necessário para o seu dia a dia.'],
+      ['p', 'Enquanto estiver a viver no local de acolhimento, terá acesso aos serviços de saúde do Serviço Nacional de Saúde dessa área do país. Assim, não precisa de usar os serviços de saúde da localidade onde vive habitualmente.'],
+      ['h4', 'Receber apoio para mudar de casa'],
+      ['p', 'Se precisar de deixar a casa onde vivia, pode candidatar-se a um apoio para arrendamento ou para que lhe seja atribuída uma casa com uma renda mais acessível ou uma habitação social.'],
+      ['h4', 'Gozar uma licença de até 10 dias e receber um subsídio'],
+      ['p', 'Se tiver de sair da casa onde vivia, pode pedir uma licença de até 10 dias (a licença de reestruturação familiar). Durante estes dias não tem de trabalhar. Este tempo serve para que possa reorganizar a sua vida num lugar diferente. Também pode ter direito a receber um subsídio para substituir o salário desses dias em que não trabalhou (o subsídio de reestruturação familiar).'],
+      ['h4', 'Retirar da sua casa, em segurança, as suas coisas'],
+      ['p', 'Tem direito a pedir acompanhamento das autoridades policiais para retirar de casa os seus bens pessoais (carteira, roupas, objetos de higiene e objetos pessoais, por exemplo). Deve fazer uma lista com os bens que quer retirar de casa e entregá-la às autoridades. Essa lista será usada durante o processo.'],
+      ['p', 'Pode trazer também os bens das pessoas dependentes de si e que mudem de casa consigo (filhas ou filhos com menos de 18 anos ou pessoas com mais de 18 anos que não sejam autónomas) por exemplo, material escolar das crianças e medicamentos para idosos/as.'],
+      ['h4', 'Receber o Rendimento Social de Inserção'],
+      ['p', 'Pode ter direito ao rendimento social de inserção (RSI). O seu pedido vai ser tratado com urgência.'],
+      ['p', 'Também pode ter direito a receber o abono de família, por cada filho/a com menos de 18 anos que esteja consigo.'],
+      ['h3', 'Direito a ter apoio relacionado com o trabalho', 'v5'],
+      ['h4', 'Tem um trabalho?'],
+      ['p', 'Se tem um trabalho, tem direito a condições de trabalho adaptadas à situação que está a viver.'],
+      ['h5', 'Ter as suas faltas justificadas se não puder ir trabalhar'],
+      ['pi', 'Se não conseguir trabalhar por causa do crime de que foi vítima, essas faltas são justificadas.'],
+      ['h5', 'Pedir a suspensão do seu contrato de trabalho'],
+      ['pi', 'Se tiver de deixar a casa onde vive, pode pedir a suspensão imediata do seu contrato de trabalho.'],
+      ['h5', 'Passar a trabalhar à distância'],
+      ['pi', 'Se tiver de deixar a casa onde vive, pode pedir para passar a trabalhar à distância (teletrabalho), se o seu trabalho puder ser feito à distância.'],
+      ['h5', 'Alterar o número de horas de trabalho'],
+      ['pi', 'Se quiser alterar a quantidade de horas que trabalha (para menos ou para mais), faça esse pedido à empresa. Se o tamanho da empresa permitir fazer estas alterações, ela deve dar prioridade ao seu pedido.'],
+      ['h5', 'Pedir transferência para outro estabelecimento da empresa'],
+      ['pi', 'Se tiver de deixar a casa onde vive, pode pedir a transferência, temporária ou definitiva, para outro local onde a empresa tenha um estabelecimento.'],
+      ['h4', 'Precisa de encontrar um trabalho?'],
+      ['p', 'Se está à procura de trabalho, pode beneficiar dos seguintes benefícios.'],
+      ['h5', 'Prioridade no acesso a ofertas de novos empregos'],
+      ['pi', 'Para encontrar um trabalho, pode inscrever-se no centro de emprego, que lhe vai apresentar primeiro a si as ofertas de emprego que se adaptem à sua experiência e conhecimentos. Também terá prioridade em cursos de formação profissional e em medidas que facilitem a integração profissional de pessoas desempregadas.'],
+      ['h5', 'Prioridade e privacidade no atendimento nos centros de emprego'],
+      ['pi', 'Se não tiver trabalho ou se precisar de deixar o trabalho que tinha, tem direito a tratamento prioritário nos centros de emprego e nos centros de formação profissional do Instituto do Emprego e Formação Profissional (IEFP). Além disso, esse atendimento deve ser feito com privacidade.'],
+      ['h3', 'Direito a ter proteção especial', 'v6'],
+      ['h4', 'Ter proteção policial'],
+      ['p', 'A autoridade policial deve definir um plano de proteção criado especialmente para si, que tenha em conta o nível de risco de voltar a ser vítima deste crime.'],
+      ['h4', 'Receber proteção à distância, se for necessário'],
+      ['p', 'Se for necessário, o Ministério Público ou o tribunal pode atribuir-lhe um equipamento de proteção à distância, a teleassistência.'],
+      ['h4', 'A sua morada não ser revelada ao/à suspeito/a ou arguido/a'],
+      ['p', 'Pode pedir às autoridades que não incluam a sua morada, de casa ou do trabalho, nas notificações relacionadas com o processo e que sejam dirigidas ao/à suspeito/a ou arguido/a.'],
+      ['h4', 'Ter apoio psicológico e psiquiátrico'],
+      ['p', 'Sempre que for possível, deve ter acesso a atendimento psicológico e psiquiátrico, com profissionais capazes de detetar e oferecer tratamento para os efeitos de crimes de violência doméstica.'],
+      ['sep'],
+      ['h2', '4. Estes são os seus deveres'],
+      ['p', 'Tem o dever de colaborar para que o processo se resolva. Isso implica:'],
+      ['li', 'colaborar com as autoridades policiais, o Ministério Público e os tribunais para que se descubra a verdade'],
+      ['li', 'informar as autoridades de tudo o que possa ser útil para a investigação, dizendo a verdade'],
+      ['li', 'não tentar prejudicar a investigação de qualquer forma, agindo sempre de boa-fé'],
+      ['li', 'estar presente sempre que as autoridades chamarem.'],
+      ['h4', 'Prestar falsas declarações é um crime'],
+      ['p', 'As pessoas que têm o estatuto de vítima de violência doméstica devem colaborar com a justiça para que se descubra a verdade, agindo sempre de boa-fé.'],
+      ['p', 'Se não o fizerem, além de poderem ser punidas pelo crime de falsas declarações, podem:'],
+      ['li', 'perder os apoios sociais que lhes tenham sido atribuídos'],
+      ['li', 'ter de devolver o valor de todos os apoios que tiverem recebido, se esses apoios tiverem sido atribuídos com base em informações falsas que tenham fornecido ou por terem escondido informação que era obrigatório dar.'],
+      ['sep'],
+      ['h2', '5. O que fazer se precisar de ajuda para pagar os custos do processo'],
+      ['h4', 'O que fazer se precisar de ajuda para pagar os custos do processo'],
+      ['p', 'Se não tiver meios económicos para pagar as despesas relacionadas com o processo, pode pedir proteção jurídica. Esta proteção pode incluir:'],
+      ['li', 'aconselhamento com um/uma advogado/a'],
+      ['li', 'a nomeação de um/uma advogado/a'],
+      ['li', 'não ter de pagar os custos do tribunal ou pagar apenas uma parte desses custos.'],
+      ['p', 'No entanto, não vai precisar de pagar custos relacionados com o tribunal se tiver sido vítima de um dos seguintes crimes:'],
+      ['li', 'coação sexual'],
+      ['li', 'escravidão'],
+      ['li', 'mutilação genital feminina'],
+      ['li', 'tráfico de pessoas'],
+      ['li', 'violação'],
+      ['li', 'violência doméstica.'],
+      ['h4', 'Como pedir'],
+      ['pi', 'Para ter acesso a este apoio, pode falar diretamente com a Segurança Social. Também pode pedir ao Ministério Público que faça o pedido por si.'],
+      ['h5', 'Que condições tem de reunir para receber apoio judiciário'],
+      ['pi', 'Para conhecer as condições necessárias para receber este apoio, informe-se junto da Segurança Social.'],
+      ['h5', 'Também pode pedir uma indemnização para reembolso dos custos do processo'],
+      ['pi', 'Pode pedir uma indemnização pelos danos que o crime lhe causou e usá-la para pagar as despesas que tiver com este processo. Para mais informação, consulte a secção “Direito a pedir uma indemnização”.']
+    ];
+    const ESTATUTO_VALIDADE_EV_EXTRA = [
+      'Se deixar de ter o estatuto de vítima de violência doméstica, não perde o direito aos apoios sociais que estiver a receber, desde que isso seja justificado pelos serviços que prestam esses apoios.',
+      'Se for necessário para garantir a sua segurança, pode pedir ao Ministério Público ou ao tribunal para continuar a ter o estatuto de vítima, mesmo depois de o processo terminar.'
+    ];
+    const CRIMES_EV = ['Violência doméstica', 'Crimes sexuais', 'Tráfico de pessoas', 'Terrorismo'];
+    const SITUACOES_EV = ['Idade — menor de 18 anos', 'Idade — pessoa idosa', 'Estado de saúde', 'Deficiência'];
+    function sugerirCamposEv(e, r, titulo) {
+      const t = String(titulo || '').toLowerCase();
+      if (!e.crimeEv) {
+        if (/dom[eé]stica/.test(t)) e.crimeEv = 'Violência doméstica';
+        else if (/sexual|viola[cç][aã]o|abuso sexual|importuna/.test(t)) e.crimeEv = 'Crimes sexuais';
+        else if (/tr[aá]fico de pessoas|tr[aá]fico de seres/.test(t)) e.crimeEv = 'Tráfico de pessoas';
+        else if (/terroris/.test(t)) e.crimeEv = 'Terrorismo';
+      }
+      if (!e.situacaoEv) {
+        const idade = idadeEm(r && r.dataNasc);
+        if (idade !== null && idade < 18) e.situacaoEv = 'Idade — menor de 18 anos';
+        else if (idade !== null && idade >= 65) e.situacaoEv = 'Idade — pessoa idosa';
+      }
+    }
     const ESTATUTO_VALIDADE = ['quando o processo acabar', 'se comunicar por escrito às autoridades policiais ou ao Ministério Público que não quer continuar a ter este estatuto', 'se houver motivos fortes para acreditar que não havia razão para a denúncia que levou a que lhe fosse atribuído estatuto de vítima.'];
 
     // ---------- guardar / carregar ----------
@@ -13866,7 +14136,7 @@
     function sugerirEspecial(r, titulo) {
       const t = String(titulo || '').toLowerCase();
       const idade = idadeEm(r && r.dataNasc);
-      return /dom[eé]stica|maus[- ]tratos|sexual|tr[aá]fico de pessoas/.test(t) || (idade !== null && (idade < 18 || idade >= 65));
+      return /dom[eé]stica|maus[- ]tratos|sexual|viola[cç][aã]o|tr[aá]fico de pessoas|terroris/.test(t) || (idade !== null && (idade < 18 || idade >= 65));
     }
     function vitimaDeRegisto(r) {
       const cts = (Array.isArray(r.contactos) && r.contactos.length ? r.contactos : [r.contacto1, r.contacto2]).filter(Boolean);
@@ -13878,7 +14148,7 @@
     }
     function estatutoVazio(tipo) {
       return {
-        tipo: tipo === 'comprovativo' ? 'comprovativo' : 'estatuto', razao: 'a', crime: '', legislacao: '',
+        tipo: tipo === 'comprovativo' ? 'comprovativo' : 'estatuto', razao: 'a', crime: '', legislacao: '', crimeEv: '', situacaoEv: '',
         id: 'e' + Date.now(), v: { nome: '', dataNasc: '', morada: '', telefone: '', documento: '', nif: '', niss: '', relacao: '', email: '' },
         nuipc: '', data: obterDataHojeISO(), especial: false, aut: autoridadeDosDadosProf(), assinatura: 'dados', assinaturaImg: '',
         pessoaId: null, ocorrencia: null, criadoEm: Date.now(), atualizadoEm: Date.now(), nova: true
@@ -13896,6 +14166,8 @@
       estAtual.pessoaId = r.id;
       estAtual.nuipc = nuipcDaOcorrencia(r) || estAtual.nuipc;
       estAtual.especial = sugerirEspecial(r, r.tituloOcorrencia);
+      estAtual.crimeEv = ''; estAtual.situacaoEv = '';
+      sugerirCamposEv(estAtual, r, r.tituloOcorrencia);
       // Comprovativo: aproveita o estatuto já feito a esta pessoa (mesmos dados e mesma data)
       if (estAtual.tipo === 'comprovativo' && Array.isArray(estatutos)) {
         const ja = estatutos.filter(x => x.tipo !== 'comprovativo' && x.pessoaId === r.id).sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0))[0];
@@ -13935,6 +14207,7 @@
         estAtual.v = vitimaDeRegisto(d);
         estAtual.nuipc = d.nuipc || '';
         estAtual.especial = sugerirEspecial(d, d.tituloOcorrencia);
+        sugerirCamposEv(estAtual, d, d.tituloOcorrencia);
       }
       mostrarEditorEstatuto();
       if (!idEmEdicao) mostrarToast('Depois de gravar o registo, pode associar o estatuto à ocorrência.');
@@ -13965,6 +14238,8 @@
       document.getElementById('estSecVitima').textContent = comp ? '2. Dados da pessoa a quem foi atribuído o estatuto' : '2. Dados da vítima / lesado';
       document.getElementById('estSecAut').textContent = comp ? '1. Processo e autoridade' : '1. Processo e autoridade';
       preencherSelOutro('estRelacaoSel', 'estRelacao', RELACOES_SUSPEITO, e.v.relacao || '');
+      preencherSelOutro('estCrimeEvSel', 'estCrimeEv', CRIMES_EV, e.crimeEv || '');
+      preencherSelOutro('estSituacaoSel', 'estSituacao', SITUACOES_EV, e.situacaoEv || '', '— Nenhuma —');
       preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, e.crime || '');
       preencherSelOutro('estLegisSel', 'estLegis', LEGISLACAO_COMP, e.legislacao || '', '— Nenhuma —');
       document.querySelectorAll('input[name="estRazao"]').forEach(r => { r.checked = r.value === (e.razao || 'a'); });
@@ -13973,6 +14248,7 @@
       mostrarAssocEstatuto();
       mostrarAssinaturaEstatuto();
       mostrarDicaEspecial();
+      mostrarCamposEv();
       document.getElementById('modalEstatuto').classList.add('open');
       const corpo = document.querySelector('#modalEstatuto .folha-corpo');
       corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
@@ -13985,6 +14261,8 @@
       e.v.nome = e.v.nome.toLocaleUpperCase('pt-PT');
       e.v.relacao = lerSelOutro('estRelacaoSel', 'estRelacao');
       e.crime = lerSelOutro('estCrimeSel', 'estCrime');
+      e.crimeEv = lerSelOutro('estCrimeEvSel', 'estCrimeEv');
+      e.situacaoEv = lerSelOutro('estSituacaoSel', 'estSituacao');
       e.legislacao = lerSelOutro('estLegisSel', 'estLegis');
       const rz = document.querySelector('input[name="estRazao"]:checked');
       e.razao = rz ? rz.value : 'a';
@@ -13997,6 +14275,9 @@
       e.assinatura = a ? a.value : 'dados';
       const { nova, ...resto } = e;
       return resto;
+    }
+    function mostrarCamposEv() {
+      document.getElementById('estCamposEv').style.display = document.getElementById('estEspecial').checked ? '' : 'none';
     }
     function mostrarRazaoComp() {
       const rz = document.querySelector('input[name="estRazao"]:checked');
@@ -14203,7 +14484,6 @@
         ['Documento de Identificação (tipo e n.º)', v.documento], ['NIF (número de identificação fiscal)', v.nif],
         ['NISS (número de identificação da Segurança Social)', v.niss], ['Relação com o/a suspeito/a', v.relacao]
       ];
-      if (e.especial) l.push(['Vítima especialmente vulnerável', 'Sim']);
       return l;
     }
     function dadosAssinanteEst(e) {
@@ -14228,14 +14508,17 @@
         : e.assinatura === 'dedo' && e.assinaturaImg ? `<img src="${e.assinaturaImg}" alt="Assinatura" class="est-assin-img" /><div class="est-assin-linha"></div>`
         : '<div class="est-assin-linha" style="margin-top:34px;"></div>';
       const legenda = e.assinatura === 'dados' ? '(quem representa a autoridade que atribui este estatuto)' : '(assinatura de quem representa a autoridade que atribui este estatuto)';
+      const ev = !!e.especial, TXT = ev ? ESTATUTO_TEXTO_EV : ESTATUTO_TEXTO;
       const html = `<div class="ver-doc est-doc">
-        <h2 class="est-titulo">Estatuto de vítima</h2>
-        <p><b>Este documento prova que lhe foi atribuído o estatuto de vítima de um crime</b><br>Nele pode consultar:</p>
+        <h2 class="est-titulo">${ev ? 'Estatuto de vítima especialmente vulnerável' : 'Estatuto de vítima'}</h2>
+        ${ev ? `<p><b>Este documento prova que lhe foi atribuído o estatuto de vítima especialmente vulnerável</b></p>${tab([['Crime de que foi vítima', e.crimeEv || ''], ['Por situação determinante da Especial Vulnerabilidade', e.situacaoEv || '']])}<p>Neste documento, pode consultar:</p>`
+          : '<p><b>Este documento prova que lhe foi atribuído o estatuto de vítima de um crime</b><br>Nele pode consultar:</p>'}
         <ol><li>os dados de identificação da autoridade que lhe atribui este estatuto</li><li>os seus dados</li><li>os seus direitos</li><li>os seus deveres</li><li>informação sobre o que fazer se precisar de ajuda para pagar os custos do processo.</li></ol>
         <hr class="est-sep" /><h3>1. Autoridade que lhe atribuiu o estatuto</h3>${tab(linhasAutoridadeEst(e))}
         <h3>2. Os seus dados de identificação</h3>${tab(linhasVitimaEst(e))}
-        <details class="est-texto"><summary>Ver os direitos, deveres e custos do processo (texto do modelo)</summary>${ESTATUTO_TEXTO.map(([t, x]) => {
+        <details class="est-texto"><summary>Ver os direitos, deveres e custos do processo (texto do modelo)</summary>${TXT.map(([t, x]) => {
           if (t === 'direitos') return '';
+          if (t === 'hc') return `<p class="est-hc"><span>${escaparHtml(x)}</span></p>`;
           if (t === 'sep') return '<hr class="est-sep" />';
           if (t === 'h2') return `<h3>${escaparHtml(x)}</h3>`;
           if (t === 'h3') return `<h4>${escaparHtml(x)}</h4>`;
@@ -14248,10 +14531,10 @@
           return `<p>${htmlTextoNegrito(x)}</p>`;
         }).join('')}</details>
         <div class="est-caixa"><b>Estatuto atribuído em</b> ${escaparHtml(d)}<div class="est-assin">${assin}<small>${legenda}</small></div></div>
-        <div class="est-caixa"><b>Até quando é válido este estatuto?</b><br>Este estatuto deixa de ser válido em qualquer uma destas situações:<ul>${ESTATUTO_VALIDADE.map(x => `<li>${escaparHtml(x)}</li>`).join('')}</ul></div>
+        <div class="est-caixa"><b>Até quando é válido este estatuto?</b><br>Este estatuto deixa de ser válido em qualquer uma destas situações:<ul>${ESTATUTO_VALIDADE.map(x => `<li>${escaparHtml(x)}</li>`).join('')}</ul>${ev ? ESTATUTO_VALIDADE_EV_EXTRA.map(x => `<p style="margin:6px 0 0;">${escaparHtml(x)}</p>`).join('') : ''}</div>
         <div class="est-caixa">Este documento é feito em duplicado. Uma cópia fica para si e a outra para a autoridade que lhe atribuiu o estatuto.</div>
       </div>`;
-      abrirVisualizador('⚖️ Estatuto de vítima', html,
+      abrirVisualizador(ev ? '⚖️ Estatuto de vítima especialmente vulnerável' : '⚖️ Estatuto de vítima', html,
         BOTOES_VER(`fecharVisualizador(); abrirEstatuto('${id}')`, `pdfEstatuto('${id}', 'share')`, `pdfEstatuto('${id}', 'download')`));
     }
 
@@ -14331,16 +14614,26 @@
       };
 
       // ---- Página 1 ----
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(0);
-      doc.text('Estatuto de vítima', W / 2, y + 4, { align: 'center' });
-      y += 16;
-      paragrafo('**Este documento prova que lhe foi atribuído o estatuto de vítima de um crime**', 10);
-      y += 0.5;
-      paragrafo('Nele pode consultar:', 10);
+      const ev = !!e.especial, TXT = ev ? ESTATUTO_TEXTO_EV : ESTATUTO_TEXTO;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(ev ? 16.5 : 18); doc.setTextColor(0);
+      doc.text(ev ? 'Estatuto de vítima especialmente vulnerável' : 'Estatuto de vítima', W / 2, y + 4, { align: 'center' });
+      y += ev ? 13 : 16;
+      if (ev) {
+        paragrafo('**Este documento prova que lhe foi atribuído o estatuto de vítima especialmente vulnerável**', 10.5, 0, { justificar: false });
+        y += 1;
+        const traco = '________________________________';
+        tabela([['Crime de que foi vítima', e.crimeEv || traco], ['Por situação determinante da Especial Vulnerabilidade', e.situacaoEv || traco]]);
+        y += 6;
+        paragrafo('Neste documento, pode consultar:', 10);
+      } else {
+        paragrafo('**Este documento prova que lhe foi atribuído o estatuto de vítima de um crime**', 10);
+        y += 0.5;
+        paragrafo('Nele pode consultar:', 10);
+      }
       y += 0.8;
       ['os dados de identificação da autoridade que lhe atribui este estatuto', 'os seus dados', 'os seus direitos', 'os seus deveres', 'informação sobre o que fazer se precisar de ajuda para pagar os custos do processo.']
         .forEach((t, i) => paragrafo(t, 10, 9, { marca: (i + 1) + '.', recuoMarca: 5, justificar: false }));
-      y += 6;
+      y += ev ? 3 : 6;
       linhaGrossa();
       titulo('1. Autoridade que lhe atribuiu o estatuto', 15, 0, 0.5);
       tabela(linhasAutoridadeEst(e));
@@ -14352,8 +14645,8 @@
 
       // ---- Direitos, deveres e custos ----
       novaPag();
-      const paginasDir = {}; let posIndice = null;
-      for (const item of ESTATUTO_TEXTO) {
+      const paginasDir = {}; const posIndices = [];
+      for (const item of TXT) {
         const [t, x, ref] = item;
         if (t === 'h2') titulo(x, 15, 3, 2);
         else if (t === 'h3') { titulo(x, 14.5, 5, 2.5); paginasDir[ref] = doc.internal.getNumberOfPages(); }
@@ -14365,17 +14658,26 @@
         else if (t === 'lii') { paragrafo(x, 10, 17, { marca: '•', recuoMarca: 5 }); y += 0.6; }
         else if (t === 'lo') { paragrafo(x, 10, 23, { marca: 'o', recuoMarca: 5 }); y += 0.3; }
         else if (t === 'sep') { y += 4; linhaGrossa(); }
-        else if (t === 'direitos') { posIndice = { pag: doc.internal.getNumberOfPages(), y: y + 1 }; y += 9 * altLinha(9.8) + 4; }
+        else if (t === 'direitos') {
+          const pref = ref || 'd', n = TXT.filter(i => i[0] === 'h3' && String(i[2]).startsWith(pref)).length;
+          garantir(n * altLinha(9.8) + 4);
+          posIndices.push({ pref, pag: doc.internal.getNumberOfPages(), y: y + 1 }); y += n * altLinha(9.8) + 4;
+        }
+        else if (t === 'hc') {
+          y += 4; garantir(14); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
+          const wt = doc.getTextWidth(x); doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(W / 2 - wt / 2 - 1, y - 3.8, wt + 2, 5, 'F');
+          doc.text(x, W / 2, y, { align: 'center' }); y += 6;
+        }
       }
       // Índice dos direitos com o número da página verdadeiro
-      if (posIndice) {
-        const nomes = ESTATUTO_TEXTO.filter(i => i[0] === 'h3');
-        doc.setPage(posIndice.pag);
-        let yi = posIndice.y + 2.5;
+      for (const pi of posIndices) {
+        const nomes = TXT.filter(i => i[0] === 'h3' && String(i[2]).startsWith(pi.pref));
+        doc.setPage(pi.pag);
+        let yi = pi.y + 2.5;
         doc.setFont('helvetica', 'normal'); doc.setFontSize(9.8);
         nomes.forEach(([, x, ref]) => { doc.text(`${x} (página ${paginasDir[ref]})`, M + 3, yi); yi += altLinha(9.8); });
-        doc.setPage(doc.internal.getNumberOfPages());
       }
+      doc.setPage(doc.internal.getNumberOfPages());
 
       // ---- Caixa da data / assinatura ----
       y += 10;
@@ -14411,13 +14713,15 @@
       let hV = 0;
       doc.setFontSize(9.5);
       const linhasV = ESTATUTO_VALIDADE.map(t => doc.splitTextToSize(t, LARG - 16));
-      hV = 6 + 6 + linhasV.reduce((s2, l) => s2 + l.length * altLinha(9.5) + 0.6, 0) + 3;
+      const linhasX = ev ? ESTATUTO_VALIDADE_EV_EXTRA.map(t => doc.splitTextToSize(t, LARG - 8)) : [];
+      hV = 6 + 6 + linhasV.reduce((s2, l) => s2 + l.length * altLinha(9.5) + 0.6, 0) + 3 + linhasX.reduce((s2, l) => s2 + l.length * altLinha(9.5) + 2.5, 0);
       doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(M + 2, yV, LARG - 2, hV, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('Até quando é válido este estatuto?', M + 3.5, yV + 4.8);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(60);
       doc.text('Este estatuto deixa de ser válido em qualquer uma destas situações:', M + 3.5, yV + 10);
       let yy = yV + 15.5;
       linhasV.forEach(ls => { doc.text('•', M + 3.5, yy); ls.forEach(l => { doc.text(l, M + 7.5, yy); yy += altLinha(9.5); }); yy += 0.6; });
+      linhasX.forEach(ls => { yy += 2.5; ls.forEach(l => { doc.text(l, M + 3.5, yy); yy += altLinha(9.5); }); });
       doc.setTextColor(0);
       y = yV + hV + 10;
       // ---- Duplicado ----
@@ -14429,7 +14733,7 @@
       let yd = y + 3.6; ld.forEach(l => { doc.text(l, M - 0.5, yd); yd += altLinha(9.5); });
       return doc.output('blob');
     }
-    function nomeFicheiroEstatuto(e) { return nomeFicheiroSeguro(`${e.tipo === 'comprovativo' ? 'Comprovativo estatuto de vitima' : 'Estatuto de vitima'} - ${(e.v && e.v.nome) || 'sem nome'}`) + '.pdf'; }
+    function nomeFicheiroEstatuto(e) { return nomeFicheiroSeguro(`${e.tipo === 'comprovativo' ? 'Comprovativo estatuto de vitima' : e.especial ? 'Estatuto de vitima especialmente vulneravel' : 'Estatuto de vitima'} - ${(e.v && e.v.nome) || 'sem nome'}`) + '.pdf'; }
 
     // ---------- COMPROVATIVO (segue com o expediente) ----------
     function dataPorExtenso(iso) {
@@ -20844,7 +21148,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 119;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 120;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
