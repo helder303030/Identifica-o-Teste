@@ -12291,6 +12291,7 @@
     }
     function fecharFichaForm() {
       document.getElementById('modalFichaForm').classList.remove('open');
+      if (fichaFormAtual) apagarRascunhoForm();
       fichaFormAtual = null; fichaFormRegistoId = null;
     }
     function atualizarNotaFichaForm() {
@@ -13706,7 +13707,7 @@
     }
     function notaTemConteudo(d) { return !!(d && (d.titulo || textoSimplesNota(d.html) || /<figure/.test(d.html))); }
     function fecharEditorNota(semPerguntar) {
-      const fechar = () => { pararDitadoNota(); document.getElementById('modalNota').classList.remove('open'); notaAtual = null; figSelNota = null; };
+      const fechar = () => { pararDitadoNota(); document.getElementById('modalNota').classList.remove('open'); notaAtual = null; figSelNota = null; apagarRascunhoForm(); };
       if (!semPerguntar && notaAtual) {
         const d = lerNotaDoEditor();
         if (JSON.stringify(d) !== notaOriginal && (notaTemConteudo(d) || !notaAtual.nova)) {
@@ -18333,7 +18334,7 @@
       const atual = JSON.stringify(folhaAtual);
       if (atual === ultimoRascFolha) return;
       ultimoRascFolha = atual;
-      const temAlgo = folhaAtual.fotos.length || folhaAtual.nuipc || folhaAtual.npp || folhaAtual.tituloOc || folhaAtual.ocorrencia;
+      const temAlgo = folhaAtual.fotos.length || folhaAtual.nuipc || folhaAtual.npp || folhaAtual.tituloOc || folhaAtual.subtitulo || folhaAtual.ocorrencia;
       if (atual === folhaOriginal || !temAlgo) await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, null);
       else await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, { folha: JSON.parse(atual), original: folhaOriginal ? JSON.parse(folhaOriginal).atualizadoEm || null : null, quando: Date.now() });
     }
@@ -18438,7 +18439,7 @@
     // Guarda o que estava escrito na ficha; ao voltar (ou ao continuar o "registo por acabar") pergunta se quer continuar a ficha.
     const IDB_CHAVE_RASC_FORM = 'rascunhoForm';
     let temporizadorRascForm = null, rascFormPerguntado = false;
-    const NOMES_FORM_RASC = { rvd: '🛡️ Ficha RVD-1L', act: '🏗️ Comunicação ACT', estatuto: '⚖️ Estatuto de Vítima' };
+    const NOMES_FORM_RASC = { rvd: '🛡️ Ficha RVD-1L', act: '🏗️ Comunicação ACT', estatuto: '⚖️ Estatuto de Vítima', lte: '⚖️ Ficha LTE', nota: '📝 Nota' };
     function modalAberto(id) { const m = document.getElementById(id); return !!m && m.classList.contains('open'); }
     function fichaAbertaAgora() {
       if (rvdA && rvdAlvo && modalAberto('modalRvd')) {
@@ -18446,6 +18447,12 @@
         return { tipo: 'rvd', alvo, dados: rvdA, passo: rvdPasso, quem: (rvdA.vit || {}).nome || '' };
       }
       if (actAlvo && modalAberto('modalAct')) { const d = lerAct(); return { tipo: 'act', alvo: { ...actAlvo }, dados: d, quem: d.sinNome || '' }; }
+      if (fichaFormAtual && modalAberto('modalFichaForm')) {
+        const v = id => document.getElementById(id).value;
+        return { tipo: 'lte', f: fichaFormAtual, registoId: fichaFormRegistoId || null, campos: { nome: v('fichaFormNome'), nasc: v('fichaFormNasc'), oco: v('fichaFormOco'), nuipc: v('fichaFormNuipc') },
+          resp: respostasForm('fichaFormPerg'), quem: v('fichaFormNome') };
+      }
+      if (notaAtual && modalAberto('modalNota')) { const nova = !!notaAtual.nova; const d = lerNotaDoEditor(); return { tipo: 'nota', dados: d, nova, voltar: notaVoltarPara, quem: d.titulo || '' }; }
       if (estAtual && modalAberto('modalEstatuto')) { const nova = !!estAtual.nova; const d = lerEstatutoDoEditor(); return { tipo: 'estatuto', dados: d, nova, voltar: estVoltarPara, quem: (d.v || {}).nome || '' }; }
       return null;
     }
@@ -18458,7 +18465,7 @@
       if (f.alvo && f.alvo.tipo === 'atual') { try { await guardarRascunhoAgora(); } catch (_) {} }
       await gravarRascunhoKV(IDB_CHAVE_RASC_FORM, JSON.parse(JSON.stringify(f)));
     }
-    function agendarRascunhoForm() { clearTimeout(temporizadorRascForm); temporizadorRascForm = setTimeout(guardarRascunhoFormAgora, 2000); }
+    function agendarRascunhoForm() { clearTimeout(temporizadorRascForm); temporizadorRascForm = setTimeout(guardarRascunhoFormAgora, 1000); }
     function apagarRascunhoForm() { clearTimeout(temporizadorRascForm); temporizadorRascForm = null; gravarRascunhoKV(IDB_CHAVE_RASC_FORM, null); }
     function reabrirFichaRascunho(f) {
       if (f.tipo === 'rvd') {
@@ -18467,6 +18474,20 @@
       } else if (f.tipo === 'act') {
         if (f.alvo.tipo === 'registo' && !registos.some(x => x.id === f.alvo.id)) { mostrarToast('A pessoa desta ficha já não existe no histórico.'); return false; }
         abrirModalAct(f.alvo); renderizarAct(f.dados);
+      } else if (f.tipo === 'lte') {
+        if (f.registoId && registos.some(x => x.id === f.registoId)) abrirFormDoRegisto(f.registoId, f.f);
+        else {
+          abrirFichaForm(f.f);
+          const c = f.campos || {};
+          [['fichaFormNome', c.nome], ['fichaFormNasc', c.nasc], ['fichaFormOco', c.oco], ['fichaFormNuipc', c.nuipc]].forEach(([id, x]) => { if (x != null) document.getElementById(id).value = x; });
+        }
+        const base = cfgForm(f.f).perguntas, resp = f.resp || [];
+        const extra = resp.filter(x => !base.some(q => q.texto === x.p)).map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, npp: x.npp, fontes: !!x.temFontes, obs: !!x.temObs }));
+        renderizarPerguntasForm(f.f, resp, 'fichaFormPerg', base.concat(extra));
+        atualizarNotaFichaForm();
+      } else if (f.tipo === 'nota') {
+        notaAtual = { ...f.dados, nova: f.nova }; notaVoltarPara = f.voltar || 'ferramentas';
+        mostrarEditorNota(); notaOriginal = '';
       } else if (f.tipo === 'estatuto') {
         estAtual = { ...f.dados, nova: f.nova }; estVoltarPara = f.voltar || 'ferramentas';
         mostrarEditorEstatuto(); estOriginal = '';
@@ -18496,7 +18517,7 @@
       return true;
     }
     document.addEventListener('DOMContentLoaded', () => {
-      ['modalRvd', 'modalAct', 'modalEstatuto'].forEach(id => {
+      ['modalRvd', 'modalAct', 'modalEstatuto', 'modalFichaForm', 'modalNota'].forEach(id => {
         const m = document.getElementById(id);
         if (m) ['input', 'change', 'click'].forEach(ev => m.addEventListener(ev, agendarRascunhoForm, true));
       });
@@ -18635,6 +18656,8 @@
       const painel = document.getElementById('panelRegisto');
       if (painel) {
         painel.addEventListener('input', agendarRascunho, true); painel.addEventListener('change', agendarRascunho, true);
+        // respostas de toque (Sim / Não / opções) das fichas no fim do Registo
+        painel.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#cartoesFormularios')) agendarRascunho(); }, true);
         const marcar = ev => { const t = ev.target; if (t && t.id && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) ultimoCampoEditado = t; };
         painel.addEventListener('input', marcar, true); painel.addEventListener('focusin', marcar, true);
       }
@@ -24575,7 +24598,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 161;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 162;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
