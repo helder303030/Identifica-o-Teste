@@ -4358,7 +4358,7 @@
   <div id="modalEstPessoa" class="modal-bg" style="z-index:7300;" onclick="fecharEscolherPessoaEst()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 style="margin:0 0 6px 0; color:#5b21b6;">👤 Escolher a vítima / lesado</h3>
-      <div class="admin-sub" style="margin-bottom:8px;">Os dados da pessoa (nome, nascimento, morada, documento, NIF, NISS, contactos) passam para o estatuto. As vítimas e lesados aparecem primeiro.</div>
+      <div class="admin-sub" style="margin-bottom:8px;">Os dados da pessoa (nome, nascimento, morada, documento, NIF, NISS, contactos) passam para o estatuto. Só aparecem pessoas registadas como Vítima ou Lesado/Ofendido.</div>
       <input type="search" id="estPessoaPesq" placeholder="Pesquisar por nome, ocorrência ou NUIPC..." oninput="renderizarPessoasEst()" style="margin-bottom:10px;" />
       <div id="estPessoaLista" style="max-height:320px; overflow-y:auto;"></div>
       <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharEscolherPessoaEst()">Fechar</button>
@@ -9858,6 +9858,7 @@
           regAtual.qualidade ? `Qualidade: ${regAtual.qualidade}` : '',
           ...textoFichasRegisto(regAtual),
           n ? '⚖️ Estatuto de vítima associado' : '',
+          (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           `A ocorrência tem agora ${nGrupo} interveniente(s).`,
           'Preencha o próximo. No fim toque em "Gravar Identificação".'
         ], { ms: 4500 }));
@@ -14364,9 +14365,16 @@
         { txt: '↩️ Voltar', cls: 'btn-neutral' }
       ] });
     }
+    function podeTerEstatuto(r) {
+      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade);
+    }
+    function avisarNaoPodeEstatuto(r) {
+      mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', [`${(r && r.nome) || 'Esta pessoa'} está como ${(r && r.qualidade) || 'sem qualidade'}.`, 'Só quem está como Vítima ou Lesado/Ofendido pode ter estatuto de vítima (e comprovativo).'], { tipo: 'erro' });
+    }
     async function novoEstatutoDeRegisto(id, tipo) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
+      if (!podeTerEstatuto(r)) { avisarNaoPodeEstatuto(r); return; }
       await carregarEstatutos();
       const ja = estatutoExistente(tipo, id);
       if (ja) { avisarJaTemEstatuto(ja, separadorAtualFolha()); return; }
@@ -14401,6 +14409,7 @@
     function fecharEscolhaEstOc() { document.getElementById('modalEstOc').classList.remove('open'); }
     async function estatutoDaPessoaDoFormulario(d) {
       if (!d) { try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; } }
+      if (d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) { avisarNaoPodeEstatuto(d); return; }
       const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
       if (ja) { avisarJaTemEstatuto(ja, 'registo'); return; }
       estVoltarPara = 'registo';
@@ -14613,7 +14622,7 @@
     function fecharEscolherPessoaEst() { document.getElementById('modalEstPessoa').classList.remove('open'); }
     function renderizarPessoasEst() {
       const q = semAcentosCt(document.getElementById('estPessoaPesq').value.trim().toLowerCase());
-      const lista = registos.filter(r => r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && r.nome)
+      const lista = registos.filter(r => podeTerEstatuto(r) && r.nome)
         .filter(r => !q || semAcentosCt([r.nome, r.qualidade, r.tituloOcorrencia, r.nuipc].join(' ').toLowerCase()).includes(q))
         .sort((a, b) => (QUALIDADES_ESTATUTO.includes(b.qualidade) ? 1 : 0) - (QUALIDADES_ESTATUTO.includes(a.qualidade) ? 1 : 0))
         .slice(0, 60);
@@ -14624,6 +14633,7 @@
     function escolherPessoaEst(id) {
       const r = registos.find(x => x.id === id);
       fecharEscolherPessoaEst();
+      if (r && !podeTerEstatuto(r)) { avisarNaoPodeEstatuto(r); return; }
       if (!r || !estAtual) return;
       const ja = estatutoExistente(estAtual.tipo, r.id, null, null, estAtual.id);
       if (ja) { avisarJaTemEstatuto(ja); return; }
@@ -16726,6 +16736,7 @@
           nGrupo > 1 ? `Ocorrência com ${nGrupo} intervenientes.` : '',
           ...textoFichasRegisto(d),
           n ? '⚖️ Estatuto de vítima associado' : '',
+          (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           nSemEstatuto ? `⚠️ ${nSemEstatuto === 1 ? 'Falta 1 estatuto' : 'Faltam ' + nSemEstatuto + ' estatutos'} de vítima — pode completar no Histórico (Mais ações).` : '',
           'Pode consultar no separador Histórico.'
         ], { ms: 4000 });
@@ -18109,11 +18120,11 @@
           <span>Nova Nota</span>
         </button>
       `;
-      if (!isProf && (r.tipoInterveniente || 'pessoa') === 'pessoa') {
+      if (!isProf && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade)) {
         botoes += `
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${id})">
           ${SVG_ICONS.edit}
-          <span>⚖️ Estatuto de Vítima${QUALIDADES_ESTATUTO.includes(r.qualidade) ? '' : ' (' + escaparHtml(r.qualidade || 'sem qualidade') + ')'}</span>
+          <span>⚖️ Estatuto de Vítima</span>
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${id}, 'comprovativo')">
           ${SVG_ICONS.edit}
@@ -21498,7 +21509,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 136;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 137;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
