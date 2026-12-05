@@ -14219,9 +14219,10 @@
       const atualEl = at && tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ACT.includes(document.getElementById('qualidade').value);
       const total = outros.length + (atualEl ? 1 : 0);
       const feitos = outros.filter(temAct).length + (atualEl && temAct({ act: actPendente }) ? 1 : 0);
-      bAct.style.display = total ? '' : 'none';
+      // Com "Acidente de Trabalho" no título a comunicação fica sempre disponível
+      bAct.style.display = at ? '' : 'none';
       bAct.classList.toggle('feito', !!total && feitos === total);
-      bAct.textContent = total && feitos === total ? `🏗️ Comunicação ACT ✓${total > 1 ? ` (${total})` : ''}` : `🏗️ Preencher Comunicação ACT${total > 1 ? ` (${feitos}/${total} feitas)` : ''}`;
+      bAct.textContent = !total ? '🏗️ Preencher Comunicação ACT' : feitos === total ? `🏗️ Comunicação ACT ✓${total > 1 ? ` (${total})` : ''}` : `🏗️ Preencher Comunicação ACT${total > 1 ? ` (${feitos}/${total} feitas)` : ''}`;
       const bProf = document.getElementById('btnAssocProf'), bEmp = document.getElementById('btnAssocEmp');
       if (bProf) {
         bProf.style.display = at ? '' : 'none';
@@ -14267,7 +14268,21 @@
       const linhas = [];
       if (atualEl) linhas.push({ acao: "abrirAct({ tipo: 'atual' })", nome: d.nome || '(sem nome)', sub: `${d.qualidade} · a preencher agora (ainda não gravada)`, feito: temAct({ act: actPendente }) });
       outros.slice().reverse().forEach(x => linhas.push({ acao: `abrirAct({ tipo: 'registo', id: ${x.id} })`, nome: x.nome || '(sem nome)', sub: `${x.qualidade} · já gravada`, feito: temAct(x) }));
-      if (!linhas.length) { mostrarToast('A Comunicação ACT é para a vítima ou lesado/ofendido de um Acidente de Trabalho.'); return; }
+      if (!linhas.length) {
+        // Ainda sem sinistrado: a pessoa que está a ser registada (sem qualidade) passa a Vítima
+        if (tipoIntervenienteAtual === 'pessoa' && !d.qualidade && eAcidenteTrabalho(d.tituloOcorrencia)) {
+          definirQualidade('Vítima'); avaliarCoresObrigatorios(); guardarContexto();
+          mostrarToast('Qualidade definida como Vítima (o sinistrado). Pode alterar para Lesado/Ofendido.');
+          return abrirAct({ tipo: 'atual' });
+        }
+        mostrarAvisoCentral('🏗️', 'Comunicação ACT', [
+          'A comunicação fica ligada ao sinistrado.',
+          tipoIntervenienteAtual === 'pessoa'
+            ? `A pessoa que está a registar está como ${d.qualidade}. Se for o sinistrado, mude a qualidade para Vítima ou Lesado/Ofendido.`
+            : 'Registe a pessoa acidentada (botão 👤 Pessoa em baixo) como Vítima ou Lesado/Ofendido e depois abra a comunicação.'
+        ], { tipo: 'info' });
+        return;
+      }
       if (linhas.length === 1) return atualEl ? abrirAct({ tipo: 'atual' }) : abrirAct({ tipo: 'registo', id: outros[0].id });
       mostrarEscolhaAct('🏗️ De quem é a Comunicação ACT?', linhas);
     }
@@ -22394,7 +22409,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 149;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 150;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
