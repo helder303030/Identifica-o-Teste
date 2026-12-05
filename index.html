@@ -549,6 +549,9 @@
     .nota-barra-fig .fb-tam { width: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .btn-hist-nota { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
     .btn-hist-est { border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; }
+    #modalEstatuto.modo-comp .so-est, #modalEstatuto:not(.modo-comp) .so-comp { display: none !important; }
+    .comp-doc .est-tab th { width: 46%; }
+    .comp-crime td { text-align: center; }
     /* Estatuto de vítima */
     .est-sec { font-weight: 800; color: #5b21b6; font-size: 0.92rem; margin: 14px 0 6px; border-bottom: 1px solid #ddd6fe; padding-bottom: 3px; }
     .est-assin-op { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
@@ -3286,8 +3289,12 @@
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
-        <div class="admin-sub" style="margin-bottom:10px;">O documento oficial preenchido com os dados da vítima / lesado e os seus dados profissionais. Pode associar a uma ocorrência, partilhar (ex.: enviar por email ao lesado) ou gerar PDF para imprimir. Fica guardado só neste telemóvel, protegido.</div>
-        <button type="button" class="btn btn-primary" onclick="novoEstatuto()">➕ Novo estatuto de vítima</button>
+        <div class="admin-sub" style="margin-bottom:10px;">O documento oficial (e o comprovativo para o expediente) preenchido com os dados da vítima / lesado e os seus dados profissionais. Pode associar a uma ocorrência, partilhar (ex.: enviar por email ao lesado) ou gerar PDF para imprimir. Fica guardado só neste telemóvel, protegido.</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="novoEstatuto()">➕ Estatuto de vítima</button>
+          <button type="button" class="btn btn-accent" onclick="novoEstatuto('comprovativo')">➕ Comprovativo</button>
+        </div>
+        <div class="admin-sub" style="margin-top:6px;">O <b>comprovativo</b> segue obrigatoriamente com o expediente (prova que foi atribuído o estatuto).</div>
         <div id="listaEstatutos" style="margin-top:12px;"></div>
       </div>
     </div>
@@ -4223,28 +4230,45 @@
   <div id="modalEstatuto" class="modal-bg" style="z-index:7000;">
     <div class="modal-card folha-editor">
       <div class="folha-topo">
-        <h3 style="margin:0; flex:1;">⚖️ Estatuto de Vítima</h3>
+        <h3 id="estTituloModal" style="margin:0; flex:1;">⚖️ Estatuto de Vítima</h3>
         <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="fecharEditorEstatuto()">✕ Fechar</button>
       </div>
       <div class="folha-corpo">
         <div class="field"><label>Ocorrência associada</label>
           <div id="estOcorrencia" class="folha-assoc"></div></div>
-        <div class="est-sec">2. Dados da vítima / lesado</div>
+        <div class="est-sec" id="estSecVitima">2. Dados da vítima / lesado</div>
         <div class="field"><label for="estNome">Nome</label><input type="text" id="estNome" autocomplete="off" style="text-transform:uppercase;" /></div>
         <div class="field"><label for="estNasc">Data de nascimento</label><input type="date" id="estNasc" onchange="mostrarDicaEspecial()" /></div>
-        <div class="field"><label for="estMorada">Morada</label><input type="text" id="estMorada" autocomplete="off" /></div>
-        <div class="field"><label for="estTel">Telefone</label><input type="tel" id="estTel" autocomplete="off" inputmode="tel" /></div>
+        <div class="field so-est"><label for="estMorada">Morada</label><input type="text" id="estMorada" autocomplete="off" /></div>
+        <div class="field so-est"><label for="estTel">Telefone</label><input type="tel" id="estTel" autocomplete="off" inputmode="tel" /></div>
         <div class="field"><label for="estDoc">Documento de identificação (tipo e n.º)</label><input type="text" id="estDoc" autocomplete="off" placeholder="Ex: Cartão de Cidadão n.º 12345678" /></div>
         <div class="row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="field"><label for="estNif">NIF</label><input type="text" id="estNif" autocomplete="off" inputmode="numeric" /></div>
           <div class="field"><label for="estNiss">NISS</label><input type="text" id="estNiss" autocomplete="off" inputmode="numeric" /></div>
         </div>
-        <div class="field"><label for="estRelacao">Relação com o/a suspeito/a</label><input type="text" id="estRelacao" autocomplete="off" list="estRelacoes" placeholder="Escolha ou escreva" /><datalist id="estRelacoes"></datalist></div>
-        <div class="field"><label class="chk-linha" style="display:flex; gap:8px; align-items:center; font-weight:700;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0;" /> Vítima especialmente vulnerável</label>
+        <div class="field so-est"><label for="estRelacaoSel">Relação com o/a suspeito/a</label>
+          <select id="estRelacaoSel" onchange="aoMudarSelOutro('estRelacaoSel', 'estRelacao')"></select>
+          <input type="text" id="estRelacao" autocomplete="off" placeholder="Escreva a relação" style="display:none; margin-top:6px;" /></div>
+        <div class="field so-est"><label class="chk-linha" style="display:flex; gap:8px; align-items:center; font-weight:700;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0;" /> Vítima especialmente vulnerável</label>
           <div id="estDicaEspecial" class="est-dica" style="display:none;"></div></div>
         <div class="field"><label for="estEmail">Email da vítima (não sai no documento)</label><input type="email" id="estEmail" autocomplete="off" inputmode="email" placeholder="Para lhe enviar o PDF" />
           <div class="admin-sub" style="margin-top:3px;">Ao tocar em Partilhar, o email fica copiado: escolha o Gmail / Email e cole no destinatário.</div></div>
-        <div class="est-sec">1. Processo e autoridade</div>
+        <div class="so-comp">
+          <div class="est-sec">3. Razão pela qual o estatuto foi atribuído</div>
+          <div class="est-assin-op" onchange="mostrarRazaoComp()">
+            <label><input type="radio" name="estRazao" value="a" checked /> (a) Por ter sido vítima de um crime</label>
+            <label><input type="radio" name="estRazao" value="b" /> (b) Por situação de especial vulnerabilidade</label>
+          </div>
+          <div id="estCampoCrime">
+            <div class="field"><label for="estCrimeSel">Tipo de crime</label>
+              <select id="estCrimeSel" onchange="aoMudarSelOutro('estCrimeSel', 'estCrime')"></select>
+              <input type="text" id="estCrime" autocomplete="off" placeholder="Escreva o tipo de crime" style="display:none; margin-top:6px;" /></div>
+            <div class="field"><label for="estLegisSel">Legislação aplicável (opcional)</label>
+              <select id="estLegisSel" onchange="aoMudarSelOutro('estLegisSel', 'estLegis')"></select>
+              <input type="text" id="estLegis" autocomplete="off" placeholder="Escreva a legislação" style="display:none; margin-top:6px;" /></div>
+          </div>
+        </div>
+        <div class="est-sec" id="estSecAut">1. Processo e autoridade</div>
         <div class="row-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="field"><label for="estNuipc">NUIPC</label><input type="text" id="estNuipc" autocomplete="off" /></div>
           <div class="field"><label for="estData">Atribuído em</label><input type="date" id="estData" onchange="mostrarDicaEspecial()" /></div>
@@ -13617,6 +13641,25 @@
       'Polícia Marítima': 'Polícia Marítima', 'Guarda Prisional': 'Corpo da Guarda Prisional', 'Polícia Municipal': 'Polícia Municipal',
       'Polícia Municipal (Lisboa / Porto)': 'Polícia Municipal', 'Polícia Florestal': 'Polícia Florestal', 'ASAE': 'Autoridade de Segurança Alimentar e Económica'
     };
+    const TIPOS_CRIME_COMP = ['Crimes Contra o Património', 'Crimes Contra as Pessoas', 'Crimes Contra a Propriedade'];
+    const LEGISLACAO_COMP = ['Lei n.º 112/2009, de 16 de setembro (violência doméstica)'];
+    // Caixa de seleção com "Outro (escrever)"
+    function preencherSelOutro(selId, inpId, lista, valor, vazio) {
+      const sel = document.getElementById(selId), inp = document.getElementById(inpId);
+      sel.innerHTML = `<option value="">${vazio || '— Selecionar —'}</option>` + lista.map(x => `<option value="${escaparHtml(x)}">${escaparHtml(x)}</option>`).join('') + '<option value="__outro">Outro (escrever)</option>';
+      if (!valor) { sel.value = ''; inp.value = ''; inp.style.display = 'none'; }
+      else if (lista.includes(valor)) { sel.value = valor; inp.value = ''; inp.style.display = 'none'; }
+      else { sel.value = '__outro'; inp.value = valor; inp.style.display = ''; }
+    }
+    function aoMudarSelOutro(selId, inpId) {
+      const outro = document.getElementById(selId).value === '__outro', inp = document.getElementById(inpId);
+      inp.style.display = outro ? '' : 'none';
+      if (outro) inp.focus();
+    }
+    function lerSelOutro(selId, inpId) {
+      const v = document.getElementById(selId).value;
+      return v === '__outro' ? document.getElementById(inpId).value.trim() : v;
+    }
     const RELACOES_SUSPEITO = ['Cônjuge', 'Ex-cônjuge', 'Companheiro(a)', 'Ex-companheiro(a)', 'Namorado(a)', 'Ex-namorado(a)', 'Pai', 'Mãe', 'Filho(a)', 'Enteado(a)', 'Padrasto', 'Madrasta', 'Irmão(ã)', 'Avô / Avó', 'Neto(a)', 'Outro familiar', 'Vizinho(a)', 'Colega', 'Conhecido(a)', 'Desconhecido(a)', 'Nenhuma'];
 
     // Texto do modelo oficial (págs. 2 a 7). Tipos: h2 secção, h3 direito, h4 subtítulo, h5 subtítulo recuado,
@@ -13775,7 +13818,7 @@
       const es = estatutosDe(tipo, id);
       if (!es.length) return '';
       return `<div class="hist-folhas" onclick="event.stopPropagation()">${es.map(e =>
-        `<button type="button" class="btn-hist-folha btn-hist-est" onclick="verEstatuto('${e.id}')">⚖️ Estatuto de vítima · ${escaparHtml(e.v.nome || 'sem nome')}</button>`).join('')}</div>`;
+        `<button type="button" class="btn-hist-folha btn-hist-est" onclick="verEstatuto('${e.id}')">${e.tipo === 'comprovativo' ? '🧾 Comprovativo' : '⚖️ Estatuto de vítima'} · ${escaparHtml(e.v.nome || 'sem nome')}</button>`).join('')}</div>`;
     }
     async function renderizarEstatutosLista() {
       const box = document.getElementById('listaEstatutos');
@@ -13786,7 +13829,7 @@
       box.innerHTML = estatutos.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(e => `
         <div class="folha-item">
           <div class="folha-item-info" onclick="verEstatuto('${e.id}')">
-            <div class="admin-nome">⚖️ ${escaparHtml(e.v.nome || 'Vítima sem nome')}</div>
+            <div class="admin-nome">${e.tipo === 'comprovativo' ? '🧾 Comprovativo · ' : '⚖️ '}${escaparHtml(e.v.nome || 'Vítima sem nome')}</div>
             <div class="admin-sub">${escaparHtml([e.nuipc && 'NUIPC ' + e.nuipc, e.data && 'Atribuído em ' + formatarDataPT(e.data), e.especial ? 'Especialmente vulnerável' : ''].filter(Boolean).join(' · ') || '—')}</div>
             <div class="admin-sub">${new Date(e.atualizadoEm || e.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })}${e.ocorrencia ? ' · 🔗 ' + escaparHtml(e.ocorrencia.titulo || e.ocorrencia.desc) : ''}</div>
           </div>
@@ -13833,8 +13876,9 @@
         relacao: '', email: r.email || ''
       };
     }
-    function estatutoVazio() {
+    function estatutoVazio(tipo) {
       return {
+        tipo: tipo === 'comprovativo' ? 'comprovativo' : 'estatuto', razao: 'a', crime: '', legislacao: '',
         id: 'e' + Date.now(), v: { nome: '', dataNasc: '', morada: '', telefone: '', documento: '', nif: '', niss: '', relacao: '', email: '' },
         nuipc: '', data: obterDataHojeISO(), especial: false, aut: autoridadeDosDadosProf(), assinatura: 'dados', assinaturaImg: '',
         pessoaId: null, ocorrencia: null, criadoEm: Date.now(), atualizadoEm: Date.now(), nova: true
@@ -13852,6 +13896,11 @@
       estAtual.pessoaId = r.id;
       estAtual.nuipc = nuipcDaOcorrencia(r) || estAtual.nuipc;
       estAtual.especial = sugerirEspecial(r, r.tituloOcorrencia);
+      // Comprovativo: aproveita o estatuto já feito a esta pessoa (mesmos dados e mesma data)
+      if (estAtual.tipo === 'comprovativo' && Array.isArray(estatutos)) {
+        const ja = estatutos.filter(x => x.tipo !== 'comprovativo' && x.pessoaId === r.id).sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0))[0];
+        if (ja) { estAtual.v = { ...estAtual.v, ...JSON.parse(JSON.stringify(ja.v)) }; estAtual.nuipc = ja.nuipc || estAtual.nuipc; estAtual.data = ja.data || estAtual.data; estAtual.especial = !!ja.especial; estAtual.assinatura = ja.assinatura || estAtual.assinatura; estAtual.assinaturaImg = ja.assinaturaImg || ''; }
+      }
       if (registos.some(x => x.id === r.id)) {
         const o = ocorrenciasParaAssociar().find(x => x.chave === chaveOcDoRegisto(r));
         if (o) estAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
@@ -13859,16 +13908,17 @@
     }
 
     // ---------- abrir ----------
-    function novoEstatuto() {
+    function novoEstatuto(tipo) {
       estVoltarPara = separadorAtualFolha();
-      estAtual = estatutoVazio();
+      estAtual = estatutoVazio(tipo);
       mostrarEditorEstatuto();
     }
-    function novoEstatutoDeRegisto(id) {
+    async function novoEstatutoDeRegisto(id, tipo) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
+      await carregarEstatutos();
       estVoltarPara = separadorAtualFolha();
-      estAtual = estatutoVazio();
+      estAtual = estatutoVazio(tipo);
       aplicarPessoaEstatuto(r);
       mostrarEditorEstatuto();
     }
@@ -13895,11 +13945,12 @@
       const e = estatutos.find(x => x.id === id);
       if (!e) return;
       estAtual = JSON.parse(JSON.stringify(e));
+      if (!estAtual.tipo) estAtual.tipo = 'estatuto';
       mostrarEditorEstatuto();
     }
 
     // ---------- editor ----------
-    const CAMPOS_EST_V = [['estNome', 'nome'], ['estNasc', 'dataNasc'], ['estMorada', 'morada'], ['estTel', 'telefone'], ['estDoc', 'documento'], ['estNif', 'nif'], ['estNiss', 'niss'], ['estRelacao', 'relacao'], ['estEmail', 'email']];
+    const CAMPOS_EST_V = [['estNome', 'nome'], ['estNasc', 'dataNasc'], ['estMorada', 'morada'], ['estTel', 'telefone'], ['estDoc', 'documento'], ['estNif', 'nif'], ['estNiss', 'niss'], ['estEmail', 'email']];
     const CAMPOS_EST_A = [['estAutoridade', 'autoridade'], ['estAgente', 'agente'], ['estAutTel', 'telefone'], ['estSubunidade', 'subunidade']];
     function mostrarEditorEstatuto() {
       const e = estAtual;
@@ -13908,7 +13959,16 @@
       document.getElementById('estNuipc').value = e.nuipc || '';
       document.getElementById('estData').value = e.data || '';
       document.getElementById('estEspecial').checked = !!e.especial;
-      document.getElementById('estRelacoes').innerHTML = RELACOES_SUSPEITO.map(x => `<option value="${x}"></option>`).join('');
+      const comp = e.tipo === 'comprovativo';
+      document.getElementById('modalEstatuto').classList.toggle('modo-comp', comp);
+      document.getElementById('estTituloModal').textContent = comp ? '🧾 Comprovativo do estatuto' : '⚖️ Estatuto de Vítima';
+      document.getElementById('estSecVitima').textContent = comp ? '2. Dados da pessoa a quem foi atribuído o estatuto' : '2. Dados da vítima / lesado';
+      document.getElementById('estSecAut').textContent = comp ? '1. Processo e autoridade' : '1. Processo e autoridade';
+      preencherSelOutro('estRelacaoSel', 'estRelacao', RELACOES_SUSPEITO, e.v.relacao || '');
+      preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, e.crime || '');
+      preencherSelOutro('estLegisSel', 'estLegis', LEGISLACAO_COMP, e.legislacao || '', '— Nenhuma —');
+      document.querySelectorAll('input[name="estRazao"]').forEach(r => { r.checked = r.value === (e.razao || 'a'); });
+      mostrarRazaoComp();
       document.querySelectorAll('input[name="estAssin"]').forEach(r => { r.checked = r.value === (e.assinatura || 'dados'); });
       mostrarAssocEstatuto();
       mostrarAssinaturaEstatuto();
@@ -13923,6 +13983,11 @@
       const e = estAtual;
       CAMPOS_EST_V.forEach(([id, k]) => { e.v[k] = document.getElementById(id).value.trim(); });
       e.v.nome = e.v.nome.toLocaleUpperCase('pt-PT');
+      e.v.relacao = lerSelOutro('estRelacaoSel', 'estRelacao');
+      e.crime = lerSelOutro('estCrimeSel', 'estCrime');
+      e.legislacao = lerSelOutro('estLegisSel', 'estLegis');
+      const rz = document.querySelector('input[name="estRazao"]:checked');
+      e.razao = rz ? rz.value : 'a';
       if (!e.aut) e.aut = {};
       CAMPOS_EST_A.forEach(([id, k]) => { e.aut[k] = document.getElementById(id).value.trim(); });
       e.nuipc = document.getElementById('estNuipc').value.trim();
@@ -13932,6 +13997,10 @@
       e.assinatura = a ? a.value : 'dados';
       const { nova, ...resto } = e;
       return resto;
+    }
+    function mostrarRazaoComp() {
+      const rz = document.querySelector('input[name="estRazao"]:checked');
+      document.getElementById('estCampoCrime').style.display = rz && rz.value === 'b' ? 'none' : '';
     }
     function mostrarDicaEspecial() {
       const d = lerEstatutoDoEditor(), dica = document.getElementById('estDicaEspecial');
@@ -14086,7 +14155,7 @@
       if (!(await gravarEstatutos())) return false;
       estAtual.nova = false;
       estOriginal = JSON.stringify(lerEstatutoDoEditor());
-      if (!silencioso) mostrarToast('Estatuto guardado.');
+      if (!silencioso) mostrarToast(dados.tipo === 'comprovativo' ? 'Comprovativo guardado.' : 'Estatuto guardado.');
       if (fechar) { fecharEditorEstatuto(true); abrirAba(estVoltarPara); }
       renderizarEstatutosLista();
       recarregarFolhasHist();
@@ -14104,7 +14173,7 @@
       fechar();
     }
     function apagarEstatuto(id) {
-      abrirModalConfirmar('Apagar estatuto de vítima', 'O estatuto é apagado deste telemóvel.', 'Apagar', async () => {
+      abrirModalConfirmar('Apagar documento', 'O estatuto / comprovativo é apagado deste telemóvel.', 'Apagar', async () => {
         await carregarEstatutos();
         estatutos = estatutos.filter(e => e.id !== id);
         if (await gravarEstatutos()) { mostrarToast('Estatuto apagado.'); renderizarEstatutosLista(); recarregarFolhasHist(); }
@@ -14150,6 +14219,7 @@
       await carregarEstatutos();
       const e = estatutos.find(x => x.id === id);
       if (!e) return;
+      if (e.tipo === 'comprovativo') { verComprovativo(e); return; }
       verAtual = { tipo: 'estatuto', id };
       const tab = linhas => `<table class="est-tab">${linhas.map(([k, v, s]) => `<tr><th>${escaparHtml(k)}${s ? `<small>${escaparHtml(s)}</small>` : ''}</th><td>${escaparHtml(v || '')}</td></tr>`).join('')}</table>`;
       const d = e.data ? formatarDataPT(e.data) : '___ / ___ / ______';
@@ -14188,6 +14258,7 @@
     // ---------- PDF (igual ao modelo) ----------
     async function gerarPdfEstatuto(e) {
       if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Biblioteca de PDF indisponível.');
+      if (e.tipo === 'comprovativo') return gerarPdfComprovativo(e);
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const W = 210, M = 18, LARG = W - 2 * M, TOPO = 18, BAIXO = 282;
@@ -14358,7 +14429,137 @@
       let yd = y + 3.6; ld.forEach(l => { doc.text(l, M - 0.5, yd); yd += altLinha(9.5); });
       return doc.output('blob');
     }
-    function nomeFicheiroEstatuto(e) { return nomeFicheiroSeguro(`Estatuto de vitima - ${(e.v && e.v.nome) || 'sem nome'}`) + '.pdf'; }
+    function nomeFicheiroEstatuto(e) { return nomeFicheiroSeguro(`${e.tipo === 'comprovativo' ? 'Comprovativo estatuto de vitima' : 'Estatuto de vitima'} - ${(e.v && e.v.nome) || 'sem nome'}`) + '.pdf'; }
+
+    // ---------- COMPROVATIVO (segue com o expediente) ----------
+    function dataPorExtenso(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T12:00:00');
+      return isNaN(d) ? '' : d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    function linhasComp1(e) { return [['Autoridade responsável', ((e.aut && e.aut.autoridade) || '').toLocaleUpperCase('pt-PT')], ['Número Único Identificador do Processo Crime (NUIPC):', e.nuipc || '']]; }
+    function linhasComp2(e) {
+      const v = e.v || {}, tr = '---------------------------------------';
+      return [['Nome', v.nome], ['Data de Nascimento', v.dataNasc ? formatarDataPT(v.dataNasc) : ''], ['Documento de Identificação (tipo e n.º)', v.documento || tr],
+        ['NIF (número de identificação fiscal)', v.nif || tr], ['NISS (número de identificação da Segurança Social)', v.niss || tr]];
+    }
+    const COMP_TXT_RAZAO = 'Certifica-se que à pessoa acima identificada foi atribuído o estatuto de vítima, (a) por ter sido vítima do seguinte crime/ (b) por situação determinante da especial vulnerabilidade [selecionar consoante o caso aplicável]:';
+    function textoRazaoComp(e) {
+      return e.razao === 'b'
+        ? 'Certifica-se que à pessoa acima identificada foi atribuído o estatuto de vítima, (b) por situação determinante da especial vulnerabilidade.'
+        : 'Certifica-se que à pessoa acima identificada foi atribuído o estatuto de vítima, (a) por ter sido vítima do seguinte crime:';
+    }
+    function verComprovativo(e) {
+      verAtual = { tipo: 'estatuto', id: e.id };
+      const tab = (linhas, cls) => `<table class="est-tab ${cls || ''}">${linhas.map(([k, v, s]) => `<tr><th>${escaparHtml(k)}${s ? `<small>${escaparHtml(s)}</small>` : ''}</th><td>${escaparHtml(v || '')}</td></tr>`).join('')}</table>`;
+      const s = dadosAssinanteEst(e);
+      const assin = e.assinatura === 'dados' ? `<div class="est-assin-dados"><b>${escaparHtml(s.l1)}</b><br>${escaparHtml(s.l2)}</div><small>(autoridade que atribui este estatuto)</small>`
+        : (e.assinatura === 'dedo' && e.assinaturaImg ? `<img src="${e.assinaturaImg}" alt="Assinatura" class="est-assin-img" />` : '<div style="height:30px;"></div>') + '<div class="est-assin-linha" style="width:45%;"></div><small>(assinatura e carimbo da autoridade que atribui este estatuto)</small>';
+      const html = `<div class="ver-doc est-doc comp-doc">
+        ${(cfg.dadosProf || {}).cabecalhoImg ? `<img class="ver-doc-cab" src="${cfg.dadosProf.cabecalhoImg}" alt="" />` : ''}
+        <p>Use este comprovativo para provar que lhe foi atribuído o estatuto de vítima.</p>
+        <hr class="est-sep" /><h3>1. Dados da Autoridade que atribuiu o estatuto</h3>${tab(linhasComp1(e))}
+        <hr class="est-sep" /><h3>2. Dados da pessoa a quem foi atribuído o estatuto</h3>${tab(linhasComp2(e))}
+        <hr class="est-sep" /><h3>3. Razão pela qual o estatuto foi atribuído e direitos da vítima</h3>
+        <p>${escaparHtml(textoRazaoComp(e))}</p>
+        ${e.razao === 'b' ? '' : tab([['Introduza o tipo de crime', e.crime || '', '[Campo a preencher sempre que se verifique a situação (a)]']], 'comp-crime')}
+        <p>Por essa razão, a pessoa acima identificada beneficia dos direitos previstos no Anexo à Lei n.º 130/2015, de 4 de Setembro, e da seguinte legislação:</p>
+        <hr class="est-sep" /><p>Beneficia, ainda dos direitos previstos na seguinte legislação:</p>
+        ${tab([['Introduza a legislação aplicável', e.legislacao || '______________________________', '[Campo a preencher sempre que se verifique a situação (a)]']], 'comp-crime')}
+        <h3>4. Assinatura da autoridade que atribui o estatuto</h3>
+        <p>Estatuto atribuído em ${escaparHtml(dataPorExtenso(e.data) || '___ / ___ / ______')}</p>
+        <div class="est-assin">${assin}</div>
+      </div>`;
+      abrirVisualizador('🧾 Comprovativo do estatuto', html,
+        BOTOES_VER(`fecharVisualizador(); abrirEstatuto('${e.id}')`, `pdfEstatuto('${e.id}', 'share')`, `pdfEstatuto('${e.id}', 'download')`));
+    }
+    async function gerarPdfComprovativo(e) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const W = 210, M = 18, LARG = W - 2 * M, CINZA = 217;
+      const alt = t => t * 0.3528 * 1.25;
+      let y = 16;
+      const dp = cfg.dadosProf || {};
+      if (dp.cabecalhoImg) {
+        try {
+          const ci = await imagemDe(dp.cabecalhoImg);
+          let w = LARG, h = w * ci.naturalHeight / ci.naturalWidth;
+          if (h > 30) { h = 30; w = h * ci.naturalWidth / ci.naturalHeight; }
+          doc.addImage(dp.cabecalhoImg, 'JPEG', M + (LARG - w) / 2, y, w, h);
+          y += h + 5;
+        } catch (_) {}
+      } else y = 22;
+      const texto = (t, tam, estilo, recuo, justificar) => {
+        doc.setFont('helvetica', estilo || 'normal'); doc.setFontSize(tam); doc.setTextColor(0);
+        const larg = LARG - (recuo || 0);
+        const ls = doc.splitTextToSize(t, larg);
+        ls.forEach((l, i) => {
+          if (justificar && i < ls.length - 1) doc.text(l, M + (recuo || 0), y, { maxWidth: larg, align: 'justify' });
+          else doc.text(l, M + (recuo || 0), y);
+          y += alt(tam) + 0.6;
+        });
+      };
+      const linha = () => { doc.setDrawColor(0); doc.setLineWidth(0.9); doc.line(M, y, W - M, y); y += 7; };
+      const titulo = t => { texto(t, 13.5, 'bold', 3); y -= 2.2; };
+      const X0 = M + 3, LT = LARG - 3, LAB = 66;
+      const tabela = (linhas, centrar) => {
+        for (const [k, v, sub] of linhas) {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+          const lk = doc.splitTextToSize(k, LAB - 5);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+          const ls = sub ? doc.splitTextToSize(sub, LAB - 5) : [];
+          doc.setFontSize(10);
+          const lv = doc.splitTextToSize(String(v || ''), LT - LAB - 6);
+          const hE = (lk.length + ls.length) * alt(9.5) + ls.length * 0.4;
+          const h = Math.max(10, Math.max(hE, lv.length * alt(10)) + 5.5);
+          doc.setFillColor(CINZA, CINZA, CINZA); doc.rect(X0, y, LT, h, 'F');
+          let yy = y + (h - hE) / 2 + 3;
+          doc.setTextColor(0); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+          lk.forEach(l => { doc.text(l, X0 + 5, yy); yy += alt(9.5); });
+          doc.setFont('helvetica', 'normal');
+          ls.forEach(l => { doc.text(l, X0 + 5, yy); yy += alt(9.5) + 0.4; });
+          doc.setFontSize(10);
+          let yv = y + (h - lv.length * alt(10)) / 2 + 3.3;
+          const xv = centrar ? X0 + LAB + (LT - LAB) / 2 : X0 + LAB;
+          lv.forEach(l => { doc.text(l, xv, yv, centrar ? { align: 'center' } : undefined); yv += alt(10); });
+          y += h + 0.6;
+        }
+      };
+      texto('Use este comprovativo para provar que lhe foi atribuído o estatuto de vítima.', 9.5);
+      y += 4; linha();
+      titulo('1. Dados da Autoridade que atribuiu o estatuto');
+      tabela(linhasComp1(e));
+      y += 4; linha();
+      titulo('2. Dados da pessoa a quem foi atribuído o estatuto');
+      tabela(linhasComp2(e));
+      y += 4; linha();
+      titulo('3. Razão pela qual o estatuto foi atribuído e direitos da vítima');
+      texto(textoRazaoComp(e), 9.8, 'normal', 0, true);
+      y += 3;
+      if (e.razao !== 'b') { tabela([['Introduza o tipo de crime', e.crime || '', '[Campo a preencher sempre que se verifique a situação (a)]']], true); y += 5; }
+      texto('Por essa razão, a pessoa acima identificada beneficia dos direitos previstos no Anexo à Lei n.º 130/2015, de 4 de Setembro, e da seguinte legislação:', 9.8, 'normal', 0, true);
+      y += 2; linha();
+      texto('Beneficia, ainda dos direitos previstos na seguinte legislação:', 9.8);
+      y += 3;
+      tabela([['Introduza a legislação aplicável', e.legislacao || '________________________________', '[Campo a preencher sempre que se verifique a situação (a)]']], true);
+      y += 7;
+      titulo('4. Assinatura da autoridade que atribui o estatuto');
+      y += 4;
+      texto('Estatuto atribuído em ' + (dataPorExtenso(e.data) || '____ / ____ / ________'), 9.8);
+      const cx = W / 2, s = dadosAssinanteEst(e);
+      if (e.assinatura === 'dados') {
+        y += 4;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(s.l1 || '', cx, y, { align: 'center' }); y += 5;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text(doc.splitTextToSize(s.l2 || '', LARG)[0] || '', cx, y, { align: 'center' }); y += 4.5;
+        doc.setFontSize(7.5); doc.text('(autoridade que atribui este estatuto)', cx, y, { align: 'center' });
+      } else {
+        if (e.assinatura === 'dedo' && e.assinaturaImg) { try { doc.addImage(e.assinaturaImg, 'PNG', cx - 25, y - 2, 50, 15); } catch (_) {} y += 13; } else y += 6;
+        doc.setDrawColor(0); doc.setLineWidth(0.3); doc.line(cx - 28, y, cx + 28, y); y += 3;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+        doc.text('(assinatura e carimbo da autoridade que atribui este estatuto)', cx, y, { align: 'center' });
+      }
+      return doc.output('blob');
+    }
     async function pdfEstatuto(id, modo) {
       let e;
       if (id) { await carregarEstatutos(); e = estatutos.find(x => x.id === id); }
@@ -17165,7 +17366,7 @@
         n.fotos ? ['fotos', `📷 ${n.fotos} fotografia(s)`] : null,
         n.folhas ? ['folhas', n.folhas > 1 ? `🗂️ ${n.folhas} folhas de suporte (PDF)` : '🗂️ Folha de suporte (PDF)'] : null,
         n.notas ? ['notas', n.notas > 1 ? `📝 ${n.notas} notas (PDF)` : '📝 Nota (PDF)'] : null,
-        n.estatutos ? ['estatutos', n.estatutos > 1 ? `⚖️ ${n.estatutos} estatutos de vítima (PDF)` : '⚖️ Estatuto de vítima (PDF)'] : null
+        n.estatutos ? ['estatutos', n.estatutos > 1 ? `⚖️ ${n.estatutos} estatutos / comprovativos (PDF)` : '⚖️ Estatuto de vítima / comprovativo (PDF)'] : null
       ].filter(Boolean);
       document.getElementById('sheetPartilhaSub').textContent = `${alvo} tem anexos. Escolha o que enviar junto com o texto:`;
       document.getElementById('sheetPartilhaBotoes').innerHTML = `
@@ -17262,6 +17463,10 @@
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${id})">
           ${SVG_ICONS.edit}
           <span>⚖️ Estatuto de Vítima${QUALIDADES_ESTATUTO.includes(r.qualidade) ? '' : ' (' + escaparHtml(r.qualidade || 'sem qualidade') + ')'}</span>
+        </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${id}, 'comprovativo')">
+          ${SVG_ICONS.edit}
+          <span>🧾 Comprovativo do Estatuto (expediente)</span>
         </button>`;
       }
 
@@ -17307,6 +17512,10 @@
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id})">
           ${SVG_ICONS.edit}
           <span>⚖️ Estatuto de Vítima — ${escaparHtml(m.nome || 'sem nome')}</span>
+        </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id}, 'comprovativo')">
+          ${SVG_ICONS.edit}
+          <span>🧾 Comprovativo — ${escaparHtml(m.nome || 'sem nome')}</span>
         </button>`).join('')}
         <button type="button" class="sheet-item item-danger" onclick="fecharSheetMaisAcoes(); iniciarExclusaoGrupo('${grupoId}')">
           ${SVG_ICONS.trash}
@@ -20635,7 +20844,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 118;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 119;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
