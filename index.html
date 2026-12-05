@@ -11062,7 +11062,7 @@
       lte: { nome: 'Lei Tutelar Educativa', curto: 'LTE', icone: '⚖️', cor: '#6d28d9', claro: '#f5f3ff', borda: '#c4b5fd', vivo: '#c026d3',
         qualidade: 'Suspeito', risco: false, pessoa: 'menor', descricao: 'Suspeitos dos 12 aos 16 anos (o dia do 16.º aniversário ainda conta).' },
       rvd: { nome: 'Avaliação de Risco RVD-1L', curto: 'RVD-1L', icone: '🛡️', cor: '#0f766e', claro: '#f0fdfa', borda: '#5eead4', vivo: '#ea580c',
-        qualidade: 'Vítima', risco: true, pessoa: 'vítima', descricao: 'Vítimas em ocorrências de Violência Doméstica (uma ficha por vítima).' }
+        qualidade: 'Vítima', risco: true, pessoa: 'vítima', descricao: 'Vítimas e lesados/ofendidos em ocorrências de Violência Doméstica (uma ficha por pessoa).' }
     };
     const IDS_FORM = Object.keys(FORMULARIOS);
     // Perguntas de origem (podem ser alteradas em Definições; "Repor perguntas de origem" volta a estas)
@@ -11235,6 +11235,7 @@
     }
 
     // ---------- quando se aplica cada ficha ----------
+    const QUALIDADES_RVD = ['Vítima', 'Lesado/Ofendido'];
     function eViolenciaDomestica(titulo) {
       return (titulo || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes('violencia domestica');
     }
@@ -11246,9 +11247,9 @@
         return { ...e, aplica: e.dentro && d.qualidade === 'Suspeito', texto };
       }
       const vd = eViolenciaDomestica(d.titulo);
-      const aplica = vd && d.qualidade === 'Vítima';
-      const texto = aplica ? 'Vítima de violência doméstica — a avaliação de risco é obrigatória (uma ficha por vítima).'
-        : (!vd ? 'Atenção: o título da ocorrência não é Violência Doméstica.' : `Atenção: a RVD-1L é para vítimas — a qualidade está como "${d.qualidade || 'sem qualidade'}".`);
+      const aplica = vd && QUALIDADES_RVD.includes(d.qualidade);
+      const texto = aplica ? `${d.qualidade} em violência doméstica — a avaliação de risco é obrigatória (uma ficha por pessoa).`
+        : (!vd ? 'Atenção: o título da ocorrência não é Violência Doméstica.' : `Atenção: a RVD-1L é para vítimas e lesados/ofendidos — a qualidade está como "${d.qualidade || 'sem qualidade'}".`);
       return { vd, aplica, texto };
     }
     function dadosFormAtual() {
@@ -11853,7 +11854,7 @@
       if (r.tipoRegisto === 'profissional' || (r.tipoInterveniente || 'pessoa') !== 'pessoa') return false;
       if (Array.isArray(r[f]) && r[f].length) return true;
       if (f === 'lte') return r.qualidade === 'Suspeito' && estadoIdadeLTE(r.dataNasc, r.dataOcorrencia).dentro;
-      return r.qualidade === 'Vítima' && eViolenciaDomestica(r.tituloOcorrencia);
+      return QUALIDADES_RVD.includes(r.qualidade) && eViolenciaDomestica(r.tituloOcorrencia);
     }
     function abrirFichaForm(f) {
       const F = FORMULARIOS[f];
@@ -21639,7 +21640,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 142;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 143;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
