@@ -564,6 +564,7 @@
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
+    .btn-est-falta { background:#7c3aed; color:#fff; }
     .est-oc-item.feito { border-color: #86efac !important; background: #f0fdf4 !important; }
     .est-ev { margin-top: 8px; border: 1px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 10px; }
     .est-hc { text-align: center; font-weight: 700; margin: 14px 0 6px; } .est-hc span { background: #d9d9d9; padding: 1px 4px; }
@@ -4329,6 +4330,17 @@
       <div id="estOcResumo" class="admin-sub" style="margin-bottom:10px;"></div>
       <div id="estOcLista" style="max-height:340px; overflow-y:auto;"></div>
       <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharEscolhaEstOc()">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalEstFalta" class="modal-bg" style="z-index:7300;">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#b45309;">⚖️ Faltam estatutos de vítima</h3>
+      <div id="estFaltaResumo" class="admin-sub" style="margin-bottom:8px;"></div>
+      <ul id="estFaltaLista" style="margin:0 0 10px 0; padding-left:20px; font-weight:600; color:#1e293b;"></ul>
+      <div class="admin-sub" style="margin-bottom:12px;">Quer gravar assim? Pode completar mais tarde no <b>Histórico</b> — abra a ocorrência e toque em <b>Mais ações › Estatuto de vítima</b>.</div>
+      <button type="button" class="btn btn-est-falta" onclick="estFaltaFazerAgora()">⚖️ Fazer os estatutos agora</button>
+      <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="estFaltaGravarAssim()">Gravar assim (completo depois)</button>
     </div>
   </div>
 
@@ -16567,7 +16579,41 @@
         document.getElementById('modalFaltas').classList.add('open');
         return;
       }
-      finalizarGravacao(d);
+      gravarComVerificacaoEstatutos(d);
+    }
+
+    // Antes de gravar: avisa se há vítimas/lesados da ocorrência sem estatuto de vítima
+    let pendenteEstFalta = null;
+    async function pessoasSemEstatuto(d) {
+      if (!Array.isArray(estatutos)) await carregarEstatutos();
+      const falta = [];
+      const elegivel = x => (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ESTATUTO.includes(x.qualidade);
+      let total = 0;
+      if (elegivel(d) && d.nome) { total++; if (!estatutoExistente('estatuto', idEmEdicao, d.nome, d.numDoc)) falta.push(d); }
+      const grupo = d.grupoOcorrenciaId;
+      if (grupo) registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao && elegivel(x)).forEach(x => { total++; if (!estatutoExistente('estatuto', x.id)) falta.push(x); });
+      falta.total = total;
+      return falta;
+    }
+    async function gravarComVerificacaoEstatutos(d) {
+      let falta = [];
+      try { falta = await pessoasSemEstatuto(d); } catch (e) { falta = []; }
+      if (!falta.length) return finalizarGravacao(d);
+      const total = falta.total || falta.length;
+      pendenteEstFalta = { d, falta };
+      document.getElementById('estFaltaResumo').textContent = `${falta.length === 1 ? 'Esta vítima / lesado ainda não tem' : 'Estas ' + falta.length + ' vítimas / lesados ainda não têm'} estatuto de vítima${total > falta.length ? ` (${total - falta.length} de ${total} já feito${total - falta.length > 1 ? 's' : ''})` : ''}:`;
+      document.getElementById('estFaltaLista').innerHTML = falta.map(x => `<li>${escaparHtml(x.nome || '(sem nome)')} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(x.qualidade)}</span></li>`).join('');
+      document.getElementById('modalEstFalta').classList.add('open');
+    }
+    function estFaltaGravarAssim() {
+      const p = pendenteEstFalta; pendenteEstFalta = null;
+      document.getElementById('modalEstFalta').classList.remove('open');
+      if (p) finalizarGravacao(p.d, p.falta.length);
+    }
+    function estFaltaFazerAgora() {
+      pendenteEstFalta = null;
+      document.getElementById('modalEstFalta').classList.remove('open');
+      estatutoDoFormulario();
     }
 
     function fecharModalFaltas() {
@@ -16578,10 +16624,10 @@
     function confirmarGravarComFaltas() {
       const d = pendenteFaltas;
       fecharModalFaltas();
-      if (d) finalizarGravacao(d);
+      if (d) gravarComVerificacaoEstatutos(d);
     }
 
-    function finalizarGravacao(d) {
+    function finalizarGravacao(d, nSemEstatuto) {
       registarUtilizacoesDoRegisto(d);
       const editado = idEmEdicao !== null;
 
@@ -16612,6 +16658,7 @@
           nGrupo > 1 ? `Ocorrência com ${nGrupo} intervenientes.` : '',
           ...textoFichasRegisto(d),
           n ? '⚖️ Estatuto de vítima associado' : '',
+          nSemEstatuto ? `⚠️ ${nSemEstatuto === 1 ? 'Falta 1 estatuto' : 'Faltam ' + nSemEstatuto + ' estatutos'} de vítima — pode completar no Histórico (Mais ações).` : '',
           'Pode consultar no separador Histórico.'
         ], { ms: 4000 });
       });
@@ -21380,7 +21427,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 130;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 131;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
