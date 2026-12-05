@@ -4028,7 +4028,8 @@
       </div>
       <div class="field"><label for="fichaFormNuipc" id="fichaFormNuipcLbl">NUIPC (opcional)</label>
         <input type="text" id="fichaFormNuipc" autocomplete="off" /></div>
-      <p class="form-sub" style="margin:0 0 6px;">Fica gravada no histórico como <b id="fichaFormQual"></b>. Depois pode associar, desassociar, editar ou apagar como qualquer registo.</p>
+      <p class="form-sub" id="fichaFormInfoSolta" style="margin:0 0 6px;">Fica gravada no histórico como <b id="fichaFormQual"></b>. Depois pode associar, desassociar, editar ou apagar como qualquer registo.</p>
+      <p class="form-sub" id="fichaFormInfoReg" style="margin:0 0 6px; display:none;">Os dados da pessoa vêm do registo gravado no histórico. A ficha fica ligada a esse registo (e à ocorrência).</p>
       <p id="fichaFormNota" class="lte-nota"></p>
       <div style="display:flex; justify-content:space-between; align-items:center; margin:4px 0;">
         <strong style="font-size:0.85rem; color:var(--form-cor);">Perguntas</strong>
@@ -11780,9 +11781,31 @@
       tentarGravar();
     }
     // Histórico: o botão da ficha abre o registo com a ficha aberta
-    async function abrirFormDoRegisto(id, f) {
-      await editarRegisto(id);
-      abrirFormManual(f);
+    // Ficha de um registo já gravado: abre numa janela própria (não vai para o separador Registo)
+    let fichaFormRegistoId = null;
+    function abrirFormDoRegisto(id, f) {
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      abrirFichaForm(f);
+      fichaFormRegistoId = id;
+      const F = FORMULARIOS[f];
+      document.getElementById('fichaFormTitulo').textContent = `${F.icone} Ficha ${F.curto} — ${r.nome || 'sem nome'}`;
+      document.getElementById('fichaFormExistentes').innerHTML = '';
+      document.getElementById('fichaFormNome').value = r.nome || '';
+      document.getElementById('fichaFormNasc').value = r.dataNasc || '';
+      document.getElementById('fichaFormOco').value = r.dataOcorrencia || r.dataISO || '';
+      document.getElementById('fichaFormNuipc').value = (f === 'lte' ? r.npp : r.nuipc) || '';
+      ['fichaFormNome', 'fichaFormNasc', 'fichaFormOco'].forEach(k => { document.getElementById(k).readOnly = true; });
+      document.getElementById('fichaFormInfoSolta').style.display = 'none';
+      document.getElementById('fichaFormInfoReg').style.display = '';
+      const resp = Array.isArray(r[f]) ? r[f] : [];
+      let lista = cfgForm(f).perguntas;
+      if (resp.length) {
+        const doRegisto = resp.map(x => ({ texto: x.p, tipo: x.tipo, peso: x.peso, critica: x.critica, opcional: !!x.opcional, opcoes: x.opcoes, npp: x.npp, fontes: !!x.temFontes, obs: !!x.temObs }));
+        lista = doRegisto.concat(cfgForm(f).perguntas.filter(q => !doRegisto.some(d => d.texto === q.texto)));
+      }
+      renderizarPerguntasForm(f, resp, 'fichaFormPerg', lista);
+      atualizarNotaFichaForm();
     }
     function botoesFormHistorico(r) {
       if ((r.tipoInterveniente || 'pessoa') !== 'pessoa' || r.tipoRegisto === 'profissional') return '';
@@ -11844,6 +11867,10 @@
       // Menores de 16 anos (LTE) não têm NUIPC, só NPP
       document.getElementById('fichaFormNuipcLbl').textContent = f === 'lte' ? 'NPP (opcional)' : 'NUIPC (opcional)';
       atualizarPlaceholdersProc();
+      fichaFormRegistoId = null;
+      ['fichaFormNome', 'fichaFormNasc', 'fichaFormOco', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).readOnly = false; });
+      document.getElementById('fichaFormInfoSolta').style.display = '';
+      document.getElementById('fichaFormInfoReg').style.display = 'none';
       ['fichaFormNome', 'fichaFormNasc', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('fichaFormOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
       // Pessoas já registadas neste telemóvel a quem a ficha se aplica
@@ -11861,7 +11888,7 @@
     }
     function fecharFichaForm() {
       document.getElementById('modalFichaForm').classList.remove('open');
-      fichaFormAtual = null;
+      fichaFormAtual = null; fichaFormRegistoId = null;
     }
     function atualizarNotaFichaForm() {
       const nota = document.getElementById('fichaFormNota');
@@ -11886,6 +11913,19 @@
         return;
       }
       gravarFichaComFaltas = false;
+      if (fichaFormRegistoId !== null) {
+        const r = registos.find(x => x.id === fichaFormRegistoId);
+        if (!r) { fecharFichaForm(); return; }
+        r[f] = resp;
+        if (F.risco) r[f + 'Risco'] = calcularRiscoForm(f, resp);
+        const proc = document.getElementById('fichaFormNuipc').value.trim();
+        if (proc) r[f === 'lte' ? 'npp' : 'nuipc'] = proc;
+        persistirRegistos();
+        fecharFichaForm();
+        try { renderizarHistorico(); } catch (_) {}
+        mostrarAvisoCentral('📋', `Ficha ${F.curto} gravada`, [`${r.nome || ''}${F.risco && r[f + 'Risco'] ? ' · risco ' + r[f + 'Risco'].nivel : ''}`, 'Ficou ligada ao registo desta pessoa no Histórico.']);
+        return;
+      }
       if (f === 'lte' && nasc && !estadoIdadeLTE(nasc, oco).dentro) {
         mostrarAvisoCentral('⛔', 'A Ficha LTE não se aplica', [estadoIdadeLTE(nasc, oco).texto || 'A LTE é só para suspeitos dos 12 aos 16 anos.', 'Confirme a data de nascimento e a data da ocorrência.'], { tipo: 'erro' });
         return;
@@ -21599,7 +21639,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 141;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 142;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
