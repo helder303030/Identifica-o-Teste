@@ -3073,6 +3073,7 @@
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#5b21b6; --assoc-borda:#c4b5fd;" id="btnAssocEmp" onclick="associarOutroInterveniente('entidade')">🏢 Empresa</button>
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#92400e; --assoc-borda:#fcd34d;" onclick="associarOutroInterveniente('animal')">🐾 Animal</button>
     </div>
+ <button type="button" class="btn btn-neutral btn-sm" style="display:block; width:auto; margin:10px auto 0;" onclick="abrirReceberColega()">📥 Receber do colega (QR / ficheiro)</button>
     <button type="button" id="btnAssocProf" class="btn assoc-btn btn-assoc-prof" style="display:none; --assoc-borda:#f87171;" onclick="associarOutroInterveniente('profissional')">🚑 Profissionais (bombeiros / INEM / médicos)</button>
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-top:12px; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
@@ -3292,6 +3293,7 @@
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
+        <button type="button" class="btn btn-accent btn-sm" style="margin-bottom:10px;" onclick="abrirReceberColega()">📥 Receber do colega (QR / ficheiro)</button>
         <div class="field">
           <label for="pesquisaHist">Pesquisa Rápida (Nome, NIF, Matrícula, Email, NUIPC/NPP, Local ou Ocorrência)</label>
           <input type="search" id="pesquisaHist" placeholder="Escreva para filtrar..." oninput="renderizarHistorico()" />
@@ -4407,6 +4409,69 @@
       <button type="button" id="btnFaltaRvd" class="btn" style="margin-top:8px; background:#ea580c; color:#fff;" onclick="estFaltaFazerRvd()">🛡️ Fazer as fichas RVD-1L agora</button>
       <button type="button" id="btnFaltaAct" class="btn" style="margin-top:8px; background:#b45309; color:#fff; display:none;" onclick="estFaltaFazerAct()">🏗️ Fazer a Comunicação ACT agora</button>
       <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="estFaltaGravarAssim()">Gravar assim (completo depois)</button>
+    </div>
+  </div>
+
+  <div id="modalEnviarColega" class="modal-bg" style="z-index:7200;">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📤 Enviar ao colega</h3>
+      <div id="envColResumo" class="act-nota" style="color:#1e293b; background:#eff6ff; border-color:#bfdbfe;"></div>
+      <div id="envColEscolha">
+        <div id="envColQrInfo" class="admin-sub" style="margin-bottom:10px;"></div>
+        <button type="button" id="btnEnvColQr" class="btn btn-primary" onclick="mostrarQrEnvio()">🔳 Mostrar código QR</button>
+        <button type="button" id="btnEnvColFich" class="btn btn-neutral" style="margin-top:8px;" onclick="prepararFicheiroEnvio()">📁 Ficheiro protegido (leva tudo, com fotografias)</button>
+      </div>
+      <div id="envColQr" style="display:none; text-align:center;">
+        <canvas id="envColQrCanvas" style="width:100%; max-width:340px; image-rendering:pixelated; border:1px solid #e2e8f0; border-radius:8px;"></canvas>
+        <div class="admin-sub" style="margin-top:8px;">No telemóvel do colega: <b>📥 Receber do colega → 🔳 Ler código QR</b>. Aumente o brilho do ecrã se não ler logo.</div>
+      </div>
+      <div id="envColFich" style="display:none; text-align:center;">
+        <div class="admin-sub">Código para abrir o ficheiro:</div>
+        <div id="envColCodigo" style="font-size:1.9rem; font-weight:900; letter-spacing:3px; color:#0f172a; margin:6px 0; font-family:monospace;">…</div>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="copiarCodigoEnvio()">📋 Copiar código</button>
+        <div id="envColFichEstado" class="admin-sub" style="margin:8px 0;"></div>
+        <button type="button" class="btn btn-primary" onclick="partilharFicheiroEnvio('share')">📤 Enviar ficheiro (Partilha rápida, WhatsApp, email…)</button>
+        <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="partilharFicheiroEnvio('download')">⬇️ Guardar ficheiro</button>
+        <div class="admin-sub" style="margin-top:8px;">Sem o código o ficheiro não se abre. Diga o código de viva voz ou envie-o noutra mensagem.</div>
+      </div>
+      <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharEnviarColega()">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalReceberColega" class="modal-bg" style="z-index:7200;">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📥 Receber do colega</h3>
+      <div class="admin-sub" style="margin-bottom:10px;">Junte a identificação, empresa, animal, viatura, folha de suporte ou a ocorrência inteira que um colega lhe enviou.</div>
+      <button type="button" class="btn btn-primary" onclick="lerQrColega()">🔳 Ler código QR</button>
+      <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="abrirFicheiroRecebido()">📁 Abrir ficheiro recebido</button>
+      <input type="file" id="recColFicheiro" accept=".txt,text/plain" style="display:none;" onchange="aoEscolherFicheiroRecebido(event)" />
+      <div id="recColCamara" style="display:none; margin-top:10px;"><video id="recColVideo" playsinline muted style="width:100%; border-radius:10px; background:#000;"></video></div>
+      <div id="recColCodigoBox" style="display:none; margin-top:10px;">
+        <label for="recColCodigo">Código do colega</label>
+        <input type="text" id="recColCodigo" autocomplete="off" placeholder="Ex.: K7P-4QX-2MD" style="text-transform:uppercase; font-family:monospace; font-size:1.1rem;" />
+        <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="abrirComCodigo()">🔓 Abrir</button>
+      </div>
+      <div id="recColEstado" class="admin-sub" style="margin-top:8px;"></div>
+      <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharReceberColega()">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalRecebido" class="modal-bg" style="z-index:7250;">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#15803d;">📥 Recebido do colega</h3>
+      <div id="recebidoResumo" class="act-nota" style="color:#1e293b; background:#f0fdf4; border-color:#bbf7d0;"></div>
+      <div class="act-sec-lbl">Juntar a:</div>
+      <div class="gaveta-opcoes">
+        <label><input type="radio" name="recebidoDestino" value="registo" onchange="aoMudarDestinoRecebido()"> A ocorrência que estou a registar agora</label>
+        <label><input type="radio" name="recebidoDestino" value="historico" onchange="aoMudarDestinoRecebido()"> Uma ocorrência do histórico</label>
+        <label><input type="radio" name="recebidoDestino" value="nova" onchange="aoMudarDestinoRecebido()"> Criar uma ocorrência nova</label>
+      </div>
+      <select id="recebidoOcorrencia" style="display:none; margin-bottom:10px;"></select>
+      <div class="admin-sub" style="margin-bottom:10px;">Se a pessoa já existir nessa ocorrência, não fica repetida.</div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="fecharRecebido()">Cancelar</button>
+        <button type="button" class="btn btn-primary" style="background:#15803d; border-color:#15803d;" onclick="confirmarRecebido()">Juntar</button>
+      </div>
     </div>
   </div>
 
@@ -12793,6 +12858,7 @@
             <button type="button" class="btn btn-neutral btn-sm" onclick="verFolha('${f.id}')">👁️ Ver</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="pdfFolha('${f.id}', 'share')">Partilhar</button>
             <button type="button" class="btn btn-accent btn-sm" onclick="pdfFolha('${f.id}', 'download')">Gerar PDF</button>
+            <button type="button" class="btn btn-neutral btn-sm" title="Enviar ao colega" onclick="enviarAoColega('folha', '${f.id}')">📤</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="apagarFolha('${f.id}')">🗑️</button>
           </div>
         </div>`).join('');
@@ -14040,6 +14106,301 @@
     function textoFichasRegisto(d) {
       return IDS_FORM.filter(f => Array.isArray(d[f]) && d[f].length).map(f => `📋 Com a Ficha ${FORMULARIOS[f].curto}${d[f + 'Risco'] ? ' (risco ' + d[f + 'Risco'].nivel + ')' : ''}`)
         .concat(temAct(d) ? ['🏗️ Com a Comunicação ACT'] : []);
+    }
+
+    // ==================== ENVIAR / RECEBER DE COLEGA ====================
+    // Sem fotografias: código QR (de telemóvel para telemóvel, sem internet).
+    // Com tudo (fotografias, folhas de suporte): ficheiro cifrado + código curto (a chave), enviado por Partilha rápida, WhatsApp ou email.
+    var pacoteEnvio = null, envioFicheiro = null, envioCodigo = '', pacoteRecebido = null, textoFicheiroRecebido = null, leitorQrStream = null, leitorQrAtivo = false;
+    const QR_MAX_CHARS = 2800;
+    const CODIGO_ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const CAMPOS_OCORRENCIA = ['tituloOcorrencia', 'nuipc', 'npp', 'dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia'];
+    const clonar = o => JSON.parse(JSON.stringify(o));
+    function b64urlDeBytes(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+    function bytesDeB64url(t) { t = String(t).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+    async function comprimirTexto(txt) {
+      const bytes = new TextEncoder().encode(txt);
+      if (!window.CompressionStream) return { z: false, b: bytes };
+      const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      return { z: true, b: new Uint8Array(await new Response(s).arrayBuffer()) };
+    }
+    async function descomprimirTexto(bytes, z) {
+      if (!z) return new TextDecoder().decode(bytes);
+      if (!window.DecompressionStream) throw new Error('Este telemóvel não consegue abrir este envio (atualize o navegador).');
+      const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new TextDecoder().decode(new Uint8Array(await new Response(s).arrayBuffer()));
+    }
+    // tira campos vazios (o QR leva menos dados)
+    function semVazios(o) {
+      if (Array.isArray(o)) return o.map(semVazios);
+      if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach(k => { const v = semVazios(o[k]); if (v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) return; r[k] = v; }); return r; }
+      return o;
+    }
+    function pacoteDe(tipo, id) {
+      let regs = [], fs = [];
+      if (tipo === 'grupo') { regs = registos.filter(x => x.grupoOcorrenciaId === id); fs = folhasDe('grupo', id); }
+      else if (tipo === 'registo') { const r = registos.find(x => x.id === id); if (r) regs = [r]; }
+      else if (tipo === 'folha') { const f = (folhas || []).find(x => x.id === id); if (f) fs = [f]; }
+      return { app: 'SIP', tipo: 'partilha', v: 1, criado: new Date().toISOString(), registos: clonar(regs), folhas: clonar(fs) };
+    }
+    function nFotosPacote(p) { return p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0) + p.folhas.reduce((s, f) => s + (f.fotos || []).length, 0); }
+    function temMultimedia(p) { return p.folhas.length > 0 || p.registos.some(r => (r.fotosDoc || []).length || (r.audios || []).length); }
+    function pacoteSemMultimedia(p) { return { ...p, registos: p.registos.map(r => ({ ...r, fotosDoc: [], audios: [] })), folhas: [] }; }
+    function iconeRegisto(r) { return r.tipoRegisto === 'profissional' ? '🚑' : r.tipoInterveniente === 'entidade' ? '🏢' : r.tipoInterveniente === 'animal' ? '🐾' : '👤'; }
+    function descRegisto(r) {
+      if (r.tipoRegisto === 'profissional') return [r.categoria, r.nome].filter(Boolean).join(' · ') || 'Profissional';
+      if (r.tipoInterveniente === 'animal') return [r.animEspecie, r.nome].filter(Boolean).join(' · ') || 'Animal';
+      return [r.nome || '(sem nome)', r.qualidade].filter(Boolean).join(' · ') + (r.matricula ? ` · 🚗 ${r.matricula}` : '');
+    }
+    function resumoPacote(p) {
+      const linhas = p.registos.map(r => `${iconeRegisto(r)} ${descRegisto(r)}`);
+      p.folhas.forEach(f => linhas.push(`📷 Folha de suporte · ${(f.fotos || []).length} foto(s)`));
+      const nf = p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0);
+      if (nf) linhas.push(`🖼️ ${nf} fotografia(s) de documentos`);
+      return linhas;
+    }
+
+    // ---------- enviar ----------
+    function enviarAoColega(tipo, id) {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return; }
+      const go = () => {
+        pacoteEnvio = pacoteDe(tipo, id);
+        if (!pacoteEnvio.registos.length && !pacoteEnvio.folhas.length) { mostrarToast('Nada para enviar.'); return; }
+        envioFicheiro = null; envioCodigo = '';
+        const media = temMultimedia(pacoteEnvio);
+        document.getElementById('envColResumo').innerHTML = resumoPacote(pacoteEnvio).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+        document.getElementById('envColQrInfo').textContent = media
+          ? 'Tem fotografias ou folhas de suporte: o QR só leva os dados escritos. Para enviar tudo, use o ficheiro protegido.'
+          : 'Sem fotografias: pode usar o código QR (sem internet, o colega lê com a câmara).';
+        document.getElementById('btnEnvColQr').textContent = media ? '🔳 Código QR (sem as fotografias)' : '🔳 Mostrar código QR';
+        document.getElementById('btnEnvColQr').className = 'btn ' + (media ? 'btn-neutral' : 'btn-primary');
+        document.getElementById('btnEnvColFich').className = 'btn ' + (media ? 'btn-primary' : 'btn-neutral');
+        document.getElementById('envColEscolha').style.display = '';
+        document.getElementById('envColQr').style.display = 'none';
+        document.getElementById('envColFich').style.display = 'none';
+        document.getElementById('modalEnviarColega').classList.add('open');
+      };
+      if (tipo === 'grupo' && !Array.isArray(folhas)) carregarFolhas().then(go); else go();
+    }
+    function fecharEnviarColega() { document.getElementById('modalEnviarColega').classList.remove('open'); pacoteEnvio = null; envioFicheiro = null; }
+    async function textoQrDoPacote(p) {
+      const c = await comprimirTexto(JSON.stringify(semVazios(pacoteSemMultimedia(p))));
+      return 'SIP1' + (c.z ? 'Z' : 'T') + ':' + b64urlDeBytes(c.b);
+    }
+    async function mostrarQrEnvio() {
+      try {
+        await carregarQR();
+        const txt = await textoQrDoPacote(pacoteEnvio);
+        if (txt.length > QR_MAX_CHARS) { mostrarAvisoCentral('🔳', 'Demasiados dados para um QR', ['Esta ocorrência tem dados escritos a mais para caber num código QR.', 'Use o ficheiro protegido (leva tudo, incluindo as fotografias).'], { tipo: 'info' }); return; }
+        const qr = qrcode(0, 'L'); qr.addData(txt, 'Byte'); qr.make();
+        const n = qr.getModuleCount(), m = Math.max(3, Math.floor(600 / (n + 8))), lado = (n + 8) * m;
+        const cv = document.getElementById('envColQrCanvas'); cv.width = lado; cv.height = lado;
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, lado, lado); g.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + 4) * m, (r + 4) * m, m, m);
+        document.getElementById('envColEscolha').style.display = 'none';
+        document.getElementById('envColQr').style.display = '';
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível criar o código QR.'); }
+    }
+    function gerarCodigoEnvio() {
+      const r = crypto.getRandomValues(new Uint8Array(9));
+      const s = [...r].map(b => CODIGO_ALFABETO[b % 32]).join('');
+      return `${s.slice(0, 3)}-${s.slice(3, 6)}-${s.slice(6, 9)}`;
+    }
+    const normCodigo = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/I/g, '1');
+    async function chaveDoCodigo(codigo, salt, iter) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normCodigo(codigo)), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function prepararFicheiroEnvio() {
+      document.getElementById('envColEscolha').style.display = 'none';
+      document.getElementById('envColFich').style.display = '';
+      document.getElementById('envColCodigo').textContent = '…';
+      document.getElementById('envColFichEstado').textContent = 'A preparar o ficheiro protegido…';
+      try {
+        envioCodigo = gerarCodigoEnvio();
+        const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 210000;
+        const c = await comprimirTexto(JSON.stringify(pacoteEnvio));
+        const chave = await chaveDoCodigo(envioCodigo, salt, iter);
+        const cif = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, c.b));
+        const corpo = JSON.stringify({ app: 'SIP', tipo: 'partilha-cifrada', v: 1, z: c.z, iter, salt: b64urlDeBytes(salt), iv: b64urlDeBytes(iv), dados: b64urlDeBytes(cif) });
+        envioFicheiro = new Blob([corpo], { type: 'text/plain' });
+        document.getElementById('envColCodigo').textContent = envioCodigo;
+        document.getElementById('envColFichEstado').textContent = `Ficheiro pronto (${Math.max(1, Math.round(envioFicheiro.size / 1024))} KB). Envie-o e diga o código ao colega (de viva voz ou noutra mensagem).`;
+      } catch (e) { console.warn(e); document.getElementById('envColFichEstado').textContent = 'Não foi possível preparar o ficheiro.'; }
+    }
+    function nomeFicheiroEnvio() { const d = new Date(); return `SIP-envio-${d.toISOString().slice(0, 10)}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.txt`; }
+    async function partilharFicheiroEnvio(modo) {
+      if (!envioFicheiro) return;
+      await entregarFicheiroGerado(envioFicheiro, nomeFicheiroEnvio(), 'text/plain', 'SIP — envio de colega', modo);
+    }
+    async function copiarCodigoEnvio() { await copiarTextoSimples(envioCodigo); mostrarToast('📋 Código copiado.'); }
+
+    // ---------- receber ----------
+    function abrirReceberColega() {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return; }
+      textoFicheiroRecebido = null;
+      document.getElementById('recColCodigoBox').style.display = 'none';
+      document.getElementById('recColCodigo').value = '';
+      document.getElementById('recColEstado').textContent = '';
+      document.getElementById('modalReceberColega').classList.add('open');
+    }
+    function fecharReceberColega() { pararLeitorQr(); document.getElementById('modalReceberColega').classList.remove('open'); }
+    function abrirFicheiroRecebido() { document.getElementById('recColFicheiro').value = ''; document.getElementById('recColFicheiro').click(); }
+    async function aoEscolherFicheiroRecebido(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        const o = JSON.parse(txt);
+        if (!o || o.app !== 'SIP' || o.tipo !== 'partilha-cifrada') throw new Error('x');
+        textoFicheiroRecebido = o;
+        document.getElementById('recColCodigoBox').style.display = '';
+        document.getElementById('recColEstado').textContent = '📁 Ficheiro aberto. Escreva o código que o colega lhe deu.';
+        setTimeout(() => document.getElementById('recColCodigo').focus(), 100);
+      } catch (e) { document.getElementById('recColEstado').textContent = '⚠️ Este ficheiro não é um envio da SIP.'; }
+    }
+    async function abrirComCodigo() {
+      const o = textoFicheiroRecebido;
+      if (!o) return;
+      const cod = document.getElementById('recColCodigo').value;
+      if (normCodigo(cod).length < 9) { document.getElementById('recColEstado').textContent = '⚠️ O código tem 9 letras/números (ex.: K7P-4QX-2MD).'; return; }
+      document.getElementById('recColEstado').textContent = '🔓 A abrir…';
+      try {
+        const chave = await chaveDoCodigo(cod, bytesDeB64url(o.salt), o.iter || 210000);
+        const dec = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesDeB64url(o.iv) }, chave, bytesDeB64url(o.dados)));
+        const p = JSON.parse(await descomprimirTexto(dec, o.z));
+        fecharReceberColega();
+        mostrarRecebido(p);
+      } catch (e) { console.warn(e); document.getElementById('recColEstado').textContent = '⚠️ Código errado (ou ficheiro danificado). Confirme com o colega.'; }
+    }
+    async function carregarJsQR() {
+      if (window.jsQR) return;
+      await new Promise((ok, falha) => { const sc = document.createElement('script'); sc.src = 'vendor/jsQR.js'; sc.onload = ok; sc.onerror = () => falha(new Error('jsqr')); document.head.appendChild(sc); });
+    }
+    async function lerQrColega() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { mostrarToast('Este telemóvel não dá acesso à câmara.'); return; }
+      try { leitorQrStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } }); }
+      catch (e) { mostrarToast('Sem acesso à câmara (autorize a câmara nas definições).'); return; }
+      const v = document.getElementById('recColVideo');
+      v.srcObject = leitorQrStream;
+      document.getElementById('recColCamara').style.display = '';
+      document.getElementById('recColEstado').textContent = '🔳 Aponte a câmara ao código QR no telemóvel do colega.';
+      try { await v.play(); } catch (_) {}
+      let detetor = null;
+      try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) detetor = new BarcodeDetector({ formats: ['qr_code'] }); } catch (_) { detetor = null; }
+      if (!detetor) { try { await carregarJsQR(); } catch (e) { mostrarToast('Leitor de QR indisponível.'); pararLeitorQr(); return; } }
+      const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+      leitorQrAtivo = true;
+      const passo = async () => {
+        if (!leitorQrAtivo) return;
+        let txt = null;
+        try {
+          if (v.readyState >= 2) {
+            if (detetor) { const r = await detetor.detect(v); if (r && r.length) txt = r[0].rawValue; }
+            else { cv.width = v.videoWidth; cv.height = v.videoHeight; g.drawImage(v, 0, 0); const img = g.getImageData(0, 0, cv.width, cv.height); const r = jsQR(img.data, img.width, img.height); if (r) txt = r.data; }
+          }
+        } catch (_) { /* tenta outra vez */ }
+        if (txt && /^SIP1[ZT]:/.test(txt)) { pararLeitorQr(); return tratarTextoQr(txt); }
+        setTimeout(passo, 180);
+      };
+      passo();
+    }
+    function pararLeitorQr() {
+      leitorQrAtivo = false;
+      if (leitorQrStream) { leitorQrStream.getTracks().forEach(t => t.stop()); leitorQrStream = null; }
+      const c = document.getElementById('recColCamara'); if (c) c.style.display = 'none';
+    }
+    async function tratarTextoQr(txt) {
+      try {
+        const z = txt[4] === 'Z';
+        const p = JSON.parse(await descomprimirTexto(bytesDeB64url(txt.slice(6)), z));
+        if (!p || p.app !== 'SIP') throw new Error('x');
+        p.registos = p.registos || []; p.folhas = p.folhas || [];
+        fecharReceberColega();
+        mostrarRecebido(p);
+      } catch (e) { console.warn(e); document.getElementById('recColEstado').textContent = '⚠️ Não consegui ler este código QR.'; }
+    }
+    // pré-visualização + para onde vai
+    function mostrarRecebido(p) {
+      p.registos = p.registos || []; p.folhas = p.folhas || [];
+      pacoteRecebido = p;
+      document.getElementById('recebidoResumo').innerHTML = resumoPacote(p).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+      const ocs = ocorrenciasParaAssociar().slice(0, 40);
+      document.getElementById('recebidoOcorrencia').innerHTML = '<option value="">Escolher a ocorrência…</option>' + ocs.map(o => `<option value="${escaparHtml(o.chave)}">${escaparHtml(o.desc)}</option>`).join('');
+      const temContexto = !!(grupoOcorrenciaAtual || tituloAtualRegisto());
+      document.querySelector('input[name="recebidoDestino"][value="' + (temContexto ? 'registo' : 'nova') + '"]').checked = true;
+      aoMudarDestinoRecebido();
+      document.getElementById('modalRecebido').classList.add('open');
+    }
+    function aoMudarDestinoRecebido() {
+      const d = (document.querySelector('input[name="recebidoDestino"]:checked') || {}).value;
+      document.getElementById('recebidoOcorrencia').style.display = d === 'historico' ? '' : 'none';
+    }
+    function fecharRecebido() { document.getElementById('modalRecebido').classList.remove('open'); pacoteRecebido = null; }
+    async function confirmarRecebido() {
+      const p = pacoteRecebido;
+      if (!p) return;
+      const destino = (document.querySelector('input[name="recebidoDestino"]:checked') || {}).value;
+      let grupo = null, ctx = null;
+      if (destino === 'registo') {
+        let d = {}; try { d = recolherDados(); } catch (e) { d = {}; }
+        if (!grupoOcorrenciaAtual) { grupoOcorrenciaAtual = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; dataGrupoAtual = d.dataOcorrencia || obterDataHojeISO(); try { guardarContexto(); } catch (e) {} }
+        grupo = grupoOcorrenciaAtual;
+        ctx = {}; CAMPOS_OCORRENCIA.forEach(k => { if (d[k]) ctx[k] = d[k]; });
+        ctx.dataISO = dataGrupoAtual || d.dataISO; ctx.dataPT = formatarDataPT(ctx.dataISO);
+      } else if (destino === 'historico') {
+        const ch = document.getElementById('recebidoOcorrencia').value;
+        if (!ch) { mostrarToast('Escolha a ocorrência do histórico.'); return; }
+        let ref;
+        if (ch.startsWith('g:')) { grupo = ch.slice(2); ref = registos.find(x => x.grupoOcorrenciaId === grupo); }
+        else { ref = registos.find(x => String(x.id) === ch.slice(2)); if (ref && !ref.grupoOcorrenciaId) ref.grupoOcorrenciaId = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; grupo = ref && ref.grupoOcorrenciaId; }
+        if (!ref) { mostrarToast('Ocorrência não encontrada.'); return; }
+        ctx = {}; CAMPOS_OCORRENCIA.forEach(k => { if (ref[k]) ctx[k] = ref[k]; }); ctx.dataISO = ref.dataISO; ctx.dataPT = ref.dataPT;
+      } else {
+        grupo = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+      const doGrupo = registos.filter(x => x.grupoOcorrenciaId === grupo);
+      const mapa = new Map(); let proxId = Date.now(); const ignorados = [], novos = [];
+      p.registos.forEach(r0 => {
+        const r = clonar(r0);
+        const pessoaOuEmp = r.tipoRegisto !== 'profissional' && r.tipoInterveniente !== 'animal';
+        const nAnim = x => [x.animEspecie, x.nome, x.animChip].map(v => String(v || '').trim().toUpperCase()).join('|');
+        const dup = pessoaOuEmp ? doGrupo.concat(novos).find(x => x.tipoRegisto !== 'profissional' && (x.tipoInterveniente || 'pessoa') === (r.tipoInterveniente || 'pessoa') && mesmaPessoa(x, r))
+          : r.tipoInterveniente === 'animal' ? doGrupo.concat(novos).find(x => x.tipoInterveniente === 'animal' && nAnim(x) === nAnim(r) && (r.nome || r.animChip))
+          : doGrupo.concat(novos).find(x => x.tipoRegisto === 'profissional' && r.nome && String(x.nome || '').trim().toUpperCase() === String(r.nome).trim().toUpperCase());
+        if (dup) { mapa.set(r0.id, dup.id); ignorados.push(r.nome || '(sem nome)'); return; }
+        while (registos.some(x => x.id === proxId) || novos.some(x => x.id === proxId)) proxId++;
+        mapa.set(r0.id, proxId); r.id = proxId++;
+        r.grupoOcorrenciaId = grupo;
+        if (ctx) Object.assign(r, ctx);
+        if (!r.dataISO) { r.dataISO = obterDataHojeISO(); r.dataPT = formatarDataPT(r.dataISO); }
+        r.recebidoDeColega = new Date().toISOString();
+        if (!Array.isArray(r.contactos)) r.contactos = [];
+        novos.push(r);
+      });
+      ['animOutroId', 'tutorLigadoId', 'repLigadoId', 'vitimaRegistoId'].forEach(k => novos.forEach(r => { if (r[k] !== undefined && r[k] !== null) r[k] = mapa.has(r[k]) ? mapa.get(r[k]) : null; }));
+      registos.unshift(...novos.reverse());
+      persistirRegistos();
+      atualizarContador();
+      let nFolhas = 0;
+      if (p.folhas.length) {
+        if (!Array.isArray(folhas)) await carregarFolhas();
+        const ref = registos.find(x => x.grupoOcorrenciaId === grupo) || ctx || {};
+        const oc = ocorrenciasParaAssociar().find(x => x.chave === 'g:' + grupo) || { chave: 'g:' + grupo, nuipc: ref.nuipc || '', npp: ref.npp || '', titulo: ref.tituloOcorrencia || '', desc: [ref.tituloOcorrencia, ref.dataPT].filter(Boolean).join(' · ') || 'Ocorrência' };
+        const ja = new Set(folhas.filter(f => f.ocorrencia && f.ocorrencia.chave === 'g:' + grupo).flatMap(f => (f.fotos || []).map(x => x.id)));
+        p.folhas.forEach((f0, i) => { if ((f0.fotos || []).length && f0.fotos.every(x => ja.has(x.id))) { ignorados.push('folha de suporte'); return; } const f = clonar(f0); f.id = 'f' + Date.now() + '_' + i; f.ocorrencia = oc; f.atualizadoEm = Date.now(); f.recebidoDeColega = true; folhas.push(f); nFolhas++; });
+        await gravarFolhas();
+      }
+      fecharRecebido();
+      try { atualizarCartoesForm(); } catch (e) {}
+      if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico();
+      mostrarAvisoCentral('📥', 'Recebido do colega', [
+        destino === 'registo' ? 'Juntado à ocorrência que está a registar.' : destino === 'historico' ? 'Juntado à ocorrência do histórico.' : 'Criada uma ocorrência nova no histórico.',
+        novos.length ? `${novos.length} registo(s) novo(s).` : '',
+        nFolhas ? `${nFolhas} folha(s) de suporte.` : '',
+        ignorados.length ? `Já existia(m) nesta ocorrência (não repetido): ${ignorados.join(', ')}.` : '',
+        ...resumoOcorrencia(grupo)
+      ]);
     }
 
     // ==================== COMUNICAÇÃO DE ACIDENTE DE TRABALHO (ACT) ====================
@@ -19138,6 +19499,10 @@
           ${SVG_ICONS.edit}
           <span>Nova Nota</span>
         </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); enviarAoColega('registo', ${id})">
+          ${SVG_ICONS.share}
+          <span>📤 Enviar ao colega (QR / ficheiro)</span>
+        </button>
       `;
       if (!isProf && podeTerEstatuto(r)) {
         botoes += `
@@ -19188,6 +19553,10 @@
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaNotaDaOcorrencia('grupo', '${grupoId}')">
           ${SVG_ICONS.edit}
           <span>Nova Nota</span>
+        </button>
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); enviarAoColega('grupo', '${grupoId}')">
+          ${SVG_ICONS.share}
+          <span>📤 Enviar a ocorrência inteira ao colega</span>
         </button>
         ${(() => { const vs = membros.filter(m => podeTerEstatuto(m)); return vs.length ? `<div class="sheet-sec">⚖️ Estatuto de vítima e comprovativo</div>` + vs.map(m => {
           const e1 = estatutoExistente('estatuto', m.id), e2 = estatutoExistente('comprovativo', m.id);
@@ -22524,7 +22893,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 154;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 155;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
