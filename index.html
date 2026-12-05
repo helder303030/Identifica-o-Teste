@@ -13656,9 +13656,13 @@
     };
     const TIPOS_CRIME_COMP = ['Crimes Contra o Património', 'Crimes Contra as Pessoas', 'Crimes Contra a Propriedade'];
     // Tipo de crime sugerido pelo título da ocorrência (organização do Código Penal); o agente confirma
+    function chaveTituloCrime(titulo) { return semAcentosCt(String(titulo || '').toLowerCase()).replace(/\s+/g, ' ').trim(); }
     function sugerirTipoCrime(titulo) {
       const t = semAcentosCt(String(titulo || '').toLowerCase());
       if (!t) return '';
+      // Primeiro o que a app aprendeu com as escolhas feitas à mão
+      const ap = cfg.crimesAprendidos && cfg.crimesAprendidos[chaveTituloCrime(titulo)];
+      if (ap) return ap;
       if (/furto|roubo|\bdano|abuso de confianca|usurpacao|alteracao de marcos|esticao/.test(t)) return 'Crimes Contra a Propriedade';
       if (/burla|extorsao|infidelidade|recetacao|receptacao|usura|fraude|cartao de pagamento|abuso de cartao|apropriacao/.test(t)) return 'Crimes Contra o Património';
       if (/ofensa|agressao|homicidio|domestica|maus.?tratos|ameaca|coacao|sequestro|rapto|injuria|difamacao|sexual|violacao|abuso sexual|importunacao|perseguicao|stalking|trafico de pessoas|devassa|gravacoes|fotografias ilicitas|omissao de auxilio|exposicao|abandono|rixa|escravidao|mutilacao|lenocinio|pornografia|aliciamento|violencia/.test(t)) return 'Crimes Contra as Pessoas';
@@ -14194,7 +14198,8 @@
         const o = ocorrenciasParaAssociar().find(x => x.chave === chaveOcDoRegisto(r));
         if (o) estAtual.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' };
       }
-      aplicarSugestaoCrime(r.tituloOcorrencia || (estAtual.ocorrencia && estAtual.ocorrencia.titulo));
+      estAtual.tituloOc = r.tituloOcorrencia || (estAtual.ocorrencia && estAtual.ocorrencia.titulo) || '';
+      aplicarSugestaoCrime(estAtual.tituloOc);
     }
 
     // ---------- abrir ----------
@@ -14393,7 +14398,7 @@
       const n = document.getElementById('estNuipc');
       if (!n.value.trim() && o.nuipc) n.value = o.nuipc;
       if (estAtual.tipo === 'comprovativo' && !lerSelOutro('estCrimeSel', 'estCrime')) {
-        estAtual.crime = ''; aplicarSugestaoCrime(o.titulo);
+        estAtual.crime = ''; estAtual.tituloOc = o.titulo || ''; aplicarSugestaoCrime(o.titulo);
         if (estAtual.crime) { preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, estAtual.crime); mostrarDicaCrime(); }
       }
       mostrarAssocEstatuto(); mostrarDicaEspecial();
@@ -14492,9 +14497,25 @@
 
     // ---------- guardar / fechar / apagar ----------
     function estatutoTemConteudo(d) { return !!(d && (d.v.nome || d.v.documento || d.v.morada || d.nuipc)); }
+    // Aprende: título da ocorrência → tipo de crime escolhido (fica nas Definições e vai nos backups)
+    function aprenderTipoCrime(d) {
+      if (!d || d.tipo !== 'comprovativo' || d.razao === 'b' || !d.crime) return;
+      const titulo = (d.ocorrencia && d.ocorrencia.titulo) || d.tituloOc;
+      const k = chaveTituloCrime(titulo);
+      if (!k) return;
+      if (!cfg.crimesAprendidos) cfg.crimesAprendidos = {};
+      if (cfg.crimesAprendidos[k] === d.crime) return;
+      // Só guarda quando é diferente do que as palavras do título já davam
+      const antes = cfg.crimesAprendidos[k];
+      delete cfg.crimesAprendidos[k];
+      if (sugerirTipoCrime(titulo) === d.crime) { if (antes) salvarCfg(); return; }
+      cfg.crimesAprendidos[k] = d.crime;
+      salvarCfg();
+    }
     async function guardarEstatuto(fechar, silencioso) {
       const dados = lerEstatutoDoEditor();
       if (!dados) return false;
+      try { aprenderTipoCrime(dados); } catch (_) {}
       await carregarEstatutos();
       dados.atualizadoEm = Date.now();
       estAtual.atualizadoEm = dados.atualizadoEm;
@@ -21219,7 +21240,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 123;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 124;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
