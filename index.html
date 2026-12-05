@@ -565,6 +565,7 @@
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
     .hist-est-pessoa .btn-hist-est { white-space:nowrap; border-radius:999px; padding:5px 12px; font-size:0.8rem; }
+    .btn-add-interv { display:inline-block; margin-top:8px; border:1.5px dashed #16a34a; background:#f0fdf4; color:#166534; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
     .aviso-central-botoes { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
     .aviso-central-botoes .btn { width:auto; padding:10px 22px; font-size:1rem; }
     .btn-est-falta { background:#7c3aed; color:#fff; }
@@ -8540,6 +8541,38 @@
       guardarContexto();
       atualizarResumoAssociacaoEnt();
       avaliarCoresObrigatorios();
+    }
+    // Histórico: abrir o Registo já ligado a uma ocorrência gravada, para acrescentar mais um interveniente
+    function adicionarIntervenienteOcorrencia(grupoId, registoId) {
+      let atual = null;
+      recolhaSilenciosa = true;
+      try { atual = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
+      const seguir = async () => {
+        let g = grupoId;
+        if (!g) {
+          const r = registos.find(x => x.id === registoId);
+          if (!r) return;
+          if (!r.grupoOcorrenciaId) { r.grupoOcorrenciaId = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; persistirRegistos(); }
+          g = r.grupoOcorrenciaId;
+        }
+        if (idEmEdicao !== null) { idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active'); }
+        limparPessoa(); limparContextoOcorrencia();
+        definirTipoInterveniente('pessoa');
+        await associarFormularioAOcorrencia(g);
+        abrirAba('registo');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const membros = registos.filter(x => x.grupoOcorrenciaId === g);
+        const ref = membros[0] || {};
+        mostrarAvisoCentral('➕', 'Novo interveniente nesta ocorrência', [
+          `${ref.tituloOcorrencia || 'Ocorrência'}${ref.nuipc ? ' · NUIPC ' + ref.nuipc : ''}`,
+          `Já tem ${membros.length} interveniente(s).`,
+          'Preencha a pessoa (ou escolha Empresa / Animal) e grave: fica junto aos outros.',
+          'Para mais do que um, use os botões + Pessoa / + Animal / + Empresa no fundo.'
+        ]);
+      };
+      if (idEmEdicao !== null || formTemDados(atual)) {
+        abrirModalConfirmar('Registo com dados por gravar', 'O separador Registo tem dados que ainda não foram gravados. Se continuar, esses dados são limpos para acrescentar o novo interveniente.', 'Continuar', seguir);
+      } else seguir();
     }
     function desassociarOcorrenciaEntFormulario() {
       if (!grupoOcorrenciaAtual || !resumoGrupo(grupoOcorrenciaAtual)) {
@@ -18492,6 +18525,7 @@
               ${botoesFormHistorico(r)}
               ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) + htmlNotasHist('individual', r.id) + htmlEstatutosHist('individual', r.id) : ''}
               ${r.grupoOcorrenciaId ? htmlEstatutosHist('grupo', r.grupoOcorrenciaId, e => e.pessoaId === r.id, true) : ''}
+              ${mostrarContextoOcorrencia && r.tipoRegisto !== 'profissional' ? `<button type="button" class="btn-add-interv" onclick="event.stopPropagation(); adicionarIntervenienteOcorrencia(null, ${r.id})">➕ Adicionar interveniente</button>` : ''}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -18738,6 +18772,7 @@
                 ${htmlFolhasHist('grupo', b.grupoId)}
                 ${htmlNotasHist('grupo', b.grupoId)}
                 ${htmlEstatutosHist('grupo', b.grupoId, e => !b.membros.some(m => m.id === e.pessoaId))}
+                <button type="button" class="btn-add-interv" onclick="event.stopPropagation(); adicionarIntervenienteOcorrencia('${b.grupoId}')">➕ Adicionar interveniente</button>
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -21446,7 +21481,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 132;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 133;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
