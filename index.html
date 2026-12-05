@@ -15664,7 +15664,7 @@
       a.atualizado = new Date().toISOString();
       a.nivelCot = calcularRvd(a).nivel;
       if (!rvdAlvo || rvdAlvo.tipo === 'solta') return;
-      if (rvdAlvo.tipo === 'atual') { rvdPendente = JSON.parse(JSON.stringify(a)); try { guardarContexto(); } catch (e) {} }
+      if (rvdAlvo.tipo === 'atual') { rvdPendente = JSON.parse(JSON.stringify(a)); try { guardarContexto(); } catch (e) {} guardarRascunhoAgora(); }
       else {
         const r = registos.find(x => x.id === rvdAlvo.id);
         if (!r) return;
@@ -15727,7 +15727,7 @@
     function apagarRvd() {
       if (!rvdAlvo) return;
       abrirModalConfirmar('Apagar ficha RVD-1L', 'Apagar a ficha RVD-1L desta vítima? Esta ação não pode ser anulada.', 'Apagar', () => {
-        if (rvdAlvo.tipo === 'atual') rvdPendente = null;
+        if (rvdAlvo.tipo === 'atual') { rvdPendente = null; guardarRascunhoAgora(); }
         else if (rvdAlvo.tipo === 'registo') { const r = registos.find(x => x.id === rvdAlvo.id); if (r) { delete r.rvdR; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } }
         fecharRvd();
         try { atualizarCartoesForm(); } catch (e) {}
@@ -16533,7 +16533,7 @@
     function guardarActNoAlvo(a) {
       a.atualizado = new Date().toISOString();
       if (!actAlvo || actAlvo.tipo === 'solta') return;
-      if (actAlvo.tipo === 'atual') { actPendente = a; try { guardarContexto(); } catch (e) {} }
+      if (actAlvo.tipo === 'atual') { actPendente = a; try { guardarContexto(); } catch (e) {} guardarRascunhoAgora(); }
       else {
         const r = registos.find(x => x.id === actAlvo.id);
         if (!r) return;
@@ -16559,7 +16559,7 @@
     function apagarAct() {
       if (!actAlvo) return;
       abrirModalConfirmar('Apagar Comunicação ACT', 'Apagar a Comunicação ACT desta pessoa? Esta ação não pode ser anulada.', 'Apagar', () => {
-        if (actAlvo.tipo === 'atual') actPendente = null;
+        if (actAlvo.tipo === 'atual') { actPendente = null; guardarRascunhoAgora(); }
         else if (actAlvo.tipo === 'registo') { const r = registos.find(x => x.id === actAlvo.id); if (r) { delete r.act; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } }
         fecharAct();
         atualizarCartoesForm();
@@ -18488,7 +18488,7 @@
         ficarRvd ? 'Se ficar na identificação, a ficha fica guardada (incompleta) e pode acabá-la no botão 🛡️ Ficha RVD-1L.' : 'Se ficar na identificação, o que estava escrito nesta ficha é descartado.'
       ], { tipo: 'info', botoes: [
         { txt: 'Ficar na identificação', cls: 'btn-neutral', fn: () => {
-          if (ficarRvd) { const d = f.dados; if (!d.atualizado) d.atualizado = new Date().toISOString(); rvdPendente = d; try { guardarContexto(); atualizarCartoesForm(); } catch (_) {} }
+          if (ficarRvd) { const d = f.dados; if (!d.atualizado) d.atualizado = new Date().toISOString(); rvdPendente = d; try { guardarContexto(); atualizarCartoesForm(); } catch (_) {} guardarRascunhoAgora(); }
           apagarRascunhoForm();
         } },
         { txt: '✏️ Continuar a ficha', cls: 'btn-primary', fn: () => { reabrirFichaRascunho(f); } }
@@ -18508,6 +18508,7 @@
     const IDB_CHAVE_RASCUNHO = 'rascunho';
     let recolhaSilenciosa = false, manterRascunho = false, temporizadorRascunho = null, rascunhoPendente = null, rascunhoDesfazer = null;
     function formTemDados(d) {
+      if (d && ((d.rvdR && d.rvdR.atualizado) || (d.act && d.act.atualizado))) return true;
       return !!(d && ['nome', 'numDoc', 'nif', 'dataNasc', 'pai', 'mae', 'email', 'matricula', 'observacoes', 'observacoesVeiculo', 'animChip', 'animNome']
         .some(k => d[k] && String(d[k]).trim()));
     }
@@ -24574,7 +24575,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 160;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 161;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
