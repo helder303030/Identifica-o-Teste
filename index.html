@@ -3381,9 +3381,11 @@
         </div>
 
         <div class="ct-painel" id="ctPainel_act" style="display:none;">
-          <button type="button" class="btn btn-accent btn-sm" style="margin-bottom:8px;" onclick="actDoLocalOcorrencia()">📍 Do local da ocorrência do registo</button>
-          <input type="search" id="ctActProcura" autocomplete="off" placeholder="🔎 Escreva o concelho do acidente" oninput="procurarAct()" style="margin-bottom:8px;" />
-          <select id="ctActCentro" onchange="document.getElementById('ctActProcura').value = ''; mostrarActCentro()"></select>
+          <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+            <button type="button" class="btn btn-accent btn-sm" onclick="actDoLocalOcorrencia()">📍 Do local da ocorrência</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="verTodosAct()">📋 Ver todos os centros</button>
+          </div>
+          <input type="search" id="ctActProcura" autocomplete="off" placeholder="🔎 Escreva o concelho do acidente" oninput="procurarAct()" />
           <div id="ctActRes" style="margin-top:10px;"></div>
           <div class="admin-sub" style="margin-top:8px;">O serviço competente é o da área do local do acidente (em viagem, o da sede do empregador). Centros e concelhos: Portaria n.º 221/2026/1, de 13 de maio. As moradas por confirmar escrevem-se uma vez (✏️) e ficam lembradas. Nos Açores e na Madeira a competência é da inspeção regional do trabalho.</div>
         </div>
@@ -14067,7 +14069,7 @@
       'Lisboa Oriental': { mor: 'Avenida 5 de Outubro, 321', cp: '1600-035 Lisboa', email: '' },
       'Península de Setúbal': { mor: 'Avenida D. Nuno Álvares Pereira, 68', cp: '2800-177 Almada', email: 'cl.peninsula.setubal@act.gov.pt' }
     };
-    function nomeCentroAct(c) { return `Centro Local ${['Alto Alentejo', 'Alto Minho', 'Ave', 'Baixo Vouga', 'Barreiro', 'Douro', 'Grande Porto', 'Lis', 'Litoral e Baixo Alentejano', 'Mondego', 'Nordeste Transmontano', 'Oeste', 'Penafiel', 'Porto'].includes(c) ? 'do' : (['Beira Alta', 'Beira Interior', 'Covilhã', 'Lezíria e Médio Tejo', 'Península de Setúbal'].includes(c) ? 'da' : 'de')} ${c}`; }
+    function nomeCentroAct(c) { return `Centro Local ${['Alentejo Central', 'Alto Alentejo', 'Alto Minho', 'Ave', 'Baixo Vouga', 'Barreiro', 'Douro', 'Grande Porto', 'Lis', 'Litoral e Baixo Alentejano', 'Mondego', 'Nordeste Transmontano', 'Oeste', 'Penafiel', 'Porto'].includes(c) ? 'do' : (['Beira Alta', 'Beira Interior', 'Covilhã', 'Lezíria e Médio Tejo', 'Península de Setúbal'].includes(c) ? 'da' : 'de')} ${c}`; }
     function centroActDoConcelho(dist, conc) {
       const d = normTxtAct(dist);
       if (d.includes('acores') || d.includes('madeira')) return { ilhas: true };
@@ -14435,9 +14437,13 @@
     }
     // ---- Contactos › ACT ----
     function prepararActContactos() {
-      const sel = document.getElementById('ctActCentro');
-      if (!sel || sel.options.length) return;
-      sel.innerHTML = '<option value="">Escolher o centro local</option>' + ACT_CENTROS.map(c => c.n).sort((a, b) => a.localeCompare(b, 'pt')).map(n => `<option value="${escCt(n)}">${escCt(nomeCentroAct(n))}</option>`).join('');
+      const box = document.getElementById('ctActRes');
+      if (box && !box.innerHTML && !document.getElementById('ctActProcura').value) box.innerHTML = '<div class="admin-sub">Escreva o concelho onde foi o acidente, use o local da ocorrência do registo ou veja a lista de todos os centros.</div>';
+    }
+    function verTodosAct() {
+      document.getElementById('ctActProcura').value = '';
+      document.getElementById('ctActRes').innerHTML = '<div class="admin-sub" style="margin-bottom:6px;">Toque num centro para ver a morada e os contactos.</div>' +
+        ACT_CENTROS.map(c => c.n).sort((a, b) => a.localeCompare(b, 'pt')).map(n => `<button type="button" class="form-existente" onclick="mostrarActCentro('${escCt(n)}')">🏗️ ${escCt(nomeCentroAct(n))}<small>Sede: ${escCt(ACT_CENTROS.find(c => c.n === n).sede)}${moradaCentroAct(n).mor ? '' : ' · morada por confirmar'}</small></button>`).join('');
     }
     function htmlActCentro(c, conc) {
       const m = moradaCentroAct(c.n);
@@ -14470,17 +14476,16 @@
       cfg.actCentros[n] = { mor: v('mor'), cp: v('cp'), tel: v('tel'), email: v('email') };
       try { salvarCfg(); } catch (e) { console.warn(e); }
       mostrarToast('Contacto da ACT guardado neste telemóvel.');
-      const sel = document.getElementById('ctActCentro'); sel.value = n; mostrarActCentro();
+      mostrarActCentro(n);
     }
-    function mostrarActCentro() {
-      const n = document.getElementById('ctActCentro').value;
+    function mostrarActCentro(n) {
       const c = ACT_CENTROS.find(x => x.n === n);
-      document.getElementById('ctActRes').innerHTML = c ? htmlActCentro(c) : '';
+      document.getElementById('ctActRes').innerHTML = c ? `<button type="button" class="btn btn-neutral btn-sm" style="width:auto; margin-bottom:8px;" onclick="verTodosAct()">↩ Todos os centros</button>` + htmlActCentro(c) : '';
     }
     function procurarAct() {
       const q = normTxtAct(document.getElementById('ctActProcura').value);
       const box = document.getElementById('ctActRes');
-      if (q.length < 2) { box.innerHTML = ''; return; }
+      if (q.length < 2) { box.innerHTML = ''; prepararActContactos(); return; }
       if (/acores|madeira|funchal|ponta delgada|angra/.test(q)) { box.innerHTML = '<div class="ct-aviso">Nos Açores e na Madeira a competência é da inspeção regional do trabalho, não da ACT.</div>'; return; }
       const res = [];
       ACT_CENTROS.forEach(c => c.conc.forEach(x => { if (normTxtAct(x).includes(q) && !res.some(r => r[0] === c && r[1] === x)) res.push([c, x]); }));
@@ -14494,7 +14499,7 @@
       const c = centroActDoConcelho(dist, conc);
       if (c && c.ilhas) { box.innerHTML = '<div class="ct-aviso">Nos Açores e na Madeira a competência é da inspeção regional do trabalho, não da ACT.</div>'; return; }
       if (!c) { box.innerHTML = `<div class="ct-aviso">Não encontrei o centro da ACT para ${escCt(conc)}. Escolha-o na lista.</div>`; return; }
-      document.getElementById('ctActCentro').value = c.n;
+      document.getElementById('ctActProcura').value = conc;
       box.innerHTML = htmlActCentro(c, conc);
     }
     function lembrarCentroAct(a) {
@@ -22484,7 +22489,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 151;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 152;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
