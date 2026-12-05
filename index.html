@@ -18079,9 +18079,10 @@
 
     function abrirSeletorVitimaParaProf() {
       const listaEl = document.getElementById('listaOpcoesVitima');
-      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional');
+      // Só pessoas com nome (nunca empresas, animais ou viaturas sem pessoa)
+      const pessoas = registos.filter(r => r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && String(r.nome || '').trim());
       if (!pessoas.length) {
-        listaEl.innerHTML = '<p style="color:#64748b; font-size:0.86rem;">Não existem intervenientes registados no histórico.</p>';
+        listaEl.innerHTML = '<p style="color:#64748b; font-size:0.86rem;">Não existem pessoas registadas no histórico.</p>';
       } else {
         const ordenadas = [...pessoas].sort((a, b) => {
           const aMesmoGrupo = profGrupoSelecionadoId && a.grupoOcorrenciaId === profGrupoSelecionadoId ? 0 : 1;
@@ -18095,9 +18096,9 @@
           const tag = mesmaOco ? '<span style="background:#dcfce7; color:#166534; padding:1px 6px; border-radius:4px; font-size:0.7rem; font-weight:800;">Mesma Ocorrência</span> ' : '';
           return `
             <div class="assoc-item" onclick="confirmarLigarVitimaProf(${p.id})">
-              <div style="font-weight:800; color:#0f172a; font-size:0.88rem;">${tag}${p.nome || '(Sem nome)'}</div>
+              <div style="font-weight:800; color:#0f172a; font-size:0.88rem;">${tag}${escaparHtml(p.nome)}</div>
               <div style="font-size:0.77rem; color:#475569;">
-                ${p.qualidade || 'Interveniente'} • ${p.tituloOcorrencia || 'Ocorrência'} • ${p.dataPT || ''}
+                ${escaparHtml(p.qualidade || 'Interveniente')} • ${escaparHtml(p.tituloOcorrencia || 'Ocorrência')} • ${escaparHtml(p.dataPT || '')}
               </div>
             </div>
           `;
@@ -22393,7 +22394,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 148;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 149;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
