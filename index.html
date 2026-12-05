@@ -11402,7 +11402,14 @@
     }
     async function copiarCt(btn) { await copiarTextoSimples(btn.dataset.t || ''); mostrarToast('📋 Copiado.'); }
     function cpcjDoConcelho(distrito, concelho) {
-      return CPCJ_LISTA.filter(c => c[0] === distrito && c[1] === concelho);
+      const exata = CPCJ_LISTA.filter(c => c[0] === distrito && c[1] === concelho);
+      if (exata.length) return exata;
+      // morada escrita à mão ou com acentos/maiúsculas diferentes
+      const n = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      const C = n(concelho), D = n(distrito);
+      if (!C) return [];
+      const porConc = CPCJ_LISTA.filter(c => n(c[1]) === C);
+      return porConc.filter(c => !D || n(c[0]) === D).length ? porConc.filter(c => !D || n(c[0]) === D) : porConc;
     }
     function avisoVarias(lista) {
       return lista.length > 1 ? `<div class="ct-aviso">Este concelho tem ${lista.length} CPCJ. Confirme qual é a da freguesia da criança.</div>` : '';
@@ -11556,19 +11563,21 @@
       const idade = idadeNaData(d.nasc, d.oco || obterDataHojeISO());
       const mostrar = tipoIntervenienteAtual === 'pessoa' && idade !== null && idade >= 0 && idade < 18 && QUALIDADES_CPCJ.includes(d.qualidade);
       el.style.display = mostrar ? '' : 'none';
-      if (mostrar) el.innerHTML = `<b>⚠️ Menor com ${idade} anos (${d.qualidade})</b>
+      if (!mostrar) return;
+      const html = `<b>⚠️ Menor com ${idade} anos (${d.qualidade})</b>
         <div>Tem de ser elaborada a <b>Ficha de Sinalização CPCJ da área de residência do menor</b> e enviada a comunicação por email à CPCJ.</div>
         <div>Contactar os Pais ou Encarregados de Educação do menor.</div>` +
         (d.qualidade === 'Suspeito' && estadoIdadeLTE(d.nasc, d.oco).dentro ? `<div>Menor dos 12 aos 16 anos (LTE): elaborar o <b>Termo de Entrega de Menor</b>.</div>` : '') +
         htmlCpcjDoAviso();
+      if (el.innerHTML !== html) el.innerHTML = html;   // só redesenha se mudou
     }
     // CPCJ da área de residência (pela morada do registo), com email para enviar ou copiar
     function htmlCpcjDoAviso() {
       let dist = '', conc = '';
       try { dist = lerGeo('mor', 'distrito'); conc = lerGeo('mor', 'concelho'); } catch (_) {}
-      if (!dist || !conc) return '<div style="margin-top:6px;">📇 Preencha o distrito e o concelho da morada para ver aqui o contacto da CPCJ.</div>';
+      if (!conc) return '<div style="margin-top:6px;">📇 Preencha o distrito e o concelho da morada de residência para ver aqui o contacto da CPCJ.</div>';
       const l = cpcjDoConcelho(dist, conc);
-      if (!l.length) return '';
+      if (!l.length) return `<div style="margin-top:6px;">📇 Não encontrámos a CPCJ de ${escaparHtml(conc)}. Procure em Ferramentas › Contactos › CPCJ.</div>`;
       return avisoVarias(l) + l.map(c => htmlCpcj(c)).join('');
     }
     function montarCartoesForm() {
@@ -12011,6 +12020,7 @@
     }
 
     function avaliarCoresObrigatorios() {
+      try { atualizarAvisoCPCJ(); } catch (_) {}   // morada preenchida por GPS, cartão, "mesma morada", histórico…
       const contactos = obterContactosLista();
       const estadoGrupo = {
         tituloOcorrencia: Boolean(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco')),
@@ -21488,7 +21498,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 135;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 136;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
