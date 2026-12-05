@@ -3376,10 +3376,10 @@
           <label for="dpMatricula">Matrícula</label>
           <input type="text" id="dpMatricula" autocomplete="off" placeholder="Ex: M/123456" oninput="guardarDadosProf()" />
         </div>
-        <div class="field" style="margin-bottom:0; margin-top:12px;">
-          <label for="dpNuipcLetras">Letras do NUIPC (da sua esquadra/posto)</label>
-          <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Ex: ABCDE" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
-          <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Ficam escritas sozinhas nos campos NUIPC: ao escrever <b>123/26</b> o ponto aparece sozinho e, depois do último número, as letras (ex: 123/26.0 ABCDE).</div>
+        <div class="field" id="dpNuipcWrap" style="margin-bottom:0; margin-top:12px;">
+          <label for="dpNuipcLetras">Letras do NUIPC (da sua esquadra)</label>
+          <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ex: ABCDE" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
+          <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Nos campos NUIPC a app ajuda a escrever: com 4 números põe a barra sozinha (com menos, escreve-a você), depois de 2 números põe o ponto e, depois do último número, estas letras (ex: 1234/26.0 ABCDE). Barras ou pontos a mais são ignorados.</div>
         </div>
       </div>
     </div>
@@ -6967,7 +6967,7 @@
       const d = cfg.dadosProf || {};
       const v = (id, x) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = x || ''; };
       v('dpNome', d.nome); v('dpMatricula', d.matricula); v('dpNuipcLetras', d.nuipcLetras);
-      v('dpInstituicao', d.instituicao); preencherPostosDp(d.posto || '');
+      v('dpInstituicao', d.instituicao); preencherPostosDp(d.posto || ''); mostrarLetrasNuipcDp();
       atualizarPlaceholdersProc();
       const img = document.getElementById('dpCabPrevia');
       if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
@@ -6991,7 +6991,11 @@
       const v = document.getElementById('dpPosto').value;
       return v === '__outro' ? (document.getElementById('dpPostoOutro').value || '').trim() : v;
     }
-    function aoMudarInstituicaoDp() { preencherPostosDp(''); guardarDadosProf(); }
+    function aoMudarInstituicaoDp() { preencherPostosDp(''); guardarDadosProf(); mostrarLetrasNuipcDp(); }
+    function mostrarLetrasNuipcDp() {
+      const w = document.getElementById('dpNuipcWrap');
+      if (w) w.style.display = document.getElementById('dpInstituicao').value === 'Polícia' ? '' : 'none';
+    }
     function aoMudarPostoDp() {
       const out = document.getElementById('dpPostoOutro');
       out.style.display = document.getElementById('dpPosto').value === '__outro' ? '' : 'none';
@@ -7005,9 +7009,10 @@
       cfg.dadosProf.nome = (document.getElementById('dpNome').value || '').trim();
       cfg.dadosProf.matricula = (document.getElementById('dpMatricula').value || '').trim();
       const eL = document.getElementById('dpNuipcLetras');
-      if (eL) cfg.dadosProf.nuipcLetras = (eL.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
+      if (eL) cfg.dadosProf.nuipcLetras = (eL.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10);
       salvarCfg();
       atualizarPlaceholdersProc();
+      mostrarLetrasNuipcDp();
     }
     function aoEscolherCabecalhoDocs(ev) {
       const f = ev.target.files && ev.target.files[0];
@@ -13927,6 +13932,30 @@
     })();
     // ===== Formato automático NUIPC (123/26.0 ABCDE) e NPP (45/2026) =====
     function letrasNuipc() { try { return ((cfg && cfg.dadosProf && cfg.dadosProf.nuipcLetras) || '').toUpperCase(); } catch (_) { return ''; } }
+    // A ajuda automática do NUIPC só se aplica a quem escolheu a PSP nos Dados profissionais
+    function nuipcAutoAtivo() { try { return !!(cfg && cfg.dadosProf && cfg.dadosProf.instituicao === 'Polícia'); } catch (_) { return false; } }
+    // Arruma o NUIPC: 1234/26.0 LETRAS. Ignora barras e pontos a mais; com as letras definidas, nada mais entra depois delas.
+    function arrumarNuipc(v, L) {
+      const t = String(v || '').toUpperCase();
+      let num, resto;
+      const ib = t.indexOf('/');
+      if (ib >= 0) { num = t.slice(0, ib).replace(/\D/g, ''); resto = t.slice(ib + 1); }
+      else {
+        const m = t.match(/^\s*(\d+)(.*)$/);
+        if (!m || m[1].length < 4) return t;             // menos de 4 números: a barra é a pessoa que a põe
+        num = m[1].slice(0, 4); resto = m[1].slice(4) + m[2];
+      }
+      if (!num) return t;
+      resto = resto.replace(/\//g, '');
+      const dig = resto.replace(/[^0-9]/g, '');
+      const ano = dig.slice(0, 2), d = ano.length === 2 ? dig.slice(2, 3) : '';
+      let n = num + '/' + ano + (ano.length === 2 ? '.' : '') + d;
+      if (d) {
+        if (L) n += ' ' + L;
+        else { const extra = resto.replace(/^[\s\d.]*\d/, '').replace(/[^A-Z]/g, ''); if (extra) n += ' ' + extra; }
+      }
+      return n;
+    }
     function tipoCampoProc(e) {
       if (!e || e.tagName !== 'INPUT') return null;
       if (e.id === 'nuipc' || e.id === 'folhaNuipc') return 'nuipc';
@@ -13939,7 +13968,7 @@
     }
     function atualizarPlaceholdersProc() {
       const L = letrasNuipc(), ano = new Date().getFullYear();
-      const exN = 'Ex: 123/' + String(ano).slice(2) + '.0' + (L ? ' ' + L : '');
+      const exN = nuipcAutoAtivo() ? 'Ex: 1234/' + String(ano).slice(2) + '.0' + (L ? ' ' + L : '') : 'Ex: 1234/' + String(ano).slice(2) + '.0';
       const exP = 'Ex: 45/' + ano;
       ['nuipc', 'npp', 'folhaNuipc', 'folhaNpp', 'fichaFormNuipc'].forEach(id => {
         const e = document.getElementById(id); if (!e) return;
@@ -13953,9 +13982,8 @@
       const v = e.value;
       let n = v;
       if (t === 'nuipc') {
-        const L = letrasNuipc();
-        if (/^\d+\/\d{2}$/.test(v) && !aoSair) n = v + '.';
-        else if (/^\d+\/\d{2}\.\d$/.test(v) && L) n = v + ' ' + L;
+        if (!nuipcAutoAtivo()) return false;
+        n = arrumarNuipc(v, letrasNuipc());
       } else {
         const ano = String(new Date().getFullYear());
         if (/^\d+\/$/.test(v) && !aoSair) n = v + ano;
@@ -19402,7 +19430,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 112;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 113;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
