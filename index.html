@@ -286,6 +286,28 @@
     .nav-bd { position: absolute; top: 1px; right: 3px; background: #dc2626; color: #fff; border-radius: 999px; font-size: 0.56rem; font-weight: 800; padding: 1px 4px; line-height: 1.3; }
     .nav-bd.vazio { display: none; }
     @media (min-width: 640px) { .nav-btn { font-size: 0.78rem; } }
+    .fx-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fx-cartao { position: relative; text-align: left; border: 1.5px solid var(--b); background: var(--l); border-radius: 14px; padding: 12px 10px; box-shadow: inset 0 0 10px var(--s); cursor: pointer; min-height: 96px; font: inherit; color: inherit; }
+    .fx-cartao:active { transform: scale(0.98); }
+    .fx-cartao .i { font-size: 1.5rem; } .fx-cartao .n { font-weight: 800; color: var(--c); font-size: 0.92rem; margin-top: 4px; }
+    .fx-cartao .d { font-size: 0.7rem; color: #475569; margin-top: 2px; line-height: 1.25; }
+    .fx-cartao .q { position: absolute; top: 8px; right: 8px; font-size: 0.66rem; font-weight: 800; background: #fff; color: var(--c); border: 1px solid var(--b); border-radius: 999px; padding: 1px 7px; }
+    .fx-cartao.breve { opacity: 0.55; cursor: default; } .fx-cartao.breve .q { background: #e2e8f0; color: #475569; border-color: #e2e8f0; }
+    .fx-cab { border: 2px solid var(--b) !important; background: var(--l) !important; }
+    .fx-voltar { border: 0; background: transparent; color: var(--c); font-weight: 800; font-size: 0.88rem; padding: 0 0 8px; cursor: pointer; }
+    .fx-cab-linha { display: flex; align-items: center; gap: 10px; }
+    .fx-cab-ic { font-size: 1.8rem; } .fx-cab-nome { font-weight: 800; color: var(--c); font-size: 1.05rem; } .fx-cab-desc { font-size: 0.75rem; color: #475569; }
+    .fx-novas { display: grid; gap: 8px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .fx-novas button { border: 0; background: var(--c); color: #fff; font-weight: 800; border-radius: 12px; padding: 13px 8px; font-size: 0.92rem; box-shadow: 0 3px 8px var(--s); cursor: pointer; }
+    .fx-filtros { display: flex; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+    .fx-filtros button { border: 0; background: #e2e8f0; color: #334155; font-weight: 700; font-size: 0.74rem; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+    .fx-filtros button.ativo { background: var(--c, #1d4ed8); color: #fff; }
+    .fx-dia { font-size: 0.7rem; font-weight: 800; color: #64748b; margin: 12px 0 2px; text-transform: uppercase; }
+    .fx-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-top: 1px solid #e2e8f0; cursor: pointer; }
+    .fx-dia + .fx-item { border-top: 0; }
+    .fx-item b { color: #0f172a; font-size: 0.86rem; display: block; } .fx-item small { color: #64748b; font-size: 0.72rem; display: block; margin-top: 1px; }
+    .fx-pill { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+    .fx-pill.verm { background: #fee2e2; color: #b91c1c; } .fx-pill.amar { background: #fef3c7; color: #92400e; } .fx-pill.verde { background: #dcfce7; color: #166534; } .fx-pill.cinza { background: #e2e8f0; color: #475569; }
     .menu-mais-bg { position: fixed; inset: 0; z-index: 7000; display: none; }
     .menu-mais-bg.open { display: block; }
     .menu-mais { position: absolute; right: 12px; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(15,23,42,0.28); padding: 6px; min-width: 210px; }
@@ -3499,30 +3521,28 @@
 
   <!-- ABA: FERRAMENTAS -->
   <div id="panelFichas" class="panel">
-    <div class="card collapsible-card open" id="boxFerrFichas">
-      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrFichas')">
-        <div class="card-title" style="margin:0;">📋 Fichas (LTE / RVD-1L / ACT)</div>
-        <span class="collapse-arrow">▸</span>
-      </div>
-      <div class="collapse-body">
-        <div class="admin-sub" style="margin-bottom:10px;">No Registo, as fichas aparecem sozinhas no fim da página quando se aplicam (LTE: suspeito menor; RVD-1L: vítima de violência doméstica). Aqui pode preencher uma ficha à parte — para uma pessoa já registada ou nova.</div>
-        <button type="button" class="btn btn-primary" onclick="abrirEscolherFormulario()">📋 Preencher uma ficha</button>
-        <button type="button" class="btn" style="margin-top:8px; background:#b45309; color:#fff;" onclick="actFerramentas()">🏗️ Comunicação de acidente de trabalho (ACT)</button>
+    <div id="fichasInicio">
+      <div class="card">
+        <div class="card-title">📋 Fichas e documentos</div>
+        <div class="admin-sub" style="margin:-4px 0 10px;">Toque numa ficha para criar uma nova ou ver as que já fez.</div>
+        <div id="fichasGrelha" class="fx-grelha"></div>
       </div>
     </div>
-    <div class="card collapsible-card open" id="boxFerrEstatuto">
-      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrEstatuto')">
-        <div class="card-title" style="margin:0;">⚖️ Estatuto de Vítima</div>
-        <span class="collapse-arrow">▸</span>
+    <div id="fichasTipo" style="display:none;">
+      <div class="card fx-cab" id="fxCab">
+        <button type="button" class="fx-voltar" onclick="voltarFichasInicio()">‹ Fichas</button>
+        <div class="fx-cab-linha"><span class="fx-cab-ic" id="fxIc"></span><div><div class="fx-cab-nome" id="fxNome"></div><div class="fx-cab-desc" id="fxDesc"></div></div></div>
+        <div id="fxNovas" class="fx-novas"></div>
       </div>
-      <div class="collapse-body">
-        <div class="admin-sub" style="margin-bottom:10px;">O documento oficial (e o comprovativo para o expediente) preenchido com os dados da vítima / lesado e os seus dados profissionais. Pode associar a uma ocorrência, partilhar (ex.: enviar por email ao lesado) ou gerar PDF para imprimir. Fica guardado só neste telemóvel, protegido.</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" class="btn btn-primary" onclick="novoEstatuto()">➕ Estatuto de vítima</button>
-          <button type="button" class="btn btn-accent" onclick="novoEstatuto('comprovativo')">➕ Comprovativo</button>
+      <div class="card">
+        <div class="card-title" id="fxTituloLista"></div>
+        <input type="search" id="fxPesquisa" placeholder="🔍 Pesquisar por nome, NUIPC ou NPP…" oninput="renderizarListaFichas()" autocomplete="off" />
+        <div class="fx-filtros" id="fxFiltros">
+          <button type="button" data-f="todas" class="ativo" onclick="filtrarFichas('todas')">Todas</button>
+          <button type="button" data-f="acabar" onclick="filtrarFichas('acabar')">Por acabar</button>
+          <button type="button" data-f="sem" onclick="filtrarFichas('sem')">Sem pessoa</button>
         </div>
-        <div class="admin-sub" style="margin-top:6px;">O <b>comprovativo</b> segue obrigatoriamente com o expediente (prova que foi atribuído o estatuto).</div>
-        <div id="listaEstatutos" style="margin-top:12px;"></div>
+        <div id="fxLista"></div>
       </div>
     </div>
   </div>
@@ -4711,6 +4731,8 @@
         <button type="button" class="btn btn-neutral" onclick="fecharAct()">Fechar</button>
         <button type="button" id="btnActGravar" class="btn btn-primary" style="background:#b45309; border-color:#b45309;" onclick="gravarAct()">Gravar ficha</button>
       </div>
+      <button type="button" id="btnActAssociar" class="btn btn-neutral" style="margin-top:8px; display:none;" onclick="associarAct()">🔗 Associar a uma pessoa registada</button>
+      <button type="button" id="btnActDesassociar" class="btn btn-neutral" style="margin-top:8px; display:none;" onclick="desassociarAct()">⛓️‍💥 Desassociar da pessoa</button>
       <button type="button" id="btnActApagar" class="btn btn-neutral" style="margin-top:8px; color:#b91c1c; display:none;" onclick="apagarAct()">🗑️ Apagar esta comunicação</button>
     </div>
   </div>
@@ -8716,7 +8738,7 @@
       });
       document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'definicoes');
       if (aba === 'notas') renderizarNotasLista();
-      if (aba === 'fichas') renderizarEstatutosLista();
+      if (aba === 'fichas') renderizarFichas();
       if (aba === 'definicoes') atualizarInfoArmazenamento();
       if (aba === 'ferramentas') { renderizarFerramentas(); renderizarNotasLista(); }
       setTimeout(atualizarBotaoFalta, 50);
@@ -8741,6 +8763,158 @@
       }
     }
 
+    // ==================== 📋 SEPARADOR FICHAS ====================
+    // Cada ficha tem a sua página: botão para criar uma nova + só as fichas desse tipo, por data e hora.
+    const FICHAS_TIPOS = {
+      rvd: { nome: 'Ficha RVD-1L', curto: 'RVD-1L', lista: 'Fichas RVD-1L gravadas', ic: '🛡️', desc: 'Avaliação de risco · violência doméstica', c: '#0f766e', l: '#f0fdfa', b: '#5eead4', s: 'rgba(20,184,166,0.25)',
+        novas: [{ txt: '➕ Nova ficha RVD-1L', fn: () => abrirRvd({ tipo: 'solta' }) }] },
+      lte: { nome: 'Ficha LTE', curto: 'LTE', lista: 'Fichas LTE gravadas', ic: '⚖️', desc: 'Lei Tutelar Educativa · suspeitos dos 12 aos 16 anos', c: '#6d28d9', l: '#f5f3ff', b: '#c4b5fd', s: 'rgba(139,92,246,0.25)',
+        novas: [{ txt: '➕ Nova ficha LTE', fn: () => abrirFichaForm('lte') }] },
+      estatuto: { nome: 'Estatuto de Vítima', curto: 'Estatuto', lista: 'Estatutos e comprovativos gravados', ic: '🧾', desc: 'Estatuto de vítima e comprovativo para o expediente', c: '#b45309', l: '#fffbeb', b: '#fcd34d', s: 'rgba(245,158,11,0.28)',
+        novas: [{ txt: '➕ Estatuto de vítima', fn: () => novoEstatuto() }, { txt: '➕ Comprovativo', fn: () => novoEstatuto('comprovativo') }] },
+      act: { nome: 'Comunicação ACT', curto: 'ACT', lista: 'Comunicações ACT gravadas', ic: '🏗️', desc: 'Acidente de trabalho · comunicação à ACT', c: '#1d4ed8', l: '#eff6ff', b: '#93c5fd', s: 'rgba(59,130,246,0.25)',
+        novas: [{ txt: '➕ Nova comunicação ACT', fn: () => abrirModalAct({ tipo: 'solta' }) }] },
+      cpcj: { nome: 'CPCJ', curto: 'CPCJ', ic: '🧸', desc: 'Comunicação de menor em perigo', c: '#be185d', l: '#fdf2f8', b: '#f9a8d4', s: 'rgba(236,72,153,0.2)', breve: true, novas: [] }
+    };
+    let fichaTipoAberto = null, fichaFiltro = 'todas', fichasItensAtuais = [];
+    // RVD-1L e ACT feitas à parte (sem pessoa): ficam gravadas aqui, protegidas como o resto
+    const IDB_CHAVE_FICHAS_SOLTAS = 'fichasSoltas';
+    let fichasSoltas = null;
+    async function carregarFichasSoltas() {
+      let lista = [];
+      try {
+        let v = await idbLer(IDB_CHAVE_FICHAS_SOLTAS);
+        if (eEnvelope(v)) v = cofreAberto() ? await decifrarValor(v) : null;
+        if (Array.isArray(v)) lista = v;
+      } catch (e) { console.warn('Fichas à parte', e); }
+      fichasSoltas = lista; return lista;
+    }
+    async function gravarFichasSoltas() {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return false; }
+      try { await idbGravar(IDB_CHAVE_FICHAS_SOLTAS, cofreAberto() ? await cifrarValor(fichasSoltas) : fichasSoltas); return true; }
+      catch (e) { console.warn('Fichas à parte', e); mostrarToast('Não foi possível guardar (pouco espaço?).'); return false; }
+    }
+    async function guardarFichaSolta(tipo, alvo, dados) {
+      await carregarFichasSoltas();
+      if (!alvo.soltaId) alvo.soltaId = 'fs' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const i = fichasSoltas.findIndex(x => x.id === alvo.soltaId);
+      const it = { id: alvo.soltaId, tipo, dados: JSON.parse(JSON.stringify(dados)), criadoEm: i >= 0 ? fichasSoltas[i].criadoEm : Date.now(), atualizadoEm: Date.now() };
+      if (i >= 0) fichasSoltas[i] = it; else fichasSoltas.unshift(it);
+      await gravarFichasSoltas(); atualizarFichasSeVisivel();
+    }
+    async function removerFichaSolta(id) {
+      await carregarFichasSoltas();
+      fichasSoltas = fichasSoltas.filter(x => x.id !== id);
+      await gravarFichasSoltas(); atualizarFichasSeVisivel();
+    }
+    async function abrirFichaSolta(id) {
+      await carregarFichasSoltas();
+      const it = fichasSoltas.find(x => x.id === id); if (!it) return;
+      if (it.tipo === 'rvd') abrirRvd({ tipo: 'solta', soltaId: id, dados: it.dados });
+      else if (it.tipo === 'act') abrirModalAct({ tipo: 'solta', soltaId: id, dados: it.dados });
+    }
+    function atualizarFichasSeVisivel() {
+      const p = document.getElementById('panelFichas');
+      if (p && p.classList.contains('active')) setTimeout(() => { try { renderizarFichas(); } catch (e) { console.warn(e); } }, 150);
+    }
+    function corPillNivel(n) { const t = String(n || '').toLowerCase(); return t.includes('elev') ? 'verm' : t.includes('méd') || t.includes('med') ? 'amar' : t.includes('baix') ? 'verde' : 'cinza'; }
+    // Todas as fichas de um tipo: gravadas em pessoas, gravadas à parte e por acabar (rascunhos)
+    async function itensFichaTipo(t) {
+      const itens = [];
+      const proc = x => [x.nuipc && 'NUIPC ' + x.nuipc, x.npp && 'NPP ' + x.npp].filter(Boolean).join(' · ');
+      if (t === 'rvd' || t === 'act') {
+        registos.forEach(r => {
+          const a = t === 'rvd' ? r.rvdR : r.act;
+          if (!a || !a.atualizado) return;
+          let pill, acabar = false;
+          if (t === 'rvd') { const fl = faltasRvd(a).length; if (fl) { pill = ['Incompleta', 'amar']; acabar = true; } else { const n = a.nivelAval || a.nivelCot || calcularRvd(a).nivel; pill = [n ? 'Risco ' + String(n).toLowerCase() : 'Concluída', corPillNivel(n)]; } }
+          else { const fl = faltasAct(a).length; pill = fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde']; acabar = !!fl; }
+          itens.push({ quando: Date.parse(a.atualizado) || r.id, nome: r.nome || '(sem nome)', sub: [proc(t === 'rvd' ? a : r) || proc(r), '🔗 ' + (r.qualidade || 'associada')].filter(Boolean).join(' · '), pill, acabar, sem: false,
+            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }) });
+        });
+        await carregarFichasSoltas();
+        fichasSoltas.filter(x => x.tipo === t).forEach(x => {
+          const a = x.dados || {};
+          const nome = t === 'rvd' ? (a.vit || {}).nome : a.sinNome;
+          let fl = 0; try { fl = t === 'rvd' ? faltasRvd(a).length : faltasAct(a).length; } catch (_) {}
+          itens.push({ quando: x.atualizadoEm, nome: nome || '(sem pessoa associada)', sub: [proc(a), 'sem pessoa associada'].filter(Boolean).join(' · '),
+            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id) });
+        });
+      } else if (t === 'lte') {
+        registos.forEach(r => {
+          if (!Array.isArray(r.lte) || !r.lte.length) return;
+          itens.push({ quando: r.id, nome: r.nome || '(sem nome)', sub: [proc(r), r.tituloOcorrencia].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: false,
+            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte') });
+        });
+      } else if (t === 'estatuto') {
+        await carregarEstatutos();
+        estatutos.forEach(e => {
+          const sem = !e.pessoaId && !e.ocorrencia;
+          itens.push({ quando: e.atualizadoEm || e.criadoEm, nome: (e.tipo === 'comprovativo' ? '🧾 Comprovativo · ' : '') + (e.v.nome || '(sem nome)'),
+            sub: [e.nuipc && 'NUIPC ' + e.nuipc, sem ? 'sem pessoa associada' : '🔗 ' + ((e.ocorrencia && (e.ocorrencia.titulo || e.ocorrencia.desc)) || 'associado')].filter(Boolean).join(' · '),
+            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id) });
+        });
+      }
+      // Por acabar (rascunhos) deste tipo
+      try {
+        await carregarIndiceRasc();
+        const nomeT = { rvd: 'Ficha RVD-1L', act: 'Comunicação ACT', estatuto: 'Estatuto de Vítima', lte: 'Ficha LTE' }[t];
+        rascIndice.filter(x => x.ftipo === t || (!x.ftipo && x.tipo === 'ficha' && x.titulo === nomeT)).forEach(x => {
+          itens.push({ quando: x.quando, nome: (x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)', sub: '📝 ' + (x.extra || 'a meio'), pill: ['Por acabar', 'amar'], acabar: true, sem: x.tipo === 'ficha',
+            procura: [x.sub, x.titulo].join(' '), abrir: () => continuarPorAcabar(x.id) });
+        });
+      } catch (e) { console.warn(e); }
+      return itens.sort((a, b) => (b.quando || 0) - (a.quando || 0));
+    }
+    async function renderizarFichas() {
+      if (cofreAtivo() && !cofreAberto()) return;
+      if (fichaTipoAberto) return abrirFichaTipo(fichaTipoAberto, true);
+      document.getElementById('fichasInicio').style.display = '';
+      document.getElementById('fichasTipo').style.display = 'none';
+      const g = document.getElementById('fichasGrelha');
+      const contas = {};
+      for (const t of Object.keys(FICHAS_TIPOS)) { if (!FICHAS_TIPOS[t].breve) { try { contas[t] = (await itensFichaTipo(t)).length; } catch (e) { contas[t] = 0; } } }
+      g.innerHTML = Object.entries(FICHAS_TIPOS).map(([t, F]) => `<button type="button" class="fx-cartao${F.breve ? ' breve' : ''}" style="--c:${F.c};--l:${F.l};--b:${F.b};--s:${F.s}" ${F.breve ? '' : `onclick="abrirFichaTipo('${t}')"`}>
+        <span class="q">${F.breve ? 'em breve' : contas[t]}</span><div class="i">${F.ic}</div><div class="n">${F.nome}</div><div class="d">${F.desc}</div></button>`).join('');
+    }
+    async function abrirFichaTipo(t, manter) {
+      const F = FICHAS_TIPOS[t]; if (!F) return;
+      fichaTipoAberto = t;
+      if (!manter) { fichaFiltro = 'todas'; document.getElementById('fxPesquisa').value = ''; }
+      const box = document.getElementById('fichasTipo');
+      box.style.cssText = `--c:${F.c};--l:${F.l};--b:${F.b};--s:${F.s}`;
+      document.getElementById('fichasInicio').style.display = 'none';
+      document.getElementById('fxIc').textContent = F.ic;
+      document.getElementById('fxNome').textContent = F.nome;
+      document.getElementById('fxDesc').textContent = F.desc;
+      document.getElementById('fxNovas').innerHTML = F.novas.map((n, i) => `<button type="button" onclick="FICHAS_TIPOS['${t}'].novas[${i}].fn()">${n.txt}</button>`).join('');
+      document.getElementById('fxFiltros').querySelector('[data-f="sem"]').style.display = t === 'lte' ? 'none' : '';
+      fichasItensAtuais = await itensFichaTipo(t);
+      renderizarListaFichas();
+      if (!manter) window.scrollTo(0, 0);
+    }
+    function voltarFichasInicio() { fichaTipoAberto = null; renderizarFichas(); window.scrollTo(0, 0); }
+    function filtrarFichas(f) { fichaFiltro = f; renderizarListaFichas(); }
+    function renderizarListaFichas() {
+      const t = fichaTipoAberto; if (!t) return;
+      const F = FICHAS_TIPOS[t];
+      document.querySelectorAll('#fxFiltros button').forEach(b => b.classList.toggle('ativo', b.dataset.f === fichaFiltro));
+      const q = semAcentosCt(document.getElementById('fxPesquisa').value.trim().toLowerCase());
+      const lista = fichasItensAtuais.filter(x => (fichaFiltro !== 'acabar' || x.acabar) && (fichaFiltro !== 'sem' || x.sem) && (!q || semAcentosCt(String(x.procura || '').toLowerCase()).includes(q)));
+      document.getElementById('fxTituloLista').textContent = `🗂️ ${F.lista} (${fichasItensAtuais.length})`;
+      const box = document.getElementById('fxLista');
+      if (!lista.length) { box.innerHTML = `<div class="admin-sub" style="padding:10px 0;">${fichasItensAtuais.length ? 'Nenhuma ficha com este filtro.' : 'Ainda não há nenhuma. Toque em "' + F.novas[0].txt.replace('➕ ', '') + '" para começar.'}</div>`; return; }
+      const hoje = obterDataHojeISO(), ontem = new Date(Date.now() - 864e5); const ontemISO = `${ontem.getFullYear()}-${String(ontem.getMonth() + 1).padStart(2, '0')}-${String(ontem.getDate()).padStart(2, '0')}`;
+      let dia = null, html = '';
+      lista.forEach(x => {
+        const d = new Date(x.quando || 0);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (iso !== dia) { dia = iso; html += `<div class="fx-dia">${iso === hoje ? 'Hoje' : iso === ontemISO ? 'Ontem' : formatarDataPT(iso)}</div>`; }
+        const i = fichasItensAtuais.indexOf(x);
+        html += `<div class="fx-item" onclick="fichasItensAtuais[${i}].abrir()"><div style="min-width:0;"><b>${escaparHtml(x.nome)}</b><small>${d.toTimeString().slice(0, 5)}${x.sub ? ' · ' + escaparHtml(x.sub) : ''}</small></div><span class="fx-pill ${x.pill[1]}">${escaparHtml(x.pill[0])}</span></div>`;
+      });
+      box.innerHTML = html;
+    }
     function abrirMenuMais() {
       const bg = document.getElementById('menuMaisBg'), m = document.getElementById('menuMais');
       const r = document.getElementById('btnTabMais').getBoundingClientRect();
@@ -12455,7 +12629,7 @@
       ['fichaFormNome', 'fichaFormNasc', 'fichaFormNuipc'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('fichaFormOco').value = document.getElementById('dataOcorrencia').value || obterDataHojeISO();
       // Pessoas já registadas neste telemóvel a quem a ficha se aplica
-      const lista = registos.filter(r => elegivelForm(f, r)).slice(0, 8);
+      const lista = registos.filter(r => elegivelForm(f, r)).slice(0, 30);
       document.getElementById('fichaFormExistentes').innerHTML = lista.length
         ? `<div class="form-sub">Já está registado neste telemóvel? Toque no nome:</div>` + lista.map(r => {
           const feito = Array.isArray(r[f]) && r[f].length;
@@ -12471,6 +12645,7 @@
       document.getElementById('modalFichaForm').classList.remove('open');
       if (fichaFormAtual) apagarRascunhoForm();
       fichaFormAtual = null; fichaFormRegistoId = null;
+      atualizarFichasSeVisivel();
     }
     function atualizarNotaFichaForm() {
       const nota = document.getElementById('fichaFormNota');
@@ -15449,12 +15624,12 @@
       rvdPasso = rascunho && rascunho.passo >= 0 && rascunho.passo < RVD_PASSOS.length ? rascunho.passo : 0;
       const info = alvo.tipo === 'atual' ? 'Fica ligada à pessoa que está a registar e é gravada com ela ("Gravar Identificação").'
         : alvo.tipo === 'registo' ? 'Fica gravada no registo da vítima (histórico). Pode voltar a editar quando quiser.'
-          : 'Ficha à parte (sem vítima associada): gera o PDF. Para a guardar, associe-a a uma vítima registada.';
+          : 'Ficha à parte (sem vítima): fica gravada no separador 📋 Fichas. Pode associar a uma vítima registada quando quiser.';
       document.getElementById('rvdInfo').textContent = info;
-      document.getElementById('btnRvdApagar').style.display = guardado && guardado.atualizado && alvo.tipo !== 'solta' ? '' : 'none';
+      document.getElementById('btnRvdApagar').style.display = guardado && guardado.atualizado && (alvo.tipo !== 'solta' || alvo.soltaId) ? '' : 'none';
       document.getElementById('btnRvdDesassociar').style.display = guardado && guardado.atualizado && alvo.tipo === 'registo' ? '' : 'none';
       document.getElementById('btnRvdAssociar').style.display = alvo.tipo === 'solta' ? '' : 'none';
-      document.getElementById('btnRvdGravar').style.display = alvo.tipo === 'solta' ? 'none' : '';
+      document.getElementById('btnRvdGravar').style.display = '';
       renderizarRvd();
       document.getElementById('modalRvd').classList.add('open');
       // Secção A já feita para outra vítima da mesma ocorrência?
@@ -15470,7 +15645,7 @@
         ] });
       }
     }
-    function fecharRvd() { document.getElementById('modalRvd').classList.remove('open'); rvdAlvo = null; rvdA = null; apagarRascunhoForm(); }
+    function fecharRvd() { document.getElementById('modalRvd').classList.remove('open'); rvdAlvo = null; rvdA = null; apagarRascunhoForm(); atualizarFichasSeVisivel(); }
 
     // ---------- desenho ----------
     function htmlTextoRvd(t) { return escaparHtml(t).replace(/\{([a-d])\}/g, '<sup>($1)</sup>'); }
@@ -15857,7 +16032,8 @@
     function guardarRvdNoAlvo(a) {
       a.atualizado = new Date().toISOString();
       a.nivelCot = calcularRvd(a).nivel;
-      if (!rvdAlvo || rvdAlvo.tipo === 'solta') return;
+      if (!rvdAlvo) return;
+      if (rvdAlvo.tipo === 'solta') { guardarFichaSolta('rvd', rvdAlvo, JSON.parse(JSON.stringify(a))); return; }
       if (rvdAlvo.tipo === 'atual') { rvdPendente = JSON.parse(JSON.stringify(a)); try { guardarContexto(); } catch (e) {} guardarRascunhoAgora(); }
       else {
         const r = registos.find(x => x.id === rvdAlvo.id);
@@ -15881,7 +16057,7 @@
           a.vit.nome ? `Vítima: ${a.vit.nome}` : '',
           c.completo ? `Nível de risco da cotação: ${c.nivel}${a.nivelAval ? ` · atribuído: ${a.nivelAval}` : ''}` : '',
           a.dias ? `Reavaliar até ${a.dias} dia(s).` : '',
-          tipo === 'atual' ? 'Fica gravada com a vítima quando tocar em "Gravar Identificação".' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da vítima).',
+          tipo === 'atual' ? 'Fica gravada com a vítima quando tocar em "Gravar Identificação".' : tipo === 'solta' ? 'Fica no separador 📋 Fichas → RVD-1L. Pode associar a uma vítima quando quiser.' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da vítima) ou no separador 📋 Fichas.',
           faltas.length ? `⚠️ Ainda faltam ${faltas.length} resposta(s). A ficha só está pronta com todas.` : ''
         ], { tipo: faltas.length ? 'erro' : undefined });
       };
@@ -15923,6 +16099,7 @@
       abrirModalConfirmar('Apagar ficha RVD-1L', 'Apagar a ficha RVD-1L desta vítima? Esta ação não pode ser anulada.', 'Apagar', () => {
         if (rvdAlvo.tipo === 'atual') { rvdPendente = null; guardarRascunhoAgora(); }
         else if (rvdAlvo.tipo === 'registo') { const r = registos.find(x => x.id === rvdAlvo.id); if (r) { delete r.rvdR; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } }
+        else if (rvdAlvo.tipo === 'solta' && rvdAlvo.soltaId) removerFichaSolta(rvdAlvo.soltaId);
         fecharRvd();
         try { atualizarCartoesForm(); } catch (e) {}
         mostrarToast('Ficha RVD-1L apagada.');
@@ -15931,12 +16108,13 @@
     // Desassociar: tira a ficha da vítima mas deixa-a aberta (para gerar o PDF ou associar a outra vítima)
     function desassociarRvd() {
       if (!rvdAlvo || rvdAlvo.tipo !== 'registo') return;
-      abrirModalConfirmar('Desassociar a ficha RVD-1L', 'A ficha deixa de estar gravada nesta vítima. Continua aberta para gerar o PDF ou associar a outra vítima; se fechar sem associar, perde-se.', 'Desassociar', () => {
+      abrirModalConfirmar('Desassociar a ficha RVD-1L', 'A ficha deixa de estar ligada a esta vítima e fica gravada à parte no separador 📋 Fichas (pode associá-la a outra vítima).', 'Desassociar', () => {
         const r = registos.find(x => x.id === rvdAlvo.id);
         if (r) { delete r.rvdR; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); }
         rvdAlvo = { tipo: 'solta', dados: rvdA };
-        document.getElementById('rvdInfo').textContent = 'Ficha desassociada (sem vítima): pode gerar o PDF ou associar a uma vítima registada.';
-        ['btnRvdApagar', 'btnRvdDesassociar', 'btnRvdGravar'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+        guardarFichaSolta('rvd', rvdAlvo, JSON.parse(JSON.stringify(rvdA)));
+        document.getElementById('rvdInfo').textContent = 'Ficha desassociada (sem vítima): fica gravada no separador 📋 Fichas. Pode associar a outra vítima.';
+        ['btnRvdDesassociar'].forEach(id => { document.getElementById(id).style.display = 'none'; });
         document.getElementById('btnRvdAssociar').style.display = '';
         try { atualizarCartoesForm(); } catch (e) {}
         mostrarToast('Ficha desassociada.');
@@ -15951,7 +16129,15 @@
     function associarRvdA(id) {
       const r = registos.find(x => x.id === id); if (!r || !rvdA) return;
       const fazer = () => {
+        const sid = rvdAlvo && rvdAlvo.soltaId;
+        // os dados da vítima (e do denunciado) que ficaram por escrever vêm do registo
+        try {
+          const au = autoRvd({ tipo: 'registo', id });
+          ['vit', 'den'].forEach(k => { const o = rvdA[k] || {}; const n = { ...(au[k] || {}) }; Object.keys(o).forEach(c => { if (o[c] !== '' && o[c] != null) n[c] = o[c]; }); rvdA[k] = n; });
+          if (!String(rvdA.nuipc || '').trim()) rvdA.nuipc = au.nuipc || ''; if (!String(rvdA.npp || '').trim()) rvdA.npp = au.npp || '';
+        } catch (e) { console.warn(e); }
         rvdAlvo = { tipo: 'registo', id };
+        if (sid) removerFichaSolta(sid);
         lembrarAvaliadorRvd(rvdA);
         guardarRvdNoAlvo(rvdA);
         abrirRvd({ tipo: 'registo', id });
@@ -16228,7 +16414,8 @@
     function normTxtAct(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
     function eAcidenteTrabalho(t) { return normTxtAct(t).includes('acidente de trabalho'); }
     function elegivelAct(x) {
-      return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ACT.includes(x.qualidade) && eAcidenteTrabalho(x.tituloOcorrencia);
+      // Título com "acidente de trabalho" ou "acidente" + Vítima ou Lesado/Ofendido
+      return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ACT.includes(x.qualidade) && normTxtAct(x.tituloOcorrencia).includes('acidente');
     }
     function temAct(x) { return !!(x && x.act && x.act.atualizado); }
     function actEmFalta(d) {
@@ -16549,6 +16736,7 @@
       let guardado = null;
       if (alvo.tipo === 'registo') guardado = (registos.find(x => x.id === alvo.id) || {}).act || null;
       else if (alvo.tipo === 'atual') guardado = actPendente;
+      else if (alvo.tipo === 'solta' && alvo.dados) guardado = alvo.dados;
       // o que foi gravado manda; o resto vem dos dados disponíveis
       const a = { ...au };
       if (guardado) Object.keys(guardado).forEach(k => { if (guardado[k] !== '' && guardado[k] !== null && guardado[k] !== undefined) a[k] = guardado[k]; });
@@ -16557,14 +16745,16 @@
       const info = [];
       if (alvo.tipo === 'atual') info.push('Fica ligada à pessoa que está a registar e é gravada com ela ("Gravar Identificação").');
       else if (alvo.tipo === 'registo') info.push('Fica gravada no registo da pessoa (histórico). Pode voltar a editar quando quiser.');
-      else info.push('Ficha à parte: não fica gravada, só gera o PDF.');
+      else info.push('Ficha à parte (sem pessoa): fica gravada no separador 📋 Fichas. Pode associar a uma pessoa registada quando quiser.');
       document.getElementById('actInfo').textContent = info.join(' ');
-      document.getElementById('btnActGravar').style.display = alvo.tipo === 'solta' ? 'none' : '';
+      document.getElementById('btnActGravar').style.display = '';
+      document.getElementById('btnActAssociar').style.display = alvo.tipo === 'solta' ? '' : 'none';
+      document.getElementById('btnActDesassociar').style.display = alvo.tipo === 'registo' && guardado && guardado.atualizado ? '' : 'none';
       document.getElementById('btnActApagar').style.display = guardado && guardado.atualizado ? '' : 'none';
       document.getElementById('modalAct').classList.add('open');
       const card = document.querySelector('#modalAct .modal-card'); if (card) card.scrollTop = 0;
     }
-    function fecharAct() { document.getElementById('modalAct').classList.remove('open'); actAlvo = null; apagarRascunhoForm(); }
+    function fecharAct() { document.getElementById('modalAct').classList.remove('open'); actAlvo = null; apagarRascunhoForm(); atualizarFichasSeVisivel(); }
     function campoHtmlAct(c, a) {
       const v = a[c.k];
       const id = 'act_' + c.k;
@@ -16726,7 +16916,8 @@
     }
     function guardarActNoAlvo(a) {
       a.atualizado = new Date().toISOString();
-      if (!actAlvo || actAlvo.tipo === 'solta') return;
+      if (!actAlvo) return;
+      if (actAlvo.tipo === 'solta') { guardarFichaSolta('act', actAlvo, a); return; }
       if (actAlvo.tipo === 'atual') { actPendente = a; try { guardarContexto(); } catch (e) {} guardarRascunhoAgora(); }
       else {
         const r = registos.find(x => x.id === actAlvo.id);
@@ -16746,7 +16937,7 @@
       fecharAct();
       mostrarAvisoCentral('🏗️', 'Comunicação ACT gravada', [
         a.sinNome ? `Sinistrado: ${a.sinNome}` : '',
-        tipo === 'atual' ? 'Fica gravada com a pessoa quando tocar em "Gravar Identificação".' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da pessoa).',
+        tipo === 'atual' ? 'Fica gravada com a pessoa quando tocar em "Gravar Identificação".' : tipo === 'solta' ? 'Fica no separador 📋 Fichas → Comunicação ACT. Pode associar a uma pessoa quando quiser.' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da pessoa) ou no separador 📋 Fichas.',
         f.length ? `⚠️ Ainda faltam ${f.length} campo(s): ${f.map(nomeCampoAct).join(', ')}.` : ''
       ], { ms: 4000 });
     }
@@ -16755,15 +16946,52 @@
       abrirModalConfirmar('Apagar Comunicação ACT', 'Apagar a Comunicação ACT desta pessoa? Esta ação não pode ser anulada.', 'Apagar', () => {
         if (actAlvo.tipo === 'atual') { actPendente = null; guardarRascunhoAgora(); }
         else if (actAlvo.tipo === 'registo') { const r = registos.find(x => x.id === actAlvo.id); if (r) { delete r.act; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } }
+        else if (actAlvo.tipo === 'solta' && actAlvo.soltaId) removerFichaSolta(actAlvo.soltaId);
         fecharAct();
         atualizarCartoesForm();
         mostrarToast('Comunicação ACT apagada.');
       });
     }
+    // Associar / desassociar a Comunicação ACT (só Vítima ou Lesado/Ofendido de ocorrência com "acidente" no título)
+    function associarAct() {
+      const lista = registos.filter(elegivelAct).slice(0, 40);
+      if (!lista.length) { mostrarAvisoCentral('🏗️', 'Ninguém para associar', ['Só se pode associar a Vítima ou Lesado/Ofendido de uma ocorrência com "acidente" ou "acidente de trabalho" no título.'], { tipo: 'info' }); return; }
+      mostrarEscolhaAct('🔗 Associar a comunicação a quem?', lista.map(x => ({ acao: `associarActA(${x.id})`, nome: x.nome || '(sem nome)', sub: `${x.qualidade} · ${x.tituloOcorrencia || ''} · ${x.dataPT || ''}`, feito: temAct(x) })),
+        'Os dados da pessoa passam para a ficha (o que já escreveu mantém-se). Se a pessoa já tiver comunicação, é substituída.');
+    }
+    function associarActA(id) {
+      const r = registos.find(x => x.id === id); if (!r || !actAlvo) return;
+      const fazer = () => {
+        const a = lerAct(); lembrarCentroAct(a);
+        // os campos da pessoa que ficaram por escrever vêm do registo
+        const au = autoAct({ tipo: 'registo', id });
+        Object.keys(au).forEach(k => { if (!k.startsWith('_') && (a[k] === '' || a[k] === null || a[k] === undefined)) a[k] = au[k]; });
+        a.atualizado = new Date().toISOString();
+        const sid = actAlvo.soltaId;
+        r.act = a; persistirRegistos();
+        if (sid) removerFichaSolta(sid);
+        abrirModalAct({ tipo: 'registo', id });
+        mostrarToast(`Comunicação associada a ${r.nome || 'pessoa'}.`);
+      };
+      if (temAct(r)) abrirModalConfirmar('Substituir a comunicação', `${r.nome || 'Esta pessoa'} já tem uma Comunicação ACT. Substituir pela que está aberta?`, 'Substituir', fazer);
+      else fazer();
+    }
+    function desassociarAct() {
+      if (!actAlvo || actAlvo.tipo !== 'registo') return;
+      abrirModalConfirmar('Desassociar a comunicação', 'A comunicação deixa de estar ligada a esta pessoa e fica gravada à parte no separador 📋 Fichas.', 'Desassociar', async () => {
+        const r = registos.find(x => x.id === actAlvo.id);
+        const a = lerAct(); a.atualizado = new Date().toISOString();
+        if (r) { delete r.act; persistirRegistos(); if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); }
+        const alvo = { tipo: 'solta' };
+        await guardarFichaSolta('act', alvo, a);
+        abrirModalAct({ tipo: 'solta', soltaId: alvo.soltaId, dados: a });
+        mostrarToast('Comunicação desassociada.');
+      });
+    }
     async function pdfActModal(modo) {
       const a = lerAct();
       lembrarCentroAct(a);
-      if (actAlvo && actAlvo.tipo !== 'solta') guardarActNoAlvo({ ...a });
+      if (actAlvo) guardarActNoAlvo({ ...a });
       if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast('Biblioteca de PDF indisponível.'); return; }
       try {
         if (modo === 'share' && a.centroEmail && navigator.clipboard) {
@@ -18650,7 +18878,7 @@
     function resumoRasc(it) {
       if (it.tipo === 'ficha') {
         const f = it.form || {};
-        return { ic: (NOMES_FORM_RASC[f.tipo] || '📄').split(' ')[0], titulo: (NOMES_FORM_RASC[f.tipo] || 'Ficha').replace(/^\S+\s/, ''),
+        return { ftipo: f.tipo, ic: (NOMES_FORM_RASC[f.tipo] || '📄').split(' ')[0], titulo: (NOMES_FORM_RASC[f.tipo] || 'Ficha').replace(/^\S+\s/, ''),
           sub: [f.quem, f.tipo === 'rvd' && f.alvo && f.alvo.tipo === 'solta' ? 'à parte' : ''].filter(Boolean).join(' · '), extra: resumoFichaRasc(f) };
       }
       const d = it.dados || {};
@@ -18658,7 +18886,7 @@
       return { ic: animal ? '🐾' : (!d.nome && d.matricula ? '🚗' : '👤'),
         titulo: d.nome || d.animNome || d.matricula || (it.form ? 'Sem nome (só a ficha)' : 'Sem nome'),
         sub: [d.qualidade, d.tituloOcorrencia].filter(Boolean).join(' · '), edicao: it.idEmEdicao != null,
-        extra: it.form ? resumoFichaRasc(it.form) : '' };
+        extra: it.form ? resumoFichaRasc(it.form) : '', ftipo: it.form ? it.form.tipo : undefined };
     }
     async function carregarIndiceRasc() {
       if (rascIndiceCarregado || !podeRasc()) return;
@@ -18759,10 +18987,10 @@
     // ----- fichas (RVD-1L, ACT, Estatuto, LTE, Nota) -----
     function fichaAbertaAgora() {
       if (rvdA && rvdAlvo && modalAberto('modalRvd')) {
-        const alvo = rvdAlvo.tipo === 'solta' ? { tipo: 'solta' } : { ...rvdAlvo };
+        const alvo = rvdAlvo.tipo === 'solta' ? { tipo: 'solta', soltaId: rvdAlvo.soltaId || null } : { ...rvdAlvo };
         return { tipo: 'rvd', alvo, dados: rvdA, passo: rvdPasso, quem: (rvdA.vit || {}).nome || '' };
       }
-      if (actAlvo && modalAberto('modalAct')) { const d = lerAct(); return { tipo: 'act', alvo: { ...actAlvo }, dados: d, quem: d.sinNome || '' }; }
+      if (actAlvo && modalAberto('modalAct')) { const d = lerAct(); const alvo = { ...actAlvo }; delete alvo.dados; return { tipo: 'act', alvo, dados: d, quem: d.sinNome || '' }; }
       if (fichaFormAtual && modalAberto('modalFichaForm')) {
         const v = id => document.getElementById(id).value;
         return { tipo: 'lte', f: fichaFormAtual, registoId: fichaFormRegistoId || null, campos: { nome: v('fichaFormNome'), nasc: v('fichaFormNasc'), oco: v('fichaFormOco'), nuipc: v('fichaFormNuipc') },
@@ -24961,7 +25189,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 175;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 176;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
