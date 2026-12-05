@@ -11109,7 +11109,24 @@
       ['SOS Criança', '116 111', 'Linha de apoio a crianças e jovens'],
       ['APAV — Apoio à Vítima', '116 006', 'Linha de apoio à vítima'],
       ['Informação a Vítimas de Violência Doméstica', '800 202 148', 'Gratuita, 24 horas'],
-      ['Centro de Informação Antivenenos', '800 250 250', 'Intoxicações, 24 horas']
+      ['Centro de Informação Antivenenos', '800 250 250', 'Intoxicações, 24 horas'],
+      ['Violência doméstica — SMS', 'SMS 3060', 'SMS gratuito para quem não pode falar, 24 horas (não fica na fatura)'],
+      ['SOS Criança Desaparecida', '116 000', 'Gratuita, 24 horas (Instituto de Apoio à Criança)'],
+      ['Prevenção do Suicídio e Apoio Psicológico', '1411', 'Gratuita e confidencial, 24 horas'],
+      ['SNS 24 — Aconselhamento psicológico', '808 24 24 24', 'Depois de ligar, escolher a opção 4'],
+      ['SOS Voz Amiga', '213 544 545', 'Apoio emocional e prevenção do suicídio (fim da tarde e noite)'],
+      ['Linha Vida — SOS Droga', '1414', 'Dependências (droga, álcool, jogo), dias úteis'],
+      ['Linha Internet Segura', '800 21 90 90', 'Ciberbullying, aliciamento online, imagens íntimas, dias úteis'],
+      ['Linha do Cidadão Idoso', '800 20 35 31', 'Provedor de Justiça, dias úteis das 9h30 às 17h30'],
+      ['Linha de Apoio a Migrantes', '808 257 257', 'Dias úteis das 9h às 19h. De telemóvel: 218 106 191'],
+      ['E-Redes — Avarias de eletricidade', '800 506 506', 'Avarias, cabos caídos e iluminação pública, 24 horas']
+    ];
+    // Contactos locais que cada um preenche em ⭐ Os meus (mudam de esquadra para esquadra)
+    const MEUS_CONTACTOS_MODELO = [
+      'Polícia Judiciária — Piquete', 'Ministério Público / Tribunal de turno', 'Gabinete Médico-Legal (INMLCF)',
+      'Funerária de serviço', 'Reboques de serviço', 'Bombeiros', 'Cruz Vermelha', 'Proteção Civil Municipal',
+      'Câmara Municipal — Piquete', 'Junta de Freguesia', 'Veterinário Municipal / Canil', 'Gás — Avarias', 'Água — Avarias',
+      'Centro de Saúde', 'Hospital — Urgência', 'Segurança Social — Emergência Social'
     ];
     const escCt = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const semAcentosCt = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -11219,17 +11236,29 @@
     }
     // ---- Números úteis ----
     function mostrarUteis() {
-      document.getElementById('ctUteisRes').innerHTML = NUMEROS_UTEIS.map(([n, t, d]) => `<div class="ct-item"><b>${escCt(n)}</b>
-        <div class="ct-linha">${escCt(d)}</div><div class="ct-botoes"><a class="ct-ligar" href="tel:${t.replace(/\s/g, '')}">📞 ${escCt(t)}</a></div></div>`).join('');
+      document.getElementById('ctUteisRes').innerHTML = NUMEROS_UTEIS.map(([n, t, d]) => {
+        const sms = /^SMS /.test(t), num = t.replace(/^SMS /, '').replace(/\s/g, '');
+        return `<div class="ct-item"><b>${escCt(n)}</b><div class="ct-linha">${escCt(d)}</div>
+          <div class="ct-botoes"><a class="ct-ligar" href="${sms ? 'sms:' : 'tel:'}${num}">${sms ? '💬' : '📞'} ${escCt(t)}</a></div></div>`;
+      }).join('');
     }
     // ---- Os meus contactos (guardados nas definições: vão nas cópias de segurança) ----
     let meuContactoIdx = -1;
     function mostrarMeusContactos() {
+      // Da primeira vez, cria os contactos locais por preencher
+      if (!cfg.meusContactosModelo) {
+        if (!Array.isArray(cfg.meusContactos)) cfg.meusContactos = [];
+        MEUS_CONTACTOS_MODELO.forEach(nome => { if (!cfg.meusContactos.some(c => c.nome === nome)) cfg.meusContactos.push({ nome, tel: '', email: '', notas: '' }); });
+        cfg.meusContactosModelo = 1; salvarCfg();
+      }
       const lista = Array.isArray(cfg.meusContactos) ? cfg.meusContactos : [];
       const q = semAcentosCt((document.getElementById('ctMeusProcura') || {}).value || '');
       const itens = lista.map((c, i) => [c, i]).filter(([c]) => !q || semAcentosCt(c.nome + ' ' + c.tel + ' ' + c.email + ' ' + c.notas).includes(q))
-        .sort((a, b) => (a[0].nome || '').localeCompare(b[0].nome || '', 'pt'));
-      document.getElementById('ctMeusRes').innerHTML = itens.length ? itens.map(([c, i]) => `<div class="ct-item"><b>⭐ ${escCt(c.nome)}</b>
+        .sort((a, b) => (!a[0].tel && !a[0].email) - (!b[0].tel && !b[0].email) || (a[0].nome || '').localeCompare(b[0].nome || '', 'pt'));
+      document.getElementById('ctMeusRes').innerHTML = itens.length ? itens.map(([c, i]) => (!c.tel && !c.email)
+        ? `<div class="ct-item" style="opacity:.75;"><b>☆ ${escCt(c.nome)}</b><div class="ct-linha">Por preencher</div>
+            <div class="ct-botoes"><button type="button" onclick="editarMeuContacto(${i})">✏️ Preencher</button></div></div>`
+        : `<div class="ct-item"><b>⭐ ${escCt(c.nome)}</b>
         ${c.tel ? `<div class="ct-linha">📞 ${escCt(c.tel)}</div>` : ''}${c.email ? `<div class="ct-linha">✉️ ${escCt(c.email)}</div>` : ''}${c.notas ? `<div class="ct-linha">📝 ${escCt(c.notas)}</div>` : ''}
         <div class="ct-botoes">${botoesTelefone(c.tel)}${c.email ? `<a class="ct-mail" href="mailto:${escCt(c.email)}">✉️ Email</a>` : ''}
           <button type="button" onclick="copiarCt(this)" data-t="${escCt([c.nome, c.tel, c.email, c.notas].filter(Boolean).join('\n'))}">📋 Copiar</button>
@@ -19686,7 +19715,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 115;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 116;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
