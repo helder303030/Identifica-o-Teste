@@ -549,6 +549,17 @@
     .nota-barra-fig .fb-tam { width: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .btn-hist-nota { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
     .btn-hist-est { border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; }
+    /* Aviso no meio do ecrã depois de gravar */
+    .aviso-central { position: fixed; inset: 0; z-index: 99000; display: none; align-items: center; justify-content: center; background: rgba(15,23,42,0.45); padding: 16px; }
+    .aviso-central.open { display: flex; animation: avisoEntrar .18s ease-out; }
+    .aviso-central-card { background: #fff; color: #0f172a; border-radius: 18px; padding: 20px 18px 16px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.35); border-top: 6px solid #16a34a; }
+    .aviso-central-card.aviso-erro { border-top-color: #dc2626; }
+    .aviso-central-card.aviso-info { border-top-color: #7c3aed; }
+    .aviso-central-icone { font-size: 2.6rem; line-height: 1; margin-bottom: 6px; }
+    .aviso-central-titulo { font-weight: 800; font-size: 1.12rem; margin-bottom: 6px; }
+    .aviso-central-texto { font-size: 0.92rem; color: #334155; line-height: 1.4; }
+    .aviso-central-texto div { margin-top: 4px; }
+    @keyframes avisoEntrar { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
     #modalEstatuto.modo-comp .so-est, #modalEstatuto:not(.modo-comp) .so-comp { display: none !important; }
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
@@ -4486,6 +4497,14 @@
   </div>
 
   <div id="toast" class="toast">OK</div>
+  <div id="avisoCentral" class="aviso-central" onclick="fecharAvisoCentral()" role="alert" aria-live="assertive">
+    <div class="aviso-central-card">
+      <div id="avisoCentralIcone" class="aviso-central-icone">✅</div>
+      <div id="avisoCentralTitulo" class="aviso-central-titulo"></div>
+      <div id="avisoCentralTexto" class="aviso-central-texto"></div>
+      <button type="button" class="btn btn-primary btn-sm" style="width:auto; margin-top:10px; padding:8px 26px;">OK</button>
+    </div>
+  </div>
 
   <script>
     const DB_REGISTOS = 'sip_db_v10';
@@ -9767,8 +9786,15 @@
         persistirRegistos();
         atualizarContador();
         limparPessoa();
-        mostrarToast('Interveniente anterior gravado na mesma ocorrência. Preencha o próximo.');
-        ligarEstatutosPendentes(regAtual);
+        const nGrupo = registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual).length;
+        const quem = regAtual.nome || (regAtual.tipoInterveniente === 'animal' ? 'O animal' : 'O interveniente');
+        ligarEstatutosPendentes(regAtual).then(n => mostrarAvisoCentral('✅', `${quem} foi gravado/a`, [
+          regAtual.qualidade ? `Qualidade: ${regAtual.qualidade}` : '',
+          ...textoFichasRegisto(regAtual),
+          n ? '⚖️ Estatuto de vítima associado' : '',
+          `A ocorrência tem agora ${nGrupo} interveniente(s).`,
+          'Preencha o próximo. No fim toque em "Gravar Identificação".'
+        ], { ms: 4500 }));
       } else {
         if (!grupoOcorrenciaAtual) {
           const ultimo = registos[0];
@@ -11755,7 +11781,7 @@
       persistirRegistos();
       atualizarContador();
       fecharFichaForm();
-      mostrarToast(`Ficha ${F.curto} gravada no histórico. Pode associá-la a uma ocorrência no botão ⋮.`, 3500);
+      mostrarAvisoCentral('📋', `Ficha ${F.curto} gravada`, [`${nome}${F.risco && d[f + 'Risco'] ? ' · risco ' + d[f + 'Risco'].nivel : ''}`, 'Está no separador Histórico.', 'Pode associá-la a uma ocorrência no botão ⋮.'], { ms: 4500 });
     }
 
     // ---------- Definições → Perguntas dos formulários ----------
@@ -13641,6 +13667,27 @@
     }
 
 
+    // ==================== AVISO NO MEIO DO ECRÃ (depois de gravar) ====================
+    let avisoCentralTimer = null;
+    function mostrarAvisoCentral(icone, titulo, linhas, opc) {
+      opc = opc || {};
+      const el2 = document.getElementById('avisoCentral');
+      if (!el2) { mostrarToast(titulo); return; }
+      document.getElementById('avisoCentralIcone').textContent = icone || '✅';
+      document.getElementById('avisoCentralTitulo').textContent = titulo || '';
+      document.getElementById('avisoCentralTexto').innerHTML = (linhas || []).filter(Boolean).map(l => `<div>${escaparHtml(l)}</div>`).join('');
+      const card = el2.querySelector('.aviso-central-card');
+      card.classList.toggle('aviso-erro', opc.tipo === 'erro');
+      card.classList.toggle('aviso-info', opc.tipo === 'info');
+      el2.classList.add('open');
+      clearTimeout(avisoCentralTimer);
+      avisoCentralTimer = setTimeout(fecharAvisoCentral, opc.ms || 3500);
+    }
+    function fecharAvisoCentral() { clearTimeout(avisoCentralTimer); const e = document.getElementById('avisoCentral'); if (e) e.classList.remove('open'); }
+    function textoFichasRegisto(d) {
+      return IDS_FORM.filter(f => Array.isArray(d[f]) && d[f].length).map(f => `📋 Com a Ficha ${FORMULARIOS[f].curto}${d[f + 'Risco'] ? ' (risco ' + d[f + 'Risco'].nivel + ')' : ''}`);
+    }
+
     // ==================== FERRAMENTAS: ESTATUTO DE VÍTIMA ====================
     // Cada estatuto: { id, v: { nome, dataNasc, morada, telefone, documento, nif, niss, relacao, email }, nuipc, data,
     //   especial, aut: { autoridade, agente, telefone, subunidade }, assinatura: 'dados'|'linha'|'dedo', assinaturaImg,
@@ -14208,19 +14255,37 @@
       estAtual = estatutoVazio(tipo);
       mostrarEditorEstatuto();
     }
+    function estatutoExistente(tipo, pessoaId, nome, numDoc, excluirId) {
+      if (!Array.isArray(estatutos)) return null;
+      const t = tipo === 'comprovativo' ? 'comprovativo' : 'estatuto';
+      const N = String(nome || '').toLocaleUpperCase('pt-PT').trim();
+      return estatutos.find(e => e.id !== excluirId && (e.tipo || 'estatuto') === t && (
+        (pessoaId && e.pessoaId === pessoaId) ||
+        (!pessoaId && e.pendente && N && (e.pendente.nome || String(e.v.nome || '').trim()) === N && (!e.pendente.numDoc || !numDoc || e.pendente.numDoc === numDoc))
+      )) || null;
+    }
+    function avisarJaTemEstatuto(e) {
+      const qual = e.tipo === 'comprovativo' ? 'comprovativo' : 'estatuto de vítima';
+      mostrarAvisoCentral('ℹ️', `${e.v.nome || 'Esta pessoa'} já tem ${qual}`, ['Cada pessoa só pode ter um. Abrimos o que já existe para editar.'], { tipo: 'info', ms: 3500 });
+    }
     async function novoEstatutoDeRegisto(id, tipo) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
       await carregarEstatutos();
+      const ja = estatutoExistente(tipo, id);
+      if (ja) { estVoltarPara = separadorAtualFolha(); estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
       estVoltarPara = separadorAtualFolha();
       estAtual = estatutoVazio(tipo);
       aplicarPessoaEstatuto(r);
       mostrarEditorEstatuto();
     }
     // A partir do formulário do Registo (a pessoa que está a ser registada)
-    function estatutoDoFormulario() {
+    async function estatutoDoFormulario() {
       let d;
       try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; }
+      await carregarEstatutos();
+      const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
+      if (ja) { estVoltarPara = 'registo'; estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
       estVoltarPara = 'registo';
       estAtual = estatutoVazio();
       if (idEmEdicao) {
@@ -14246,8 +14311,11 @@
         if (!nomeReg) return;
         const igual = (a, b) => !a || !b || String(a).replace(/\s/g, '') === String(b).replace(/\s/g, '');
         let ligados = 0;
+        // Agressões mútuas: a mesma pessoa pode ser gravada como suspeito; o estatuto só vai para a vítima / lesado
+        if (!QUALIDADES_ESTATUTO.includes(reg.qualidade)) return 0;
         for (const e of estatutos) {
           if (!e.pendente || e.ocorrencia) continue;
+          if (estatutos.some(x => x !== e && (x.tipo || 'estatuto') === (e.tipo || 'estatuto') && x.pessoaId === reg.id)) continue;
           const nomeE = e.pendente.nome || String(e.v.nome || '').trim();
           if (nomeE !== nomeReg && String(e.v.nome || '').trim() !== nomeReg) continue;
           if (!igual(e.pendente.numDoc, reg.numDoc) || !igual(e.pendente.nif, reg.nif)) continue;
@@ -14259,11 +14327,9 @@
           delete e.pendente;
           ligados++;
         }
-        if (ligados && await gravarEstatutos()) {
-          mostrarToast(ligados > 1 ? ligados + ' estatutos de vítima associados à ocorrência.' : 'Estatuto de vítima associado à ocorrência.');
-          renderizarEstatutosLista(); recarregarFolhasHist();
-        }
-      } catch (err) { console.warn('Estatutos pendentes', err); }
+        if (ligados && await gravarEstatutos()) { renderizarEstatutosLista(); recarregarFolhasHist(); return ligados; }
+        return 0;
+      } catch (err) { console.warn('Estatutos pendentes', err); return 0; }
     }
     // Os estatutos de pessoas do mesmo grupo gravadas antes ficam com a descrição da ocorrência atualizada no fim
     async function atualizarDescEstatutosGrupo(grupoId) {
@@ -14432,6 +14498,8 @@
       const r = registos.find(x => x.id === id);
       fecharEscolherPessoaEst();
       if (!r || !estAtual) return;
+      const ja = estatutoExistente(estAtual.tipo, r.id, null, null, estAtual.id);
+      if (ja) { estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
       lerEstatutoDoEditor();
       const aut = estAtual.aut, data = estAtual.data, assin = estAtual.assinatura;
       aplicarPessoaEstatuto(r);
@@ -14517,6 +14585,13 @@
       if (!dados) return false;
       try { aprenderTipoCrime(dados); } catch (_) {}
       await carregarEstatutos();
+      const dup = dados.pessoaId ? estatutoExistente(dados.tipo, dados.pessoaId, null, null, dados.id)
+        : (dados.pendente ? estatutoExistente(dados.tipo, null, dados.pendente.nome, dados.pendente.numDoc, dados.id) : null);
+      if (dup) {
+        const qual = dados.tipo === 'comprovativo' ? 'comprovativo' : 'estatuto de vítima';
+        mostrarAvisoCentral('⚠️', 'Não foi gravado', [`${dup.v.nome || 'Esta pessoa'} já tem um ${qual}.`, 'Cada pessoa só pode ter um. Abra o existente na lista para o editar.'], { tipo: 'erro', ms: 5000 });
+        return false;
+      }
       dados.atualizadoEm = Date.now();
       estAtual.atualizadoEm = dados.atualizadoEm;
       const copia = JSON.parse(JSON.stringify(dados));
@@ -14525,7 +14600,14 @@
       if (!(await gravarEstatutos())) return false;
       estAtual.nova = false;
       estOriginal = JSON.stringify(lerEstatutoDoEditor());
-      if (!silencioso) mostrarToast(dados.tipo === 'comprovativo' ? 'Comprovativo guardado.' : 'Estatuto guardado.');
+      if (!silencioso) {
+        const comp = dados.tipo === 'comprovativo';
+        mostrarAvisoCentral(comp ? '🧾' : '⚖️', comp ? 'Comprovativo gravado' : (dados.especial ? 'Estatuto de vítima especialmente vulnerável gravado' : 'Estatuto de vítima gravado'), [
+          dados.v.nome ? `Associado a ${dados.v.nome}` : '',
+          dados.ocorrencia ? `Ocorrência: ${dados.ocorrencia.titulo || dados.ocorrencia.desc}` : (dados.pendente ? 'Fica associado à ocorrência quando gravar esta pessoa.' : 'Sem ocorrência associada.'),
+          dados.ocorrencia ? 'Está nas Ferramentas e no Histórico.' : 'Está nas Ferramentas.'
+        ], { ms: 4000 });
+      }
       if (fechar) { fecharEditorEstatuto(true); abrirAba(estVoltarPara); }
       renderizarEstatutosLista();
       recarregarFolhasHist();
@@ -16453,6 +16535,7 @@
 
     function finalizarGravacao(d) {
       registarUtilizacoesDoRegisto(d);
+      const editado = idEmEdicao !== null;
 
       if (idEmEdicao !== null) {
         const idx = registos.findIndex(x => x.id === idEmEdicao);
@@ -16463,10 +16546,8 @@
         dataPTEmEdicao = null;
         horaPTEmEdicao = null;
         document.getElementById('bannerEdicao').classList.remove('active');
-        mostrarToast('Registo atualizado!');
       } else {
         registos.unshift(d);
-        mostrarToast('Identificação gravada!');
       }
 
       persistirRegistos();
@@ -16474,7 +16555,18 @@
       limparPessoa();
       limparContextoOcorrencia();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      ligarEstatutosPendentes(d).then(() => atualizarDescEstatutosGrupo(d.grupoOcorrenciaId));
+      const nGrupo = d.grupoOcorrenciaId ? registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId).length : 1;
+      const quem = d.nome || (d.tipoInterveniente === 'animal' ? 'O animal' : 'A identificação');
+      ligarEstatutosPendentes(d).then(n => {
+        atualizarDescEstatutosGrupo(d.grupoOcorrenciaId);
+        mostrarAvisoCentral('✅', editado ? 'Registo atualizado' : 'Identificação gravada', [
+          `${quem}${d.qualidade ? ' (' + d.qualidade + ')' : ''}`,
+          nGrupo > 1 ? `Ocorrência com ${nGrupo} intervenientes.` : '',
+          ...textoFichasRegisto(d),
+          n ? '⚖️ Estatuto de vítima associado' : '',
+          'Pode consultar no separador Histórico.'
+        ], { ms: 4000 });
+      });
     }
 
     function limparPessoa() {
@@ -17089,10 +17181,10 @@
         profDataPTEmEdicao = null;
         profHoraPTEmEdicao = null;
         document.getElementById('bannerEdicaoProf').classList.remove('active');
-        mostrarToast('Registo de profissional atualizado!');
+        mostrarAvisoCentral('✅', 'Profissional atualizado', [[p.categoria, p.nome].filter(Boolean).join(' · '), 'Pode consultar no separador Histórico.']);
       } else {
         registos.unshift(p);
-        mostrarToast(manterAssociacaoParaProximo ? 'Profissional gravado! Preencha o próximo.' : 'Profissional gravado!');
+        mostrarAvisoCentral('✅', 'Profissional gravado', [[p.categoria, p.nome].filter(Boolean).join(' · '), manterAssociacaoParaProximo ? 'Preencha o próximo profissional.' : 'Pode consultar no separador Histórico.']);
       }
 
       persistirRegistos();
@@ -21240,7 +21332,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 124;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 125;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
