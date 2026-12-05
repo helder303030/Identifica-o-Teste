@@ -9767,6 +9767,7 @@
         atualizarContador();
         limparPessoa();
         mostrarToast('Interveniente anterior gravado na mesma ocorrência. Preencha o próximo.');
+        ligarEstatutosPendentes(regAtual);
       } else {
         if (!grupoOcorrenciaAtual) {
           const ultimo = registos[0];
@@ -14206,11 +14207,50 @@
       } else {
         estAtual.v = vitimaDeRegisto(d);
         estAtual.nuipc = d.nuipc || '';
+        // Ainda não gravado: fica à espera e liga-se sozinho quando esta pessoa for gravada
+        estAtual.pendente = { nome: (d.nome || '').toLocaleUpperCase('pt-PT').trim(), numDoc: d.numDoc || '', nif: d.nif || '' };
         estAtual.especial = sugerirEspecial(d, d.tituloOcorrencia);
         sugerirCamposEv(estAtual, d, d.tituloOcorrencia);
       }
       mostrarEditorEstatuto();
-      if (!idEmEdicao) mostrarToast('Depois de gravar o registo, pode associar o estatuto à ocorrência.');
+      if (!idEmEdicao) mostrarToast('Ao gravar esta pessoa, o estatuto fica associado à ocorrência sozinho.');
+    }
+    // Liga os estatutos feitos no Registo (antes de gravar) à pessoa e à ocorrência acabadas de gravar
+    async function ligarEstatutosPendentes(reg) {
+      try {
+        if (!reg || (cofreAtivo() && !cofreAberto())) return;
+        await carregarEstatutos();
+        const nomeReg = String(reg.nome || '').toLocaleUpperCase('pt-PT').trim();
+        if (!nomeReg) return;
+        const igual = (a, b) => !a || !b || String(a).replace(/\s/g, '') === String(b).replace(/\s/g, '');
+        let ligados = 0;
+        for (const e of estatutos) {
+          if (!e.pendente || e.ocorrencia) continue;
+          const nomeE = e.pendente.nome || String(e.v.nome || '').trim();
+          if (nomeE !== nomeReg && String(e.v.nome || '').trim() !== nomeReg) continue;
+          if (!igual(e.pendente.numDoc, reg.numDoc) || !igual(e.pendente.nif, reg.nif)) continue;
+          const chave = reg.grupoOcorrenciaId ? 'g:' + reg.grupoOcorrenciaId : 'r:' + reg.id;
+          const o = ocorrenciasParaAssociar().find(x => x.chave === chave);
+          e.pessoaId = reg.id;
+          e.ocorrencia = o ? { chave: o.chave, desc: o.desc, titulo: o.titulo || '' } : { chave, desc: [reg.tituloOcorrencia, reg.nome].filter(Boolean).join(' · '), titulo: reg.tituloOcorrencia || '' };
+          if (!e.nuipc && reg.nuipc) e.nuipc = reg.nuipc;
+          delete e.pendente;
+          ligados++;
+        }
+        if (ligados && await gravarEstatutos()) {
+          mostrarToast(ligados > 1 ? ligados + ' estatutos de vítima associados à ocorrência.' : 'Estatuto de vítima associado à ocorrência.');
+          renderizarEstatutosLista(); recarregarFolhasHist();
+        }
+      } catch (err) { console.warn('Estatutos pendentes', err); }
+    }
+    // Os estatutos de pessoas do mesmo grupo gravadas antes ficam com a descrição da ocorrência atualizada no fim
+    async function atualizarDescEstatutosGrupo(grupoId) {
+      if (!grupoId || !Array.isArray(estatutos)) return;
+      const o = ocorrenciasParaAssociar().find(x => x.chave === 'g:' + grupoId);
+      if (!o) return;
+      let mudou = false;
+      estatutos.forEach(e => { if (e.ocorrencia && e.ocorrencia.chave === o.chave && e.ocorrencia.desc !== o.desc) { e.ocorrencia = { chave: o.chave, desc: o.desc, titulo: o.titulo || '' }; mudou = true; } });
+      if (mudou) await gravarEstatutos();
     }
     async function abrirEstatuto(id) {
       estVoltarPara = separadorAtualFolha();
@@ -14850,7 +14890,7 @@
       titulo('4. Assinatura da autoridade que atribui o estatuto');
       y += 3;
       // A assinatura nunca pode ficar fora da folha
-      if (y > 297 - 12 - 40) { doc.addPage(); y = 22; }
+      if (y > 297 - 10 - 30) { doc.addPage(); y = 22; }
       texto('Estatuto atribuído em ' + (dataPorExtenso(e.data) || '____ / ____ / ________'), 9.8);
       const cx = W / 2, s = dadosAssinanteEst(e);
       if (e.assinatura === 'dados') {
@@ -16385,6 +16425,7 @@
       limparPessoa();
       limparContextoOcorrencia();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      ligarEstatutosPendentes(d).then(() => atualizarDescEstatutosGrupo(d.grupoOcorrenciaId));
     }
 
     function limparPessoa() {
@@ -21150,7 +21191,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 121;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 122;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
