@@ -327,6 +327,10 @@
     .sec-foto       { background-color: #f0fdf4; border-color: #16a34a; }
     .sec-foto-linha { margin: 4px 2px 14px; }
     .assoc-linha { display: flex; align-items: center; gap: 6px; }
+    .rua-linha { display: flex; align-items: stretch; gap: 6px; }
+    .rua-linha > input { flex: 1; min-width: 0; }
+    .btn-alfinete { flex: 0 0 auto; width: 46px; border: 1.5px solid #fca5a5; background: #fff; border-radius: 10px; font-size: 1.15rem; cursor: pointer; padding: 0; }
+    .btn-alfinete:active { background: #fee2e2; }
     .assoc-btn.assoc-piscar { --form-vivo: var(--assoc-borda); animation: formPiscar 1.1s ease-in-out infinite; }
     .btn.assoc-btn.btn-assoc-prof { display: block; width: auto !important; margin: 16px auto 4px !important; padding: 9px 16px !important; font-size: 0.85rem !important; font-weight: 800; background: var(--card) !important; color: #b91c1c !important; border: 1.5px solid #fca5a5 !important; }
     .btn-act-form { --form-cor:#b45309; --form-vivo:#d97706; }
@@ -2296,7 +2300,10 @@
 
       <div class="field">
         <label for="ocoRua">Rua / Street</label>
-        <input type="text" id="ocoRua" autocomplete="off" placeholder="Rua ou Avenida" oninput="aoEscreverRua('oco'); guardarContexto()" onfocus="mostrarSugestoesRua('oco')" />
+        <div class="rua-linha">
+          <input type="text" id="ocoRua" autocomplete="off" placeholder="Rua ou Avenida" oninput="aoEscreverRua('oco'); guardarContexto()" onfocus="mostrarSugestoesRua('oco')" />
+          <button type="button" class="btn-alfinete" title="Ver no mapa" aria-label="Ver a rua no mapa" onclick="abrirRuaNoMapa('oco')">📍</button>
+        </div>
         <div id="sugOcoRua" class="street-suggestions"></div>
       </div>
 
@@ -2787,7 +2794,10 @@
 
       <div class="field">
         <label for="morRua">Rua / Street</label>
-        <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morRua" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
+        <div class="rua-linha">
+          <input type="text" id="morRua" autocomplete="off" class="req-state is-empty" data-req="morRua" oninput="aoEscreverRua('mor'); avaliarCoresObrigatorios()" onfocus="mostrarSugestoesRua('mor')" />
+          <button type="button" class="btn-alfinete" title="Ver no mapa" aria-label="Ver a rua no mapa" onclick="abrirRuaNoMapa('mor')">📍</button>
+        </div>
         <div id="sugMorRua" class="street-suggestions"></div>
       </div>
 
@@ -2858,7 +2868,10 @@
       </div>
       <div class="field" style="margin-bottom:0;">
         <label for="tutorMorada">Morada</label>
-        <input type="text" id="tutorMorada" autocomplete="off" />
+        <div class="rua-linha">
+          <input type="text" id="tutorMorada" autocomplete="off" />
+          <button type="button" class="btn-alfinete" title="Ver no mapa" aria-label="Ver a morada no mapa" onclick="abrirTextoNoMapa(document.getElementById('tutorMorada').value)">📍</button>
+        </div>
       </div>
     </div>
 
@@ -9573,6 +9586,21 @@
         linhas.map(([k, v]) => `<li><b>${k}:</b> ${escaparHtml(v)}</li>`).join('') + '</ul>' +
         '<p class="col-nota">O representante, a qualidade e os dados da ocorrência não são alterados.</p>';
       document.getElementById('modalEmpresaGuardada').classList.add('open');
+    }
+    // 📍 Abre a rua no mapa (Google Maps), com a porta, o código postal, a freguesia, o concelho e o distrito
+    function abrirRuaNoMapa(prefixo) {
+      const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+      const rua = v(prefixo + 'Rua'), porta = v(prefixo + 'Porta');
+      let freg = '', conc = '', dist = '';
+      try { freg = lerGeo(prefixo, 'freguesia'); conc = lerGeo(prefixo, 'concelho'); dist = lerGeo(prefixo, 'distrito'); } catch (e) { /* sem geografia */ }
+      if (!rua && !conc) { mostrarToast('Escreva primeiro a rua (ou escolha o concelho).'); return; }
+      abrirTextoNoMapa([[rua, porta && porta !== 'N.º' ? porta : ''].filter(Boolean).join(' '), v(prefixo + 'CP'), freg, conc, dist].filter(Boolean).join(', '));
+    }
+    function abrirTextoNoMapa(texto) {
+      texto = String(texto || '').trim();
+      if (!texto) { mostrarToast('Escreva primeiro a morada.'); return; }
+      if (!navigator.onLine) mostrarToast('Sem internet: o mapa pode não abrir.');
+      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(texto + ', Portugal'), '_blank', 'noopener');
     }
     function moradaTexto(r) {
       return [[r.morRua, r.morPorta && r.morPorta.trim() !== 'N.º' ? r.morPorta : '', r.morAndar].filter(Boolean).join(' '),
@@ -22496,7 +22524,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 153;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 154;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
