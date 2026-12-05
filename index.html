@@ -3303,7 +3303,7 @@
 
   <!-- ABA: FERRAMENTAS -->
   <div id="panelFerramentas" class="panel">
-    <div class="card collapsible-card open" id="boxFerrFolhas">
+    <div class="card collapsible-card" id="boxFerrFolhas">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrFolhas')">
         <div class="card-title" style="margin:0;">📷 Folhas de suporte fotográfico</div>
         <span class="collapse-arrow">▸</span>
@@ -3314,7 +3314,7 @@
         <div id="listaFolhas" style="margin-top:12px;"></div>
       </div>
     </div>
-    <div class="card collapsible-card open" id="boxFerrNotas">
+    <div class="card collapsible-card" id="boxFerrNotas">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrNotas')">
         <div class="card-title" style="margin:0;">📝 Notas</div>
         <span class="collapse-arrow">▸</span>
@@ -3325,9 +3325,9 @@
         <div id="listaNotas" style="margin-top:12px;"></div>
       </div>
     </div>
-    <div class="card collapsible-card open" id="boxFerrFichas">
+    <div class="card collapsible-card" id="boxFerrFichas">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrFichas')">
-        <div class="card-title" style="margin:0;">📋 Fichas (LTE / RVD-1L)</div>
+        <div class="card-title" style="margin:0;">📋 Fichas (LTE / RVD-1L / ACT)</div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
@@ -3337,7 +3337,7 @@
       </div>
     </div>
 
-    <div class="card collapsible-card open" id="boxFerrEstatuto">
+    <div class="card collapsible-card" id="boxFerrEstatuto">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrEstatuto')">
         <div class="card-title" style="margin:0;">⚖️ Estatuto de Vítima</div>
         <span class="collapse-arrow">▸</span>
@@ -14441,9 +14441,13 @@
       if (box && !box.innerHTML && !document.getElementById('ctActProcura').value) box.innerHTML = '<div class="admin-sub">Escreva o concelho onde foi o acidente, use o local da ocorrência do registo ou veja a lista de todos os centros.</div>';
     }
     function verTodosAct() {
+      const box = document.getElementById('ctActRes');
+      // tocar outra vez recolhe a lista
+      if (box.dataset.todos === '1') { box.dataset.todos = ''; box.innerHTML = ''; prepararActContactos(); return; }
       document.getElementById('ctActProcura').value = '';
       document.getElementById('ctActRes').innerHTML = '<div class="admin-sub" style="margin-bottom:6px;">Toque num centro para ver a morada e os contactos.</div>' +
         ACT_CENTROS.map(c => c.n).sort((a, b) => a.localeCompare(b, 'pt')).map(n => `<button type="button" class="form-existente" onclick="mostrarActCentro('${escCt(n)}')">🏗️ ${escCt(nomeCentroAct(n))}<small>Sede: ${escCt(ACT_CENTROS.find(c => c.n === n).sede)}${moradaCentroAct(n).mor ? '' : ' · morada por confirmar'}</small></button>`).join('');
+      box.dataset.todos = '1';
     }
     function htmlActCentro(c, conc) {
       const m = moradaCentroAct(c.n);
@@ -14480,11 +14484,13 @@
     }
     function mostrarActCentro(n) {
       const c = ACT_CENTROS.find(x => x.n === n);
+      document.getElementById('ctActRes').dataset.todos = '';
       document.getElementById('ctActRes').innerHTML = c ? `<button type="button" class="btn btn-neutral btn-sm" style="width:auto; margin-bottom:8px;" onclick="verTodosAct()">↩ Todos os centros</button>` + htmlActCentro(c) : '';
     }
     function procurarAct() {
       const q = normTxtAct(document.getElementById('ctActProcura').value);
       const box = document.getElementById('ctActRes');
+      box.dataset.todos = '';
       if (q.length < 2) { box.innerHTML = ''; prepararActContactos(); return; }
       if (/acores|madeira|funchal|ponta delgada|angra/.test(q)) { box.innerHTML = '<div class="ct-aviso">Nos Açores e na Madeira a competência é da inspeção regional do trabalho, não da ACT.</div>'; return; }
       const res = [];
@@ -14500,6 +14506,7 @@
       if (c && c.ilhas) { box.innerHTML = '<div class="ct-aviso">Nos Açores e na Madeira a competência é da inspeção regional do trabalho, não da ACT.</div>'; return; }
       if (!c) { box.innerHTML = `<div class="ct-aviso">Não encontrei o centro da ACT para ${escCt(conc)}. Escolha-o na lista.</div>`; return; }
       document.getElementById('ctActProcura').value = conc;
+      box.dataset.todos = '';
       box.innerHTML = htmlActCentro(c, conc);
     }
     function lembrarCentroAct(a) {
@@ -22489,7 +22496,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 152;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 153;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
