@@ -43,12 +43,12 @@ async function prepararPedido(req, res) {
   if (req.method !== 'POST') { responder(res, 405, { erro: 'metodo' }); return null; }
   const m = String(req.get('authorization') || '').match(/^Bearer (.+)$/);
   if (!m) { responder(res, 401, { erro: 'sessao' }); return null; }
-  let uid;
-  try { uid = (await admin.auth().verifyIdToken(m[1])).uid; }
+  let uid, authTime = 0;
+  try { const t = await admin.auth().verifyIdToken(m[1]); uid = t.uid; authTime = Number(t.auth_time) || 0; }
   catch (_) { responder(res, 401, { erro: 'sessao' }); return null; }
   const perfil = await db.doc(`utilizadores/${uid}`).get();
   if (!perfil.exists || perfil.data().ativo !== true) { responder(res, 403, { erro: 'conta' }); return null; }
-  return { uid, ...perfil.data() };
+  return { uid, authTime, ...perfil.data() };
 }
 
 exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeconds: 30, memory: '256MiB' }, async (req, res) => {
@@ -180,4 +180,53 @@ exports.traduzir = onRequest({ region: 'europe-west1', maxInstances: 5, timeoutS
   } catch (e) { console.error('Contador da tradução', e); }
 
   responder(res, 200, { ok: true, texto: tr.translatedText });
+});
+
+/**
+ * Cópia de recuperação da chave dos registos protegidos (cofre) de cada utilizador.
+ * - Os registos continuam só no telemóvel; aqui fica apenas a chave, para quando a palavra-passe
+ *   é reposta pelo administrador (a palavra-passe antiga deixa de servir para abrir os registos).
+ * - Só é entregue logo a seguir a entrar com a palavra-passe (início de sessão há menos de 10 minutos):
+ *   quem tiver apenas o telemóvel (sessão guardada) mas não souber a palavra-passe não a consegue obter.
+ * - Guardada por nome de utilizador (repor a palavra-passe cria uma conta interna nova com o mesmo utilizador).
+ * - Coleção "cofres": fechada nas regras da base de dados (só o servidor lá chega).
+ */
+const RECENTE_SEG = 10 * 60;
+exports.cofre = onRequest({ region: 'europe-west1', maxInstances: 3, timeoutSeconds: 20, memory: '256MiB' }, async (req, res) => {
+  const perfil = await prepararPedido(req, res);
+  if (!perfil) return;
+  const utilizador = String(perfil.utilizador || '').toLowerCase();
+  if (!/^[a-z0-9._-]{3,30}$/.test(utilizador)) { responder(res, 400, { ok: false, erro: 'utilizador' }); return; }
+  const recente = Date.now() / 1000 - perfil.authTime < RECENTE_SEG;
+  const ref = db.doc(`cofres/${utilizador}`);
+  const acao = req.body && req.body.acao;
+
+  // Telemóvel perdido: o administrador apaga a cópia de recuperação de outra conta
+  if (acao === 'apagarRecuperacao') {
+    if (perfil.admin !== true) { responder(res, 403, { ok: false, erro: 'admin' }); return; }
+    const alvo = String((req.body && req.body.utilizador) || '').toLowerCase();
+    if (!/^[a-z0-9._-]{3,30}$/.test(alvo)) { responder(res, 400, { ok: false, erro: 'utilizador' }); return; }
+    await db.doc(`cofres/${alvo}`).delete();
+    responder(res, 200, { ok: true });
+    return;
+  }
+
+  if (acao === 'guardar') {
+    const chave = String((req.body && req.body.chave) || '');
+    if (!/^[A-Za-z0-9+/]{43}=$/.test(chave)) { responder(res, 400, { ok: false, erro: 'chave' }); return; }
+    const atual = await ref.get();
+    // Substituir uma chave já guardada só logo a seguir a entrar com a palavra-passe
+    if (atual.exists && atual.data().chave !== chave && !recente) { responder(res, 200, { ok: false, erro: 'recente' }); return; }
+    await ref.set({ chave, uid: perfil.uid, atualizado: admin.firestore.FieldValue.serverTimestamp() });
+    responder(res, 200, { ok: true });
+    return;
+  }
+  if (acao === 'obter') {
+    if (!recente) { responder(res, 200, { ok: false, erro: 'recente' }); return; }
+    const atual = await ref.get();
+    if (!atual.exists) { responder(res, 200, { ok: false, erro: 'nenhum' }); return; }
+    responder(res, 200, { ok: true, chave: atual.data().chave });
+    return;
+  }
+  responder(res, 400, { ok: false, erro: 'acao' });
 });

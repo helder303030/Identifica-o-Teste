@@ -73,9 +73,25 @@ service cloud.firestore {
                  .hasOnly(['dispositivo', 'dispositivoInfo', 'ativadoEm', 'ultimoAcesso', 'trocarPasse', 'versao'])
             && (resource.data.get('dispositivo', null) == null
                 || request.resource.data.get('dispositivo', null) == resource.data.get('dispositivo', null))
-            && request.resource.data.get('trocarPasse', false) == false);
+            && request.resource.data.get('trocarPasse', false) == false)
+        // Telemóvel perdido: o telemóvel confirma que apagou os dados (mesmo com a conta bloqueada)
+        || (autenticado() && request.auth.uid == uid
+            && resource.data.get('apagarDados', false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dadosApagadosEm'])
+            && request.resource.data.dadosApagadosEm == request.time);
 
       allow delete: if admin();
+    }
+
+    // Telemóveis perdidos / roubados (pelo identificador do aparelho, que só esse telemóvel conhece).
+    // O telemóvel lê o seu próprio documento (mesmo sem sessão) e confirma que apagou os dados.
+    match /perdidos/{d} {
+      allow get: if true;
+      allow list, create, delete: if admin();
+      allow update: if admin()
+        || (!('apagadoEm' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apagadoEm'])
+            && request.resource.data.apagadoEm == request.time);
     }
 
     // Endereço de entrada atual de cada utilizador (muda quando a palavra-passe é reposta).
