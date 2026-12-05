@@ -9873,6 +9873,7 @@
     }
 
     function associarOutroInterveniente(tipoSeguinte) {
+      if (pararSeRvdIncompleta(() => associarOutroInterveniente(tipoSeguinte))) return;
       const d = recolherDados();
       if (pararSeDuplicado(d, grupoOcorrenciaAtual, () => associarOutroInterveniente(tipoSeguinte))) return;
       const temDadosPessoa = Boolean(
@@ -11333,7 +11334,7 @@
         const extra = (risco ? ` data-peso="${Number(q.peso) || 0}" data-critica="${q.critica ? 1 : 0}"` : '') +
           (tipo === 'escolha' || tipo === 'multipla' ? ` data-opcoes="${escaparHtml(JSON.stringify(opcoes))}"` : '') +
           (tipo === 'escolha' && Array.isArray(q.npp) && q.npp.some(Number) ? ` data-npp="${escaparHtml(JSON.stringify(q.npp))}"` : '');
-        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}" data-obrig="${q.opcional ? 0 : 1}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.opcional ? '' : '<span class="form-obrig"> *</span>'}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
+        return `<div class="lte-pergunta" data-p="${escaparHtml(q.texto)}" data-tipo="${tipo}" data-obrig="${q.opcional && f !== 'rvd' ? 0 : 1}"${extra}><div class="lte-texto">${numeroPergunta(i, q.texto)}${escaparHtml(q.texto)}${q.opcional && f !== 'rvd' ? '' : '<span class="form-obrig"> *</span>'}${q.critica && risco ? ' <span class="form-critica">crítica</span>' : ''}</div>${corpo}</div>`;
       }).join('');
       atualizarContadoresForm();
     }
@@ -11753,6 +11754,34 @@
       return out;
     }
 
+    // RVD-1L: só se grava com todas as respostas
+    function destacarPrimeiraFalta(boxId) {
+      const div = Array.from(document.querySelectorAll('#' + boxId + ' .lte-pergunta')).find(x => faltasForm(boxId).includes(x.dataset.p));
+      if (!div) return;
+      div.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      div.classList.remove('campo-destaque'); void div.offsetWidth; div.classList.add('campo-destaque');
+      setTimeout(() => div.classList.remove('campo-destaque'), 2600);
+    }
+    function pararSeRvdIncompleta(continuar) {
+      if (tipoIntervenienteAtual !== 'pessoa' || !cartaoFormVisivel('rvd')) return false;
+      const resp = respostasForm('formPerg_rvd');
+      if (!resp.some(x => x.r)) return false;          // ficha aberta mas vazia: trata-se como "por fazer"
+      const faltam = faltasForm('formPerg_rvd');
+      if (!faltam.length) return false;
+      mostrarAvisoCentral('⛔', 'A ficha RVD-1L ainda não está completa', [
+        `Faltam ${faltam.length} resposta(s). Na RVD-1L todas as perguntas são obrigatórias.`,
+        'Por responder: ' + faltam.slice(0, 4).join(' · ') + (faltam.length > 4 ? ' …' : '')
+      ], { tipo: 'erro', botoes: [
+        { txt: '✏️ Completar a ficha', cls: 'btn-primary', fn: () => { const c = document.getElementById('cardForm_rvd'); c.classList.add('open'); setTimeout(() => destacarPrimeiraFalta('formPerg_rvd'), 80); } },
+        { txt: '🗑️ Gravar sem a ficha (apaga estas respostas)', cls: 'btn-neutral', fn: () => abrirModalConfirmar('Gravar sem a ficha RVD-1L', 'As respostas já dadas na ficha RVD-1L desta pessoa são apagadas. Pode fazer a ficha completa mais tarde no Histórico.', 'Apagar respostas e gravar', () => {
+          renderizarPerguntasForm('rvd', [], 'formPerg_rvd', perguntasForm('rvd'));
+          estadoForm.rvd.manual = false; estadoForm.rvd.avisoDispensado = true;
+          atualizarCartoesForm(); continuar();
+        }) }
+      ] });
+      return true;
+    }
+
     // ---------- aviso ao gravar ----------
     let avisoFormAtual = null;
     function precisaAvisoForm() {
@@ -11909,6 +11938,11 @@
       if (!nome) { mostrarToast(`Escreva o nome ${f === 'lte' ? 'do menor' : 'da vítima'}.`); document.getElementById('fichaFormNome').focus(); return; }
       if (!resp.some(x => x.r)) { mostrarToast('Responda a pelo menos uma pergunta.'); return; }
       const faltam = faltasForm('fichaFormPerg');
+      if (f === 'rvd' && faltam.length) {
+        mostrarAvisoCentral('⛔', 'A ficha RVD-1L ainda não está completa', [`Faltam ${faltam.length} resposta(s). Na RVD-1L todas as perguntas são obrigatórias.`, 'Por responder: ' + faltam.slice(0, 4).join(' · ') + (faltam.length > 4 ? ' …' : '')], { tipo: 'erro' });
+        destacarPrimeiraFalta('fichaFormPerg');
+        return;
+      }
       if (faltam.length && !gravarFichaComFaltas) {
         abrirModalConfirmar(`Faltam ${faltam.length} resposta(s) obrigatória(s)`,
           'Ainda não respondeu a: ' + faltam.join(' · ') + '. Quer gravar mesmo assim?',
@@ -12000,7 +12034,7 @@
               <select onchange="editarPerguntaForm(${i}, 'tipo', this.value)">
                 ${Object.entries(TIPOS_RESPOSTA).map(([k, n]) => `<option value="${k}" ${tipoValido(q.tipo) === k ? 'selected' : ''}>${n}</option>`).join('')}
               </select>
-              <label style="font-size:0.8rem;"><input type="checkbox" ${q.opcional ? '' : 'checked'} onchange="editarPerguntaForm(${i}, 'obrigatoria', this.checked)"> Obrigatória</label>
+              ${f === 'rvd' ? '<span style="font-size:0.8rem; color:#b91c1c; font-weight:700;">Obrigatória (todas na RVD-1L)</span>' : `<label style="font-size:0.8rem;"><input type="checkbox" ${q.opcional ? '' : 'checked'} onchange="editarPerguntaForm(${i}, 'obrigatoria', this.checked)"> Obrigatória</label>`}
               <label style="font-size:0.8rem;"><input type="checkbox" ${q.fontes ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'fontes', this.checked)"> Fontes</label>
               <label style="font-size:0.8rem;"><input type="checkbox" ${q.obs ? 'checked' : ''} onchange="editarPerguntaForm(${i}, 'obs', this.checked)"> Observações</label>
               ${F.risco ? `<label style="font-size:0.8rem;">Pontos se "Sim" <input type="number" min="0" step="1" value="${Number(q.peso) || 0}" style="width:60px;" onchange="editarPerguntaForm(${i}, 'peso', this.value)"></label>
@@ -16782,6 +16816,7 @@
     }
 
     function tentarGravar() {
+      if (pararSeRvdIncompleta(tentarGravar)) return;
       const fichaEmFalta = precisaAvisoForm();
       if (fichaEmFalta) { mostrarAvisoForm(fichaEmFalta); return; }
       const d = recolherDados();
@@ -21689,7 +21724,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 144;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 145;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
