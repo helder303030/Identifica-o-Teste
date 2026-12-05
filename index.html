@@ -918,7 +918,35 @@
     .detencao-box .bolinhas-group { margin-top: 0 !important; gap: 10px !important; }
     .detencao-box .bolinha-item { font-size: 0.85rem; }
     .detencao-box .bolinha-circulo { width: 16px; height: 16px; }
-    .btn-limpar-tudo { position: absolute; top: 8px; right: 12px; z-index: 1; border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 999px;
+    .titulo-botoes { position: absolute; top: 8px; right: 12px; z-index: 1; display: flex; gap: 6px; align-items: center; }
+    .sec-titulo.tem-por-acabar { padding-top: 42px; }
+    .btn-por-acabar { border: 1px solid #c7d2fe; background: #fff; color: #3730a3; border-radius: 999px; font-size: 0.78rem; font-weight: 700; padding: 3px 9px 3px 10px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; position: relative; }
+    .btn-por-acabar:active, .btn-por-acabar.aberto { background: #e0e7ff; }
+    .btn-por-acabar .pa-badge { background: #dc2626; color: #fff; border-radius: 999px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 0.72rem; line-height: 18px; text-align: center;
+      box-shadow: 0 0 0 2px #fff; animation: paPulso 2.4s ease-in-out 3; }
+    .btn-por-acabar .pa-seta { font-size: 0.7rem; transition: transform .2s; }
+    .btn-por-acabar.aberto .pa-seta { transform: rotate(180deg); }
+    @keyframes paPulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+    .caixa-por-acabar { overflow: hidden; transition: max-height .28s ease, margin .28s ease; }
+    .caixa-por-acabar.aberta { margin-bottom: 10px; }
+    .pa-box { background: #fff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 8px; box-shadow: 0 2px 8px rgba(49,46,129,0.08); }
+    .pa-cab { display: flex; flex-direction: column; gap: 1px; padding: 2px 4px 6px; color: #312e81; font-size: 0.85rem; }
+    .pa-cab span { font-size: 0.72rem; color: #64748b; }
+    .pa-item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 6px; border-top: 1px solid #eef2ff; }
+    .pa-item.pa-agora { background: #f8fafc; border-radius: 8px; opacity: .8; }
+    .pa-ic { font-size: 1.25rem; line-height: 1.2; }
+    .pa-txt { flex: 1; min-width: 0; font-size: 0.8rem; color: #334155; }
+    .pa-tit { font-weight: 800; color: #0f172a; font-size: 0.88rem; overflow-wrap: anywhere; }
+    .pa-tag { font-size: 0.66rem; font-weight: 700; background: #fef3c7; color: #92400e; border-radius: 6px; padding: 1px 5px; vertical-align: 1px; }
+    .pa-sub { color: #475569; overflow-wrap: anywhere; }
+    .pa-extra { color: #b91c1c; font-weight: 700; }
+    .pa-quando { color: #94a3b8; font-size: 0.72rem; }
+    .pa-velho { color: #b45309; font-weight: 700; font-size: 0.74rem; }
+    .pa-bts { display: flex; flex-direction: column; gap: 5px; align-items: stretch; }
+    .pa-c { border: none; background: #4f46e5; color: #fff; border-radius: 8px; font-weight: 700; font-size: 0.8rem; padding: 7px 12px; cursor: pointer; }
+    .pa-d { border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; font-size: 0.85rem; padding: 4px 8px; cursor: pointer; }
+    .btn-limpar-tudo { border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; padding: 3px 11px 3px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
     /* Caixote vazio (caixas limpas) / com papéis (há coisas escritas) */
     .ico-lixo { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; background: currentColor;
@@ -2290,7 +2318,6 @@
   <!-- ABA 1: REGISTO -->
   <div id="panelRegisto" class="panel active">
 
-    <div id="bannerRascunho" class="banner-rascunho" style="display:none;"></div>
 
     <div id="bannerEdicao" class="edit-banner">
       <span>A editar registo existente. Altere os dados e carregue em Gravar Identificação.</span>
@@ -2299,7 +2326,11 @@
 
     <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
+      <div id="caixaPorAcabar" class="caixa-por-acabar" style="max-height:0px;"></div>
+    <div class="titulo-botoes">
+      <button type="button" id="btnPorAcabar" class="btn-por-acabar" onclick="alternarPorAcabar()" aria-expanded="false" aria-controls="caixaPorAcabar" title="Registos e fichas por acabar" style="display:none;">📝 Por acabar <span class="pa-badge">0</span><span class="pa-seta">▾</span></button>
       <button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()" title="Limpar todas as caixas do registo"><span class="ico-lixo"></span> Limpar tudo</button>
+    </div>
       <div class="titulo-detencao-row">
         <div class="field" style="margin-bottom:0;" data-cfg-field="tituloOcorrencia">
           <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
@@ -10251,7 +10282,7 @@
         }
         persistirRegistos();
         atualizarContador();
-        limparPessoa();
+        limparPessoaSemRascunho();
         const nGrupo = registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual).length;
         const quem = regAtual.nome || (regAtual.tipoInterveniente === 'animal' ? 'O animal' : 'O interveniente');
         ligarEstatutosPendentes(regAtual).then(n => mostrarAvisoCentral('✅', `${quem} foi gravado/a`, [
@@ -18313,8 +18344,9 @@
       if (!profTemDados(d)) return;
       await gravarRascunhoKV(IDB_CHAVE_RASC_PROF, { dados: d, idEmEdicao: profIdEmEdicao, grupo: profGrupoSelecionadoId || null, resumo: profOcorrenciaResumoTexto,
         campo: ultimoCampoProf && ultimoCampoProf.id && document.body.contains(ultimoCampoProf) ? ultimoCampoProf.id : null, quando: Date.now() });
+      atualizarPorAcabar();
     }
-    function apagarRascunhoProf() { clearTimeout(tempRascProf); tempRascProf = null; gravarRascunhoKV(IDB_CHAVE_RASC_PROF, null); }
+    function apagarRascunhoProf() { clearTimeout(tempRascProf); tempRascProf = null; gravarRascunhoKV(IDB_CHAVE_RASC_PROF, null).then(atualizarPorAcabar); }
     document.addEventListener('DOMContentLoaded', () => {
       const painel = document.getElementById('panelProfissionais');
       if (!painel) return;
@@ -18346,30 +18378,6 @@
       if (tempRascProf) guardarRascunhoProfAgora();
     });
 
-    // ---------- aviso "por acabar" (aparece em qualquer separador) ----------
-    async function verificarOutrosRascunhos() {
-      const box = document.getElementById('bannerPorAcabar');
-      if (!box || desfazerProf) return;
-      const [rp, rf] = await Promise.all([lerRascunhoKV(IDB_CHAVE_RASC_PROF), lerRascunhoKV(IDB_CHAVE_RASC_FOLHA)]);
-      const editorAberto = document.getElementById('modalFolha').classList.contains('open');
-      const linhas = [];
-      if (rp && rp.dados) {
-        const d = rp.dados;
-        const desc = [d.categoria, d.nome || d.entidade || d.viatura].filter(Boolean).map(escaparHtml).join(' · ') || 'sem nome';
-        linhas.push(`<div class="banner-rascunho"><div><strong>👮 Tem um profissional por acabar</strong><br><span>${desc} · ${quantoTempo(rp.quando)}${rp.idEmEdicao != null ? ' · (edição)' : ''}</span></div>
-          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-primary btn-sm" onclick="continuarRascunhoProf()">Continuar</button>
-          <button type="button" class="btn btn-neutral btn-sm" onclick="descartarRascunhoOutro('prof')">Descartar</button></div></div>`);
-      }
-      if (rf && rf.folha && !editorAberto) {
-        const f = rf.folha;
-        const desc = [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp, f.tituloOc || (f.ocorrencia && f.ocorrencia.titulo)].filter(Boolean).map(escaparHtml).join(' · ') || 'sem NUIPC / NPP';
-        linhas.push(`<div class="banner-rascunho"><div><strong>📷 Tem uma folha de suporte por acabar</strong><br><span>${desc} · ${f.fotos.length} foto(s) · ${quantoTempo(rf.quando)}</span></div>
-          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-primary btn-sm" onclick="continuarRascunhoFolha()">Continuar</button>
-          <button type="button" class="btn btn-neutral btn-sm" onclick="descartarRascunhoOutro('folha')">Descartar</button></div></div>`);
-      }
-      box.innerHTML = linhas.join('');
-      box.style.display = linhas.length ? '' : 'none';
-    }
     function descartarRascunhoOutro(tipo) {
       abrirModalConfirmar('Descartar rascunho', tipo === 'prof' ? 'O profissional por acabar vai ser apagado.' : 'A folha de suporte por acabar vai ser apagada (a versão já guardada, se existir, fica como estava).', 'Descartar', async () => {
         if (tipo === 'prof') await gravarRascunhoKV(IDB_CHAVE_RASC_PROF, null); else await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, null);
@@ -18435,12 +18443,149 @@
     }
     function fecharAvisoProf() { desfazerProf = null; const b = document.getElementById('bannerPorAcabar'); b.style.display = 'none'; b.innerHTML = ''; verificarOutrosRascunhos(); }
 
-    // ----- Ficha aberta (RVD-1L, Comunicação ACT, Estatuto de Vítima) quando se sai da app -----
-    // Guarda o que estava escrito na ficha; ao voltar (ou ao continuar o "registo por acabar") pergunta se quer continuar a ficha.
-    const IDB_CHAVE_RASC_FORM = 'rascunhoForm';
-    let temporizadorRascForm = null, rascFormPerguntado = false;
+    // ==================== 📝 POR ACABAR: vários registos e fichas por acabar, cada um independente ====================
+    // Cada rascunho fica numa chave própria (encriptada com o cofre) + um índice leve para a lista.
+    // O registo que está no formulário é o "ativo"; a ficha (RVD, ACT, Estatuto…) da mesma pessoa vai junto, na mesma linha.
+    // Fichas de pessoas já gravadas / à parte, LTE e notas ficam numa linha própria.
     const NOMES_FORM_RASC = { rvd: '🛡️ Ficha RVD-1L', act: '🏗️ Comunicação ACT', estatuto: '⚖️ Estatuto de Vítima', lte: '⚖️ Ficha LTE', nota: '📝 Nota' };
+    const RASC_LIMITE = 10, RASC_DIAS = 7, IDB_CHAVE_RASC_INDICE = 'rascIndice';
+    let rascIndice = [], rascIndiceCarregado = false, rascCarregar = null, rascFila = Promise.resolve();
+    let rascAtivoId = null, rascFormAtual = null, fichaRascId = null, rascAvisoLimite = false, porAcabarAutoAberto = false;
+    let recolhaSilenciosa = false, manterRascunho = false, temporizadorRascunho = null, temporizadorRascForm = null, ultimoCampoEditado = null;
+    let porAcabarOutros = { prof: null, folha: null }, temporizadorAvisoReposto = null;
+    function podeRasc() { return !!(appLiberada && idbLigacao && (!cofreAtivo() || cofreAberto())); }
+    function novoIdRasc() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function rascEmFila(fn) { const p = rascFila.then(fn, fn); rascFila = p.catch(e => console.warn('Por acabar', e)); return p; }
+    function fichaDaAtual(f) { return !!f && (!!(f.alvo && f.alvo.tipo === 'atual') || (f.tipo === 'estatuto' && f.voltar === 'registo')); }
     function modalAberto(id) { const m = document.getElementById(id); return !!m && m.classList.contains('open'); }
+    function quantoTempo(t) {
+      const m = Math.round((Date.now() - t) / 60000);
+      if (m < 1) return 'agora mesmo';
+      if (m < 60) return `há ${m} min`;
+      const h = Math.round(m / 60);
+      if (h < 24) return `há ${h} h`;
+      return `há ${Math.round(h / 24)} dia(s)`;
+    }
+    function formTemDados(d) {
+      if (d && ((d.rvdR && d.rvdR.atualizado) || (d.act && d.act.atualizado))) return true;
+      return !!(d && ['nome', 'numDoc', 'nif', 'dataNasc', 'pai', 'mae', 'email', 'matricula', 'observacoes', 'observacoesVeiculo', 'animChip', 'animNome']
+        .some(k => d[k] && String(d[k]).trim()));
+    }
+    function resumoFichaRasc(f) {
+      let txt = `${NOMES_FORM_RASC[f.tipo] || 'Ficha'} a meio`;
+      if (f.tipo === 'rvd' && f.dados) { try { const n = faltasRvd(f.dados).length; if (n) txt += ` — falta${n === 1 ? '' : 'm'} ${n}`; } catch (_) {} }
+      return txt;
+    }
+    function resumoRasc(it) {
+      if (it.tipo === 'ficha') {
+        const f = it.form || {};
+        return { ic: (NOMES_FORM_RASC[f.tipo] || '📄').split(' ')[0], titulo: (NOMES_FORM_RASC[f.tipo] || 'Ficha').replace(/^\S+\s/, ''),
+          sub: [f.quem, f.tipo === 'rvd' && f.alvo && f.alvo.tipo === 'solta' ? 'à parte' : ''].filter(Boolean).join(' · '), extra: resumoFichaRasc(f) };
+      }
+      const d = it.dados || {};
+      const animal = d.tipoInterveniente === 'animal';
+      return { ic: animal ? '🐾' : (!d.nome && d.matricula ? '🚗' : '👤'),
+        titulo: d.nome || d.animNome || d.matricula || (it.form ? 'Sem nome (só a ficha)' : 'Sem nome'),
+        sub: [d.qualidade, d.tituloOcorrencia].filter(Boolean).join(' · '), edicao: it.idEmEdicao != null,
+        extra: it.form ? resumoFichaRasc(it.form) : '' };
+    }
+    async function carregarIndiceRasc() {
+      if (rascIndiceCarregado || !podeRasc()) return;
+      if (!rascCarregar) rascCarregar = (async () => {
+        const v = await lerRascunhoKV(IDB_CHAVE_RASC_INDICE);
+        rascIndice = Array.isArray(v) ? v : [];
+        rascIndiceCarregado = true;
+        await migrarRascunhosAntigos();
+      })().finally(() => { rascCarregar = null; });
+      return rascCarregar;
+    }
+    // Versões antigas tinham um só registo por acabar ('rascunho') e uma só ficha ('rascunhoForm')
+    async function migrarRascunhosAntigos() {
+      const r = await lerRascunhoKV('rascunho'), f = await lerRascunhoKV('rascunhoForm');
+      if (!r && !f) return;
+      let fUsada = false;
+      if (r && r.dados) {
+        const it = { id: novoIdRasc(), tipo: 'registo', dados: r.dados, idEmEdicao: r.idEmEdicao, grupo: r.grupo || null, dataGrupo: r.dataGrupo || null, quando: r.quando || Date.now(), campo: r.campo || null, form: null };
+        if (f && f.tipo && fichaDaAtual(f)) { it.form = f; fUsada = true; }
+        await gravarItemRasc(it);
+      }
+      if (f && f.tipo && NOMES_FORM_RASC[f.tipo] && !fUsada) await gravarItemRasc({ id: novoIdRasc(), tipo: 'ficha', form: f, quando: f.quando || Date.now() });
+      await gravarRascunhoKV('rascunho', null); await gravarRascunhoKV('rascunhoForm', null);
+    }
+    // (corre sempre dentro da fila)
+    async function gravarItemRasc(it) {
+      await gravarRascunhoKV('rascItem_' + it.id, it);
+      const s = { id: it.id, tipo: it.tipo, quando: it.quando, ...resumoRasc(it) };
+      const i = rascIndice.findIndex(x => x.id === it.id);
+      if (i === -1) rascIndice.unshift(s); else rascIndice[i] = s;
+      await gravarRascunhoKV(IDB_CHAVE_RASC_INDICE, rascIndice);
+      if (i === -1 && rascIndice.length > RASC_LIMITE && !rascAvisoLimite) {
+        rascAvisoLimite = true;
+        setTimeout(() => mostrarAvisoCentral('📝', 'Muitos registos por acabar', [
+          `Já tem ${rascIndice.length} em 📝 Por acabar (o recomendado são até ${RASC_LIMITE}).`,
+          'Nada é apagado. Quando puder, acabe ou descarte os mais antigos no botão 📝 Por acabar, junto ao Título da Ocorrência.'
+        ], { tipo: 'info' }), 300);
+      }
+      atualizarPorAcabar();
+    }
+    function apagarItemRasc(id) {
+      return rascEmFila(async () => {
+        await carregarIndiceRasc();
+        await gravarRascunhoKV('rascItem_' + id, null);
+        rascIndice = rascIndice.filter(x => x.id !== id);
+        await gravarRascunhoKV(IDB_CHAVE_RASC_INDICE, rascIndice);
+        atualizarPorAcabar();
+      });
+    }
+    function lerItemRasc(id) { return lerRascunhoKV('rascItem_' + id); }
+
+    // ----- registo do formulário -----
+    // Lê o formulário agora (síncrono). Devolve o item, ou null se o formulário está vazio e não há ficha.
+    function capturarRegistoRasc() {
+      let d;
+      recolhaSilenciosa = true;
+      try { d = recolherDados(); } catch (_) { return undefined; } finally { recolhaSilenciosa = false; }
+      if (!formTemDados(d) && !rascFormAtual) return null;
+      if (!rascAtivoId) rascAtivoId = novoIdRasc();
+      return { id: rascAtivoId, tipo: 'registo', dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now(),
+        campo: ultimoCampoEditado && ultimoCampoEditado.id && document.body.contains(ultimoCampoEditado) ? ultimoCampoEditado.id : null,
+        form: rascFormAtual ? JSON.parse(JSON.stringify(rascFormAtual)) : null };
+    }
+    function gravarCapturaRasc(it, idAnterior) {
+      if (it) return rascEmFila(async () => { await carregarIndiceRasc(); await gravarItemRasc(it); });
+      if (it === null && idAnterior) return apagarItemRasc(idAnterior);
+      return Promise.resolve();
+    }
+    async function guardarRascunhoAgora() {
+      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
+      if (!podeRasc()) return;
+      const antes = rascAtivoId, it = capturarRegistoRasc();
+      if (it === null) rascAtivoId = null;
+      await gravarCapturaRasc(it, antes);
+    }
+    function agendarRascunho() { clearTimeout(temporizadorRascunho); temporizadorRascunho = setTimeout(guardarRascunhoAgora, 2500); }
+    // O formulário vai ser limpo ou trocado: o que lá está fica guardado em "Por acabar" (nunca se perde)
+    function soltarRascunhoAtivo() {
+      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
+      const antes = rascAtivoId;
+      const it = podeRasc() ? capturarRegistoRasc() : undefined;
+      rascAtivoId = null; rascFormAtual = null;
+      gravarCapturaRasc(it, antes);
+      return !!it;
+    }
+    // Foi gravado (ou a edição cancelada / descartado): sai de "Por acabar"
+    function rascunhoAcabou() {
+      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
+      const id = rascAtivoId; rascAtivoId = null; rascFormAtual = null;
+      if (id) apagarItemRasc(id);
+    }
+    function limparPessoaSemRascunho() {
+      rascunhoAcabou();
+      manterRascunho = true;
+      try { limparPessoa(); } finally { manterRascunho = false; }
+    }
+
+    // ----- fichas (RVD-1L, ACT, Estatuto, LTE, Nota) -----
     function fichaAbertaAgora() {
       if (rvdA && rvdAlvo && modalAberto('modalRvd')) {
         const alvo = rvdAlvo.tipo === 'solta' ? { tipo: 'solta' } : { ...rvdAlvo };
@@ -18458,15 +18603,23 @@
     }
     async function guardarRascunhoFormAgora() {
       clearTimeout(temporizadorRascForm); temporizadorRascForm = null;
-      if (!appLiberada || (cofreAtivo() && !cofreAberto()) || !idbLigacao) return;
+      if (!podeRasc()) return;
       let f; try { f = fichaAbertaAgora(); } catch (e) { console.warn(e); return; }
       if (!f) return;
       f.quando = Date.now(); f.idEmEdicao = idEmEdicao;
-      if (f.alvo && f.alvo.tipo === 'atual') { try { await guardarRascunhoAgora(); } catch (_) {} }
-      await gravarRascunhoKV(IDB_CHAVE_RASC_FORM, JSON.parse(JSON.stringify(f)));
+      f = JSON.parse(JSON.stringify(f));
+      if (fichaDaAtual(f)) { rascFormAtual = f; await guardarRascunhoAgora(); return; }
+      if (!fichaRascId) fichaRascId = novoIdRasc();
+      const it = { id: fichaRascId, tipo: 'ficha', form: f, quando: f.quando };
+      await rascEmFila(async () => { await carregarIndiceRasc(); await gravarItemRasc(it); });
     }
     function agendarRascunhoForm() { clearTimeout(temporizadorRascForm); temporizadorRascForm = setTimeout(guardarRascunhoFormAgora, 1000); }
-    function apagarRascunhoForm() { clearTimeout(temporizadorRascForm); temporizadorRascForm = null; gravarRascunhoKV(IDB_CHAVE_RASC_FORM, null); }
+    // A ficha foi fechada (gravada ou cancelada): a parte da ficha sai de "Por acabar"
+    function apagarRascunhoForm() {
+      clearTimeout(temporizadorRascForm); temporizadorRascForm = null;
+      if (rascFormAtual) { rascFormAtual = null; if (rascAtivoId) guardarRascunhoAgora(); }
+      if (fichaRascId) { const id = fichaRascId; fichaRascId = null; apagarItemRasc(id); }
+    }
     function reabrirFichaRascunho(f) {
       if (f.tipo === 'rvd') {
         if (f.alvo.tipo === 'registo' && !registos.some(x => x.id === f.alvo.id)) { mostrarToast('A pessoa desta ficha já não existe no histórico.'); return false; }
@@ -18492,28 +18645,6 @@
         estAtual = { ...f.dados, nova: f.nova }; estVoltarPara = f.voltar || 'ferramentas';
         mostrarEditorEstatuto(); estOriginal = '';
       } else return false;
-      mostrarToast('Está onde parou na ficha.');
-      return true;
-    }
-    // so: 'atual' = só fichas da pessoa do registo por acabar; 'outras' = só fichas de pessoas já gravadas / à parte
-    async function perguntarRascunhoForm(so) {
-      const f = await lerRascunhoKV(IDB_CHAVE_RASC_FORM);
-      if (!f || !f.tipo || !NOMES_FORM_RASC[f.tipo]) return false;
-      const daAtual = !!(f.alvo && f.alvo.tipo === 'atual') || (f.tipo === 'estatuto' && f.voltar === 'registo');
-      if (so === 'atual' && !daAtual) return false;
-      if (so === 'outras' && daAtual) return false;
-      const ficarRvd = f.tipo === 'rvd' && f.alvo && f.alvo.tipo === 'atual';
-      mostrarAvisoCentral('📝', `Estava a preencher: ${NOMES_FORM_RASC[f.tipo]}`, [
-        `${f.quem ? f.quem + ' · ' : ''}${quantoTempo(f.quando)}`,
-        'Saiu da app a meio da ficha. Quer continuar onde parou?',
-        ficarRvd ? 'Se ficar na identificação, a ficha fica guardada (incompleta) e pode acabá-la no botão 🛡️ Ficha RVD-1L.' : 'Se ficar na identificação, o que estava escrito nesta ficha é descartado.'
-      ], { tipo: 'info', botoes: [
-        { txt: 'Ficar na identificação', cls: 'btn-neutral', fn: () => {
-          if (ficarRvd) { const d = f.dados; if (!d.atualizado) d.atualizado = new Date().toISOString(); rvdPendente = d; try { guardarContexto(); atualizarCartoesForm(); } catch (_) {} guardarRascunhoAgora(); }
-          apagarRascunhoForm();
-        } },
-        { txt: '✏️ Continuar a ficha', cls: 'btn-primary', fn: () => { reabrirFichaRascunho(f); } }
-      ] });
       return true;
     }
     document.addEventListener('DOMContentLoaded', () => {
@@ -18522,73 +18653,9 @@
         if (m) ['input', 'change', 'click'].forEach(ev => m.addEventListener(ev, agendarRascunhoForm, true));
       });
     });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) guardarRascunhoFormAgora(); });
-    window.addEventListener('pagehide', () => { guardarRascunhoFormAgora(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { guardarRascunhoFormAgora(); if (temporizadorRascunho) guardarRascunhoAgora(); } });
+    window.addEventListener('pagehide', () => { guardarRascunhoFormAgora(); if (temporizadorRascunho) guardarRascunhoAgora(); });
 
-    // ----- Rascunho automático do registo (encriptado, só no telemóvel) -----
-    const IDB_CHAVE_RASCUNHO = 'rascunho';
-    let recolhaSilenciosa = false, manterRascunho = false, temporizadorRascunho = null, rascunhoPendente = null, rascunhoDesfazer = null;
-    function formTemDados(d) {
-      if (d && ((d.rvdR && d.rvdR.atualizado) || (d.act && d.act.atualizado))) return true;
-      return !!(d && ['nome', 'numDoc', 'nif', 'dataNasc', 'pai', 'mae', 'email', 'matricula', 'observacoes', 'observacoesVeiculo', 'animChip', 'animNome']
-        .some(k => d[k] && String(d[k]).trim()));
-    }
-    async function guardarRascunhoAgora() {
-      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
-      if (!appLiberada || (cofreAtivo() && !cofreAberto()) || !idbLigacao) return;
-      let d;
-      recolhaSilenciosa = true;
-      try { d = recolherDados(); } catch (_) { return; } finally { recolhaSilenciosa = false; }
-      if (!formTemDados(d)) return;
-      const r = { dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now(),
-        campo: ultimoCampoEditado && ultimoCampoEditado.id && document.body.contains(ultimoCampoEditado) ? ultimoCampoEditado.id : null };
-      try { await idbGravar(IDB_CHAVE_RASCUNHO, cofreAberto() ? await cifrarValor(r) : r); } catch (e) { console.warn('Rascunho não guardado', e); }
-    }
-    function agendarRascunho() {
-      clearTimeout(temporizadorRascunho);
-      temporizadorRascunho = setTimeout(guardarRascunhoAgora, 2500);
-    }
-    function apagarRascunho() {
-      clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
-      rascunhoPendente = null;
-      try { if (idbLigacao) idbGravar(IDB_CHAVE_RASCUNHO, null).catch(() => {}); } catch (_) {}
-      const b = document.getElementById('bannerRascunho'); if (b && !rascunhoDesfazer) b.style.display = 'none';
-    }
-    async function lerRascunho() {
-      if (!idbLigacao) return null;
-      try {
-        let v = await idbLer(IDB_CHAVE_RASCUNHO);
-        if (eEnvelope(v)) { if (!cofreAberto()) return null; v = await decifrarValor(v); }
-        return v && v.dados ? v : null;
-      } catch (_) { return null; }
-    }
-    function quantoTempo(t) {
-      const m = Math.round((Date.now() - t) / 60000);
-      if (m < 1) return 'agora mesmo';
-      if (m < 60) return `há ${m} min`;
-      const h = Math.round(m / 60);
-      if (h < 24) return `há ${h} h`;
-      return `há ${Math.round(h / 24)} dia(s)`;
-    }
-    async function verificarRascunho() {
-      const b = document.getElementById('bannerRascunho');
-      if (!b || rascunhoDesfazer) return;
-      if (!rascFormPerguntado && appLiberada && (!cofreAtivo() || cofreAberto())) { rascFormPerguntado = true; setTimeout(() => perguntarRascunhoForm('outras'), 300); }
-      const r = await lerRascunho();
-      rascunhoPendente = r;
-      b.classList.remove('flutua');
-      if (!r) { b.style.display = 'none'; return; }
-      const d = r.dados;
-      const quem = d.nome || d.animNome || d.matricula || 'sem nome';
-      const desc = [quem, d.tituloOcorrencia].filter(Boolean).map(escaparHtml).join(' · ');
-      b.innerHTML = `<div><strong>📝 Tem um registo por acabar</strong><br><span>${desc} · ${quantoTempo(r.quando)}${r.idEmEdicao != null ? ' · (edição)' : ''}</span></div>
-        <div class="banner-rascunho-botoes"><button type="button" class="btn btn-primary btn-sm" onclick="continuarRascunho()">Continuar</button>
-        <button type="button" class="btn btn-neutral btn-sm" onclick="descartarRascunho()">Descartar</button></div>`;
-      b.style.display = '';
-      const painel = document.getElementById('panelRegisto');
-      if (painel && painel.classList.contains('active')) window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    let ultimoCampoEditado = null, voltarRascunho = null;
     // Leva ao campo onde a pessoa parou (ou ao primeiro obrigatório por preencher)
     function irParaCampoDoRascunho(r) {
       let alvo = r && r.campo ? document.getElementById(r.campo) : null;
@@ -18600,79 +18667,161 @@
       caixa.classList.remove('campo-destaque'); void caixa.offsetWidth; caixa.classList.add('campo-destaque');
       setTimeout(() => caixa.classList.remove('campo-destaque'), 2600);
     }
-    async function continuarRascunho() {
-      const r = rascunhoPendente || await lerRascunho();
-      if (!r) return;
-      let atual = null;
-      recolhaSilenciosa = true;
-      try { atual = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
-      const aplicar = async () => {
-        voltarRascunho = { aba: abaAtual(), scroll: window.scrollY };
-        rascunhoDesfazer = r;
-        manterRascunho = true;
-        try { await editarRegisto(null, r); } finally { manterRascunho = false; }
-        setTimeout(async () => { if (!(await perguntarRascunhoForm('atual'))) irParaCampoDoRascunho(r); }, 450);
-        const b = document.getElementById('bannerRascunho');
-        b.classList.add('flutua');
-        b.innerHTML = `<div><strong>✅ Rascunho reposto</strong><br><span>Está no campo onde parou. Se não era este, carregue em Desfazer.</span></div>
-          <div class="banner-rascunho-botoes"><button type="button" class="btn btn-neutral btn-sm" onclick="desfazerRascunho()">↩️ Desfazer</button>
-          <button type="button" class="btn btn-neutral btn-sm" onclick="fecharAvisoRascunho()">OK</button></div>`;
-        b.style.display = '';
-        // Só avisa: desaparece sozinho ao fim de 5 segundos
-        clearTimeout(temporizadorAvisoReposto);
-        temporizadorAvisoReposto = setTimeout(() => { if (b.classList.contains('flutua') && rascunhoDesfazer === r) fecharAvisoRascunho(); }, 5000);
-      };
-      if (formTemDados(atual) && idEmEdicao === null) {
-        abrirModalConfirmar('Substituir o que está escrito?', 'O formulário já tem dados escritos. Se continuar o rascunho, esses dados são substituídos.', 'Continuar o rascunho', aplicar);
-      } else aplicar();
+
+    // ----- botão 📝 Por acabar + caixa que abre por cima do título -----
+    function contarPorAcabar() {
+      return rascIndice.filter(x => x.id !== rascAtivoId && x.id !== fichaRascId).length + (porAcabarOutros.prof ? 1 : 0) + (porAcabarOutros.folha ? 1 : 0);
     }
-    async function desfazerRascunho() {
-      const r = rascunhoDesfazer;
+    function linhaPorAcabar(o) {
+      const dias = Math.floor((Date.now() - (o.quando || Date.now())) / 86400000);
+      const velho = dias >= RASC_DIAS ? `<div class="pa-velho">⚠️ Por acabar há ${dias} dias — acabe ou descarte.</div>` : '';
+      return `<div class="pa-item${o.agora ? ' pa-agora' : ''}">
+        <div class="pa-ic">${o.ic}</div>
+        <div class="pa-txt"><div class="pa-tit">${escaparHtml(o.titulo)}${o.edicao ? ' <span class="pa-tag">edição</span>' : ''}</div>
+          ${o.sub ? `<div class="pa-sub">${escaparHtml(o.sub)}</div>` : ''}
+          ${o.extra ? `<div class="pa-extra">${escaparHtml(o.extra)}</div>` : ''}
+          ${velho || `<div class="pa-quando">${o.agora ? '✏️ Está no formulário agora' : quantoTempo(o.quando)}</div>`}</div>
+        <div class="pa-bts">${o.agora ? '' : `<button type="button" class="pa-c" onclick="${o.cont}">Continuar</button>`}
+          <button type="button" class="pa-d" onclick="${o.desc}" title="Descartar" aria-label="Descartar">🗑️</button></div></div>`;
+    }
+    async function atualizarPorAcabar() {
+      const btn = document.getElementById('btnPorAcabar'), box = document.getElementById('caixaPorAcabar');
+      if (!btn || !box) return;
+      if (podeRasc()) {
+        await carregarIndiceRasc();
+        const [rp, rf] = await Promise.all([lerRascunhoKV(IDB_CHAVE_RASC_PROF), lerRascunhoKV(IDB_CHAVE_RASC_FOLHA)]);
+        porAcabarOutros.prof = rp && rp.dados ? rp : null;
+        porAcabarOutros.folha = rf && rf.folha && !modalAberto('modalFolha') ? rf : null;
+      }
+      const n = contarPorAcabar();
+      btn.style.display = n ? '' : 'none';
+      btn.querySelector('.pa-badge').textContent = n > 99 ? '99+' : n;
+      btn.closest('.sec-titulo').classList.toggle('tem-por-acabar', n > 0);
+      const linhas = rascIndice.slice().sort((a, b) => (b.id === rascAtivoId) - (a.id === rascAtivoId) || (b.quando || 0) - (a.quando || 0))
+        .filter(s => s.id !== fichaRascId)
+        .map(s => linhaPorAcabar({ ...s, agora: s.id === rascAtivoId, cont: `continuarPorAcabar('${s.id}')`, desc: `descartarPorAcabar('${s.id}')` }));
+      const rp = porAcabarOutros.prof, rf = porAcabarOutros.folha;
+      if (rp) {
+        const d = rp.dados;
+        linhas.push(linhaPorAcabar({ ic: '👮', titulo: d.nome || d.entidade || d.viatura || 'Profissional sem nome', sub: ['Profissional', d.categoria].filter(Boolean).join(' · '),
+          edicao: rp.idEmEdicao != null, quando: rp.quando, cont: 'fecharCaixaPorAcabar();continuarRascunhoProf()', desc: "descartarRascunhoOutro('prof')" }));
+      }
+      if (rf) {
+        const f = rf.folha;
+        linhas.push(linhaPorAcabar({ ic: '📷', titulo: 'Folha de suporte', sub: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp, f.tituloOc || (f.ocorrencia && f.ocorrencia.titulo)].filter(Boolean).join(' · ') || 'sem NUIPC / NPP',
+          extra: `${f.fotos.length} foto(s)`, quando: rf.quando, cont: 'fecharCaixaPorAcabar();continuarRascunhoFolha()', desc: "descartarRascunhoOutro('folha')" }));
+      }
+      if (!n) { fecharCaixaPorAcabar(); box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="pa-box"><div class="pa-cab"><strong>📝 Por acabar (${n})</strong><span>Cada linha é independente. Toque em Continuar para retomar onde parou.</span></div>${linhas.join('')}</div>`;
+      if (box.classList.contains('aberta')) box.style.maxHeight = box.scrollHeight + 'px';
+    }
+    function abrirCaixaPorAcabar() {
+      const box = document.getElementById('caixaPorAcabar'), btn = document.getElementById('btnPorAcabar');
+      if (!box || !contarPorAcabar()) return;
+      box.classList.add('aberta'); box.style.maxHeight = box.scrollHeight + 'px';
+      btn.classList.add('aberto'); btn.setAttribute('aria-expanded', 'true');
+    }
+    function fecharCaixaPorAcabar() {
+      const box = document.getElementById('caixaPorAcabar'), btn = document.getElementById('btnPorAcabar');
+      if (!box) return;
+      box.classList.remove('aberta'); box.style.maxHeight = '0px';
+      if (btn) { btn.classList.remove('aberto'); btn.setAttribute('aria-expanded', 'false'); }
+    }
+    async function alternarPorAcabar() {
+      const box = document.getElementById('caixaPorAcabar');
+      if (box.classList.contains('aberta')) { fecharCaixaPorAcabar(); return; }
+      await atualizarPorAcabar(); abrirCaixaPorAcabar();
+    }
+    // Ao abrir a app (ou desbloquear): mostra a lista uma vez, se houver coisas por acabar
+    async function verificarRascunho() {
+      if (!podeRasc()) return;
+      await atualizarPorAcabar();
+      if (!porAcabarAutoAberto && contarPorAcabar()) {
+        porAcabarAutoAberto = true;
+        const painel = document.getElementById('panelRegisto');
+        if (painel && painel.classList.contains('active')) { abrirCaixaPorAcabar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      }
+    }
+    function verificarOutrosRascunhos() { return atualizarPorAcabar(); }
+
+    async function continuarPorAcabar(id) {
+      const it = await lerItemRasc(id);
+      if (!it) { await apagarItemRasc(id); mostrarToast('Este rascunho já não existe.'); return; }
+      fecharCaixaPorAcabar();
+      if (it.tipo === 'ficha') {
+        fichaRascId = it.id;
+        if (!reabrirFichaRascunho(it.form)) { fichaRascId = null; return; }
+        atualizarPorAcabar();
+        mostrarToast('Está onde parou na ficha.');
+        return;
+      }
+      if (id === rascAtivoId) { if (it.form) reabrirFichaRascunho(it.form); else irParaCampoDoRascunho(it); return; }
+      // Troca: o que está no formulário volta para a lista; este passa para o formulário
+      const ficou = soltarRascunhoAtivo();
       manterRascunho = true;
       try {
-        if (idEmEdicao !== null) cancelarEdicao();
-        else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
+        if (idEmEdicao !== null) { idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active'); }
+        limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null;
+        await editarRegisto(null, it);
       } finally { manterRascunho = false; }
       clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
-      try { if (r && idbLigacao) await idbGravar(IDB_CHAVE_RASCUNHO, cofreAberto() ? await cifrarValor(r) : r); } catch (_) {}
-      rascunhoDesfazer = null;
-      document.getElementById('bannerRascunho').classList.remove('flutua');
-      const v = voltarRascunho; voltarRascunho = null;
-      if (v) { abrirAba(v.aba); setTimeout(() => window.scrollTo({ top: v.scroll, behavior: 'instant' }), 60); }
-      mostrarToast('Desfeito. Voltou ao sítio onde estava; o rascunho continua guardado.');
-      verificarRascunho();
+      rascAtivoId = it.id; rascFormAtual = it.form || null;
+      atualizarPorAcabar();
+      try { atualizarCaixotes(); } catch (_) {}
+      mostrarToast(it.form ? 'Registo e ficha repostos — está onde parou.' : (ficou ? 'Registo reposto. O que estava no formulário ficou em 📝 Por acabar.' : 'Registo reposto — está onde parou.'));
+      setTimeout(() => { if (it.form) reabrirFichaRascunho(it.form); else irParaCampoDoRascunho(it); }, 450);
     }
-    let temporizadorAvisoReposto = null;
-    function fecharAvisoRascunho() { rascunhoDesfazer = null; voltarRascunho = null; const b = document.getElementById('bannerRascunho'); b.style.display = 'none'; b.classList.remove('flutua'); }
-    function descartarRascunho() {
-      abrirModalConfirmar('Descartar rascunho', 'O registo por acabar vai ser apagado. Não é possível desfazer.', 'Descartar', async () => {
-        apagarRascunho();
-        const f = await lerRascunhoKV(IDB_CHAVE_RASC_FORM);
-        if (f && ((f.alvo && f.alvo.tipo === 'atual') || (f.tipo === 'estatuto' && f.voltar === 'registo'))) apagarRascunhoForm();
+    function descartarPorAcabar(id) {
+      const s = rascIndice.find(x => x.id === id);
+      const nome = s ? s.titulo : 'Este rascunho';
+      abrirModalConfirmar('Descartar', `"${nome}" vai ser apagado de 📝 Por acabar${s && s.extra ? ' (com a ficha que estava a meio)' : ''}. Não é possível desfazer.`, 'Descartar', () => {
+        if (id === rascAtivoId) {
+          if (idEmEdicao !== null) { idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active'); }
+          limparPessoaSemRascunho(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null;
+          try { atualizarCaixotes(); } catch (_) {}
+        } else apagarItemRasc(id);
+        if (id === fichaRascId) fichaRascId = null;
         mostrarToast('Rascunho apagado.');
       });
     }
     document.addEventListener('DOMContentLoaded', () => {
       const painel = document.getElementById('panelRegisto');
       if (painel) {
-        painel.addEventListener('input', agendarRascunho, true); painel.addEventListener('change', agendarRascunho, true);
+        painel.addEventListener('input', ev => { if (!ev.target.closest('#caixaPorAcabar')) agendarRascunho(); }, true);
+        painel.addEventListener('change', ev => { if (!ev.target.closest('#caixaPorAcabar')) agendarRascunho(); }, true);
         // respostas de toque (Sim / Não / opções) das fichas no fim do Registo
         painel.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#cartoesFormularios')) agendarRascunho(); }, true);
         const marcar = ev => { const t = ev.target; if (t && t.id && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) ultimoCampoEditado = t; };
         painel.addEventListener('input', marcar, true); painel.addEventListener('focusin', marcar, true);
       }
     });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && temporizadorRascunho) guardarRascunhoAgora(); });
 
     // ----- 🗑️ Limpar tudo: todas as caixas do registo de uma vez -----
     function pedirLimparTudo() {
-      abrirModalConfirmar('Limpar tudo', 'Todas as caixas do registo vão ficar vazias.', 'Limpar tudo', () => {
-        if (idEmEdicao !== null) cancelarEdicao();
-        else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
+      const limpar = guardar => {
+        if (guardar) {
+          manterRascunho = false;
+          if (idEmEdicao !== null) { soltarRascunhoAtivo(); idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active'); limparPessoa(); limparContextoOcorrencia(); }
+          else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
+        } else {
+          if (idEmEdicao !== null) cancelarEdicao();
+          else { limparPessoaSemRascunho(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
+        }
         try { avaliarCoresObrigatorios(); } catch (_) {}
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        mostrarToast('🗑️ Registo limpo.'); atualizarCaixotes();
-      });
+        mostrarToast(guardar ? '🗑️ Registo limpo. O que estava escrito ficou em 📝 Por acabar.' : '🗑️ Registo limpo.'); atualizarCaixotes();
+      };
+      let d = null; recolhaSilenciosa = true;
+      try { d = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
+      if (podeRasc() && (formTemDados(d) || rascFormAtual)) {
+        mostrarAvisoCentral('🗑️', 'Limpar tudo', ['Todas as caixas do registo vão ficar vazias.', 'Quer guardar o que está escrito em 📝 Por acabar, para acabar mais tarde?'], { tipo: 'info', botoes: [
+          { txt: 'Cancelar', cls: 'btn-neutral', fn: () => {} },
+          { txt: 'Apagar de vez', cls: 'btn-danger', fn: () => limpar(false) },
+          { txt: '📝 Guardar e limpar', cls: 'btn-primary', fn: () => limpar(true) }
+        ] });
+        return;
+      }
+      abrirModalConfirmar('Limpar tudo', 'Todas as caixas do registo vão ficar vazias.', 'Limpar tudo', () => limpar(false));
     }
     // ----- Caixotes cheios/vazios: com papéis quando o quadro tem alguma coisa escrita -----
     function controloRelevante(e, card) {
@@ -19796,7 +19945,7 @@
 
       persistirRegistos();
       atualizarContador();
-      limparPessoa();
+      limparPessoaSemRascunho();
       limparContextoOcorrencia();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       const nGrupo = d.grupoOcorrenciaId ? registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId).length : 1;
@@ -19818,7 +19967,7 @@
     }
 
     function limparPessoa() {
-      if (!manterRascunho) apagarRascunho();
+      if (!manterRascunho) soltarRascunhoAtivo();
       faltaIniciado = false; ultimoCampoFalta = null; if (typeof atualizarBotaoFalta === 'function') atualizarBotaoFalta();
       if (typeof limparAnimal === 'function') limparAnimal();
       if (typeof limparForms === 'function') limparForms();
@@ -19907,7 +20056,7 @@
       dataPTEmEdicao = null;
       horaPTEmEdicao = null;
       document.getElementById('bannerEdicao').classList.remove('active');
-      limparPessoa();
+      limparPessoaSemRascunho();
       limparContextoOcorrencia();
       mostrarToast('Edição cancelada.');
     }
@@ -19915,6 +20064,7 @@
     async function editarRegisto(id, rascunho) {
       const r = rascunho ? rascunho.dados : registos.find(x => x.id === id);
       if (!r) return;
+      if (!rascunho && r.tipoRegisto !== 'profissional') soltarRascunhoAtivo(); // o que estava no formulário fica em "Por acabar"
 
       if (!rascunho && r.tipoRegisto === 'profissional') {
         await editarRegistoProfissional(id);
@@ -24598,7 +24748,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 162;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 163;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
