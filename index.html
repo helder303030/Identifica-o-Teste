@@ -918,8 +918,9 @@
     .detencao-box .bolinhas-group { margin-top: 0 !important; gap: 10px !important; }
     .detencao-box .bolinha-item { font-size: 0.85rem; }
     .detencao-box .bolinha-circulo { width: 16px; height: 16px; }
-    .titulo-botoes { position: absolute; top: 8px; right: 12px; z-index: 1; display: flex; gap: 6px; align-items: center; }
-    .sec-titulo.tem-por-acabar { padding-top: 42px; }
+    /* Botões em cima da linha de cima do quadro (metade fora): não ocupam espaço nem obrigam a mais scroll */
+    .titulo-botoes { position: absolute; top: -12px; right: 12px; z-index: 2; display: flex; gap: 6px; align-items: center; }
+    .titulo-botoes button { box-shadow: 0 1px 3px rgba(15,23,42,0.12); }
     .btn-por-acabar { border: 1px solid #c7d2fe; background: #fff; color: #3730a3; border-radius: 999px; font-size: 0.78rem; font-weight: 700; padding: 3px 9px 3px 10px;
       cursor: pointer; display: inline-flex; align-items: center; gap: 5px; position: relative; }
     .btn-por-acabar:active, .btn-por-acabar.aberto { background: #e0e7ff; }
@@ -929,7 +930,7 @@
     .btn-por-acabar.aberto .pa-seta { transform: rotate(180deg); }
     @keyframes paPulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
     .caixa-por-acabar { overflow: hidden; transition: max-height .28s ease, margin .28s ease; }
-    .caixa-por-acabar.aberta { margin-bottom: 10px; }
+    .caixa-por-acabar.aberta { margin: 8px 0 10px; }
     .pa-box { background: #fff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 8px; box-shadow: 0 2px 8px rgba(49,46,129,0.08); }
     .pa-cab { display: flex; flex-direction: column; gap: 1px; padding: 2px 4px 6px; color: #312e81; font-size: 0.85rem; }
     .pa-cab span { font-size: 0.72rem; color: #64748b; }
@@ -18801,7 +18802,10 @@
       const limpar = guardar => {
         if (guardar) {
           manterRascunho = false;
-          if (idEmEdicao !== null) { soltarRascunhoAtivo(); idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active'); limparPessoa(); limparContextoOcorrencia(); }
+          if (idEmEdicao !== null) {
+            soltarRascunhoAtivo(); idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active');
+            manterRascunho = true; try { limparPessoa(); } finally { manterRascunho = false; } limparContextoOcorrencia();
+          }
           else { limparPessoa(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null; }
         } else {
           if (idEmEdicao !== null) cancelarEdicao();
@@ -24748,7 +24752,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 163;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 164;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
