@@ -919,6 +919,7 @@
     .detencao-box .bolinha-item { font-size: 0.85rem; }
     .detencao-box .bolinha-circulo { width: 16px; height: 16px; }
     /* Botões em cima da linha de cima do quadro (metade fora): não ocupam espaço nem obrigam a mais scroll */
+    .gravar-info { text-align: center; font-size: 0.8rem; font-weight: 700; color: #1e3a8a; margin: -4px 0 10px; }
     .titulo-botoes { position: absolute; top: -12px; right: 12px; z-index: 2; display: flex; gap: 6px; align-items: center; }
     .titulo-botoes button { box-shadow: 0 1px 3px rgba(15,23,42,0.12); }
     .btn-por-acabar { border: 1px solid #c7d2fe; background: #fff; color: #3730a3; border-radius: 999px; font-size: 0.78rem; font-weight: 700; padding: 3px 9px 3px 10px;
@@ -3219,6 +3220,7 @@
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-top:12px; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
     </button>
+    <div id="gravarInfoGrupo" class="gravar-info" style="display:none;"></div>
   </div>
 
   <!-- ABA 2: PROFISSIONAIS -->
@@ -15075,6 +15077,10 @@
       res.max = T.max;
       res.homicidio = r.A1 === 'S' && Array.isArray((a.esp || {}).A1) && a.esp.A1.some(k => k === 'htent' || k === 'hcons');
       res.maisDe10 = res.nasi > 10;
+      if (!res.maisDe10) { // faixas da tabela (mostradas também quando o A1 obriga a Extremo)
+        const c = res.nasi;
+        res.faixas = { Baixo: `0-${T.medio[c] - 1}`, 'Médio': `${T.medio[c]}-${T.elevado[c] - 1}`, Elevado: `${T.elevado[c]}-${T.extremo[c] - 1}`, Extremo: `≥ ${T.extremo[c]}` };
+      }
       if (res.homicidio) { res.nivel = 'Extremo'; res.motivo = 'Fator A1 com "Homicídio na forma tentada" ou "Homicídio consumado": o risco é sempre EXTREMO.'; }
       else if (res.maisDe10) { res.nivel = 'Médio'; res.motivo = `N/A + S/I = ${res.nasi} (mais de 10): o risco é considerado Médio até nova avaliação, a fazer o mais rapidamente possível.`; }
       else {
@@ -15564,11 +15570,16 @@
       const faltas = faltasRvd(rvdA);
       atualizarEstadoRvd(faltas);
       let h = '';
-      if (passo === 'dados') h = htmlDadosRvd();
-      else if (passo === 'A' || passo === 'B' || passo === 'C') h = htmlSeccaoRvd(passo);
-      else if (passo === 'D') h = htmlDRvd();
-      else if (passo === 'E') h = htmlERvd();
-      else h = htmlFRvd();
+      try {
+        if (passo === 'dados') h = htmlDadosRvd();
+        else if (passo === 'A' || passo === 'B' || passo === 'C') h = htmlSeccaoRvd(passo);
+        else if (passo === 'D') h = htmlDRvd();
+        else if (passo === 'E') h = htmlERvd();
+        else h = htmlFRvd();
+      } catch (e) { // nunca deixar a página anterior no ecrã com o separador de outra
+        console.error('RVD', e);
+        h = `<div class="rvd-aviso">⚠️ Não foi possível mostrar esta página (${escaparHtml(e.message || String(e))}). As respostas continuam guardadas. Envie uma sugestão a indicar este erro.</div>`;
+      }
       const corpo = document.getElementById('rvdCorpo');
       const y = corpo.scrollTop;
       corpo.innerHTML = h;
@@ -18881,6 +18892,14 @@
     document.addEventListener('input', agendarCaixotes, true);
     document.addEventListener('change', agendarCaixotes, true);
     document.addEventListener('click', agendarCaixotes, true);
+    // Por baixo do "Gravar Identificação": quantos intervenientes a ocorrência já tem
+    function atualizarInfoGravar() {
+      const e = document.getElementById('gravarInfoGrupo'); if (!e) return;
+      const n = grupoOcorrenciaAtual && idEmEdicao === null ? registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual).length : 0;
+      const txt = n ? `👥 ${n + 1}.º interveniente desta ocorrência · ${n === 1 ? '1 já gravado' : n + ' já gravados'}` : '';
+      if (e.textContent !== txt) { e.textContent = txt; e.style.display = txt ? '' : 'none'; }
+    }
+    setInterval(atualizarInfoGravar, 1500);
     setInterval(atualizarCaixotes, 1500); // apanha também o que é preenchido sozinho (leitor do CC, rascunho, GPS…)
     // ----- 🧹 Limpar os campos de um só quadro (retângulo) do registo -----
     function nomeQuadro(card) {
@@ -24752,7 +24771,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 164;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 165;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
