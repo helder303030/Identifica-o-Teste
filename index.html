@@ -956,6 +956,8 @@
 
     /* Título da Ocorrência: a Detenção fica numa linha só, à direita do título (Sim e Não lado a lado) */
     .titulo-detencao-row { display: block; }
+    .btn-gravar-sec { margin-top: 14px; background: #fff !important; color: #15803d !important; border: 1.5px solid #86efac !important; font-weight: 800; }
+    .btn-gravar-sec.pendente { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; box-shadow: 0 2px 8px rgba(22, 163, 74, .35); }
     .marca-obrig { color: #dc2626; font-weight: 800; white-space: nowrap; }
     .marca-obrig small { font-size: 0.7rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
     @keyframes obrigPiscar { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); } 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.45); } }
@@ -3744,6 +3746,7 @@
           <input type="file" id="inputCabFoto" accept="image/*" style="display:none;" onchange="aoEscolherFotoCabecalho(event)" />
           <div class="admin-sub" style="margin-top:4px;">A foto fica guardada só neste telemóvel.</div>
         </div>
+        <button type="button" class="btn btn-gravar-sec" onclick="gravarSecCfg('boxCfgCabecalho', 'Cabeçalho gravado')">💾 Gravar</button>
       </div>
     </div>
 
@@ -3816,6 +3819,7 @@
           <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ex: ABCDE" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
           <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Nos campos NUIPC a app ajuda a escrever: com 4 números põe a barra sozinha (com menos, escreve-a você), depois de 2 números põe o ponto e, depois do último número, estas letras (ex: 1234/26.0 ABCDE). Barras ou pontos a mais são ignorados.</div>
         </div>
+        <button type="button" class="btn btn-gravar-sec" onclick="gravarSecCfg('boxCfgDadosProf', 'Dados profissionais gravados')">💾 Gravar</button>
       </div>
     </div>
 
@@ -3835,6 +3839,7 @@
           <input type="text" id="cfgRvdSupCat" autocomplete="off" placeholder="Ex: Sargento-Chefe" oninput="guardarSuperiorRvd()" />
         </div>
         <div class="hint" style="font-size:12px; opacity:.75; margin-top:6px;">O Comando e o Destacamento/Divisão estão nos Dados Profissionais.</div>
+        <button type="button" class="btn btn-gravar-sec" onclick="gravarSecCfg('boxCfgRvd', 'Dados da Violência Doméstica gravados')">💾 Gravar</button>
       </div>
     </div>
 
@@ -3864,6 +3869,7 @@
           <button type="button" class="btn btn-neutral" onclick="usarLocalAtualComoPadrao()">⤵ Usar o local do formulário</button>
           <button type="button" class="btn btn-neutral" onclick="limparLocalPadrao()">✕ Sem local por defeito</button>
         </div>
+        <button type="button" class="btn btn-gravar-sec" onclick="gravarSecCfg('boxCfgLocalPadrao', 'Local da ocorrência por defeito gravado')">💾 Gravar</button>
       </div>
     </div>
 
@@ -7757,6 +7763,31 @@
       atualizarPlaceholdersProc();
       mostrarLetrasNuipcDp();
     }
+    // Definições (Cabeçalho, Dados profissionais, Violência Doméstica, Local por defeito): grava enquanto escreve,
+    // e o botão 💾 Gravar confirma, mostra que ficou gravado e recolhe a caixa
+    function gravarSecCfg(boxId, msg) {
+      try {
+        if (boxId === 'boxCfgCabecalho') guardarCabecalhoCfg();
+        else if (boxId === 'boxCfgDadosProf') guardarDadosProf();
+        else if (boxId === 'boxCfgRvd') guardarSuperiorRvd();
+        else salvarCfg();
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível gravar.'); return; }
+      const box = document.getElementById(boxId);
+      const b = box && box.querySelector('.btn-gravar-sec');
+      if (b) { b.classList.remove('pendente'); b.textContent = '💾 Gravar'; }
+      definirCardRecolhivel(boxId, false);
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      mostrarToast('✅ ' + msg + '.');
+    }
+    function marcarSecCfgAlterada(ev) {
+      const box = ev.target.closest && ev.target.closest('.collapsible-card');
+      const b = box && box.querySelector('.btn-gravar-sec');
+      if (b && !b.classList.contains('pendente')) { b.classList.add('pendente'); b.textContent = '💾 Gravar alterações'; }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const pd = document.getElementById('panelDefinicoes');
+      if (pd) { pd.addEventListener('input', marcarSecCfgAlterada); pd.addEventListener('change', marcarSecCfgAlterada); }
+    });
     function guardarSuperiorRvd() {
       cfg.rvdSuperior = { matricula: (document.getElementById('cfgRvdSupMat').value || '').trim(), categoria: (document.getElementById('cfgRvdSupCat').value || '').trim() };
       salvarCfg();
@@ -25452,7 +25483,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 187;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 188;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
