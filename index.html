@@ -360,6 +360,8 @@
     #modalRvd .btn.rvd-seta-falta { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
     #modalRvd .btn.rvd-seta-ok { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
     #modalRvd .btn:disabled { opacity: 0.4; }
+    .rvd-vitima-topo { font-size: 0.84rem; color: #134e4a; background: #ccfbf1; border: 1px solid #5eead4; border-radius: 8px; padding: 5px 8px; margin: 4px 0 2px; line-height: 1.3; }
+    .rvd-vitima-topo span { font-size: 0.74rem; color: #475569; }
     .rvd-conselho { font-size: 0.78rem; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.35; }
     .rvd-nota-i { font-weight: 400; font-style: italic; color: #94a3b8; font-size: 0.72rem; }
     .rvd-resp em { display: block; font-style: italic; font-weight: 500; font-size: 0.62rem; color: #94a3b8; line-height: 1.1; margin-top: 2px; }
@@ -2508,7 +2510,7 @@
       <div class="field nao-animal" data-cfg-field="qualidade">
         <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
         <div id="wrapQualidade">
-        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm()">
+        <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm(); avisarSegundoSuspeitoVD()">
           <option value="">— Selecionar —</option>
           <option value="Suspeito">Suspeito</option>
           <option value="Vítima">Vítima</option>
@@ -4639,6 +4641,7 @@
         <h3 style="margin:0; color:#0f766e; flex:1;">🛡️ Ficha RVD-1L <small style="font-weight:600; color:#64748b; font-size:0.72rem;">Avaliação de risco — violência doméstica</small></h3>
         <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="fecharRvd()">✕</button>
       </div>
+      <div id="rvdVitima" class="rvd-vitima-topo"></div>
       <div id="rvdInfo" class="admin-sub" style="margin:2px 0 4px; font-size:0.72rem;"></div>
       <div id="rvdPassos" class="rvd-passos"></div>
       <div id="rvdEstado" class="rvd-estado"></div>
@@ -15165,6 +15168,19 @@
       return registos.filter(x => x.grupoOcorrenciaId === g && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && (!p || x.id !== p.id) && !QUALIDADES_RVD.includes(x.qualidade))
         .sort((x, y) => (x.qualidade === 'Suspeito' ? 0 : 1) - (y.qualidade === 'Suspeito' ? 0 : 1));
     }
+    // Em Violência Doméstica cada processo tem um só suspeito: havendo outro, é um processo independente
+    function suspeitosVDdoGrupo(grupo, excluirId) {
+      return grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== excluirId && x.qualidade === 'Suspeito' && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional') : [];
+    }
+    function avisarSegundoSuspeitoVD() {
+      if (tipoIntervenienteAtual !== 'pessoa' || document.getElementById('qualidade').value !== 'Suspeito' || !eViolenciaDomestica(tituloAtualRegisto())) return;
+      const outros = suspeitosVDdoGrupo(grupoOcorrenciaAtual, idEmEdicao);
+      if (!outros.length) return;
+      mostrarAvisoCentral('⚠️', 'Já existe um suspeito nesta ocorrência', [
+        `Nesta ocorrência de Violência Doméstica já está registado como suspeito: ${outros.map(x => x.nome || '(sem nome)').join(', ')}.`,
+        'Cada processo de Violência Doméstica tem um só suspeito. Havendo outro suspeito, trata-se de um processo independente: registe-o numa nova ocorrência.'
+      ], { tipo: 'info' });
+    }
     // a pessoa denunciada que se preenche sozinha: o único suspeito da ocorrência (ou a única pessoa que não é vítima)
     function denunciadoAutoRvd(alvo) {
       const dens = denunciadosPossiveisRvd(alvo);
@@ -15335,6 +15351,7 @@
           <div class="rvd-falta-marca" data-falta="tip"></div>
         </div>
         <div class="rvd-sec"><div class="rvd-sec-tit">⚠️ Pessoa denunciada</div>
+          ${dens.filter(x => x.qualidade === 'Suspeito').length > 1 ? '<div class="rvd-conselho">⚠️ Esta ocorrência tem mais do que um suspeito. Em Violência Doméstica cada processo tem um só suspeito; os outros devem ser registados em processos independentes. Escolha abaixo o suspeito deste processo.</div>' : ''}
           ${!dens.length && rvdAlvo && rvdAlvo.tipo !== 'solta' ? '<div class="rvd-conselho">💡 <b>Conselho:</b> registe primeiro o/a suspeito/a nesta ocorrência (➕ Associar → 👤 Pessoa, qualidade Suspeito). Assim os dados da pessoa denunciada ficam preenchidos sozinhos.</div>' : ''}
           ${a.den.registoId && dens.some(x => x.id === a.den.registoId) ? '<div class="rvd-dica" style="color:#15803d;">✓ Preenchido com a pessoa registada na ocorrência.' + (a.den.sexo ? '' : ' Falta só escolher o sexo.') + '</div>' : ''}
           ${dens.length ? `<div class="rvd-dica">Puxar da ocorrência: ${dens.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('den', ${x.id})">${escaparHtml(x.nome || '(sem nome)')} <small>${escaparHtml(x.qualidade || '')}</small></button>`).join(' ')}</div>` : ''}
@@ -15470,37 +15487,36 @@
       const crianca = a.tip === 'C2' || vit < 18 || d.v5 === 'S';
       const vulneravel = a.tip === 'C3' || vit >= 65 || r['C1.4'] === 'S' || r['C3.5'] === 'S' || r['C3.3'] === 'S';
       const abrigada = d.v6 === 'S', coabita = d.d2 === 'S';
+      const precisouMedico = r.B1 === 'S' && esp.B1 === 'sim', perseguiu = tem('C1.1', 'perseguiu');
       // 1. Contenção e prova
-      { const f = [fisica && 'violência física (B1)', estrang && 'estrangulamento/sufocação/afogamento (B2)', armaUsada && 'uso de arma (B4)', sexual && 'violência sexual (B6)', matar && tem('B5', 'tentou') && 'tentativa de matar (B5)'].filter(Boolean);
+      { const f = [estrang && 'estrangulamento/sufocação/afogamento (B2)', armaUsada && 'uso de arma (B4)', sexual && 'violência sexual (B6)', matar && tem('B5', 'tentou') && 'tentativa de matar (B5)', alto && fisica && 'violência física com risco ' + nivel].filter(Boolean);
         if (f.length) add(1, f.join(', ') + ' — verificar se há flagrante delito'); }
-      if (alto || r.A2 === 'S' || matar) add(2, r.A2 === 'S' ? 'já incumpriu uma ordem do Tribunal (A2)' : matar ? 'tentou ou ameaçou matar a vítima (B5)' : `risco ${nivel}`);
-      if (armaFogo || armaUsada) add(3, d.d1 === 'S' ? 'tem acesso fácil a armas de fogo (D)' : 'usou ou ameaçou usar arma contra a vítima (B4)');
-      if (armaFogo || (extremo && arma)) add(4, 'para apreender armas e recolher prova');
-      if (fisica || estrang || arma || sexual || r['C1.5'] === 'S') add(5, 'registar sinais de violência na vítima e no local');
-      if (fisica || estrang || sexual || r['C1.5'] === 'S') add(6, sexual ? 'há violência sexual (B6) — exames médico-legais' : 'há agressões físicas — exames médico-legais');
-      if (online) add(7, d.d3 === 'S' ? 'partilhou ou ameaçou partilhar conteúdos on-line (D)' : 'controlo através de comunicações / on-line (C1.1)');
-      if (d.d3 === 'S') add(8, 'conteúdos íntimos da vítima on-line sem consentimento (D)');
-      if (alto || r.A2 === 'S' || matar || (d.d6 === 'S' && medioMais)) add(9, d.d6 === 'S' ? 'já tem medida de proibição de contactos — propor revisão' : r.A2 === 'S' ? 'incumpriu ordem do Tribunal (A2)' : `risco ${nivel || 'elevado'}`);
+      if (alto && (r.A2 === 'S' || matar)) add(2, r.A2 === 'S' ? 'incumpriu uma ordem do Tribunal (A2) e o risco é ' + nivel : 'tentou ou ameaçou matar a vítima (B5) e o risco é ' + nivel);
+      if (armaFogo || armaUsada) add(3, d.d1 === 'S' ? 'tem acesso fácil a armas de fogo (D)' : 'usou arma contra a vítima (B4)');
+      if (armaFogo && alto) add(4, 'acesso a armas de fogo e risco ' + nivel);
+      if (fisica || estrang || sexual) add(5, 'registar os sinais de violência na vítima e no local');
+      if (precisouMedico || estrang || sexual) add(6, sexual ? 'violência sexual (B6) — exames médico-legais' : precisouMedico ? 'a vítima já precisou de assistência médica (B1)' : 'estrangulamento/sufocação/afogamento (B2)');
+      if (d.d3 === 'S') { add(7, 'partilhou ou ameaçou partilhar conteúdos on-line (D)'); add(8, 'conteúdos íntimos da vítima on-line sem consentimento (D)'); }
+      if (extremo || (alto && (r.A2 === 'S' || matar || d.d6 === 'S'))) add(9, d.d6 === 'S' ? 'já tem medida de proibição de contactos — propor revisão' : `risco ${nivel}`);
       if (den >= 12 && den < 16) add(10, `a pessoa denunciada tem ${den} anos`);
       // 2. Apoio imediato e policiamento
-      if (fisica || estrang || sexual || r['C1.5'] === 'S' || d.v8 === 'S') add(11, d.v8 === 'S' ? 'a vítima tentou ou ameaçou suicidar-se (D)' : 'a vítima sofreu agressões');
-      if (medioMais) add(13, `risco ${nivel} — acompanhar a vítima de perto`);
-      if (alto || tem('C1.1', 'perseguiu')) add(14, tem('C1.1', 'perseguiu') ? 'a pessoa denunciada persegue a vítima (C1.1)' : `risco ${nivel}`);
-      if (coabita && (alto || r['C1.3'] === 'S')) add(15, 'coabitam e a vítima pode precisar de sair de casa');
-      if (alto || r.B9 === 'S') add(16, r.B9 === 'S' ? 'a vítima está isolada / sem suporte (B9)' : `risco ${nivel}`);
+      if (precisouMedico || estrang || sexual || d.v8 === 'S') add(11, d.v8 === 'S' ? 'a vítima tentou ou ameaçou suicidar-se (D)' : 'agressões que podem exigir assistência médica');
+      if (alto) add(13, `risco ${nivel} — acompanhar a vítima de perto`);
+      if (alto || (perseguiu && medioMais)) add(14, perseguiu ? 'a pessoa denunciada persegue a vítima (C1.1)' : `risco ${nivel}`);
+      if (coabita && alto && r['C1.3'] === 'S') add(15, 'coabitam, a vítima quer separar-se e o risco é ' + nivel);
       if (crianca) add(17, a.tip === 'C2' || vit < 18 ? 'a vítima é criança ou jovem' : 'há bebé (gravidez ou parto nos últimos 18 meses)');
       if (a.tip === 'C2' && extremo) add(18, 'criança em risco extremo (perigo atual e iminente)');
-      if (vulneravel) add(19, vit >= 65 ? `a vítima tem ${vit} anos` : 'a vítima apresenta particular vulnerabilidade');
+      if (vit >= 65 || r['C3.3'] === 'S') add(19, vit >= 65 ? `a vítima tem ${vit} anos` : 'cuidados inadequados à vítima (C3.3)');
       if (d.v9 === 'S' || d.d7 === 'S') add(20, d.v9 === 'S' && d.d7 === 'S' ? 'indícios de doença mental na vítima e na pessoa denunciada' : d.v9 === 'S' ? 'indícios de doença mental na vítima' : 'indícios de doença mental na pessoa denunciada');
-      if (medioMais || r.A1 === 'S' || r.A2 === 'S') add(21, 'para a investigação criminal acompanhar o processo');
-      add(22, 'acompanhamento pela proximidade (todas as situações)');
+      if (alto) add(21, `risco ${nivel} — investigação criminal`);
+      if (!alto) add(22, 'acompanhamento pela proximidade');
       // 3. Apoio e encaminhamento
       add(23, 'orientações de segurança (todas as situações)');
       add(24, 'informar a vítima dos apoios existentes (todas as situações)');
-      if (!abrigada && (medioMais || r.B8 === 'S' || r.B9 === 'S')) add(25, r.B9 === 'S' ? 'a vítima está isolada / sem suporte (B9)' : r.B8 === 'S' ? 'há relação de dependência (B8)' : `risco ${nivel}`);
-      if (!abrigada && alto && (coabita || d.v3 === 'S')) add(26, coabita ? 'risco alto e coabitam' : 'risco alto e a vítima quer manter a proximidade');
-      if (!abrigada && (extremo || (alto && coabita))) add(27, extremo ? 'risco extremo' : 'risco elevado e coabitam');
-      if (d.v7 !== 'S' && (alto || tem('C1.1', 'perseguiu') || d.d6 === 'S')) add(28, d.d6 === 'S' ? 'há proibição de contactos — reforçar a proteção' : alto ? `risco ${nivel}` : 'perseguição da vítima (C1.1)');
+      if (!abrigada && (alto || (medioMais && (r.B8 === 'S' || r.B9 === 'S')))) add(25, r.B9 === 'S' ? 'a vítima está isolada / sem suporte (B9)' : r.B8 === 'S' ? 'há relação de dependência (B8)' : `risco ${nivel}`);
+      if (!abrigada && alto && coabita) add(26, 'risco ' + nivel + ' e coabitam');
+      if (!abrigada && extremo) add(27, 'risco extremo');
+      if (d.v7 !== 'S' && (extremo || (alto && (perseguiu || d.d6 === 'S')))) add(28, extremo ? 'risco extremo' : perseguiu ? 'risco elevado e perseguição (C1.1)' : 'risco elevado e proibição de contactos');
       Object.keys(m).forEach(k => { if (!(k >= 1 && k <= RVD_F_LISTA.length)) delete m[k]; });
       return m;
     }
@@ -15535,6 +15551,8 @@
       const porPasso = {};
       faltas.forEach(f => { porPasso[f.passo] = (porPasso[f.passo] || 0) + 1; });
       const nAqui = porPasso[RVD_PASSOS[rvdPasso][0]] || 0;
+      const v = rvdA.vit || {}, rel = (RVD_RELACOES.find(x => x[0] === v.rel) || [, ''])[1];
+      document.getElementById('rvdVitima').innerHTML = `🙍 Vítima: <b>${escaparHtml(v.nome || '(ainda sem nome)')}</b>${v.idade ? ` · ${escaparHtml(v.idade)} anos` : ''}${rel ? ` · ${escaparHtml(v.rel === 'Outra' ? (v.relOutra || 'outra relação') : rel)}` : ''}${(rvdA.den || {}).nome ? `<br><span>⚠️ Pessoa denunciada: ${escaparHtml(rvdA.den.nome)}</span>` : ''}`;
       document.getElementById('rvdPassos').innerHTML = RVD_PASSOS.map(([k, l], i) => {
         const nf = porPasso[k] || 0;
         const salta = k === 'C' && rvdA.tip === 'OUTRA';
@@ -15555,7 +15573,16 @@
       seg.classList.toggle('rvd-seta-falta', !!nAqui);
       seg.classList.toggle('rvd-seta-ok', !nAqui);
     }
-    function irPassoRvd(i) { rvdPasso = Math.max(0, Math.min(RVD_PASSOS.length - 1, i)); renderizarRvd(); document.getElementById('rvdCorpo').scrollTop = 0; }
+    function irPassoRvd(i) {
+      rvdPasso = Math.max(0, Math.min(RVD_PASSOS.length - 1, i)); renderizarRvd(); document.getElementById('rvdCorpo').scrollTop = 0;
+      if (RVD_PASSOS[rvdPasso][0] === 'F' && rvdA && !rvdA.avisoFVisto) avisoMedidasRvd();
+    }
+    function avisoMedidasRvd() {
+      mostrarAvisoCentral('ℹ️', 'Medidas sugeridas — nota importante', [
+        'As medidas assinaladas como sugeridas são geradas automaticamente a partir das respostas dadas nas secções anteriores.',
+        'Constituem apenas um apoio à decisão. Não dispensam a análise e a interpretação do/a agente responsável, a quem compete decidir, em cada caso concreto, as medidas adequadas à proteção da vítima e à cessação da violência.'
+      ], { tipo: 'info', botoes: [{ txt: '✔️ Compreendi', cls: 'btn-primary', fn: () => { if (rvdA) { rvdA.avisoFVisto = true; agendarRascunhoForm(); } } }] });
+    }
     function passoRvd(d) {
       let i = rvdPasso + d;
       if (RVD_PASSOS[i] && RVD_PASSOS[i][0] === 'C' && rvdA.tip === 'OUTRA') i += d;
@@ -24547,7 +24574,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 159;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 160;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
