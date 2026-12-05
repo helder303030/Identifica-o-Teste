@@ -269,7 +269,7 @@
     }
 
     .nav-tabs {
-      position: sticky; top: 0; z-index: 900;
+      position: sticky; top: 0; z-index: 200; /* abaixo das janelas (.modal-bg = 300) */
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
       margin-bottom: 12px; padding: 5px;
       background: rgba(255,255,255,0.97); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -293,7 +293,8 @@
     .fx-cartao .d { font-size: 0.7rem; color: #475569; margin-top: 2px; line-height: 1.25; }
     .fx-cartao .q { position: absolute; top: 8px; right: 8px; font-size: 0.66rem; font-weight: 800; background: #fff; color: var(--c); border: 1px solid var(--b); border-radius: 999px; padding: 1px 7px; }
     .fx-cartao.breve { opacity: 0.55; cursor: default; } .fx-cartao.breve .q { background: #e2e8f0; color: #475569; border-color: #e2e8f0; }
-    .fx-cab { border: 2px solid var(--b) !important; background: var(--l) !important; }
+    .fx-cab { border: 2px solid var(--b) !important; background: var(--l) !important; cursor: pointer; }
+    .fx-cab:active { filter: brightness(0.97); }
     .fx-voltar { border: 0; background: transparent; color: var(--c); font-weight: 800; font-size: 0.88rem; padding: 0 0 8px; cursor: pointer; }
     .fx-cab-linha { display: flex; align-items: center; gap: 10px; }
     .fx-cab-ic { font-size: 1.8rem; } .fx-cab-nome { font-weight: 800; color: var(--c); font-size: 1.05rem; } .fx-cab-desc { font-size: 0.75rem; color: #475569; }
@@ -374,6 +375,7 @@
     #modalRvd .btn.rvd-seta-falta { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
     #modalRvd .btn.rvd-seta-ok { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
     #modalRvd .btn:disabled { opacity: 0.4; }
+    .rvd-chip.rvd-chip-limpar { background: #fff; border-color: #fca5a5; color: #b91c1c; margin: 2px 0 8px; }
     .rvd-vitima-topo { font-size: 0.84rem; color: #134e4a; background: #ccfbf1; border: 1px solid #5eead4; border-radius: 8px; padding: 5px 8px; margin: 4px 0 2px; line-height: 1.3; }
     .rvd-vitima-topo span { font-size: 0.74rem; color: #475569; }
     .rvd-conselho { font-size: 0.78rem; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.35; }
@@ -3529,10 +3531,10 @@
       </div>
     </div>
     <div id="fichasTipo" style="display:none;">
-      <div class="card fx-cab" id="fxCab">
-        <button type="button" class="fx-voltar" onclick="voltarFichasInicio()">‹ Fichas</button>
+      <div class="card fx-cab" id="fxCab" onclick="voltarFichasInicio()" title="Voltar às fichas">
+        <div class="fx-voltar">‹ Fichas</div>
         <div class="fx-cab-linha"><span class="fx-cab-ic" id="fxIc"></span><div><div class="fx-cab-nome" id="fxNome"></div><div class="fx-cab-desc" id="fxDesc"></div></div></div>
-        <div id="fxNovas" class="fx-novas"></div>
+        <div id="fxNovas" class="fx-novas" onclick="event.stopPropagation()"></div>
       </div>
       <div class="card">
         <div class="card-title" id="fxTituloLista"></div>
@@ -8774,6 +8776,8 @@
         novas: [{ txt: '➕ Estatuto de vítima', fn: () => novoEstatuto() }, { txt: '➕ Comprovativo', fn: () => novoEstatuto('comprovativo') }] },
       act: { nome: 'Comunicação ACT', curto: 'ACT', lista: 'Comunicações ACT gravadas', ic: '🏗️', desc: 'Acidente de trabalho · comunicação à ACT', c: '#1d4ed8', l: '#eff6ff', b: '#93c5fd', s: 'rgba(59,130,246,0.25)',
         novas: [{ txt: '➕ Nova comunicação ACT', fn: () => abrirModalAct({ tipo: 'solta' }) }] },
+      folha: { nome: 'Suporte fotográfico', curto: 'Folhas', lista: 'Folhas de suporte fotográfico gravadas', ic: '📷', desc: 'Folhas A4 com fotografias, NUIPC / NPP e "Fig. N"', c: '#15803d', l: '#f0fdf4', b: '#86efac', s: 'rgba(34,197,94,0.25)', semTxt: 'Sem ocorrência',
+        novas: [{ txt: '➕ Nova folha de suporte', fn: () => novaFolha() }] },
       cpcj: { nome: 'CPCJ', curto: 'CPCJ', ic: '🧸', desc: 'Comunicação de menor em perigo', c: '#be185d', l: '#fdf2f8', b: '#f9a8d4', s: 'rgba(236,72,153,0.2)', breve: true, novas: [] }
     };
     let fichaTipoAberto = null, fichaFiltro = 'todas', fichasItensAtuais = [];
@@ -8846,6 +8850,15 @@
           itens.push({ quando: r.id, nome: r.nome || '(sem nome)', sub: [proc(r), r.tituloOcorrencia].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: false,
             procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte') });
         });
+      } else if (t === 'folha') {
+        await carregarFolhas();
+        folhas.forEach(f => {
+          const sem = !f.ocorrencia;
+          itens.push({ quando: f.atualizadoEm || f.criadoEm, nome: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || f.tituloOc || 'Folha sem NUIPC / NPP',
+            sub: [`${(f.fotos || []).length} foto(s)`, sem ? 'sem ocorrência associada' : '🔗 ' + (f.ocorrencia.desc || 'associada')].join(' · '), pill: [`${(f.fotos || []).length} 📷`, 'verde'], acabar: false, sem,
+            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id) });
+        });
+        if (porAcabarOutros && porAcabarOutros.folha) itens.push({ quando: porAcabarOutros.folha.quando || Date.now(), nome: 'Folha de suporte a meio', sub: '📝 alterações por guardar', pill: ['Por acabar', 'amar'], acabar: true, sem: true, procura: '', abrir: () => continuarRascunhoFolha() });
       } else if (t === 'estatuto') {
         await carregarEstatutos();
         estatutos.forEach(e => {
@@ -8888,7 +8901,8 @@
       document.getElementById('fxNome').textContent = F.nome;
       document.getElementById('fxDesc').textContent = F.desc;
       document.getElementById('fxNovas').innerHTML = F.novas.map((n, i) => `<button type="button" onclick="FICHAS_TIPOS['${t}'].novas[${i}].fn()">${n.txt}</button>`).join('');
-      document.getElementById('fxFiltros').querySelector('[data-f="sem"]').style.display = t === 'lte' ? 'none' : '';
+      const bSem = document.getElementById('fxFiltros').querySelector('[data-f="sem"]');
+      bSem.style.display = t === 'lte' ? 'none' : ''; bSem.textContent = F.semTxt || 'Sem pessoa';
       fichasItensAtuais = await itensFichaTipo(t);
       renderizarListaFichas();
       if (!manter) window.scrollTo(0, 0);
@@ -15705,6 +15719,7 @@
         </div>
         <div class="rvd-sec"><div class="rvd-sec-tit">🙍 Vítima</div>
           ${vits.length ? `<div class="rvd-dica">Puxar de uma vítima registada: ${vits.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('vit', ${x.id})">${escaparHtml(x.nome || '(sem nome)')}</button>`).join(' ')}</div>` : ''}
+          ${temPessoaRvd(a.vit) ? `<button type="button" class="rvd-chip rvd-chip-limpar" onclick="limparPessoaRvd('vit')">🗑️ Limpar dados da vítima</button>` : ''}
           ${blocoPessoaRvd('vit')}
           ${campoRvd('Relação da vítima com a pessoa denunciada <span class="rvd-opc">(a vítima é … da pessoa denunciada)</span>', botoesRvd('vit.rel', RVD_RELACOES, a.vit.rel) + (a.vit.rel === 'Outra' ? inputRvd('vit.relOutra', a.vit.relOutra, 'Qual? (ex.: Irmã/o)') : ''), 'vit.rel')}
         </div>
@@ -15719,6 +15734,7 @@
           ${!dens.length && rvdAlvo && rvdAlvo.tipo !== 'solta' ? '<div class="rvd-conselho">💡 <b>Conselho:</b> registe primeiro o/a suspeito/a nesta ocorrência (➕ Associar → 👤 Pessoa, qualidade Suspeito). Assim os dados da pessoa denunciada ficam preenchidos sozinhos.</div>' : ''}
           ${a.den.registoId && dens.some(x => x.id === a.den.registoId) ? '<div class="rvd-dica" style="color:#15803d;">✓ Preenchido com a pessoa registada na ocorrência.' + (a.den.sexo ? '' : ' Falta só escolher o sexo.') + '</div>' : ''}
           ${dens.length ? `<div class="rvd-dica">Puxar da ocorrência: ${dens.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('den', ${x.id})">${escaparHtml(x.nome || '(sem nome)')} <small>${escaparHtml(x.qualidade || '')}</small></button>`).join(' ')}</div>` : ''}
+          ${temPessoaRvd(a.den) ? `<button type="button" class="rvd-chip rvd-chip-limpar" onclick="limparPessoaRvd('den')">🗑️ Limpar dados da pessoa denunciada</button>` : ''}
           ${blocoPessoaRvd('den')}
         </div>
         <div class="rvd-sec"><div class="rvd-sec-tit">📝 Outras informações</div>
@@ -16019,6 +16035,18 @@
       mostrarToast(`Dados de ${p.nome || 'pessoa'} preenchidos. Escolha o sexo${quem === 'vit' ? ' e a relação' : ''}.`);
     }
 
+    // Enganou-se a puxar? Limpa os dados da pessoa (a relação e o resto da ficha ficam)
+    function temPessoaRvd(o) { return !!o && ['nome', 'idade', 'numDoc', 'sexo', 'doc'].some(k => o[k] && String(o[k]).trim()); }
+    function limparPessoaRvd(quem) {
+      const nome = quem === 'vit' ? 'da vítima' : 'da pessoa denunciada';
+      abrirModalConfirmar('Limpar dados ' + nome, 'O nome, idade, sexo e documento ' + nome + ' ficam em branco nesta ficha. O registo da pessoa no histórico não é alterado.', 'Limpar', () => {
+        const o = rvdA[quem] || {};
+        rvdA[quem] = quem === 'vit' ? { nome: '', idade: '', doc: '', docOutro: '', numDoc: '', registoId: null, sexo: '', rel: o.rel || '', relOutra: o.relOutra || '' }
+          : { nome: '', sexo: '', idade: '', doc: '', docOutro: '', numDoc: '', registoId: null };
+        renderizarRvd(); try { agendarRascunhoForm(); } catch (_) {}
+        mostrarToast('Dados ' + nome + ' limpos.');
+      });
+    }
     // ---------- gravar / apagar / associar ----------
     function lembrarAvaliadorRvd(a) {
       cfg.rvdAvaliador = { comando: a.av.comando || '', destacamento: a.av.destacamento || '', posto: a.av.posto || '', matricula: a.av.matricula || '', contacto: a.av.contacto || '' };
@@ -25189,7 +25217,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 176;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 178;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
