@@ -564,6 +564,9 @@
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
+    .hist-est-pessoa .btn-hist-est { white-space:nowrap; border-radius:999px; padding:5px 12px; font-size:0.8rem; }
+    .aviso-central-botoes { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+    .aviso-central-botoes .btn { width:auto; padding:10px 22px; font-size:1rem; }
     .btn-est-falta { background:#7c3aed; color:#fff; }
     .est-oc-item.feito { border-color: #86efac !important; background: #f0fdf4 !important; }
     .est-ev { margin-top: 8px; border: 1px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 10px; }
@@ -4525,7 +4528,7 @@
       <div id="avisoCentralIcone" class="aviso-central-icone">✅</div>
       <div id="avisoCentralTitulo" class="aviso-central-titulo"></div>
       <div id="avisoCentralTexto" class="aviso-central-texto"></div>
-      <button type="button" class="btn btn-primary" style="width:auto; margin-top:14px; padding:10px 40px; font-size:1rem;" onclick="fecharAvisoCentral()">OK</button>
+      <div id="avisoCentralBotoes" class="aviso-central-botoes"></div>
     </div>
   </div>
 
@@ -13707,9 +13710,19 @@
       const card = el2.querySelector('.aviso-central-card');
       card.classList.toggle('aviso-erro', opc.tipo === 'erro');
       card.classList.toggle('aviso-info', opc.tipo === 'info');
+      avisoCentralAcoes = Array.isArray(opc.botoes) && opc.botoes.length ? opc.botoes : null;
+      document.getElementById('avisoCentralBotoes').innerHTML = avisoCentralAcoes
+        ? avisoCentralAcoes.map((b, i) => `<button type="button" class="btn ${b.cls || 'btn-neutral'}" onclick="avisoCentralAcao(${i})">${escaparHtml(b.txt)}</button>`).join('')
+        : '<button type="button" class="btn btn-primary" style="width:auto; padding:10px 40px; font-size:1rem;" onclick="fecharAvisoCentral()">OK</button>';
       el2.classList.add('open');
-      clearTimeout(avisoCentralTimer);   // fica aberto 15 segundos (ou até tocar em OK)
-      avisoCentralTimer = setTimeout(fecharAvisoCentral, 15000);
+      clearTimeout(avisoCentralTimer);   // fica aberto 15 segundos (ou até tocar em OK); com escolhas, espera pela resposta
+      if (!avisoCentralAcoes) avisoCentralTimer = setTimeout(fecharAvisoCentral, 15000);
+    }
+    let avisoCentralAcoes = null;
+    function avisoCentralAcao(i) {
+      const b = avisoCentralAcoes && avisoCentralAcoes[i];
+      fecharAvisoCentral();
+      if (b && typeof b.fn === 'function') b.fn();
     }
     function fecharAvisoCentral() { clearTimeout(avisoCentralTimer); const e = document.getElementById('avisoCentral'); if (e) e.classList.remove('open'); }
     function textoFichasRegisto(d) {
@@ -14179,11 +14192,12 @@
       const ch = chavesOcorrencia(tipo, id);
       return estatutos.filter(e => e.ocorrencia && ch.has(e.ocorrencia.chave));
     }
-    function htmlEstatutosHist(tipo, id) {
-      const es = estatutosDe(tipo, id);
+    function htmlEstatutosHist(tipo, id, filtro, curto) {
+      let es = estatutosDe(tipo, id);
+      if (typeof filtro === 'function') es = es.filter(filtro);
       if (!es.length) return '';
-      return `<div class="hist-folhas" onclick="event.stopPropagation()">${es.map(e =>
-        `<button type="button" class="btn-hist-folha btn-hist-est" onclick="verEstatuto('${e.id}')">${e.tipo === 'comprovativo' ? '🧾 Comprovativo' : '⚖️ Estatuto de vítima'} · ${escaparHtml(e.v.nome || 'sem nome')}</button>`).join('')}</div>`;
+      return `<div class="hist-folhas${curto ? ' hist-est-pessoa' : ''}" onclick="event.stopPropagation()">${es.map(e =>
+        `<button type="button" class="btn-hist-folha btn-hist-est" onclick="verEstatuto('${e.id}')">${e.tipo === 'comprovativo' ? '🧾 Comprovativo' : '⚖️ Estatuto de vítima'}${curto ? '' : ' · ' + escaparHtml(e.v.nome || 'sem nome')}</button>`).join('')}</div>`;
     }
     async function renderizarEstatutosLista() {
       const box = document.getElementById('listaEstatutos');
@@ -14292,16 +14306,20 @@
         (!pessoaId && e.pendente && N && (e.pendente.nome || String(e.v.nome || '').trim()) === N && (!e.pendente.numDoc || !numDoc || e.pendente.numDoc === numDoc))
       )) || null;
     }
-    function avisarJaTemEstatuto(e) {
+    // Já existe estatuto para a pessoa: pergunta se quer editar o existente ou voltar
+    function avisarJaTemEstatuto(e, voltarPara) {
       const qual = e.tipo === 'comprovativo' ? 'comprovativo' : 'estatuto de vítima';
-      mostrarAvisoCentral('ℹ️', `${e.v.nome || 'Esta pessoa'} já tem ${qual}`, ['Cada pessoa só pode ter um. Abrimos o que já existe para editar.'], { tipo: 'info', ms: 3500 });
+      mostrarAvisoCentral('ℹ️', `${e.v.nome || 'Esta pessoa'} já tem ${qual}`, ['Cada pessoa só pode ter um. Quer abrir o que já existe para editar?'], { tipo: 'info', botoes: [
+        { txt: '✏️ Editar o existente', cls: 'btn-primary', fn: () => { if (voltarPara) estVoltarPara = voltarPara; estAtual = JSON.parse(JSON.stringify(e)); mostrarEditorEstatuto(); } },
+        { txt: '↩️ Voltar', cls: 'btn-neutral' }
+      ] });
     }
     async function novoEstatutoDeRegisto(id, tipo) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
       await carregarEstatutos();
       const ja = estatutoExistente(tipo, id);
-      if (ja) { estVoltarPara = separadorAtualFolha(); estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
+      if (ja) { avisarJaTemEstatuto(ja, separadorAtualFolha()); return; }
       estVoltarPara = separadorAtualFolha();
       estAtual = estatutoVazio(tipo);
       aplicarPessoaEstatuto(r);
@@ -14334,7 +14352,7 @@
     async function estatutoDaPessoaDoFormulario(d) {
       if (!d) { try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; } }
       const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
-      if (ja) { estVoltarPara = 'registo'; estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
+      if (ja) { avisarJaTemEstatuto(ja, 'registo'); return; }
       estVoltarPara = 'registo';
       estAtual = estatutoVazio();
       if (idEmEdicao) {
@@ -14558,7 +14576,7 @@
       fecharEscolherPessoaEst();
       if (!r || !estAtual) return;
       const ja = estatutoExistente(estAtual.tipo, r.id, null, null, estAtual.id);
-      if (ja) { estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
+      if (ja) { avisarJaTemEstatuto(ja); return; }
       lerEstatutoDoEditor();
       const aut = estAtual.aut, data = estAtual.data, assin = estAtual.assinatura;
       aplicarPessoaEstatuto(r);
@@ -18473,6 +18491,7 @@
               </small>
               ${botoesFormHistorico(r)}
               ${mostrarContextoOcorrencia && !r.grupoOcorrenciaId ? htmlFolhasHist('individual', r.id) + htmlNotasHist('individual', r.id) + htmlEstatutosHist('individual', r.id) : ''}
+              ${r.grupoOcorrenciaId ? htmlEstatutosHist('grupo', r.grupoOcorrenciaId, e => e.pessoaId === r.id, true) : ''}
             </div>
             <div class="card-actions-bar" onclick="event.stopPropagation()">
               <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT" onclick="abrirModalDocumento('individual', ${r.id})">
@@ -18718,7 +18737,7 @@
                 ${marcaApagar(b.membros[0].id)}
                 ${htmlFolhasHist('grupo', b.grupoId)}
                 ${htmlNotasHist('grupo', b.grupoId)}
-                ${htmlEstatutosHist('grupo', b.grupoId)}
+                ${htmlEstatutosHist('grupo', b.grupoId, e => !b.membros.some(m => m.id === e.pessoaId))}
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -21427,7 +21446,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 131;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 132;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
