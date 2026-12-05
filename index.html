@@ -2367,7 +2367,7 @@
   </div>
   <div id="menuMaisBg" class="menu-mais-bg" onclick="if (event.target === this) fecharMenuMais()">
     <div class="menu-mais" id="menuMais">
-      <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">🧰 Ferramentas</button>
+      <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
       <button type="button" id="menuMaisDef" onclick="fecharMenuMais(); abrirAbaComMemoria('definicoes')">⚙️ Definições</button>
     </div>
   </div>
@@ -3564,23 +3564,9 @@
   </div>
 
   <div id="panelFerramentas" class="panel">
-    <div class="card collapsible-card" id="boxFerrFolhas">
-      <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrFolhas')">
-        <div class="card-title" style="margin:0;">📷 Folhas de suporte fotográfico</div>
-        <span class="collapse-arrow">▸</span>
-      </div>
-      <div class="collapse-body">
-        <div class="admin-sub" style="margin-bottom:10px;">Fotografias numa folha A4 com o cabeçalho da esquadra, NUIPC / NPP e "Fig. N". Gera PDF para partilhar ou imprimir. Fica guardado só neste telemóvel, protegido.</div>
-        <button type="button" class="btn btn-primary" onclick="novaFolha()">➕ Nova folha de suporte</button>
-        <div id="listaFolhas" style="margin-top:12px;"></div>
-      </div>
-    </div>
-
-
-
-    <div class="card collapsible-card" id="boxFerrContactos">
+    <div class="card collapsible-card open" id="boxFerrContactos">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxFerrContactos')">
-        <div class="card-title" style="margin:0;">📇 Contactos</div>
+        <div class="card-title" style="margin:0;">📇 Contactos úteis</div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
@@ -4756,8 +4742,8 @@
       </div>
       <div class="rvd-acoes">
         <button type="button" id="btnRvdGravar" class="btn btn-primary btn-sm" style="background:#0f766e; border-color:#0f766e;" onclick="gravarRvd()">💾 Gravar</button>
-        <button type="button" class="btn btn-neutral btn-sm" onclick="pdfRvdModal('share')">📤 PDF</button>
-        <button type="button" class="btn btn-neutral btn-sm" onclick="pdfRvdModal('download')">⬇️ PDF</button>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="pdfRvdModal('share')">📤 Partilhar</button>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="pdfRvdModal('download')">📄 Gerar PDF</button>
       </div>
       <button type="button" id="btnRvdAssociar" class="btn btn-neutral btn-sm" style="margin-top:6px; display:none;" onclick="associarRvd()">🔗 Associar a uma vítima registada</button>
       <div class="rvd-acoes2">
@@ -12349,7 +12335,7 @@
       try { dist = lerGeo('mor', 'distrito'); conc = lerGeo('mor', 'concelho'); } catch (_) {}
       if (!conc) return '<div style="margin-top:6px;">📇 Preencha o distrito e o concelho da morada de residência para ver aqui o contacto da CPCJ.</div>';
       const l = cpcjDoConcelho(dist, conc);
-      if (!l.length) return `<div style="margin-top:6px;">📇 Não encontrámos a CPCJ de ${escaparHtml(conc)}. Procure em Ferramentas › Contactos › CPCJ.</div>`;
+      if (!l.length) return `<div style="margin-top:6px;">📇 Não encontrámos a CPCJ de ${escaparHtml(conc)}. Procure em Mais › Contactos úteis › CPCJ.</div>`;
       return avisoVarias(l) + l.map(c => htmlCpcj(c)).join('');
     }
     function montarCartoesForm() {
@@ -15718,7 +15704,7 @@
           ${campoRvd('Outros registos', inputRvd('outrosReg', a.outrosReg, ''), '', true)}
         </div>
         <div class="rvd-sec"><div class="rvd-sec-tit">🙍 Vítima</div>
-          ${vits.length ? `<div class="rvd-dica">Puxar de uma vítima registada: ${vits.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('vit', ${x.id})">${escaparHtml(x.nome || '(sem nome)')}</button>`).join(' ')}</div>` : ''}
+          ${vits.length && !(rvdAlvo && rvdAlvo.tipo === 'solta') ? `<div class="rvd-dica">Puxar de uma vítima registada: ${vits.map(x => `<button type="button" class="rvd-chip" onclick="puxarPessoaRvd('vit', ${x.id})">${escaparHtml(x.nome || '(sem nome)')}</button>`).join(' ')}</div>` : ''}
           ${temPessoaRvd(a.vit) ? `<button type="button" class="rvd-chip rvd-chip-limpar" onclick="limparPessoaRvd('vit')">🗑️ Limpar dados da vítima</button>` : ''}
           ${blocoPessoaRvd('vit')}
           ${campoRvd('Relação da vítima com a pessoa denunciada <span class="rvd-opc">(a vítima é … da pessoa denunciada)</span>', botoesRvd('vit.rel', RVD_RELACOES, a.vit.rel) + (a.vit.rel === 'Outra' ? inputRvd('vit.relOutra', a.vit.relOutra, 'Qual? (ex.: Irmã/o)') : ''), 'vit.rel')}
@@ -18123,7 +18109,7 @@
         mostrarAvisoCentral(comp ? '🧾' : '⚖️', comp ? 'Comprovativo gravado' : (dados.especial ? 'Estatuto de vítima especialmente vulnerável gravado' : 'Estatuto de vítima gravado'), [
           dados.v.nome ? `Associado a ${dados.v.nome}` : '',
           dados.ocorrencia ? `Ocorrência: ${dados.ocorrencia.titulo || dados.ocorrencia.desc}` : (dados.pendente ? 'Ainda falta gravar a identificação: o estatuto fica associado à ocorrência quando tocar em "Gravar Identificação".' : 'Sem ocorrência associada.'),
-          dados.ocorrencia ? 'Pode consultá-lo no separador Histórico (na ocorrência) e em Ferramentas → Estatuto de Vítima.' : 'Até lá, pode consultá-lo em Ferramentas → Estatuto de Vítima. Depois de gravar, aparece também no Histórico.'
+          dados.ocorrencia ? 'Pode consultá-lo no separador Histórico (na ocorrência) e em 📋 Fichas → Estatuto de Vítima.' : 'Até lá, pode consultá-lo em 📋 Fichas → Estatuto de Vítima. Depois de gravar, aparece também no Histórico.'
         ], { ms: 4000 });
       }
       if (fechar) { fecharEditorEstatuto(true); abrirAba(estVoltarPara); }
@@ -25217,7 +25203,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 178;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 179;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
