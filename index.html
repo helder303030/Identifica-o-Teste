@@ -4241,7 +4241,7 @@
     </div>
   </div>
 
-  <div id="modalEstatuto" class="modal-bg" style="z-index:7000;">
+  <div id="modalEstatuto" class="modal-bg" style="z-index:7000;" oninput="corCamposEst()" onchange="corCamposEst()">
     <div class="modal-card folha-editor">
       <div class="folha-topo">
         <h3 id="estTituloModal" style="margin:0; flex:1;">⚖️ Estatuto de Vítima</h3>
@@ -4498,12 +4498,12 @@
   </div>
 
   <div id="toast" class="toast">OK</div>
-  <div id="avisoCentral" class="aviso-central" onclick="fecharAvisoCentral()" role="alert" aria-live="assertive">
+  <div id="avisoCentral" class="aviso-central" role="alert" aria-live="assertive">
     <div class="aviso-central-card">
       <div id="avisoCentralIcone" class="aviso-central-icone">✅</div>
       <div id="avisoCentralTitulo" class="aviso-central-titulo"></div>
       <div id="avisoCentralTexto" class="aviso-central-texto"></div>
-      <button type="button" class="btn btn-primary btn-sm" style="width:auto; margin-top:10px; padding:8px 26px;">OK</button>
+      <button type="button" class="btn btn-primary" style="width:auto; margin-top:14px; padding:10px 40px; font-size:1rem;" onclick="fecharAvisoCentral()">OK</button>
     </div>
   </div>
 
@@ -13681,8 +13681,7 @@
       card.classList.toggle('aviso-erro', opc.tipo === 'erro');
       card.classList.toggle('aviso-info', opc.tipo === 'info');
       el2.classList.add('open');
-      clearTimeout(avisoCentralTimer);
-      avisoCentralTimer = setTimeout(fecharAvisoCentral, opc.ms || 3500);
+      clearTimeout(avisoCentralTimer);   // fica aberto até tocar em OK
     }
     function fecharAvisoCentral() { clearTimeout(avisoCentralTimer); const e = document.getElementById('avisoCentral'); if (e) e.classList.remove('open'); }
     function textoFichasRegisto(d) {
@@ -14367,7 +14366,6 @@
       document.getElementById('estSecVitima').textContent = comp ? '2. Dados da pessoa a quem foi atribuído o estatuto' : '2. Dados da vítima / lesado';
       document.getElementById('estSecAut').textContent = comp ? '1. Processo e autoridade' : '1. Processo e autoridade';
       preencherSelOutro('estRelacaoSel', 'estRelacao', RELACOES_SUSPEITO, e.v.relacao || '');
-      corRelacaoEst();
       preencherSelOutro('estCrimeEvSel', 'estCrimeEv', CRIMES_EV, e.crimeEv || '');
       preencherSelOutro('estSituacaoSel', 'estSituacao', SITUACOES_EV, e.situacaoEv || '', '— Nenhuma —');
       preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, e.crime || '');
@@ -14380,6 +14378,7 @@
       mostrarAssinaturaEstatuto();
       mostrarDicaEspecial();
       mostrarCamposEv();
+      corCamposEst();
       document.getElementById('modalEstatuto').classList.add('open');
       const corpo = document.querySelector('#modalEstatuto .folha-corpo');
       corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
@@ -14413,10 +14412,15 @@
       d.textContent = ok ? 'Escolhido pelo título da ocorrência — confirme.' : '';
       d.style.display = ok ? '' : 'none';
     }
-    function corRelacaoEst() {
-      const v = lerSelOutro('estRelacaoSel', 'estRelacao');
-      ['estRelacaoSel', 'estRelacao'].forEach(id => { const e = document.getElementById(id); e.classList.toggle('is-empty', !v); e.classList.toggle('is-filled', !!v); });
+    // Campos que vão para o documento: vermelho se vazios, verde se preenchidos (o email e a legislação são opcionais)
+    const CAMPOS_COR_EST = ['estNome', 'estNasc', 'estMorada', 'estTel', 'estDoc', 'estNif', 'estNiss', 'estNuipc', 'estData', 'estAutoridade', 'estAgente', 'estAutTel', 'estSubunidade'];
+    const SELS_COR_EST = [['estRelacaoSel', 'estRelacao'], ['estCrimeSel', 'estCrime'], ['estCrimeEvSel', 'estCrimeEv'], ['estSituacaoSel', 'estSituacao']];
+    function corEl(e, cheio) { if (!e) return; e.classList.add('req-state'); e.classList.toggle('is-empty', !cheio); e.classList.toggle('is-filled', !!cheio); }
+    function corCamposEst() {
+      CAMPOS_COR_EST.forEach(id => { const e = document.getElementById(id); corEl(e, e && String(e.value || '').trim()); });
+      SELS_COR_EST.forEach(([s1, i1]) => { const v = lerSelOutro(s1, i1); corEl(document.getElementById(s1), v); corEl(document.getElementById(i1), v); });
     }
+    function corRelacaoEst() { corCamposEst(); }
     function mostrarCamposEv() {
       document.getElementById('estCamposEv').style.display = document.getElementById('estEspecial').checked ? '' : 'none';
     }
@@ -14473,7 +14477,7 @@
         estAtual.crime = ''; estAtual.tituloOc = o.titulo || ''; aplicarSugestaoCrime(o.titulo);
         if (estAtual.crime) { preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, estAtual.crime); mostrarDicaCrime(); }
       }
-      mostrarAssocEstatuto(); mostrarDicaEspecial();
+      mostrarAssocEstatuto(); mostrarDicaEspecial(); corCamposEst();
       mostrarToast('Estatuto associado à ocorrência.');
     }
     function desassociarEstatuto() {
@@ -14518,6 +14522,7 @@
       const a = autoridadeDosDadosProf();
       CAMPOS_EST_A.forEach(([id, k]) => { document.getElementById(id).value = a[k] || ''; });
       if (estAtual) { if (!estAtual.aut) estAtual.aut = {}; estAtual.aut.posto = a.posto; }
+      corCamposEst();
       mostrarToast('Dados da autoridade repostos das Definições.');
     }
 
@@ -21338,7 +21343,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 126;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 127;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
