@@ -4436,6 +4436,14 @@
         <div class="admin-sub">Código para abrir o ficheiro:</div>
         <div id="envColCodigo" style="font-size:1.9rem; font-weight:900; letter-spacing:3px; color:#0f172a; margin:6px 0; font-family:monospace;">…</div>
         <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="copiarCodigoEnvio()">📋 Copiar código</button>
+        <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; font-size:0.85rem; font-weight:700; color:#334155;">
+          ⏱️ Válido durante
+          <select id="envColValidade" onchange="prepararFicheiroEnvio()" style="width:auto; padding:4px 8px;">
+            <option value="10">10 minutos</option>
+            <option value="30" selected>30 minutos</option>
+            <option value="60">1 hora</option>
+          </select>
+        </div>
         <div id="envColFichEstado" class="admin-sub" style="margin:8px 0;"></div>
         <button type="button" class="btn btn-primary" onclick="partilharFicheiroEnvio('share')">📤 Enviar ficheiro (Partilha rápida, WhatsApp, email…)</button>
         <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="partilharFicheiroEnvio('download')">⬇️ Guardar ficheiro</button>
@@ -14245,6 +14253,7 @@
       const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normCodigo(codigo)), 'PBKDF2', false, ['deriveKey']);
       return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     }
+    var envioExp = 0, recebidoPorFicheiro = false;
     async function prepararFicheiroEnvio() {
       document.getElementById('envColEscolha').style.display = 'none';
       document.getElementById('envColFich').style.display = '';
@@ -14253,13 +14262,17 @@
       try {
         envioCodigo = gerarCodigoEnvio();
         const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 210000;
+        const min = parseInt((document.getElementById('envColValidade') || {}).value, 10) || 30;
+        const exp = Date.now() + min * 60000;
         const c = await comprimirTexto(JSON.stringify(pacoteEnvio));
         const chave = await chaveDoCodigo(envioCodigo, salt, iter);
-        const cif = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, c.b));
-        const corpo = JSON.stringify({ app: 'SIP', tipo: 'partilha-cifrada', v: 1, z: c.z, iter, salt: b64urlDeBytes(salt), iv: b64urlDeBytes(iv), dados: b64urlDeBytes(cif) });
+        // A validade vai "colada" à cifra: se alguém a alterar no ficheiro, deixa de abrir
+        const cif = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode('SIP-exp:' + exp) }, chave, c.b));
+        const corpo = JSON.stringify({ app: 'SIP', tipo: 'partilha-cifrada', v: 2, exp, z: c.z, iter, salt: b64urlDeBytes(salt), iv: b64urlDeBytes(iv), dados: b64urlDeBytes(cif) });
+        envioExp = exp;
         envioFicheiro = new Blob([corpo], { type: 'text/plain' });
         document.getElementById('envColCodigo').textContent = envioCodigo;
-        document.getElementById('envColFichEstado').textContent = `Ficheiro pronto (${Math.max(1, Math.round(envioFicheiro.size / 1024))} KB). Envie-o e diga o código ao colega (de viva voz ou noutra mensagem).`;
+        document.getElementById('envColFichEstado').textContent = `Ficheiro pronto (${Math.max(1, Math.round(envioFicheiro.size / 1024))} KB). Só abre até às ${new Date(exp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Envie-o e diga o código ao colega (de viva voz ou noutra mensagem).`;
       } catch (e) { console.warn(e); document.getElementById('envColFichEstado').textContent = 'Não foi possível preparar o ficheiro.'; }
     }
     function nomeFicheiroEnvio() { const d = new Date(); return `SIP-envio-${d.toISOString().slice(0, 10)}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.txt`; }
@@ -14298,12 +14311,19 @@
       if (!o) return;
       const cod = document.getElementById('recColCodigo').value;
       if (normCodigo(cod).length < 9) { document.getElementById('recColEstado').textContent = '⚠️ O código tem 9 letras/números (ex.: K7P-4QX-2MD).'; return; }
+      if (!o.exp || Date.now() > o.exp) {
+        document.getElementById('recColEstado').textContent = o.exp
+          ? `⌛ Este envio expirou às ${new Date(o.exp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}${new Date(o.exp).toDateString() !== new Date().toDateString() ? ' de ' + new Date(o.exp).toLocaleDateString('pt-PT') : ''}. Peça ao colega para enviar outra vez e apague este ficheiro.`
+          : '⌛ Este ficheiro é de uma versão antiga e já não pode ser aberto. Peça ao colega para enviar outra vez.';
+        return;
+      }
       document.getElementById('recColEstado').textContent = '🔓 A abrir…';
       try {
         const chave = await chaveDoCodigo(cod, bytesDeB64url(o.salt), o.iter || 210000);
-        const dec = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesDeB64url(o.iv) }, chave, bytesDeB64url(o.dados)));
+        const dec = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesDeB64url(o.iv), additionalData: new TextEncoder().encode('SIP-exp:' + o.exp) }, chave, bytesDeB64url(o.dados)));
         const p = JSON.parse(await descomprimirTexto(dec, o.z));
         fecharReceberColega();
+        recebidoPorFicheiro = true;
         mostrarRecebido(p);
       } catch (e) { console.warn(e); document.getElementById('recColEstado').textContent = '⚠️ Código errado (ou ficheiro danificado). Confirme com o colega.'; }
     }
@@ -14345,6 +14365,7 @@
       const c = document.getElementById('recColCamara'); if (c) c.style.display = 'none';
     }
     async function tratarTextoQr(txt) {
+      recebidoPorFicheiro = false;
       try {
         const z = txt[4] === 'Z';
         const p = JSON.parse(await descomprimirTexto(bytesDeB64url(txt.slice(6)), z));
@@ -14433,8 +14454,10 @@
         novos.length ? `${novos.length} registo(s) novo(s).` : '',
         nFolhas ? `${nFolhas} folha(s) de suporte.` : '',
         ignorados.length ? `Já existia(m) nesta ocorrência (não repetido): ${ignorados.join(', ')}.` : '',
-        ...resumoOcorrencia(grupo)
+        ...resumoOcorrencia(grupo),
+        ...(recebidoPorFicheiro ? ['', '🗑️ Já está guardado na sua app. Apague agora o ficheiro recebido (WhatsApp, email ou Transferências).'] : [])
       ]);
+      recebidoPorFicheiro = false;
     }
 
     // ==================== LER MATRÍCULA COM A CÂMARA ====================
@@ -23146,7 +23169,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 156;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 157;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
