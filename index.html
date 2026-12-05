@@ -19003,6 +19003,10 @@
       return [...card.querySelectorAll('input, select, textarea')].some(e => controloRelevante(e, card) && controloPreenchido(e));
     }
     function atualizarCaixotes() {
+      const pp = document.getElementById('panelProfissionais');
+      if (pp && pp.classList.contains('active')) pp.querySelectorAll('.btn-limpar-card').forEach(b => {
+        const card = b.closest('.card'); b.classList.toggle('tem-lixo', !!card && quadroTemDados(card));
+      });
       const painel = document.getElementById('panelRegisto');
       if (!painel || !painel.classList.contains('active')) return;
       let algum = false;
@@ -19048,6 +19052,7 @@
         const tipo = typeof tipoIntervenienteAtual !== 'undefined' ? tipoIntervenienteAtual : '';
         if (tipo === 'animal') n = 'Animal'; else if (tipo === 'entidade') n = 'Empresa / Entidade';
       }
+      if (card.classList.contains('sec-prof') && card.closest('#panelProfissionais')) n = 'Dados do profissional';
       return n || 'este quadro';
     }
     function pedirLimparQuadro(ev, card) {
@@ -19055,7 +19060,30 @@
       const n = nomeQuadro(card);
       abrirModalConfirmar('Limpar ' + n, 'Todos os campos de "' + n + '" vão ficar vazios.', 'Limpar', () => limparQuadro(card));
     }
+    // Profissionais: limpa só o quadro escolhido (a associação à ocorrência mantém-se)
+    function limparQuadroProf(card) {
+      const ids = ['profEntidade', 'profNome', 'profIdentNum', 'profViatura', 'profNumElementos', 'profHoraChegadaLocal', 'profHoraContactoVitima', 'profVitimaNome', 'profEpisodio', 'profHoraEntrada', 'profObservacoes', 'danosProfDetalhe'];
+      ids.forEach(x => { const e = card.querySelector('#' + x); if (e) e.value = ''; });
+      if (card.querySelector('#profCategoriaSelect')) {
+        popularLista('profCategoriaSelect', cfg.profCategorias, 'Outro', 'profCategorias');
+        voltarListaProfCategoria();
+        voltarListaSimples('profPostoSelect', 'profPostoManual', 'wrapProfPosto', 'manWrapProfPosto');
+        renderizarContactosProf(['']);
+        escolherDanosProf('NAO');
+      }
+      if (card.querySelector('#profHospitalSelect')) {
+        profVitimaLigadaId = null;
+        const info = document.getElementById('profVitimaLigadaInfo'); if (info) info.textContent = '';
+        escolherRecusaTransporte('NAO');
+        popularDistritosHospitais();
+        voltarListaSimples('profHospitalSelect', 'profHospitalManual', 'wrapProfHospital', 'manWrapProfHospital');
+      }
+      const alvo = card.querySelector('input, textarea, select'); if (alvo) alvo.dispatchEvent(new Event('input', { bubbles: true }));
+      try { avaliarCoresProfissionais(); } catch (_) {}
+      mostrarToast('🗑️ ' + nomeQuadro(card) + ' limpo.'); atualizarCaixotes();
+    }
     function limparQuadro(card) {
+      if (card.closest('#panelProfissionais')) return limparQuadroProf(card);
       const id = x => card.querySelector('#' + x);
       const tipo = typeof tipoIntervenienteAtual !== 'undefined' ? tipoIntervenienteAtual : 'pessoa';
       // Só os campos visíveis do tipo escolhido (pessoa / empresa / animal), para não mexer nos escondidos
@@ -19104,7 +19132,7 @@
       mostrarToast('🗑️ ' + nomeQuadro(card) + ' limpo.'); atualizarCaixotes();
     }
     document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('#panelRegisto .card').forEach(card => {
+      document.querySelectorAll('#panelRegisto .card, #panelProfissionais > .card.sec-prof, #panelProfissionais > .card.sec-hosp, #panelProfissionais > .card.sec-obs').forEach(card => {
         if (!card.querySelector('input:not([type=hidden]):not([type=file]), select, textarea')) return;
         const cab = card.querySelector(':scope > .collapse-header > .card-title') || card.querySelector(':scope > .card-title');
         if (!cab || cab.querySelector('.btn-limpar-card')) return;
@@ -24903,7 +24931,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 170;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 171;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
