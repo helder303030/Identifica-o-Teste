@@ -564,6 +564,7 @@
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
+    .est-oc-item.feito { border-color: #86efac !important; background: #f0fdf4 !important; }
     .est-ev { margin-top: 8px; border: 1px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 10px; }
     .est-hc { text-align: center; font-weight: 700; margin: 14px 0 6px; } .est-hc span { background: #d9d9d9; padding: 1px 4px; }
     /* Estatuto de vítima */
@@ -4319,6 +4320,15 @@
         <button type="button" class="btn btn-neutral" onclick="pdfEstatuto(null, 'share')">📤 Partilhar</button>
         <button type="button" class="btn btn-accent" onclick="pdfEstatuto(null, 'download')">📄 Gerar PDF</button>
       </div>
+    </div>
+  </div>
+
+  <div id="modalEstOc" class="modal-bg" style="z-index:7300;" onclick="fecharEscolhaEstOc()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#5b21b6;">⚖️ De quem é o estatuto de vítima?</h3>
+      <div id="estOcResumo" class="admin-sub" style="margin-bottom:10px;"></div>
+      <div id="estOcLista" style="max-height:340px; overflow-y:auto;"></div>
+      <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharEscolhaEstOc()">Fechar</button>
     </div>
   </div>
 
@@ -11535,7 +11545,10 @@
     function atualizarCartoesForm() {
       atualizarAvisoCPCJ();
       const bEst = document.getElementById('btnEstatutoForm');
-      if (bEst) bEst.style.display = tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value) ? '' : 'none';
+      if (bEst) {
+        const outrosVit = grupoOcorrenciaAtual && registos.some(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && (x.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(x.qualidade));
+        bEst.style.display = (tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value)) || outrosVit ? '' : 'none';
+      }
       if (!document.getElementById('cardForm_lte')) return;
       const pessoa = tipoIntervenienteAtual === 'pessoa';
       const dados = dadosFormAtual();
@@ -12506,8 +12519,10 @@
     // ---------- editor ----------
     let folhaVoltarPara = 'ferramentas';
     function separadorAtualFolha() {
-      const ph = document.getElementById('panelHistorico');
-      return ph && ph.classList.contains('active') ? 'historico' : 'ferramentas';
+      const ph = document.getElementById('panelHistorico'), pr = document.getElementById('panelRegisto');
+      if (ph && ph.classList.contains('active')) return 'historico';
+      if (pr && pr.classList.contains('active')) return 'registo';
+      return 'ferramentas';
     }
     function novaFolha(ocChave) {
       folhaVoltarPara = separadorAtualFolha();
@@ -14281,10 +14296,31 @@
       mostrarEditorEstatuto();
     }
     // A partir do formulário do Registo (a pessoa que está a ser registada)
+    // Botão do Registo: se a ocorrência já tem outras vítimas / lesados gravados, pergunta de quem é o estatuto
     async function estatutoDoFormulario() {
       let d;
       try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; }
       await carregarEstatutos();
+      const grupo = grupoOcorrenciaAtual || (idEmEdicao && (registos.find(x => x.id === idEmEdicao) || {}).grupoOcorrenciaId);
+      const outros = grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao && x.tipoRegisto !== 'profissional'
+        && (x.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(x.qualidade)) : [];
+      if (!outros.length) return estatutoDaPessoaDoFormulario(d);
+      const linhas = [];
+      if (d.nome && QUALIDADES_ESTATUTO.includes(d.qualidade)) {
+        const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
+        linhas.push({ acao: 'estatutoDaPessoaDoFormulario(null)', nome: d.nome, sub: `${d.qualidade} · a preencher agora (ainda não gravada)`, feito: !!ja });
+      }
+      outros.slice().reverse().forEach(x => linhas.push({ acao: `novoEstatutoDeRegisto(${x.id})`, nome: x.nome || '(sem nome)', sub: `${x.qualidade} · já gravada`, feito: !!estatutoExistente('estatuto', x.id) }));
+      if (linhas.length === 1) { const id = outros[0].id; return novoEstatutoDeRegisto(id); }
+      document.getElementById('estOcLista').innerHTML = linhas.map(l =>
+        `<button type="button" class="form-existente est-oc-item${l.feito ? ' feito' : ''}" onclick="fecharEscolhaEstOc(); ${l.acao}">${l.feito ? '✅ ' : '⚖️ '}${escaparHtml(l.nome)}<small>${escaparHtml(l.sub)} · ${l.feito ? 'estatuto já feito (toque para ver / editar)' : 'sem estatuto'}</small></button>`).join('');
+      const feitos = linhas.filter(l => l.feito).length;
+      document.getElementById('estOcResumo').textContent = `${feitos} de ${linhas.length} vítima(s) / lesado(s) desta ocorrência já têm estatuto.`;
+      document.getElementById('modalEstOc').classList.add('open');
+    }
+    function fecharEscolhaEstOc() { document.getElementById('modalEstOc').classList.remove('open'); }
+    async function estatutoDaPessoaDoFormulario(d) {
+      if (!d) { try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; } }
       const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
       if (ja) { estVoltarPara = 'registo'; estAtual = JSON.parse(JSON.stringify(ja)); mostrarEditorEstatuto(); avisarJaTemEstatuto(ja); return; }
       estVoltarPara = 'registo';
@@ -18011,11 +18047,11 @@
         ${membros.filter(m => m.tipoRegisto !== 'profissional' && (m.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(m.qualidade)).map(m => `
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id})">
           ${SVG_ICONS.edit}
-          <span>⚖️ Estatuto de Vítima — ${escaparHtml(m.nome || 'sem nome')}</span>
+          <span>${estatutoExistente('estatuto', m.id) ? '✅' : '⚖️'} Estatuto de Vítima — ${escaparHtml(m.nome || 'sem nome')}${estatutoExistente('estatuto', m.id) ? ' (já feito)' : ''}</span>
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${m.id}, 'comprovativo')">
           ${SVG_ICONS.edit}
-          <span>🧾 Comprovativo — ${escaparHtml(m.nome || 'sem nome')}</span>
+          <span>${estatutoExistente('comprovativo', m.id) ? '✅' : '🧾'} Comprovativo — ${escaparHtml(m.nome || 'sem nome')}${estatutoExistente('comprovativo', m.id) ? ' (já feito)' : ''}</span>
         </button>`).join('')}
         <button type="button" class="sheet-item item-danger" onclick="fecharSheetMaisAcoes(); iniciarExclusaoGrupo('${grupoId}')">
           ${SVG_ICONS.trash}
@@ -21344,7 +21380,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 129;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 130;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
