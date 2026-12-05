@@ -328,7 +328,7 @@
     .sec-foto-linha { margin: 4px 2px 14px; }
     .assoc-linha { display: flex; align-items: center; gap: 6px; }
     .assoc-btn.assoc-piscar { --form-vivo: var(--assoc-borda); animation: formPiscar 1.1s ease-in-out infinite; }
-    .btn-assoc-prof { display: block; width: 100% !important; margin-top: 6px !important; padding: 9px !important; font-size: 0.85rem !important; font-weight: 800; background: var(--card) !important; color: #b91c1c !important; border: 1.5px solid #fca5a5 !important; }
+    .btn.assoc-btn.btn-assoc-prof { display: block; width: auto !important; margin: 16px auto 4px !important; padding: 9px 16px !important; font-size: 0.85rem !important; font-weight: 800; background: var(--card) !important; color: #b91c1c !important; border: 1.5px solid #fca5a5 !important; }
     .btn-act-form { --form-cor:#b45309; --form-vivo:#d97706; }
     .btn-act-form.feito { animation: none; background: #fffbeb !important; color: #92400e !important; border: 1.5px solid #fcd34d; box-shadow: none; }
     .act-sec { border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px 4px; margin-bottom: 10px; background: #fffdf5; }
@@ -339,6 +339,7 @@
     .act-falta input:not([type=radio]):not([type=checkbox]), .act-falta textarea, .act-falta select { border-color: #dc2626 !important; background: #fef2f2 !important; }
     .act-falta > label, .act-falta .act-sec-lbl { color: #b91c1c !important; }
     .act-ok input:not([type=radio]):not([type=checkbox]), .act-ok textarea, .act-ok select { border-color: #16a34a !important; }
+    .act-falta .act-ops { outline: 2px solid #dc2626; outline-offset: 3px; border-radius: 8px; background: #fef2f2; }
     .act-sec-lbl { font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .act-nota { font-size: 0.78rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
     .assoc-linha-titulo { font-weight: 800; font-size: 0.82rem; color: #334155; white-space: nowrap; }
@@ -2413,6 +2414,7 @@
           <option value="Usufrutuário">Usufrutuário</option>
           <option value="Tutor">Tutor</option>
           <option value="Proprietário">Proprietário</option>
+          <option value="Interveniente Envolvido">Interveniente Envolvido</option>
           <option value="Outro">Outro</option>
         </select>
         </div>
@@ -5212,7 +5214,7 @@
 
     const TIPOS_ASSOC_ANIMAL_PADRAO = [
       'Animal Furtado', 'Animal Perdido', 'Animal Encontrado / Errante', 'Maus-tratos', 'Abandono',
-      'Mordedura / Agressão a pessoa', 'Mordedura / Agressão entre animais', 'Apreensão', 'Animal Envolvido em Acidente', 'Atropelamento', 'Animal Morto',
+      'Mordedura / Agressão a pessoa', 'Mordedura / Agressão entre animais', 'Apreensão', 'Animal Envolvido', 'Animal Envolvido em Acidente', 'Atropelamento', 'Animal Morto',
       'Animal Perigoso sem Licença / Seguro', 'Falta de Registo / Microchip'
     ];
     // Espécies de companhia mais comuns em Portugal
@@ -8664,7 +8666,7 @@
       if (ent && campoNif.parentElement !== lugar) lugar.appendChild(campoNif);
       if (!ent && campoNif.parentElement === lugar && casaPessoa) casaPessoa.parentElement.insertBefore(campoNif, casaPessoa);
       const qual = document.getElementById('qualidade');
-      if (ent && !qual.value) { definirQualidade('Lesado/Ofendido'); if (typeof guardarContexto === 'function') guardarContexto(); }
+      if (ent && !qual.value) { definirQualidade(typeof eAcidenteTrabalho === 'function' && eAcidenteTrabalho(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco')) ? 'Interveniente Envolvido' : 'Lesado/Ofendido'); if (typeof guardarContexto === 'function') guardarContexto(); }
       atualizarResumoAssociacaoEnt();
       validarNIF();
       avaliarCoresObrigatorios();
@@ -11705,8 +11707,9 @@
       atualizarAvisoCPCJ();
       const bEst = document.getElementById('btnEstatutoForm');
       if (bEst) {
-        const outrosVit = grupoOcorrenciaAtual && registos.some(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && (x.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(x.qualidade));
-        bEst.style.display = (tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value)) || outrosVit ? '' : 'none';
+        const semCrime = eAcidenteTrabalho(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'));
+        const outrosVit = grupoOcorrenciaAtual && registos.some(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && podeTerEstatuto(x));
+        bEst.style.display = !semCrime && ((tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value)) || outrosVit) ? '' : 'none';
       }
       try { atualizarBotoesAct(); } catch (e) { console.warn(e); }
       if (!document.getElementById('cardForm_lte')) return;
@@ -14047,58 +14050,57 @@
       ['Destinatário — serviço da ACT do local do acidente', [
         { k: 'centro', l: 'Centro local da ACT', t: 'centro', req: true },
         { k: 'centroMorada', l: 'Morada do centro', t: 'text', req: true },
-        { k: 'centroCP', l: 'Código postal e localidade', t: 'text', meio: true },
+        { k: 'centroCP', l: 'Código postal e localidade', t: 'text', req: true, meio: true, ph: 'Ex.: 1600-035 Lisboa' },
         { k: 'centroEmail', l: 'Email (para enviar)', t: 'email', meio: true }]],
       ['Comunicação', [
         { k: 'ref', l: 'Ref.ª', t: 'text', meio: true },
-        { k: 'gravidade', l: 'Assunto — acidente', t: 'radio', o: ['Mortal', 'Grave'], req: true },
+        { k: 'gravidade', l: 'Assunto — acidente', t: 'radio', o: ['Mortal', 'Grave'] },
         { k: 'data', l: 'Data do acidente', t: 'date', req: true, meio: true },
         { k: 'hora', l: 'Hora', t: 'time', req: true, meio: true },
         { k: 'localTipo', l: 'Local do acidente', t: 'radio', o: ACT_LOCAIS, req: true },
-        { k: 'viagemDe', l: 'Em viagem: de (local)', t: 'text', meio: true, se: a => a.localTipo === ACT_LOCAIS[2] },
-        { k: 'viagemPara', l: 'para (local)', t: 'text', meio: true, se: a => a.localTipo === ACT_LOCAIS[2] }]],
+        { k: 'viagemDe', l: 'Em viagem: de (local)', t: 'text', req: true, meio: true, se: a => a.localTipo === ACT_LOCAIS[2] },
+        { k: 'viagemPara', l: 'para (local)', t: 'text', req: true, meio: true, se: a => a.localTipo === ACT_LOCAIS[2] }]],
       ['Identificação do participante', [
         { k: 'participante', l: 'Participante', t: 'radio', o: ACT_PARTICIPANTES, req: true },
-        { k: 'participanteEsp', l: 'Especifique (ex.: empresa de trabalho temporário, empresa utilizadora…)', t: 'text', se: a => a.participante === 'Outro' }]],
+        { k: 'participanteEsp', l: 'Especifique', t: 'text', req: true, ph: 'Ex.: empresa de trabalho temporário, empresa utilizadora…' }]],
       ['Empresa', [
         { k: 'empDenom', l: 'Denominação social', t: 'text', req: true },
         { k: 'empSede', l: 'Endereço da sede', t: 'text', req: true },
-        { k: 'empCae', l: 'CAE', t: 'text', meio: true },
+        { k: 'empCae', l: 'CAE', t: 'text', req: true, meio: true },
         { k: 'empNif', l: 'NIF', t: 'text', req: true, meio: true },
-        { k: 'empContacto', l: 'Nome de contacto', t: 'text' },
-        { k: 'empCP', l: 'Código postal', t: 'text', meio: true },
-        { k: 'empLocalidade', l: 'Localidade', t: 'text', meio: true },
-        { k: 'empConcelho', l: 'Concelho', t: 'text', meio: true },
-        { k: 'empTel', l: 'Telefone', t: 'text', meio: true },
+        { k: 'empContacto', l: 'Nome de contacto', t: 'text', req: true, ph: 'Ex.: nome do proprietário da empresa' },
+        { k: 'empCP', l: 'Código postal e localidade', t: 'text', req: true, meio: true, ph: 'Ex.: 2650-294 Amadora' },
+        { k: 'empLocalidade', l: 'Localidade', t: 'text', req: true, meio: true },
+        { k: 'empConcelho', l: 'Concelho', t: 'text', req: true, meio: true },
+        { k: 'empTel', l: 'Telefone', t: 'text', req: true, meio: true },
         { k: 'empFax', l: 'Fax', t: 'text', meio: true },
         { k: 'empEmail', l: 'Correio eletrónico', t: 'email', meio: true },
-        { k: 'ltLocal', l: 'Local de trabalho', t: 'text' },
-        { k: 'ltCP', l: 'Código postal', t: 'text', meio: true },
-        { k: 'ltLocalidade', l: 'Localidade', t: 'text', meio: true },
-        { k: 'ltConcelho', l: 'Concelho', t: 'text' }]],
+        { k: 'ltLocal', l: 'Local de trabalho', t: 'text', req: true },
+        { k: 'ltCP', l: 'Código postal e localidade', t: 'text', req: true, meio: true, ph: 'Ex.: 1400-232 Lisboa' },
+        { k: 'ltLocalidade', l: 'Localidade', t: 'text', req: true, meio: true },
+        { k: 'ltConcelho', l: 'Concelho', t: 'text', req: true }]],
       ['Identificação do sinistrado', [
         { k: 'sinNome', l: 'Nome', t: 'text', req: true },
         { k: 'sinMorada', l: 'Morada', t: 'text', req: true },
-        { k: 'sinCP', l: 'Código postal', t: 'text', meio: true },
-        { k: 'sinLocalidade', l: 'Localidade', t: 'text', meio: true },
-        { k: 'sinNac', l: 'Nacionalidade', t: 'text', meio: true },
+        { k: 'sinCP', l: 'Código postal e localidade', t: 'text', req: true, meio: true, ph: 'Ex.: 2825-889 Trafaria' },
+        { k: 'sinLocalidade', l: 'Localidade', t: 'text', req: true, meio: true },
+        { k: 'sinNac', l: 'Nacionalidade', t: 'text', req: true, meio: true },
         { k: 'sinProf', l: 'Profissão', t: 'text', req: true, meio: true },
         { k: 'sinSituacao', l: 'Situação profissional', t: 'radio', o: ACT_SITUACOES, req: true },
-        { k: 'sinSituacaoEsp', l: 'Especifique', t: 'text', se: a => a.sinSituacao === 'Outra situação' }]],
+        { k: 'sinSituacaoEsp', l: 'Especifique', t: 'text', req: true, se: a => a.sinSituacao === 'Outra situação' }]],
       ['Horário praticado no momento do acidente', [
         { k: 'horario', l: 'Horário', t: 'radio', o: ACT_HORARIOS, req: true },
-        { k: 'horDas', l: 'Das', t: 'time', meio: true, se: a => a.horario && a.horario !== 'Outro horário' },
-        { k: 'horAs', l: 'Às', t: 'time', meio: true, se: a => a.horario && a.horario !== 'Outro horário' },
-        { k: 'horOutro', l: 'Especifique', t: 'text', se: a => a.horario === 'Outro horário' }]],
+        { k: 'horDas', l: 'Das', t: 'time', req: true, meio: true, se: a => a.horario && a.horario !== 'Outro horário' },
+        { k: 'horAs', l: 'Às', t: 'time', req: true, meio: true, se: a => a.horario && a.horario !== 'Outro horário' },
+        { k: 'horOutro', l: 'Especifique', t: 'text', req: true, se: a => a.horario === 'Outro horário' }]],
       ['Consequências do acidente conhecidas à data da comunicação', [
         { k: 'consAusencia', l: 'Ausência do trabalho esperada de mais de 3 dias', t: 'check' },
         { k: 'consHosp', l: 'Hospitalização', t: 'check' },
-        { k: 'hospital', l: 'Denominação do hospital', t: 'text', meio: true },
-        { k: 'hospPeriodo', l: 'Período de hospitalização previsto', t: 'text', meio: true }]],
+        { k: 'hospital', l: 'Denominação do hospital', t: 'text', req: true },
+        { k: 'hospPeriodo', l: 'Período de hospitalização previsto', t: 'periodo', req: true }]],
       ['Descrição', [
-        { k: 'descricao', l: 'Breve descrição do acidente de trabalho', t: 'area', req: true },
-        { k: 'lesao', l: 'Gravidade da lesão e partes do corpo atingidas', t: 'area', req: true },
-        { k: 'anexo', l: 'Anexo: registo dos tempos de trabalho prestado pelo sinistrado nos 30 dias que antecederam o acidente', t: 'check' }]]
+        { k: 'descricao', l: 'Breve descrição do acidente de trabalho', t: 'area', req: true, ph: 'Ex.: A vítima estava a manusear uma faca…' },
+        { k: 'lesao', l: 'Gravidade da lesão e partes do corpo atingidas', t: 'area', req: true, ph: 'Ex.: Lesões profundas que atingiram 3 dedos' }]]
     ];
     const ACT_CAMPOS = ACT_SECCOES.flatMap(s => s[1]);
 
@@ -14132,7 +14134,7 @@
       if (p) {
         a.sinNome = p.nome || '';
         a.sinMorada = juntar([p.morRua, p.morPorta && p.morPorta !== 'N.º' ? p.morPorta : '', p.morAndar].filter(Boolean).join(' '), p.morFreg);
-        a.sinCP = p.morCP || '';
+        a.sinCP = [p.morCP, p.morCP ? (p.morFreg || p.morConc) : ''].filter(Boolean).join(' ');
         a.sinLocalidade = p.morConc || p.morFreg || '';
         a.sinNac = p.origemNat === 'ESTRANGEIRO' ? (p.paisNat || '') : (p.origemNat === 'PT' && (p.natConc || p.natDist || p.nome) ? 'Portuguesa' : '');
         a.sinProf = p.profissao || '';
@@ -14144,7 +14146,7 @@
       a.data = oc.dataOcorrencia || oc.dataISO || '';
       a.hora = oc.horaOcorrencia || '';
       a.ltLocal = juntar([oc.ocoRua, oc.ocoPorta && oc.ocoPorta !== 'N.º' ? oc.ocoPorta : '', oc.ocoAndar].filter(Boolean).join(' '));
-      a.ltCP = oc.ocoCP || '';
+      a.ltCP = [oc.ocoCP, oc.ocoCP ? (oc.ocoFreg || oc.ocoConc) : ''].filter(Boolean).join(' ');
       a.ltLocalidade = oc.ocoFreg || '';
       a.ltConcelho = oc.ocoConc || '';
       const c = centroActDoConcelho(oc.ocoDist, oc.ocoConc);
@@ -14161,12 +14163,13 @@
         a.empCae = e.cae || '';
         a.empNif = e.nif || '';
         a.empContacto = e.repNome || '';
-        a.empCP = e.morCP || '';
+        a.empCP = [e.morCP, e.morCP ? (e.morFreg || e.morConc) : ''].filter(Boolean).join(' ');
         a.empLocalidade = e.morFreg || '';
         a.empConcelho = e.morConc || '';
         a.empTel = (Array.isArray(e.contactos) && e.contactos[0]) || e.contacto1 || e.repContacto || '';
         a.empEmail = e.email || '';
         a.participante = 'Empregador';
+        a.participanteEsp = 'Empresa';
       }
       // profissionais: hospital para onde foi levado
       const profs = doGrupo.filter(x => x.tipoRegisto === 'profissional');
@@ -14314,10 +14317,14 @@
         const outro = v && !nomes.includes(v);
         inner = `<label for="${id}">${escaparHtml(c.l)}</label><select id="${id}" onchange="aoMudarCentroAct()"><option value="">— Escolher —</option>${nomes.map(n => `<option value="${escaparHtml(n)}" ${v === n ? 'selected' : ''}>${escaparHtml(nomeCentroAct(n))}</option>`).join('')}<option value="__outro" ${outro ? 'selected' : ''}>Outro (escrever)</option></select>
           <input type="text" id="act_centroOutro" placeholder="Nome do serviço" value="${outro ? escaparHtml(v) : ''}" style="margin-top:6px; ${outro ? '' : 'display:none;'}" oninput="aoMudarAct()">`;
+      } else if (c.t === 'periodo') {
+        const desc = !v || v === 'Desconhecido';
+        inner = `<label for="${id}">${escaparHtml(c.l)}</label><select id="${id}" onchange="document.getElementById('act_hospPeriodoTxt').style.display = this.value === '__escrever' ? '' : 'none'; aoMudarAct()"><option value="Desconhecido" ${desc ? 'selected' : ''}>Desconhecido</option><option value="__escrever" ${desc ? '' : 'selected'}>Escrever à mão</option></select>
+          <input type="text" id="act_hospPeriodoTxt" placeholder="Ex.: 5 dias" value="${desc ? '' : escaparHtml(v)}" style="margin-top:6px; ${desc ? 'display:none;' : ''}" oninput="aoMudarAct()">`;
       } else if (c.t === 'area') {
-        inner = `<label for="${id}">${escaparHtml(c.l)}</label><textarea id="${id}" rows="3" oninput="aoMudarAct()">${escaparHtml(v || '')}</textarea>`;
+        inner = `<label for="${id}">${escaparHtml(c.l)}</label><textarea id="${id}" rows="3" placeholder="${escaparHtml(c.ph || '')}" oninput="aoMudarAct()">${escaparHtml(v || '')}</textarea>`;
       } else {
-        inner = `<label for="${id}">${escaparHtml(c.l)}</label><input type="${c.t}" id="${id}" value="${escaparHtml(v || '')}" autocomplete="off" oninput="aoMudarAct()">`;
+        inner = `<label for="${id}">${escaparHtml(c.l)}</label><input type="${c.t}" id="${id}" value="${escaparHtml(v || '')}" placeholder="${escaparHtml(c.ph || '')}" autocomplete="off" oninput="aoMudarAct()">`;
       }
       return `<div class="field act-campo" data-k="${c.k}" style="${c.meio ? 'flex:1 1 45%; min-width:130px;' : 'flex:1 1 100%;'}">${inner}</div>`;
     }
@@ -14335,12 +14342,15 @@
       ACT_CAMPOS.forEach(c => {
         if (c.t === 'radio') { const el = document.querySelector(`input[name="act_${c.k}"]:checked`); a[c.k] = el ? el.value : ''; }
         else if (c.t === 'check') a[c.k] = !!(document.getElementById('act_' + c.k) || {}).checked;
+        else if (c.t === 'periodo') { const sel = document.getElementById('act_hospPeriodo'); a[c.k] = !sel ? '' : (sel.value === '__escrever' ? document.getElementById('act_hospPeriodoTxt').value.trim() : sel.value); }
         else if (c.t === 'centro') { const sel = document.getElementById('act_centro'); const v = sel ? sel.value : ''; a.centro = v === '__outro' ? document.getElementById('act_centroOutro').value.trim() : v; }
         else { const el = document.getElementById('act_' + c.k); a[c.k] = el ? el.value.trim() : ''; }
       });
       return a;
     }
-    function faltasAct(a) { return ACT_CAMPOS.filter(c => c.req && !a[c.k] && (!c.se || c.se(a))); }
+    function reqAct(c, a) { return !!c.req && (!c.se || c.se(a)) && !(c.k === 'participanteEsp' && a.participante !== 'Outro'); }
+    function nomeCampoAct(c) { const g = c.k.startsWith('lt') ? 'Local de trabalho' : c.k.startsWith('emp') ? 'Empresa' : c.k.startsWith('sin') ? 'Sinistrado' : c.k.startsWith('centro') ? 'ACT' : ''; return g && !c.l.startsWith(g) ? `${g} — ${c.l}` : c.l; }
+    function faltasAct(a) { return ACT_CAMPOS.filter(c => reqAct(c, a) && !a[c.k]); }
     function aoMudarAct() {
       const a = lerAct();
       ACT_CAMPOS.forEach(c => {
@@ -14349,12 +14359,12 @@
         const vis = !c.se || c.se(a);
         box.style.display = vis ? '' : 'none';
         const vazio = c.t === 'check' ? false : !a[c.k];
-        box.classList.toggle('act-falta', !!c.req && vis && vazio);
+        box.classList.toggle('act-falta', reqAct(c, a) && vazio);
         box.classList.toggle('act-ok', c.t !== 'radio' && c.t !== 'check' && !vazio);
       });
       const f = faltasAct(a);
       document.getElementById('actContador').textContent = f.length
-        ? `Faltam ${f.length} campo(s) (a vermelho): ${f.map(c => c.l).join(', ')}. Pode gravar e completar depois.`
+        ? `Faltam ${f.length} campo(s) (a vermelho): ${f.map(nomeCampoAct).join(', ')}. Pode gravar e completar depois.`
         : '✅ Campos principais preenchidos.';
       document.getElementById('actContador').style.color = f.length ? '#b91c1c' : '#15803d';
     }
@@ -14402,7 +14412,7 @@
       mostrarAvisoCentral('🏗️', 'Comunicação ACT gravada', [
         a.sinNome ? `Sinistrado: ${a.sinNome}` : '',
         tipo === 'atual' ? 'Fica gravada com a pessoa quando tocar em "Gravar Identificação".' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da pessoa).',
-        f.length ? `⚠️ Ainda faltam ${f.length} campo(s): ${f.map(c => c.l).join(', ')}.` : ''
+        f.length ? `⚠️ Ainda faltam ${f.length} campo(s): ${f.map(nomeCampoAct).join(', ')}.` : ''
       ], { ms: 4000 });
     }
     function apagarAct() {
@@ -14430,133 +14440,106 @@
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
 
-    // ---- PDF igual ao modelo da ACT (cabeçalho em texto) ----
+    // ---- PDF: o modelo oficial da ACT (páginas em imagem, sem dados) com os dados escritos nas caixas ----
+    const ACT_MODELO_IMGS = {};
+    async function imagemModeloAct(n) {
+      if (ACT_MODELO_IMGS[n]) return ACT_MODELO_IMGS[n];
+      const resp = await fetch(`modelos/act-${n}.jpg`);
+      if (!resp.ok) throw new Error('Modelo da ACT indisponível.');
+      const blob = await resp.blob();
+      ACT_MODELO_IMGS[n] = await new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = erro; fr.readAsDataURL(blob); });
+      return ACT_MODELO_IMGS[n];
+    }
     async function gerarPdfAct(a) {
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const W = 210, M = 16, L = W - 2 * M, TOPO = 16, BAIXO = 280;
-      let y = TOPO;
-      const f = (b, t) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(t); };
-      const nova = () => { doc.addPage(); y = TOPO; };
-      const gar = h => { if (y + h > BAIXO) nova(); };
-      const dataPT = d => d ? d.split('-').reverse().join('/') : '';
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      const W = 595.28, H = 841.89;
+      for (let n = 1; n <= 4; n++) {
+        if (n > 1) doc.addPage();
+        doc.addImage(await imagemModeloAct(n), 'JPEG', 0, 0, W, H);
+      }
+      doc.setTextColor(0);
+      const TAM = 9;
+      // texto numa caixa cinzenta [x0, topo, x1]; encolhe a letra se não couber
+      const caixa = (pg, x0, top, x1, t, centrar) => {
+        t = String(t || '').trim(); if (!t) return;
+        doc.setPage(pg); doc.setFont('helvetica', 'normal');
+        let tam = TAM; const larg = x1 - x0 - 6;
+        doc.setFontSize(tam);
+        while (tam > 6 && doc.getTextWidth(t) > larg) { tam -= 0.5; doc.setFontSize(tam); }
+        if (doc.getTextWidth(t) > larg) t = doc.splitTextToSize(t, larg)[0];
+        if (centrar) doc.text(t, (x0 + x1) / 2, top + 11.3, { align: 'center' });
+        else doc.text(t, x0 + 4, top + 11.3);
+      };
+      // dígitos em quadradinhos (código postal, data, NIF)
+      const digitos = (pg, xs, top, t) => { String(t || '').split('').slice(0, xs.length).forEach((c, i) => caixa(pg, xs[i], top, xs[i] + 14.1, c, true)); };
+      const visto = (pg, x, top) => {
+        doc.setPage(pg); doc.setDrawColor(0); doc.setLineWidth(1.1);
+        doc.lines([[2.4, 3.2], [4.6, -7]], x + 1.8, top + 5, [1, 1], 'S', false);
+      };
+      const marcar = (pg, x, tops, lista, valor) => { const i = lista.indexOf(valor); if (i >= 0) visto(pg, x, tops[i]); };
+      const cp = s => { const m = String(s || '').match(/(\d{4})\s*-?\s*(\d{3})\s*(.*)/); return m ? { a: m[1], b: m[2], loc: m[3].trim() } : { a: '', b: '', loc: String(s || '').trim() }; };
+      const cpCaixas = (pg, top, s, xIni, xLoc, xFim) => {
+        const c = cp(s); const xs1 = [0, 1, 2, 3].map(i => xIni + i * 17.4), xs2 = [0, 1, 2].map(i => xIni + 75.9 + i * 17.4);
+        digitos(pg, xs1, top, c.a); digitos(pg, xs2, top, c.b); caixa(pg, xLoc, top, xFim, c.loc);
+      };
       const hm = h => { const [hh, mm] = String(h || '').split(':'); return { h: hh || '', m: mm || '' }; };
-      const caixa = (x, yy, marc) => { doc.setLineWidth(0.3); doc.setDrawColor(0); doc.rect(x, yy - 3, 3.4, 3.4); if (marc) { f(true, 9); doc.text('X', x + 0.65, yy - 0.15); f(false, 9); } };
-      const barra = t => { gar(12); y += 2; doc.setFillColor(225, 225, 225); doc.rect(M, y - 4.6, L, 6.6, 'F'); f(true, 9.5); doc.text(t, M + 2, y); y += 6; };
-      // linha de campos: [[rótulo, valor, fração da largura], ...]
-      const linha = cols => {
-        f(false, 9.5);
-        const larg = cols.map(c => c[2] * L - 3);
-        const linhasVal = cols.map((c, i) => doc.splitTextToSize(String(c[1] || ''), larg[i]));
-        const n = Math.max(1, ...linhasVal.map(l => l.length));
-        const h = 4 + n * 4.4 + 2;
-        gar(h);
-        let x = M;
-        cols.forEach((c, i) => {
-          f(false, 7); doc.setTextColor(90); doc.text(c[0], x, y); doc.setTextColor(0);
-          f(false, 9.5); linhasVal[i].forEach((t, j) => doc.text(t, x, y + 4.4 + j * 4.4));
-          doc.setDrawColor(150); doc.setLineWidth(0.15); doc.line(x, y + 5.4 + (n - 1) * 4.4, x + larg[i], y + 5.4 + (n - 1) * 4.4);
-          x += c[2] * L;
-        });
-        y += h;
-      };
-      const opcoes = (lista, sel, extra) => {
-        f(false, 9);
-        let x = M;
-        gar(6);
-        lista.forEach(o => {
-          const txt = (extra && extra[o]) ? `${o} ${extra[o]}` : o;
-          const w = 5 + doc.getTextWidth(txt) + 6;
-          if (x + w > M + L) { x = M; y += 5.6; gar(6); }
-          caixa(x, y, sel === o || (Array.isArray(sel) && sel.includes(o)));
-          f(false, 9); doc.text(txt, x + 5, y);
-          x += w;
-        });
-        y += 6.5;
-      };
-      const paragrafo = (t, tam, b) => { f(!!b, tam); doc.splitTextToSize(String(t), L).forEach(l => { gar(tam * 0.45); doc.text(l, M, y); y += tam * 0.45; }); y += 1.2; };
-      const caixaTexto = (rot, t, minH) => {
-        f(false, 7); doc.setTextColor(90); gar(8); doc.text(rot, M, y); doc.setTextColor(0); y += 1.5;
-        f(false, 9.5);
-        const ls = doc.splitTextToSize(String(t || ''), L - 4);
-        const h = Math.max(minH || 18, ls.length * 4.4 + 4);
-        gar(h);
-        doc.setDrawColor(150); doc.setLineWidth(0.2); doc.rect(M, y, L, h);
-        ls.forEach((l, i) => doc.text(l, M + 2, y + 4.6 + i * 4.4));
-        y += h + 4;
+      const linhas = (pg, tops, t) => {
+        t = String(t || '').trim(); if (!t) return;
+        doc.setPage(pg); doc.setFont('helvetica', 'normal');
+        let tam = TAM, ls;
+        do { doc.setFontSize(tam); ls = doc.splitTextToSize(t, 554.1 - 42.6 - 8); tam -= 0.5; } while (ls.length > tops.length && tam >= 6);
+        ls.slice(0, tops.length).forEach((l, i) => doc.text(l, 46.6, tops[i] + 11.3));
       };
 
-      // Cabeçalho
-      f(true, 12); doc.text('ACT', M, y + 2); f(false, 8.5); doc.text('Autoridade para as Condições do Trabalho', M + 11, y + 2);
-      doc.setDrawColor(0); doc.setLineWidth(0.4); doc.line(M, y + 4.5, M + 72, y + 4.5);
-      // Destinatário (à direita)
-      const xd = 112; let yd = y + 14;
-      f(false, 9.5);
-      ['Exmo(a). Senhor(a)', '(Sub) Director(a) da ACT ⁽¹⁾'.replace('⁽¹⁾', '(1)'), a.centro ? nomeCentroAct(a.centro) : '', a.centroMorada || '', a.centroCP || ''].forEach(t => { doc.splitTextToSize(t, W - M - xd).forEach(l => { doc.text(l, xd, yd); yd += 4.6; }); });
-      y = Math.max(yd, y + 40) + 4;
-      f(false, 9.5); doc.text(`Ref.ª: ${a.ref || ''}`, M, y); y += 7;
-      f(true, 9.5); doc.text('Assunto: Comunicação de acidente de trabalho', M, y);
-      let xa = M + 84; ['Mortal', 'Grave'].forEach(o => { caixa(xa, y, a.gravidade === o); f(false, 9.5); doc.text(o, xa + 5, y); xa += 24; });
-      y += 8;
-      const h1 = hm(a.hora);
-      linha([['Data do acidente', dataPT(a.data), 0.4], ['Hora', a.hora ? `${h1.h} horas ${h1.m} minutos` : '', 0.6]]);
-      barra('LOCAL DO ACIDENTE');
-      opcoes(ACT_LOCAIS, a.localTipo, { [ACT_LOCAIS[2]]: a.localTipo === ACT_LOCAIS[2] ? `de ${a.viagemDe || '____'} para ${a.viagemPara || '____'}` : 'de ____ para ____ (Local)' });
-      barra('IDENTIFICAÇÃO DO PARTICIPANTE');
-      opcoes(ACT_PARTICIPANTES, a.participante, { Outro: '(ex.: empresa de trabalho temporário, empresa utilizadora…)' });
-      if (a.participante === 'Outro') linha([['Especifique', a.participanteEsp, 1]]);
-      barra('EMPRESA');
-      linha([['Denominação social', a.empDenom, 1]]);
-      linha([['Endereço da sede', a.empSede, 1]]);
-      linha([['CAE', a.empCae, 0.3], ['NIF', a.empNif, 0.3], ['Nome de contacto', a.empContacto, 0.4]]);
-      linha([['Código postal', a.empCP, 0.3], ['Localidade', a.empLocalidade, 0.35], ['Concelho', a.empConcelho, 0.35]]);
-      linha([['Telefone', a.empTel, 0.3], ['Fax', a.empFax, 0.3], ['Correio eletrónico', a.empEmail, 0.4]]);
-      linha([['Local de trabalho', a.ltLocal, 1]]);
-      linha([['Código postal', a.ltCP, 0.3], ['Localidade', a.ltLocalidade, 0.35], ['Concelho', a.ltConcelho, 0.35]]);
-      barra('IDENTIFICAÇÃO DO SINISTRADO');
-      linha([['Nome', a.sinNome, 1]]);
-      linha([['Morada', a.sinMorada, 1]]);
-      linha([['Código postal', a.sinCP, 0.3], ['Localidade', a.sinLocalidade, 0.35], ['Nacionalidade', a.sinNac, 0.35]]);
-      linha([['Profissão', a.sinProf, 1]]);
-      f(false, 8); gar(6); doc.text('Situação profissional:', M, y); y += 5;
-      opcoes(ACT_SITUACOES, a.sinSituacao);
-      if (a.sinSituacao === 'Outra situação') linha([['Especifique', a.sinSituacaoEsp, 1]]);
-      barra('HORÁRIO PRATICADO NO MOMENTO DO ACIDENTE');
-      const das = hm(a.horDas), as = hm(a.horAs);
-      ACT_HORARIOS.slice(0, 3).forEach(o => {
-        gar(6); caixa(M, y, a.horario === o); f(false, 9);
-        const sel = a.horario === o;
-        doc.text(`${o}, das ${sel ? das.h || '__' : '__'} horas ${sel ? das.m || '__' : '__'} minutos às ${sel ? as.h || '__' : '__'} horas ${sel ? as.m || '__' : '__'} minutos`, M + 5, y); y += 5.6;
-      });
-      gar(6); caixa(M, y, a.horario === 'Outro horário'); f(false, 9); doc.text(`Outro horário — Especifique: ${a.horario === 'Outro horário' ? a.horOutro || '' : ''}`, M + 5, y); y += 7;
-      barra('CONSEQUÊNCIAS DO ACIDENTE CONHECIDAS À DATA DA COMUNICAÇÃO');
-      gar(6); caixa(M, y, a.consAusencia); f(false, 9); doc.text('Ausência do trabalho esperada de mais de 3 dias', M + 5, y);
-      caixa(M + 100, y, a.consHosp); doc.text('Hospitalização', M + 105, y); y += 7;
-      linha([['Denominação do hospital', a.hospital, 0.6], ['Período de hospitalização previsto', a.hospPeriodo, 0.4]]);
-      barra('BREVE DESCRIÇÃO DO ACIDENTE DE TRABALHO');
-      caixaTexto('Descrição', a.descricao, 26);
-      caixaTexto('Gravidade da lesão e partes do corpo atingidas', a.lesao, 18);
-      gar(8); caixa(M, y, a.anexo); f(false, 8.5);
-      doc.splitTextToSize('Anexo: Registo dos tempos de trabalho prestado pelo sinistrado nos 30 dias que antecederam o acidente', L - 6).forEach((l, i) => doc.text(l, M + 5, y + i * 4)); y += 12;
-      gar(30);
-      f(false, 9.5); doc.text('Com os melhores cumprimentos,', M, y); y += 20;
-      doc.setDrawColor(0); doc.setLineWidth(0.3); doc.line(W - M - 75, y, W - M, y); y += 4;
-      f(false, 8); doc.text('(Assinatura e carimbo)', W - M - 37.5, y, { align: 'center' });
-
-      // Instruções de preenchimento
-      nova();
-      f(true, 11); doc.text('Instruções de preenchimento', M, y); y += 8;
-      paragrafo('(1) Indicar a morada do serviço da ACT cuja área geográfica de competência abrange o local de ocorrência do acidente. Se o acidente ocorrer em viagem, indicar a morada do serviço da ACT da área da sede da entidade empregadora.', 9.5);
-      y += 3;
-      [['Objeto', 'Comunicação de acidente de trabalho.'],
-       ['Conteúdo', 'Acidentes mortais ou que evidenciem lesão física grave, acompanhada de registos dos tempos de trabalho prestado pelo trabalhador nos 30 dias que antecederam o acidente.'],
-       ['Responsabilidade', 'Empregador.'],
-       ['Prazo', 'Vinte e quatro horas seguintes à ocorrência.'],
-       ['Disposição legal geral', 'Art.º 111.º, n.º 1 da Lei n.º 102/2009, de 10 de setembro, com a redação dada pela Lei n.º 3/2014, de 28 de janeiro.'],
-       ['Disposições específicas', 'Construção civil — Art.º 24.º, n.º 1 do Decreto-Lei n.º 273/2003, de 29 de outubro. Navios de pesca — Art.º 8.º, n.º 1 do Decreto-Lei n.º 116/97, de 12 de maio. Indústrias extrativas — Art.º 9.º, n.º 1 do Decreto-Lei n.º 324/95, de 29 de novembro.']
-      ].forEach(([t, v]) => { paragrafo(t, 9.5, true); paragrafo(v, 9.5); y += 1.5; });
-      const n = doc.getNumberOfPages();
-      for (let i = 1; i <= n; i++) { doc.setPage(i); f(false, 7.5); doc.setTextColor(120); doc.text(`Comunicação de acidente de trabalho — página ${i} de ${n}`, W / 2, 291, { align: 'center' }); doc.setTextColor(0); }
+      // Página 1
+      caixa(1, 297.8, 147.9, 558.1, a.centro ? nomeCentroAct(a.centro) : '');
+      caixa(1, 297.8, 168.6, 558.1, a.centroMorada);
+      { const c = cp(a.centroCP); digitos(1, [297.8, 315.2, 332.6, 350.0], 189.2, c.a); digitos(1, [373.8, 391.2, 408.6], 189.2, c.b); caixa(1, 426.0, 189.2, 557.1, c.loc); }
+      caixa(1, 64.5, 231.2, 264.7, a.ref);
+      marcar(1, 43, [279, 279], ['Mortal'], a.gravidade); if (a.gravidade === 'Grave') visto(1, 103, 279);
+      if (a.data) { const [yy, mm, dd] = a.data.split('-'); digitos(1, [120.3, 137.7], 304.2, dd); digitos(1, [162.3, 179.7], 304.2, mm); digitos(1, [204.3, 221.7, 239.1, 256.5], 304.2, yy); }
+      { const h = hm(a.hora); caixa(1, 68.4, 335.2, 98.4, h.h, true); caixa(1, 128.5, 335.2, 158.5, h.m, true); }
+      marcar(1, 43, [383, 402, 421, 444, 462, 481], ACT_LOCAIS, a.localTipo);
+      if (a.localTipo === ACT_LOCAIS[2]) { caixa(1, 202.3, 419.0, 352.4, a.viagemDe); caixa(1, 376.9, 419.0, 527.0, a.viagemPara); }
+      marcar(1, 43, [523, 542, 560, 579, 598], ACT_PARTICIPANTES, a.participante);
+      caixa(1, 96.3, 617.1, 553.8, a.participanteEsp);
+      caixa(1, 133.0, 648.2, 553.4, a.empDenom);
+      caixa(1, 123.2, 679.2, 553.7, a.empSede);
+      caixa(1, 231.7, 710.2, 553.0, a.empCae);
+      digitos(1, [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => 199.9 + i * 17.4), 741.2, String(a.empNif || '').replace(/\D/g, ''));
+      caixa(1, 126.6, 772.3, 554.0, a.empContacto);
+      // Página 2
+      cpCaixas(2, 118.6, a.empCP, 105.7, 233.8, 552.1);
+      caixa(2, 93.2, 149.7, 552.6, a.empLocalidade);
+      caixa(2, 93.1, 180.7, 553.6, a.empConcelho);
+      caixa(2, 91.9, 211.8, 309.0, a.empTel);
+      caixa(2, 334.4, 211.8, 553.6, a.empFax);
+      caixa(2, 125.1, 242.8, 554.6, a.empEmail);
+      caixa(2, 121.2, 273.8, 553.6, a.ltLocal);
+      cpCaixas(2, 304.9, a.ltCP, 105.7, 233.8, 552.1);
+      caixa(2, 93.2, 335.8, 552.6, a.ltLocalidade);
+      caixa(2, 87.6, 366.9, 554.1, a.ltConcelho);
+      caixa(2, 73.5, 410.1, 554.0, a.sinNome);
+      caixa(2, 82.3, 441.2, 553.7, a.sinMorada);
+      cpCaixas(2, 472.3, a.sinCP, 105.7, 233.8, 552.1);
+      caixa(2, 93.2, 503.2, 552.6, a.sinLocalidade);
+      caixa(2, 108.4, 534.3, 552.9, a.sinNac);
+      caixa(2, 86.6, 565.3, 553.1, a.sinProf);
+      marcar(2, 43, [613, 632, 651, 669, 688, 707, 726], ACT_SITUACOES, a.sinSituacao);
+      caixa(2, 96.3, 744.7, 552.7, a.sinSituacao === 'Outra situação' ? a.sinSituacaoEsp : '');
+      // Página 3
+      marcar(3, 43, [135, 158, 182, 205], ACT_HORARIOS, a.horario);
+      { const i = ACT_HORARIOS.indexOf(a.horario);
+        if (i >= 0 && i < 3) { const top = [133.9, 156.9, 180.0][i], d = hm(a.horDas), s = hm(a.horAs);
+          caixa(3, 159.3, top, 189.4, d.h, true); caixa(3, 217.9, top, 247.9, d.m, true); caixa(3, 299.1, top, 329.2, s.h, true); caixa(3, 357.8, top, 387.8, s.m, true); } }
+      caixa(3, 96.3, 223.6, 552.7, a.horario === 'Outro horário' ? a.horOutro : '');
+      if (a.consAusencia) visto(3, 43, 271);
+      if (a.consHosp) visto(3, 43, 290);
+      caixa(3, 42.6, 321.4, 554.1, a.hospital);
+      caixa(3, 42.6, 360.4, 554.1, a.hospPeriodo);
+      linhas(3, [399.3, 420.0, 440.6], a.descricao);
+      linhas(3, [479.6, 500.2, 520.9], a.lesao);
       return doc.output('blob');
     }
 
@@ -15146,9 +15129,13 @@
       ] });
     }
     function podeTerEstatuto(r) {
-      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade);
+      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade) && !eAcidenteTrabalho(r.tituloOcorrencia);
     }
     function avisarNaoPodeEstatuto(r, tipo) {
+      if (r && QUALIDADES_ESTATUTO.includes(r.qualidade) && eAcidenteTrabalho(r.tituloOcorrencia)) {
+        mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', ['Num Acidente de Trabalho não há crime, por isso não há estatuto de vítima (nem comprovativo).', 'Para o acidente de trabalho existe a Comunicação ACT.'], { tipo: 'erro' });
+        return;
+      }
       mostrarAvisoCentral('⛔', tipo === 'comprovativo' || (estAtual && estAtual.tipo === 'comprovativo' && document.getElementById('modalEstatuto').classList.contains('open')) ? 'Sem comprovativo do estatuto' : 'Sem estatuto de vítima', [`${(r && r.nome) || 'Esta pessoa'} está como ${(r && r.qualidade) || 'sem qualidade'}.`, 'Só quem está como Vítima ou Lesado/Ofendido pode ter estatuto de vítima (e comprovativo).'], { tipo: 'erro' });
     }
     async function novoEstatutoDeRegisto(id, tipo) {
@@ -15171,7 +15158,7 @@
       await carregarEstatutos();
       const grupo = grupoOcorrenciaAtual || (idEmEdicao && (registos.find(x => x.id === idEmEdicao) || {}).grupoOcorrenciaId);
       const outros = grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao && x.tipoRegisto !== 'profissional'
-        && (x.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(x.qualidade)) : [];
+        && podeTerEstatuto(x)) : [];
       if (!outros.length) return estatutoDaPessoaDoFormulario(d);
       const linhas = [];
       if (d.nome && QUALIDADES_ESTATUTO.includes(d.qualidade)) {
@@ -15190,7 +15177,7 @@
     function fecharEscolhaEstOc() { document.getElementById('modalEstOc').classList.remove('open'); }
     async function estatutoDaPessoaDoFormulario(d) {
       if (!d) { try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; } }
-      if (d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) { avisarNaoPodeEstatuto(d); return; }
+      if ((d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) || eAcidenteTrabalho(d.tituloOcorrencia)) { avisarNaoPodeEstatuto(d); return; }
       const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
       if (ja) { avisarJaTemEstatuto(ja, 'registo'); return; }
       estVoltarPara = 'registo';
@@ -15219,7 +15206,7 @@
         const igual = (a, b) => !a || !b || String(a).replace(/\s/g, '') === String(b).replace(/\s/g, '');
         let ligados = 0;
         // Agressões mútuas: a mesma pessoa pode ser gravada como suspeito; o estatuto só vai para a vítima / lesado
-        if (!QUALIDADES_ESTATUTO.includes(reg.qualidade)) return 0;
+        if (!podeTerEstatuto(reg)) return 0;
         for (const e of estatutos) {
           if (!e.pendente || e.ocorrencia) continue;
           if (estatutos.some(x => x !== e && (x.tipo || 'estatuto') === (e.tipo || 'estatuto') && x.pessoaId === reg.id)) continue;
@@ -17472,7 +17459,7 @@
     async function pessoasSemEstatuto(d) {
       if (!Array.isArray(estatutos)) await carregarEstatutos();
       const falta = [];
-      const elegivel = x => (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ESTATUTO.includes(x.qualidade);
+      const elegivel = x => podeTerEstatuto(x);
       let total = 0;
       if (elegivel(d) && d.nome) { total++; if (!estatutoExistente('estatuto', idEmEdicao, d.nome, d.numDoc)) falta.push(d); }
       const grupo = d.grupoOcorrenciaId;
@@ -18993,7 +18980,7 @@
           <span>Nova Nota</span>
         </button>
       `;
-      if (!isProf && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade)) {
+      if (!isProf && podeTerEstatuto(r)) {
         botoes += `
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novoEstatutoDeRegisto(${id})">
           ${SVG_ICONS.edit}
@@ -22378,7 +22365,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 146;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 147;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
