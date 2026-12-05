@@ -3004,7 +3004,7 @@
     <div class="card sec-contactos nao-animal">
       <div class="card-title"><span><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></span><button type="button" class="contacto-add" onclick="perguntarNovoContacto()" title="Adicionar telefone ou email" aria-label="Adicionar telefone ou email">＋</button></div>
       <div id="listaContactosDinamicos"></div>
-      <div class="field contacto-linha email-escondido" id="campoEmail" data-cfg-field="email">
+      <div class="field contacto-linha" id="campoEmail" data-cfg-field="email">
         <label class="sr-only" for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
         <div class="contact-inline-box">
           <span class="contacto-ic" aria-hidden="true">✉️</span>
@@ -10463,13 +10463,12 @@
       const f = document.getElementById('campoEmail'), e = document.getElementById('email');
       if (!f || !e) return;
       distribuirEmails();
-      const ver = emailPedido || !!e.value.trim() || document.activeElement === e;
-      f.classList.toggle('email-escondido', !ver);
+      f.classList.remove('email-escondido'); // a caixa do email aparece sempre
     }
     function perguntarNovoContacto() {
       mostrarAvisoCentral('➕', 'Adicionar contacto', ['O que quer acrescentar?'], { tipo: 'info', botoes: [
         { txt: '📞 Telefone', cls: 'btn-primary', fn: () => adicionarCampoContacto() },
-        { txt: '✉️ Email', cls: 'btn-primary', fn: () => { const fe = document.getElementById('campoEmail'); if (fe && !fe.classList.contains('email-escondido')) { adicionarCampoEmail(); return; } emailPedido = true; atualizarEmailVisivel(); const e = document.getElementById('email'); e.focus(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+        { txt: '✉️ Email', cls: 'btn-primary', fn: () => adicionarCampoEmail() }
       ] });
     }
     function removerCampoContacto(idx) {
@@ -24931,7 +24930,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 171;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 172;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
