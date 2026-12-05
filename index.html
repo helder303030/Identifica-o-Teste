@@ -14428,13 +14428,13 @@
     function podeTerEstatuto(r) {
       return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade);
     }
-    function avisarNaoPodeEstatuto(r) {
-      mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', [`${(r && r.nome) || 'Esta pessoa'} está como ${(r && r.qualidade) || 'sem qualidade'}.`, 'Só quem está como Vítima ou Lesado/Ofendido pode ter estatuto de vítima (e comprovativo).'], { tipo: 'erro' });
+    function avisarNaoPodeEstatuto(r, tipo) {
+      mostrarAvisoCentral('⛔', tipo === 'comprovativo' || (estAtual && estAtual.tipo === 'comprovativo' && document.getElementById('modalEstatuto').classList.contains('open')) ? 'Sem comprovativo do estatuto' : 'Sem estatuto de vítima', [`${(r && r.nome) || 'Esta pessoa'} está como ${(r && r.qualidade) || 'sem qualidade'}.`, 'Só quem está como Vítima ou Lesado/Ofendido pode ter estatuto de vítima (e comprovativo).'], { tipo: 'erro' });
     }
     async function novoEstatutoDeRegisto(id, tipo) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
-      if (!podeTerEstatuto(r)) { avisarNaoPodeEstatuto(r); return; }
+      if (!podeTerEstatuto(r)) { avisarNaoPodeEstatuto(r, tipo); return; }
       await carregarEstatutos();
       const ja = estatutoExistente(tipo, id);
       if (ja) { avisarJaTemEstatuto(ja, separadorAtualFolha()); return; }
@@ -21570,7 +21570,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 138;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 139;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
