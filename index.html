@@ -9948,7 +9948,7 @@
           ...textoFichasRegisto(regAtual), ...textoFichasNaoAplicam(regAtual),
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
-          `A ocorrência tem agora ${nGrupo} interveniente(s).`,
+          ...resumoOcorrencia(grupoOcorrenciaAtual),
           'Preencha o próximo. No fim toque em "Gravar Identificação".'
         ], { ms: 4500 }));
       } else {
@@ -13959,8 +13959,8 @@
         ? avisoCentralAcoes.map((b, i) => `<button type="button" class="btn ${b.cls || 'btn-neutral'}" onclick="avisoCentralAcao(${i})">${escaparHtml(b.txt)}</button>`).join('')
         : '<button type="button" class="btn btn-primary" style="width:auto; padding:10px 40px; font-size:1rem;" onclick="fecharAvisoCentral()">OK</button>';
       el2.classList.add('open');
-      clearTimeout(avisoCentralTimer);   // fica aberto 15 segundos (ou até tocar em OK); com escolhas, espera pela resposta
-      if (!avisoCentralAcoes) avisoCentralTimer = setTimeout(fecharAvisoCentral, 15000);
+      clearTimeout(avisoCentralTimer);   // fica aberto 30 segundos (ou até tocar em OK); com escolhas, espera pela resposta
+      if (!avisoCentralAcoes) avisoCentralTimer = setTimeout(fecharAvisoCentral, 30000);
     }
     let avisoCentralAcoes = null;
     function avisoCentralAcao(i) {
@@ -13969,6 +13969,34 @@
       if (b && typeof b.fn === 'function') b.fn();
     }
     function fecharAvisoCentral() { clearTimeout(avisoCentralTimer); const e = document.getElementById('avisoCentral'); if (e) e.classList.remove('open'); }
+    // Resumo do que a ocorrência tem: pessoas (por qualidade), profissionais, empresas, animais (por espécie) e viaturas
+    function pluralPt(n, sing, plur) { return `${n} ${n === 1 ? sing : (plur || sing + 's')}`; }
+    function pluralEspecie(e) {
+      const t = String(e || 'animal').toLocaleLowerCase('pt-PT').trim();
+      if (/ão$/.test(t)) return t.replace(/ão$/, 'ães');
+      if (/al$/.test(t)) return t.replace(/al$/, 'ais');
+      if (/[aeiou]$/.test(t)) return t + 's';
+      return t + 'es';
+    }
+    function resumoOcorrencia(grupoId) {
+      if (!grupoId) return [];
+      const g = registos.filter(x => x.grupoOcorrenciaId === grupoId);
+      const pessoas = g.filter(x => x.tipoRegisto !== 'profissional' && (x.tipoInterveniente || 'pessoa') === 'pessoa');
+      const profs = g.filter(x => x.tipoRegisto === 'profissional');
+      const emps = g.filter(x => x.tipoInterveniente === 'entidade');
+      const anim = g.filter(x => x.tipoInterveniente === 'animal');
+      const viat = new Set(g.filter(x => x.tipoRegisto !== 'profissional' && String(x.matricula || '').trim()).map(x => String(x.matricula).replace(/[\s-]/g, '').toUpperCase()));
+      const contar = (lista, chave) => { const m = new Map(); lista.forEach(x => { const k = chave(x); m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()]; };
+      const linhas = ['Nesta ocorrência ficaram gravados:'];
+      if (pessoas.length) linhas.push(`👤 ${pluralPt(pessoas.length, 'interveniente')} (${contar(pessoas, x => x.qualidade || 'sem qualidade').map(([q, n]) => `${n} ${q}`).join(', ')})`);
+      if (profs.length) linhas.push(`🚑 ${pluralPt(profs.length, 'profissional', 'profissionais')}`);
+      if (emps.length) linhas.push(`🏢 ${pluralPt(emps.length, 'empresa / organização', 'empresas / organizações')}`);
+      if (anim.length) linhas.push(`🐾 ${contar(anim, x => String(x.animEspecie || 'animal').toLocaleLowerCase('pt-PT').trim()).map(([e, n]) => `${n} ${n === 1 ? e : pluralEspecie(e)}`).join(', ')}`);
+      if (viat.size) linhas.push(`🚗 ${pluralPt(viat.size, 'viatura')}`);
+      const total = pessoas.length + profs.length + emps.length + anim.length + viat.size;
+      linhas.push(`Total: ${pluralPt(total, 'associação', 'associações')} no processo.`);
+      return linhas;
+    }
     function textoFichasRegisto(d) {
       return IDS_FORM.filter(f => Array.isArray(d[f]) && d[f].length).map(f => `📋 Com a Ficha ${FORMULARIOS[f].curto}${d[f + 'Risco'] ? ' (risco ' + d[f + 'Risco'].nivel + ')' : ''}`)
         .concat(temAct(d) ? ['🏗️ Com a Comunicação ACT'] : []);
@@ -17581,7 +17609,7 @@
         atualizarDescEstatutosGrupo(d.grupoOcorrenciaId);
         mostrarAvisoCentral('✅', editado ? 'Registo atualizado' : 'Identificação gravada', [
           `${quem}${d.qualidade ? ' (' + d.qualidade + ')' : ''}`,
-          nGrupo > 1 ? `Ocorrência com ${nGrupo} intervenientes.` : '',
+          ...(nGrupo > 1 ? resumoOcorrencia(d.grupoOcorrenciaId) : []),
           ...textoFichasRegisto(d), ...textoFichasNaoAplicam(d),
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
@@ -22365,7 +22393,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 147;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 148;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
