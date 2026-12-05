@@ -15049,6 +15049,12 @@
       C2: 'Secção C2. Violência contra crianças e jovens',
       C3: 'Secção C3. Violência de filhas/os contra pais não idosos e violência contra pessoas idosas'
     };
+    // Texto do modelo, por baixo do título de cada Secção C
+    const RVD_SECCOES_C_DESC = {
+      C1: 'Estes fatores aplicam-se a situações de violência nas relações de intimidade (casada/o, união de facto, companheira/o, ex-companheira/o, namorada/o, ex-namorada/o, separada/o, divorciada/o), independentemente do sexo, idade, orientação sexual e/ou identidade de género das pessoas intervenientes.',
+      C2: 'Estes fatores aplicam-se a situações de violência contra crianças e jovens por parte de figuras parentais, quem as substitua ou outras figuras de relevo no contexto familiar.',
+      C3: 'Estes fatores aplicam-se à violência de descendentes contra progenitoras/es ou outras figuras parentais (por ex.: pessoas tutoras), independentemente da idade da vítima e à violência contra pessoas idosas (65 anos ou mais).'
+    };
     const RVD_TIPOLOGIAS = [
       ['C1', 'Violência nas relações de intimidade (C1)', 'Casada/o, união de facto, companheira/o, ex-companheira/o, namorada/o, ex-namorada/o, separada/o, divorciada/o.'],
       ['C2', 'Violência contra crianças e jovens (C2)', 'Por figuras parentais, quem as substitua ou outras figuras de relevo no contexto familiar.'],
@@ -15508,11 +15514,11 @@
     }
     function htmlSeccaoRvd(s) {
       const a = rvdA;
-      if (s === 'A') return `<div class="rvd-sec-cab">Secção A. Fatores comuns <small>Aspetos da pessoa denunciada. Preenche-se uma só vez por pessoa denunciada.</small></div>` + RVD_FATORES.A.map(htmlFatorRvd).join('');
-      if (s === 'B') return `<div class="rvd-sec-cab">Secção B. Fatores específicos da relação com a vítima <small>Contexto da relação entre esta vítima e a pessoa denunciada.</small></div>` + RVD_FATORES.B.map(htmlFatorRvd).join('');
+      if (s === 'A') return `<div class="rvd-sec-cab">Secção A. Fatores comuns <small>Esta Secção inclui fatores que avaliam aspetos da pessoa denunciada. [Preencha APENAS UMA VEZ para cada pessoa denunciada, independentemente do número de vítimas]</small></div>` + RVD_FATORES.A.map(htmlFatorRvd).join('');
+      if (s === 'B') return `<div class="rvd-sec-cab">Secção B. Fatores específicos da relação com a vítima <small>Esta Secção inclui fatores que avaliam o contexto da relação entre a vítima e a pessoa denunciada. [Preencha UMA SECÇÃO por cada vítima identificada]</small></div>` + RVD_FATORES.B.map(htmlFatorRvd).join('');
       if (!a.tip) return `<div class="rvd-vazio">Escolha primeiro a tipologia em <b>👥 Dados</b>.<br><button type="button" class="btn btn-neutral btn-sm" style="width:auto; margin-top:8px;" onclick="irPassoRvd(0)">Ir para Dados</button></div>`;
       if (a.tip === 'OUTRA') return `<div class="rvd-vazio">Tipologia <b>Outra(s)</b>: o modelo manda preencher só as Secções A e B. Não há Secção C para esta vítima.<br><button type="button" class="btn btn-primary btn-sm" style="width:auto; margin-top:8px;" onclick="irPassoRvd(4)">Seguir para a Secção D</button></div>`;
-      return `<div class="rvd-sec-cab">${RVD_SECCOES_C[a.tip]}</div>` + RVD_FATORES[a.tip].map(htmlFatorRvd).join('');
+      return `<div class="rvd-sec-cab">${RVD_SECCOES_C[a.tip]} <small>${RVD_SECCOES_C_DESC[a.tip]}</small></div>` + RVD_FATORES[a.tip].map(htmlFatorRvd).join('');
     }
     function htmlDRvd() {
       const d = rvdA.d;
@@ -15520,7 +15526,7 @@
         <div class="rvd-sn">${[['S', 'Sim'], ['N', 'Não']].map(([v, t]) => `<button type="button" class="rvd-op${d[k] === v ? ' sel' : ''}" data-campo="d.${k}" data-v="${v}" onclick="escolherRvd(this)">${t}</button>`).join('')}</div>
         ${d[k] === 'S' && kt ? `<div class="rvd-sub">${inputRvd('d.' + kt, d[kt], rt)}</div>` : ''}
         ${d[k] === 'S' && k === 'd5' ? `<div class="rvd-sub"><div class="rvd-rot">Especifique contra quem:</div><div class="rvd-ops">${[['d5f', 'Outro(s) familiar(es)'], ['d5a', 'Animais'], ['d5o', 'Outro(s)']].map(([kk, tt]) => `<button type="button" class="rvd-op${d[kk] ? ' sel' : ''}" onclick="alternarDRvd('${kk}')">${d[kk] ? '☑' : '☐'} ${tt}</button>`).join('')}</div>${d.d5o ? inputRvd('d.d5txt', d.d5txt, 'Quem? (outros)') : ''}</div>` : ''}</div>`;
-      return `<div class="rvd-sec-cab">Secção D. Informação adicional <small>Responda Sim ou Não a cada ponto (no PDF fica assinalado o que for Sim).</small></div>
+      return `<div class="rvd-sec-cab">Secção D. Informação adicional <small>[Preencha uma Secção por CADA VÍTIMA identificada] Responda Sim ou Não a cada ponto (no PDF fica assinalado o que for Sim).</small></div>
         <div class="rvd-sec"><div class="rvd-sec-tit">A vítima…</div>${RVD_D.v.map(item).join('')}</div>
         <div class="rvd-sec"><div class="rvd-sec-tit">A pessoa denunciada…</div>${RVD_D.d.map(item).join('')}</div>
         <div class="rvd-sec"><div class="rvd-sec-tit">Detalhes e outros fatores <span class="rvd-opc">(opcional)</span></div>
@@ -15541,7 +15547,7 @@
       const tabela = !c.completo ? '' : `<div class="rvd-tabela-mini"><div>Tabela ${c.comb === 'OUTRA' ? 'A+B' : 'A+B+' + c.comb}${c.comb === 'C2' ? ' (igual à de A+B+C3)' : ''} · Máx. ${T.max} · coluna N/A+S/I = ${Math.min(c.nasi, 10)}${c.maisDe10 ? ' (mais de 10)' : ''}:</div>
         ${c.maisDe10 ? '' : RVD_NIVEIS.map(n => `<span class="rvd-faixa${c.faixa && n === c.nivel && !c.homicidio ? ' sel' : ''}" style="--c:${RVD_COR[n]}">${n}: ${c.faixas[n]}</span>`).join('')}</div>`;
       const passosTxt = !c.completo ? '<div class="rvd-aviso">⚠️ Ainda há fatores por responder (A, B' + (c.comb !== 'OUTRA' ? ', ' + c.comb : '') + '). O nível só fica certo com todas as respostas.</div>' : '';
-      return `<div class="rvd-sec-cab">Secção E. Cotação <small>Calculada sozinha a partir das respostas. Confira os passos.</small></div>
+      return `<div class="rvd-sec-cab">Secção E. Cotação <small>[Preencha uma Secção por CADA VÍTIMA identificada] Calculada sozinha a partir das respostas. Confira os passos.</small></div>
         <div class="rvd-sec">
           <div class="rvd-rot">1️⃣ Combinação de secções: <b>${combTxt}</b></div>
           <table class="rvd-tab"><thead><tr><th>Secção</th><th>Pontos (S)</th><th>Nº N/A</th><th>Nº S/I</th></tr></thead><tbody>${linhas}
@@ -15573,7 +15579,7 @@
         const on = sel.includes(n), sg = sugeridas.includes(n);
         return `<label class="rvd-medida${on ? ' sel' : ''}${sg && !on ? ' sug' : ''}"><input type="checkbox" ${on ? 'checked' : ''} onchange="alternarFRvd(${n}, this.checked)"> <span>${escaparHtml(t)}${sg ? `<em class="rvd-porque">💡 Sugerida: ${escaparHtml(motivos[n].join('; '))}</em>` : ''}</span></label>`;
       }).join('')}</div>`).join('');
-      return `<div class="rvd-sec-cab">Secção F. Medidas a adotar <small>As medidas devem ter como prioridades garantir proteção e apoio à vítima e cessar a violência. 💡 = sugerida pelas respostas (confirme).</small></div>
+      return `<div class="rvd-sec-cab">Secção F. Medidas a adotar <small>[Preencha uma Secção por CADA VÍTIMA identificada] As medidas devem ter como prioridades garantir proteção e apoio à vítima e cessar a violência. 💡 = sugerida pelas respostas (confirme).</small></div>
         ${porMarcar ? `<button type="button" class="btn btn-sm" style="background:#b45309; color:#fff; margin-bottom:8px;" onclick="marcarSugeridasRvd()">💡 Marcar as ${porMarcar} medida(s) sugerida(s)</button>` : ''}
         <div data-falta="f">${grupos}</div>
         <div class="rvd-sec"><div class="rvd-sec-tit">Outras medidas / orientações específicas</div><textarea class="rvd-in" rows="4" data-campo="fOutras" oninput="escreverRvd(this)">${escaparHtml(a.fOutras || '')}</textarea></div>`;
@@ -24841,7 +24847,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 167;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 168;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
