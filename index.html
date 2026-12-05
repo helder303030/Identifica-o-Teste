@@ -4651,11 +4651,12 @@
       <h3 id="estFaltaTitulo" style="margin:0 0 6px 0; color:#b45309;">⚠️ Faltam documentos nesta ocorrência</h3>
       <div id="estFaltaResumo" class="admin-sub" style="margin-bottom:8px;"></div>
       <ul id="estFaltaLista" style="margin:0 0 10px 0; padding-left:20px; font-weight:600; color:#1e293b;"></ul>
-      <div class="admin-sub" style="margin-bottom:12px;">Quer gravar assim? Pode completar mais tarde no <b>Histórico</b>: no cartão de cada pessoa (ficha RVD-1L, Comunicação ACT) ou em <b>Mais ações</b> da ocorrência (estatuto de vítima).</div>
+      <div id="estFaltaPergunta" class="admin-sub" style="margin-bottom:12px;">Quer gravar assim? Pode completar mais tarde no <b>Histórico</b>: no cartão de cada pessoa (ficha RVD-1L, Comunicação ACT) ou em <b>Mais ações</b> da ocorrência (estatuto de vítima).</div>
+      <div id="estFaltaAntes" style="display:none; font-size:.78rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.03em; margin:0 0 6px 2px;">✍️ Preencher antes de terminar</div>
       <button type="button" id="btnFaltaEst" class="btn btn-est-falta" onclick="estFaltaFazerAgora()">⚖️ Fazer os estatutos agora</button>
       <button type="button" id="btnFaltaRvd" class="btn" style="margin-top:8px; background:#ea580c; color:#fff;" onclick="estFaltaFazerRvd()">🛡️ Fazer as fichas RVD-1L agora</button>
       <button type="button" id="btnFaltaAct" class="btn" style="margin-top:8px; background:#b45309; color:#fff; display:none;" onclick="estFaltaFazerAct()">🏗️ Fazer a Comunicação ACT agora</button>
-      <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="estFaltaGravarAssim()">Gravar assim (completo depois)</button>
+      <button type="button" id="btnFaltaGravar" class="btn btn-neutral" style="margin-top:12px;" onclick="estFaltaGravarAssim()">Gravar assim (completo depois)</button>
     </div>
   </div>
 
@@ -20404,23 +20405,48 @@
       try { rvd = rvdEmFalta(d); } catch (e) { console.warn(e); }
       try { act = actEmFalta(d); } catch (e) { console.warn(e); }
       const actLista = act.outros.concat(act.atual ? [d] : []);
-      if (!falta.length && !rvd.outros.length && !actLista.length) return finalizarGravacao(d, 0, rvd.atual ? 1 : 0, 0);
+      const grupoId = d.grupoOcorrenciaId;
+      const jaGravados = grupoId ? registos.filter(x => x.grupoOcorrenciaId === grupoId && x.id !== idEmEdicao && x.id !== d.id) : [];
+      const nTotal = jaGravados.length + 1;
+      const emGrupo = nTotal > 1;
+      // em ocorrências com vários intervenientes, a RVD-1L da pessoa atual também conta
+      const rvdLista = rvd.outros.concat(emGrupo && rvd.atual ? [d] : []);
+      if (!falta.length && !rvdLista.length && !actLista.length) return finalizarGravacao(d, 0, rvd.atual ? 1 : 0, 0);
       pendenteEstFalta = { d, falta, rvd, act: actLista };
       // uma linha por pessoa com o que lhe falta
       const linhas = new Map();
       const chave = x => x === d ? 'atual' : x.id;
-      falta.forEach(x => linhas.set(chave(x), { x, est: true, rvd: false }));
-      rvd.outros.forEach(x => { const l = linhas.get(x.id) || { x, est: false, rvd: false }; l.rvd = true; linhas.set(x.id, l); });
-      actLista.forEach(x => { const k = chave(x); const l = linhas.get(k) || { x, est: false, rvd: false }; l.act = true; linhas.set(k, l); });
+      const linha = x => { const k = chave(x); if (!linhas.has(k)) linhas.set(k, { x, est: false, rvd: false, act: false }); return linhas.get(k); };
+      if (emGrupo) { jaGravados.slice().reverse().forEach(linha); linha(d); }
+      falta.forEach(x => { linha(x).est = true; });
+      rvdLista.forEach(x => { linha(x).rvd = true; });
+      actLista.forEach(x => { linha(x).act = true; });
       const partes = [];
       if (falta.length) partes.push(`${falta.length} estatuto${falta.length > 1 ? 's' : ''} de vítima`);
-      if (rvd.outros.length) partes.push(`${rvd.outros.length} ficha${rvd.outros.length > 1 ? 's' : ''} RVD-1L`);
+      if (rvdLista.length) partes.push(`${rvdLista.length} ficha${rvdLista.length > 1 ? 's' : ''} RVD-1L`);
       if (actLista.length) partes.push(`${actLista.length} Comunicaç${actLista.length > 1 ? 'ões' : 'ão'} ACT`);
-      document.getElementById('estFaltaResumo').textContent = `Falta${falta.length + rvd.outros.length + actLista.length > 1 ? 'm' : ''} ${partes.join(' e ')}:`;
-      document.getElementById('estFaltaLista').innerHTML = [...linhas.values()].map(l => `<li>${escaparHtml(l.x.nome || '(sem nome)')} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(l.x.qualidade)}: ${[l.est ? '⚖️ estatuto' : '', l.rvd ? '🛡️ RVD-1L' : '', l.act ? '🏗️ Comunicação ACT' : ''].filter(Boolean).join(' · ')}</span></li>`).join('');
+      const nFalta = falta.length + rvdLista.length + actLista.length;
+      const listaPartes = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1] : partes[0];
+      document.getElementById('estFaltaTitulo').textContent = emGrupo ? `👥 ${nTotal} intervenientes nesta ocorrência` : '⚠️ Faltam documentos nesta ocorrência';
+      document.getElementById('estFaltaResumo').innerHTML = emGrupo
+        ? `Ao gravar, ficam <b>${nTotal} intervenientes gravados</b>. Ainda tem para preencher <b>${escaparHtml(listaPartes)}</b>:`
+        : escaparHtml(`Falta${nFalta > 1 ? 'm' : ''} ${listaPartes}:`);
+      document.getElementById('estFaltaLista').innerHTML = [...linhas.values()].map(l => {
+        const docs = [l.est ? '⚖️ estatuto' : '', l.rvd ? '🛡️ RVD-1L' : '', l.act ? '🏗️ Comunicação ACT' : ''].filter(Boolean);
+        const atual = l.x === d ? ' <span style="font-weight:400; color:#2563eb;">(a gravar agora)</span>' : '';
+        const det = docs.length ? `<span style="color:#b45309;">falta ${docs.join(' · ')}</span>` : '<span style="color:#15803d;">✅ nada em falta</span>';
+        return `<li style="margin-bottom:3px;">${escaparHtml(l.x.nome || (l.x.tipoInterveniente === 'animal' ? '(animal)' : '(sem nome)'))}${atual} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(l.x.qualidade || 'sem qualidade')}:</span> <span style="font-weight:500;">${det}</span></li>`;
+      }).join('');
+      document.getElementById('estFaltaPergunta').innerHTML = emGrupo
+        ? 'Quer <b>terminar a gravação</b> e preencher depois no <b>Histórico</b>, ou <b>preencher antes de terminar</b>?'
+        : 'Quer gravar assim? Pode completar mais tarde no <b>Histórico</b>: no cartão de cada pessoa (ficha RVD-1L, Comunicação ACT) ou em <b>Mais ações</b> da ocorrência (estatuto de vítima).';
+      document.getElementById('estFaltaAntes').style.display = emGrupo ? '' : 'none';
+      document.getElementById('btnFaltaEst').textContent = falta.length > 1 ? '⚖️ Preencher os estatutos agora' : '⚖️ Preencher o estatuto agora';
+      document.getElementById('btnFaltaRvd').textContent = rvdLista.length > 1 ? '🛡️ Preencher as fichas RVD-1L agora' : '🛡️ Preencher a ficha RVD-1L agora';
       document.getElementById('btnFaltaEst').style.display = falta.length ? '' : 'none';
-      document.getElementById('btnFaltaRvd').style.display = rvd.outros.length ? '' : 'none';
+      document.getElementById('btnFaltaRvd').style.display = rvdLista.length ? '' : 'none';
       document.getElementById('btnFaltaAct').style.display = actLista.length ? '' : 'none';
+      document.getElementById('btnFaltaGravar').innerHTML = emGrupo ? `💾 Terminar a gravação<br><span style="font-weight:400; font-size:.8rem;">preencher depois no Histórico</span>` : 'Gravar assim (completo depois)';
       document.getElementById('modalEstFalta').classList.add('open');
     }
     function estFaltaGravarAssim() {
@@ -25278,7 +25304,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 180;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 181;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
