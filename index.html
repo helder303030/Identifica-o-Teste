@@ -4347,7 +4347,7 @@
 
   <div id="modalEstOc" class="modal-bg" style="z-index:7300;" onclick="fecharEscolhaEstOc()">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 6px 0; color:#5b21b6;">⚖️ De quem é o estatuto de vítima?</h3>
+      <h3 id="estOcTitulo" style="margin:0 0 6px 0; color:#5b21b6;">⚖️ De quem é o estatuto de vítima?</h3>
       <div id="estOcResumo" class="admin-sub" style="margin-bottom:10px;"></div>
       <div id="estOcLista" style="max-height:340px; overflow-y:auto;"></div>
       <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharEscolhaEstOc()">Fechar</button>
@@ -4356,11 +4356,12 @@
 
   <div id="modalEstFalta" class="modal-bg" style="z-index:7300;">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 6px 0; color:#b45309;">⚖️ Faltam estatutos de vítima</h3>
+      <h3 id="estFaltaTitulo" style="margin:0 0 6px 0; color:#b45309;">⚠️ Faltam documentos nesta ocorrência</h3>
       <div id="estFaltaResumo" class="admin-sub" style="margin-bottom:8px;"></div>
       <ul id="estFaltaLista" style="margin:0 0 10px 0; padding-left:20px; font-weight:600; color:#1e293b;"></ul>
-      <div class="admin-sub" style="margin-bottom:12px;">Quer gravar assim? Pode completar mais tarde no <b>Histórico</b> — abra a ocorrência e toque em <b>Mais ações › Estatuto de vítima</b>.</div>
-      <button type="button" class="btn btn-est-falta" onclick="estFaltaFazerAgora()">⚖️ Fazer os estatutos agora</button>
+      <div class="admin-sub" style="margin-bottom:12px;">Quer gravar assim? Pode completar mais tarde no <b>Histórico</b>: no cartão de cada pessoa (ficha RVD-1L) ou em <b>Mais ações</b> da ocorrência (estatuto de vítima).</div>
+      <button type="button" id="btnFaltaEst" class="btn btn-est-falta" onclick="estFaltaFazerAgora()">⚖️ Fazer os estatutos agora</button>
+      <button type="button" id="btnFaltaRvd" class="btn" style="margin-top:8px; background:#ea580c; color:#fff;" onclick="estFaltaFazerRvd()">🛡️ Fazer as fichas RVD-1L agora</button>
       <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="estFaltaGravarAssim()">Gravar assim (completo depois)</button>
     </div>
   </div>
@@ -11652,7 +11653,7 @@
             <button type="button" id="btnFecharForm_${f}" class="btn btn-neutral btn-sm" style="margin-top:8px; display:none;" onclick="fecharFormManual('${f}')">Fechar ficha ${F.curto}</button>
           </div>
         </div>
-        <button type="button" id="btnAbrirForm_${f}" class="btn btn-form" style="display:none; ${estiloForm(f)}" onclick="abrirFormManual('${f}')">${F.icone} Preencher Ficha ${F.curto}</button>`;
+        <button type="button" id="btnAbrirForm_${f}" class="btn btn-form" style="display:none; ${estiloForm(f)}" onclick="${f === 'rvd' ? 'rvdDoFormulario()' : `abrirFormManual('${f}')`}">${F.icone} Preencher Ficha ${F.curto}</button>`;
       }).join('');
     }
     function cartaoFormVisivel(f) {
@@ -11676,7 +11677,8 @@
         const mostrar = pessoa && (estadoForm[f].manual || tem);
         const estava = cartaoFormVisivel(f);
         card.style.display = mostrar ? '' : 'none';
-        document.getElementById('btnAbrirForm_' + f).style.display = pessoa && ap.aplica && !mostrar ? '' : 'none';
+        const outrosSemRvd = f === 'rvd' && grupoOcorrenciaAtual && registos.some(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && x.id !== idEmEdicao && elegivelRvd(x) && !temRvd(x));
+        document.getElementById('btnAbrirForm_' + f).style.display = (pessoa && ap.aplica && !mostrar) || outrosSemRvd ? '' : 'none';
         document.getElementById('btnFecharForm_' + f).style.display = mostrar && !tem ? '' : 'none';
         document.getElementById('formNota_' + f).textContent = ap.texto;
         if (mostrar && !estava) {
@@ -11767,7 +11769,7 @@
       const ap = aplicaForm(f, dadosFormAtual());
       document.getElementById('avisoFormTexto').textContent = f === 'lte'
         ? `Está a gravar um menor ${ap.idade === 16 ? 'que faz 16 anos neste dia' : `com ${ap.idade} anos (à data da ocorrência)`} como Suspeito. Deseja preencher a ficha da Lei Tutelar Educativa?`
-        : 'Está a gravar uma vítima de Violência Doméstica. A avaliação de risco RVD-1L deve ser preenchida para cada vítima. Deseja preenchê-la agora?';
+        : `Está a gravar ${dadosFormAtual().qualidade === 'Lesado/Ofendido' ? 'um/a lesado/a' : 'uma vítima'} de Violência Doméstica. A avaliação de risco RVD-1L deve ser preenchida para cada vítima / lesado. Deseja preenchê-la agora?`;
       document.getElementById('avisoFormPreencher').textContent = `${F.icone} Preencher a ficha ${F.curto} agora`;
       document.getElementById('avisoFormSem').textContent = f === 'rvd' ? 'Gravar sem a ficha (preencher depois)' : `Gravar sem a ficha ${F.curto}`;
       document.getElementById('modalAvisoForm').classList.add('open');
@@ -11924,6 +11926,7 @@
         persistirRegistos();
         fecharFichaForm();
         try { renderizarHistorico(); } catch (_) {}
+        try { atualizarCartoesForm(); } catch (_) {}
         mostrarAvisoCentral('📋', `Ficha ${F.curto} gravada`, [`${r.nome || ''}${F.risco && r[f + 'Risco'] ? ' · risco ' + r[f + 'Risco'].nivel : ''}`, 'Ficou ligada ao registo desta pessoa no Histórico.']);
         return;
       }
@@ -14510,6 +14513,7 @@
       }
       outros.slice().reverse().forEach(x => linhas.push({ acao: `novoEstatutoDeRegisto(${x.id})`, nome: x.nome || '(sem nome)', sub: `${x.qualidade} · já gravada`, feito: !!estatutoExistente('estatuto', x.id) }));
       if (linhas.length === 1) { const id = outros[0].id; return novoEstatutoDeRegisto(id); }
+      document.getElementById('estOcTitulo').textContent = '⚖️ De quem é o estatuto de vítima?';
       document.getElementById('estOcLista').innerHTML = linhas.map(l =>
         `<button type="button" class="form-existente est-oc-item${l.feito ? ' feito' : ''}" onclick="fecharEscolhaEstOc(); ${l.acao}">${l.feito ? '✅ ' : '⚖️ '}${escaparHtml(l.nome)}<small>${escaparHtml(l.sub)} · ${l.feito ? 'estatuto já feito (toque para ver / editar)' : 'sem estatuto'}</small></button>`).join('');
       const feitos = linhas.filter(l => l.feito).length;
@@ -16808,20 +16812,64 @@
       falta.total = total;
       return falta;
     }
+    // Ficha RVD-1L: vítimas e lesados de violência doméstica da ocorrência que ainda não a têm
+    function elegivelRvd(x) {
+      return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_RVD.includes(x.qualidade) && eViolenciaDomestica(x.tituloOcorrencia);
+    }
+    function temRvd(x) { return !!x && Array.isArray(x.rvd) && x.rvd.some(r => r && r.r); }
+    // devolve { outros: [registos gravados sem RVD], atual: true se a pessoa que está a ser gravada fica sem RVD }
+    function rvdEmFalta(d) {
+      const grupo = d.grupoOcorrenciaId;
+      const outros = grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao && x.id !== d.id && elegivelRvd(x) && !temRvd(x)) : [];
+      return { outros, atual: elegivelRvd(d) && !temRvd(d) };
+    }
     async function gravarComVerificacaoEstatutos(d) {
-      let falta = [];
+      let falta = [], rvd = { outros: [], atual: false };
       try { falta = await pessoasSemEstatuto(d); } catch (e) { falta = []; }
-      if (!falta.length) return finalizarGravacao(d);
-      const total = falta.total || falta.length;
-      pendenteEstFalta = { d, falta };
-      document.getElementById('estFaltaResumo').textContent = `${falta.length === 1 ? 'Esta vítima / lesado ainda não tem' : 'Estas ' + falta.length + ' vítimas / lesados ainda não têm'} estatuto de vítima${total > falta.length ? ` (${total - falta.length} de ${total} já feito${total - falta.length > 1 ? 's' : ''})` : ''}:`;
-      document.getElementById('estFaltaLista').innerHTML = falta.map(x => `<li>${escaparHtml(x.nome || '(sem nome)')} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(x.qualidade)}</span></li>`).join('');
+      try { rvd = rvdEmFalta(d); } catch (e) { console.warn(e); }
+      if (!falta.length && !rvd.outros.length) return finalizarGravacao(d, 0, rvd.atual ? 1 : 0);
+      pendenteEstFalta = { d, falta, rvd };
+      // uma linha por pessoa com o que lhe falta
+      const linhas = new Map();
+      const chave = x => x === d ? 'atual' : x.id;
+      falta.forEach(x => linhas.set(chave(x), { x, est: true, rvd: false }));
+      rvd.outros.forEach(x => { const l = linhas.get(x.id) || { x, est: false, rvd: false }; l.rvd = true; linhas.set(x.id, l); });
+      const partes = [];
+      if (falta.length) partes.push(`${falta.length} estatuto${falta.length > 1 ? 's' : ''} de vítima`);
+      if (rvd.outros.length) partes.push(`${rvd.outros.length} ficha${rvd.outros.length > 1 ? 's' : ''} RVD-1L`);
+      document.getElementById('estFaltaResumo').textContent = `Falta${falta.length + rvd.outros.length > 1 ? 'm' : ''} ${partes.join(' e ')}:`;
+      document.getElementById('estFaltaLista').innerHTML = [...linhas.values()].map(l => `<li>${escaparHtml(l.x.nome || '(sem nome)')} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(l.x.qualidade)}: ${[l.est ? '⚖️ estatuto' : '', l.rvd ? '🛡️ RVD-1L' : ''].filter(Boolean).join(' · ')}</span></li>`).join('');
+      document.getElementById('btnFaltaEst').style.display = falta.length ? '' : 'none';
+      document.getElementById('btnFaltaRvd').style.display = rvd.outros.length ? '' : 'none';
       document.getElementById('modalEstFalta').classList.add('open');
     }
     function estFaltaGravarAssim() {
       const p = pendenteEstFalta; pendenteEstFalta = null;
       document.getElementById('modalEstFalta').classList.remove('open');
-      if (p) finalizarGravacao(p.d, p.falta.length);
+      if (p) finalizarGravacao(p.d, p.falta.length, p.rvd.outros.length + (p.rvd.atual ? 1 : 0));
+    }
+    function estFaltaFazerRvd() {
+      pendenteEstFalta = null;
+      document.getElementById('modalEstFalta').classList.remove('open');
+      rvdDoFormulario();
+    }
+    // Botão "Preencher Ficha RVD-1L" do Registo: se há várias vítimas / lesados na ocorrência, pergunta de quem é
+    function rvdDoFormulario() {
+      let d; try { d = recolherDados(); } catch (e) { d = {}; }
+      const grupo = grupoOcorrenciaAtual || (idEmEdicao && (registos.find(x => x.id === idEmEdicao) || {}).grupoOcorrenciaId);
+      const outros = grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao && elegivelRvd(x)) : [];
+      const atualElegivel = tipoIntervenienteAtual === 'pessoa' && aplicaForm('rvd', dadosFormAtual()).aplica;
+      if (!outros.length) { if (atualElegivel) abrirFormManual('rvd'); return; }
+      const linhas = [];
+      if (atualElegivel) linhas.push({ acao: "abrirFormManual('rvd')", nome: d.nome || '(sem nome)', sub: `${d.qualidade} · a preencher agora (ainda não gravada)`, feito: respostasForm('formPerg_rvd').some(x => x.r) });
+      outros.slice().reverse().forEach(x => linhas.push({ acao: `abrirFormDoRegisto(${x.id}, 'rvd')`, nome: x.nome || '(sem nome)', sub: `${x.qualidade} · já gravada`, feito: temRvd(x) }));
+      if (linhas.length === 1) return outros.length ? abrirFormDoRegisto(outros[0].id, 'rvd') : abrirFormManual('rvd');
+      document.getElementById('estOcTitulo').textContent = '🛡️ De quem é a ficha RVD-1L?';
+      document.getElementById('estOcLista').innerHTML = linhas.map(l =>
+        `<button type="button" class="form-existente est-oc-item${l.feito ? ' feito' : ''}" onclick="fecharEscolhaEstOc(); ${l.acao}">${l.feito ? '✅ ' : '🛡️ '}${escaparHtml(l.nome)}<small>${escaparHtml(l.sub)} · ${l.feito ? 'ficha já feita (toque para ver / editar)' : 'sem ficha RVD-1L'}</small></button>`).join('');
+      const feitos = linhas.filter(l => l.feito).length;
+      document.getElementById('estOcResumo').textContent = `${feitos} de ${linhas.length} vítima(s) / lesado(s) desta ocorrência já têm a ficha RVD-1L.`;
+      document.getElementById('modalEstOc').classList.add('open');
     }
     function estFaltaFazerAgora() {
       pendenteEstFalta = null;
@@ -16840,7 +16888,7 @@
       if (d) gravarComVerificacaoEstatutos(d);
     }
 
-    function finalizarGravacao(d, nSemEstatuto) {
+    function finalizarGravacao(d, nSemEstatuto, nSemRvd) {
       registarUtilizacoesDoRegisto(d);
       const editado = idEmEdicao !== null;
 
@@ -16873,6 +16921,7 @@
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           nSemEstatuto ? `⚠️ ${nSemEstatuto === 1 ? 'Falta 1 estatuto' : 'Faltam ' + nSemEstatuto + ' estatutos'} de vítima — pode completar no Histórico (Mais ações).` : '',
+          nSemRvd ? `⚠️ ${nSemRvd === 1 ? 'Falta 1 ficha' : 'Faltam ' + nSemRvd + ' fichas'} RVD-1L — pode completar no Histórico (cartão de cada pessoa).` : '',
           'Pode consultar no separador Histórico.'
         ], { ms: 4000 });
       });
@@ -21640,7 +21689,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 143;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 144;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
