@@ -9821,8 +9821,49 @@
       );
     }
 
+    // ---------- Mesma pessoa duas vezes na mesma ocorrência com a mesma qualidade ----------
+    function normDocId(x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    function mesmaPessoa(a, b) {
+      if (!a || !b) return false;
+      const da = normDocId(a.numDoc), db = normDocId(b.numDoc);
+      if (da && db) return da === db;
+      const na = normDocId(a.nif), nb = normDocId(b.nif);
+      if (na && nb) return na === nb;
+      const A = String(a.nome || '').toLocaleUpperCase('pt-PT').trim(), B = String(b.nome || '').toLocaleUpperCase('pt-PT').trim();
+      if (!A || A !== B) return false;
+      return !a.dataNasc || !b.dataNasc || a.dataNasc === b.dataNasc;
+    }
+    function duplicadoNaOcorrencia(d, grupo) {
+      if (!grupo || !d || (d.tipoInterveniente || 'pessoa') !== 'pessoa' || !d.qualidade) return null;
+      return registos.find(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao && x.id !== d.id && x.tipoRegisto !== 'profissional'
+        && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.qualidade === d.qualidade && mesmaPessoa(d, x)) || null;
+    }
+    let ignorarDuplicado = false;
+    // devolve true se parou para perguntar
+    function pararSeDuplicado(d, grupo, continuar) {
+      if (ignorarDuplicado) { ignorarDuplicado = false; return false; }
+      const x = duplicadoNaOcorrencia(d, grupo);
+      if (!x) return false;
+      mostrarAvisoCentral('⚠️', 'Esta pessoa já está nesta ocorrência', [
+        `${x.nome || 'A pessoa'} já foi gravada nesta ocorrência como ${x.qualidade} (${x.dataPT || ''} ${x.horaPT || ''}).`,
+        'A mesma pessoa só pode ficar duas vezes se for com qualidades diferentes (ex.: Lesado/Ofendido e Suspeito).',
+        'Assim evita estatutos e fichas (LTE / RVD) a dobrar.'
+      ], { tipo: 'erro', botoes: [
+        { txt: '↩️ Voltar e corrigir', cls: 'btn-primary' },
+        { txt: '👥 São pessoas diferentes — gravar', cls: 'btn-neutral', fn: () => { ignorarDuplicado = true; continuar(); } }
+      ] });
+      return true;
+    }
+    // Fichas que já não se aplicam (qualidade, idade ou título mudaram)
+    function textoFichasNaoAplicam(d) {
+      if (!d || (d.tipoInterveniente || 'pessoa') !== 'pessoa') return [];
+      return IDS_FORM.filter(f => Array.isArray(d[f]) && d[f].length && !aplicaForm(f, dadosFormRegisto(d)).aplica)
+        .map(f => `⚠️ Tem a Ficha ${FORMULARIOS[f].curto}, mas já não se aplica (${f === 'lte' ? 'suspeito dos 12 aos 16 anos' : 'vítima de violência doméstica'}). Veja se a deve apagar.`);
+    }
+
     function associarOutroInterveniente(tipoSeguinte) {
       const d = recolherDados();
+      if (pararSeDuplicado(d, grupoOcorrenciaAtual, () => associarOutroInterveniente(tipoSeguinte))) return;
       const temDadosPessoa = Boolean(
         d.nome || d.nif || d.numDoc || d.dataNasc || d.profissao ||
         (d.contactos && d.contactos.length) || d.email || d.matricula ||
@@ -9856,7 +9897,7 @@
         const quem = regAtual.nome || (regAtual.tipoInterveniente === 'animal' ? 'O animal' : 'O interveniente');
         ligarEstatutosPendentes(regAtual).then(n => mostrarAvisoCentral('✅', `${quem} foi gravado/a`, [
           regAtual.qualidade ? `Qualidade: ${regAtual.qualidade}` : '',
-          ...textoFichasRegisto(regAtual),
+          ...textoFichasRegisto(regAtual), ...textoFichasNaoAplicam(regAtual),
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           `A ocorrência tem agora ${nGrupo} interveniente(s).`,
@@ -11774,7 +11815,7 @@
 
     // ---------- botão "📋 Formulários": ficha sem identificação completa ----------
     let fichaFormAtual = null;
-    let gravarFichaComFaltas = false;
+    let gravarFichaComFaltas = false, fichaNovaConfirmada = false;
     function abrirEscolherFormulario() { document.getElementById('modalFormularios').classList.add('open'); }
     function elegivelForm(f, r) {
       if (r.tipoRegisto === 'profissional' || (r.tipoInterveniente || 'pessoa') !== 'pessoa') return false;
@@ -11836,6 +11877,25 @@
         return;
       }
       gravarFichaComFaltas = false;
+      if (f === 'lte' && nasc && !estadoIdadeLTE(nasc, oco).dentro) {
+        mostrarAvisoCentral('⛔', 'A Ficha LTE não se aplica', [estadoIdadeLTE(nasc, oco).texto || 'A LTE é só para suspeitos dos 12 aos 16 anos.', 'Confirme a data de nascimento e a data da ocorrência.'], { tipo: 'erro' });
+        return;
+      }
+      if (!fichaNovaConfirmada) {
+        const ja = registos.find(r => (r.tipoInterveniente || 'pessoa') === 'pessoa' && Array.isArray(r[f]) && r[f].length && mesmaPessoa({ nome, dataNasc: nasc }, r));
+        if (ja) {
+          mostrarAvisoCentral('ℹ️', `${ja.nome} já tem Ficha ${F.curto}`, [
+            `${[ja.tituloOcorrencia, ja.dataPT].filter(Boolean).join(' · ')}`,
+            'Cada pessoa só tem uma ficha por ocorrência.'
+          ], { tipo: 'info', botoes: [
+            { txt: '✏️ Abrir a existente', cls: 'btn-primary', fn: () => { fecharFichaForm(); abrirFormDoRegisto(ja.id, f); } },
+            { txt: '➕ É outra ocorrência — gravar', cls: 'btn-neutral', fn: () => { fichaNovaConfirmada = true; gravarFichaForm(); } },
+            { txt: '↩️ Voltar', cls: 'btn-neutral' }
+          ] });
+          return;
+        }
+      }
+      fichaNovaConfirmada = false;
       const idade = idadeNaData(nasc, obterDataHojeISO());
       const vazio = {};
       ['npp', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia',
@@ -16647,6 +16707,7 @@
       const fichaEmFalta = precisaAvisoForm();
       if (fichaEmFalta) { mostrarAvisoForm(fichaEmFalta); return; }
       const d = recolherDados();
+      if (pararSeDuplicado(d, d.grupoOcorrenciaId || grupoOcorrenciaAtual, tentarGravar)) return;
       const faltas = calcularFaltas(d);
       if (d.tipoInterveniente === 'pessoa') faltas.push(...faltasFormsAbertos());
       if (faltas.length > 0) {
@@ -16734,7 +16795,7 @@
         mostrarAvisoCentral('✅', editado ? 'Registo atualizado' : 'Identificação gravada', [
           `${quem}${d.qualidade ? ' (' + d.qualidade + ')' : ''}`,
           nGrupo > 1 ? `Ocorrência com ${nGrupo} intervenientes.` : '',
-          ...textoFichasRegisto(d),
+          ...textoFichasRegisto(d), ...textoFichasNaoAplicam(d),
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           nSemEstatuto ? `⚠️ ${nSemEstatuto === 1 ? 'Falta 1 estatuto' : 'Faltam ' + nSemEstatuto + ' estatutos'} de vítima — pode completar no Histórico (Mais ações).` : '',
@@ -21509,7 +21570,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 137;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 138;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
