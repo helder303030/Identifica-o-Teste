@@ -918,6 +918,22 @@
     .detencao-box .bolinhas-group { margin-top: 0 !important; gap: 10px !important; }
     .detencao-box .bolinha-item { font-size: 0.85rem; }
     .detencao-box .bolinha-circulo { width: 16px; height: 16px; }
+    /* Registo mais compacto no telemóvel: pares lado a lado */
+    .porta-cp { grid-template-columns: 1fr 1fr !important; grid-template-areas: "porta cp" "letras letras" "andar andar"; column-gap: 10px; }
+    .porta-cp > .f-porta { grid-area: porta; } .porta-cp > .f-cp { grid-area: cp; } .porta-cp > .f-andar { grid-area: andar; }
+    .porta-cp > .porta-letras { grid-area: letras; margin: -6px 0 10px; }
+    @media (max-width: 640px) {
+      .geo-dc { grid-template-columns: 1fr 1fr !important; column-gap: 10px; }
+      .geo-dc > .field:nth-child(3) { grid-column: 1 / -1; }
+      .geo-dc > .field, .par-curto > .field { min-width: 0; }
+      .geo-dc select, .par-curto select { font-size: 0.86rem; padding-left: 9px; padding-right: 24px; text-overflow: ellipsis; }
+      .par-curto label, .geo-dc label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .par-doc { grid-template-columns: 1.1fr 0.9fr !important; }
+    }
+    .sec-morada.morada-recolhida > :not(.card-title):not(#caixaMesmaMorada):not(#moradaIgualResumo) { display: none !important; }
+    .morada-resumo { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 8px 10px; margin: -2px 0 4px; font-size: 0.82rem; color: #14532d;
+      display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .morada-resumo button { flex-shrink: 0; border: 1px solid #86efac; background: #fff; color: #166534; border-radius: 8px; font-size: 0.78rem; font-weight: 700; padding: 5px 9px; cursor: pointer; }
     .gravar-info { text-align: center; font-size: 0.8rem; font-weight: 700; color: #1e3a8a; margin: -4px 0 10px; }
     /* Ao lado do "Título da Ocorrência": quando a lista abre, descem com o título (o Limpar tudo nunca fica junto da lista) */
     .titulo-cab { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 3px; margin-bottom: 4px; }
@@ -2407,7 +2423,7 @@
         </div>
       </div>
 
-      <div class="row-3">
+      <div class="row-3 geo-dc">
         <div class="field">
           <label for="ocoDistrito">Distrito / District</label>
           <div id="wrapOcoDistrito">
@@ -2453,13 +2469,17 @@
         <div id="sugOcoRua" class="street-suggestions"></div>
       </div>
 
-      <div class="row-3">
-        <div class="field">
+      <div class="row-3 porta-cp">
+        <div class="field f-porta">
           <label for="ocoPorta">N.º de Porta / Door No.</label>
           <input type="text" id="ocoPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
-          <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','⌫')" aria-label="Apagar">⌫</button></div>
         </div>
-        <div class="field">
+        <div class="field f-cp">
+          <label for="ocoCP">Código Postal / Postal Code</label>
+          <input type="text" id="ocoCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('ocoCP'); guardarContexto()" />
+        </div>
+        <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','⌫')" aria-label="Apagar">⌫</button></div>
+        <div class="field f-andar">
           <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
           <div class="andar-builder-box" id="andarBox_oco">
             <div class="andar-num-row">
@@ -2470,10 +2490,6 @@
             </div>
             <div class="fracao-bolinhas-grid" id="fracaoGrid_oco"></div>
           </div>
-        </div>
-        <div class="field">
-          <label for="ocoCP">Código Postal / Postal Code</label>
-          <input type="text" id="ocoCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('ocoCP'); guardarContexto()" />
         </div>
       </div>
     </div>
@@ -2717,7 +2733,7 @@
       </div>
       <div id="avisoCPCJ" class="aviso-cpcj so-pessoa" style="display:none;"></div>
 
-      <div class="row so-pessoa">
+      <div class="row so-pessoa par-curto par-doc">
         <div class="field" data-cfg-field="tipoDoc">
           <label for="tipoDocSelect" data-label-key="tipoDoc">Tipo de Documento / Document Type</label>
           <div id="wrapTipoDoc">
@@ -2790,7 +2806,7 @@
 
       </div>
 
-      <div class="row so-pessoa">
+      <div class="row so-pessoa par-curto">
         <div class="field" data-cfg-field="profissao">
           <label for="profissao" data-label-key="profissao">Profissão / Occupation</label>
           <input type="text" id="profissao" class="req-state is-empty" data-req="profissao" oninput="avaliarCoresObrigatorios()" />
@@ -2807,7 +2823,7 @@
         </div>
       </div>
 
-      <div class="row so-pessoa">
+      <div class="row so-pessoa par-curto">
         <div class="field" data-cfg-field="habilitacoes">
           <label for="habilitacoesSelect" data-label-key="habilitacoes">Habilitações Literárias / Education Level</label>
           <div id="wrapHabilitacoes">
@@ -2848,7 +2864,7 @@
         </div>
       </div>
 
-      <div id="boxNatPT" class="row-3">
+      <div id="boxNatPT" class="row-3 geo-dc">
         <div class="field">
           <label for="natDistrito">Distrito / District</label>
           <div id="wrapNatDistrito">
@@ -2904,8 +2920,9 @@
           </label>
         </div>
       </div>
+      <div id="moradaIgualResumo" class="morada-resumo" style="display:none;"></div>
 
-      <div class="row-3">
+      <div class="row-3 geo-dc">
         <div class="field">
           <label for="morDistrito">Distrito / District</label>
           <div id="wrapMorDistrito">
@@ -2947,13 +2964,17 @@
         <div id="sugMorRua" class="street-suggestions"></div>
       </div>
 
-      <div class="row-3">
-        <div class="field">
+      <div class="row-3 porta-cp">
+        <div class="field f-porta">
           <label for="morPorta">N.º de Porta / Door No.</label>
           <input type="text" id="morPorta" value="N.º " class="req-state is-empty" data-req="morPorta" inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('mor'); avaliarCoresObrigatorios()" />
-          <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','⌫')" aria-label="Apagar">⌫</button></div>
         </div>
-        <div class="field">
+        <div class="field f-cp">
+          <label for="morCP">Código Postal / Postal Code</label>
+          <input type="text" id="morCP" class="req-state is-empty" data-req="morCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('morCP'); avaliarCoresObrigatorios(); if (/^\d{4}-\d{3}$/.test(this.value)) escolherFreguesiaPeloCP('mor')" />
+        </div>
+        <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('morPorta','⌫')" aria-label="Apagar">⌫</button></div>
+        <div class="field f-andar">
           <label for="morAndarNum">Andar e Fração / Floor & Unit</label>
           <div class="andar-builder-box" id="andarBox_mor">
             <div class="andar-num-row">
@@ -2964,10 +2985,6 @@
             </div>
             <div class="fracao-bolinhas-grid" id="fracaoGrid_mor"></div>
           </div>
-        </div>
-        <div class="field">
-          <label for="morCP">Código Postal / Postal Code</label>
-          <input type="text" id="morCP" class="req-state is-empty" data-req="morCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('morCP'); avaliarCoresObrigatorios(); if (/^\d{4}-\d{3}$/.test(this.value)) escolherFreguesiaPeloCP('mor')" />
         </div>
       </div>
     </div>
@@ -3223,7 +3240,7 @@
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#5b21b6; --assoc-borda:#c4b5fd;" id="btnAssocEmp" onclick="associarOutroInterveniente('entidade')">🏢 Empresa</button>
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#92400e; --assoc-borda:#fcd34d;" onclick="associarOutroInterveniente('animal')">🐾 Animal</button>
     </div>
- <button type="button" class="btn btn-neutral btn-sm" style="display:block; width:auto; margin:10px auto 0;" onclick="abrirReceberColega()">📥 Receber do colega (QR / ficheiro)</button>
+ <button type="button" class="btn btn-neutral btn-sm" style="display:block; width:auto; margin:10px auto 0;" onclick="abrirReceberColega()">📥 Receber de Outro Utilizador</button>
     <button type="button" id="btnAssocProf" class="btn assoc-btn btn-assoc-prof" style="display:none; --assoc-borda:#f87171;" onclick="associarOutroInterveniente('profissional')">🚑 Profissionais (bombeiros / INEM / médicos)</button>
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-top:12px; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
@@ -3444,7 +3461,7 @@
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
-        <button type="button" class="btn btn-accent btn-sm" style="margin-bottom:10px;" onclick="abrirReceberColega()">📥 Receber do colega (QR / ficheiro)</button>
+        <button type="button" class="btn btn-accent btn-sm" style="margin-bottom:10px;" onclick="abrirReceberColega()">📥 Receber de Outro Utilizador</button>
         <div class="field">
           <label for="pesquisaHist">Pesquisa Rápida (Nome, NIF, Matrícula, Email, NUIPC/NPP, Local ou Ocorrência)</label>
           <input type="search" id="pesquisaHist" placeholder="Escreva para filtrar..." oninput="renderizarHistorico()" />
@@ -4601,7 +4618,7 @@
       </div>
       <div id="envColQr" style="display:none; text-align:center;">
         <canvas id="envColQrCanvas" style="width:100%; max-width:340px; image-rendering:pixelated; border:1px solid #e2e8f0; border-radius:8px;"></canvas>
-        <div class="admin-sub" style="margin-top:8px;">No telemóvel do colega: <b>📥 Receber do colega → 🔳 Ler código QR</b>. Aumente o brilho do ecrã se não ler logo.</div>
+        <div class="admin-sub" style="margin-top:8px;">No telemóvel do outro utilizador: <b>📥 Receber de Outro Utilizador → 🔳 Ler código QR</b>. Aumente o brilho do ecrã se não ler logo.</div>
       </div>
       <div id="envColFich" style="display:none; text-align:center;">
         <div class="admin-sub">Código para abrir o ficheiro:</div>
@@ -4626,14 +4643,14 @@
 
   <div id="modalReceberColega" class="modal-bg" style="z-index:7200;">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📥 Receber do colega</h3>
+      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📥 Receber de Outro Utilizador</h3>
       <div class="admin-sub" style="margin-bottom:10px;">Junte a identificação, empresa, animal, viatura, folha de suporte ou a ocorrência inteira que um colega lhe enviou.</div>
       <button type="button" class="btn btn-primary" onclick="lerQrColega()">🔳 Ler código QR</button>
       <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="abrirFicheiroRecebido()">📁 Abrir ficheiro recebido</button>
       <input type="file" id="recColFicheiro" accept=".txt,text/plain" style="display:none;" onchange="aoEscolherFicheiroRecebido(event)" />
       <div id="recColCamara" style="display:none; margin-top:10px;"><video id="recColVideo" playsinline muted style="width:100%; border-radius:10px; background:#000;"></video></div>
       <div id="recColCodigoBox" style="display:none; margin-top:10px;">
-        <label for="recColCodigo">Código do colega</label>
+        <label for="recColCodigo">Código do outro utilizador</label>
         <input type="text" id="recColCodigo" autocomplete="off" placeholder="Ex.: K7P-4QX-2MD" style="text-transform:uppercase; font-family:monospace; font-size:1.1rem;" />
         <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="abrirComCodigo()">🔓 Abrir</button>
       </div>
@@ -4644,7 +4661,7 @@
 
   <div id="modalRecebido" class="modal-bg" style="z-index:7250;">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 6px 0; color:#15803d;">📥 Recebido do colega</h3>
+      <h3 style="margin:0 0 6px 0; color:#15803d;">📥 Recebido de Outro Utilizador</h3>
       <div id="recebidoResumo" class="act-nota" style="color:#1e293b; background:#f0fdf4; border-color:#bbf7d0;"></div>
       <div class="act-sec-lbl">Juntar a:</div>
       <div class="gaveta-opcoes">
@@ -10420,6 +10437,16 @@
       el.value = digitos.length > 4 ? `${digitos.slice(0, 4)}-${digitos.slice(4)}` : digitos;      if (id === 'morCP' && typeof avaliarCoresObrigatorios === 'function') avaliarCoresObrigatorios();
     }
 
+    // Só o texto que aparece na caixa é mais curto (cabe a meia largura); o que se grava continua com o nome completo
+    const ROTULO_CURTO_LISTA = {
+      'Sem Atividade Profissional': 'Sem atividade', 'Reformado / Pensionista': 'Reformado / Pens.', 'Trabalhador Estudante': 'Trab. estudante',
+      '1.º Ciclo (4.º ano)': '4.º ano', '2.º Ciclo (6.º ano)': '6.º ano', '3.º Ciclo (9.º ano)': '9.º ano',
+      'Ensino Secundário (12.º ano)': '12.º ano', 'Curso Técnico / Profissional': 'Curso profissional',
+      'Cartão de Cidadão': 'Cartão Cidadão', 'Assento de Nascimento': 'Assento Nascimento', 'Bilhete de Identidade': 'Bilhete Identidade',
+      'Carta de Condução': 'Carta Condução', 'Cartão Profissional / Cédula': 'Cartão Prof. / Cédula', 'Título de Residência': 'Título Residência',
+      'Certificado de Registo de Cidadão da União Europeia (CRUE)': 'CRUE (cidadão UE)',
+      'Documento de Identificação de Proteção Internacional / Refugiado': 'Proteção Internacional'
+    };
     function popularLista(selId, itens, valorOutro = 'Outro', usageCategoria = null) {
       const sel = document.getElementById(selId);
       if (!sel) return;
@@ -10428,7 +10455,7 @@
         ? ordenarItensPorUsoEAlfabetico(usageCategoria, itens)
         : [...itens].sort((a, b) => a.localeCompare(b, 'pt', { sensitivity: 'base' }));
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
-        ordenados.map(i => `<option value="${i}">${i}</option>`).join('') +
+        ordenados.map(i => { const c = ROTULO_CURTO_LISTA[semIngles(i)]; return `<option value="${i}"${c ? ` title="${semIngles(i)}"` : ''}>${c || i}</option>`; }).join('') +
         `<option value="${valorOutro}">${valorOutro}</option>`;
       if (atual && Array.from(sel.options).some(o => o.value === atual)) sel.value = atual;
     }
@@ -11394,15 +11421,49 @@
       document.getElementById('caixaMesmaMorada').classList.add('is-filled');
 
       if (opcao === 'SIM') {
-        await definirGeo('mor', lerGeo('oco', 'distrito'), lerGeo('oco', 'concelho'), lerGeo('oco', 'freguesia'));
-        document.getElementById('morRua').value = document.getElementById('ocoRua').value;
-        document.getElementById('morPorta').value = document.getElementById('ocoPorta').value || 'N.º ';
-        definirAndarFraçãoTexto('mor', obterAndarFraçãoTexto('oco'));
-        document.getElementById('morCP').value = document.getElementById('ocoCP').value;
-        formatarCP('morCP');
+        await copiarMoradaDaOcorrencia();
         mostrarToast('Morada copiada da ocorrência!');
       }
+      moradaIgualAberta = false;
       avaliarCoresObrigatorios();
+      atualizarMoradaIgual();
+    }
+    async function copiarMoradaDaOcorrencia() {
+      await definirGeo('mor', lerGeo('oco', 'distrito'), lerGeo('oco', 'concelho'), lerGeo('oco', 'freguesia'));
+      document.getElementById('morRua').value = document.getElementById('ocoRua').value;
+      document.getElementById('morPorta').value = document.getElementById('ocoPorta').value || 'N.º ';
+      definirAndarFraçãoTexto('mor', obterAndarFraçãoTexto('oco'));
+      document.getElementById('morCP').value = document.getElementById('ocoCP').value;
+      formatarCP('morCP');
+      moradaIgualAssin = assinaturaLocalOco();
+    }
+    // Morada = local da ocorrência e está completa: as caixas recolhem e fica só um resumo (com "Ver / alterar")
+    let moradaIgualAberta = false, moradaIgualAssin = '', moradaIgualACopiar = false;
+    function assinaturaLocalOco() {
+      try { return ['distrito', 'concelho', 'freguesia'].map(k => lerGeo('oco', k)).concat([el('ocoRua').value, el('ocoPorta').value, obterAndarFraçãoTexto('oco'), el('ocoCP').value]).join('|'); } catch (_) { return ''; }
+    }
+    async function atualizarMoradaIgual() {
+      const card = document.querySelector('.sec-morada'), res = document.getElementById('moradaIgualResumo');
+      if (!card || !res) return;
+      const sim = escolhaMesmaMorada === 'SIM';
+      if (!sim) { moradaIgualAberta = false; moradaIgualAssin = ''; }
+      else if (!moradaIgualAberta && !moradaIgualACopiar) {
+        // se o local da ocorrência mudar depois, a morada acompanha
+        const a = assinaturaLocalOco();
+        if (!moradaIgualAssin) moradaIgualAssin = a;
+        else if (a !== moradaIgualAssin) { moradaIgualACopiar = true; try { await copiarMoradaDaOcorrencia(); avaliarCoresObrigatorios(); } finally { moradaIgualACopiar = false; } }
+      }
+      const porta = el('morPorta').value.replace(/^N\.º\s*/, '').trim();
+      const completa = sim && lerGeo('mor', 'distrito') && lerGeo('mor', 'concelho') && lerGeo('mor', 'freguesia') && el('morRua').value.trim() && porta && /^\d{4}-\d{3}$/.test(el('morCP').value);
+      const recolher = !!completa && !moradaIgualAberta;
+      card.classList.toggle('morada-recolhida', recolher);
+      if (recolher) {
+        const andar = obterAndarFraçãoTexto('mor');
+        const txt = [el('morRua').value.trim() + ', ' + el('morPorta').value.trim() + (andar ? ', ' + andar : ''), el('morCP').value + ' ' + lerGeo('mor', 'freguesia')].join(' · ');
+        const h = `<span>📍 <b>Igual ao local da ocorrência</b><br>${escaparHtml(txt)}</span><button type="button" onclick="moradaIgualAberta = true; atualizarMoradaIgual()">✏️ Ver / alterar</button>`;
+        if (res.innerHTML !== h) res.innerHTML = h;
+        res.style.display = '';
+      } else res.style.display = 'none';
     }
 
     function preencherGPS(alvo) {
@@ -14560,7 +14621,7 @@
       const v = document.getElementById('recColVideo');
       v.srcObject = leitorQrStream;
       document.getElementById('recColCamara').style.display = '';
-      document.getElementById('recColEstado').textContent = '🔳 Aponte a câmara ao código QR no telemóvel do colega.';
+      document.getElementById('recColEstado').textContent = '🔳 Aponte a câmara ao código QR no telemóvel do outro utilizador.';
       try { await v.play(); } catch (_) {}
       let detetor = null;
       try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) detetor = new BarcodeDetector({ formats: ['qr_code'] }); } catch (_) { detetor = null; }
@@ -14671,7 +14732,7 @@
       fecharRecebido();
       try { atualizarCartoesForm(); } catch (e) {}
       if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico();
-      mostrarAvisoCentral('📥', 'Recebido do colega', [
+      mostrarAvisoCentral('📥', 'Recebido de Outro Utilizador', [
         destino === 'registo' ? 'Juntado à ocorrência que está a registar.' : destino === 'historico' ? 'Juntado à ocorrência do histórico.' : 'Criada uma ocorrência nova no histórico.',
         novos.length ? `${novos.length} registo(s) novo(s).` : '',
         nFolhas ? `${nFolhas} folha(s) de suporte.` : '',
@@ -18908,6 +18969,7 @@
       if (e.textContent !== txt) { e.textContent = txt; e.style.display = txt ? '' : 'none'; }
     }
     setInterval(atualizarInfoGravar, 1500);
+    setInterval(() => { try { atualizarMoradaIgual(); } catch (_) {} }, 1500);
     setInterval(atualizarCaixotes, 1500); // apanha também o que é preenchido sozinho (leitor do CC, rascunho, GPS…)
     // ----- 🧹 Limpar os campos de um só quadro (retângulo) do registo -----
     function nomeQuadro(card) {
@@ -24779,7 +24841,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 166;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 167;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
