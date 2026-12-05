@@ -934,6 +934,17 @@
     .morada-resumo { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 8px 10px; margin: -2px 0 4px; font-size: 0.82rem; color: #14532d;
       display: flex; gap: 8px; align-items: center; justify-content: space-between; }
     .morada-resumo button { flex-shrink: 0; border: 1px solid #86efac; background: #fff; color: #166534; border-radius: 8px; font-size: 0.78rem; font-weight: 700; padding: 5px 9px; cursor: pointer; }
+    .contacto-add { border: 1px solid #f9a8d4; background: #fff; color: #be185d; border-radius: 999px; width: 30px; height: 30px; font-size: 1.15rem; font-weight: 800; line-height: 1; cursor: pointer; padding: 0; flex-shrink: 0; }
+    .contacto-add:active { background: #fce7f3; }
+    .email-escondido { display: none !important; }
+    @media (max-width: 640px) {
+      .par-viat { grid-template-columns: 1.4fr 0.6fr !important; }
+      .par-horas .btn-now { padding: 9px 6px; font-size: 0.7rem; }
+      .par-horas .time-now-box { gap: 4px; }
+      .par-horas input[type="time"] { padding-left: 6px; padding-right: 4px; }
+      .par-horas, .par-viat { align-items: end; }
+      .par-horas label, .par-viat label { white-space: normal !important; }
+    }
     .gravar-info { text-align: center; font-size: 0.8rem; font-weight: 700; color: #1e3a8a; margin: -4px 0 10px; }
     /* Ao lado do "Título da Ocorrência": quando a lista abre, descem com o título (o Limpar tudo nunca fica junto da lista) */
     .titulo-cab { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 3px; margin-bottom: 4px; }
@@ -2716,7 +2727,7 @@
           <input type="date" id="animVacina" />
         </div>
         <div class="field">
-          <label for="animSinais">Sinais particulares</label>
+          <label for="animSinais">Sinais Particulares / Observações</label>
           <textarea id="animSinais" rows="2" placeholder="Cicatrizes, manchas, coleira, tatuagem, comportamento…"></textarea>
         </div>
       </div>
@@ -2991,16 +3002,15 @@
 
     <!-- Contactos e Email -->
     <div class="card sec-contactos nao-animal">
-      <div class="card-title"><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></div>
+      <div class="card-title"><span><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></span><button type="button" class="contacto-add" onclick="perguntarNovoContacto()" title="Adicionar telefone ou email" aria-label="Adicionar telefone ou email">＋</button></div>
       <div id="listaContactosDinamicos"></div>
-      <div class="field contacto-linha" data-cfg-field="email">
+      <div class="field contacto-linha email-escondido" id="campoEmail" data-cfg-field="email">
         <label class="sr-only" for="email"><span data-label-key="email" class="so-pessoa">Email / Correio Eletrónico</span><span class="so-entidade">Email da Empresa / Entidade</span></label>
         <div class="contact-inline-box">
           <span class="contacto-ic" aria-hidden="true">✉️</span>
           <input type="email" id="email" autocomplete="off" placeholder="Email (opcional)" />
         </div>
       </div>
-      <button type="button" class="contacto-mais" onclick="adicionarCampoContacto()">➕ Outro telefone</button>
     </div>
 
     <!-- Tutor / Detentor (só animal) -->
@@ -3059,7 +3069,7 @@
               <option value="Presidente da Direção"></option><option value="Administrador do Condomínio"></option><option value="Segurança"></option>
             </datalist>
           </div>
-          <div class="row">
+          <div class="row par-curto par-doc">
             <div class="field">
               <label for="entRepTipoDoc">Tipo de Documento</label>
               <select id="entRepTipoDoc"></select>
@@ -3117,7 +3127,7 @@
           </div>
         </div>
 
-        <div class="row-3">
+        <div class="row par-curto">
           <div class="field" data-cfg-field="marca">
             <label for="marcaSelect" data-label-key="marca">Marca / Brand</label>
             <div id="wrapMarca">
@@ -3138,6 +3148,9 @@
               <button type="button" class="btn-list-back" onclick="voltarListaSimples('modeloSelect', 'modeloManual', 'wrapModelo', 'manWrapModelo')">↩ Lista</button>
             </div>
           </div>
+        </div>
+
+        <div class="row par-curto">
           <div class="field" data-cfg-field="cor">
             <label for="corSelect" data-label-key="cor">Cor / Color</label>
             <div id="wrapCor">
@@ -3148,9 +3161,6 @@
               <button type="button" class="btn-list-back" onclick="voltarListaSimples('corSelect', 'corManual', 'wrapCor', 'manWrapCor')">↩ Lista</button>
             </div>
           </div>
-        </div>
-
-        <div class="row">
           <div class="field" data-cfg-field="seguradora">
             <label for="seguradoraSelect" data-label-key="seguradora">Companhia de Seguro / Insurance Company</label>
             <div id="wrapSeguradora">
@@ -3161,7 +3171,9 @@
               <button type="button" class="btn-list-back" onclick="voltarListaSimples('seguradoraSelect', 'seguradoraManual', 'wrapSeguradora', 'manWrapSeguradora')">↩ Lista</button>
             </div>
           </div>
+        </div>
 
+        <div class="row">
           <div class="field" data-cfg-field="apolice">
             <label for="apolice" data-label-key="apolice">N.º de Apólice / Policy Number</label>
             <div class="apolice-asf-box">
@@ -3202,7 +3214,7 @@
     </div>
 
     <!-- Observações da Ocorrência -->
-    <div class="card sec-obs" data-cfg-section="observacoes">
+    <div class="card sec-obs so-pessoa" data-cfg-section="observacoes">
       <div class="card-title"><span data-label-key="observacoes">Observações da Ocorrência</span></div>
       <div class="field" style="margin-bottom:0;" data-cfg-field="observacoes">
         <textarea id="observacoes" rows="3" placeholder="Escreva alguma coisa relacionada com a ocorrência..."></textarea>
@@ -3311,24 +3323,23 @@
         </div>
       </div>
 
-      <div class="row">
-        <div class="field">
-          <label for="profIdentNum">Cédula / N.º Mecanográfico / N.º de Cartão / NIP</label>
-          <input type="text" id="profIdentNum" class="prof-req-state is-empty" data-prof-req="identNum" placeholder="N.º de identificação profissional" oninput="avaliarCoresProfissionais()" />
-        </div>
+      <div class="field">
+        <label for="profIdentNum">Cédula / N.º Mecanográfico / N.º de Cartão / NIP</label>
+        <input type="text" id="profIdentNum" class="prof-req-state is-empty" data-prof-req="identNum" placeholder="N.º de identificação profissional" oninput="avaliarCoresProfissionais()" />
+      </div>
 
+      <div class="row par-curto par-viat">
         <div class="field">
           <label for="profViatura">Viatura / Meio / Indicativo</label>
-          <input type="text" id="profViatura" class="prof-req-state is-empty" data-prof-req="viatura" placeholder="Ex: ABSC 01, VMER, matrícula" oninput="avaliarCoresProfissionais()" />
+          <input type="text" id="profViatura" class="prof-req-state is-empty" data-prof-req="viatura" placeholder="Ex: ABSC 01, VMER" oninput="avaliarCoresProfissionais()" />
+        </div>
+        <div class="field">
+          <label for="profNumElementos">N.º de Elementos</label>
+          <input type="text" id="profNumElementos" inputmode="numeric" class="prof-req-state is-empty" data-prof-req="numElementos" placeholder="Ex: 2" oninput="avaliarCoresProfissionais()" />
         </div>
       </div>
 
-      <div class="field">
-        <label for="profNumElementos">N.º de Elementos</label>
-        <input type="text" id="profNumElementos" inputmode="numeric" class="prof-req-state is-empty" data-prof-req="numElementos" placeholder="Ex: 2" oninput="avaliarCoresProfissionais()" />
-      </div>
-
-      <div class="row">
+      <div class="row par-curto par-horas">
         <div class="field">
           <label for="profHoraChegadaLocal">Hora de Chegada ao Local</label>
           <div class="time-now-box">
@@ -3418,10 +3429,10 @@
             </div>
           </div>
 
-          <div class="row">
+          <div class="row par-curto par-horas">
             <div class="field" style="margin-bottom:0;">
               <label for="profEpisodio">N.º de Episódio</label>
-              <input type="text" id="profEpisodio" placeholder="Episódio de urgência" />
+              <input type="text" id="profEpisodio" placeholder="N.º episódio" />
             </div>
 
             <div class="field" style="margin-bottom:0;">
@@ -10418,6 +10429,20 @@
       if (novoInp) novoInp.focus();
     }
 
+    // ＋ no canto do quadro dos Contactos: pergunta se é telefone ou email
+    let emailPedido = false;
+    function atualizarEmailVisivel() {
+      const f = document.getElementById('campoEmail'), e = document.getElementById('email');
+      if (!f || !e) return;
+      const ver = emailPedido || !!e.value.trim() || document.activeElement === e;
+      f.classList.toggle('email-escondido', !ver);
+    }
+    function perguntarNovoContacto() {
+      mostrarAvisoCentral('➕', 'Adicionar contacto', ['O que quer acrescentar?'], { tipo: 'info', botoes: [
+        { txt: '📞 Telefone', cls: 'btn-primary', fn: () => adicionarCampoContacto() },
+        { txt: '✉️ Email', cls: 'btn-primary', fn: () => { emailPedido = true; atualizarEmailVisivel(); const e = document.getElementById('email'); e.focus(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+      ] });
+    }
     function removerCampoContacto(idx) {
       sincronizarValoresContactosDoDOM();
       if (idx <= 0 || idx >= contactosValores.length) return;
@@ -12656,7 +12681,7 @@
         pai: Boolean(document.getElementById('pai').value.trim()),
         mae: Boolean(document.getElementById('mae').value.trim()),
         nif: Boolean(document.getElementById('nif').value.trim()),
-        profissao: Boolean(document.getElementById('profissao').value.trim()),
+        profissao: Boolean(document.getElementById('profissao').value.trim()) || semIngles(document.getElementById('situacaoProfSelect').value) === 'Estudante',
         estadoCivil: Boolean(lerSeletorOuManual('estadoCivilSelect', 'estadoCivilManual', 'manWrapEstadoCivil')),
         situacaoProfissional: Boolean(lerSeletorOuManual('situacaoProfSelect', 'situacaoProfManual', 'manWrapSituacaoProf')),
         habilitacoes: Boolean(lerSeletorOuManual('habilitacoesSelect', 'habilitacoesManual', 'manWrapHabilitacoes')),
@@ -18975,6 +19000,7 @@
       if (e.textContent !== txt) { e.textContent = txt; e.style.display = txt ? '' : 'none'; }
     }
     setInterval(atualizarInfoGravar, 1500);
+    setInterval(() => { try { atualizarEmailVisivel(); } catch (_) {} }, 1500);
     setInterval(() => { try { atualizarMoradaIgual(); } catch (_) {} }, 1500);
     setInterval(atualizarCaixotes, 1500); // apanha também o que é preenchido sozinho (leitor do CC, rascunho, GPS…)
     // ----- 🧹 Limpar os campos de um só quadro (retângulo) do registo -----
@@ -20067,6 +20093,7 @@
 
     function limparPessoa() {
       if (!manterRascunho) soltarRascunhoAtivo();
+      emailPedido = false; setTimeout(() => { try { atualizarEmailVisivel(); } catch (_) {} }, 0);
       faltaIniciado = false; ultimoCampoFalta = null; if (typeof atualizarBotaoFalta === 'function') atualizarBotaoFalta();
       if (typeof limparAnimal === 'function') limparAnimal();
       if (typeof limparForms === 'function') limparForms();
@@ -24847,7 +24874,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 168;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 169;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
