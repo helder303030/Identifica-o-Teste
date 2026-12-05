@@ -1,0 +1,23 @@
+# O que falta fazer na SIP
+
+Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
+
+## À espera de material do dono da app
+1. **Assistente da "Descrição dos factos"** — sugestões de texto conforme o título da ocorrência, mais o texto dos profissionais com o total. Faltam os textos de exemplo por título.
+2. **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
+
+## Pode ser feito já
+3. **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
+4. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições.
+5. **Tornar o repositório privado** — GitHub → Settings → Change visibility → Make private (feito pelo dono).
+
+## Mais técnico, para mais tarde
+6. Dividir o código em ficheiros mais pequenos.
+7. Testes automáticos.
+
+## A confirmar pelo dono da app
+- **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
+
+## Regras a lembrar
+- Modelos e capturas de ecrã sempre em branco ou com dados inventados.
+- Cada atualização aumenta ATUALIZACAO_APP (index.html) e sip-cache (sw.js) para o mesmo número.
