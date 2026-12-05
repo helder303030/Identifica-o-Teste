@@ -488,8 +488,11 @@
     .assoc-linha-titulo { font-weight: 800; font-size: 0.82rem; color: #334155; white-space: nowrap; }
     .assoc-btn { flex: 1; width: auto !important; margin: 0 !important; padding: 9px 2px !important; font-size: 0.82rem !important; font-weight: 800;
       background: var(--card) !important; color: var(--assoc-cor) !important; border: 1.5px solid var(--assoc-borda) !important; white-space: nowrap; }
-    .assoc-linha .assoc-btn { padding: 11px 2px !important; font-size: 0.88rem !important;
+    .assoc-linha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .assoc-linha .assoc-linha-titulo { grid-column: 1 / -1; margin: 0 0 2px 2px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .03em; color: #475569; }
+    .assoc-linha .assoc-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 2px !important; font-size: 0.8rem !important;
       box-shadow: inset 0 0 0 1px var(--assoc-sombra, transparent), inset 0 0 12px var(--assoc-sombra, transparent) !important; }
+    .assoc-linha .assoc-btn .ic { font-size: 1.25rem; line-height: 1; }
     .foto-linha { display: flex; align-items: center; gap: 8px; }
     .foto-linha-titulo { flex: 1; font-weight: 800; font-size: 0.85rem; color: #166534; line-height: 1.2; }
     .foto-linha-btn { width: auto !important; padding: 8px 12px !important; font-size: 0.85rem !important; margin: 0 !important; white-space: nowrap; }
@@ -568,7 +571,7 @@
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
     /* Pessoa / Empresa-Entidade */
-    .tipo-interv { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tipo-interv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
     .tipo-interv-btn {
       padding: 9px 4px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff;
       font-weight: 800; font-size: 0.8rem; line-height: 1.2; color: #334155; cursor: pointer;
@@ -579,7 +582,14 @@
     /* Animal */
     #panelRegisto:not(.modo-animal) .so-animal { display: none !important; }
     #panelRegisto.modo-animal .so-pessoa, #panelRegisto.modo-animal .nao-animal { display: none !important; }
-    #panelRegisto:not(.modo-entidade):not(.modo-animal) .so-ent-animal { display: none !important; }
+    #panelRegisto:not(.modo-entidade):not(.modo-animal):not(.modo-veiculo) .so-ent-animal { display: none !important; }
+    /* Veículo à parte (sem pessoa): só a ocorrência, o retângulo do veículo e as fotografias */
+    #panelRegisto:not(.modo-veiculo) .so-veiculo { display: none !important; }
+    #panelRegisto.modo-veiculo .so-pessoa, #panelRegisto.modo-veiculo .nao-veiculo { display: none !important; }
+    #panelRegisto.modo-veiculo #boxViatura { display: block !important; }
+    .dica-viatura { margin: 0 0 10px; padding: 8px 30px 8px 10px; border-radius: 10px; background: #f1f5f9; border: 1px dashed #94a3b8;
+      color: #334155; font-size: 0.8rem; line-height: 1.35; position: relative; cursor: pointer; }
+    .dica-viatura::after { content: '✕'; position: absolute; top: 6px; right: 9px; color: #64748b; font-weight: 800; }
     #panelRegisto.modo-animal.anim-com-viatura #boxViatura { display: block !important; }
     .anim-pp-aviso { display: none; margin: -4px 0 10px; padding: 8px 10px; border-radius: 10px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; font-size: 0.82rem; font-weight: 700; }
     .anim-pp-aviso.ativo { display: block; }
@@ -2559,7 +2569,8 @@
 
       <div class="tipo-interv" role="radiogroup" aria-label="Tipo de interveniente">
         <button type="button" id="btnTipoPessoa" class="tipo-interv-btn ativo" onclick="definirTipoInterveniente('pessoa')">👤 Pessoa</button>
-        <button type="button" id="btnTipoEntidade" class="tipo-interv-btn" onclick="definirTipoInterveniente('entidade')">🏢 Empresa / Entidade</button>
+        <button type="button" id="btnTipoEntidade" class="tipo-interv-btn" onclick="definirTipoInterveniente('entidade')">🏢 Empresa</button>
+        <button type="button" id="btnTipoVeiculo" class="tipo-interv-btn" onclick="definirTipoInterveniente('veiculo')">🚗 Veículo</button>
         <button type="button" id="btnTipoAnimal" class="tipo-interv-btn" onclick="definirTipoInterveniente('animal')">🐾 Animal</button>
       </div>
 
@@ -2623,7 +2634,7 @@
         </div>
       </div>
 
-      <div class="field nao-animal" data-cfg-field="qualidade">
+      <div class="field nao-animal nao-veiculo" data-cfg-field="qualidade">
         <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
         <div id="wrapQualidade">
         <select id="qualidade" class="req-state is-empty" data-req="qualidade" onchange="aoMudarQualidade(); avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm(); avisarSegundoSuspeitoVD()">
@@ -2690,7 +2701,7 @@
         </details>
       </div>
 
-      <div class="field" data-cfg-field="nome">
+      <div class="field nao-veiculo" data-cfg-field="nome">
         <label for="nome"><span data-label-key="nome" class="so-pessoa">Nome Completo / Full Name</span><span class="so-entidade">Denominação / Firma — Company Name</span><span class="so-animal">Nome do Animal</span></label>
         <input type="text" id="nome" class="req-state is-empty maiusculas" data-req="nome" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="avaliarCoresObrigatorios(); sugerirEmpresasGuardadas('nome')" onblur="setTimeout(() => fecharSugEmpresa('nome'), 200)" />
         <div id="sugEmpresa_nome" class="street-suggestions"></div>
@@ -2838,7 +2849,7 @@
       </div>
 
       <div class="row-3">
-        <div class="field nao-animal" id="campoNif" data-cfg-field="nif">
+        <div class="field nao-animal nao-veiculo" id="campoNif" data-cfg-field="nif">
           <label for="nif"><span data-label-key="nif" class="so-pessoa">NIF / Tax ID</span><span class="so-entidade">NIF-NIPC / Company Tax ID</span></label>
           <input type="text" id="nif" inputmode="numeric" maxlength="9" class="req-state is-empty" data-req="nif" oninput="validarNIF(); avaliarCoresObrigatorios(); sugerirEmpresasGuardadas('nif')" onblur="setTimeout(() => fecharSugEmpresa('nif'), 200)" />
           <div id="sugEmpresa_nif" class="street-suggestions"></div>
@@ -2958,7 +2969,7 @@
     </div>
 
     <!-- Morada Completa -->
-    <div class="card sec-morada nao-animal" data-cfg-section="morada">
+    <div class="card sec-morada nao-animal nao-veiculo" data-cfg-section="morada">
       <div class="card-title">
         <span><span data-label-key="morada" class="so-pessoa">Morada Completa / Full Address</span><span class="so-entidade">Morada da Sede / Registered Office</span></span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('morada')">📍 GPS</button>
@@ -3049,7 +3060,7 @@
     </div>
 
     <!-- Contactos e Email -->
-    <div class="card sec-contactos nao-animal">
+    <div class="card sec-contactos nao-animal nao-veiculo">
       <div class="card-title"><span><span class="so-pessoa">Contactos / Contacts</span><span class="so-entidade">Contactos da Empresa / Entidade</span></span><button type="button" class="contacto-add" onclick="perguntarNovoContacto()" title="Adicionar telefone ou email" aria-label="Adicionar telefone ou email">＋</button></div>
       <div id="listaContactosDinamicos"></div>
       <div class="field contacto-linha" id="campoEmail" data-cfg-field="email">
@@ -3143,11 +3154,12 @@
 
     <!-- Viatura (recolhida por defeito e com destaque reforçado) -->
     <div class="card sec-viatura collapsible-card nao-animal" id="boxViatura" data-cfg-section="viatura">
-      <div class="collapse-header" onclick="toggleCardRecolhivel('boxViatura')">
-        <div class="card-title" style="margin:0;"><span data-label-key="viatura">🚗 Viatura / Vehicle</span></div>
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxViatura'); aoAbrirViatura()">
+        <div class="card-title" style="margin:0;"><span class="nao-veiculo" data-label-key="viatura">🚗 Viatura do Interveniente</span><span class="so-veiculo">🚗 Veículo</span></div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
+        <div id="dicaViatura" class="dica-viatura nao-veiculo" style="display:none;" onclick="fecharDicaViatura()" title="Tocar para fechar">Carro que esta pessoa conduz ou de que é dona. Para um veículo sem pessoa (Ex: furtado, abandonado ou danificado), use <b>➕ Associar → 🚗 Veículo</b> no fundo da página.</div>
         <button type="button" class="btn btn-leitor" onclick="abrirLeitorVeiculo()">📷 Ler Certificado de Matrícula</button>
         <div class="field">
           <label for="tipoAssocVeiculoSelect">Tipo de Associação / Association Type</label>
@@ -3280,7 +3292,7 @@
     <!-- Fotografias: uma linha discreta (câmara ou galeria); as miniaturas aparecem por baixo -->
     <div class="sec-foto-linha">
       <div class="foto-linha">
-        <span class="foto-linha-titulo">📎 <span class="nao-animal">Fotografias do documento</span><span class="so-animal">Fotografias do animal</span></span>
+        <span class="foto-linha-titulo">📎 <span class="nao-animal nao-veiculo">Fotografias do documento</span><span class="so-animal">Fotografias do animal</span><span class="so-veiculo">Fotografias do veículo</span></span>
         <button type="button" class="btn btn-accent foto-linha-btn" onclick="document.getElementById('fotoDocCamInput').click()">📷 Câmara</button>
         <button type="button" class="btn foto-linha-btn foto-linha-galeria" onclick="document.getElementById('fotoDocGaleriaInput').click()">🖼️ Galeria</button>
       </div>
@@ -3297,9 +3309,10 @@
 
     <div class="assoc-linha">
       <span class="assoc-linha-titulo">➕ Associar:</span>
-      <button type="button" class="btn assoc-btn" style="--assoc-cor:#1e3a8a; --assoc-borda:#93c5fd; --assoc-sombra:rgba(59,130,246,0.32);" onclick="associarOutroInterveniente('pessoa')">👤 Pessoa</button>
-      <button type="button" class="btn assoc-btn" style="--assoc-cor:#5b21b6; --assoc-borda:#c4b5fd; --assoc-sombra:rgba(139,92,246,0.32);" id="btnAssocEmp" onclick="associarOutroInterveniente('entidade')">🏢 Empresa</button>
-      <button type="button" class="btn assoc-btn" style="--assoc-cor:#92400e; --assoc-borda:#fcd34d; --assoc-sombra:rgba(245,158,11,0.36);" onclick="associarOutroInterveniente('animal')">🐾 Animal</button>
+      <button type="button" class="btn assoc-btn" style="--assoc-cor:#1e3a8a; --assoc-borda:#93c5fd; --assoc-sombra:rgba(59,130,246,0.32);" onclick="associarOutroInterveniente('pessoa')"><span class="ic">👤</span><span>Pessoa</span></button>
+      <button type="button" class="btn assoc-btn" style="--assoc-cor:#5b21b6; --assoc-borda:#c4b5fd; --assoc-sombra:rgba(139,92,246,0.32);" id="btnAssocEmp" onclick="associarOutroInterveniente('entidade')"><span class="ic">🏢</span><span>Empresa</span></button>
+      <button type="button" class="btn assoc-btn" style="--assoc-cor:#334155; --assoc-borda:#94a3b8; --assoc-sombra:rgba(71,85,105,0.32);" id="btnAssocVeic" onclick="pedirAssociarVeiculo()"><span class="ic">🚗</span><span>Veículo</span></button>
+      <button type="button" class="btn assoc-btn" style="--assoc-cor:#92400e; --assoc-borda:#fcd34d; --assoc-sombra:rgba(245,158,11,0.36);" onclick="associarOutroInterveniente('animal')"><span class="ic">🐾</span><span>Animal</span></button>
     </div>
  <button type="button" class="btn btn-neutral btn-sm" style="display:block; width:auto; margin:10px auto 0;" onclick="abrirReceberColega()">📥 Receber de Outro Utilizador</button>
     <button type="button" id="btnAssocProf" class="btn assoc-btn btn-assoc-prof" style="display:none; --assoc-borda:#f87171;" onclick="associarOutroInterveniente('profissional')">🚑 Profissionais (bombeiros / INEM / médicos)</button>
@@ -7294,7 +7307,7 @@
       { key: "contacto1", label: "Contacto 1 / Contact 1", visivel: true, altura: 38 },
       { key: "contacto2", label: "Contacto 2 / Contact 2", visivel: true, altura: 38 },
       { key: "email", label: "Email / Correio Eletrónico", visivel: true, altura: 38 },
-      { key: "viatura", label: "🚗 Viatura / Vehicle", visivel: true, altura: 38 },
+      { key: "viatura", label: "🚗 Viatura do Interveniente", visivel: true, altura: 38 },
       { key: "matricula", label: "Matrícula / License Plate", visivel: true, altura: 38 },
       { key: "marca", label: "Marca / Brand", visivel: true, altura: 38 },
       { key: "modelo", label: "Modelo / Model", visivel: true, altura: 38 },
@@ -7386,6 +7399,7 @@
     cfg.profPostos = fundirMapaListas(cfg.profPostos, PROF_POSTOS_PADRAO);
     cfg.hospitaisDistrito = fundirMapaListas(cfg.hospitaisDistrito, HOSPITAIS_DISTRITO_PADRAO);
     if (!Array.isArray(cfg.campos)) cfg.campos = JSON.parse(JSON.stringify(CAMPOS_PADRAO));
+    cfg.campos.forEach(c => { if (c.key === 'viatura' && c.label === '🚗 Viatura / Vehicle') c.label = '🚗 Viatura do Interveniente'; });
     if (!Array.isArray(cfg.extras)) cfg.extras = [];
     if (!cfg.localPadrao || typeof cfg.localPadrao !== 'object') cfg.localPadrao = { distrito: '', concelho: '', freguesia: '' };
     for (const padrao of CAMPOS_PADRAO) {
@@ -9152,7 +9166,7 @@
     function abrirSeletorOcorrenciaEnt() {
       modoModalAssociar = 'ent_form';
       registoParaAssociarId = null;
-      document.getElementById('tituloModalAssociar').textContent = tipoIntervenienteAtual === 'animal'
+      document.getElementById('tituloModalAssociar').textContent = tipoIntervenienteAtual === 'veiculo' ? 'Escolher Ocorrência para Associar o Veículo' : tipoIntervenienteAtual === 'animal'
         ? 'Escolher Ocorrência para Associar o Animal' : 'Escolher Ocorrência para Associar a Empresa / Entidade';
       document.getElementById('pesquisaAssociar').value = '';
       renderizarOpcoesAssociar();
@@ -9204,8 +9218,8 @@
         mostrarAvisoCentral('➕', 'Novo interveniente nesta ocorrência', [
           `${ref.tituloOcorrencia || 'Ocorrência'}${ref.nuipc ? ' · NUIPC ' + ref.nuipc : ''}`,
           `Já tem ${membros.length} interveniente(s).`,
-          'Preencha a pessoa (ou escolha Empresa / Animal) e grave: fica junto aos outros.',
-          'Para mais do que um, use os botões + Pessoa / + Animal / + Empresa no fundo.'
+          'Preencha a pessoa (ou escolha Empresa / Veículo / Animal) e grave: fica junto aos outros.',
+          'Para mais do que um, use os botões ➕ Associar (Pessoa / Empresa / Veículo / Animal) no fundo.'
         ]);
       };
       if (idEmEdicao !== null || formTemDados(atual)) {
@@ -9220,7 +9234,7 @@
       }
       abrirModalConfirmar(
         'Desassociar ocorrência',
-        `Pretende desassociar ${tipoIntervenienteAtual === 'animal' ? 'este animal' : 'esta empresa / entidade'} da ocorrência "${resumoGrupo(grupoOcorrenciaAtual)}" e gravá-lo como registo independente?`,
+        `Pretende desassociar ${tipoIntervenienteAtual === 'animal' ? 'este animal' : tipoIntervenienteAtual === 'veiculo' ? 'este veículo' : 'esta empresa / entidade'} da ocorrência "${resumoGrupo(grupoOcorrenciaAtual)}" e gravá-lo como registo independente?`,
         'Desassociar',
         () => {
           grupoOcorrenciaAtual = null;
@@ -9232,15 +9246,19 @@
       );
     }
     function definirTipoInterveniente(tipo) {
-      tipoIntervenienteAtual = ['entidade', 'animal'].includes(tipo) ? tipo : 'pessoa';
+      tipoIntervenienteAtual = ['entidade', 'animal', 'veiculo'].includes(tipo) ? tipo : 'pessoa';
       const ent = tipoIntervenienteAtual === 'entidade';
       const ani = tipoIntervenienteAtual === 'animal';
+      const vei = tipoIntervenienteAtual === 'veiculo';
       document.getElementById('panelRegisto').classList.toggle('modo-entidade', ent);
       document.getElementById('panelRegisto').classList.toggle('modo-animal', ani);
+      document.getElementById('panelRegisto').classList.toggle('modo-veiculo', vei);
+      if (vei) { definirCardRecolhivel('boxViatura', true); definirQualidade(''); }
       if (!ani) document.getElementById('panelRegisto').classList.remove('anim-com-viatura');
       if (typeof atualizarCartoesForm === 'function') setTimeout(atualizarCartoesForm, 0);
       else if (typeof aoMudarTipoAssocAnimal === 'function') aoMudarTipoAssocAnimal();
-      document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent && !ani);
+      document.getElementById('btnTipoPessoa').classList.toggle('ativo', !ent && !ani && !vei);
+      document.getElementById('btnTipoVeiculo').classList.toggle('ativo', vei);
       document.getElementById('btnTipoEntidade').classList.toggle('ativo', ent);
       document.getElementById('btnTipoAnimal').classList.toggle('ativo', ani);
       // Em modo Empresa, o NIPC fica logo a seguir ao Tipo de Entidade
@@ -10507,6 +10525,49 @@
         .map(f => `⚠️ Tem a Ficha ${FORMULARIOS[f].curto}, mas já não se aplica (${f === 'lte' ? 'suspeito dos 12 aos 16 anos' : 'vítima de violência doméstica'}). Veja se a deve apagar.`);
     }
 
+    // ---------- Veículo à parte e dica da Viatura do Interveniente ----------
+    const MES_MS = 30 * 86400000;
+    function lerDica(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } }
+    function gravarDica(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+    // Frase dentro da Viatura do Interveniente: some ao tocar; volta se passar mais de 1 mês sem usar a viatura
+    function atualizarDicaViatura() {
+      const e = document.getElementById('dicaViatura'); if (!e) return;
+      const st = lerDica('sip_dica_viatura');
+      e.style.display = (!st.fechada || (st.uso && Date.now() - st.uso > MES_MS)) ? '' : 'none';
+    }
+    function aoAbrirViatura() {
+      if (!document.getElementById('boxViatura').classList.contains('open')) return;
+      const st = lerDica('sip_dica_viatura'), agora = Date.now();
+      if (st.fechada && st.uso && agora - st.uso > MES_MS) st.fechada = 0;
+      st.uso = agora; gravarDica('sip_dica_viatura', st);
+      atualizarDicaViatura();
+    }
+    function fecharDicaViatura() {
+      const st = lerDica('sip_dica_viatura'); st.fechada = Date.now(); st.uso = st.uso || Date.now();
+      gravarDica('sip_dica_viatura', st); atualizarDicaViatura();
+    }
+    // Explicação do botão 🚗 Veículo: nas primeiras 3 vezes e depois de 1 mês sem o usar; "Não voltar a mostrar" desliga
+    function pedirAssociarVeiculo() {
+      const st = lerDica('sip_dica_veiculo'), agora = Date.now();
+      const mostrarExpl = !st.nunca && ((st.n || 0) < 3 || (st.ultimo && agora - st.ultimo > MES_MS));
+      let d = {}; recolhaSilenciosa = true;
+      try { d = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
+      const temCarroPessoa = tipoIntervenienteAtual !== 'veiculo' && String(d.matricula || '').trim();
+      const seguir = () => { const s2 = lerDica('sip_dica_veiculo'); s2.n = (s2.n || 0) + 1; s2.ultimo = Date.now(); gravarDica('sip_dica_veiculo', s2); associarOutroInterveniente('veiculo'); };
+      if (!mostrarExpl && !temCarroPessoa) return seguir();
+      const voltar = () => { definirCardRecolhivel('boxViatura', true); document.getElementById('boxViatura').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      const linhas = mostrarExpl ? [
+        'Use para um veículo que não está ligado a esta pessoa. Ex: furtado, abandonado ou danificado.',
+        'Se o carro for da pessoa que está a registar, preencha antes a Viatura do Interveniente, mais acima.'
+      ] : [];
+      if (temCarroPessoa) linhas.push(`Esta pessoa já tem o veículo ${d.matricula} na Viatura do Interveniente. Este é outro veículo, diferente desse?`);
+      const botoes = [
+        { txt: temCarroPessoa ? '✅ Sim, é outro veículo' : 'Continuar', cls: 'btn-primary', fn: seguir },
+        { txt: 'Voltar à pessoa', cls: 'btn-neutral', fn: voltar }
+      ];
+      if (mostrarExpl) botoes.push({ txt: 'Não voltar a mostrar', cls: 'btn-neutral btn-sm', fn: () => { const s2 = lerDica('sip_dica_veiculo'); s2.nunca = true; gravarDica('sip_dica_veiculo', s2); seguir(); } });
+      mostrarAvisoCentral('🚗', 'Veículo à parte', linhas, { tipo: 'info', botoes });
+    }
     function associarOutroInterveniente(tipoSeguinte) {
       if (pararSeRvdIncompleta(() => associarOutroInterveniente(tipoSeguinte))) return;
       const d = recolherDados();
@@ -10541,7 +10602,7 @@
         atualizarContador();
         limparPessoaSemRascunho();
         const nGrupo = registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual).length;
-        const quem = regAtual.nome || (regAtual.tipoInterveniente === 'animal' ? 'O animal' : 'O interveniente');
+        const quem = regAtual.nome || (regAtual.tipoInterveniente === 'animal' ? 'O animal' : regAtual.tipoInterveniente === 'veiculo' ? `O veículo${regAtual.matricula ? ' ' + regAtual.matricula : ''}` : 'O interveniente');
         ligarEstatutosPendentes(regAtual).then(n => mostrarAvisoCentral('✅', `${quem} foi gravado/a`, [
           regAtual.qualidade ? `Qualidade: ${regAtual.qualidade}` : '',
           ...textoFichasRegisto(regAtual), ...textoFichasNaoAplicam(regAtual),
@@ -14742,9 +14803,11 @@
     function nFotosPacote(p) { return p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0) + p.folhas.reduce((s, f) => s + (f.fotos || []).length, 0); }
     function temMultimedia(p) { return p.folhas.length > 0 || p.registos.some(r => (r.fotosDoc || []).length || (r.audios || []).length); }
     function pacoteSemMultimedia(p) { return { ...p, registos: p.registos.map(r => ({ ...r, fotosDoc: [], audios: [] })), folhas: [] }; }
-    function iconeRegisto(r) { return r.tipoRegisto === 'profissional' ? '🚑' : r.tipoInterveniente === 'entidade' ? '🏢' : r.tipoInterveniente === 'animal' ? '🐾' : '👤'; }
+    function iconeRegisto(r) { return r.tipoRegisto === 'profissional' ? '🚑' : r.tipoInterveniente === 'entidade' ? '🏢' : r.tipoInterveniente === 'animal' ? '🐾' : r.tipoInterveniente === 'veiculo' ? '🚗' : '👤'; }
+    function descVeiculo(r) { return [r.matricula, [r.marca, r.modelo].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || 'Veículo'; }
     function descRegisto(r) {
       if (r.tipoRegisto === 'profissional') return [r.categoria, r.nome].filter(Boolean).join(' · ') || 'Profissional';
+      if (r.tipoInterveniente === 'veiculo') return [descVeiculo(r), r.tipoAssocVeiculo].filter(Boolean).join(' · ');
       if (r.tipoInterveniente === 'animal') return [r.animEspecie, r.nome].filter(Boolean).join(' · ') || 'Animal';
       return [r.nome || '(sem nome)', r.qualidade].filter(Boolean).join(' · ') + (r.matricula ? ` · 🚗 ${r.matricula}` : '');
     }
@@ -20292,6 +20355,17 @@
           })
         };
       }
+      if (tipoIntervenienteAtual === 'veiculo') {
+        // Veículo à parte: só a ocorrência, os dados do veículo e as fotografias
+        return {
+          tipoInterveniente: 'veiculo', qualidade: '', nome: '', detido: false,
+          dataNasc: '', idade: '', tipoDoc: '', cartaoProfEntidade: '', numDoc: '', validadeDoc: '', emissaoDoc: '',
+          pai: '', mae: '', nif: '', niss: '', utente: '', profissao: '', situacaoProfissional: '', habilitacoes: '', estadoCivil: '',
+          origemNat: '', paisNat: '', natDist: '', natConc: '', natFreg: '', naturalidade: '',
+          mesmaMorada: '', morDist: '', morConc: '', morFreg: '', morRua: '', morPorta: '', morAndar: '', morCP: '', morada: '',
+          contactos: [], contacto1: '', contacto2: '', email: '', observacoes: ''
+        };
+      }
       if (tipoIntervenienteAtual !== 'entidade') {
         return { tipoInterveniente: 'pessoa', ...lerRespostasForms(), act: actPendente || null, rvdR: rvdPendente || null };
       }
@@ -20324,6 +20398,12 @@
         if (!d.animEspecie) faltas.push('Espécie');
         if (d.animPerigoso !== 'Não' && !d.animLicenca) faltas.push('Licença de Detenção (animal perigoso)');
         if (d.animPerigoso !== 'Não' && !d.animApolice) faltas.push('Seguro (animal perigoso)');
+        return faltas;
+      }
+      if (d.tipoInterveniente === 'veiculo') {
+        if (visivel('tituloOcorrencia') && !d.tituloOcorrencia) faltas.push('Título da Ocorrência');
+        if (!d.tipoAssocVeiculo) faltas.push('Tipo de Associação do Veículo');
+        if (!d.matricula) faltas.push('Matrícula');
         return faltas;
       }
       if (d.tipoInterveniente === 'entidade') {
@@ -20435,7 +20515,7 @@
         const docs = [l.est ? '⚖️ estatuto' : '', l.rvd ? '🛡️ RVD-1L' : '', l.act ? '🏗️ Comunicação ACT' : ''].filter(Boolean);
         const atual = l.x === d ? ' <span style="font-weight:400; color:#2563eb;">(a gravar agora)</span>' : '';
         const det = docs.length ? `<span style="color:#b45309;">falta ${docs.join(' · ')}</span>` : '<span style="color:#15803d;">✅ nada em falta</span>';
-        return `<li style="margin-bottom:3px;">${escaparHtml(l.x.nome || (l.x.tipoInterveniente === 'animal' ? '(animal)' : '(sem nome)'))}${atual} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(l.x.qualidade || 'sem qualidade')}:</span> <span style="font-weight:500;">${det}</span></li>`;
+        return `<li style="margin-bottom:3px;">${escaparHtml(l.x.nome || (l.x.tipoInterveniente === 'animal' ? '(animal)' : l.x.tipoInterveniente === 'veiculo' ? '🚗 ' + (l.x.matricula || 'veículo') : '(sem nome)'))}${atual} <span style="font-weight:400; color:#64748b;">— ${escaparHtml(l.x.qualidade || 'sem qualidade')}:</span> <span style="font-weight:500;">${det}</span></li>`;
       }).join('');
       document.getElementById('estFaltaPergunta').innerHTML = emGrupo
         ? 'Quer <b>terminar a gravação</b> e preencher depois no <b>Histórico</b>, ou <b>preencher antes de terminar</b>?'
@@ -20504,10 +20584,10 @@
       limparContextoOcorrencia();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       const nGrupo = d.grupoOcorrenciaId ? registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId).length : 1;
-      const quem = d.nome || (d.tipoInterveniente === 'animal' ? 'O animal' : 'A identificação');
+      const quem = d.nome || (d.tipoInterveniente === 'animal' ? 'O animal' : d.tipoInterveniente === 'veiculo' ? `O veículo${d.matricula ? ' ' + d.matricula : ''}` : 'A identificação');
       ligarEstatutosPendentes(d).then(n => {
         atualizarDescEstatutosGrupo(d.grupoOcorrenciaId);
-        mostrarAvisoCentral('✅', editado ? 'Registo atualizado' : 'Identificação gravada', [
+        mostrarAvisoCentral('✅', editado ? 'Registo atualizado' : d.tipoInterveniente === 'veiculo' ? 'Veículo gravado' : 'Identificação gravada', [
           `${quem}${d.qualidade ? ' (' + d.qualidade + ')' : ''}`,
           ...(nGrupo > 1 ? resumoOcorrencia(d.grupoOcorrenciaId) : []),
           ...textoFichasRegisto(d), ...textoFichasNaoAplicam(d),
@@ -21440,6 +21520,24 @@
         return semIngles(linhas.filter(Boolean).join('\n'));
       }
 
+      if (r.tipoInterveniente === 'veiculo') {
+        linhas.push(
+          `• VEÍCULO — ${r.tipoAssocVeiculo || 'Sem tipo de associação'}`,
+          r.matricula ? `  - Matrícula: ${r.matricula}${r.tipoMatricula === 'ESTRANGEIRA' ? ' (estrangeira)' : ''}` : '',
+          (r.marca || r.modelo || r.cor) ? `  - Marca / Modelo / Cor: ${[r.marca, r.modelo, r.cor].filter(Boolean).join(' ')}` : '',
+          (r.seguradora || r.apolice) ? `  - Seguro: ${[r.seguradora, r.apolice ? `Apólice ${r.apolice}` : ''].filter(Boolean).join(' — ')}` : '',
+          r.condutorVeiculo ? `  - Condutor: ${r.condutorVeiculo}` : '',
+          r.numCartaConducao ? `  - N.º Carta de Condução: ${r.numCartaConducao}` : '',
+          r.titularVeiculo ? `  - Titular / Proprietário: ${r.titularVeiculo}` : '',
+          r.observacoesVeiculo ? `  - Observações do Veículo: ${r.observacoesVeiculo}` : ''
+        );
+        if (r.extras) {
+          for (const ex of cfg.extras) {
+            if (r.extras[ex.id]) linhas.push(`  - ${ex.label}: ${r.extras[ex.id]}`);
+          }
+        }
+        return semIngles(linhas.filter(Boolean).join('\n'));
+      }
       linhas.push(
         `• INTERVENIENTE — ${r.qualidade || 'Sem qualidade'}${r.detido ? ' [DETIDO: SIM]' : ''}`,
         r.nome ? `  - Nome: ${r.nome}` : '',
@@ -22261,7 +22359,7 @@
                   ${r.danos ? '<span class="hist-badge-detido">DANOS: SIM</span>' : ''}
                   ${r.recusouTransporte ? '<span class="hist-badge-detido">RECUSOU TRANSPORTE</span>' : ''}
                 </div>
-                <strong style="font-size:0.96rem; display:block; color:#0f172a;">${r.nome || '(Sem nome)'}</strong>
+                <strong style="font-size:0.96rem; display:block; color:#0f172a;">${r.tipoInterveniente === 'veiculo' ? escaparHtml(descVeiculo(r)) : (r.nome || '(Sem nome)')}</strong>
                 <small style="color:#334155; display:block; margin-top:2px;">
                   ${r.dataPT || ''} ${r.horaPT || ''} ${subInfo ? `• ${subInfo}` : ''}
                 </small>
@@ -22335,13 +22433,15 @@
                   ? '<span class="hist-tipo-tag tag-civil tag-entidade">🏢 ENTIDADE</span>'
                   : r.tipoInterveniente === 'animal'
                     ? '<span class="hist-tipo-tag tag-civil tag-animal">🐾 ANIMAL</span>'
-                    : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
-                <span class="hist-badge">${r.tipoInterveniente === 'animal' ? (r.animTipoAssoc || 'Sem tipo') : (r.qualidade || 'Sem qualidade')}</span>
+                    : r.tipoInterveniente === 'veiculo'
+                      ? '<span class="hist-tipo-tag tag-civil" style="background:#e2e8f0; color:#334155; white-space:nowrap;">🚗 VEÍCULO</span>'
+                      : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
+                <span class="hist-badge">${r.tipoInterveniente === 'animal' ? (r.animTipoAssoc || 'Sem tipo') : r.tipoInterveniente === 'veiculo' ? (r.tipoAssocVeiculo || 'Sem tipo') : (r.qualidade || 'Sem qualidade')}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
                 ${Array.isArray(r.audios) && r.audios.length ? `<span class="hist-badge-fotos">🎙️ ${r.audios.length} Áudio(s)</span>` : ''}
               </div>
-              <strong style="font-size:0.96rem; display:block; color:#0f172a;">${r.nome || '(Sem nome)'}</strong>
+              <strong style="font-size:0.96rem; display:block; color:#0f172a;">${r.tipoInterveniente === 'veiculo' ? escaparHtml(descVeiculo(r)) : (r.nome || '(Sem nome)')}</strong>
               <small style="color:#475569; display:block; margin-top:2px;">
                 ${r.dataPT} ${r.horaPT} ${mostrarContextoOcorrencia && r.tituloOcorrencia ? `• ${r.tituloOcorrencia}` : ''}
               </small>
@@ -22400,7 +22500,7 @@
                 const txt = [o ? [o.nome, o.animEspecie, o.animPapel ? `(${o.animPapel})` : ''].filter(Boolean).join(' ') : r.animOutroNome,
                   ...outros.map(x => [x.nome, x.animEspecie, x.animPapel ? `(${x.animPapel})` : ''].filter(Boolean).join(' '))].filter(Boolean);
                 return txt.length ? linhaHist('Outro(s) animal(is) envolvido(s)', escaparHtml([...new Set(txt)].join('; '))) : ''; })()}
-            ` : linhaHist('Qualidade', r.qualidade)}
+            ` : r.tipoInterveniente === 'veiculo' ? '' : linhaHist('Qualidade', r.qualidade)}
             ${(r.tipoInterveniente || 'pessoa') === 'pessoa' && animaisDoTutor(r.id).length
               ? linhaHist('Tutor do(s) animal(is)', escaparHtml(animaisDoTutor(r.id).map(a => [a.nome, a.animEspecie].filter(Boolean).join(' — ')).join('; '))) : ''}
             ${r.tipoInterveniente === 'animal' ? '' : r.tipoInterveniente === 'entidade' ? `
@@ -22412,7 +22512,7 @@
               ${linhaHist('Documento do Representante', [r.repTipoDoc, r.repNumDoc].filter(Boolean).join(' '))}
               ${linhaHist('Contacto do Representante', r.repContacto)}
               ${(() => { const l = r.repLigadoId != null ? registos.find(x => x.id === r.repLigadoId) : null; return l ? linhaHist('Representante ligado ao registo de', escaparHtml(l.nome || 'Sem nome')) : ''; })()}
-            ` : linhaHist('Nome Completo', r.nome)}
+            ` : r.tipoInterveniente === 'veiculo' ? '' : linhaHist('Nome Completo', r.nome)}
             ${linhaHist('Data de Nascimento', r.dataNasc ? `${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}` : '')}
             ${linhaHist('Tipo de Documento', r.tipoDoc)}
             ${r.tipoDoc === 'Cartão Profissional / Cédula' ? linhaHist('Entidade / Ordem / Função', r.cartaoProfEntidade) : ''}
@@ -23057,6 +23157,7 @@
           });
         });
       }
+      atualizarDicaViatura();
       renderizarExtras();
       aplicarLingua();
     }
@@ -25304,7 +25405,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 181;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 182;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
