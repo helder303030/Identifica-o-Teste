@@ -563,6 +563,7 @@
     #modalEstatuto.modo-comp .so-est, #modalEstatuto:not(.modo-comp) .so-comp { display: none !important; }
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
+    .est-especial-lbl { color: #dc2626 !important; }
     .est-ev { margin-top: 8px; border: 1px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 10px; }
     .est-hc { text-align: center; font-weight: 700; margin: 14px 0 6px; } .est-hc span { background: #d9d9d9; padding: 1px 4px; }
     /* Estatuto de vítima */
@@ -4260,9 +4261,9 @@
           <div class="field"><label for="estNiss">NISS</label><input type="text" id="estNiss" autocomplete="off" inputmode="numeric" /></div>
         </div>
         <div class="field so-est"><label for="estRelacaoSel">Relação com o/a suspeito/a</label>
-          <select id="estRelacaoSel" onchange="aoMudarSelOutro('estRelacaoSel', 'estRelacao')"></select>
-          <input type="text" id="estRelacao" autocomplete="off" placeholder="Escreva a relação" style="display:none; margin-top:6px;" /></div>
-        <div class="field so-est"><label class="chk-linha" style="display:flex; gap:8px; align-items:center; font-weight:700;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0;" onchange="mostrarCamposEv()" /> Vítima especialmente vulnerável</label>
+          <select id="estRelacaoSel" class="req-state is-empty" onchange="aoMudarSelOutro('estRelacaoSel', 'estRelacao'); corRelacaoEst()"></select>
+          <input type="text" id="estRelacao" class="req-state is-empty" autocomplete="off" placeholder="Escreva a relação" style="display:none; margin-top:6px;" oninput="corRelacaoEst()" /></div>
+        <div class="field so-est"><label class="chk-linha est-especial-lbl" style="display:flex; gap:8px; align-items:center; font-weight:800;"><input type="checkbox" id="estEspecial" style="width:auto; margin:0; accent-color:#dc2626;" onchange="mostrarCamposEv()" /> Vítima especialmente vulnerável</label>
           <div id="estDicaEspecial" class="est-dica" style="display:none;"></div>
           <div id="estCamposEv" class="est-ev" style="display:none;">
             <div class="admin-sub" style="margin-bottom:6px;">O documento sai no modelo <b>"Estatuto de vítima especialmente vulnerável"</b>.</div>
@@ -14366,6 +14367,7 @@
       document.getElementById('estSecVitima').textContent = comp ? '2. Dados da pessoa a quem foi atribuído o estatuto' : '2. Dados da vítima / lesado';
       document.getElementById('estSecAut').textContent = comp ? '1. Processo e autoridade' : '1. Processo e autoridade';
       preencherSelOutro('estRelacaoSel', 'estRelacao', RELACOES_SUSPEITO, e.v.relacao || '');
+      corRelacaoEst();
       preencherSelOutro('estCrimeEvSel', 'estCrimeEv', CRIMES_EV, e.crimeEv || '');
       preencherSelOutro('estSituacaoSel', 'estSituacao', SITUACOES_EV, e.situacaoEv || '', '— Nenhuma —');
       preencherSelOutro('estCrimeSel', 'estCrime', TIPOS_CRIME_COMP, e.crime || '');
@@ -14410,6 +14412,10 @@
       const ok = estAtual && estAtual.crimeSugerido && lerSelOutro('estCrimeSel', 'estCrime') === estAtual.crime;
       d.textContent = ok ? 'Escolhido pelo título da ocorrência — confirme.' : '';
       d.style.display = ok ? '' : 'none';
+    }
+    function corRelacaoEst() {
+      const v = lerSelOutro('estRelacaoSel', 'estRelacao');
+      ['estRelacaoSel', 'estRelacao'].forEach(id => { const e = document.getElementById(id); e.classList.toggle('is-empty', !v); e.classList.toggle('is-filled', !!v); });
     }
     function mostrarCamposEv() {
       document.getElementById('estCamposEv').style.display = document.getElementById('estEspecial').checked ? '' : 'none';
@@ -21332,7 +21338,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 125;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 126;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
