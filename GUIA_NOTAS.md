@@ -62,7 +62,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Onde:** ☰ Mais → Definições → caixa laranja "📝 Modo só preencher" (interruptor + "Apagar ao fim de").
 - **Tempo:** de 15 min até ao máximo do administrador (por defeito 2 h). Conta a partir do momento em que se grava.
 - **Com o modo ligado:**
-  - faixa laranja no topo do Registo e botão Gravar laranja;
+  - faixa laranja no topo do Registo e botão Gravar laranja; a faixa diz que se pode ligar / desligar nas Definições (não aparece se o administrador tiver posto Obrigatório);
   - no Histórico, etiqueta "🟠 SÓ PREENCHER" e "⏳ apagado automaticamente dentro de…";
   - botão "🧹 Terminar e apagar agora" na faixa laranja.
 - **O que é apagado:** registos, estatutos, folhas de suporte, fotografias, áudio e "Por acabar" feitos com o modo ligado. Os registos de antes de ligar o modo nunca são tocados.

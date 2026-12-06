@@ -843,6 +843,7 @@
     @keyframes pulsarMic { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); } }
     .sp-faixa { display: none; background: #ea580c; color: #fff; font-weight: 800; font-size: 0.85rem; text-align: center; padding: 7px 10px; border-radius: 10px; margin: 0 0 10px; box-shadow: 0 2px 8px rgba(234,88,12,.3); }
     .sp-faixa small { display: block; font-weight: 500; font-size: 0.74rem; }
+    .sp-faixa .sp-nota { color: #fff7ed !important; font-size: 0.7rem; font-weight: 500; font-style: italic; margin-top: 2px; }
     .sp-faixa .sp-apagar { margin-top: 6px; background: #fff; color: #c2410c; border: 0; border-radius: 8px; padding: 5px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
     body.sp-ligado .sp-faixa { display: block; }
     body.sp-ligado #btnGravarIdent { background: #ea580c; border-color: #ea580c; }
@@ -2493,7 +2494,7 @@
     </div>
 
     <!-- Modo só preencher: só aparece quando está ligado -->
-    <div class="sp-faixa" id="spFaixa">🟠 MODO SÓ PREENCHER<small id="spFaixaTxt"></small><button type="button" class="sp-apagar" id="btnSpApagar" style="display:none;" onclick="spApagarAgora()"></button></div>
+    <div class="sp-faixa" id="spFaixa">🟠 MODO SÓ PREENCHER<small id="spFaixaTxt"></small><small class="sp-nota" id="spFaixaNota">Pode ligar ou desligar este modo quando quiser em ☰ Mais → Definições.</small><button type="button" class="sp-apagar" id="btnSpApagar" style="display:none;" onclick="spApagarAgora()"></button></div>
 
     <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
@@ -26019,7 +26020,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 213;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 214;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26903,6 +26904,8 @@
       document.body.classList.toggle('sp-ligado', on);
       const ft = el('spFaixaTxt');
       if (ft) ft.textContent = `Tudo o que gravar é apagado deste telemóvel ${textoSpDuracao(min)} depois.` + (c.obrigar ? ' (Regra do administrador.)' : '');
+      const fn = el('spFaixaNota');
+      if (fn) fn.style.display = c.obrigar ? 'none' : '';
       const n = Array.isArray(registos) ? registos.filter(r => r && r.spAte).length : 0;
       const b = el('btnSpApagar');
       if (b) { b.style.display = n ? '' : 'none'; b.textContent = `🧹 Terminar e apagar agora (${n})`; }
