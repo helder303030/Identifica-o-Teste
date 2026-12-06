@@ -684,6 +684,7 @@
     .ver-nota-topo h2 { margin: 0 0 2px; font-size: 1.2em; }
     .ver-nota .nota-fig { cursor: default; }
     .ver-doc { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: 0 1px 6px rgba(15,23,42,0.18); padding: 18px 16px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.4; }
+    .ver-doc-ass { display: block; max-width: 60%; max-height: 120px; margin: 16px 0 0 auto; }
     .ver-doc-cab { display: block; max-width: 100%; max-height: 110px; margin: 0 auto 12px; }
     .ver-doc-titulo { font-size: 1.15em; margin: 0 0 10px; }
     .ver-doc-campo { margin-bottom: 3px; }
@@ -842,6 +843,8 @@
     body.sp-ligado .sp-nota { display: block; }
     .marca-sp { color: #c2410c; border-color: #fb923c; }
     .dp-falta { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; margin: 6px 0 10px; }
+    @keyframes dpPisca { 0%, 100% { background-color: #fff; box-shadow: 0 0 0 0 rgba(59,130,246,0); } 50% { background-color: #dbeafe; box-shadow: 0 0 0 3px rgba(59,130,246,.55); } }
+    #boxCfgDadosProf.dp-pisca:not(.open) { animation: dpPisca 1.8s ease-in-out infinite; }
     .dp-ponto { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 800; margin-left: 6px; vertical-align: middle; }
     .apagar-caixa { margin: 12px 0 0; padding: 4px 10px; border: 1.5px solid #f9a8d4; border-radius: 10px; background: rgba(236,72,153,0.08); }
     .apagar-caixa .interruptor { border: 0; margin: 0; padding: 8px 0; }
@@ -3857,6 +3860,17 @@
           <input type="file" id="inputDpCab" accept="image/*" style="display:none;" onchange="aoEscolherCabecalhoDocs(event)" />
           <div class="admin-sub" style="margin-top:4px;">Uma imagem (foto ou captura) do cabeçalho da sua unidade de serviço, já preenchido. O cabeçalho aparece no topo dos documentos selecionados abaixo.</div>
           <div class="cab-onde" id="cabOnde"></div>
+        </div>
+        <div class="field">
+          <label>Cartão de assinatura pessoal (imagem)</label>
+          <img id="dpAssPrevia" alt="Cartão de assinatura pessoal" style="display:none; max-width:100%; max-height:140px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; margin-bottom:8px;" />
+          <div class="cab-foto-botoes">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('inputDpAss').click()">🖼️ Carregar cartão de assinatura</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDpAssRemover" style="display:none;" onclick="removerAssinaturaDocs()">🗑️ Remover</button>
+          </div>
+          <input type="file" id="inputDpAss" accept="image/*" style="display:none;" onchange="aoEscolherAssinaturaDocs(event)" />
+          <div class="admin-sub" style="margin-top:4px;">Uma imagem (foto ou captura) do seu cartão de assinatura. A assinatura aparece no fim dos documentos selecionados abaixo.</div>
+          <div class="cab-onde" id="assOnde"></div>
         </div>
         <div class="field">
           <label for="dpInstituicao">Instituição</label>
@@ -7885,7 +7899,11 @@
       if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
       const rm = document.getElementById('btnDpCabRemover');
       if (rm) rm.style.display = d.cabecalhoImg ? '' : 'none';
-      try { renderizarCabOnde(); } catch (_) {}
+      const ai = document.getElementById('dpAssPrevia');
+      if (ai) { ai.style.display = d.assinaturaImg ? '' : 'none'; if (d.assinaturaImg) ai.src = d.assinaturaImg; else ai.removeAttribute('src'); }
+      const ar = document.getElementById('btnDpAssRemover');
+      if (ar) ar.style.display = d.assinaturaImg ? '' : 'none';
+      try { renderizarCabOnde(); renderizarAssOnde(); } catch (_) {}
       try { atualizarAvisoDp(); } catch (_) {}
     }
     // Onde aparece o cabeçalho: um interruptor por documento. Para juntar um documento novo, basta acrescentá-lo aqui
@@ -7914,6 +7932,28 @@
       const d = CAB_DESTINOS.find(x => x.k === k);
       mostrarToast(`Cabeçalho ${v ? 'aparece' : 'deixa de aparecer'} em: ${d ? d.nome : k}.`);
     }
+    // Onde aparece o cartão de assinatura (mesma ideia do cabeçalho; para já só nas Notas)
+    const ASS_DESTINOS = [
+      { k: 'notas', nome: 'Notas (PDF)', padrao: true }
+    ];
+    function assDestinoLigado(k) {
+      const o = ((cfg && cfg.dadosProf) || {}).assOnde || {};
+      const d = ASS_DESTINOS.find(x => x.k === k);
+      return typeof o[k] === 'boolean' ? o[k] : !!(d && d.padrao);
+    }
+    function assinaturaEm(k) { const src = ((cfg && cfg.dadosProf) || {}).assinaturaImg; return src && assDestinoLigado(k) ? src : ''; }
+    function renderizarAssOnde() {
+      const box = document.getElementById('assOnde'); if (!box) return;
+      box.innerHTML = `<div class="t">Onde aparece a assinatura</div>` + ASS_DESTINOS.map(d =>
+        `<label><input type="checkbox" ${assDestinoLigado(d.k) ? 'checked' : ''} onchange="alterarAssOnde('${d.k}', this.checked)" /> ${escaparHtml(d.nome)}</label>`).join('');
+    }
+    function alterarAssOnde(k, v) {
+      if (!cfg.dadosProf) cfg.dadosProf = {};
+      cfg.dadosProf.assOnde = { ...(cfg.dadosProf.assOnde || {}), [k]: v };
+      salvarCfg();
+      const d = ASS_DESTINOS.find(x => x.k === k);
+      mostrarToast(`Assinatura ${v ? 'aparece' : 'deixa de aparecer'} em: ${d ? d.nome : k}.`);
+    }
     // Aviso para completar os Dados profissionais (sem eles os documentos saem com espaços em branco)
     const DP_ESSENCIAIS = [['instituicao', 'Instituição'], ['posto', 'Posto / Categoria'], ['nome', 'Nome'], ['matricula', 'Matrícula'], ['subunidade', 'Local / Subunidade']];
     const DP_UTEIS = [['comando', 'Comando'], ['divisao', 'Destacamento / Divisão'], ['telefone', 'Contacto da unidade'], ['cabecalhoImg', 'Cabeçalho da unidade de serviço (imagem)']];
@@ -7922,6 +7962,8 @@
       const f = dpEmFalta(DP_ESSENCIAIS), u = dpEmFalta(DP_UTEIS);
       const av = document.getElementById('dpFaltaAviso'), pt = document.getElementById('dpFaltaPonto');
       if (pt) pt.style.display = f.length ? '' : 'none';
+      const bx = document.getElementById('boxCfgDadosProf');
+      if (bx) bx.classList.toggle('dp-pisca', f.length > 0);
       if (!av) return;
       // Só sugestão (não dispara avisos): superior hierárquico que acompanha a VD (cartão Violência doméstica)
       const sup = (cfg && cfg.rvdSuperior) || {};
@@ -8054,6 +8096,35 @@
       };
       img.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível abrir a imagem.'); };
       img.src = url;
+    }
+    function aoEscolherAssinaturaDocs(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        const esc = Math.min(1, 1000 / img.naturalWidth);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * esc); c.height = Math.round(img.naturalHeight * esc);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        if (!cfg.dadosProf) cfg.dadosProf = {};
+        cfg.dadosProf.assinaturaImg = c.toDataURL('image/jpeg', 0.9);
+        try { salvarCfg(); } catch (_) {}
+        sincronizarDadosProf();
+        mostrarToast('Cartão de assinatura guardado.');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível abrir a imagem.'); };
+      img.src = url;
+    }
+    function removerAssinaturaDocs() {
+      abrirModalConfirmar('Remover assinatura', 'A imagem do cartão de assinatura vai ser removida deste telemóvel.', 'Remover', () => {
+        if (cfg.dadosProf) delete cfg.dadosProf.assinaturaImg;
+        salvarCfg(); sincronizarDadosProf();
+      });
     }
     function removerCabecalhoDocs() {
       abrirModalConfirmar('Remover cabeçalho', 'A imagem do cabeçalho da unidade de serviço vai ser removida deste telemóvel.', 'Remover', () => {
@@ -15040,6 +15111,18 @@
         });
         y += bl.tipo === 'li' ? 0.5 : 2;
       }
+      const assNota = assinaturaEm('notas');
+      if (assNota) {
+        try {
+          const ai = await imagemDe(assNota);
+          let w = 70, h = w * ai.naturalHeight / ai.naturalWidth;
+          if (h > 40) { h = 40; w = h * ai.naturalWidth / ai.naturalHeight; }
+          y += 6;
+          if (y + h > BAIXO) novaPag();
+          doc.addImage(assNota, 'JPEG', M + LARG - w, y, w, h);
+          y += h;
+        } catch (_) {}
+      }
       return docExistente ? doc : doc.output('blob');
     }
     function nomeFicheiroNota(n) { return nomeFicheiroSeguro(`Nota - ${n.titulo || new Date(n.criadoEm).toISOString().slice(0, 10)}`) + '.pdf'; }
@@ -19088,7 +19171,7 @@
       if (!n) return;
       verAtual = { tipo: 'nota', id };
       const info = [new Date(n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }), n.ocorrencia ? n.ocorrencia.desc : ''].filter(Boolean).join(' · ');
-      abrirVisualizador('📝 Nota', `<div class="nota-pagina ver-nota">${cabecalhoEm('notas') ? `<img class="ver-doc-cab" src="${cabecalhoEm('notas')}" alt="" />` : ''}<div class="ver-nota-topo"><h2>${escaparHtml(n.titulo || 'Nota')}</h2><div class="admin-sub">${escaparHtml(info)}</div></div>${n.html || ''}</div>`,
+      abrirVisualizador('📝 Nota', `<div class="nota-pagina ver-nota">${cabecalhoEm('notas') ? `<img class="ver-doc-cab" src="${cabecalhoEm('notas')}" alt="" />` : ''}<div class="ver-nota-topo"><h2>${escaparHtml(n.titulo || 'Nota')}</h2><div class="admin-sub">${escaparHtml(info)}</div></div>${n.html || ''}${assinaturaEm('notas') ? `<img class="ver-doc-ass" src="${assinaturaEm('notas')}" alt="" />` : ''}</div>`,
         BOTOES_VER(`fecharVisualizador(); abrirNota('${id}')`, `pdfNota('${id}', 'share')`, `pdfNota('${id}', 'download')`));
       document.querySelectorAll('#verCorpo figure').forEach(fg => fg.classList.remove('sel'));
     }
@@ -25808,7 +25891,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 202;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 203;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
