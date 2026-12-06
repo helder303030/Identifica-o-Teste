@@ -21016,11 +21016,24 @@
 
     // ----- registo do formulário -----
     // Lê o formulário agora (síncrono). Devolve o item, ou null se o formulário está vazio e não há ficha.
+    // Mínimo para ficar em "Por acabar": título da ocorrência, qualidade e nome
+    // (veículo: título e matrícula; animal: título e nome ou chip). Edições de registos já gravados ficam sempre.
+    function rascTemMinimo(d) {
+      if (!d) return false;
+      if (idEmEdicao !== null) return true;
+      const t = v => !!(v && String(v).trim());
+      if (!t(d.tituloOcorrencia)) return false;
+      const tipo = d.tipoInterveniente || tipoIntervenienteAtual || 'pessoa';
+      if (tipo === 'veiculo') return t(d.matricula);
+      if (tipo === 'animal') return t(d.nome) || t(d.animNome) || t(d.animChip);
+      return t(d.qualidade) && t(d.nome);
+    }
     function capturarRegistoRasc() {
       let d;
       recolhaSilenciosa = true;
       try { d = recolherDados(); } catch (_) { return undefined; } finally { recolhaSilenciosa = false; }
       if (!formTemDados(d) && !registoTemAlgumCampo() && !rascFormAtual) return null;
+      if (!rascTemMinimo(d)) return null;
       if (!rascAtivoId) rascAtivoId = novoIdRasc();
       return { id: rascAtivoId, tipo: 'registo', dados: d, idEmEdicao, grupo: grupoOcorrenciaAtual || null, dataGrupo: dataGrupoAtual || null, quando: Date.now(),
         campo: ultimoCampoEditado && ultimoCampoEditado.id && document.body.contains(ultimoCampoEditado) ? ultimoCampoEditado.id : null,
@@ -21044,6 +21057,8 @@
       clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
       const antes = rascAtivoId;
       const it = podeRasc() ? capturarRegistoRasc() : undefined;
+      if (it === null) { try { let d; recolhaSilenciosa = true; try { d = recolherDados(); } finally { recolhaSilenciosa = false; }
+        if (formTemDados(d) || registoTemAlgumCampo()) mostrarToast('Não ficou em 📝 Por acabar: precisa pelo menos do título da ocorrência, da qualidade e do nome.', 5000); } catch (_) {} }
       rascAtivoId = null; rascFormAtual = null;
       gravarCapturaRasc(it, antes);
       return !!it;
@@ -27908,7 +27923,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 248;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 249;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
