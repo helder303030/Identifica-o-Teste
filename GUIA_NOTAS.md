@@ -163,3 +163,8 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 ### Criar apontamento
 - O botão "Nova nota" passou a chamar-se **"➕ Criar apontamento"** (separador Notas, atalho da página Início e menu ⋯ do Histórico), nos dois aspetos. Evita confusão com "documentos" (fichas, PDFs, tipo de documento).
 - **Fichas no aspeto Novo**: os quadrados das fichas são iguais aos do Clássico (com cor e emoji), a pedido.
+
+### Por acabar ligado à ocorrência
+- Na lista 📝 Por acabar (e na página Início), um interveniente que ficou a meio numa ocorrência já com registos gravados mostra a etiqueta **🔗 "3.º interveniente de Furto — 06/12/2026 (2 já gravados)"**; os outros mostram **"Registo individual"**. Ao gravar, juntam-se à ocorrência.
+- No Histórico, o cartão da ocorrência mostra a faixa **"📝 1 interveniente por acabar: Nome (Qualidade) — Continuar"**.
+- Se os registos da ocorrência forem apagados, o que está por acabar passa a "Registo individual".

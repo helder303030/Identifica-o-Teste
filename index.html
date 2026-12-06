@@ -1430,6 +1430,13 @@
     .gc-tg span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
     .gc-tg input:checked + span { background: #16a34a; } .gc-tg input:checked + span::after { transform: translateX(18px); }
     .gc-corpo { padding: 2px 8px 10px; }
+    .pa-lig { font-size: 0.72rem; font-weight: 800; color: #1d4ed8; background: #dbeafe; border-radius: 6px; padding: 2px 6px; display: inline-block; margin-bottom: 3px; }
+    .pa-lig.ind { color: #475569; background: #f1f5f9; font-weight: 700; }
+    .ini-lig { display: block; color: #1d4ed8 !important; font-weight: 700; }
+    .hist-pa { margin-top: 8px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; color: #92400e; }
+    .hist-pa-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: #0f172a; }
+    .hist-pa-l small { color: #64748b; }
+    .hist-pa-l button { border: 0; background: #b45309; color: #fff; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; flex: 0 0 auto; }
     .esq-extra { margin-top: 8px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 8px; background: #f8fafc; }
     .esq-tit { font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
     .esq-q { font-size: 0.74rem; color: #64748b; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; margin-bottom: 4px; }
@@ -19861,7 +19868,7 @@
       return { ic: animal ? '🐾' : (!d.nome && d.matricula ? '🚗' : '👤'),
         titulo: d.nome || d.animNome || d.matricula || (it.form ? 'Sem nome (só a ficha)' : 'Sem nome'),
         sub: [d.qualidade, d.tituloOcorrencia].filter(Boolean).join(' · '), edicao: it.idEmEdicao != null,
-        extra: it.form ? resumoFichaRasc(it.form) : '', ftipo: it.form ? it.form.tipo : undefined };
+        extra: it.form ? resumoFichaRasc(it.form) : '', ftipo: it.form ? it.form.tipo : undefined, grupo: it.grupo || null };
     }
     async function carregarIndiceRasc() {
       if (rascIndiceCarregado || !podeRasc()) return;
@@ -19870,6 +19877,12 @@
         rascIndice = Array.isArray(v) ? v : [];
         rascIndiceCarregado = true;
         await migrarRascunhosAntigos();
+        let mudou = false;
+        for (const x of rascIndice) {
+          if (x.tipo !== 'registo' || 'grupo' in x) continue;
+          try { const it = await lerItemRasc(x.id); x.grupo = (it && it.grupo) || null; mudou = true; } catch (_) {}
+        }
+        if (mudou) await gravarRascunhoKV(IDB_CHAVE_RASC_INDICE, rascIndice);
       })().finally(() => { rascCarregar = null; });
       return rascCarregar;
     }
@@ -20047,12 +20060,22 @@
     function contarPorAcabar() {
       return rascIndice.filter(x => x.id !== rascAtivoId && x.id !== fichaRascId).length + (porAcabarOutros.prof ? 1 : 0) + (porAcabarOutros.folha ? 1 : 0);
     }
+    // Liga o que está por acabar à ocorrência (se já tiver intervenientes gravados)
+    function ligacaoPorAcabar(x) {
+      if (!x || x.tipo !== 'registo') return null;
+      const membros = x.grupo ? registos.filter(r => r.grupoOcorrenciaId === x.grupo) : [];
+      if (x.idEmEdicao != null || x.edicao) return null;
+      if (!membros.length) return { ind: true, txt: 'Registo individual' };
+      const ref = membros.find(m => m.tituloOcorrencia) || membros[0];
+      const n = membros.length;
+      return { ind: false, txt: `🔗 ${n + 1}.º interveniente de ${ref.tituloOcorrencia || 'Ocorrência'}${ref.dataPT ? ' — ' + ref.dataPT : ''} (${n} já ${n === 1 ? 'gravado' : 'gravados'})` };
+    }
     function linhaPorAcabar(o) {
       const dias = Math.floor((Date.now() - (o.quando || Date.now())) / 86400000);
       const velho = dias >= RASC_DIAS ? `<div class="pa-velho">⚠️ Por acabar há ${dias} dias — acabe ou descarte.</div>` : '';
       return `<div class="pa-item${o.agora ? ' pa-agora' : ''}">
         <div class="pa-ic">${o.ic}</div>
-        <div class="pa-txt"><div class="pa-tit">${escaparHtml(o.titulo)}${o.edicao ? ' <span class="pa-tag">edição</span>' : ''}</div>
+        <div class="pa-txt">${o.lig ? `<div class="pa-lig${o.lig.ind ? ' ind' : ''}">${escaparHtml(o.lig.txt)}</div>` : ''}<div class="pa-tit">${escaparHtml(o.titulo)}${o.edicao ? ' <span class="pa-tag">edição</span>' : ''}</div>
           ${o.sub ? `<div class="pa-sub">${escaparHtml(o.sub)}</div>` : ''}
           ${o.extra ? `<div class="pa-extra">${escaparHtml(o.extra)}</div>` : ''}
           ${velho || `<div class="pa-quando">${o.agora ? '✏️ Está no formulário agora' : quantoTempo(o.quando)}</div>`}</div>
@@ -20074,7 +20097,7 @@
       btn.closest('.sec-titulo').classList.toggle('tem-por-acabar', n > 0);
       const linhas = rascIndice.slice().sort((a, b) => (b.id === rascAtivoId) - (a.id === rascAtivoId) || (b.quando || 0) - (a.quando || 0))
         .filter(s => s.id !== fichaRascId)
-        .map(s => linhaPorAcabar({ ...s, agora: s.id === rascAtivoId, cont: `continuarPorAcabar('${s.id}')`, desc: `descartarPorAcabar('${s.id}')` }));
+        .map(s => linhaPorAcabar({ ...s, lig: ligacaoPorAcabar(s), agora: s.id === rascAtivoId, cont: `continuarPorAcabar('${s.id}')`, desc: `descartarPorAcabar('${s.id}')` }));
       const rp = porAcabarOutros.prof, rf = porAcabarOutros.folha;
       if (rp) {
         const d = rp.dados;
@@ -20087,7 +20110,7 @@
           extra: `${f.fotos.length} foto(s)`, quando: rf.quando, cont: 'fecharCaixaPorAcabar();continuarRascunhoFolha()', desc: "descartarRascunhoOutro('folha')" }));
       }
       if (!n) { fecharCaixaPorAcabar(); box.innerHTML = ''; return; }
-      box.innerHTML = `<div class="pa-box"><div class="pa-cab"><strong>📝 Por acabar (${n})</strong><span>Cada linha é independente. Toque em Continuar para retomar onde parou.</span></div>${linhas.join('')}</div>`;
+      box.innerHTML = `<div class="pa-box"><div class="pa-cab"><strong>📝 Por acabar (${n})</strong><span>Toque em Continuar para retomar onde parou. Os que têm 🔗 pertencem a uma ocorrência que já tem intervenientes gravados; ao gravar, juntam-se a ela.</span></div>${linhas.join('')}</div>`;
       if (box.classList.contains('aberta')) box.style.maxHeight = box.scrollHeight + 'px';
     }
     function abrirCaixaPorAcabar() {
@@ -23482,6 +23505,14 @@
         });
     }
     function alternarSoApagar() { soApagarBreve = !soApagarBreve; renderizarHistorico(); }
+    // Intervenientes desta ocorrência que ficaram a meio (📝 Por acabar)
+    function htmlPorAcabarDoGrupo(grupoId) {
+      const l = (rascIndice || []).filter(x => x.tipo === 'registo' && x.grupo === grupoId && x.id !== rascAtivoId && !x.edicao);
+      if (!l.length) return '';
+      return `<div class="hist-pa" onclick="event.stopPropagation()"><b>📝 ${l.length} ${l.length === 1 ? 'interveniente por acabar' : 'intervenientes por acabar'}:</b>`
+        + l.map(x => `<div class="hist-pa-l"><span>${escaparHtml(x.titulo || 'Sem nome')}${x.sub ? ' <small>(' + escaparHtml(String(x.sub).split(' · ')[0]) + ')</small>' : ''}</span>
+          <button type="button" onclick="event.stopPropagation(); abrirAbaComMemoria('registo'); continuarPorAcabar('${escaparHtml(String(x.id))}')">Continuar</button></div>`).join('') + '</div>';
+    }
     function renderizarHistorico() {
       const q = document.getElementById('pesquisaHist').value.trim().toLowerCase();
       const d = document.getElementById('filtroDataHist').value;
@@ -23552,7 +23583,7 @@
 
       lista.innerHTML = blocos.map(b => {
         if (b.tipo === 'individual') {
-          return marcaApagar(b.item.id) + renderizarCardPessoaHTML(b.item, true);
+          return marcaApagar(b.item.id) + renderizarCardPessoaHTML(b.item, true) + (b.item.grupoOcorrenciaId ? htmlPorAcabarDoGrupo(b.item.grupoOcorrenciaId) : '');
         }
 
         const ref = b.membros.find(m => m.tipoRegisto !== 'profissional' && (m.tituloOcorrencia || m.localOcorrencia || m.nuipc || m.npp)) || b.membros[0];
@@ -23582,6 +23613,7 @@
                 ${htmlNotasHist('grupo', b.grupoId)}
                 ${htmlEstatutosHist('grupo', b.grupoId, e => !b.membros.some(m => m.id === e.pessoaId))}
                 <button type="button" class="btn-add-interv" onclick="event.stopPropagation(); adicionarIntervenienteOcorrencia('${b.grupoId}')">➕ Adicionar interveniente</button>
+                ${htmlPorAcabarDoGrupo(b.grupoId)}
               </div>
               <div class="card-actions-bar">
                 <button type="button" class="act-btn act-btn-doc" title="Gerar PDF ou TXT da Ocorrência" onclick="abrirModalDocumento('grupo', '${b.grupoId}')">
@@ -26432,7 +26464,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 229;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 230;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -27316,7 +27348,7 @@
         const pa = (rascIndice || []).slice().sort((a, b) => (b.quando || 0) - (a.quando || 0));
         if (pa.length) {
           html += `<div class="ini-sec"><span>Por acabar (${pa.length})</span>${pa.length > 3 ? `<button type="button" onclick="inicioIrRegisto(); setTimeout(abrirCaixaPorAcabar, 150)">Ver todos</button>` : ''}</div><div class="ini-lista">`
-            + pa.slice(0, 3).map(x => `<button type="button" class="ini-item" onclick="continuarPorAcabar('${escaparHtml(String(x.id))}')">${iniIc(x.tipo === 'ficha' ? 'fichas' : 'registo', 'notas')}<span class="tx"><b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')}</small></span><span class="seta">›</span></button>`).join('') + '</div>';
+            + pa.slice(0, 3).map(x => `<button type="button" class="ini-item" onclick="continuarPorAcabar('${escaparHtml(String(x.id))}')">${iniIc(x.tipo === 'ficha' ? 'fichas' : 'registo', 'notas')}<span class="tx">${(l => l && !l.ind ? `<small class="ini-lig">${escaparHtml(l.txt)}</small>` : '')(ligacaoPorAcabar(x))}<b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')}</small></span><span class="seta">›</span></button>`).join('') + '</div>';
         }
       } catch (e) { console.warn(e); }
       // Últimos registos
