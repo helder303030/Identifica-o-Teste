@@ -1461,6 +1461,8 @@
     .hist-pa-l button { border: 0; background: #b45309; color: #fff; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; flex: 0 0 auto; }
     .titulo-trancado #wrapTituloOco, .titulo-trancado #manWrapTituloOco { display: none !important; }
     .tranca-titulo { display: flex; gap: 10px; align-items: center; background: #eef2ff; border: 1.5px solid #6366f1; border-radius: 10px; padding: 10px 12px; color: #1e1b4b; }
+    .oco-trancada > :not(.card-title):not(#trancaLocal) { display: none !important; }
+    .oco-trancada .btn-gps { display: none !important; }
     .vo-card { max-height: 88vh; overflow-y: auto; }
     .vo-cab { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
     .vo-cab small { font-size: 10px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
@@ -2859,6 +2861,7 @@
         <span data-label-key="localOcorrencia">Local da Ocorrência / Incident Location</span>
         <button type="button" class="btn btn-gps" onclick="preencherGPS('ocorrencia')">📍 GPS</button>
       </div>
+      <div id="trancaLocal" class="tranca-titulo" style="display:none;"></div>
 
       <div class="row par-curto">
         <div class="field">
@@ -14637,11 +14640,51 @@
         } }
       ] });
     }
+    // Interveniente principal = o primeiro gravado da ocorrência (o mais antigo); dá data, hora e local a todos
+    function trancaOcoLigada() { try { return localStorage.getItem('sip_tranca_oco') !== '0'; } catch (_) { return true; } }
+    function principalDaOcorrencia(grupo) {
+      const todos = registos.filter(x => x.grupoOcorrenciaId === grupo).sort((a, b) => a.id - b.id);
+      return todos.find(x => x.tipoRegisto !== 'profissional') || todos[0] || null;
+    }
+    const CAMPOS_LOCAL_OCO = ['dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP'];
+    const normLocal = (k, v) => { v = String(v || '').trim(); if (k === 'ocoPorta' && /^n\.?º?$/i.test(v)) v = ''; return normPesquisa(v); };
+    function localDoForm() {
+      const g = t => { try { return lerGeo('oco', t) || ''; } catch (_) { return ''; } };
+      let andar = ''; try { andar = obterAndarFraçãoTexto('oco') || ''; } catch (_) {}
+      return { dataOcorrencia: document.getElementById('dataOcorrencia').value, horaOcorrencia: document.getElementById('horaOcorrencia').value,
+        ocoDist: g('distrito'), ocoConc: g('concelho'), ocoFreg: g('freguesia'), ocoRua: document.getElementById('ocoRua').value,
+        ocoPorta: document.getElementById('ocoPorta').value, ocoAndar: andar, ocoCP: document.getElementById('ocoCP').value };
+    }
+    async function aplicarLocalPrincipal(p) {
+      const dEl = document.getElementById('dataOcorrencia'), hEl = document.getElementById('horaOcorrencia');
+      dEl.value = p.dataOcorrencia || ''; hEl.value = p.horaOcorrencia || ''; dEl.dataset.touched = '1'; hEl.dataset.touched = '1';
+      await definirGeo('oco', p.ocoDist || '', p.ocoConc || '', p.ocoFreg || '');
+      document.getElementById('ocoRua').value = p.ocoRua || '';
+      document.getElementById('ocoPorta').value = p.ocoPorta || 'N.º ';
+      try { definirAndarFraçãoTexto('oco', p.ocoAndar || ''); } catch (_) {}
+      document.getElementById('ocoCP').value = p.ocoCP || ''; try { formatarCP('ocoCP'); } catch (_) {}
+    }
+    function atualizarTrancaLocal() {
+      const box = document.getElementById('boxLocalOcorrencia'), ban = document.getElementById('trancaLocal');
+      if (!box || !ban || trancaTituloOcupado) return;
+      const p = trancaOcoLigada() && grupoOcorrenciaAtual ? principalDaOcorrencia(grupoOcorrenciaAtual) : null;
+      if (!p || p.id === idEmEdicao) { box.classList.remove('oco-trancada'); ban.style.display = 'none'; return; }
+      box.classList.add('oco-trancada'); ban.style.display = '';
+      const quando = [p.dataOcorrencia ? formatarDataPT(p.dataOcorrencia) : '', p.horaOcorrencia || ''].filter(Boolean).join(' · ') || 'sem data e hora';
+      const onde = p.localOcorrencia || [p.ocoRua, p.ocoPorta && !/^n\.?º?\s*$/i.test(p.ocoPorta) ? p.ocoPorta : '', p.ocoFreg, p.ocoConc].filter(Boolean).join(', ') || 'sem local';
+      ban.innerHTML = `<span class="tt-ic">🔒</span><span><b>📅 ${escaparHtml(quando)}</b><b>📍 ${escaparHtml(onde)}</b><small>Data, hora e local de ${escaparHtml(p.nome || p.matricula || p.animNome || 'o primeiro interveniente')} (o principal). Iguais para todos os intervenientes. Para corrigir, edite o principal.</small></span>`;
+      const f = localDoForm();
+      if (CAMPOS_LOCAL_OCO.some(k => normLocal(k, f[k]) !== normLocal(k, p[k]))) {
+        trancaTituloOcupado = true;
+        aplicarLocalPrincipal(p).catch(() => {}).finally(() => { trancaTituloOcupado = false; try { guardarContexto(); atualizarCartoesForm(); } catch (_) {} });
+      }
+    }
     function atualizarTrancaTitulo() {
       const ban = document.getElementById('trancaTitulo'); if (!ban || trancaTituloOcupado || Date.now() < trancaCarregarAte) return;
       const campo = ban.closest('.field');
       const membros = membrosOcorrenciaAtual();
-      let ref = membros.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || membros.find(m => m.tituloOcorrencia);
+      const porIdade = membros.slice().sort((a, b) => a.id - b.id);
+      let ref = porIdade.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || porIdade.find(m => m.tituloOcorrencia);
       // Sem nenhum gravado: os outros intervenientes da mesma ocorrência que estão em 📝 Por acabar também fixam o título
       const rascOutros = (!ref && grupoOcorrenciaAtual && Array.isArray(rascIndice)) ? rascIndice.filter(x => x.tipo === 'registo' && x.grupo === grupoOcorrenciaAtual && x.id !== rascAtivoId && x.tit).sort((a, b) => (a.quando || 0) - (b.quando || 0)) : [];
       if (!ref && rascOutros.length) ref = { tituloOcorrencia: rascOutros[0].tit, porAcabar: true };
@@ -14672,6 +14715,17 @@
       const campos = [['nuipc', 'NUIPC'], ['npp', 'NPP'], ['dataOcorrencia', 'data'], ['horaOcorrencia', 'hora']];
       const outros = registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId && x !== d && x.id !== d.id);
       const mudou = [];
+      // Trancado: o local do principal (ou o que se corrigiu nele) passa para todos
+      if (trancaOcoLigada() && outros.length) {
+        const p = principalDaOcorrencia(d.grupoOcorrenciaId);
+        if (p && (p === d || p.id === d.id)) {
+          const ks = ['ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia'];
+          let alguma = false;
+          outros.forEach(x => ks.forEach(k => { if ((x[k] || '') !== (d[k] || '')) { x[k] = d[k] || ''; alguma = true; } }));
+          ['dataOcorrencia', 'horaOcorrencia'].forEach(k => outros.forEach(x => { if ((x[k] || '') !== (d[k] || '')) { x[k] = d[k] || ''; alguma = true; } }));
+          if (alguma) mudou.push('data, hora e local');
+        }
+      }
       campos.forEach(([k, nome]) => {
         const v = d[k] != null ? String(d[k]).trim() : '';
         if (!v) return;
@@ -14683,6 +14737,7 @@
     }
     function avaliarCoresObrigatorios() {
       try { atualizarTrancaTitulo(); } catch (_) {}
+      try { if (Date.now() >= trancaCarregarAte) atualizarTrancaLocal(); } catch (_) {}
       try { atualizarAvisoCPCJ(); } catch (_) {}   // morada preenchida por GPS, cartão, "mesma morada", histórico…
       const contactos = obterContactosLista();
       const estadoGrupo = {
@@ -27746,7 +27801,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 242;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 243;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -28433,6 +28488,7 @@
         localStorage.setItem('sip_aspeto_regra', ASPETO_REGRAS.includes(cfgRemota.aspetoModo) ? cfgRemota.aspetoModo : 'escolha_classico');
         aplicarAspeto();
         localStorage.setItem('sip_arq_novos', cfgRemota.arquivoNovos === false ? '0' : '1');
+        localStorage.setItem('sip_tranca_oco', cfgRemota.trancarOcorrencia === false ? '0' : '1');
         atualizarMenuArquivo();
         localStorage.setItem(CH_APAGAR_REGRA, JSON.stringify(regraApagarDe(p, cfgRemota)));
         localStorage.setItem(CH_EXT_CFG, JSON.stringify(extCfgDe(cfgRemota)));
@@ -30112,6 +30168,14 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">🔒 Dados da ocorrência iguais para todos</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Ligado: o primeiro interveniente gravado é o principal. A <b>data, hora e local</b> da ocorrência são os dele e não se mudam nos seguintes (pessoas, empresas, veículos e animais). Para corrigir, edita-se o principal e a mudança passa para todos. O título fica sempre trancado; o NUIPC e o NPP podem ser postos em qualquer um e passam para todos.</div>
+            <select id="cfgTrancaOco" onchange="alterarTrancaOcoAdmin(this.value === '1')" style="width:auto;">
+              <option value="1" ${c.trancarOcorrencia !== false ? 'selected' : ''}>Ligado: data, hora e local trancados</option>
+              <option value="0" ${c.trancarOcorrencia === false ? 'selected' : ''}>Desligado: podem mudar em cada interveniente</option>
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">🗄️ Arquivo (emails e documentos)</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém pode guardar documentos novos. O que cada utilizador já guardou <b>continua sempre disponível</b> (ver, pesquisar, partilhar, exportar e apagar); nada é apagado nem escondido.</div>
             <select id="cfgArquivoNovos" onchange="alterarArquivoAdmin(this.value === '1')" style="width:auto;">
@@ -30225,6 +30289,10 @@
       if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
       guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
         chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada utilizador recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+    }
+    function alterarTrancaOcoAdmin(lig) {
+      guardarConfigGeral({ trancarOcorrencia: !!lig }, (lig ? 'Ligado: data, hora e local da ocorrência ficam iguais aos do primeiro interveniente.' : 'Desligado: data, hora e local podem mudar em cada interveniente.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
+      try { localStorage.setItem('sip_tranca_oco', lig ? '1' : '0'); avaliarCoresObrigatorios(); } catch (_) {}
     }
     function alterarArquivoAdmin(lig) {
       guardarConfigGeral({ arquivoNovos: !!lig }, (lig ? 'Arquivo ligado: podem guardar documentos.' : 'Arquivo desligado para novos documentos. O que já está guardado continua disponível.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
