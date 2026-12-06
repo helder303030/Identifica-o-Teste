@@ -55,6 +55,10 @@ exports.nifpt = onRequest({ region: 'europe-west1', maxInstances: 2, timeoutSeco
   // 1) Só contas ativas da app
   if (!(await prepararPedido(req, res))) return;
 
+  // 1b) Serviço desligado pelo administrador (a chave continua guardada)
+  const cfgGeral = await db.doc('config/geral').get();
+  if (cfgGeral.exists && cfgGeral.data().extNifpt === false) { responder(res, 200, { ok: false, erro: 'desligado' }); return; }
+
   // 2) NIF-NIPC válido (9 algarismos)
   const nipc = String((req.body && req.body.nipc) || '').replace(/\D/g, '');
   if (nipc.length !== 9) { responder(res, 400, { erro: 'nipc' }); return; }
@@ -127,6 +131,8 @@ exports.traduzir = onRequest({ region: 'europe-west1', maxInstances: 5, timeoutS
 
   const { chave, geral } = await lerChave('tradChave');
   if (!chave) { responder(res, 200, { ok: false, erro: 'semchave' }); return; }
+  // Serviço desligado pelo administrador (a chave continua guardada)
+  if (geral.extTrad === false) { responder(res, 200, { ok: false, erro: 'desligado' }); return; }
 
   // Limites do mês
   const mes = mesLisboa();

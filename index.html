@@ -833,6 +833,7 @@
     .sp-nota { display: none; font-size: 0.75rem; color: #9a3412; text-align: center; margin: -4px 0 10px; }
     body.sp-ligado .sp-nota { display: block; }
     .marca-sp { color: #c2410c; border-color: #fb923c; }
+    body.ext-off-nifpt #btnPreencherNIPC, body.ext-off-ditar .btn-audio-ditar { opacity: 0.45; }
     .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .ct-abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 10px; }
@@ -3738,6 +3739,15 @@
         <span><strong>⏳ Modo só preencher: apagar ao fim de</strong><br><small style="color:#475569;" id="txtSp"></small></span>
         <select id="selSp" onchange="alterarSpMin(this.value)" style="width:auto; max-width:45%;"></select>
       </div>
+      <label class="interruptor" id="linhaApagarMeu" style="display:none; margin:12px 0 0;">
+        <span><strong>🗑️ Apagar os meus registos antigos</strong><br><small style="color:#475569;" id="txtApagarMeu"></small></span>
+        <input type="checkbox" id="chkApagarMeu" onchange="alternarApagarMeu(this)" />
+      </label>
+      <div class="interruptor" id="linhaApagarDias" style="display:none; margin:12px 0 0;">
+        <span><strong>🗑️ Apagar registos com mais de</strong><br><small style="color:#475569;" id="txtApagarDias"></small></span>
+        <select id="selApagarDias" onchange="alterarApagarMeusDias(this)" style="width:auto; max-width:45%;"></select>
+      </div>
+      <div id="linhasExt" style="display:none; margin:14px 0 0;"></div>
       <label class="interruptor" style="margin:12px 0 0;">
         <span><strong>⬇ Botão «Falta preencher»</strong><br><small style="color:#475569;">No Registo, um botão no canto leva ao próximo campo obrigatório vazio.</small></span>
         <input type="checkbox" id="chkBotaoFalta" checked onchange="alternarBotaoFalta(this)" />
@@ -6858,6 +6868,7 @@
       let ligada = '';
       try { ligada = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
       if (!ligada) throw new Error('semchave');
+      if (!extAtivo('trad')) throw new Error('desligado');
       if (!navigator.onLine) throw new Error('semrede');
       const noLimite = typeof traducaoNoLimite === 'function' ? await traducaoNoLimite() : false;
       if (noLimite) throw new Error(noLimite === 'pessoal' ? 'limitepessoal' : 'limite');
@@ -6928,6 +6939,7 @@
       try { chave = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
       document.getElementById('conversaAviso').textContent = chave ? '' :
         'A tradução ainda não está ligada: o administrador tem de colar a chave do Google Tradutor no painel de administração. Até lá aparece só o texto do que foi dito.';
+      if (chave && !extAtivo('trad')) { document.getElementById('conversaAviso').textContent = `O Google Tradutor está desligado. ${extMotivo('trad')} Aparece só o texto do que foi dito.`; chave = ''; }
       if (chave && typeof traducaoNoLimite === 'function') {
         traducaoNoLimite().then(l => {
           if (l) document.getElementById('conversaAviso').textContent = msgErroTraducao(new Error(l === 'pessoal' ? 'limitepessoal' : 'limite')).replace(' O texto dito fica escrito em cima.', '') + ' A voz continua a funcionar: o que for dito aparece escrito, mas sem tradução.';
@@ -7117,12 +7129,13 @@
     };
     let vozRec = null, vozCtx = '', vozQuem = '';
 
-    const ERROS_SEM_REPETIR = ['semchave', 'limite', 'limitepessoal', 'chave', 'conta'];
+    const ERROS_SEM_REPETIR = ['semchave', 'desligado', 'limite', 'limitepessoal', 'chave', 'conta'];
     function msgErroTraducao(e) {
       let meuLim = 0;
       try { meuLim = Number(localStorage.getItem('sip_trad_limite')) || 0; } catch (_) {}
       const msgs = {
         semchave: 'Sem tradução: a tradução ainda não está ligada (falta a chave do Google Tradutor no painel de administração). O texto dito fica escrito em cima.',
+        desligado: 'Sem tradução: o Google Tradutor está desligado (pelo administrador ou nas Definições). O texto dito fica escrito em cima.',
         semrede: 'Sem internet: não foi possível traduzir. Quando tiver rede, toque em 🔁 Tentar de novo.',
         chave: 'O Google não aceitou a chave. Avise o administrador.',
         limite: 'A tradução gratuita deste mês acabou para todos (limite geral). Volta a funcionar no dia 1 do próximo mês. O texto dito fica escrito em cima.',
@@ -7296,6 +7309,7 @@
         if (eraMesmo) { try { vozRec.stop(); } catch (_) {} return; }
         pararVoz();
       }
+      if (extBloqueado('ditar')) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const estado = document.getElementById(MSG_CTX[ctx].estado);
       if (!SR) { estado.textContent = 'Este telemóvel não reconhece voz aqui. Use a 💬 Conversa para escrever.'; return; }
@@ -7542,7 +7556,7 @@
 
     // ---------- Termos de Utilização e Aviso Legal ----------
     // Ao mudar o texto de forma importante, aumentar TERMOS_VERSAO: todos têm de voltar a aceitar.
-    const TERMOS_VERSAO = '1.0', TERMOS_DATA = '06/12/2026', CH_TERMOS = 'sip_termos_aceites';
+    const TERMOS_VERSAO = '1.1', TERMOS_DATA = '06/12/2026', CH_TERMOS = 'sip_termos_aceites';
     const TERMOS_HTML = `
       <h4>1. O que é esta aplicação</h4>
       <p>O SIP é uma ferramenta de apoio pessoal ao registo de identificações e ao preenchimento de documentos no exercício de funções. <strong>Não é um sistema oficial</strong> de nenhuma força ou serviço de segurança e <strong>não substitui</strong> os sistemas, formulários, registos e procedimentos oficiais da sua instituição.</p>
@@ -7563,6 +7577,7 @@
         <li>Partilhar, gerar PDF/TXT, fazer cópia de segurança ou "Enviar ao colega" (código QR ou ficheiro protegido).</li>
         <li>Funções que usam a internet, só quando toca no botão: procurar a morada pelo GPS (OpenStreetMap), preencher a empresa pelo NIPC (NIF.pt), conversa traduzida (Google Tradutor), "Ditar ao vivo" (reconhecimento de voz do telemóvel, Google ou Apple) e os sites externos que a app abre (por exemplo SICAE, Racius, ASF, SIAC, Queixa Eletrónica).</li>
       </ul>
+      <p>Estas funções podem ser desligadas pelo administrador para todos, ou por cada utilizador para si, em <strong>☰ Mais → Definições</strong>. Com uma função desligada, nada é enviado para esse serviço e os campos preenchem-se à mão.</p>
       <p>Depois de partilhados ou enviados, os dados deixam de estar sob o controlo da aplicação e passam a ser da responsabilidade de quem os enviou e de quem os recebeu.</p>
       <h4>6. Segurança</h4>
       <ul>
@@ -7570,15 +7585,19 @@
         <li>Se perder o telemóvel ou ele for roubado, avise logo o administrador: ele pode bloquear a conta e apagar os dados da app nesse telemóvel.</li>
         <li>Guarde as cópias de segurança num local seguro.</li>
       </ul>
-      <h4>7. Administrador</h4>
+      <h4>7. Utilização recomendada</h4>
+      <p>A aplicação destina-se a apoiar o preenchimento de documentos e a contribuir para uma melhor organização do trabalho do utilizador, constituindo um instrumento complementar. Os dados pessoais registados devem ser conservados apenas pelo período estritamente necessário e devidamente apagados logo que deixem de ser necessários ao utilizador.</p>
+      <p>Para o efeito, o utilizador pode, em <strong>☰ Mais → Definições</strong>, ativar o <strong>modo só preencher</strong>, em que os registos gravados são apagados automaticamente após um prazo curto, ou definir um <strong>prazo em dias</strong> após o qual os registos antigos são apagados automaticamente do telemóvel. O administrador pode igualmente definir regras de apagamento automático aplicáveis a todos os utilizadores.</p>
+      <p>A conservação de registos para além do necessário é da exclusiva responsabilidade do utilizador.</p>
+      <h4>8. Administrador</h4>
       <p>O administrador pode criar, bloquear e apagar contas, definir regras para todos (por exemplo bloqueio por inatividade, apagamento automático de registos antigos, campos obrigatórios) e pedir o apagamento dos dados da app num telemóvel perdido. O administrador não tem acesso aos registos guardados nos telemóveis.</p>
-      <h4>8. Limitação de responsabilidade</h4>
+      <h4>9. Limitação de responsabilidade</h4>
       <p>A aplicação é disponibilizada "tal como está", sem garantias de funcionamento contínuo, de ausência de erros ou de adequação a um fim específico. Os autores e o administrador não se responsabilizam por perdas de dados, falhas, erros nos documentos gerados, decisões tomadas com base na aplicação, nem pelo uso indevido ou ilegal que dela seja feito. A responsabilidade pelo tratamento dos dados é de quem os recolhe e utiliza.</p>
-      <h4>9. Proteção de dados</h4>
+      <h4>10. Proteção de dados</h4>
       <p>O tratamento de dados pessoais feito com esta aplicação está sujeito ao Regulamento Geral sobre a Proteção de Dados (RGPD), à Lei n.º 58/2019 e, no âmbito da prevenção e investigação criminal, à Lei n.º 59/2019, bem como às regras da instituição do utilizador. As pessoas cujos dados são registados podem exercer os seus direitos junto da entidade responsável pelo tratamento.</p>
-      <h4>10. Alterações</h4>
+      <h4>11. Alterações</h4>
       <p>Estes termos podem ser alterados. Quando houver uma nova versão, a aplicação pede que a leia e aceite de novo. Pode consultá-los a qualquer momento em <strong>☰ Mais → ⚖️ Termos e avisos legais</strong>.</p>
-      <h4>11. Contacto</h4>
+      <h4>12. Contacto</h4>
       <p>Dúvidas sobre a aplicação: fale com o administrador (no ecrã de entrada, "Esqueci-me da palavra-passe / não consigo entrar", tem o email de apoio).</p>`;
     function termosAceites() {
       try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); return !!(t && t.v === TERMOS_VERSAO); } catch (_) { return false; }
@@ -9769,6 +9788,7 @@
       try { cache = JSON.parse(localStorage.getItem(CH_NIFPT_CACHE)) || {}; } catch (_) {}
       const emCache = cache[nipc];
       if (emCache && Date.now() - emCache.quando < 30 * 864e5) { aplicarDadosNIFpt(nipc, emCache.dados); return; }
+      if (extBloqueado('nifpt')) return;
 
       const chave = localStorage.getItem(CH_NIFPT_CHAVE) || '';
       if (!chave) { abrirPaginaNIFpt(nipc, 'A consulta automática não está configurada.'); return; }
@@ -9794,6 +9814,7 @@
         if (!r.ok || !sv.ok) {
           const motivos = {
             semchave: 'O preenchimento automático não está configurado (falta a chave no painel de administração).',
+            desligado: 'O administrador desligou o NIF.pt.',
             espera: `O preenchimento automático só permite 1 pesquisa por minuto para todos (faltam ${sv.segundos || 60} s).`,
             sessao: 'A sessão expirou. Feche e abra a aplicação com internet.',
             conta: 'Esta conta não tem acesso à consulta.',
@@ -11522,6 +11543,7 @@
     }
     function pedidoNominatim(url, aindaPreciso) {
       if (nominatimEmPausa()) return Promise.resolve(null);
+      if (!extAtivo('morada')) return Promise.resolve(null);
       const tarefa = filaNominatim.then(async () => {
         if (aindaPreciso && !aindaPreciso()) return null;
         if (nominatimEmPausa()) return null;
@@ -11974,6 +11996,13 @@
       navigator.geolocation.getCurrentPosition(async (pos) => {
         const { latitude, longitude } = pos.coords;
         const prefix = alvo === 'ocorrencia' ? 'oco' : 'mor';
+        if (!extAtivo('morada')) {
+          document.getElementById(`${prefix}Rua`).value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          if (alvo === 'ocorrencia') guardarContexto();
+          avaliarCoresObrigatorios();
+          mostrarToast('Pesquisa de moradas desligada: ficaram só as coordenadas GPS. Complete a morada à mão.', 5000);
+          return;
+        }
         try {
           const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1&accept-language=pt-PT`;
           const dadosRev = await pedidoNominatim(url);
@@ -14578,6 +14607,7 @@
     let recNota = null;
     function alternarDitadoNota() {
       if (recNota) { pararDitadoNota(); return; }
+      if (extBloqueado('ditar')) return;
       if (!suportaDitado()) { mostrarToast('Este telemóvel não tem ditado por voz.'); return; }
       if (!navigator.onLine) { mostrarToast('O ditado precisa de internet.'); return; }
       if (campoDitado) pararDitadoCampo();
@@ -20006,6 +20036,7 @@
     }
     function alternarDitadoCampo(ta, btn) {
       if (campoDitado) { const mesmo = campoDitado === ta; pararDitadoCampo(); if (mesmo) return; }
+      if (extBloqueado('ditar')) return;
       if (ditadoAtivo) pararDitado();
       if (gravador) { mostrarToast('Pare primeiro a gravação.'); return; }
       if (!navigator.onLine) { mostrarToast('O ditado precisa de internet.'); return; }
@@ -20059,6 +20090,7 @@
     function alternarDitado() {
       if (ditadoAtivo) { pararDitado(); return; }
       if (gravador) { mostrarToast('Pare primeiro a gravação.'); return; }
+      if (extBloqueado('ditar')) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { estadoAudio('Este navegador não tem ditado por voz. Use «Gravar áudio» e depois «Transcrever».', true); return; }
       if (!navigator.onLine) { estadoAudio('O ditado ao vivo precisa de internet. Sem rede, use «Gravar áudio» e depois «Transcrever».', true); return; }
@@ -25622,7 +25654,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 192;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 193;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -25837,13 +25869,97 @@
     const CH_APAGAR_AVISO = 'sip_apagar_aviso';
     const APAGAR_DIAS_PADRAO = 90;
     const APAGAR_AVISO_DIAS = 7;
+    // Regra geral do administrador: 'desligado' | 'opcional' (cada um pode desligar e baixar os dias) | 'obrigatorio' (só pode baixar os dias).
+    // Versões antigas da config só tinham apagarAuto (= obrigatório).
+    const CH_APAGAR_REGRA = 'sip_apagar_regra', CH_APAGAR_MEU_ON = 'sip_apagar_meu_on', CH_APAGAR_MEU_DIAS = 'sip_apagar_meu_dias';
+    const OPCOES_APAGAR_DIAS = [7, 15, 30, 50, 60, 90, 180, 365];
+    function apagarModoDe(cfg) {
+      cfg = cfg || {};
+      if (['desligado', 'opcional', 'obrigatorio'].includes(cfg.apagarModo)) return cfg.apagarModo;
+      return cfg.apagarAuto === true ? 'obrigatorio' : 'desligado';
+    }
     function diasApagarDe(conta, cfg) {
       if (conta && typeof conta.apagarDias === 'number') return conta.apagarDias;
-      if (cfg && cfg.apagarAuto === true) return Number(cfg.apagarDias) || APAGAR_DIAS_PADRAO;
+      if (apagarModoDe(cfg) === 'obrigatorio') return Number(cfg.apagarDias) || APAGAR_DIAS_PADRAO;
       return 0;
     }
+    function regraApagarDe(conta, cfg) {
+      if (conta && typeof conta.apagarDias === 'number') return conta.apagarDias > 0 ? { modo: 'obrigatorio', max: conta.apagarDias, propria: true } : { modo: 'desligado', max: 0, propria: true };
+      const modo = apagarModoDe(cfg);
+      return { modo, max: modo === 'desligado' ? 0 : (Number(cfg && cfg.apagarDias) || APAGAR_DIAS_PADRAO) };
+    }
+    function regraApagar() {
+      try {
+        const r = JSON.parse(localStorage.getItem(CH_APAGAR_REGRA) || 'null');
+        if (r && r.modo) return r;
+        const d = Number(localStorage.getItem(CH_APAGAR_DIAS)) || 0;
+        return d > 0 ? { modo: 'obrigatorio', max: d } : { modo: 'desligado', max: 0 };
+      } catch (_) { return { modo: 'desligado', max: 0 }; }
+    }
+    function apagarMeuLigado(r) {
+      r = r || regraApagar();
+      if (r.modo === 'obrigatorio') return true;
+      if (r.modo !== 'opcional') return false;
+      try { return localStorage.getItem(CH_APAGAR_MEU_ON) !== '0'; } catch (_) { return true; }
+    }
+    function apagarMeusDias(r) {
+      r = r || regraApagar();
+      let d = 0;
+      try { d = Number(localStorage.getItem(CH_APAGAR_MEU_DIAS)) || 0; } catch (_) {}
+      return d > 0 ? Math.min(d, r.max) : r.max;
+    }
     function diasApagarAtual() {
-      try { return Number(localStorage.getItem(CH_APAGAR_DIAS)) || 0; } catch (_) { return 0; }
+      const r = regraApagar();
+      if (!(r.max > 0) || !apagarMeuLigado(r)) return 0;
+      return apagarMeusDias(r);
+    }
+    function atualizarLinhaApagar() {
+      const r = regraApagar(), on = apagarMeuLigado(r), mostrar = r.modo !== 'desligado' && r.max > 0;
+      const l1 = el('linhaApagarMeu'), l2 = el('linhaApagarDias'), chk = el('chkApagarMeu'), t1 = el('txtApagarMeu'), sel = el('selApagarDias'), t2 = el('txtApagarDias');
+      if (!l1 || !l2) return;
+      l1.style.display = mostrar ? '' : 'none';
+      l2.style.display = mostrar && on ? '' : 'none';
+      if (chk) { chk.checked = on; chk.disabled = r.modo === 'obrigatorio'; }
+      if (t1) t1.textContent = r.modo === 'obrigatorio' ? 'Obrigatório (regra do administrador). Pode escolher um prazo mais curto.'
+        : on ? 'Ligado: os registos com mais dias do que o indicado são apagados deste telemóvel.' : 'Desligado: os registos ficam guardados até os apagar.';
+      if (sel) {
+        const ops = OPCOES_APAGAR_DIAS.filter(d => d <= r.max);
+        if (!ops.includes(r.max)) ops.push(r.max);
+        sel.innerHTML = ops.map(d => `<option value="${d}">${d} dias</option>`).join('');
+        sel.value = String(apagarMeusDias(r));
+      }
+      if (t2) t2.textContent = `Conta pela data da ocorrência e avisa ${APAGAR_AVISO_DIAS} dias antes. O administrador definiu no máximo ${r.max} dias.`;
+    }
+    function confirmarNovoPrazo(dias, aplicar) {
+      const n = dias > 0 && Array.isArray(registos) ? idadesRegistos().filter(x => x.idade > dias && x.r.id !== idEmEdicao).length : 0;
+      if (!n) { aplicar(); return; }
+      atualizarLinhaApagar();
+      abrirModalConfirmar('Apagar registos antigos',
+        `${n} registo(s) têm mais de ${dias} dias (pela data da ocorrência) e vão ser apagados já deste telemóvel. Não é possível desfazer (só por backup). Se ainda precisar deles, faça antes uma cópia de segurança.`,
+        'Apagar e continuar', aplicar);
+    }
+    function alternarApagarMeu(chk) {
+      if (!chk.checked) {
+        try { localStorage.setItem(CH_APAGAR_MEU_ON, '0'); } catch (_) {}
+        atualizarLinhaApagar(); try { renderizarHistorico(); } catch (_) {}
+        mostrarToast('Os seus registos deixam de ser apagados automaticamente.');
+        return;
+      }
+      const dias = apagarMeusDias();
+      confirmarNovoPrazo(dias, () => {
+        try { localStorage.setItem(CH_APAGAR_MEU_ON, '1'); } catch (_) {}
+        atualizarLinhaApagar(); verificarApagarAntigos();
+        mostrarToast(`Os registos com mais de ${dias} dias passam a ser apagados automaticamente.`);
+      });
+    }
+    function alterarApagarMeusDias(sel) {
+      const dias = Math.min(Number(sel.value) || 0, regraApagar().max);
+      if (!(dias > 0)) return;
+      confirmarNovoPrazo(dias, () => {
+        try { localStorage.setItem(CH_APAGAR_MEU_DIAS, String(dias)); } catch (_) {}
+        atualizarLinhaApagar(); verificarApagarAntigos();
+        mostrarToast(`Registos com mais de ${dias} dias são apagados automaticamente.`);
+      });
     }
     function dataDoRegisto(r) {
       const t = r && (r.dataOcorrencia || r.dataISO);
@@ -25872,7 +25988,7 @@
         registos = registos.filter(r => !ids.has(r && r.id));
         persistirRegistos();
         try { atualizarContador(); renderizarHistorico(); atualizarInfoArmazenamento(); } catch (_) {}
-        mostrarToast(`🗑️ ${apagar.length} registo(s) com mais de ${dias} dias apagado(s) automaticamente (regra do administrador).`, 5000);
+        mostrarToast(`🗑️ ${apagar.length} registo(s) com mais de ${dias} dias apagado(s) automaticamente.`, 5000);
       }
       const brevemente = lista.filter(x => x.idade <= dias && x.idade > dias - APAGAR_AVISO_DIAS).length;
       if (!brevemente) return;
@@ -25883,7 +25999,7 @@
         localStorage.setItem(CH_APAGAR_AVISO, String(Date.now()));
       } catch (_) {}
       setTimeout(() => abrirModalConfirmar('Registos vão ser apagados',
-        `${brevemente} registo(s) vão ser apagados automaticamente nos próximos ${APAGAR_AVISO_DIAS} dias, porque o administrador definiu que os registos com mais de ${dias} dias (pela data da ocorrência) são apagados deste telemóvel. Se ainda precisar deles, faça agora uma cópia de segurança (backup).`,
+        `${brevemente} registo(s) vão ser apagados automaticamente nos próximos ${APAGAR_AVISO_DIAS} dias, porque os registos com mais de ${dias} dias (pela data da ocorrência) são apagados deste telemóvel. Se ainda precisar deles, faça agora uma cópia de segurança (backup).`,
         'Fazer backup', () => exportarBackup()), apagar.length ? 5500 : 0);
       try { renderizarHistorico(); } catch (_) {}
     }
@@ -26222,8 +26338,12 @@
         localStorage.setItem(CH_OBRIG, JSON.stringify({ titulo: cfgRemota.obrigTitulo !== false, qualidade: cfgRemota.obrigQualidade !== false }));
         localStorage.setItem(CH_GRACA_MAX, String(typeof cfgRemota.gracaMax === 'number' ? cfgRemota.gracaMax : 5));
         localStorage.setItem(CH_SP_CFG, JSON.stringify(spCfgDe(cfgRemota)));
+        localStorage.setItem(CH_APAGAR_REGRA, JSON.stringify(regraApagarDe(p, cfgRemota)));
+        localStorage.setItem(CH_EXT_CFG, JSON.stringify(extCfgDe(cfgRemota)));
         atualizarLinhaGraca();
         atualizarSp();
+        atualizarLinhaApagar();
+        atualizarExt();
         atualizarMarcasObrig();
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
@@ -26492,6 +26612,53 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { try { varrerSp(); } catch (_) {} }, 800); });
     document.addEventListener('DOMContentLoaded', () => { try { atualizarSp(); } catch (_) {} });
     setTimeout(() => { try { atualizarSp(); } catch (_) {} }, 0);
+
+    // ---------- Serviços externos (ligar / desligar sem apagar as chaves) ----------
+    // O administrador desliga para todos (config/geral.extNifpt / extTrad / extMorada / extDitar = false; o servidor também recusa
+    // o NIF.pt e o Tradutor). Com o serviço ligado pelo administrador, cada utilizador pode desligar só para si.
+    var CH_EXT_CFG = 'sip_ext_cfg', CH_EXT_MEU = 'sip_ext_meu';
+    var SERVICOS_EXT = [
+      { k: 'nifpt', campo: 'extNifpt', ic: '🏢', nome: 'NIF.pt', desc: 'Preencher os dados da empresa pelo NIPC.' },
+      { k: 'trad', campo: 'extTrad', ic: '🌐', nome: 'Google Tradutor', desc: 'Tradução na conversa traduzida.' },
+      { k: 'morada', campo: 'extMorada', ic: '📍', nome: 'Pesquisa de moradas (OpenStreetMap)', desc: 'Morada pelo GPS e código postal automático.' },
+      { k: 'ditar', campo: 'extDitar', ic: '🎙️', nome: 'Reconhecimento de voz (Google / Apple)', desc: 'Ditar ao vivo, ditado nas notas e nos campos, voz na conversa traduzida.' }
+    ];
+    function extCfgDe(cfg) { const o = {}; SERVICOS_EXT.forEach(s => { o[s.k] = !(cfg && cfg[s.campo] === false); }); return o; }
+    function extCfg() { try { return JSON.parse(localStorage.getItem(CH_EXT_CFG) || 'null') || {}; } catch (_) { return {}; } }
+    function extMeu() { try { return JSON.parse(localStorage.getItem(CH_EXT_MEU) || 'null') || {}; } catch (_) { return {}; } }
+    function extAdminLigado(k) { return extCfg()[k] !== false; }
+    function extAtivo(k) { return extAdminLigado(k) && extMeu()[k] !== false; }
+    function extMotivo(k) { return extAdminLigado(k) ? 'Desligou este serviço em ☰ Mais → Definições.' : 'O administrador desligou este serviço.'; }
+    function extBloqueado(k) {
+      if (extAtivo(k)) return false;
+      const s = SERVICOS_EXT.find(x => x.k === k) || { nome: 'Serviço' };
+      mostrarAvisoCentral('🔌', `${s.nome}: desligado`, [extMotivo(k), 'Nada é enviado para este serviço. Preencha à mão.'], { tipo: 'info' });
+      return true;
+    }
+    function atualizarExt() {
+      SERVICOS_EXT.forEach(s => document.body.classList.toggle('ext-off-' + s.k, !extAtivo(s.k)));
+      const box = el('linhasExt');
+      if (!box) return;
+      const lista = SERVICOS_EXT.filter(s => extAdminLigado(s.k)), meu = extMeu();
+      box.style.display = lista.length ? '' : 'none';
+      box.innerHTML = `<div style="font-weight:800;">🔌 Serviços externos</div><small style="color:#475569;">Só são usados quando toca no botão respetivo. Desligado: nada é enviado para esse serviço e os campos preenchem-se à mão.</small>`
+        + lista.map(s => `<label class="interruptor" style="margin:8px 0 0;"><span><strong>${s.ic} ${escaparHtml(s.nome)}</strong><br><small style="color:#475569;">${escaparHtml(s.desc)}</small></span><input type="checkbox" ${meu[s.k] !== false ? 'checked' : ''} onchange="alternarExtMeu('${s.k}', this.checked)" /></label>`).join('');
+    }
+    function alternarExtMeu(k, ligar) {
+      const m = extMeu();
+      if (ligar) delete m[k]; else m[k] = false;
+      try { localStorage.setItem(CH_EXT_MEU, JSON.stringify(m)); } catch (_) {}
+      atualizarExt();
+      const s = SERVICOS_EXT.find(x => x.k === k);
+      mostrarToast(`${s.ic} ${s.nome}: ${ligar ? 'ligado' : 'desligado (nada é enviado para este serviço)'}.`);
+    }
+    function alterarExtAdmin(campo, k, ligar) {
+      const s = SERVICOS_EXT.find(x => x.k === k);
+      guardarConfigGeral({ [campo]: ligar }, `${s.nome}: ${ligar ? 'ligado (cada colega pode desligar para si)' : 'desligado para todos (a chave continua guardada)'}. Cada colega recebe a regra na próxima vez que abrir a app com internet.`);
+      try { const c = extCfg(); c[k] = ligar; localStorage.setItem(CH_EXT_CFG, JSON.stringify(c)); atualizarExt(); } catch (_) {}
+    }
+    document.addEventListener('DOMContentLoaded', () => { try { atualizarExt(); atualizarLinhaApagar(); } catch (_) {} });
+    setTimeout(() => { try { atualizarExt(); atualizarLinhaApagar(); } catch (_) {} }, 0);
 
     // ---------- Abrir sem pedir o dedo / palavra-passe durante X minutos depois de sair ----------
     // Cada utilizador escolhe (por defeito 2 min); o administrador define o máximo (por defeito 5 min).
@@ -27245,7 +27412,8 @@
     function htmlApagarConta(c, cfg) {
       const proprio = typeof c.apagarDias === 'number';
       const dias = diasApagarDe(c, cfg);
-      let html = `<div class="admin-sub">🗑️ Registos antigos: <strong>${dias > 0 ? `apagados ao fim de ${dias} dias` : 'nunca apagados'}</strong> · ${proprio ? 'regra própria' : 'regra geral'}</div>`;
+      const opcional = !proprio && apagarModoDe(cfg) === 'opcional';
+      let html = `<div class="admin-sub">🗑️ Registos antigos: <strong>${dias > 0 ? `apagados ao fim de ${dias} dias` : opcional ? `opcional (até ${Number(cfg && cfg.apagarDias) || APAGAR_DIAS_PADRAO} dias)` : 'nunca apagados'}</strong> · ${proprio ? 'regra própria' : 'regra geral'}</div>`;
       if (apagarEdicao === c.id) {
         html += `<div class="admin-item" style="border-color:#1d4ed8; margin:6px 0;">
           <div class="admin-sub" style="margin-bottom:6px;">Apagar os registos de ${escaparHtml(c.nome || c.utilizador || '')} ao fim de quantos dias (pela data da ocorrência)?</div>
@@ -27617,11 +27785,14 @@
             </div>
           </div>
           <div class="admin-item">
-            <div class="interruptor" style="padding:0; border:0; margin:0;">
-              <div><div class="admin-nome">Apagar registos antigos automaticamente</div>
-                <div class="admin-sub">Os registos com mais dias do que o indicado (pela data da ocorrência) são apagados dos telemóveis. Cada colega é avisado ${APAGAR_AVISO_DIAS} dias antes, para poder fazer backup. Em "Contas" pode definir uma regra diferente para cada pessoa.</div></div>
-              <input type="checkbox" id="cfgApagarAuto" ${c.apagarAuto === true ? 'checked' : ''} onchange="alterarApagarAuto(this)" />
-            </div>
+            <div class="admin-nome">Apagar registos antigos automaticamente</div>
+            <div class="admin-sub">Os registos com mais dias do que o indicado (pela data da ocorrência) são apagados dos telemóveis. Cada colega é avisado ${APAGAR_AVISO_DIAS} dias antes, para poder fazer backup. Em "Contas" pode definir uma regra diferente para cada pessoa.<br>
+              <b>Desligado:</b> nada é apagado e a opção não aparece aos colegas. <b>Opcional:</b> vem ligado com estes dias; cada colega pode desligar ou escolher menos dias. <b>Obrigatório:</b> sempre ligado; cada colega só pode escolher menos dias.</div>
+            <select id="cfgApagarModo" data-ant="${apagarModoDe(c)}" onchange="alterarApagarModo(this)" style="width:auto; margin-top:8px;">
+              <option value="desligado" ${apagarModoDe(c) === 'desligado' ? 'selected' : ''}>Desligado</option>
+              <option value="opcional" ${apagarModoDe(c) === 'opcional' ? 'selected' : ''}>Opcional</option>
+              <option value="obrigatorio" ${apagarModoDe(c) === 'obrigatorio' ? 'selected' : ''}>Obrigatório</option>
+            </select>
             <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
               <span class="admin-sub">Apagar ao fim de</span>
               <input type="number" id="cfgApagarDias" min="7" max="3650" inputmode="numeric" value="${Number(c.apagarDias) || APAGAR_DIAS_PADRAO}" style="width:90px;" />
@@ -27670,6 +27841,14 @@
                 ${OPCOES_SP.map(m => `<option value="${m}" ${(Number(c.spMax) || SP_MAX_PADRAO) === m ? 'selected' : ''}>${textoSpDuracao(m)}</option>`).join('')}
               </select>
             </div>
+          </div>
+          <div class="admin-item">
+            <div class="admin-nome">Serviços externos</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada colega pode desligar para si nas Definições.</div>
+            ${SERVICOS_EXT.map(s => `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+              <div><div class="admin-nome" style="font-size:.9rem;">${s.ic} ${escaparHtml(s.nome)}</div><div class="admin-sub">${escaparHtml(s.desc)}</div></div>
+              <input type="checkbox" ${c[s.campo] !== false ? 'checked' : ''} onchange="alterarExtAdmin('${s.campo}', '${s.k}', this.checked)" />
+            </div>`).join('')}
           </div>
           <div class="admin-item">
             <div class="admin-nome">Campos obrigatórios no Registo</div>
@@ -27728,6 +27907,23 @@
       abrirModalConfirmar('Desligar a aplicação',
         'Todos os colegas ficam sem acesso à aplicação (na próxima verificação, com internet) até voltar a ligar. Os registos deles não são apagados.',
         'Desligar', () => guardarConfigGeral({ ligada: false }, 'Aplicação desligada para todos.'));
+    }
+    function alterarApagarModo(sel) {
+      const v = sel.value, ant = sel.dataset.ant || 'desligado';
+      const d = Math.round(Number(el('cfgApagarDias').value)) || APAGAR_DIAS_PADRAO;
+      if (v !== 'desligado' && !(d >= 7 && d <= 3650)) { sel.value = ant; mostrarToast('Escolha entre 7 e 3650 dias.'); return; }
+      const guardar = () => {
+        sel.value = v; sel.dataset.ant = v;
+        guardarConfigGeral({ apagarModo: v, apagarAuto: v === 'obrigatorio', apagarDias: d },
+          (v === 'desligado' ? 'Os registos deixam de ser apagados automaticamente (exceto contas com regra própria).'
+            : v === 'opcional' ? `Opcional: cada colega pode apagar os registos com mais de ${d} dias (ou menos), ou desligar.`
+            : `Obrigatório: os registos com mais de ${d} dias são apagados (cada colega pode escolher menos dias).`) + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      };
+      if (v !== 'obrigatorio') { guardar(); return; }
+      sel.value = ant;
+      abrirModalConfirmar('Apagar registos antigos',
+        `Os registos com mais de ${d} dias (pela data da ocorrência) vão ser apagados dos telemóveis de todos os colegas que não tenham regra própria, na próxima vez que abrirem a app com internet. Não é possível recuperá-los depois (só por backup).`,
+        'Ativar', guardar);
     }
     function alterarApagarAuto(chk) {
       const d = Math.round(Number(el('cfgApagarDias').value)) || APAGAR_DIAS_PADRAO;
