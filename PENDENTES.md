@@ -8,7 +8,7 @@ Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
 
 ## Pode ser feito já
 3. **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
-4. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições.
+4. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md` (atualizar a cada versão).
 5. **Tornar o repositório privado** — GitHub → Settings → Change visibility → Make private (feito pelo dono).
 
 ## Mais técnico, para mais tarde
@@ -20,4 +20,6 @@ Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
 
 ## Regras a lembrar
 - Modelos e capturas de ecrã sempre em branco ou com dados inventados.
+- Na app escrever sempre "utilizador(es)", nunca "colega(s)" (exceto textos dos formulários oficiais).
+- Fichas novas (ex.: CPCJ): cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver e ✏️ Editar, e entra em "Como fazer para sair já preenchida".
 - Cada atualização aumenta ATUALIZACAO_APP (index.html) e sip-cache (sw.js) para o mesmo número.

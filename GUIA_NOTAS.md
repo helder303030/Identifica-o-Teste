@@ -1,0 +1,123 @@
+# Apontamentos para o Guia de utilização da SIP
+
+Lista de tudo o que o guia deve explicar: cada função, onde está, como funciona e o que fazer quando algo corre mal.
+Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
+
+---
+
+## Para os utilizadores
+
+### Entrar e proteger a app
+- **Entrar:** utilizador e palavra-passe criados pelo administrador. A conta fica associada a um só telemóvel.
+- **Impressão digital / rosto:** ☰ Mais → Definições → Conta. Pede o dedo / rosto ao abrir.
+- **Bloquear sem utilização:** escolhe o tempo sem tocar no ecrã até a app bloquear (o administrador pode impor um máximo).
+- **Abrir sem pedir o dedo / palavra-passe:** durante X minutos depois de sair da app (Nunca, 1, 2, 5, 10 min; por defeito 2 min; máximo definido pelo administrador). Sair por causa da câmara, galeria ou partilha dá pelo menos 5 min.
+- **🔒 Bloquear agora:** ☰ Mais → Bloquear agora. Bloqueia logo, sem esperar.
+- **Telemóvel perdido / roubado:** avisar logo o administrador; ele bloqueia a conta e apaga os dados da app nesse telemóvel.
+- **Esqueci-me da palavra-passe:** no ecrã de entrada, "Esqueci-me da palavra-passe / não consigo entrar" (envia email ao administrador).
+
+### Termos de Utilização
+- Aparecem ao abrir a app sempre que há uma versão nova (atual: 1.1). É preciso aceitar uma vez por versão.
+- "Não aceito" permite sair da conta.
+- Para reler: ☰ Mais → ⚖️ Termos e avisos legais.
+
+### Primeiro passo: Dados profissionais
+- **Onde:** ☰ Mais → Definições → 🪪 Dados profissionais.
+- **Essenciais:** Instituição, Posto / Categoria, Nome, Matrícula, Local / Subunidade. Sem eles, os documentos saem com espaços em branco.
+- **Também ajudam:** Comando, Destacamento / Divisão, Contacto da unidade, Cabeçalho da unidade de serviço (imagem). Na PSP: Letras do NUIPC.
+- **Onde aparece o cabeçalho:** por baixo da imagem, caixas para escolher os documentos: Comprovativo do estatuto de vítima (ligado por defeito), Folha de suporte fotográfico (ligado), Notas em PDF (desligado), Ficha LTE (ligado). Novos documentos entram na lista (CAB_DESTINOS).
+- **Cartão de assinatura pessoal (imagem):** logo abaixo do cabeçalho. Aparece no fim dos documentos escolhidos em "Onde aparece a assinatura" (para já só Notas em PDF, ligado por defeito; lista ASS_DESTINOS).
+- **Sugestão (sem aviso):** matrícula e posto do superior hierárquico que acompanha a VD (cartão 🛡️ Violência Doméstica), usados na ficha RVD-1L.
+- **Aviso:** se faltar algum dado do cartão, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta, O cartão pisca a azul (só fechado) e mostra o "!" até estar **tudo** preenchido: essenciais, Comando, Divisão, Contacto, Cabeçalho, Cartão de assinatura e (só PSP) Letras do NUIPC.
+
+### Preencher uma ocorrência para os documentos saírem preenchidos (a desenvolver no guia)
+- Explicar, para cada documento (estatuto de vítima, RVD-1L, Comunicação ACT, fichas, auto/relato em texto, folha fotográfica), **que campos do Registo usa** e **o que tem de estar preenchido** para sair completo.
+- Ordem recomendada: Dados profissionais (uma vez) → Título da Ocorrência → local, data/hora, NUIPC/NPP → intervenientes com a qualidade certa → documentos de cada interveniente → gravar.
+- Mostrar um exemplo completo, passo a passo, com dados inventados.
+- (Fazer o levantamento campo a campo no código antes de escrever esta parte.)
+- **Já existe na app:** em 📋 Fichas, cada ficha tem "💡 Como fazer para sair já preenchida" com os passos (RVD-1L, LTE, Estatuto, ACT, Suporte fotográfico) e a indicação de que também se pode preencher à parte. Usar esses textos como base. O passo 1 mostra "✅ Preenchido" ou "⚠️ Falta: …" (na RVD-1L conta também o superior hierárquico; na Folha, o cabeçalho). A LTE tem "Não esquecer": conhecimento aos pais / EE, termo de entrega do menor, ficha de sinalização CPCJ (CPCJ da área de residência do suspeito).
+
+### Notas
+- Separador 📝 Notas: "🔍 Pesquisar nas notas…" procura no título, no texto, na ocorrência associada e na data (sem ligar a acentos).
+
+### Fichas: ver os documentos feitos
+- Em 📋 Fichas → escolher a ficha → lista das gravadas. Cada uma tem 👁️ (ver) e ✏️ (editar).
+- Tocar na ficha abre a visualização (as que estão incompletas / por acabar abrem para editar).
+- Na visualização: ✏️ Editar · 📤 Partilhar · 📄 Gerar PDF. A RVD-1L e a ACT aparecem sobre o modelo oficial, como no PDF.
+
+### Registo
+- **Título da Ocorrência e Qualidade:** obrigatórios por defeito (marcados com *). Sem eles não grava; o botão "Ir para o campo" leva lá.
+- **Tipo de interveniente:** Pessoa · Empresa · Veículo · Animal (botões no topo).
+- **Associar outro interveniente:** grelha Pessoa · Empresa · Veículo · 🚑 Meio · Animal, para juntar vários na mesma ocorrência. "Meio" = meio de socorro (bombeiros / INEM / médicos), abre o separador Meios; pisca até haver um meio associado nos títulos: Acidente de Trabalho, Abertura de Porta com Socorro, Condução ao Hospital / Morgue, Incêndio, Suicídio, Tentativa de Suicídio, Homicídio (lista TITULOS_COM_MEIO).
+- **Veículo vs. Viatura do Interveniente:**
+  - *Veículo* (interveniente): o próprio veículo é o objeto da ocorrência (ex.: furtado, abandonado, danificado).
+  - *🚗 Viatura do Interveniente*: viatura de que a pessoa é proprietária / que conduz. Em modo Empresa: viatura da empresa (ex.: carrinha de serviço).
+- **Por acabar:** registos a meio ficam guardados; botão com contador junto ao título. Apagados sozinhos ao fim de 7 dias.
+- **Aviso de vários intervenientes:** ao gravar, mostra todos os intervenientes da ocorrência e o que falta a cada um (estatuto de vítima, RVD-1L, Comunicação ACT), com botões para preencher já ou "Terminar a gravação / preencher depois no Histórico".
+- **Gravar áudio / Ditar ao vivo:** gravar guarda o som no telemóvel; ditar escreve enquanto se fala (precisa de internet e do reconhecimento de voz).
+- **Receber de outro utilizador:** botão "📥 Receber de Outro Utilizador" (código QR ou ficheiro protegido).
+
+### Modo só preencher
+- **O que é:** um modo à parte, como o modo de avião. Ligado, a app funciona igual, mas tudo o que se grava é apagado do telemóvel ao fim do tempo escolhido. Desligado, nada muda.
+- **Onde:** ☰ Mais → Definições → caixa laranja "📝 Modo só preencher" (interruptor + "Apagar ao fim de").
+- **Tempo:** de 15 min até ao máximo do administrador (por defeito 2 h). Conta a partir do momento em que se grava.
+- **Com o modo ligado:**
+  - faixa laranja no topo do Registo e botão Gravar laranja;
+  - no Histórico, etiqueta "🟠 SÓ PREENCHER" e "⏳ apagado automaticamente dentro de…";
+  - botão "🧹 Terminar e apagar agora" na faixa laranja.
+- **O que é apagado:** registos, estatutos, folhas de suporte, fotografias, áudio e "Por acabar" feitos com o modo ligado. Os registos de antes de ligar o modo nunca são tocados.
+- **Não abrange:** Notas, cópias de segurança já feitas, e o "Por acabar" que estiver aberto no ecrã nesse momento.
+- **Uma ocorrência inteira** é apagada ao mesmo tempo (os intervenientes juntos ficam com o prazo do primeiro).
+
+### Apagar registos antigos (prazo em dias)
+- **Onde:** ☰ Mais → Definições → "🗑️ Apagar os meus registos antigos" e "Apagar registos com mais de".
+- Só aparece se o administrador escolher "Opcional" ou "Obrigatório".
+- **Opcional:** vem ligado com os dias do administrador; pode desligar ou escolher menos dias.
+- **Obrigatório:** não pode desligar; só pode escolher menos dias.
+- Conta pela data da ocorrência. Avisa 7 dias antes para fazer backup.
+- Se o novo prazo fizer apagar registos já existentes, a app diz quantos e pede confirmação.
+
+### Serviços externos
+- **Onde:** ☰ Mais → Definições → "🔌 Serviços externos".
+- Dados de empresas · Tradução automática · Pesquisa de moradas · Reconhecimento de voz.
+- Só são usados quando se toca no botão respetivo. Desligado: nada é enviado e os campos preenchem-se à mão.
+- Só aparecem se o administrador permitir, e só os que deixou ligados. Cada um pode desligar para si.
+- **Com um serviço desligado:** o botão fica mais claro e ao tocar aparece "🔌 … desligado" com o motivo. No GPS ficam só as coordenadas. Na conversa traduzida aparece só o texto do que foi dito.
+
+### Definições (cartões com botão Gravar)
+- Cabeçalho, Dados profissionais, Violência doméstica, Local da ocorrência por defeito: grava sozinho, mas tem "💾 Gravar" (fica verde "Gravar alterações" quando há mudanças); ao gravar, o cartão fecha.
+
+---
+
+## Para o administrador (Painel → Aplicação)
+
+- **Campos obrigatórios no Registo:** ligar / desligar Título da Ocorrência e Qualidade.
+- **Bloquear por inatividade:** tempo máximo sem tocar no ecrã.
+- **Abrir sem pedir o dedo / palavra-passe (máximo):** Nunca, 1, 2, 5, 10 min (por defeito 5).
+- **Apagar registos antigos automaticamente:** Desligado / Opcional / Obrigatório + número de dias (máximo para os utilizadores). Em "Contas" pode dar uma regra própria a cada pessoa.
+- **Modo só preencher:** Desligado / Opcional, começa desligado / Opcional, começa ligado / Obrigatório + tempo máximo (15 min a 24 h).
+- **Serviços externos — 👁️ Mostrar estas opções aos utilizadores:** ligado, os utilizadores veem os serviços nas Definições e podem desligá-los para si; desligado, não aparecem e vale só a escolha do administrador.
+- **Serviços externos:** NIF.pt, Google Tradutor, Pesquisa de moradas (OpenStreetMap), Reconhecimento de voz (Google / Apple). Desligar não apaga as chaves; ao voltar a ligar funciona logo. No NIF.pt e no Tradutor o servidor também recusa enquanto estiverem desligados.
+- **Chaves do NIF.pt e do Google Tradutor:** guardadas no servidor (nunca vão para os telemóveis). "Remover a chave" apaga-a de vez; para desligar temporariamente, usar o interruptor dos Serviços externos.
+- **As regras chegam aos utilizadores** na próxima vez que abrirem a app com internet.
+
+---
+
+## Ligações e serviços (onde vai cada coisa)
+
+| Função | Serviço | O que é enviado |
+|---|---|---|
+| Dados de empresa pelo NIPC | NIF.pt (através do servidor da app) | NIPC |
+| Conversa traduzida | Google Cloud Translation (através do servidor da app) | Frases a traduzir |
+| Morada pelo GPS / código postal | OpenStreetMap (Nominatim) | Coordenadas ou morada escrita |
+| Ditar ao vivo / ditado / voz na conversa | Reconhecimento de voz do telemóvel (Google ou Apple) | Voz |
+| Consultas externas | SICAE, Racius, ASF, SIAC, Queixa Eletrónica (abrem no navegador) | O que se pesquisar lá |
+| Servidor da app | Google Firebase (funções em europe-west1) | Contas, regras do administrador, cópia de recuperação da chave |
+
+---
+
+## Resolver problemas (a completar)
+- **Não vejo uma opção nova do administrador:** fechar e voltar a abrir a app com internet.
+- **A app pede outra vez os Termos:** saiu uma versão nova; ler e aceitar.
+- **Um registo desapareceu:** ver se tinha a etiqueta "🟠 SÓ PREENCHER" ou se passou o prazo de apagar registos antigos.
+- **"🔌 … desligado":** o serviço foi desligado pelo administrador ou nas Definições → Serviços externos.
