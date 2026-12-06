@@ -25,6 +25,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Onde:** ☰ Mais → Definições → 🪪 Dados profissionais.
 - **Essenciais:** Instituição, Posto / Categoria, Nome, Matrícula, Local / Subunidade. Sem eles, os documentos saem com espaços em branco.
 - **Também ajudam:** Comando, Destacamento / Divisão, Contacto da unidade, Cabeçalho da esquadra (imagem, para a folha fotográfica). Na PSP: Letras do NUIPC.
+- **Sugestão (sem aviso):** matrícula e posto do superior hierárquico que acompanha a VD (cartão 🛡️ Violência Doméstica), usados na ficha RVD-1L.
 - **Aviso:** se faltar algum essencial, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta.
 
 ### Preencher uma ocorrência para os documentos saírem preenchidos (a desenvolver no guia)
