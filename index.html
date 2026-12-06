@@ -7992,14 +7992,14 @@
       if (!appLiberada || !acessoAtual) return;
       const ocupado = !termosAceites() || bioBloqueada || document.querySelector('.modal-bg.open') || (document.getElementById('avisoCentral') || {}).classList?.contains('open');
       if (ocupado) { if (tent < 20) setTimeout(() => verificarDadosProf(tent + 1), 3000); return; }
-      const f = dpEmFalta(DP_ESSENCIAIS);
+      const f = dpEmFalta(DP_ESSENCIAIS).concat(dpEmFalta(DP_UTEIS));
       if (!f.length) return;
       let ult = 0;
       try { ult = Number(localStorage.getItem('sip_dp_aviso')) || 0; } catch (_) {}
       if (Date.now() - ult < 7 * 864e5) return;
       try { localStorage.setItem('sip_dp_aviso', String(Date.now())); } catch (_) {}
       mostrarAvisoCentral('🪪', 'Complete os seus Dados profissionais', [
-        'Os documentos (estatuto de vítima, RVD-1L, autos, folha fotográfica…) são preenchidos com estes dados. Sem eles, saem com espaços em branco.',
+        'Os documentos (estatuto de vítima, RVD-1L, autos, folha fotográfica, notas…) são preenchidos com estes dados. Sem eles, saem com espaços em branco ou sem cabeçalho / assinatura.',
         `Falta: ${f.join(', ')}.`
       ], { tipo: 'info', botoes: [{ txt: '✏️ Preencher agora', cls: 'btn-primary', fn: abrirDadosProf }, { txt: 'Mais tarde', cls: 'btn-neutral', fn: () => {} }] });
     }
@@ -25993,7 +25993,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 206;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 207;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
