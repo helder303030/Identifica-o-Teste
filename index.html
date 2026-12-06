@@ -1410,6 +1410,12 @@
     .cab-previa.aberta { display: block; }
     .cab-previa-tit { font-size: 0.75rem; font-weight: 800; color: #1d4ed8; margin: 0 4px 6px; }
     .cab-previa-corpo .topbar { margin: 0; }
+    .esq-extra { margin-top: 8px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 8px; background: #f8fafc; }
+    .esq-tit { font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+    .esq-q { font-size: 0.74rem; color: #64748b; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; margin-bottom: 4px; }
+    .esq-q.alvo { color: #1e3a8a; font-weight: 800; border: 2px solid #2563eb; background: #eff6ff; }
+    .esq-campo { margin-top: 4px; font-weight: 700; color: #15803d; background: #dcfce7; border: 1px dashed #16a34a; border-radius: 6px; padding: 3px 6px; animation: esqPisca 1.6s ease-in-out infinite; }
+    @keyframes esqPisca { 50% { opacity: 0.55; } }
     .btn-asf {
       width: auto;
       padding: 9px 10px;
@@ -4245,7 +4251,7 @@
         <div class="row">
           <div class="field">
             <label for="novoCampoTitulo">Título do Campo</label>
-            <input type="text" id="novoCampoTitulo" placeholder="Ex: Diligências" />
+            <input type="text" id="novoCampoTitulo" placeholder="Ex: Diligências" oninput="atualizarEsquemaNovoExtra()" />
           </div>
           <div class="field">
             <label for="novoCampoTipo">Tipo de Caixa</label>
@@ -4265,6 +4271,12 @@
             </div>
           </div>
           <div id="listaNovoCampoOpcoes"></div>
+        </div>
+        <div class="field">
+          <label for="novoCampoLocal">Onde aparece</label>
+          <select id="novoCampoLocal" onchange="atualizarEsquemaNovoExtra()"></select>
+          <small class="nota-extra-defeito" style="display:block; color:#64748b; margin-top:4px;"></small>
+          <div id="esqNovoExtra"></div>
         </div>
         <button type="button" class="btn btn-success" onclick="adicionarCampoExtra()">+ Adicionar Campo</button>
       </div>
@@ -4293,7 +4305,8 @@
         <button type="button" class="btn btn-primary" onclick="document.getElementById('inputImportarBackup').click()">Importar Backup</button>
       </div>
       <input type="file" id="inputImportarBackup" accept=".json,application/json" style="display:none;" onchange="importarBackup(event)" />
-      <button type="button" class="btn btn-warning" style="margin-bottom:10px;" onclick="iniciarReporOrdemPorUso()">Repor ordem por uso</button>
+      <button type="button" class="btn btn-warning" style="margin-bottom:4px;" onclick="iniciarReporOrdemPorUso()">Repor ordem por uso</button>
+      <p style="font-size:0.8rem; color:#475569; margin:0 0 10px;">ℹ️ <b>O que faz:</b> as caixas de seleção (título da ocorrência, tipo de documento, seguradora, marca, cor, etc.) mostram primeiro as opções que mais usa, para chegar a elas mais depressa. "Repor ordem por uso" põe o contador a zero e as opções voltam à ordem alfabética; depois a app volta a aprender com o uso. Não apaga nenhum registo nem nenhuma opção.</p>
       <button type="button" class="btn btn-danger" onclick="iniciarLimpezaHistorico()">Limpar Histórico Todo</button>
       </div>
     </div>
@@ -23870,8 +23883,10 @@
         mostrarToast('Adicione pelo menos uma opção à caixa de seleção.');
         return;
       }
-      const id = 'ext_' + Date.now();
+      const id = 'ext_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const novo = { id, label, tipo, visivel: true, altura: tipo === 'textarea' ? 66 : 38 };
+      const loc = (document.getElementById('novoCampoLocal') || {}).value || '';
+      if (EXTRA_LOCAIS[loc]) novo.local = loc;
       if (tipo === 'select') novo.opcoes = [...novoCampoOpcoes];
       cfg.extras.push(novo);
       salvarCfg();
@@ -23880,6 +23895,7 @@
       novoCampoOpcoes = [];
       document.getElementById('novoCampoTipo').value = 'text';
       aoMudarTipoNovoCampo();
+      if (document.getElementById('novoCampoLocal')) document.getElementById('novoCampoLocal').value = '';
       renderizarExtras();
       renderizarDefinicoes();
       mostrarToast('Campo extra criado!');
@@ -23954,6 +23970,38 @@
       el.value = v;
     }
 
+    // Onde pode aparecer um campo extra ('' = quadro próprio "Campos Extra", a posição de sempre)
+    const EXTRA_LOCAIS = {
+      local: { nome: 'No fim do Local da Ocorrência', sel: '#boxLocalOcorrencia' },
+      ident: { nome: 'No fim da Identificação', sel: '#boxIdentificacao' },
+      morada: { nome: 'No fim da Morada', sel: '#panelRegisto > .sec-morada' },
+      contactos: { nome: 'No fim dos Contactos', sel: '#panelRegisto > .sec-contactos' },
+      viatura: { nome: 'No fim da Viatura', sel: '#boxViatura' },
+      obs: { nome: 'No fim das Observações (só pessoas)', sel: '#panelRegisto > .sec-obs' }
+    };
+    const NOTA_EXTRA_DEFEITO = 'Por defeito, os campos extra aparecem no quadro próprio "Campos Extra", no Registo, depois dos Contactos e antes da Viatura.';
+    function opcoesLocalExtra(atual) {
+      return `<option value="" ${!atual ? 'selected' : ''}>No quadro "Campos Extra" (por defeito)</option>` +
+        Object.entries(EXTRA_LOCAIS).map(([k, v]) => `<option value="${k}" ${atual === k ? 'selected' : ''}>${v.nome}</option>`).join('');
+    }
+    // Esquema do Registo com o sítio onde o campo extra vai aparecer
+    const EXTRA_ESQUEMA = [['', 'Título da Ocorrência'], ['', 'NUIPC / NPP'], ['local', 'Local da Ocorrência'], ['ident', 'Identificação'], ['', 'Naturalidade'],
+      ['morada', 'Morada'], ['contactos', 'Contactos'], ['_extra', 'Campos Extra'], ['viatura', 'Viatura'], ['obs', 'Observações']];
+    function htmlEsquemaExtra(local, nome) {
+      const l = EXTRA_LOCAIS[local] ? local : '_extra';
+      const n = escaparHtml(nome || 'Novo campo');
+      return '<div class="esq-extra"><div class="esq-tit">📍 Onde fica no Registo</div>' + EXTRA_ESQUEMA.filter(([k]) => k !== '_extra' || l === '_extra').map(([k, t]) =>
+        `<div class="esq-q${k === l ? ' alvo' : ''}">${escaparHtml(t)}${k === l ? `<div class="esq-campo">➕ ${n}</div>` : ''}</div>`).join('') + '</div>';
+    }
+    function atualizarEsquemaNovoExtra() {
+      const b = document.getElementById('esqNovoExtra'); if (!b) return;
+      b.innerHTML = htmlEsquemaExtra(document.getElementById('novoCampoLocal').value, document.getElementById('novoCampoTitulo').value.trim());
+    }
+    function moverExtra(idx, dir) {
+      const j = idx + dir; if (j < 0 || j >= cfg.extras.length) return;
+      [cfg.extras[idx], cfg.extras[j]] = [cfg.extras[j], cfg.extras[idx]];
+      salvarCfg(); renderizarExtras(); renderizarDefinicoes();
+    }
     function renderizarExtras() {
       const cont = document.getElementById('camposExtraContainer');
       // Preservar o que já estava escrito/selecionado antes de redesenhar
@@ -23964,7 +24012,7 @@
       }
 
       const visiveis = cfg.extras.filter(ex => ex.visivel !== false);
-      cont.innerHTML = visiveis.map(ex => {
+      const htmlExtra = ex => {
         const h = `min-height:${ex.altura || 38}px;`;
         let controlo;
         if (ex.tipo === 'textarea') {
@@ -23984,14 +24032,25 @@
             ${controlo}
           </div>
         `;
-      }).join('');
+      };
+      // Campos extra noutros quadros (escolhido em "Onde aparece"); os outros ficam no quadro "Campos Extra"
+      document.querySelectorAll('.extras-aqui').forEach(d => d.remove());
+      const porLocal = {};
+      visiveis.forEach(ex => { const l = EXTRA_LOCAIS[ex.local] ? ex.local : ''; (porLocal[l] = porLocal[l] || []).push(ex); });
+      cont.innerHTML = (porLocal[''] || []).map(htmlExtra).join('');
+      Object.keys(porLocal).filter(l => l).forEach(l => {
+        const card = document.querySelector(EXTRA_LOCAIS[l].sel); if (!card) { cont.insertAdjacentHTML('beforeend', porLocal[l].map(htmlExtra).join('')); return; }
+        const alvo = card.querySelector(':scope > .collapse-body') || card;
+        const d = document.createElement('div'); d.className = 'extras-aqui'; d.innerHTML = porLocal[l].map(htmlExtra).join('');
+        alvo.appendChild(d);
+      });
 
       for (const ex of visiveis) {
         if (valoresAtuais[ex.id]) definirValorExtra(ex, valoresAtuais[ex.id]);
       }
 
       const card = document.getElementById('cardCamposExtra');
-      if (card) card.style.display = visiveis.length ? '' : 'none';
+      if (card) card.style.display = cont.children.length ? '' : 'none';
     }
 
     function aplicarConfigDOM() {
@@ -24021,7 +24080,11 @@
         ...cfg.extras.map((e, idx) => ({ ...e, origem: 'extra', idx }))
       ];
 
-      document.getElementById('listaConfigCampos').innerHTML = todos.map(item => `
+      const selNovo = document.getElementById('novoCampoLocal');
+      if (selNovo) { const v = selNovo.value; selNovo.innerHTML = opcoesLocalExtra(v); }
+      document.querySelectorAll('.nota-extra-defeito').forEach(n => n.textContent = 'ℹ️ ' + NOTA_EXTRA_DEFEITO);
+      atualizarEsquemaNovoExtra();
+      document.getElementById('listaConfigCampos').innerHTML = (cfg.extras.length ? `<p style="font-size:0.8rem; color:#64748b; margin:0 0 8px;">ℹ️ ${NOTA_EXTRA_DEFEITO} Nos campos extra pode escolher outro sítio em "Onde aparece" e mudar a ordem com ⬆️ ⬇️.</p>` : '') + todos.map(item => `
         <div class="cfg-box">
           <div class="row">
             <div class="field" style="margin-bottom:6px;">
@@ -24055,13 +24118,24 @@
               </div>
             </div>
           ` : ''}
-          ${item.origem === 'extra' ? `<button type="button" class="btn btn-danger btn-sm" onclick="iniciarRemocaoExtra(${item.idx})">Remover Campo</button>` : ''}
+          ${item.origem === 'extra' ? `
+            <div class="field" style="margin-bottom:8px;">
+              <label>Onde aparece</label>
+              <select onchange="editarCampoCfg('extra', ${item.idx}, 'local', this.value); this.parentElement.querySelector('.esq-wrap').innerHTML = htmlEsquemaExtra(this.value, cfg.extras[${item.idx}].label);">${opcoesLocalExtra(item.local || '')}</select>
+              <div class="esq-wrap">${htmlEsquemaExtra(item.local || '', item.label)}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-neutral btn-sm" ${item.idx === 0 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, -1)" title="Subir">⬆️</button>
+              <button type="button" class="btn btn-neutral btn-sm" ${item.idx === cfg.extras.length - 1 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, 1)" title="Descer">⬇️</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="iniciarRemocaoExtra(${item.idx})">Remover Campo</button>
+            </div>` : ''}
         </div>
       `).join('');
     }
 
     function editarCampoCfg(origem, idx, prop, val) {
       if (origem === 'padrao') cfg.campos[idx][prop] = val;
+      else if (prop === 'local' && !EXTRA_LOCAIS[val]) delete cfg.extras[idx].local;
       else cfg.extras[idx][prop] = val;
       salvarCfg();
       aplicarConfigDOM();
@@ -26258,7 +26332,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 223;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 224;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

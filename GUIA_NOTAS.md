@@ -142,3 +142,12 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 
 ### Cabeçalho da aplicação — pré-visualização
 - Definições → Cabeçalho (no aspeto Novo chama-se "Cabeçalho da aplicação"): enquanto escreve numa das 3 caixas, aparece no topo do ecrã uma pré-visualização flutuante do cabeçalho, que se atualiza a cada letra. Desaparece ao sair da caixa. Funciona nos dois aspetos.
+
+### Campos extra — onde aparecem
+- Por defeito, os campos extra aparecem no quadro próprio **"Campos Extra"**, no Registo, depois dos Contactos e antes da Viatura (está escrito como nota nas Definições).
+- Ao criar (Adicionar Campo Extra) ou depois (Gerir campos e caixas) pode escolher **"Onde aparece"**: no quadro Campos Extra (por defeito), ou no fim do Local da Ocorrência, da Identificação, da Morada, dos Contactos, da Viatura ou das Observações (só pessoas). Um esquema dos quadros do Registo mostra em destaque onde o campo vai ficar.
+- Setas ⬆️ ⬇️ mudam a ordem entre os campos extra. O que se escreve é gravado e sai nos documentos como antes; só muda o sítio da caixa.
+- Se o quadro escolhido não aparecer para aquele tipo de interveniente (ex.: Viatura num animal), o campo também não aparece.
+
+### Repor ordem por uso
+- Definições → Cópia de segurança e manutenção: as caixas de seleção mostram primeiro as opções mais usadas. "Repor ordem por uso" põe o contador a zero (volta à ordem alfabética) e a app volta a aprender. Não apaga registos nem opções. Há uma nota a explicar por baixo do botão.
