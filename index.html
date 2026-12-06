@@ -163,6 +163,7 @@
     .ini-pc-bts button { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; padding: 14px 8px; font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
     .ini-pc-bts svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
     .ini-pc-cont { background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff; border: 0; }
+    .ini-pc-cont.off { opacity: 0.45; }
     .ini-pc-novo { background: #fff; color: #1d4ed8; border: 2px solid #2563eb; }
     .ini-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #f1f5f9; padding: 12px 0; font: inherit; cursor: pointer; }
     .ini-item:first-child { border-top: 0; }
@@ -21239,7 +21240,13 @@
         mostrarToast('Está onde parou na ficha.');
         return;
       }
-      if (id === rascAtivoId) { if (it.form) reabrirFichaRascunho(it.form); else irParaCampoDoRascunho(it); return; }
+      if (id === rascAtivoId) {
+        // Já está no formulário: ir para o Registo (pode estar no Início) e para onde parou
+        const fora = abaAtual() !== 'registo';
+        if (fora) abrirAba('registo');
+        setTimeout(() => { if (it.form) reabrirFichaRascunho(it.form); else irParaCampoDoRascunho(it); }, fora ? 250 : 0);
+        return;
+      }
       // Troca: o que está no formulário volta para a lista; este passa para o formulário
       const ficou = soltarRascunhoAtivo();
       manterRascunho = true;
@@ -27839,7 +27846,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 244;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 245;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -28706,8 +28713,12 @@
       renderizarInicio();
     }
     let iniSelPA = null;
-    function inicioEscolherPA(id) { iniSelPA = id; renderizarInicio(); }
-    function inicioContinuarPA() { if (iniSelPA != null) continuarPorAcabar(String(iniSelPA)); }
+    // Tocar seleciona; tocar outra vez no mesmo tira a seleção ('' = nenhum escolhido)
+    function inicioEscolherPA(id) { iniSelPA = String(iniSelPA) === String(id) ? '' : id; renderizarInicio(); }
+    function inicioContinuarPA() {
+      if (iniSelPA == null || iniSelPA === '') { mostrarToast('Toque primeiro no registo que quer continuar.'); return; }
+      continuarPorAcabar(String(iniSelPA));
+    }
     // Novo registo: o que estiver no formulário fica guardado em Por acabar e começa-se um registo limpo
     function inicioNovoRegisto() {
       try {
@@ -28743,7 +28754,7 @@
       let paIni = [];
       if (!fechado) { try { await carregarIndiceRasc(); paIni = (rascIndice || []).slice().sort((a, b) => (b.quando || 0) - (a.quando || 0)); } catch (_) {} }
       if (paIni.length) {
-        if (!paIni.some(x => String(x.id) === String(iniSelPA))) iniSelPA = paIni[0].id;
+        if (iniSelPA !== '' && !paIni.some(x => String(x.id) === String(iniSelPA))) iniSelPA = paIni[0].id;
         const mostra = paIni.slice(0, 5);
         html += `<div class="ini-pc"><div class="ini-pc-t">📝 Para completar (${paIni.length})<small>Toque no que quer continuar</small></div>`
           + mostra.map(x => { const sel = String(x.id) === String(iniSelPA); const l = ligacaoPorAcabar(x);
@@ -28751,7 +28762,7 @@
               + `<span class="ini-pc-radio">${sel ? '✓' : ''}</span><span class="tx">${l && !l.ind ? `<small class="ini-lig${l.aviso ? ' aviso' : ''}">${escaparHtml(l.txt)}</small>` : ''}`
               + `<b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')} · ${escaparHtml(quantoTempo(x.quando))}</small></span></button>`; }).join('')
           + (paIni.length > mostra.length ? `<button type="button" class="ini-pc-mais" onclick="inicioIrRegisto(); setTimeout(abrirCaixaPorAcabar, 150)">Ver todos (${paIni.length})</button>` : '')
-          + `<div class="ini-pc-bts"><button type="button" class="ini-pc-cont" onclick="inicioContinuarPA()"><svg><use href="#ic-registo"/></svg>Continuar registo</button>`
+          + `<div class="ini-pc-bts"><button type="button" class="ini-pc-cont${iniSelPA === '' ? ' off' : ''}" onclick="inicioContinuarPA()"><svg><use href="#ic-registo"/></svg>Continuar registo</button>`
           + `<button type="button" class="ini-pc-novo" onclick="inicioNovoRegisto()"><svg><use href="#ic-mais-sinal"/></svg>Novo registo</button></div></div>`;
       }
       const emCurso = registoEmCurso();
