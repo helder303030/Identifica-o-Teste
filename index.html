@@ -1462,6 +1462,8 @@
     .titulo-trancado #wrapTituloOco, .titulo-trancado #manWrapTituloOco { display: none !important; }
     .tranca-titulo { display: flex; gap: 10px; align-items: center; background: #eef2ff; border: 1.5px solid #6366f1; border-radius: 10px; padding: 10px 12px; color: #1e1b4b; }
     .oco-trancada > :not(.card-title):not(#trancaLocal) { display: none !important; }
+    .tt-desassoc { display: inline-block; margin-top: 8px; border: 1.5px solid #b45309; background: #fffbeb; color: #92400e; font-weight: 700; font-size: 0.8rem; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+    .pa-x { border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-weight: 700; border-radius: 8px; font-size: 0.75rem; padding: 4px 8px; cursor: pointer; }
     .oco-trancada .btn-gps { display: none !important; }
     .vo-card { max-height: 88vh; overflow-y: auto; }
     .vo-cab { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
@@ -14693,7 +14695,7 @@
       campo.classList.add('titulo-trancado');
       ban.style.display = '';
       const quantos = ref.porAcabar ? 'intervenientes ainda em 📝 Por acabar' : `${n} ${n === 1 ? 'interveniente gravado' : 'intervenientes gravados'}`;
-      ban.innerHTML = `<span class="tt-ic">🔒</span><span><b>${escaparHtml(titulo)}</b><small>Ocorrência${ref.dataPT ? ' de ' + escaparHtml(ref.dataPT) : ''} com ${quantos}. O título é o mesmo para todos e não se muda aqui.</small></span>`;
+      ban.innerHTML = `<span class="tt-ic">🔒</span><span><b>${escaparHtml(titulo)}</b><small>Ocorrência${ref.dataPT ? ' de ' + escaparHtml(ref.dataPT) : ''} com ${quantos}. O título é o mesmo para todos e não se muda aqui.</small><button type="button" class="tt-desassoc" onclick="desassociarIntervenienteForm()">✂️ Desassociar desta ocorrência</button></span>`;
       // Campos da ocorrência vazios neste interveniente: vêm dos já gravados (NUIPC, NPP, data e hora)
       [['nuipc', 'nuipc'], ['npp', 'npp'], ['dataOcorrencia', 'dataOcorrencia'], ['horaOcorrencia', 'horaOcorrencia']].forEach(([id, k]) => {
         const el = document.getElementById(id), v = membros.map(m => m[k]).find(x => x && String(x).trim());
@@ -21162,6 +21164,7 @@
           ${o.extra ? `<div class="pa-extra">${escaparHtml(o.extra)}</div>` : ''}
           ${velho || `<div class="pa-quando">${o.agora ? '✏️ Está no formulário agora' : quantoTempo(o.quando)}</div>`}</div>
         <div class="pa-bts">${o.agora ? '' : `<button type="button" class="pa-c" onclick="${o.cont}">Continuar</button>`}
+          ${o.desassoc ? `<button type="button" class="pa-x" onclick="${o.desassoc}" title="Desassociar da ocorrência" aria-label="Desassociar da ocorrência">✂️ Desassociar</button>` : ''}
           <button type="button" class="pa-d" onclick="${o.desc}" title="Descartar" aria-label="Descartar">🗑️</button></div></div>`;
     }
     async function atualizarPorAcabar() {
@@ -21179,7 +21182,8 @@
       btn.closest('.sec-titulo').classList.toggle('tem-por-acabar', n > 0);
       const linhas = rascIndice.slice().sort((a, b) => (b.id === rascAtivoId) - (a.id === rascAtivoId) || (b.quando || 0) - (a.quando || 0))
         .filter(s => s.id !== fichaRascId)
-        .map(s => linhaPorAcabar({ ...s, lig: ligacaoPorAcabar(s), agora: s.id === rascAtivoId, cont: `continuarPorAcabar('${s.id}')`, desc: `descartarPorAcabar('${s.id}')` }));
+        .map(s => linhaPorAcabar({ ...s, lig: ligacaoPorAcabar(s), agora: s.id === rascAtivoId, cont: `continuarPorAcabar('${s.id}')`, desc: `descartarPorAcabar('${s.id}')`,
+          desassoc: s.tipo === 'registo' && s.grupo && registos.some(r => r.grupoOcorrenciaId === s.grupo) ? `desassociarPorAcabar('${s.id}')` : '' }));
       const rp = porAcabarOutros.prof, rf = porAcabarOutros.folha;
       if (rp) {
         const d = rp.dados;
@@ -21250,6 +21254,40 @@
       try { atualizarCaixotes(); } catch (_) {}
       mostrarToast(it.form ? 'Registo e ficha repostos — está onde parou.' : (ficou ? 'Registo reposto. O que estava no formulário ficou em 📝 Por acabar.' : 'Registo reposto — está onde parou.'));
       setTimeout(() => { if (it.form) reabrirFichaRascunho(it.form); else irParaCampoDoRascunho(it); }, 450);
+    }
+    // Interveniente por completar numa ocorrência: acabar (fica nela), descartar, ou desassociar.
+    // Ao desassociar sai com os dados da ocorrência (título, data, hora, local, NUIPC, NPP) e, sozinho, já se podem mudar.
+    function textoDesassociar(grupo, nome) {
+      const p = principalDaOcorrencia(grupo);
+      return `${nome} sai da ocorrência «${(p && p.tituloOcorrencia) || 'Ocorrência'}» e fica como registo independente, com os mesmos dados da ocorrência (título, data, hora, local, NUIPC e NPP). Depois de desassociado, esses dados já se podem alterar.`;
+    }
+    function desassociarIntervenienteForm() {
+      if (!grupoOcorrenciaAtual) return;
+      let nome = ''; try { nome = document.getElementById('nome').value.trim(); } catch (_) {}
+      abrirModalConfirmar('Desassociar da ocorrência', textoDesassociar(grupoOcorrenciaAtual, nome ? `"${nome}"` : 'Este interveniente'), 'Desassociar', () => {
+        grupoOcorrenciaAtual = null; dataGrupoAtual = null;
+        try { guardarContexto(); atualizarResumoAssociacaoEnt(); guardarRascunhoAgora(); } catch (_) {}
+        avaliarCoresObrigatorios();
+        mostrarToast('Desassociado. Já pode alterar os dados da ocorrência.');
+      });
+    }
+    function desassociarPorAcabar(id) {
+      if (id === rascAtivoId) { desassociarIntervenienteForm(); return; }
+      const s = rascIndice.find(x => x.id === id); if (!s || !s.grupo) return;
+      abrirModalConfirmar('Desassociar da ocorrência', textoDesassociar(s.grupo, `"${s.titulo}"`), 'Desassociar', async () => {
+        const it = await lerItemRasc(id); if (!it) return;
+        const membros = registos.filter(r => r.grupoOcorrenciaId === it.grupo);
+        const p = principalDaOcorrencia(it.grupo), d = it.dados || (it.dados = {});
+        if (p) {
+          if (p.tituloOcorrencia) d.tituloOcorrencia = p.tituloOcorrencia;
+          if (trancaOcoLigada()) ['dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia'].forEach(k => { d[k] = p[k] || ''; });
+          ['nuipc', 'npp', 'dataOcorrencia', 'horaOcorrencia'].forEach(k => { if (!d[k]) { const v = membros.map(m => m[k]).find(Boolean); if (v) d[k] = v; } });
+        }
+        it.grupo = null; it.dataGrupo = null;
+        await rascEmFila(() => gravarItemRasc(it));
+        await atualizarPorAcabar();
+        mostrarToast('Desassociado. Ao continuar, já pode alterar os dados da ocorrência.');
+      });
     }
     function descartarPorAcabar(id) {
       const s = rascIndice.find(x => x.id === id);
@@ -27801,7 +27839,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 243;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 244;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
