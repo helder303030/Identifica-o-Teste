@@ -130,6 +130,9 @@
     .ini-aviso { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border-radius: 16px; padding: 14px; margin-bottom: 10px; font: inherit; cursor: pointer; }
     .ini-aviso .ic { font-size: 1.5rem; } .ini-aviso b { display: block; font-size: 1rem; } .ini-aviso small { display: block; font-size: 0.86rem; margin-top: 2px; }
     .ini-aviso .vai { margin-left: auto; font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
+    .ini-aviso-acoes { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .ini-aviso-acoes .vai { margin-left: 0; }
+    .ini-adiar { font: inherit; font-size: 0.78rem; font-weight: 700; color: #92400e; background: rgba(255,255,255,0.7); border: 1px solid #fcd34d; border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
     .ini-aviso.amar { background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; }
     .ini-aviso.laranja { background: #ffedd5; border: 1px solid #fdba74; color: #9a3412; }
     .ini-novo { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; border: 0; border-radius: 18px; padding: 20px 16px; margin: 4px 0 12px;
@@ -8327,7 +8330,7 @@
       definirCardRecolhivel('boxCfgDadosProf', true);
       setTimeout(() => { const b = document.getElementById('boxCfgDadosProf'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
     }
-    // Ao abrir a app: se faltar algum dado essencial, avisa (no máximo uma vez por semana)
+    // Ao abrir a app: se faltar algum dado essencial, avisa (no máximo de 4 em 4 dias)
     function verificarDadosProf(tent) {
       tent = tent || 0;
       if (!appLiberada || !acessoAtual) return;
@@ -8337,7 +8340,7 @@
       if (!f.length) return;
       let ult = 0;
       try { ult = Number(localStorage.getItem('sip_dp_aviso')) || 0; } catch (_) {}
-      if (Date.now() - ult < 7 * 864e5) return;
+      if (Date.now() - ult < 4 * 864e5) return;
       try { localStorage.setItem('sip_dp_aviso', String(Date.now())); } catch (_) {}
       mostrarAvisoCentral('🪪', 'Complete os seus Dados profissionais', [
         'Os documentos (estatuto de vítima, RVD-1L, autos, folha fotográfica, notas…) são preenchidos com estes dados. Sem eles, saem com espaços em branco ou sem cabeçalho / assinatura.',
@@ -26607,7 +26610,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 231;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 232;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -27464,6 +27467,12 @@
       if (q && r) { q.value = r.nome || r.tituloOcorrencia || ''; try { renderizarHistorico(); } catch (_) {} }
       window.scrollTo(0, 0);
     }
+    // "Mais tarde" no aviso de Dados profissionais da página Início: esconde-o durante 4 dias (o ! nas Definições continua)
+    function adiarAvisoDadosProf() {
+      try { localStorage.setItem('sip_dp_ini_adiar', String(Date.now())); } catch (_) {}
+      mostrarToast('🪪 Aviso escondido durante 4 dias. Pode completar em Definições → Dados profissionais.');
+      renderizarInicio();
+    }
     async function renderizarInicio() {
       const box = document.getElementById('inicioCorpo'); if (!box) return;
       const nome = String((acessoAtual && acessoAtual.nome) || (cfg.dadosProf || {}).nome || '').trim().split(/\s+/)[0] || '';
@@ -27474,7 +27483,8 @@
       let html = `<div class="ini-ola">${saud}${nomeBonito ? ', ' + escaparHtml(nomeBonito) : ''}</div><div class="ini-data">${escaparHtml(data)}</div>`;
       try {
         const falta = dpEmFalta(DP_ESSENCIAIS).length + dpEmFalta(DP_UTEIS).length;
-        if (falta) html += `<button type="button" class="ini-aviso amar" onclick="abrirDadosProf()"><span class="ic">🪪</span><span><b>Dados profissionais</b><small>Faltam ${falta} dado(s) para os documentos saírem completos</small></span><span class="vai">Completar ›</span></button>`;
+        let adiado = 0; try { adiado = Number(localStorage.getItem('sip_dp_ini_adiar')) || 0; } catch (_) {}
+        if (falta && Date.now() - adiado >= 4 * 864e5) html += `<div role="button" tabindex="0" class="ini-aviso amar" onclick="abrirDadosProf()"><span class="ic">🪪</span><span><b>Dados profissionais</b><small>Faltam ${falta} dado(s) para os documentos saírem completos</small></span><span class="ini-aviso-acoes"><span class="vai">Completar ›</span><button type="button" class="ini-adiar" onclick="event.stopPropagation(); adiarAvisoDadosProf()">Mais tarde</button></span></div>`;
       } catch (_) {}
       try { if (spLigado()) html += `<button type="button" class="ini-aviso laranja" onclick="abrirAbaComMemoria('definicoes')"><span class="ic">🟠</span><span><b>Modo só preencher ligado</b><small>O que gravar é apagado ${escaparHtml(textoSpDuracao(spMin()))} depois</small></span></button>`; } catch (_) {}
       const emCurso = registoEmCurso();

@@ -173,3 +173,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - ☰ Mais → **❓ Ajuda e perguntas frequentes**: perguntas frequentes, guia por temas e caixa de pesquisa por palavras (destaca o que encontrou). Funciona sem internet.
 - A parte **Administrador** só aparece a quem é administrador.
 - Aspeto Novo: as 4 caixas de atalho da página Início têm cor própria (igual à cor do separador).
+- **Dados profissionais (v232):** o aviso do Início tem o botão **Mais tarde**, que o esconde durante 4 dias. O ! vermelho nas Definições continua. A janela de aviso ao abrir a app passou de 7 em 7 para 4 em 4 dias.
