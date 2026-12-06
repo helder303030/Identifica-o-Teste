@@ -84,6 +84,9 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - Só aparecem se o administrador permitir, e só os que deixou ligados. Cada um pode desligar para si.
 - **Com um serviço desligado:** o botão fica mais claro e ao tocar aparece "🔌 … desligado" com o motivo. No GPS ficam só as coordenadas. Na conversa traduzida aparece só o texto do que foi dito.
 
+### Aspeto da aplicação
+- ☰ Mais → Definições → A minha conta → "🎨 Aspeto da aplicação": **Clássico** (como sempre foi, por defeito) ou **Novo** (ícones de traço, cartões mais limpos, títulos em letra normal). Só muda o aspeto; os dados e o funcionamento ficam iguais. A escolha fica só neste telemóvel.
+
 ### Definições (cartões com botão Gravar)
 - Cabeçalho, Dados profissionais, Violência doméstica, Local da ocorrência por defeito: grava sozinho, mas tem "💾 Gravar" (fica verde "Gravar alterações" quando há mudanças); ao gravar, o cartão fecha.
 

@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a5f" />
   <script>try { if (localStorage.getItem('sip_modo_noturno') === '1') document.documentElement.classList.add('modo-noturno'); } catch (_) {}</script>
+  <script>try { if (localStorage.getItem('sip_aspeto') === 'novo') document.documentElement.classList.add('aspeto-novo'); } catch (_) {}</script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -59,6 +60,28 @@
     @media (max-width: 600px) { .btn-noturno { width: 26px; height: 26px; font-size: 0.85rem; top: 5px; right: 6px; } }
     .relogio-linha { display: flex; align-items: center; gap: 6px; }
     html.modo-noturno .btn-noturno { filter: invert(1) hue-rotate(180deg); background: #1e293b; border-color: #475569; }
+
+    /* ===== ASPETO NOVO (opcional: Definições → Aspeto). Tudo aqui só vale com html.aspeto-novo; o Clássico fica igual. ===== */
+    .nav-svg, .fx-cartao .i2 { display: none; }
+    html.aspeto-novo { --bg: #f1f5f9; }
+    html.aspeto-novo .ic-svg, html.aspeto-novo .nav-svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    html.aspeto-novo .topbar { border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
+    html.aspeto-novo .nav-tabs { border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    html.aspeto-novo .nav-btn .nav-ic { display: none; }
+    html.aspeto-novo .nav-btn .nav-svg { display: block; box-sizing: content-box; width: 22px; height: 22px; padding: 3px 12px; border-radius: 999px; }
+    html.aspeto-novo .nav-btn { color: #64748b; font-weight: 600; gap: 3px; }
+    html.aspeto-novo .nav-btn.active { background: transparent; color: #1e3a8a; font-weight: 700; }
+    html.aspeto-novo .nav-btn.active .nav-svg { background: #e0e7ff; }
+    html.aspeto-novo .card { border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
+    html.aspeto-novo .card-title { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 700; }
+    html.aspeto-novo .conta-botoes .btn { background: var(--card) !important; color: #1e3a8a !important; border: 1px solid #c7d2fe !important; box-shadow: none !important; }
+    html.aspeto-novo .conta-botoes .btn.btn-danger { color: #b91c1c !important; border-color: #fecaca !important; }
+    html.aspeto-novo .fx-cartao { background: var(--card); border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,0.05); border-radius: 16px; padding: 12px; }
+    html.aspeto-novo .fx-cartao .i { display: none; }
+    html.aspeto-novo .fx-cartao .i2 { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--l); color: var(--c); }
+    html.aspeto-novo .fx-cartao .i2 svg { width: 22px; height: 22px; }
+    html.aspeto-novo .fx-cartao .n { color: #0f172a; font-weight: 700; margin-top: 8px; }
+    html.aspeto-novo .fx-cartao .q { background: #f1f5f9; color: #475569; border-color: #f1f5f9; }
 
     :root {
       --bg: #e2e8f0;
@@ -2465,13 +2488,27 @@
 
   <div id="bannerPorAcabar" style="display:none;"></div>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ic-registo" viewBox="0 0 24 24"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M15 3v5h5M8 13h8M8 17h5"/></symbol>
+    <symbol id="ic-meios" viewBox="0 0 24 24"><path d="M10 17h4V6H2v11h2M14 17h1M20 17h2v-3.3a4 4 0 0 0-1.2-2.9L19 9h-5"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/><path d="M6 9v4M4 11h4"/></symbol>
+    <symbol id="ic-fichas" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/></symbol>
+    <symbol id="ic-notas" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5z"/><path d="M15 3v6h6"/></symbol>
+    <symbol id="ic-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="ic-mais" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="ic-rvd" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="ic-lte" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+    <symbol id="ic-estatuto" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></symbol>
+    <symbol id="ic-act" viewBox="0 0 24 24"><path d="M3 15h18a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5M4 15v-3a6 6 0 0 1 6-6M14 6a6 6 0 0 1 6 6v3"/></symbol>
+    <symbol id="ic-folha" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="ic-cpcj" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
+  </svg>
   <div class="nav-tabs" role="tablist">
-    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAbaComMemoria('registo')"><span class="nav-ic">📝</span><span class="nav-nm">Registo</span></button>
-    <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAbaComMemoria('profissionais')" title="Profissionais (bombeiros, INEM, médicos…)"><span class="nav-ic">🚑</span><span class="nav-nm">Meios</span></button>
-    <button type="button" id="btnTabFichas" class="nav-btn" onclick="abrirAbaComMemoria('fichas')"><span class="nav-ic">📋</span><span class="nav-nm">Fichas</span></button>
-    <button type="button" id="btnTabNotas" class="nav-btn" onclick="abrirAbaComMemoria('notas')"><span class="nav-ic">🗒️</span><span class="nav-nm">Notas</span></button>
-    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAbaComMemoria('historico')"><span class="nav-ic">🗂️</span><span class="nav-nm">Histórico</span><b class="nav-bd vazio" id="histCount">0</b></button>
-    <button type="button" id="btnTabMais" class="nav-btn" onclick="abrirMenuMais()"><span class="nav-ic">☰</span><span class="nav-nm">Mais</span></button>
+    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAbaComMemoria('registo')"><span class="nav-ic">📝</span><svg class="nav-svg"><use href="#ic-registo"/></svg><span class="nav-nm">Registo</span></button>
+    <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAbaComMemoria('profissionais')" title="Profissionais (bombeiros, INEM, médicos…)"><span class="nav-ic">🚑</span><svg class="nav-svg"><use href="#ic-meios"/></svg><span class="nav-nm">Meios</span></button>
+    <button type="button" id="btnTabFichas" class="nav-btn" onclick="abrirAbaComMemoria('fichas')"><span class="nav-ic">📋</span><svg class="nav-svg"><use href="#ic-fichas"/></svg><span class="nav-nm">Fichas</span></button>
+    <button type="button" id="btnTabNotas" class="nav-btn" onclick="abrirAbaComMemoria('notas')"><span class="nav-ic">🗒️</span><svg class="nav-svg"><use href="#ic-notas"/></svg><span class="nav-nm">Notas</span></button>
+    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAbaComMemoria('historico')"><span class="nav-ic">🗂️</span><svg class="nav-svg"><use href="#ic-historico"/></svg><span class="nav-nm">Histórico</span><b class="nav-bd vazio" id="histCount">0</b></button>
+    <button type="button" id="btnTabMais" class="nav-btn" onclick="abrirMenuMais()"><span class="nav-ic">☰</span><svg class="nav-svg"><use href="#ic-mais"/></svg><span class="nav-nm">Mais</span></button>
   </div>
   <div id="menuMaisBg" class="menu-mais-bg" onclick="if (event.target === this) fecharMenuMais()">
     <div class="menu-mais" id="menuMais">
@@ -3762,6 +3799,10 @@
       <div class="interruptor" id="linhaGraca" style="margin:12px 0 0;">
         <span><strong>⏳ Abrir sem pedir o dedo / palavra-passe</strong><br><small style="color:#475569;" id="txtGraca"></small></span>
         <select id="selGraca" onchange="alterarGraca(this.value)" style="width:auto; max-width:45%;"></select>
+      </div>
+      <div class="interruptor" id="linhaAspeto" style="margin:12px 0 0;">
+        <span><strong>🎨 Aspeto da aplicação</strong><br><small style="color:#475569;">Clássico: como sempre foi. Novo: visual renovado (experimental). Só muda o aspeto, os dados ficam iguais.</small></span>
+        <select id="selAspeto" onchange="alterarAspeto(this.value)" style="width:auto; max-width:45%;"><option value="classico">Clássico</option><option value="novo">Novo</option></select>
       </div>
       <div class="sp-caixa" id="caixaSp" style="display:none;">
         <label class="interruptor" id="linhaSpLigar">
@@ -9339,7 +9380,7 @@
       const contas = {};
       for (const t of Object.keys(FICHAS_TIPOS)) { if (!FICHAS_TIPOS[t].breve) { try { contas[t] = (await itensFichaTipo(t)).length; } catch (e) { contas[t] = 0; } } }
       g.innerHTML = Object.entries(FICHAS_TIPOS).map(([t, F]) => `<button type="button" class="fx-cartao${F.breve ? ' breve' : ''}" style="--c:${F.c};--l:${F.l};--b:${F.b};--s:${F.s}" ${F.breve ? '' : `onclick="abrirFichaTipo('${t}')"`}>
-        <span class="q">${F.breve ? 'em breve' : contas[t]}</span><div class="i">${F.ic}</div><div class="n">${F.nome}</div><div class="d">${F.desc}</div></button>`).join('');
+        <span class="q">${F.breve ? 'em breve' : contas[t]}</span><div class="i">${F.ic}</div><div class="i2"><svg class="ic-svg"><use href="#ic-${t}"/></svg></div><div class="n">${F.nome}</div><div class="d">${F.desc}</div></button>`).join('');
     }
     async function abrirFichaTipo(t, manter) {
       const F = FICHAS_TIPOS[t]; if (!F) return;
@@ -26022,7 +26063,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 215;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 216;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26809,6 +26850,15 @@
       const b = el('btnModoNoturno');
       if (b) { b.textContent = ligado ? '☀️' : '🌙'; b.title = b.ariaLabel = ligado ? 'Modo de dia' : 'Modo noturno'; }
     }
+    // Aspeto Clássico / Novo: só a classe html.aspeto-novo muda (escolha guardada neste telemóvel)
+    function aspetoAtual() { try { return localStorage.getItem('sip_aspeto') === 'novo' ? 'novo' : 'classico'; } catch (_) { return 'classico'; } }
+    function alterarAspeto(v) {
+      v = v === 'novo' ? 'novo' : 'classico';
+      try { localStorage.setItem('sip_aspeto', v); } catch (_) {}
+      document.documentElement.classList.toggle('aspeto-novo', v === 'novo');
+      mostrarToast(v === 'novo' ? 'Aspeto novo ligado. Pode voltar ao Clássico aqui quando quiser.' : 'Aspeto clássico: a app está como sempre foi.');
+    }
+    try { const sa = document.getElementById('selAspeto'); if (sa) sa.value = aspetoAtual(); } catch (_) {}
     function alternarModoNoturno() {
       const ligado = !document.documentElement.classList.contains('modo-noturno');
       try { localStorage.setItem('sip_modo_noturno', ligado ? '1' : '0'); } catch (_) {}
