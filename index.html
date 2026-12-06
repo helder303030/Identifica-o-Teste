@@ -27901,6 +27901,9 @@
         document.querySelector('.audio-ferramentas').style.gridTemplateColumns = '1fr';
       }
       aplicarConfigDOM();
+      // Ao abrir a app o Registo começa limpo: o que ficou a meio só volta pelo 📝 Por acabar
+      // (e só lá fica se tiver título, qualidade e nome). Os dados soltos da ocorrência não voltam sozinhos.
+      try { localStorage.removeItem(DB_CTX); } catch (_) {}
       await carregarContexto();
       atualizarRelogio();
       setInterval(atualizarRelogio, 1000);
@@ -27924,7 +27927,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 250;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 251;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
