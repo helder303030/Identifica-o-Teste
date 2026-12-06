@@ -2410,6 +2410,7 @@
     <div class="menu-mais" id="menuMais">
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
       <button type="button" id="menuMaisDef" onclick="fecharMenuMais(); abrirAbaComMemoria('definicoes')">⚙️ Definições</button>
+      <button type="button" id="menuMaisBloq" onclick="bloquearAgora()">🔒 Bloquear agora</button>
     </div>
   </div>
 
@@ -3683,6 +3684,10 @@
       <div class="interruptor" id="linhaBloqueio" style="margin:12px 0 0;">
         <span><strong>⏱️ Bloquear a app sem utilização</strong><br><small style="color:#475569;" id="txtBloqueio"></small></span>
         <select id="selBloqueio" onchange="alterarMeuBloqueio(this.value)" style="width:auto; max-width:45%;"></select>
+      </div>
+      <div class="interruptor" id="linhaGraca" style="margin:12px 0 0;">
+        <span><strong>⏳ Abrir sem pedir o dedo / palavra-passe</strong><br><small style="color:#475569;" id="txtGraca"></small></span>
+        <select id="selGraca" onchange="alterarGraca(this.value)" style="width:auto; max-width:45%;"></select>
       </div>
       <label class="interruptor" style="margin:12px 0 0;">
         <span><strong>⬇ Botão «Falta preencher»</strong><br><small style="color:#475569;">No Registo, um botão no canto leva ao próximo campo obrigatório vazio.</small></span>
@@ -8065,6 +8070,7 @@
 
     function guardarSessaoCofre() {
       try { if (cofreBruta) sessionStorage.setItem(CH_COFRE_SESSAO, JSON.stringify({ k: bytesB64(cofreBruta), t: Date.now() })); } catch (_) {}
+      prepararBlobGraca();
     }
     function apagarSessaoCofre() { try { sessionStorage.removeItem(CH_COFRE_SESSAO); } catch (_) {} }
     function lerSessaoCofre() {
@@ -8300,7 +8306,8 @@
         if (await recuperarCofre()) { await trancarComPasse(pw); guardarRecuperacaoCofre(); return true; }
       }
       if (!c) { ecraAtivarCofre(); return false; }
-      const sess = lerSessaoCofre();
+      let sess = null;
+      try { sess = await chaveDaGraca(); } catch (_) { sess = null; }
       if (sess) { try { await abrirCofreComBruta(sess); return true; } catch (_) {} }
       // Tem de desbloquear: com o dedo (se o telemóvel o permitir) ou com a palavra-passe
       if (bioAtiva() && (!c.semPRF || c.disp)) bloquearComBio(); else ecraCofrePasse();
@@ -25483,7 +25490,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 188;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 189;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26081,6 +26088,8 @@
         localStorage.setItem(CH_APAGAR_DIAS, String(diasApagarDe(p, cfgRemota)));
         localStorage.setItem(CH_BLOQUEIO_MIN, String(minBloqueioDe(p, cfgRemota)));
         localStorage.setItem(CH_OBRIG, JSON.stringify({ titulo: cfgRemota.obrigTitulo !== false, qualidade: cfgRemota.obrigQualidade !== false }));
+        localStorage.setItem(CH_GRACA_MAX, String(typeof cfgRemota.gracaMax === 'number' ? cfgRemota.gracaMax : 5));
+        atualizarLinhaGraca();
         atualizarMarcasObrig();
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
@@ -26146,7 +26155,7 @@
       atualizarCartaoConta();
       // Recarregar a página (puxar o ecrã para baixo) não volta a pedir a impressão digital
       // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
-      const bloqueioNormal = () => { if (sessaoBioRecente()) marcarSessaoBio(); else bloquearComBio(); };
+      const bloqueioNormal = () => { if (gracaValida()) marcarSessaoBio(); else bloquearComBio(); apagarGraca(); };
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
       prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); setTimeout(verificarOutrosRascunhos, 900); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
@@ -26167,6 +26176,7 @@
       el('btnAbrirAdmin').style.display = acessoAtual && acessoAtual.admin ? 'block' : 'none';
       atualizarLinhaBiometria();
       atualizarLinhaBloqueio();
+      atualizarLinhaGraca();
     }
 
     // ---------- modo noturno ----------
@@ -26187,6 +26197,74 @@
     const CH_BIO = 'sip_biometria_v1';
     const BLOQUEAR_APOS_MS = 5 * 60 * 1000;
     let bioEscondidaEm = 0;
+    // ---------- Abrir sem pedir o dedo / palavra-passe durante X minutos depois de sair ----------
+    // Cada utilizador escolhe (por defeito 2 min); o administrador define o máximo (por defeito 5 min).
+    // A chave dos registos fica guardada só durante esse tempo, cifrada com uma chave que não sai do navegador.
+    var CH_GRACA = 'sip_graca', CH_GRACA_MEU = 'sip_graca_min', CH_GRACA_MAX = 'sip_graca_max';
+    var OPCOES_GRACA = [0, 1, 2, 5, 10], gracaBlob = null, ultimoToque = 0;
+    ['pointerdown', 'touchstart', 'touchmove'].forEach(ev => document.addEventListener(ev, () => { ultimoToque = Date.now(); }, { passive: true, capture: true }));
+    function gracaMax() { try { const v = localStorage.getItem(CH_GRACA_MAX); return v === null ? 5 : (Number(v) || 0); } catch (_) { return 5; } }
+    function gracaMeu() { try { const v = localStorage.getItem(CH_GRACA_MEU); return v === null ? 2 : (Number(v) || 0); } catch (_) { return 2; } }
+    function gracaMin() { return Math.min(gracaMeu(), gracaMax()); }
+    function gracaMs() { return gracaMin() * 60000; }
+    function idbGraca() {
+      return new Promise((res, rej) => { const r = indexedDB.open('sip_graca', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    }
+    async function chaveEmbrulho() {
+      const db = await idbGraca();
+      const ler = () => new Promise((res, rej) => { const q = db.transaction('k').objectStore('k').get('w'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+      let k = await ler();
+      if (!k) {
+        k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        await new Promise((res, rej) => { const tx = db.transaction('k', 'readwrite'); tx.objectStore('k').put(k, 'w'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      }
+      return k;
+    }
+    async function prepararBlobGraca() {
+      try {
+        if (!cofreBruta) { gracaBlob = null; return; }
+        const k = await chaveEmbrulho(), iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, cofreBruta));
+        gracaBlob = { iv: bytesB64(iv), ct: bytesB64(ct) };
+      } catch (_) { gracaBlob = null; }
+    }
+    function escreverGraca(lim) {
+      try {
+        if (!(lim > 0)) { localStorage.removeItem(CH_GRACA); return; }
+        localStorage.setItem(CH_GRACA, JSON.stringify({ t: Date.now(), lim, ...(gracaBlob || {}) }));
+      } catch (_) {}
+    }
+    function lerGraca() {
+      try {
+        const g = JSON.parse(localStorage.getItem(CH_GRACA) || 'null'), agora = Date.now();
+        if (!g) return null;
+        if (!g.t || agora < g.t || agora - g.t > g.lim) { localStorage.removeItem(CH_GRACA); return null; }
+        return g;
+      } catch (_) { return null; }
+    }
+    function gracaValida() { return !!lerGraca(); }
+    function apagarGraca() { try { localStorage.removeItem(CH_GRACA); } catch (_) {} }
+    async function chaveDaGraca() {
+      const g = lerGraca();
+      if (!g || !g.ct) return null;
+      const k = await chaveEmbrulho();
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Bytes(g.iv) }, k, b64Bytes(g.ct)));
+    }
+    function atualizarLinhaGraca() {
+      const sel = el('selGraca'), txt = el('txtGraca');
+      if (!sel || !txt) return;
+      const max = gracaMax(), ops = OPCOES_GRACA.filter(m => m <= max);
+      sel.innerHTML = ops.map(m => `<option value="${m}">${m ? m + ' min' : 'Nunca'}</option>`).join('');
+      sel.value = String(ops.includes(gracaMin()) ? gracaMin() : ops[ops.length - 1]);
+      txt.textContent = 'Depois de sair da app (mesmo que a feche), volta a abrir sem pedir nada durante este tempo. Depois pede o dedo / rosto ou a palavra-passe.'
+        + (max < 10 ? ` O administrador definiu no máximo ${max ? max + ' min' : 'Nunca'}.` : '');
+    }
+    function alterarGraca(v) {
+      const m = Number(v) || 0;
+      try { localStorage.setItem(CH_GRACA_MEU, String(m)); } catch (_) {}
+      atualizarLinhaGraca();
+      mostrarToast(m ? `Abre sem pedir nada durante ${m} min depois de sair.` : 'Pede sempre o dedo / palavra-passe depois de sair da app.');
+    }
     let bioAPedir = false;
     let bioBloqueada = false;
     const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -26333,11 +26411,42 @@
       }
     }
     // Guarda o momento em que a app estava desbloqueada (para o recarregar da página)
-    window.addEventListener('pagehide', () => { if (appLiberada && !bioBloqueada) marcarSessaoBio(); });
+    // Ao sair da app (segundo plano, fechar, desligar o ecrã) começa a contar o tempo para abrir sem pedir nada.
+    // Se a saída foi por um toque dentro da app (câmara, galeria, partilhar, abrir um site, recarregar), dá pelo menos 5 min.
+    let limiteSaida = 0;
+    function marcarSaida() {
+      if (!appLiberada || bioBloqueada || bioEscondidaEm) return;   // já tinha saído: conta desde a primeira saída
+      const agora = Date.now();
+      bioEscondidaEm = agora;
+      limiteSaida = (agora - ultimoToque < 1500) ? Math.max(gracaMs(), BLOQUEAR_APOS_MS) : gracaMs();
+      escreverGraca(limiteSaida);
+      marcarSessaoBio();
+    }
+    function bloquearPorSaida(msg) {
+      if (bioAtiva()) { bloquearComBio(); return true; }
+      if (cofreAtivo() && cofreAberto()) { apagarSessaoCofre(); ecraCofrePasse(msg || 'Escreva a sua palavra-passe para continuar (funciona sem internet).'); return true; }
+      return false;
+    }
+    window.addEventListener('pagehide', marcarSaida);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { bioEscondidaEm = Date.now(); if (appLiberada && !bioBloqueada) marcarSessaoBio(); return; }
-      if (appLiberada && !bioBloqueada && bioAtiva() && bioEscondidaEm && Date.now() - bioEscondidaEm > BLOQUEAR_APOS_MS) bloquearComBio();
+      if (document.hidden) { marcarSaida(); return; }
+      const passou = bioEscondidaEm ? Date.now() - bioEscondidaEm : 0;
+      apagarGraca();
+      if (appLiberada && !bioBloqueada && bioEscondidaEm && passou > limiteSaida) bloquearPorSaida();
+      bioEscondidaEm = 0;
     });
+    // 🔒 Bloquear agora (menu Mais): bloqueia já e esquece o tempo para abrir sem pedir nada
+    function bloquearAgora() {
+      try { fecharMenuMais(); } catch (_) {}
+      try { guardarRascunhoFormAgora(); } catch (_) {}
+      try { guardarRascunhoAgora(); } catch (_) {}
+      apagarGraca();
+      if (!bloquearPorSaida('App bloqueada. Escreva a sua palavra-passe para continuar (funciona sem internet).')) {
+        mostrarAvisoCentral('🔒', 'Não é possível bloquear', ['Ative primeiro a impressão digital / rosto ou proteja os registos com a palavra-passe (Definições → A minha conta).'], { tipo: 'info' });
+        return;
+      }
+      mostrarToast('🔒 App bloqueada.');
+    }
 
     // ---------- entrar / sair / palavra-passe ----------
     function mensagemErroAuth(e) {
@@ -27237,6 +27346,13 @@
             </div>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">Abrir sem pedir o dedo / palavra-passe (máximo)</div>
+            <div class="admin-sub" style="margin-bottom:8px;">Depois de saírem da app (mesmo fechando-a), os colegas podem voltar a abrir sem pedir nada durante o tempo que escolhem (por defeito 2 min). Aqui define o máximo que podem escolher. "Nunca" obriga a pedir sempre.</div>
+            <select id="cfgGracaMax" onchange="guardarGracaMax(this.value)" style="width:auto;">
+              ${[0, 1, 2, 5, 10].map(m => `<option value="${m}" ${(typeof c.gracaMax === 'number' ? c.gracaMax : 5) === m ? 'selected' : ''}>${m ? 'Máximo ' + m + ' min' : 'Nunca (pede sempre)'}</option>`).join('')}
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">Campos obrigatórios no Registo</div>
             <div class="admin-sub" style="margin-bottom:6px;">Ligado: não é possível gravar sem o campo preenchido (fica marcado com *). Desligado: só avisa, como os outros campos. Vale para todos os colegas, na próxima vez que abrirem a app com internet.</div>
             <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
@@ -27313,6 +27429,11 @@
       if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
       guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
         chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+    }
+    function guardarGracaMax(v) {
+      const m = Number(v) || 0;
+      guardarConfigGeral({ gracaMax: m }, m ? `Máximo ${m} min. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Passa a pedir sempre o dedo / palavra-passe depois de sair da app.');
+      try { localStorage.setItem(CH_GRACA_MAX, String(m)); atualizarLinhaGraca(); } catch (_) {}
     }
     function alterarObrig(chave, chk) {
       const nome = chave === 'obrigTitulo' ? 'Título da Ocorrência' : 'Qualidade';
