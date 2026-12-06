@@ -313,6 +313,9 @@
     .fx-filtros button.ativo { background: var(--c, #1d4ed8); color: #fff; }
     .fx-dia { font-size: 0.7rem; font-weight: 800; color: #64748b; margin: 12px 0 2px; text-transform: uppercase; }
     .fx-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-top: 1px solid #e2e8f0; cursor: pointer; }
+    .fx-acoes { display: flex; gap: 4px; flex: 0 0 auto; }
+    .fx-acoes button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.95rem; padding: 0; }
+    .ver-paginas img { display: block; width: 100%; margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
     .fx-dia + .fx-item { border-top: 0; }
     .fx-item b { color: #0f172a; font-size: 0.86rem; display: block; } .fx-item small { color: #64748b; font-size: 0.72rem; display: block; margin-top: 1px; }
     .fx-pill { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
@@ -9254,7 +9257,7 @@
           if (t === 'rvd') { const fl = faltasRvd(a).length; if (fl) { pill = ['Incompleta', 'amar']; acabar = true; } else { const n = a.nivelAval || a.nivelCot || calcularRvd(a).nivel; pill = [n ? 'Risco ' + String(n).toLowerCase() : 'Concluída', corPillNivel(n)]; } }
           else { const fl = faltasAct(a).length; pill = fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde']; acabar = !!fl; }
           itens.push({ quando: Date.parse(a.atualizado) || r.id, nome: r.nome || '(sem nome)', sub: [proc(t === 'rvd' ? a : r) || proc(r), '🔗 ' + (r.qualidade || 'associada')].filter(Boolean).join(' · '), pill, acabar, sem: false,
-            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }) });
+            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }), ver: () => verFichaOficial(t, r.id) });
         });
         await carregarFichasSoltas();
         fichasSoltas.filter(x => x.tipo === t).forEach(x => {
@@ -9262,13 +9265,13 @@
           const nome = t === 'rvd' ? (a.vit || {}).nome : a.sinNome;
           let fl = 0; try { fl = t === 'rvd' ? faltasRvd(a).length : faltasAct(a).length; } catch (_) {}
           itens.push({ quando: x.atualizadoEm, nome: nome || '(sem pessoa associada)', sub: [proc(a), 'sem pessoa associada'].filter(Boolean).join(' · '),
-            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id) });
+            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id), ver: () => verFichaOficial(t, x.id) });
         });
       } else if (t === 'lte') {
         registos.forEach(r => {
           if (!Array.isArray(r.lte) || !r.lte.length) return;
           itens.push({ quando: r.id, nome: r.nome || '(sem nome)', sub: [proc(r), r.tituloOcorrencia].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: false,
-            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte') });
+            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte'), ver: () => verFicha(r.id, 'lte') });
         });
       } else if (t === 'folha') {
         await carregarFolhas();
@@ -9276,7 +9279,7 @@
           const sem = !f.ocorrencia;
           itens.push({ quando: f.atualizadoEm || f.criadoEm, nome: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || f.tituloOc || 'Folha sem NUIPC / NPP',
             sub: [`${(f.fotos || []).length} foto(s)`, sem ? 'sem ocorrência associada' : '🔗 ' + (f.ocorrencia.desc || 'associada')].join(' · '), pill: [`${(f.fotos || []).length} 📷`, 'verde'], acabar: false, sem,
-            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id) });
+            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id), ver: () => verFolha(f.id) });
         });
         if (porAcabarOutros && porAcabarOutros.folha) itens.push({ quando: porAcabarOutros.folha.quando || Date.now(), nome: 'Folha de suporte a meio', sub: '📝 alterações por guardar', pill: ['Por acabar', 'amar'], acabar: true, sem: true, procura: '', abrir: () => continuarRascunhoFolha() });
       } else if (t === 'estatuto') {
@@ -9285,7 +9288,7 @@
           const sem = !e.pessoaId && !e.ocorrencia;
           itens.push({ quando: e.atualizadoEm || e.criadoEm, nome: (e.tipo === 'comprovativo' ? '🧾 Comprovativo · ' : '') + (e.v.nome || '(sem nome)'),
             sub: [e.nuipc && 'NUIPC ' + e.nuipc, sem ? 'sem pessoa associada' : '🔗 ' + ((e.ocorrencia && (e.ocorrencia.titulo || e.ocorrencia.desc)) || 'associado')].filter(Boolean).join(' · '),
-            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id) });
+            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id), ver: () => verEstatuto(e.id) });
         });
       }
       // Por acabar (rascunhos) deste tipo
@@ -9347,7 +9350,9 @@
         const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         if (iso !== dia) { dia = iso; html += `<div class="fx-dia">${iso === hoje ? 'Hoje' : iso === ontemISO ? 'Ontem' : formatarDataPT(iso)}</div>`; }
         const i = fichasItensAtuais.indexOf(x);
-        html += `<div class="fx-item" onclick="fichasItensAtuais[${i}].abrir()"><div style="min-width:0;"><b>${escaparHtml(x.nome)}</b><small>${d.toTimeString().slice(0, 5)}${x.sub ? ' · ' + escaparHtml(x.sub) : ''}</small></div><span class="fx-pill ${x.pill[1]}">${escaparHtml(x.pill[0])}</span></div>`;
+        const acao = x.ver && !x.acabar ? 'ver' : 'abrir';
+        html += `<div class="fx-item" onclick="fichasItensAtuais[${i}].${acao}()"><div style="min-width:0;flex:1;"><b>${escaparHtml(x.nome)}</b><small>${d.toTimeString().slice(0, 5)}${x.sub ? ' · ' + escaparHtml(x.sub) : ''}</small></div><span class="fx-pill ${x.pill[1]}">${escaparHtml(x.pill[0])}</span>`
+          + `<span class="fx-acoes">${x.ver ? `<button type="button" title="Ver" onclick="event.stopPropagation(); fichasItensAtuais[${i}].ver()">👁️</button>` : ''}<button type="button" title="Editar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].abrir()">✏️</button></span></div>`;
       });
       box.innerHTML = html;
     }
@@ -16837,8 +16842,8 @@
       }
       gerar();
     }
-    async function gerarPdfRvd(a, vitimas) {
-      const { jsPDF } = window.jspdf;
+    async function gerarPdfRvd(a, vitimas, Classe) {
+      const jsPDF = Classe || window.jspdf.jsPDF;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
       const W = 595.28, H = 841.89, SX = W / 594.75, SY = H / 841.5;
       const imgs = [];
@@ -17601,8 +17606,8 @@
       ACT_MODELO_IMGS[n] = await new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = erro; fr.readAsDataURL(blob); });
       return ACT_MODELO_IMGS[n];
     }
-    async function gerarPdfAct(a) {
-      const { jsPDF } = window.jspdf;
+    async function gerarPdfAct(a, Classe) {
+      const jsPDF = Classe || window.jspdf.jsPDF;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
       const W = 595.28, H = 841.89;
       for (let n = 1; n <= 4; n++) {
@@ -19262,6 +19267,89 @@
         else if (b.t === 'extra') escrever(b.txt, 9, 'italic', 4, [70, 70, 70], 0.5);
       }
       return doc.output('blob');
+    }
+    // ---- Ver as fichas feitas sobre o modelo oficial (RVD-1L, ACT) ----
+    // Faz o mesmo que o PDF, mas em vez de criar o PDF guarda o que seria desenhado e desenha-o em imagens.
+    function criarGravadorPdf() {
+      const ops = []; let pag = 0, total = 1;
+      const DESENHO = ['addImage', 'text', 'line', 'lines', 'setFont', 'setFontSize', 'setTextColor', 'setDrawColor', 'setLineWidth'];
+      const Classe = function (opts) {
+        const real = new window.jspdf.jsPDF(opts);
+        const px = new Proxy(real, { get(t, k) {
+          const v = t[k];
+          if (typeof v !== 'function') return v;
+          return (...a) => {
+            if (k === 'output') return { ops, total };
+            if (k === 'addPage') { total++; pag = total - 1; }
+            else if (k === 'setPage') pag = a[0] - 1;
+            if (DESENHO.includes(k)) ops.push([pag, k, a]);
+            if (k === 'addImage') return px;   // a imagem só é precisa no ecrã
+            const res = v.apply(t, a);
+            return res === t ? px : res;
+          };
+        } });
+        return px;
+      };
+      return Classe;
+    }
+    async function paginasDeGravacao({ ops, total }) {
+      const S = 2, W = 595.28, H = 841.89;
+      const telas = Array.from({ length: total }, () => { const c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.scale(S, S); return c; });
+      const cor = a => typeof a[0] === 'string' ? a[0] : a.length >= 3 ? `rgb(${a[0]},${a[1]},${a[2]})` : `rgb(${a[0]},${a[0]},${a[0]})`;
+      const st = { fonte: 'normal', tam: 16, texto: '#000', traco: '#000', larg: 0.2 };
+      for (const [p, k, a] of ops) {
+        const x = telas[p] && telas[p].getContext('2d'); if (!x) continue;
+        if (k === 'setFont') st.fonte = a[1] || 'normal';
+        else if (k === 'setFontSize') st.tam = a[0];
+        else if (k === 'setTextColor') st.texto = cor(a);
+        else if (k === 'setDrawColor') st.traco = cor(a);
+        else if (k === 'setLineWidth') st.larg = a[0];
+        else if (k === 'addImage') { try { const im = await imagemDe(a[0]); x.drawImage(im, a[2], a[3], a[4], a[5]); } catch (_) {} }
+        else if (k === 'text') {
+          const est = { bold: 'bold ', italic: 'italic ', bolditalic: 'italic bold ' }[st.fonte] || '';
+          x.font = `${est}${st.tam}px Helvetica, Arial, sans-serif`; x.fillStyle = st.texto; x.textBaseline = 'alphabetic';
+          x.textAlign = (a[3] && a[3].align) || 'left';
+          (Array.isArray(a[0]) ? a[0] : [a[0]]).forEach((l, i) => x.fillText(String(l), a[1], a[2] + i * st.tam * 1.15));
+        }
+        else if (k === 'line' || k === 'lines') {
+          x.strokeStyle = st.traco; x.lineWidth = st.larg; x.beginPath();
+          if (k === 'line') { x.moveTo(a[0], a[1]); x.lineTo(a[2], a[3]); }
+          else { let cx = a[1], cy = a[2]; x.moveTo(cx, cy); for (const sg of a[0]) { cx += sg[sg.length - 2]; cy += sg[sg.length - 1]; x.lineTo(cx, cy); } }
+          x.stroke();
+        }
+      }
+      return telas.map(c => c.toDataURL('image/jpeg', 0.85));
+    }
+    function dadosFichaOficial(t, id) {
+      if (typeof id === 'string') { const it = fichasSoltas.find(x => x.id === id); return it ? { a: it.dados, alvo: { tipo: 'solta', soltaId: id, dados: it.dados } } : null; }
+      const r = registos.find(x => x.id === id); const a = r && (t === 'rvd' ? r.rvdR : r.act);
+      return a ? { a, alvo: { tipo: 'registo', id } } : null;
+    }
+    async function gerarFichaOficial(t, id, Classe) {
+      const d = dadosFichaOficial(t, id); if (!d) throw new Error('Ficha não encontrada.');
+      return t === 'rvd' ? gerarPdfRvd(d.a, vitimasDaFichaRvd(d.a, d.alvo), Classe) : gerarPdfAct(d.a, Classe);
+    }
+    async function verFichaOficial(t, id) {
+      await carregarFichasSoltas();
+      const d = dadosFichaOficial(t, id); if (!d) return;
+      mostrarToast('A preparar a ficha…');
+      try {
+        const pags = await paginasDeGravacao(await gerarFichaOficial(t, id, criarGravadorPdf()));
+        const arg = typeof id === 'string' ? `'${id}'` : id;
+        const editar = typeof id === 'string' ? `fecharVisualizador(); abrirFichaSolta('${id}')` : t === 'rvd' ? `fecharVisualizador(); abrirRvd({ tipo: 'registo', id: ${id} })` : `fecharVisualizador(); abrirAct({ tipo: 'registo', id: ${id} })`;
+        verAtual = { tipo: 'fichaOficial', t, id };
+        abrirVisualizador(t === 'rvd' ? '🛡️ Ficha RVD-1L' : '🦺 Comunicação ACT', `<div class="ver-paginas">${pags.map(src => `<img src="${src}" alt="" />`).join('')}</div>`,
+          BOTOES_VER(editar, `pdfFichaOficial('${t}', ${arg}, 'share')`, `pdfFichaOficial('${t}', ${arg}, 'download')`));
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível mostrar a ficha.'); }
+    }
+    async function pdfFichaOficial(t, id, modo) {
+      if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast('Biblioteca de PDF indisponível.'); return; }
+      const d = dadosFichaOficial(t, id); if (!d) return;
+      try {
+        const blob = await gerarFichaOficial(t, id);
+        const nome = t === 'rvd' ? `RVD-1L - ${(d.a.vit || {}).nome || 'vitima'}` : `Comunicacao ACT - ${d.a.sinNome || 'sem nome'}`;
+        await entregarFicheiroGerado(blob, nomeFicheiroSeguro(nome) + '.pdf', 'application/pdf', t === 'rvd' ? 'RVD-1L — Avaliação de risco' : 'Comunicação de acidente de trabalho', modo);
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
     function verFicha(id, f) {
       const r = registos.find(x => x.id === id);
@@ -25891,7 +25979,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 203;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 204;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

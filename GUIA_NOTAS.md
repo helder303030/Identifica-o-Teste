@@ -37,6 +37,11 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - (Fazer o levantamento campo a campo no código antes de escrever esta parte.)
 - **Já existe na app:** em 📋 Fichas, cada ficha tem "💡 Como fazer para sair já preenchida" com os passos (RVD-1L, LTE, Estatuto, ACT, Suporte fotográfico) e a indicação de que também se pode preencher à parte. Usar esses textos como base.
 
+### Fichas: ver os documentos feitos
+- Em 📋 Fichas → escolher a ficha → lista das gravadas. Cada uma tem 👁️ (ver) e ✏️ (editar).
+- Tocar na ficha abre a visualização (as que estão incompletas / por acabar abrem para editar).
+- Na visualização: ✏️ Editar · 📤 Partilhar · 📄 Gerar PDF. A RVD-1L e a ACT aparecem sobre o modelo oficial, como no PDF.
+
 ### Registo
 - **Título da Ocorrência e Qualidade:** obrigatórios por defeito (marcados com *). Sem eles não grava; o botão "Ir para o campo" leva lá.
 - **Tipo de interveniente:** Pessoa · Empresa · Veículo · Animal (botões no topo).
