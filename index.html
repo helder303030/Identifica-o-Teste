@@ -362,7 +362,7 @@
     .btn-alfinete { flex: 0 0 auto; width: 46px; border: 1.5px solid #fca5a5; background: #fff; border-radius: 10px; font-size: 1.15rem; cursor: pointer; padding: 0; }
     .btn-alfinete:active { background: #fee2e2; }
     .assoc-btn.assoc-piscar { --form-vivo: var(--assoc-borda); animation: formPiscar 1.1s ease-in-out infinite; }
-    .btn.assoc-btn.btn-assoc-prof { display: block; width: auto !important; margin: 16px auto 4px !important; padding: 9px 16px !important; font-size: 0.85rem !important; font-weight: 800; background: var(--card) !important; color: #b91c1c !important; border: 1.5px solid #fca5a5 !important; }
+    .btn.assoc-btn.btn-assoc-prof-antigo { display: block; width: auto !important; margin: 16px auto 4px !important; padding: 9px 16px !important; font-size: 0.85rem !important; font-weight: 800; background: var(--card) !important; color: #b91c1c !important; border: 1.5px solid #fca5a5 !important; }
     .btn-act-form { --form-cor:#b45309; --form-vivo:#d97706; }
     .btn-rvd-form { --form-cor:#0f766e; --form-vivo:#ea580c; }
     .btn-rvd-form.feito { animation: none; background: #f0fdfa !important; color: #0f766e !important; border: 1.5px solid #5eead4; box-shadow: none; }
@@ -503,9 +503,9 @@
     .assoc-linha-titulo { font-weight: 800; font-size: 0.82rem; color: #334155; white-space: nowrap; }
     .assoc-btn { flex: 1; width: auto !important; margin: 0 !important; padding: 9px 2px !important; font-size: 0.82rem !important; font-weight: 800;
       background: var(--card) !important; color: var(--assoc-cor) !important; border: 1.5px solid var(--assoc-borda) !important; white-space: nowrap; }
-    .assoc-linha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .assoc-linha { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .assoc-linha .assoc-linha-titulo { grid-column: 1 / -1; margin: 0 0 2px 2px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .03em; color: #475569; }
-    .assoc-linha .assoc-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 2px !important; font-size: 0.8rem !important;
+    .assoc-linha .assoc-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 1px !important; font-size: 0.74rem !important;
       box-shadow: inset 0 0 0 1px var(--assoc-sombra, transparent), inset 0 0 12px var(--assoc-sombra, transparent) !important; }
     .assoc-linha .assoc-btn .ic { font-size: 1.25rem; line-height: 1; }
     .foto-linha { display: flex; align-items: center; gap: 8px; }
@@ -3391,10 +3391,10 @@
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#1e3a8a; --assoc-borda:#93c5fd; --assoc-sombra:rgba(59,130,246,0.32);" onclick="associarOutroInterveniente('pessoa')"><span class="ic">👤</span><span>Pessoa</span></button>
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#5b21b6; --assoc-borda:#c4b5fd; --assoc-sombra:rgba(139,92,246,0.32);" id="btnAssocEmp" onclick="associarOutroInterveniente('entidade')"><span class="ic">🏢</span><span>Empresa</span></button>
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#334155; --assoc-borda:#94a3b8; --assoc-sombra:rgba(71,85,105,0.32);" id="btnAssocVeic" onclick="pedirAssociarVeiculo()"><span class="ic">🚗</span><span>Veículo</span></button>
+      <button type="button" class="btn assoc-btn" style="--assoc-cor:#b91c1c; --assoc-borda:#fca5a5; --assoc-sombra:rgba(239,68,68,0.32);" id="btnAssocProf" title="Meio de socorro (bombeiros / INEM / médicos)" onclick="associarOutroInterveniente('profissional')"><span class="ic">🚑</span><span>Meio</span></button>
       <button type="button" class="btn assoc-btn" style="--assoc-cor:#92400e; --assoc-borda:#fcd34d; --assoc-sombra:rgba(245,158,11,0.36);" onclick="associarOutroInterveniente('animal')"><span class="ic">🐾</span><span>Animal</span></button>
     </div>
  <button type="button" class="btn btn-neutral btn-sm" style="display:block; width:auto; margin:10px auto 0;" onclick="abrirReceberColega()">📥 Receber de Outro Utilizador</button>
-    <button type="button" id="btnAssocProf" class="btn assoc-btn btn-assoc-prof" style="display:none; --assoc-borda:#f87171;" onclick="associarOutroInterveniente('profissional')">🚑 Profissionais (bombeiros / INEM / médicos)</button>
     <button type="button" id="btnGravarIdent" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-top:12px; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
     </button>
@@ -9197,7 +9197,7 @@
         'No <b>Registo</b>, escolha um <b>Título da Ocorrência</b> de <b>Acidente</b> ou <b>Acidente de trabalho</b>.',
         'Registe o sinistrado com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: identificação, morada, contactos e profissão.',
         'Na mesma ocorrência, associe a entidade empregadora (<b>Associar → Empresa</b>): NIPC, nome e morada.',
-        'Registe também o <b>meio ou meios de socorro</b> que foram ao local (bombeiros / INEM / médicos): botão <b>🚑 Profissionais</b>, que aparece no fim da página do Registo para adicionar.',
+        'Registe também o <b>meio ou meios de socorro</b> que foram ao local (bombeiros / INEM / médicos): botão <b>🚑 Meio</b>, em <b>➕ Associar</b>, no fim da página do Registo.',
         'Preencha o local, a data e a hora.',
         'Toque em <b>🏗️ Comunicação ACT</b>, no fim do Registo. Também pode fazê-la depois no <b>Histórico</b>, no cartão da pessoa.'
       ] },
@@ -17255,7 +17255,6 @@
       bAct.textContent = !total ? '🏗️ Preencher Comunicação ACT' : feitos === total ? `🏗️ Comunicação ACT ✓${total > 1 ? ` (${total})` : ''}` : `🏗️ Preencher Comunicação ACT${total > 1 ? ` (${feitos}/${total} feitas)` : ''}`;
       const bProf = document.getElementById('btnAssocProf'), bEmp = document.getElementById('btnAssocEmp');
       if (bProf) {
-        bProf.style.display = at ? '' : 'none';
         bProf.classList.toggle('assoc-piscar', at && !doGrupo.some(x => x.tipoRegisto === 'profissional'));
       }
       if (bEmp) bEmp.classList.toggle('assoc-piscar', at && !doGrupo.some(x => x.tipoInterveniente === 'entidade') && tipoIntervenienteAtual !== 'entidade');
@@ -17268,7 +17267,7 @@
       mostrarAvisoCentral('🏗️', 'Acidente de Trabalho', [
         'Para a Comunicação à ACT ficar preenchida sozinha:',
         '1️⃣ Preencha primeiro os dados da vítima (ou lesado/ofendido).',
-        '2️⃣ Se for o caso, associe os profissionais (bombeiros / INEM / médicos) — botão 🚑 Profissionais, no fim da página.',
+        '2️⃣ Se for o caso, associe o meio ou meios de socorro (bombeiros / INEM / médicos) — botão 🚑 Meio, em ➕ Associar, no fim da página.',
         '3️⃣ Depois associe a empresa — botão 🏢 Empresa, no fim da página.',
         'A ficha 🏗️ Comunicação ACT aparece a piscar no fim da página. O que faltar pode escrever à mão.'
       ], { tipo: 'info' });
@@ -17349,7 +17348,7 @@
         `${p.nome ? '✅' : '⬜'} ${p.qualidade || 'Vítima'}: ${p.nome || '(sem nome)'}`,
         `${au._temEmpresa ? '✅' : '⬜'} Empresa`,
         `${au._temProf ? '✅' : '⬜'} Profissionais (opcional — só para o hospital)`,
-        'Pode completar primeiro (botões 🏢 Empresa / 🚑 Profissionais no fim do Registo) ou preencher já: o que faltar fica a vermelho e escreve à mão.'
+        'Pode completar primeiro (botões 🏢 Empresa / 🚑 Meio no fim do Registo) ou preencher já: o que faltar fica a vermelho e escreve à mão.'
       ], { tipo: 'info', botoes: [
         { txt: 'Completar primeiro', cls: 'btn-neutral', fn: () => { if (alvo.tipo === 'atual') { const b = document.querySelector('.assoc-linha'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } },
         { txt: 'Preencher já', cls: 'btn-primary', fn: () => abrirModalAct(alvo) }
@@ -26012,7 +26011,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 209;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 210;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
