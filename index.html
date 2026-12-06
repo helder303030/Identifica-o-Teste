@@ -21081,9 +21081,21 @@
     // Lê o formulário agora (síncrono). Devolve o item, ou null se o formulário está vazio e não há ficha.
     // Mínimo para ficar em "Por acabar": título da ocorrência, qualidade e nome
     // (veículo: título e matrícula; animal: título e nome ou chip). Edições de registos já gravados ficam sempre.
+    // Edição de um registo gravado: só fica em "Por acabar" se alguma coisa mudou desde que foi aberto
+    let edicaoBase = null, edicaoBaseTempo = null, edicaoTocada = false;
+    function marcarBaseEdicao() {
+      clearTimeout(edicaoBaseTempo); edicaoBase = null; edicaoTocada = false;
+      edicaoBaseTempo = setTimeout(() => {
+        if (idEmEdicao === null || edicaoTocada) return;
+        try { recolhaSilenciosa = true; edicaoBase = JSON.stringify(recolherDados()); } catch (_) { edicaoBase = null; } finally { recolhaSilenciosa = false; }
+      }, 1500);
+    }
+    function edicaoSemAlteracoes(d) {
+      return idEmEdicao !== null && !!edicaoBase && !rascFormAtual && JSON.stringify(d) === edicaoBase;
+    }
     function rascTemMinimo(d) {
       if (!d) return false;
-      if (idEmEdicao !== null) return true;
+      if (idEmEdicao !== null) return !edicaoSemAlteracoes(d);
       const t = v => !!(v && String(v).trim());
       if (!t(d.tituloOcorrencia)) return false;
       const tipo = d.tipoInterveniente || tipoIntervenienteAtual || 'pessoa';
@@ -21124,7 +21136,7 @@
       clearTimeout(temporizadorRascunho); temporizadorRascunho = null;
       const antes = rascAtivoId;
       const it = podeRasc() ? capturarRegistoRasc() : undefined;
-      if (it === null) { try { let d; recolhaSilenciosa = true; try { d = recolherDados(); } finally { recolhaSilenciosa = false; }
+      if (it === null && idEmEdicao === null) { try { let d; recolhaSilenciosa = true; try { d = recolherDados(); } finally { recolhaSilenciosa = false; }
         if (formTemDados(d) || registoTemAlgumCampo()) mostrarToast('Não ficou em 📝 Por acabar: precisa pelo menos ' + textoMinimoRasc(d) + '.', 5000); } catch (_) {} }
       rascAtivoId = null; rascFormAtual = null;
       gravarCapturaRasc(it, antes);
@@ -21419,7 +21431,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       const painel = document.getElementById('panelRegisto');
       if (painel) {
-        painel.addEventListener('input', ev => { if (!ev.target.closest('#caixaPorAcabar')) agendarRascunho(); }, true);
+        painel.addEventListener('input', ev => { if (ev.isTrusted) edicaoTocada = true; if (!ev.target.closest('#caixaPorAcabar')) agendarRascunho(); }, true);
         painel.addEventListener('change', ev => { if (!ev.target.closest('#caixaPorAcabar')) agendarRascunho(); }, true);
         // respostas de toque (Sim / Não / opções) das fichas no fim do Registo
         painel.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#cartoesFormularios')) agendarRascunho(); }, true);
@@ -23026,6 +23038,7 @@
       }
 
       if (idEmEdicao !== null) document.getElementById('bannerEdicao').classList.add('active');
+      if (idEmEdicao !== null && !rascunho) marcarBaseEdicao(); else { clearTimeout(edicaoBaseTempo); edicaoBase = null; }
       trancaCarregarAte = 0;
       avaliarCoresObrigatorios();
       abrirAba('registo');
@@ -28041,7 +28054,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 256;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 257;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
