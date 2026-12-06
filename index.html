@@ -833,6 +833,11 @@
     .sp-nota { display: none; font-size: 0.75rem; color: #9a3412; text-align: center; margin: -4px 0 10px; }
     body.sp-ligado .sp-nota { display: block; }
     .marca-sp { color: #c2410c; border-color: #fb923c; }
+    .sp-caixa { margin: 12px 0 0; padding: 4px 10px; border: 1.5px solid #fb923c; border-radius: 10px; background: rgba(234,88,12,0.10); }
+    .sp-caixa .interruptor { border: 0; margin: 0; padding: 8px 0; }
+    .sp-caixa #linhaSp { border-top: 1px dashed #fdba74; }
+    .sp-caixa small { color: #9a3412; }
+    .hist-badge-sp { background: #ea580c; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     body.ext-off-nifpt #btnPreencherNIPC, body.ext-off-ditar .btn-audio-ditar { opacity: 0.45; }
     .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
@@ -3731,13 +3736,15 @@
         <span><strong>⏳ Abrir sem pedir o dedo / palavra-passe</strong><br><small style="color:#475569;" id="txtGraca"></small></span>
         <select id="selGraca" onchange="alterarGraca(this.value)" style="width:auto; max-width:45%;"></select>
       </div>
-      <label class="interruptor" id="linhaSpLigar" style="display:none; margin:12px 0 0;">
-        <span><strong>📝 Modo só preencher</strong><br><small style="color:#475569;" id="txtSpLigar"></small></span>
-        <input type="checkbox" id="chkSp" onchange="alternarSp(this)" />
-      </label>
-      <div class="interruptor" id="linhaSp" style="display:none; margin:12px 0 0;">
-        <span><strong>⏳ Modo só preencher: apagar ao fim de</strong><br><small style="color:#475569;" id="txtSp"></small></span>
-        <select id="selSp" onchange="alterarSpMin(this.value)" style="width:auto; max-width:45%;"></select>
+      <div class="sp-caixa" id="caixaSp" style="display:none;">
+        <label class="interruptor" id="linhaSpLigar">
+          <span><strong>📝 Modo só preencher</strong><br><small id="txtSpLigar"></small></span>
+          <input type="checkbox" id="chkSp" onchange="alternarSp(this)" />
+        </label>
+        <div class="interruptor" id="linhaSp">
+          <span><strong>⏳ Apagar ao fim de</strong><br><small id="txtSp"></small></span>
+          <select id="selSp" onchange="alterarSpMin(this.value)" style="width:auto; max-width:45%;"></select>
+        </div>
       </div>
       <label class="interruptor" id="linhaApagarMeu" style="display:none; margin:12px 0 0;">
         <span><strong>🗑️ Apagar os meus registos antigos</strong><br><small style="color:#475569;" id="txtApagarMeu"></small></span>
@@ -22679,6 +22686,7 @@
                       : '<span class="hist-tipo-tag tag-civil">INTERVENIENTE</span>'}
                 <span class="hist-badge">${r.tipoInterveniente === 'animal' ? (r.animTipoAssoc || 'Sem tipo') : r.tipoInterveniente === 'veiculo' ? (r.tipoAssocVeiculo || 'Sem tipo') : (r.qualidade || 'Sem qualidade')}</span>
                 ${r.detido ? '<span class="hist-badge-detido">DETIDO: SIM</span>' : ''}
+                ${r.spAte ? '<span class="hist-badge-sp">🟠 SÓ PREENCHER</span>' : ''}
                 ${qtdFotos > 0 ? `<span class="hist-badge-fotos">${qtdFotos} Foto(s)</span>` : ''}
                 ${Array.isArray(r.audios) && r.audios.length ? `<span class="hist-badge-fotos">🎙️ ${r.audios.length} Áudio(s)</span>` : ''}
               </div>
@@ -25654,7 +25662,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 193;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 194;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26527,13 +26535,12 @@
       if (b) { b.style.display = n ? '' : 'none'; b.textContent = `🧹 Terminar e apagar agora (${n})`; }
       const ng = el('spNotaGravar');
       if (ng) ng.textContent = `⏳ Apagado automaticamente ${textoSpDuracao(min)} depois de gravar.`;
-      const ll = el('linhaSpLigar'), chk = el('chkSp'), tl = el('txtSpLigar');
-      if (ll) ll.style.display = pode ? '' : 'none';
+      const cx = el('caixaSp'), chk = el('chkSp'), tl = el('txtSpLigar');
+      if (cx) cx.style.display = pode ? '' : 'none';
       if (chk) { chk.checked = on; chk.disabled = c.obrigar; }
       if (tl) tl.textContent = c.obrigar ? 'Obrigatório (regra do administrador): tudo o que gravar é apagado ao fim do tempo abaixo.'
         : 'Ligado: a app funciona igual, mas o que gravar é apagado deste telemóvel ao fim do tempo abaixo. Desligado: tudo fica guardado como sempre.';
-      const ls = el('linhaSp'), sel = el('selSp'), ts = el('txtSp');
-      if (ls) ls.style.display = pode ? '' : 'none';
+      const sel = el('selSp'), ts = el('txtSp');
       if (sel) {
         const ops = OPCOES_SP.filter(m => m <= c.max);
         if (!ops.includes(c.max)) ops.push(c.max);
