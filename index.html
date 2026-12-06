@@ -1580,6 +1580,17 @@
     .arq-doc-t small { display: block; color: #64748b; font-size: 0.78rem; margin-top: 2px; } .arq-doc-vai { color: #94a3b8; font-size: 1.3rem; }
     .arq-doc mark { background: #fde68a; color: inherit; border-radius: 3px; }
     .arq-cab-pasta { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .arq-cab-pasta .btn { width: auto; } .arq-cab-pasta b { flex: 1; color: #78350f; word-break: break-word; }
+    .arq-caixas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .arq-caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 12px; font: inherit; color: #1e3a8a; cursor: pointer; min-height: 86px; }
+    .arq-caixa .ic { font-size: 1.6rem; line-height: 1; } .arq-caixa b { font-size: .98rem; word-break: break-word; } .arq-caixa small { color: #475569; font-size: .76rem; }
+    .arq-caixa.oco { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+    .arq-caixa.nova { background: #fff; border-style: dashed; border-color: #94a3b8; color: #475569; align-items: center; justify-content: center; }
+    .arq-oco { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 6px; font: inherit; cursor: pointer; color: #0f172a; }
+    .arq-oco b { display: block; font-size: .92rem; } .arq-oco small { display: block; color: #475569; font-size: .78rem; margin-top: 2px; word-break: break-word; }
+    .arq-res-sec { font-size: .82rem; font-weight: 800; color: #1e3a8a; margin: 12px 0 6px; }
+    .arq-icones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .arq-icones button { font-size: 1.3rem; width: 42px; height: 42px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; }
+    .arq-icones button.sel { border-color: #1e3a8a; background: #dbeafe; }
     .arq-mini { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; cursor: pointer; font-size: 1rem; }
     .arq-vazio { text-align: center; color: #64748b; padding: 18px 8px; }
     .arq-texto { white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.45; color: #1e293b; }
@@ -4042,7 +4053,7 @@
         </div>
         <button type="button" class="arq-link" onclick="arqComoPdf()">💡 Como guardar um email em PDF</button>
       </div>
-      <input type="search" id="arqPesquisa" class="notas-pesquisa" placeholder="🔍 Procurar no título, texto, pasta ou data…" oninput="renderizarArquivo()" style="margin-top:10px;" />
+      <input type="search" id="arqPesquisa" class="notas-pesquisa" placeholder="🔍 Procurar no Arquivo e nas ocorrências…" oninput="renderizarArquivo()" style="margin-top:10px;" />
       <div id="arqEspaco" class="arq-espaco"></div>
       <div id="arqLista"></div>
       <details class="arq-copia">
@@ -4150,6 +4161,7 @@
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 id="arqPastaTitulo" style="margin:0 0 10px 0; color:#1e3a8a;">➕ Nova pasta</h3>
       <input type="text" id="arqPastaNome" maxlength="80" placeholder="Nome da pasta" onkeydown="if(event.key==='Enter')arqPastaGuardar()" />
+      <div id="arqIcones" class="arq-icones" style="display:none;"></div>
       <div class="grid-2" style="gap:8px; margin-top:12px;">
         <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalArqPasta').classList.remove('open')">Cancelar</button>
         <button type="button" class="btn btn-success" onclick="arqPastaGuardar()">Guardar</button>
@@ -8203,6 +8215,10 @@
       'violencia domestica': ['violencia domestica', 'rvd', 'agressor', 'maus tratos', 'vd']
     };
     const ARQ_MAX_BUSCA = 4000;
+    // Caixas: agrupam as pastas (Emails, Documentos e as que o utilizador criar). "Ocorrências" é só uma vista do Histórico (não guarda cópias).
+    const ARQ_CAIXAS_PADRAO = [{ id: 'email', nome: 'Emails', ic: '✉️' }, { id: 'docs', nome: 'Documentos', ic: '📄' }];
+    const ARQ_ICONES = ['🗂️', '📚', '📅', '⚖️', '🚓', '📌', '🧾', '🏛️', '🚦', '📁'];
+    let arqCaixaAberta = null, arqOcoTitulo = null, arqPastaModo = 'pasta', arqIconeSel = '🗂️', arqCaixaRenomear = null;
     let arquivo = null, arqPastaAberta = null, arqEmEdicao = null, arqModo = 'texto', arqFicheiros = [], arqPastaManual = false, arqPastaRenomear = null;
 
     function arqNovosPermitidos() { try { return localStorage.getItem('sip_arq_novos') !== '0'; } catch (_) { return true; } }
@@ -8217,6 +8233,8 @@
       const v = await lerRascunhoKV('arqIndice');
       arquivo = (v && Array.isArray(v.docs)) ? v : { pastas: [...ARQ_PASTAS_PADRAO], docs: [] };
       if (!Array.isArray(arquivo.pastas)) arquivo.pastas = [...ARQ_PASTAS_PADRAO];
+      if (!Array.isArray(arquivo.caixas) || !arquivo.caixas.length) arquivo.caixas = JSON.parse(JSON.stringify(ARQ_CAIXAS_PADRAO));
+      if (!arquivo.pastaCaixa || typeof arquivo.pastaCaixa !== 'object') arquivo.pastaCaixa = {};
       return arquivo;
     }
     async function gravarArquivo() {
@@ -8288,10 +8306,41 @@
 
     function arqIcone(d) { return d.tipo === 'texto' ? '✉️' : d.tipo === 'pdf' ? '📄' : d.tipo === 'img' ? '🖼️' : '📎'; }
     function arqDataPT(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
+    function arqCaixa(id) { return (arquivo && arquivo.caixas.find(c => c.id === id)) || null; }
+    function arqCaixaDaPasta(p) { const id = arquivo.pastaCaixa[p]; return arqCaixa(id) ? id : 'email'; }
+    function arqCaminho(p) { const c = arqCaixa(arqCaixaDaPasta(p)); return `${c ? c.ic + ' ' + c.nome + ' › ' : ''}📁 ${p}`; }
+    // ----- Caixa Ocorrências: vista do Histórico (uma linha por ocorrência ou registo individual); desaparece quando o registo é apagado -----
+    function arqNomeReg(x) { return x.nome || x.animNome || x.matricula || 'Sem nome'; }
+    function arqOcorrencias() {
+      const ents = [], vistos = new Set();
+      (registos || []).forEach(r => {
+        if (!r || r.tipoRegisto === 'profissional') return;
+        if (r.grupoOcorrenciaId) {
+          if (vistos.has(r.grupoOcorrenciaId)) return; vistos.add(r.grupoOcorrenciaId);
+          const m = registos.filter(x => x.grupoOcorrenciaId === r.grupoOcorrenciaId);
+          const c = m.filter(x => x.tipoRegisto !== 'profissional'); const p = refCabecalho(r.grupoOcorrenciaId) || r;
+          ents.push({ g: r.grupoOcorrenciaId, id: p.id, p, m, nomes: c.map(arqNomeReg) });
+        } else ents.push({ g: null, id: r.id, p: r, m: [r], nomes: [arqNomeReg(r)] });
+      });
+      ents.forEach(e => { e.titulo = e.p.tituloOcorrencia || 'Sem título'; e.data = e.p.dataOcorrencia || e.p.dataISO || ''; });
+      return ents.sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.id || 0) - (a.id || 0));
+    }
+    function arqLinhaOco(e) {
+      const q = [e.data ? formatarDataPT(e.data) : '', e.p.horaOcorrencia || ''].filter(Boolean).join(' ');
+      const det = [e.p.nuipc ? 'NUIPC ' + e.p.nuipc : '', e.p.npp ? 'NPP ' + e.p.npp : '', e.p.localOcorrencia || ''].filter(Boolean).join(' · ');
+      return `<button type="button" class="arq-oco" onclick="arqAbrirOco('${e.g ? 'g:' + e.g : 'r:' + e.id}')"><b>${escaparHtml(e.titulo)}${q ? ' · ' + escaparHtml(q) : ''}</b>`
+        + `<small>${e.g ? '👥 ' : '👤 '}${escaparHtml(e.nomes.join(', '))}${e.nomes.length > 1 ? ` (${e.nomes.length})` : ''}</small>${det ? `<small>${escaparHtml(det)}</small>` : ''}</button>`;
+    }
+    function arqAbrirOco(k) {
+      if (k.startsWith('g:')) { const g = k.slice(2); if (registos.filter(x => x.grupoOcorrenciaId === g).length) abrirVerOcorrencia(g); return; }
+      inicioVerRegisto(Number(k.slice(2)));
+    }
+    function arqAbrirCaixa(id) { arqCaixaAberta = id; arqPastaAberta = null; arqOcoTitulo = null; renderizarArquivo(); window.scrollTo(0, 0); }
+    function arqAbrirTitulo(i) { const ts = [...new Set(arqOcorrencias().map(e => e.titulo))].sort((a, b) => a.localeCompare(b, 'pt')); arqOcoTitulo = ts[i] || null; renderizarArquivo(); window.scrollTo(0, 0); }
     function arqLinhaDoc(d, comPasta, palavras) {
       const marca = s => typeof marcarAjuda === 'function' ? marcarAjuda(escaparHtml(s), palavras || []) : escaparHtml(s);
       return `<div class="arq-doc" onclick="arqAbrir('${d.id}')"><span class="arq-doc-ic">${arqIcone(d)}</span><span class="arq-doc-t"><b>${marca(d.titulo || d.nome || 'Sem título')}</b>` +
-        `<small>${arqDataPT(d.data)}${comPasta ? ' · 📁 ' + escaparHtml(d.pasta) : ''}${d.tam ? ' · ' + formatarTamanho(d.tam) : ''}</small></span><span class="arq-doc-vai">›</span></div>`;
+        `<small>${arqDataPT(d.data)}${comPasta ? ' · ' + escaparHtml(arqCaminho(d.pasta)) : ''}${d.tam ? ' · ' + formatarTamanho(d.tam) : ''}</small></span><span class="arq-doc-vai">›</span></div>`;
     }
     async function renderizarArquivo() {
       const box = document.getElementById('arqLista'); if (!box) return;
@@ -8307,15 +8356,19 @@
       const palavras = termo.split(/\s+/).filter(w => w.length > 1);
       const ordenar = l => l.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.quando || 0) - (a.quando || 0));
       if (palavras.length) {
-        const r = ordenar(arquivo.docs.filter(d => palavras.every(w => normPesquisa([d.titulo, d.nome, d.pasta, d.notas, d.busca, arqDataPT(d.data)].join(' ')).includes(w))));
-        box.innerHTML = r.length ? `<div class="arq-st">${r.length} resultado(s)</div>` + r.slice(0, 200).map(d => arqLinhaDoc(d, true, palavras)).join('')
-          : `<div class="arq-vazio">Nada encontrado com "${escaparHtml(termo)}".</div>`;
+        const r = ordenar(arquivo.docs.filter(d => palavras.every(w => normPesquisa([d.titulo, d.nome, d.pasta, d.notas, d.busca, arqDataPT(d.data), (arqCaixa(arqCaixaDaPasta(d.pasta)) || {}).nome].join(' ')).includes(w))));
+        const oc = arqOcorrencias().filter(e => palavras.every(w => normPesquisa([e.titulo, e.p.nuipc, e.p.npp, e.p.localOcorrencia, e.data ? formatarDataPT(e.data) : '',
+          ...e.m.map(x => [arqNomeReg(x), x.numDoc, x.nif, x.matricula, x.animChip, x.entidade, x.qualidade].join(' '))].join(' ')).includes(w)));
+        box.innerHTML = (!r.length && !oc.length) ? `<div class="arq-vazio">Nada encontrado com "${escaparHtml(termo)}".</div>`
+          : `<div class="arq-res-sec">📁 No Arquivo (${r.length})</div>` + (r.length ? r.slice(0, 200).map(d => arqLinhaDoc(d, true, palavras)).join('') : '<div class="arq-vazio">Nenhum documento.</div>')
+            + `<div class="arq-res-sec">🗂️ Nas ocorrências (${oc.length})</div>` + (oc.length ? oc.slice(0, 60).map(arqLinhaOco).join('') : '<div class="arq-vazio">Nenhum registo.</div>');
         return;
       }
       if (arqPastaAberta && arquivo.pastas.includes(arqPastaAberta)) {
         const docs = ordenar(arquivo.docs.filter(d => d.pasta === arqPastaAberta));
-        let html = `<div class="arq-cab-pasta"><button type="button" class="btn btn-neutral btn-sm" onclick="arqAbrirPasta(null)">‹ Pastas</button><b>📁 ${escaparHtml(arqPastaAberta)}</b>` +
-          `<button type="button" class="arq-mini" onclick="arqPastaRenomearAbrir()" title="Mudar o nome">✏️</button><button type="button" class="arq-mini" onclick="arqPastaApagar()" title="Apagar pasta">🗑️</button></div>`;
+        const cx = arqCaixa(arqCaixaDaPasta(arqPastaAberta)) || {};
+        let html = `<div class="arq-cab-pasta"><button type="button" class="btn btn-neutral btn-sm" onclick="arqAbrirCaixa('${cx.id || 'email'}')">‹ ${escaparHtml(cx.nome || 'Caixa')}</button><b>📁 ${escaparHtml(arqPastaAberta)}</b>` +
+          `<button type="button" class="arq-mini" onclick="arqPastaMudarCaixa()" title="Mudar de caixa">↔️</button><button type="button" class="arq-mini" onclick="arqPastaRenomearAbrir()" title="Mudar o nome">✏️</button><button type="button" class="arq-mini" onclick="arqPastaApagar()" title="Apagar pasta">🗑️</button></div>`;
         if (!docs.length) html += '<div class="arq-vazio">Pasta vazia.</div>';
         let mes = '';
         docs.forEach(d => {
@@ -8327,12 +8380,42 @@
       }
       arqPastaAberta = null;
       const cont = {}; arquivo.docs.forEach(d => { cont[d.pasta] = (cont[d.pasta] || 0) + 1; });
+      const voltar = (txt, fn) => `<div class="arq-cab-pasta"><button type="button" class="btn btn-neutral btn-sm" onclick="${fn}">‹ ${escaparHtml(txt)}</button>`;
+      // Caixa Ocorrências: títulos → registos desse título por data
+      if (arqCaixaAberta === 'oco') {
+        const ents = arqOcorrencias();
+        if (arqOcoTitulo) {
+          const l = ents.filter(e => e.titulo === arqOcoTitulo);
+          let html = voltar('Ocorrências', "arqAbrirCaixa('oco')") + `<b>🗂️ ${escaparHtml(arqOcoTitulo)} (${l.length})</b></div>`, mes = '';
+          l.forEach(e => { const m = (e.data || '').slice(0, 7); if (m !== mes) { mes = m; const [a, mm] = m.split('-'); html += `<div class="arq-st">${m ? new Date(Number(a), Number(mm) - 1, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }) : 'Sem data'}</div>`; } html += arqLinhaOco(e); });
+          box.innerHTML = l.length ? html : html + '<div class="arq-vazio">Já não há registos com este título.</div>'; return;
+        }
+        const ts = [...new Set(ents.map(e => e.titulo))].sort((a, b) => a.localeCompare(b, 'pt'));
+        box.innerHTML = voltar('Caixas', 'arqAbrirCaixa(null)') + `<b>🗂️ Ocorrências</b></div>`
+          + `<div class="arq-nota" style="margin:4px 0 8px;">Os registos do Histórico, arrumados por título e data. Não são cópias: quando um registo é apagado no Histórico, sai também daqui.</div>`
+          + (ts.length ? `<div class="arq-pastas">${ts.map((t, i) => `<button type="button" class="arq-pasta" onclick="arqAbrirTitulo(${i})"><span>🗂️ ${escaparHtml(t)}</span><small>${ents.filter(e => e.titulo === t).length}</small></button>`).join('')}</div>` : '<div class="arq-vazio">Ainda não há registos no Histórico.</div>');
+        return;
+      }
+      // Uma caixa aberta: as pastas dessa caixa
+      const cxA = arqCaixaAberta && arqCaixa(arqCaixaAberta);
+      if (cxA) {
+        const ps = arquivo.pastas.map((p, i) => [p, i]).filter(([p]) => arqCaixaDaPasta(p) === cxA.id);
+        const propria = !ARQ_CAIXAS_PADRAO.some(c => c.id === cxA.id);
+        box.innerHTML = voltar('Caixas', 'arqAbrirCaixa(null)') + `<b>${cxA.ic} ${escaparHtml(cxA.nome)}</b>`
+          + (propria ? `<button type="button" class="arq-mini" onclick="arqCaixaRenomearAbrir()" title="Mudar o nome">✏️</button><button type="button" class="arq-mini" onclick="arqCaixaApagar()" title="Apagar caixa">🗑️</button>` : '') + '</div>'
+          + (ps.length ? `<div class="arq-pastas">${ps.map(([p, i]) => `<button type="button" class="arq-pasta ${cont[p] ? '' : 'vazia'}" onclick="arqAbrirPasta(${i})"><span>📁 ${escaparHtml(p)}</span><small>${cont[p] || 0}</small></button>`).join('')}</div>` : '<div class="arq-vazio">Ainda não há pastas nesta caixa.</div>')
+          + `<button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="arqPastaNovaAbrir()">➕ Nova pasta</button>`;
+        return;
+      }
+      arqCaixaAberta = null;
       const recentes = ordenar(arquivo.docs).slice(0, 3);
       let html = '';
       if (recentes.length) html += '<div class="arq-st">Últimos guardados</div>' + recentes.map(d => arqLinhaDoc(d, true)).join('');
-      html += `<div class="arq-st" style="margin-top:12px;">Pastas</div><div class="arq-pastas">` +
-        arquivo.pastas.map((p, i) => `<button type="button" class="arq-pasta ${cont[p] ? '' : 'vazia'}" onclick="arqAbrirPasta(${i})"><span>📁 ${escaparHtml(p)}</span><small>${cont[p] || 0}</small></button>`).join('') +
-        `</div><button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="arqPastaNovaAbrir()">➕ Nova pasta</button>`;
+      const nDocs = id => arquivo.docs.filter(d => arqCaixaDaPasta(d.pasta) === id).length, nPastas = id => arquivo.pastas.filter(p => arqCaixaDaPasta(p) === id).length;
+      html += `<div class="arq-st" style="margin-top:12px;">Caixas</div><div class="arq-caixas">`
+        + arquivo.caixas.map(c => `<button type="button" class="arq-caixa" onclick="arqAbrirCaixa('${c.id}')"><span class="ic">${c.ic}</span><b>${escaparHtml(c.nome)}</b><small>${nPastas(c.id)} pasta(s) · ${nDocs(c.id)} doc.</small></button>`).join('')
+        + `<button type="button" class="arq-caixa oco" onclick="arqAbrirCaixa('oco')"><span class="ic">🗂️</span><b>Ocorrências</b><small>${arqOcorrencias().length} no Histórico</small></button>`
+        + `<button type="button" class="arq-caixa nova" onclick="arqCaixaNovaAbrir()"><span class="ic">➕</span><b>Nova caixa</b></button></div>`;
       box.innerHTML = html;
     }
     function arqAbrirPasta(i) { arqPastaAberta = i === null ? null : arquivo.pastas[i]; renderizarArquivo(); window.scrollTo(0, 0); }
@@ -8350,7 +8433,8 @@
     }
     function arqPreencherModal(d, texto) {
       const sel = document.getElementById('arqPasta');
-      sel.innerHTML = '<option value="">— Escolha a pasta —</option>' + arquivo.pastas.map(p => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join('');
+      sel.innerHTML = '<option value="">— Escolha a pasta —</option>' + arquivo.caixas.map(c => { const ps = arquivo.pastas.filter(p => arqCaixaDaPasta(p) === c.id);
+        return ps.length ? `<optgroup label="${escaparHtml(c.ic + ' ' + c.nome)}">${ps.map(p => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join('')}</optgroup>` : ''; }).join('');
       sel.value = d.pasta || '';
       document.getElementById('arqTitulo').value = d.titulo || '';
       document.getElementById('arqData').value = d.data || obterDataHojeISO();
@@ -8503,19 +8587,48 @@
     }
 
     // ---------- Pastas ----------
-    function arqPastaNovaAbrir() { arqPastaRenomear = null; document.getElementById('arqPastaTitulo').textContent = '➕ Nova pasta'; document.getElementById('arqPastaNome').value = ''; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
-    function arqPastaRenomearAbrir() { arqPastaRenomear = arqPastaAberta; document.getElementById('arqPastaTitulo').textContent = '✏️ Mudar o nome da pasta'; document.getElementById('arqPastaNome').value = arqPastaAberta; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
+    function arqModalPastaModo(modo) {
+      arqPastaModo = modo;
+      const ic = document.getElementById('arqIcones'); ic.style.display = modo === 'caixa' ? '' : 'none';
+      document.getElementById('arqPastaNome').placeholder = modo === 'caixa' ? 'Nome da caixa (ex: Legislação, Escalas, Modelos)' : 'Nome da pasta';
+      if (modo === 'caixa') ic.innerHTML = ARQ_ICONES.map(x => `<button type="button" class="${x === arqIconeSel ? 'sel' : ''}" onclick="arqIconeSel='${x}'; arqModalPastaModo('caixa')">${x}</button>`).join('');
+    }
+    function arqCaixaNovaAbrir() { arqCaixaRenomear = null; arqIconeSel = '🗂️'; arqModalPastaModo('caixa'); document.getElementById('arqPastaTitulo').textContent = '➕ Nova caixa'; document.getElementById('arqPastaNome').value = ''; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
+    function arqCaixaRenomearAbrir() { const c = arqCaixa(arqCaixaAberta); if (!c) return; arqCaixaRenomear = c.id; arqIconeSel = c.ic; arqModalPastaModo('caixa'); document.getElementById('arqPastaTitulo').textContent = '✏️ Mudar a caixa'; document.getElementById('arqPastaNome').value = c.nome; document.getElementById('modalArqPasta').classList.add('open'); }
+    function arqCaixaApagar() {
+      const c = arqCaixa(arqCaixaAberta); if (!c || ARQ_CAIXAS_PADRAO.some(x => x.id === c.id)) return;
+      const n = arquivo.pastas.filter(p => arqCaixaDaPasta(p) === c.id).length;
+      if (n) { mostrarToast(`A caixa tem ${n} pasta(s). Mude-as de caixa ou apague-as primeiro.`, 4000); return; }
+      abrirModalConfirmar('Apagar caixa', `Apagar a caixa "${c.nome}"? Está vazia.`, 'Apagar', async () => { arquivo.caixas = arquivo.caixas.filter(x => x.id !== c.id); arqCaixaAberta = null; await gravarArquivo(); renderizarArquivo(); });
+    }
+    function arqPastaMudarCaixa() {
+      const p = arqPastaAberta; if (!p) return; const atual = arqCaixaDaPasta(p);
+      mostrarAvisoCentral('↔️', 'Mudar de caixa', [`Para que caixa vai a pasta "${p}"?`], { tipo: 'info', botoes: arquivo.caixas.filter(c => c.id !== atual).map(c => ({ txt: `${c.ic} ${c.nome}`, cls: 'btn-primary', fn: async () => {
+        arquivo.pastaCaixa[p] = c.id; await gravarArquivo(); renderizarArquivo(); mostrarToast(`Pasta passou para ${c.nome}.`); } })).concat([{ txt: 'Cancelar', cls: 'btn-neutral', fn: () => {} }]) });
+    }
+    function arqPastaNovaAbrir() { arqModalPastaModo('pasta'); arqPastaRenomear = null; document.getElementById('arqPastaTitulo').textContent = '➕ Nova pasta'; document.getElementById('arqPastaNome').value = ''; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
+    function arqPastaRenomearAbrir() { arqModalPastaModo('pasta'); arqPastaRenomear = arqPastaAberta; document.getElementById('arqPastaTitulo').textContent = '✏️ Mudar o nome da pasta'; document.getElementById('arqPastaNome').value = arqPastaAberta; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
     async function arqPastaGuardar() {
+      if (arqPastaModo === 'caixa') {
+        const nomeC = document.getElementById('arqPastaNome').value.trim().replace(/\s+/g, ' ');
+        if (!nomeC) { mostrarToast('Escreva o nome da caixa.'); return; }
+        if (/^ocorr[eê]ncias$/i.test(nomeC) || arquivo.caixas.some(c => c.nome.toLowerCase() === nomeC.toLowerCase() && c.id !== arqCaixaRenomear)) { mostrarToast('Já existe uma caixa com esse nome.'); return; }
+        if (arqCaixaRenomear) { const c = arqCaixa(arqCaixaRenomear); if (c) { c.nome = nomeC; c.ic = arqIconeSel; } }
+        else { const id = 'c' + Date.now().toString(36); arquivo.caixas.push({ id, nome: nomeC, ic: arqIconeSel }); arqCaixaAberta = id; }
+        await gravarArquivo(); document.getElementById('modalArqPasta').classList.remove('open'); renderizarArquivo(); return;
+      }
       const nome = document.getElementById('arqPastaNome').value.trim().replace(/\s+/g, ' ');
       if (!nome) { mostrarToast('Escreva o nome da pasta.'); return; }
       if (arquivo.pastas.some(p => p.toLowerCase() === nome.toLowerCase() && p !== arqPastaRenomear)) { mostrarToast('Já existe uma pasta com esse nome.'); return; }
       if (arqPastaRenomear) {
         arquivo.pastas = arquivo.pastas.map(p => p === arqPastaRenomear ? nome : p);
         arquivo.docs.forEach(d => { if (d.pasta === arqPastaRenomear) d.pasta = nome; });
+        if (arquivo.pastaCaixa[arqPastaRenomear]) { arquivo.pastaCaixa[nome] = arquivo.pastaCaixa[arqPastaRenomear]; delete arquivo.pastaCaixa[arqPastaRenomear]; }
         arqPastaAberta = nome;
       } else {
         arquivo.pastas.push(nome);
         arquivo.pastas.sort((a, b) => a.localeCompare(b, 'pt'));
+        arquivo.pastaCaixa[nome] = (arqCaixaAberta && arqCaixa(arqCaixaAberta)) ? arqCaixaAberta : (document.getElementById('modalArq').classList.contains('open') && arqModo === 'ficheiro' ? 'docs' : 'email');
         if (document.getElementById('modalArq').classList.contains('open')) { const sel = document.getElementById('arqPasta'); sel.add(new Option(nome, nome)); sel.value = nome; arqPastaManual = true; }
       }
       await gravarArquivo();
@@ -8527,7 +8640,7 @@
       const n = arquivo.docs.filter(d => d.pasta === p).length;
       if (n) { mostrarToast(`A pasta tem ${n} documento(s). Mude-os de pasta ou apague-os primeiro.`, 4000); return; }
       abrirModalConfirmar('Apagar pasta', `Apagar a pasta "${p}"? Está vazia.`, 'Apagar', async () => {
-        arquivo.pastas = arquivo.pastas.filter(x => x !== p); arqPastaAberta = null; await gravarArquivo(); renderizarArquivo();
+        arquivo.pastas = arquivo.pastas.filter(x => x !== p); delete arquivo.pastaCaixa[p]; arqPastaAberta = null; await gravarArquivo(); renderizarArquivo();
       });
     }
 
@@ -8540,7 +8653,7 @@
       try {
         const docs = [];
         for (const d of arquivo.docs) { const b = await arqLerBytes(d.id); if (b) docs.push({ ...d, b64: bytesB64(b) }); }
-        const dados = { sipArquivo: 1, versao: 1, exportadoEm: new Date().toISOString(), pastas: arquivo.pastas, docs };
+        const dados = { sipArquivo: 1, versao: 1, exportadoEm: new Date().toISOString(), pastas: arquivo.pastas, caixas: arquivo.caixas, pastaCaixa: arquivo.pastaCaixa, docs };
         let conteudo = dados, protegido = false;
         if (cofreAtivo()) { conteudo = await protegerBackup(dados); protegido = !!conteudo; if (!conteudo) { mostrarToast('Não foi possível proteger a cópia. Saia e volte a entrar com a palavra-passe.', 4500); return; } }
         const blob = new Blob([JSON.stringify(conteudo)], { type: 'application/json' });
@@ -8554,6 +8667,8 @@
       abrirModalConfirmar('Importar Arquivo', `A cópia tem ${obj.docs.length} documento(s); ${novos.length} ainda não estão neste telemóvel. Juntar ao Arquivo? (Não apaga nada do que já tem.)`, 'Importar', async () => {
         for (const d of novos) { const { b64, ...meta } = d; await arqGravarBytes(d.id, b64Bytes(b64 || '')); arquivo.docs.push(meta); if (!arquivo.pastas.includes(d.pasta)) arquivo.pastas.push(d.pasta); }
         (obj.pastas || []).forEach(p => { if (!arquivo.pastas.includes(p)) arquivo.pastas.push(p); });
+        (obj.caixas || []).forEach(c => { if (c && c.id && !arquivo.caixas.some(x => x.id === c.id)) arquivo.caixas.push(c); });
+        Object.entries(obj.pastaCaixa || {}).forEach(([p, c]) => { if (!(p in arquivo.pastaCaixa) && (arqCaixa(c) || c === 'docs' || c === 'email')) arquivo.pastaCaixa[p] = c; });
         await gravarArquivo(); mostrarToast(`✅ ${novos.length} documento(s) importado(s).`); arqPastaAberta = null; renderizarArquivo();
       });
     }
@@ -8628,6 +8743,7 @@
       { p: 'O ASF preenche a apólice sozinho?', r: 'Sim. No quadro da Viatura toque em <b>ASF</b> (copia a matrícula e abre o site). Copie lá o número da apólice e volte à app: fica preenchida e aparece "✅ Apólice … preenchida". Os zeros à esquerda saem sozinhos. No iPhone pode ter de colar à mão.' },
       { p: 'Não vejo uma opção que o administrador ligou.', r: 'As regras do administrador chegam quando abre a app <b>com internet</b>. Feche e volte a abrir a app.' },
       { p: 'A app voltou a pedir para aceitar os Termos.', r: 'Saiu uma versão nova dos Termos. Leia e aceite. Pode relê-los em ☰ Mais → ⚖️ Termos e avisos legais.' },
+      { p: 'Como está organizado o Arquivo (caixas)?', r: 'O Arquivo tem <b>caixas</b>: <b>✉️ Emails</b> (as pastas de emails), <b>📄 Documentos</b> e <b>🗂️ Ocorrências</b>. Pode criar mais em <b>➕ Nova caixa</b> (nome e ícone). Dentro de cada caixa há pastas; uma pasta pode mudar de caixa no botão ↔️. A caixa <b>Ocorrências</b> não guarda cópias: mostra os registos do Histórico arrumados por título e por mês, e quando um registo é apagado no Histórico sai também daí. A barra de pesquisa procura nos documentos do Arquivo e nas ocorrências, com os resultados separados.' },
       { p: 'Como guardo um email no Arquivo?', r: '☰ Mais → <b>🗄️ Arquivo</b>. Para emails de texto: no email Selecionar tudo → Copiar e aqui <b>📋 Colar texto / email</b>: o assunto passa a título e a pasta é sugerida pelo assunto (pode mudar). Para PDF: no email Imprimir → Guardar como PDF e aqui <b>📥 Importar ficheiro</b>. O botão "💡 Como guardar um email em PDF" explica passo a passo.' },
       { p: 'Como envio um email ou PDF diretamente para o Arquivo (Android)?', r: 'No email, num anexo ou nas Transferências toque em <b>Partilhar → SIP</b>: a app abre o Arquivo já com o texto ou o ficheiro e sugere a pasta; confirme e toque em Guardar. Se o SIP não aparecer na lista de partilha, remova a app do ecrã inicial e instale-a de novo (uma vez). No iPhone não existe esta opção: use Importar ficheiro ou Colar texto.' },
       { p: 'O Arquivo entra no backup?', r: 'Não, tem a sua própria cópia (pode ficar grande): Arquivo → <b>💾 Cópia do Arquivo → Exportar</b>. Se os registos estiverem protegidos, a cópia também fica. Importar junta e não apaga nada.' },
@@ -10250,6 +10366,8 @@
       const aba = abaAtual();
       if (aba === 'fichas' && typeof fichaTipoAberto !== 'undefined' && fichaTipoAberto) { voltarFichasInicio(); return true; }
       if (aba === 'arquivo' && arqPastaAberta) { arqAbrirPasta(null); return true; }
+      if (aba === 'arquivo' && arqCaixaAberta === 'oco' && arqOcoTitulo) { arqAbrirCaixa('oco'); return true; }
+      if (aba === 'arquivo' && arqCaixaAberta) { arqAbrirCaixa(null); return true; }
       if (aba === 'arquivo' && (document.getElementById('arqPesquisa') || {}).value) { document.getElementById('arqPesquisa').value = ''; renderizarArquivo(); return true; }
       while (navPilha.length) {
         const e = navPilha.pop();
@@ -28335,7 +28453,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 261;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 262;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
