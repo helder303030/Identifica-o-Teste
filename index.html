@@ -9376,7 +9376,11 @@
       document.getElementById('confirmarTexto').textContent = texto;
       document.getElementById('btnConfirmarAcao').textContent = labelBotao || 'Confirmar';
       acaoConfirmarPendente = callback;
-      document.getElementById('modalConfirmar').classList.add('open');
+      const mc = document.getElementById('modalConfirmar');
+      // Fica sempre por cima da janela que estiver aberta (ex.: Dados da ocorrência)
+      let topo = 7500; document.querySelectorAll('.modal-bg.open').forEach(m => { if (m !== mc) topo = Math.max(topo, (parseInt(getComputedStyle(m).zIndex, 10) || 0) + 10); });
+      mc.style.zIndex = String(Math.min(topo, 98900));
+      mc.classList.add('open');
     }
 
     function fecharModalConfirmar() {
@@ -28455,7 +28459,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 263;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 264;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
