@@ -17,7 +17,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Esqueci-me da palavra-passe:** no ecrã de entrada, "Esqueci-me da palavra-passe / não consigo entrar" (envia email ao administrador).
 
 ### Termos de Utilização
-- Aparecem ao abrir a app sempre que há uma versão nova (atual: 1.1). É preciso aceitar uma vez por versão.
+- Aparecem ao abrir a app sempre que há uma versão nova (atual: 1.2 — ponto 7 com o modo só preencher por defeito e a recomendação de o usar quando não for preciso guardar). É preciso aceitar uma vez por versão.
 - "Não aceito" permite sair da conta.
 - Para reler: ☰ Mais → ⚖️ Termos e avisos legais.
 
