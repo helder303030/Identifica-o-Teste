@@ -5312,7 +5312,7 @@
     };
 
     const TITULOS_OCORRENCIA_PADRAO = [
-      "Furto", "Roubo", "Abertura de Porta", "Abertura de Porta com Socorros", "Danos",
+      "Furto", "Roubo", "Abertura de Porta", "Abertura de Porta com Socorro", "Danos",
       "Violência Doméstica", "Agressões", "Participação circunstancial dos Factos", "Alarme",
       "Incêndio", "Mordedura de Canídeo", "Contraordenação", "Desentendimentos",
       "Desentendimentos Familiares", "Discussão", "Trânsito", "Acidente de Viação", "Acidente de Trabalho", "Burla", "Resistência e Coação",
@@ -7511,6 +7511,8 @@
     if (!cfg.cabecalho || typeof cfg.cabecalho !== 'object') {
       cfg.cabecalho = { instituicao: '', divEsquadra: '', agenteMat: '' };
     }
+    // "Abertura de Porta com Socorros" passou a "… com Socorro"
+    if (Array.isArray(cfg.titulos)) cfg.titulos = [...new Set(cfg.titulos.map(t => t === 'Abertura de Porta com Socorros' ? 'Abertura de Porta com Socorro' : t))];
     cfg.titulos = fundirListaPadrao(cfg.titulos, TITULOS_OCORRENCIA_PADRAO);
     cfg.situacoes = fundirListaPadrao(cfg.situacoes, SITUACOES_PROF_PADRAO);
     cfg.habilitacoes = fundirListaPadrao(cfg.habilitacoes, HABILITACOES_PADRAO);
@@ -17255,7 +17257,10 @@
       bAct.textContent = !total ? '🏗️ Preencher Comunicação ACT' : feitos === total ? `🏗️ Comunicação ACT ✓${total > 1 ? ` (${total})` : ''}` : `🏗️ Preencher Comunicação ACT${total > 1 ? ` (${feitos}/${total} feitas)` : ''}`;
       const bProf = document.getElementById('btnAssocProf'), bEmp = document.getElementById('btnAssocEmp');
       if (bProf) {
-        bProf.classList.toggle('assoc-piscar', at && !doGrupo.some(x => x.tipoRegisto === 'profissional'));
+        // Acidente de trabalho ou abertura de porta com socorro: vai sempre um meio de socorro
+        const precisaMeio = at || normTxtAct(tituloAtualRegisto()).includes('abertura de porta com socorro');
+        const grupoMeio = precisaMeio && grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao) : [];
+        bProf.classList.toggle('assoc-piscar', precisaMeio && !grupoMeio.some(x => x.tipoRegisto === 'profissional'));
       }
       if (bEmp) bEmp.classList.toggle('assoc-piscar', at && !doGrupo.some(x => x.tipoInterveniente === 'entidade') && tipoIntervenienteAtual !== 'entidade');
     }
@@ -26011,7 +26016,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 210;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 211;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
