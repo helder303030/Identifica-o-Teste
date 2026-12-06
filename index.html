@@ -17242,6 +17242,7 @@
 
     // ---- botões do Registo ----
     function tituloAtualRegisto() { return lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'); }
+    const TITULOS_COM_MEIO = ['abertura de porta com socorro', 'conducao ao hospital', 'incendio', 'suicidio', 'homicidio'];
     function atualizarBotoesAct() {
       const bAct = document.getElementById('btnActForm');
       if (!bAct) return;
@@ -17258,8 +17259,9 @@
       bAct.textContent = !total ? '🏗️ Preencher Comunicação ACT' : feitos === total ? `🏗️ Comunicação ACT ✓${total > 1 ? ` (${total})` : ''}` : `🏗️ Preencher Comunicação ACT${total > 1 ? ` (${feitos}/${total} feitas)` : ''}`;
       const bProf = document.getElementById('btnAssocProf'), bEmp = document.getElementById('btnAssocEmp');
       if (bProf) {
-        // Acidente de trabalho ou abertura de porta com socorro: vai sempre um meio de socorro
-        const precisaMeio = at || normTxtAct(tituloAtualRegisto()).includes('abertura de porta com socorro');
+        // Títulos em que vai sempre um meio de socorro: o botão 🚑 Meio pisca até haver um associado
+        const tn = normTxtAct(tituloAtualRegisto());
+        const precisaMeio = at || TITULOS_COM_MEIO.some(x => tn.includes(x));
         const grupoMeio = precisaMeio && grupo ? registos.filter(x => x.grupoOcorrenciaId === grupo && x.id !== idEmEdicao) : [];
         bProf.classList.toggle('assoc-piscar', precisaMeio && !grupoMeio.some(x => x.tipoRegisto === 'profissional'));
       }
@@ -26017,7 +26019,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 212;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 213;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

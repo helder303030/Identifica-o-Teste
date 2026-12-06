@@ -48,7 +48,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 ### Registo
 - **Título da Ocorrência e Qualidade:** obrigatórios por defeito (marcados com *). Sem eles não grava; o botão "Ir para o campo" leva lá.
 - **Tipo de interveniente:** Pessoa · Empresa · Veículo · Animal (botões no topo).
-- **Associar outro interveniente:** grelha Pessoa · Empresa · Veículo · 🚑 Meio · Animal, para juntar vários na mesma ocorrência. "Meio" = meio de socorro (bombeiros / INEM / médicos), abre o separador Meios; em Acidente de trabalho e em Abertura de Porta com Socorro pisca até haver um meio associado.
+- **Associar outro interveniente:** grelha Pessoa · Empresa · Veículo · 🚑 Meio · Animal, para juntar vários na mesma ocorrência. "Meio" = meio de socorro (bombeiros / INEM / médicos), abre o separador Meios; pisca até haver um meio associado nos títulos: Acidente de Trabalho, Abertura de Porta com Socorro, Condução ao Hospital / Morgue, Incêndio, Suicídio, Tentativa de Suicídio, Homicídio (lista TITULOS_COM_MEIO).
 - **Veículo vs. Viatura do Interveniente:**
   - *Veículo* (interveniente): o próprio veículo é o objeto da ocorrência (ex.: furtado, abandonado, danificado).
   - *🚗 Viatura do Interveniente*: viatura de que a pessoa é proprietária / que conduz. Em modo Empresa: viatura da empresa (ex.: carrinha de serviço).
