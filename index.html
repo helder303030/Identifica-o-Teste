@@ -8216,8 +8216,9 @@
     };
     const ARQ_MAX_BUSCA = 4000;
     // Caixas: agrupam as pastas (Emails, Documentos e as que o utilizador criar). "Ocorrências" é só uma vista do Histórico (não guarda cópias).
-    const ARQ_CAIXAS_PADRAO = [{ id: 'email', nome: 'Emails', ic: '✉️' }, { id: 'docs', nome: 'Documentos', ic: '📄' }];
-    const ARQ_ICONES = ['🗂️', '📚', '📅', '⚖️', '🚓', '📌', '🧾', '🏛️', '🚦', '📁'];
+    const ARQ_CAIXAS_PADRAO = [{ id: 'email', nome: 'Emails', ic: '✉️' }, { id: 'docs', nome: 'Documentos', ic: '📄' }, { id: 'modelos', nome: 'Modelos, formulários e notificações', ic: '📝' }];
+    const ARQ_PASTA_CAIXA_PADRAO = { 'Modelos de comunicação': 'modelos' };
+    const ARQ_ICONES = ['🗂️', '📝', '📚', '📅', '⚖️', '🚓', '📌', '🧾', '🏛️', '🚦', '📁'];
     let arqCaixaAberta = null, arqOcoTitulo = null, arqPastaModo = 'pasta', arqIconeSel = '🗂️', arqCaixaRenomear = null;
     let arquivo = null, arqPastaAberta = null, arqEmEdicao = null, arqModo = 'texto', arqFicheiros = [], arqPastaManual = false, arqPastaRenomear = null;
 
@@ -8234,6 +8235,7 @@
       arquivo = (v && Array.isArray(v.docs)) ? v : { pastas: [...ARQ_PASTAS_PADRAO], docs: [] };
       if (!Array.isArray(arquivo.pastas)) arquivo.pastas = [...ARQ_PASTAS_PADRAO];
       if (!Array.isArray(arquivo.caixas) || !arquivo.caixas.length) arquivo.caixas = JSON.parse(JSON.stringify(ARQ_CAIXAS_PADRAO));
+      ARQ_CAIXAS_PADRAO.forEach((c, i) => { if (!arquivo.caixas.some(x => x.id === c.id)) arquivo.caixas.splice(Math.min(i, arquivo.caixas.length), 0, { ...c }); });
       if (!arquivo.pastaCaixa || typeof arquivo.pastaCaixa !== 'object') arquivo.pastaCaixa = {};
       return arquivo;
     }
@@ -8307,7 +8309,7 @@
     function arqIcone(d) { return d.tipo === 'texto' ? '✉️' : d.tipo === 'pdf' ? '📄' : d.tipo === 'img' ? '🖼️' : '📎'; }
     function arqDataPT(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
     function arqCaixa(id) { return (arquivo && arquivo.caixas.find(c => c.id === id)) || null; }
-    function arqCaixaDaPasta(p) { const id = arquivo.pastaCaixa[p]; return arqCaixa(id) ? id : 'email'; }
+    function arqCaixaDaPasta(p) { const id = arquivo.pastaCaixa[p] || ARQ_PASTA_CAIXA_PADRAO[p]; return arqCaixa(id) ? id : 'email'; }
     function arqCaminho(p) { const c = arqCaixa(arqCaixaDaPasta(p)); return `${c ? c.ic + ' ' + c.nome + ' › ' : ''}📁 ${p}`; }
     // ----- Caixa Ocorrências: vista do Histórico (uma linha por ocorrência ou registo individual); desaparece quando o registo é apagado -----
     function arqNomeReg(x) { return x.nome || x.animNome || x.matricula || 'Sem nome'; }
@@ -8743,7 +8745,7 @@
       { p: 'O ASF preenche a apólice sozinho?', r: 'Sim. No quadro da Viatura toque em <b>ASF</b> (copia a matrícula e abre o site). Copie lá o número da apólice e volte à app: fica preenchida e aparece "✅ Apólice … preenchida". Os zeros à esquerda saem sozinhos. No iPhone pode ter de colar à mão.' },
       { p: 'Não vejo uma opção que o administrador ligou.', r: 'As regras do administrador chegam quando abre a app <b>com internet</b>. Feche e volte a abrir a app.' },
       { p: 'A app voltou a pedir para aceitar os Termos.', r: 'Saiu uma versão nova dos Termos. Leia e aceite. Pode relê-los em ☰ Mais → ⚖️ Termos e avisos legais.' },
-      { p: 'Como está organizado o Arquivo (caixas)?', r: 'O Arquivo tem <b>caixas</b>: <b>✉️ Emails</b> (as pastas de emails), <b>📄 Documentos</b> e <b>🗂️ Ocorrências</b>. Pode criar mais em <b>➕ Nova caixa</b> (nome e ícone). Dentro de cada caixa há pastas; uma pasta pode mudar de caixa no botão ↔️. A caixa <b>Ocorrências</b> não guarda cópias: mostra os registos do Histórico arrumados por título e por mês, e quando um registo é apagado no Histórico sai também daí. A barra de pesquisa procura nos documentos do Arquivo e nas ocorrências, com os resultados separados.' },
+      { p: 'Como está organizado o Arquivo (caixas)?', r: 'O Arquivo tem <b>caixas</b>: <b>✉️ Emails</b> (as pastas de emails), <b>📄 Documentos</b>, <b>📝 Modelos, formulários e notificações</b> e <b>🗂️ Ocorrências</b>. Pode criar mais em <b>➕ Nova caixa</b> (nome e ícone). Dentro de cada caixa há pastas; uma pasta pode mudar de caixa no botão ↔️. A caixa <b>Ocorrências</b> não guarda cópias: mostra os registos do Histórico arrumados por título e por mês, e quando um registo é apagado no Histórico sai também daí. A barra de pesquisa procura nos documentos do Arquivo e nas ocorrências, com os resultados separados.' },
       { p: 'Como guardo um email no Arquivo?', r: '☰ Mais → <b>🗄️ Arquivo</b>. Para emails de texto: no email Selecionar tudo → Copiar e aqui <b>📋 Colar texto / email</b>: o assunto passa a título e a pasta é sugerida pelo assunto (pode mudar). Para PDF: no email Imprimir → Guardar como PDF e aqui <b>📥 Importar ficheiro</b>. O botão "💡 Como guardar um email em PDF" explica passo a passo.' },
       { p: 'Como envio um email ou PDF diretamente para o Arquivo (Android)?', r: 'No email, num anexo ou nas Transferências toque em <b>Partilhar → SIP</b>: a app abre o Arquivo já com o texto ou o ficheiro e sugere a pasta; confirme e toque em Guardar. Se o SIP não aparecer na lista de partilha, remova a app do ecrã inicial e instale-a de novo (uma vez). No iPhone não existe esta opção: use Importar ficheiro ou Colar texto.' },
       { p: 'O Arquivo entra no backup?', r: 'Não, tem a sua própria cópia (pode ficar grande): Arquivo → <b>💾 Cópia do Arquivo → Exportar</b>. Se os registos estiverem protegidos, a cópia também fica. Importar junta e não apaga nada.' },
@@ -28453,7 +28455,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 262;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 263;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
