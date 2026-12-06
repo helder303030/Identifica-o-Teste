@@ -17039,10 +17039,11 @@
     var actPendente = null, actAlvo = null, profVindoDoRegisto = null, ultimoAvisoAT = '';
     const QUALIDADES_ACT = ['Vítima', 'Lesado/Ofendido'];
     function normTxtAct(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-    function eAcidenteTrabalho(t) { return normTxtAct(t).includes('acidente de trabalho'); }
+    // Só "Acidente de Trabalho" (ou um título que seja só "Acidente"). Acidente de viação nunca conta para a ACT.
+    function eAcidenteTrabalho(t) { const n = normTxtAct(t); return n.includes('acidente de trabalho') || n === 'acidente'; }
     function elegivelAct(x) {
-      // Título com "acidente de trabalho" ou "acidente" + Vítima ou Lesado/Ofendido
-      return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ACT.includes(x.qualidade) && normTxtAct(x.tituloOcorrencia).includes('acidente');
+      // Título de acidente de trabalho + Vítima ou Lesado/Ofendido
+      return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ACT.includes(x.qualidade) && eAcidenteTrabalho(x.tituloOcorrencia);
     }
     function temAct(x) { return !!(x && x.act && x.act.atualizado); }
     function actEmFalta(d) {
@@ -26016,7 +26017,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 211;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 212;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
