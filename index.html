@@ -10359,6 +10359,7 @@
       const it = fichasSoltas.find(x => x.id === id); if (!it) return;
       if (it.tipo === 'rvd') abrirRvd({ tipo: 'solta', soltaId: id, dados: it.dados });
       else if (it.tipo === 'act') abrirModalAct({ tipo: 'solta', soltaId: id, dados: it.dados });
+      else if (FORMULARIOS[it.tipo]) verFicha(id, it.tipo);
     }
     function atualizarFichasSeVisivel() {
       const p = document.getElementById('panelFichas');
@@ -10392,6 +10393,12 @@
           if (!Array.isArray(r.lte) || !r.lte.length) return;
           itens.push({ quando: r.id, nome: r.nome || '(sem nome)', sub: [proc(r), r.tituloOcorrencia].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: false,
             procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte'), ver: () => verFicha(r.id, 'lte') });
+        });
+        await carregarFichasSoltas();
+        fichasSoltas.filter(x => x.tipo === 'lte').forEach(x => {
+          const a = x.dados || {};
+          itens.push({ quando: x.atualizadoEm, nome: a.nome || '(sem nome)', sub: [proc(a), a.tituloOcorrencia, 'à parte, sem ocorrência'].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: true,
+            procura: [a.nome, a.nuipc, a.npp].join(' '), abrir: () => verFicha(x.id, 'lte'), ver: () => verFicha(x.id, 'lte') });
         });
       } else if (t === 'folha') {
         await carregarFolhas();
@@ -14566,8 +14573,68 @@
       if (!grupoOcorrenciaAtual) return [];
       return registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && x.id !== idEmEdicao);
     }
+    // Ocorrências "correspondentes": VD com VD, acidente de trabalho com acidente de trabalho; as outras, só o mesmo título
+    function categoriaTitulo(t) {
+      const n = normPesquisa(t || '').replace(/\s+/g, ' ').trim(); if (!n) return '';
+      if (/domestic/.test(n)) return 'vd';
+      try { if (eAcidenteTrabalho(t)) return 'act'; } catch (_) {}
+      return n;
+    }
+    function titulosCorrespondem(a, b) { const ca = categoriaTitulo(a), cb = categoriaTitulo(b); return !ca || !cb || ca === cb; }
+    function fichasDeRegisto(r) {
+      if (!r) return [];
+      const out = [];
+      if (r.rvdR && r.rvdR.atualizado) out.push('RVD-1L');
+      IDS_FORM.forEach(f => { if (Array.isArray(r[f]) && r[f].length) out.push(FORMULARIOS[f].curto); });
+      if (temAct(r)) out.push('ACT');
+      return out;
+    }
+    // Passa as fichas do interveniente para o separador 📋 Fichas, à parte (sem pessoa associada)
+    async function separarFichasDoRegisto(r) {
+      const feitas = [];
+      if (r.rvdR && r.rvdR.atualizado) { await guardarFichaSolta('rvd', {}, r.rvdR); feitas.push('RVD-1L'); }
+      if (temAct(r)) { await guardarFichaSolta('act', {}, r.act); feitas.push('ACT'); }
+      for (const f of IDS_FORM) {
+        if (!Array.isArray(r[f]) || !r[f].length) continue;
+        const copia = JSON.parse(JSON.stringify(r)); delete copia.rvdR; delete copia.act; delete copia.fotosDoc;
+        IDS_FORM.forEach(g => { if (g !== f) { delete copia[g]; delete copia[g + 'Risco']; } });
+        await guardarFichaSolta(f, {}, copia); feitas.push(FORMULARIOS[f].curto);
+      }
+      return feitas;
+    }
+    function tirarFichasDoRegisto(r) { delete r.rvdR; delete r.act; IDS_FORM.forEach(f => { delete r[f]; delete r[f + 'Risco']; }); }
+    let trancaPerguntaAberta = false, trancaCarregarAte = 0;
+    function fichasDoFormAtual() {
+      let d = {}; recolhaSilenciosa = true;
+      try { d = { ...recolherDados(), ...lerRespostasForms() }; } catch (_) {} finally { recolhaSilenciosa = false; }
+      d.rvdR = rvdPendente; d.act = actPendente;
+      return d;
+    }
+    function perguntarTrocaTituloForm(titulo, atual) {
+      const d = fichasDoFormAtual(), fichas = fichasDeRegisto(d);
+      trancaPerguntaAberta = true;
+      const quem = d.nome || 'Este interveniente';
+      mostrarAvisoCentral('⚠️', 'Ocorrência de outro tipo', [
+        `${quem} está como «${atual}» e tem ${fichas.length === 1 ? 'a ficha' : 'as fichas'} ${fichas.join(', ')}.`,
+        `A ocorrência a que está ligado é «${titulo}».`,
+        `Se passar para «${titulo}», ${fichas.length === 1 ? 'a ficha é separada' : 'as fichas são separadas'} deste interveniente e ${fichas.length === 1 ? 'fica guardada' : 'ficam guardadas'} no separador 📋 Fichas, à parte.`
+      ], { tipo: 'aviso', botoes: [
+        { txt: `🔄 Passar para «${titulo}» e separar as fichas`, cls: 'btn-warning', fn: async () => {
+          const feitas = await separarFichasDoRegisto(d);
+          limparForms(); trancaPerguntaAberta = false;
+          try { guardarContexto(); guardarRascunhoAgora(); } catch (_) {}
+          avaliarCoresObrigatorios();
+          mostrarToast(`Fichas ${feitas.join(', ')} guardadas em 📋 Fichas, à parte.`, 5000);
+        } },
+        { txt: `➖ Não trocar: fica à parte, como ocorrência «${atual}»`, cls: 'btn-accent', fn: () => {
+          grupoOcorrenciaAtual = null; dataGrupoAtual = null; trancaPerguntaAberta = false;
+          try { guardarContexto(); atualizarResumoAssociacaoEnt(); guardarRascunhoAgora(); } catch (_) {}
+          avaliarCoresObrigatorios();
+        } }
+      ] });
+    }
     function atualizarTrancaTitulo() {
-      const ban = document.getElementById('trancaTitulo'); if (!ban || trancaTituloOcupado) return;
+      const ban = document.getElementById('trancaTitulo'); if (!ban || trancaTituloOcupado || Date.now() < trancaCarregarAte) return;
       const campo = ban.closest('.field');
       const membros = membrosOcorrenciaAtual();
       let ref = membros.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || membros.find(m => m.tituloOcorrencia);
@@ -14588,6 +14655,8 @@
       let atual = '';
       try { atual = lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'); } catch (_) {}
       if (normPesquisa(atual || '') !== normPesquisa(titulo)) {
+        if (trancaPerguntaAberta) { const av = document.getElementById('avisoCentral'); if (av && av.classList.contains('open')) return; trancaPerguntaAberta = false; }
+        if (atual && !titulosCorrespondem(atual, titulo) && fichasDeRegisto(fichasDoFormAtual()).length) { perguntarTrocaTituloForm(titulo, atual); return; }
         trancaTituloOcupado = true;
         Promise.resolve(definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', titulo))
           .catch(() => {}).finally(() => { trancaTituloOcupado = false; try { guardarContexto(); atualizarCartoesForm(); } catch (_) {} avaliarCoresObrigatorios(); });
@@ -20584,7 +20653,27 @@
         await entregarFicheiroGerado(blob, nomeFicheiroSeguro(nome) + '.pdf', 'application/pdf', t === 'rvd' ? 'RVD-1L — Avaliação de risco' : 'Comunicação de acidente de trabalho', modo);
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
+    // Ficha LTE de um registo, ou guardada à parte em 📋 Fichas (id em texto)
+    function registoDaFicha(id) {
+      if (typeof id === 'string') { const it = (fichasSoltas || []).find(x => x.id === id); return it ? it.dados : null; }
+      return registos.find(x => x.id === id);
+    }
+    function apagarFichaSoltaForm(id) {
+      abrirModalConfirmar('Apagar ficha', 'Esta ficha guardada à parte vai ser apagada. Não é possível desfazer.', 'Apagar', async () => {
+        fecharVisualizador(); await removerFichaSolta(id); mostrarToast('Ficha apagada.');
+      });
+    }
     function verFicha(id, f) {
+      if (typeof id === 'string') {
+        const r = registoDaFicha(id); if (!r || !Array.isArray(r[f])) return;
+        const F = FORMULARIOS[f];
+        verAtual = { tipo: 'ficha', id, f };
+        abrirVisualizador(`${F.icone} Ficha ${F.curto}`, `<div class="vo-nota">Ficha guardada à parte (separada do interveniente). Pode ver e gerar o PDF.</div>` + htmlModeloFicha(modeloFicha(r, f)), `
+          <button type="button" class="btn btn-danger" onclick="apagarFichaSoltaForm('${id}')">🗑️ Apagar</button>
+          <button type="button" class="btn btn-neutral" onclick="pdfFicha('${id}', '${f}', 'share')">📤 Partilhar</button>
+          <button type="button" class="btn btn-accent" onclick="pdfFicha('${id}', '${f}', 'download')">📄 Gerar PDF</button>`);
+        return;
+      }
       const r = registos.find(x => x.id === id);
       if (!r || !Array.isArray(r[f]) || !r[f].length) { abrirFormDoRegisto(id, f); return; }
       const F = FORMULARIOS[f];
@@ -20593,7 +20682,7 @@
         BOTOES_VER(`fecharVisualizador(); abrirFormDoRegisto(${id}, '${f}')`, `pdfFicha(${id}, '${f}', 'share')`, `pdfFicha(${id}, '${f}', 'download')`));
     }
     async function pdfFicha(id, f, modo) {
-      const r = registos.find(x => x.id === id);
+      const r = registoDaFicha(id);
       if (!r) return;
       if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast('Biblioteca de PDF indisponível.'); return; }
       try {
@@ -22578,6 +22667,7 @@
       idEmEdicao = rascunho ? (original ? original.id : null) : r.id;
       grupoOcorrenciaAtual = rascunho ? (rascunho.grupo || null) : (r.grupoOcorrenciaId || null);
       dataGrupoAtual = rascunho ? (rascunho.dataGrupo || null) : (r.dataISO || null);
+      trancaCarregarAte = Date.now() + 8000;   // o título só é confirmado no fim, com as fichas já carregadas
       const base = rascunho ? original : r;
       dataISOEmEdicao = base ? base.dataISO : null;
       dataPTEmEdicao = base ? base.dataPT : null;
@@ -22690,6 +22780,7 @@
       }
 
       if (idEmEdicao !== null) document.getElementById('bannerEdicao').classList.add('active');
+      trancaCarregarAte = 0;
       avaliarCoresObrigatorios();
       abrirAba('registo');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -24162,16 +24253,23 @@
 
       fecharModalAssociar();
 
-      abrirModalConfirmar(
-        'Confirmar associação de registo',
-        `Pretende associar "${origem.nome || origem.categoria || 'Registo'}" a "${nomeDestino}"?`,
-        'Confirmar Associação',
-        () => {
+      // Uma ocorrência tem um só título: o registo passa a ter o título da ocorrência de destino.
+      // Se for de outro tipo (ex.: VD → Burla) e tiver fichas, pergunta e separa as fichas para 📋 Fichas.
+      const refDestino = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id && x.tituloOcorrencia && x.tipoRegisto !== 'profissional') || registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
+      const tituloDestino = refDestino && refDestino.tituloOcorrencia || '';
+      const tituloOrigem = origem.tituloOcorrencia || '';
+      const outroTipo = tituloDestino && tituloOrigem && !titulosCorrespondem(tituloOrigem, tituloDestino);
+      const fichasOrigem = outroTipo && origem.tipoRegisto !== 'profissional' ? fichasDeRegisto(origem) : [];
+      const quemOrigem = origem.nome || origem.categoria || 'Registo';
+      const associar = async (separar) => {
           if (registoDestinoId !== null) {
             const alvo = registos.find(x => x.id === registoDestinoId);
             if (alvo) alvo.grupoOcorrenciaId = grupoFinal;
           }
           origem.grupoOcorrenciaId = grupoFinal;
+          let feitas = [];
+          if (separar) { feitas = await separarFichasDoRegisto(origem); tirarFichasDoRegisto(origem); }
+          if (tituloDestino) origem.tituloOcorrencia = tituloDestino;
 
           const refGrupo = registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
           if (refGrupo) {
@@ -24183,8 +24281,24 @@
 
           persistirRegistos();
           renderizarHistorico();
-          mostrarToast('Registo associado com sucesso!');
-        }
+          mostrarToast(feitas.length ? `Registo associado. Fichas ${feitas.join(', ')} guardadas em 📋 Fichas, à parte.` : 'Registo associado com sucesso!', feitas.length ? 5000 : undefined);
+      };
+      if (fichasOrigem.length) {
+        mostrarAvisoCentral('⚠️', 'Ocorrência de outro tipo', [
+          `${quemOrigem} está como «${tituloOrigem}» e tem ${fichasOrigem.length === 1 ? 'a ficha' : 'as fichas'} ${fichasOrigem.join(', ')}.`,
+          `A ocorrência «${tituloDestino}» é de outro tipo.`,
+          `Se associar, passa a «${tituloDestino}» e ${fichasOrigem.length === 1 ? 'a ficha é separada' : 'as fichas são separadas'} deste interveniente e ${fichasOrigem.length === 1 ? 'fica guardada' : 'ficam guardadas'} no separador 📋 Fichas, à parte.`
+        ], { tipo: 'aviso', botoes: [
+          { txt: `🔄 Associar e separar as fichas`, cls: 'btn-warning', fn: () => associar(true) },
+          { txt: 'Cancelar', cls: 'btn-neutral', fn: () => {} }
+        ] });
+        return;
+      }
+      abrirModalConfirmar(
+        'Confirmar associação de registo',
+        `Pretende associar "${quemOrigem}" a "${nomeDestino}"?${tituloDestino && tituloOrigem && normPesquisa(tituloDestino) !== normPesquisa(tituloOrigem) ? ` O título passa a «${tituloDestino}» (uma ocorrência tem um só título).` : ''}`,
+        'Confirmar Associação',
+        () => associar(false)
       );
     }
 
@@ -27626,7 +27740,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 240;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 241;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
