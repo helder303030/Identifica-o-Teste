@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a5f" />
   <script>try { if (localStorage.getItem('sip_modo_noturno') === '1') document.documentElement.classList.add('modo-noturno'); } catch (_) {}</script>
-  <script>try { if (localStorage.getItem('sip_aspeto') === 'novo') document.documentElement.classList.add('aspeto-novo'); } catch (_) {}</script>
+  <script>try { if (localStorage.getItem('sip_aspeto') === 'novo') { document.documentElement.classList.add('aspeto-novo'); if (localStorage.getItem('sip_barra') !== 'cima') document.documentElement.classList.add('barra-baixo'); } } catch (_) {}</script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -82,6 +82,52 @@
     html.aspeto-novo .fx-cartao .i2 svg { width: 22px; height: 22px; }
     html.aspeto-novo .fx-cartao .n { color: #0f172a; font-weight: 700; margin-top: 8px; }
     html.aspeto-novo .fx-cartao .q { background: #f1f5f9; color: #475569; border-color: #f1f5f9; }
+    html:not(.aspeto-novo) .so-novo { display: none !important; }
+    /* Barra: cada separador com a sua cor; letra maior e mais fácil de tocar */
+    html.aspeto-novo .nav-tabs { grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    html.aspeto-novo .nav-btn { font-size: 0.7rem; padding: 6px 0 5px; min-height: 56px; }
+    html.aspeto-novo .nav-btn .nav-svg { width: 24px; height: 24px; padding: 3px 10px; }
+    html.aspeto-novo #btnTabInicio { --cor: #1e3a8a; --clara: #e0e7ff; } html.aspeto-novo #btnTabRegisto { --cor: #1d4ed8; --clara: #dbeafe; }
+    html.aspeto-novo #btnTabProfissionais { --cor: #dc2626; --clara: #fee2e2; } html.aspeto-novo #btnTabFichas { --cor: #0f766e; --clara: #ccfbf1; }
+    html.aspeto-novo #btnTabNotas { --cor: #b45309; --clara: #fef3c7; } html.aspeto-novo #btnTabHistorico { --cor: #7c3aed; --clara: #ede9fe; }
+    html.aspeto-novo #btnTabMais { --cor: #334155; --clara: #e2e8f0; }
+    html.aspeto-novo .nav-btn.active { color: var(--cor, #1e3a8a); }
+    html.aspeto-novo .nav-btn.active .nav-svg { background: var(--clara, #e0e7ff); }
+    html.aspeto-novo .nav-bd { top: 0; right: 6px; font-size: 0.62rem; padding: 1px 5px; }
+    /* Barra em baixo (opção nas Definições) */
+    html.aspeto-novo.barra-baixo .nav-tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0 auto; max-width: 760px; border-radius: 18px 18px 0 0; border-bottom: 0;
+      padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(15,23,42,0.10); }
+    html.aspeto-novo.barra-baixo body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    html.aspeto-novo.barra-baixo .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+    html.aspeto-novo.barra-baixo .btn-falta { bottom: calc(88px + env(safe-area-inset-bottom)); }
+    /* Página Início */
+    .ini-ola { font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 4px 2px 0; }
+    .ini-data { font-size: 0.92rem; color: #64748b; margin: 2px 2px 14px; }
+    .ini-aviso { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border-radius: 16px; padding: 14px; margin-bottom: 10px; font: inherit; cursor: pointer; }
+    .ini-aviso .ic { font-size: 1.5rem; } .ini-aviso b { display: block; font-size: 1rem; } .ini-aviso small { display: block; font-size: 0.86rem; margin-top: 2px; }
+    .ini-aviso .vai { margin-left: auto; font-weight: 800; font-size: 0.9rem; white-space: nowrap; }
+    .ini-aviso.amar { background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; }
+    .ini-aviso.laranja { background: #ffedd5; border: 1px solid #fdba74; color: #9a3412; }
+    .ini-novo { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; border: 0; border-radius: 18px; padding: 20px 16px; margin: 4px 0 12px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; font: inherit; font-size: 1.2rem; font-weight: 800; box-shadow: 0 8px 20px rgba(30,58,138,0.30); cursor: pointer; }
+    .ini-novo svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+    .ini-novo small { display: block; font-size: 0.82rem; font-weight: 500; opacity: 0.9; }
+    .ini-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ini-atalho { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 12px; font: inherit; cursor: pointer; min-height: 72px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
+    .ini-atalho .tl { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: var(--clara); color: var(--cor); }
+    .ini-atalho .tl svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .ini-atalho b { font-size: 0.98rem; color: #0f172a; display: block; } .ini-atalho small { font-size: 0.78rem; color: #64748b; display: block; margin-top: 1px; }
+    .ini-sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; font-weight: 800; color: #0f172a; margin: 20px 4px 8px; }
+    .ini-sec button { border: 0; background: none; color: #1d4ed8; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .ini-lista { background: var(--card); border: 1px solid #e2e8f0; border-radius: 16px; padding: 2px 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
+    .ini-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #f1f5f9; padding: 12px 0; font: inherit; cursor: pointer; }
+    .ini-item:first-child { border-top: 0; }
+    .ini-item .tl { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: var(--clara); color: var(--cor); }
+    .ini-item .tl svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .ini-item .tx { flex: 1; min-width: 0; } .ini-item b { display: block; font-size: 0.98rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ini-item small { display: block; font-size: 0.82rem; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ini-item .seta { color: #94a3b8; font-size: 1.3rem; }
+    .ini-vazio { color: #64748b; font-size: 0.9rem; padding: 14px 0; text-align: center; }
 
     :root {
       --bg: #e2e8f0;
@@ -2500,9 +2546,13 @@
     <symbol id="ic-estatuto" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></symbol>
     <symbol id="ic-act" viewBox="0 0 24 24"><path d="M3 15h18a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5M4 15v-3a6 6 0 0 1 6-6M14 6a6 6 0 0 1 6 6v3"/></symbol>
     <symbol id="ic-folha" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="ic-inicio" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="ic-mais-sinal" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-receber" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
     <symbol id="ic-cpcj" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
   </svg>
   <div class="nav-tabs" role="tablist">
+    <button type="button" id="btnTabInicio" class="nav-btn so-novo" onclick="abrirAbaComMemoria('inicio')"><span class="nav-ic">🏠</span><svg class="nav-svg"><use href="#ic-inicio"/></svg><span class="nav-nm">Início</span></button>
     <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAbaComMemoria('registo')"><span class="nav-ic">📝</span><svg class="nav-svg"><use href="#ic-registo"/></svg><span class="nav-nm">Registo</span></button>
     <button type="button" id="btnTabProfissionais" class="nav-btn" onclick="abrirAbaComMemoria('profissionais')" title="Profissionais (bombeiros, INEM, médicos…)"><span class="nav-ic">🚑</span><svg class="nav-svg"><use href="#ic-meios"/></svg><span class="nav-nm">Meios</span></button>
     <button type="button" id="btnTabFichas" class="nav-btn" onclick="abrirAbaComMemoria('fichas')"><span class="nav-ic">📋</span><svg class="nav-svg"><use href="#ic-fichas"/></svg><span class="nav-nm">Fichas</span></button>
@@ -2522,6 +2572,9 @@
   <button type="button" id="btnFalta" class="btn-falta" style="display:none;" onclick="irParaCampoEmFalta()"></button>
 
   <!-- ABA 1: REGISTO -->
+  <!-- PÁGINA INÍCIO (só no aspeto Novo) -->
+  <div id="panelInicio" class="panel"><div id="inicioCorpo"></div></div>
+
   <div id="panelRegisto" class="panel active">
 
 
@@ -3803,6 +3856,14 @@
       <div class="interruptor" id="linhaAspeto" style="margin:12px 0 0;">
         <span><strong>🎨 Aspeto da aplicação</strong><br><small style="color:#475569;">Clássico: como sempre foi. Novo: visual renovado (experimental). Só muda o aspeto, os dados ficam iguais.</small></span>
         <select id="selAspeto" onchange="alterarAspeto(this.value)" style="width:auto; max-width:45%;"><option value="classico">Clássico</option><option value="novo">Novo</option></select>
+      </div>
+      <div class="interruptor so-novo" id="linhaBarra" style="margin:12px 0 0;">
+        <span><strong>📍 Barra de separadores</strong><br><small style="color:#475569;">Em baixo fica mais perto do polegar.</small></span>
+        <select id="selBarra" onchange="alterarBarra(this.value)" style="width:auto; max-width:45%;"><option value="baixo">Em baixo</option><option value="cima">Em cima</option></select>
+      </div>
+      <div class="interruptor so-novo" id="linhaAbrirEm" style="margin:12px 0 0;">
+        <span><strong>🏠 Ao abrir a app, mostrar</strong><br><small style="color:#475569;">A página Início tem o "Novo registo", o que está por acabar e os últimos registos.</small></span>
+        <select id="selAbrirEm" onchange="alterarAbrirEm(this.value)" style="width:auto; max-width:45%;"><option value="inicio">Início</option><option value="registo">Registo</option></select>
       </div>
       <div class="sp-caixa" id="caixaSp" style="display:none;">
         <label class="interruptor" id="linhaSpLigar">
@@ -8972,7 +9033,11 @@
 
     // ---------- mudar de separador a deslizar o dedo na horizontal ----------
     const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'definicoes'];
+    // No aspeto Novo há também a página Início (antes do Registo); no Clássico a ordem fica igual
+    function abasOrdem() { return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...ORDEM_ABAS] : ORDEM_ABAS; }
     function abaAtual() {
+      const pi = document.getElementById('panelInicio');
+      if (pi && pi.classList.contains('active')) return 'inicio';
       return ORDEM_ABAS.find(k => document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1)).classList.contains('active')) || 'registo';
     }
     (function ligarDeslizarAbas() {
@@ -9017,8 +9082,8 @@
           if (g.modo === 'v') { g = null; return; }
           if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (_) {} }
         }
-        const i = ORDEM_ABAS.indexOf(abaAtual());
-        const semVizinho = (dx < 0 && i === ORDEM_ABAS.length - 1) || (dx > 0 && i === 0);
+        const OA = abasOrdem(), i = OA.indexOf(abaAtual());
+        const semVizinho = (dx < 0 && i === OA.length - 1) || (dx > 0 && i === 0);
         g.dx = semVizinho ? dx * 0.25 : dx;   // resistência nas pontas
         const agora = Date.now();
         g.amostras.push({ x: dx, t: agora });
@@ -9037,11 +9102,11 @@
           const a0 = amostras[0], a1 = amostras[amostras.length - 1];
           vel = Math.abs(a1.x - a0.x) / Math.max(a1.t - a0.t, 1);
         }
-        const i = ORDEM_ABAS.indexOf(abaAtual());
+        const OA = abasOrdem(), i = OA.indexOf(abaAtual());
         const j = dx < 0 ? i + 1 : i - 1;
         const rapido = vel > 0.3;   // um "piparote" rápido também conta
         const longe = Math.abs(dx) > Math.min(110, window.innerWidth * 0.25);
-        if (j < 0 || j >= ORDEM_ABAS.length || !(longe || (rapido && Math.abs(dx) > 35))) {
+        if (j < 0 || j >= OA.length || !(longe || (rapido && Math.abs(dx) > 35))) {
           painel.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
           painel.style.transform = '';
           painel.style.opacity = '';
@@ -9057,8 +9122,8 @@
         painel.style.opacity = '0.25';
         setTimeout(() => {
           limpar(painel);
-          abrirAbaComMemoria(ORDEM_ABAS[j]);
-          const novo = document.getElementById(nomePainel(ORDEM_ABAS[j]));
+          abrirAbaComMemoria(OA[j]);
+          const novo = document.getElementById(nomePainel(OA[j]));
           const entrada = window.innerWidth * 0.2;
           novo.style.transition = 'none';
           novo.style.transform = `translateX(${dx < 0 ? entrada : -entrada}px)`;
@@ -9164,6 +9229,11 @@
     }
 
     function abrirAba(aba) {
+      if (aba === 'inicio' && !document.documentElement.classList.contains('aspeto-novo')) aba = 'registo';
+      const pIni = document.getElementById('panelInicio'), bIni = document.getElementById('btnTabInicio');
+      if (pIni) pIni.classList.toggle('active', aba === 'inicio');
+      if (bIni) bIni.classList.toggle('active', aba === 'inicio');
+      if (aba === 'inicio') { try { renderizarInicio(); } catch (e) { console.warn(e); } }
       ORDEM_ABAS.forEach(k => {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         document.getElementById('panel' + cap).classList.toggle('active', k === aba);
@@ -9428,7 +9498,8 @@
     function abrirMenuMais() {
       const bg = document.getElementById('menuMaisBg'), m = document.getElementById('menuMais');
       const r = document.getElementById('btnTabMais').getBoundingClientRect();
-      m.style.top = (r.bottom + 6) + 'px';
+      if (document.documentElement.classList.contains('barra-baixo')) { m.style.top = 'auto'; m.style.bottom = (window.innerHeight - r.top + 6) + 'px'; }
+      else { m.style.bottom = ''; m.style.top = (r.bottom + 6) + 'px'; }
       const a = abaAtual();
       document.getElementById('menuMaisFerr').classList.toggle('ativo', a === 'ferramentas');
       document.getElementById('menuMaisDef').classList.toggle('ativo', a === 'definicoes');
@@ -26063,7 +26134,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 216;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 217;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26822,6 +26893,7 @@
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
       setTimeout(verificarTermos, 1200);
       setTimeout(() => { try { verificarDadosProf(); } catch (_) {} }, 4000);
+      try { abrirPaginaInicial(); } catch (_) {}
       prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); setTimeout(verificarOutrosRascunhos, 900); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
@@ -26856,9 +26928,83 @@
       v = v === 'novo' ? 'novo' : 'classico';
       try { localStorage.setItem('sip_aspeto', v); } catch (_) {}
       document.documentElement.classList.toggle('aspeto-novo', v === 'novo');
+      sincronizarAspeto();
+      if (v !== 'novo' && abaAtual() === 'inicio') abrirAba('definicoes');
       mostrarToast(v === 'novo' ? 'Aspeto novo ligado. Pode voltar ao Clássico aqui quando quiser.' : 'Aspeto clássico: a app está como sempre foi.');
     }
-    try { const sa = document.getElementById('selAspeto'); if (sa) sa.value = aspetoAtual(); } catch (_) {}
+    function prefNovo(ch, padrao) { try { return localStorage.getItem(ch) || padrao; } catch (_) { return padrao; } }
+    function sincronizarAspeto() {
+      const sa = document.getElementById('selAspeto'); if (sa) sa.value = aspetoAtual();
+      const sb = document.getElementById('selBarra'); if (sb) sb.value = prefNovo('sip_barra', 'baixo') === 'cima' ? 'cima' : 'baixo';
+      const se = document.getElementById('selAbrirEm'); if (se) se.value = prefNovo('sip_abrir_em', 'inicio') === 'registo' ? 'registo' : 'inicio';
+      document.documentElement.classList.toggle('barra-baixo', aspetoAtual() === 'novo' && prefNovo('sip_barra', 'baixo') !== 'cima');
+    }
+    function alterarBarra(v) {
+      try { localStorage.setItem('sip_barra', v === 'cima' ? 'cima' : 'baixo'); } catch (_) {}
+      sincronizarAspeto();
+      mostrarToast(v === 'cima' ? 'Barra de separadores em cima.' : 'Barra de separadores em baixo.');
+    }
+    function alterarAbrirEm(v) {
+      try { localStorage.setItem('sip_abrir_em', v === 'registo' ? 'registo' : 'inicio'); } catch (_) {}
+      mostrarToast(v === 'registo' ? 'Ao abrir, a app mostra o Registo.' : 'Ao abrir, a app mostra a página Início.');
+    }
+    // Ao entrar na app: no aspeto Novo abre na página Início (se for essa a escolha)
+    function abrirPaginaInicial() {
+      if (aspetoAtual() === 'novo' && prefNovo('sip_abrir_em', 'inicio') !== 'registo' && abaAtual() === 'registo') abrirAba('inicio');
+    }
+    // ---- Página Início (aspeto Novo) ----
+    const INI_CORES = { registo: ['#1d4ed8', '#dbeafe'], fichas: ['#0f766e', '#ccfbf1'], notas: ['#b45309', '#fef3c7'], folha: ['#15803d', '#dcfce7'], receber: ['#4f46e5', '#e0e7ff'], historico: ['#7c3aed', '#ede9fe'], rvd: ['#0f766e', '#ccfbf1'], act: ['#1d4ed8', '#dbeafe'], estatuto: ['#b45309', '#fef3c7'], lte: ['#6d28d9', '#ede9fe'] };
+    const iniIc = (ic, cor) => { const c = INI_CORES[cor] || INI_CORES.registo; return `<span class="tl" style="--cor:${c[0]};--clara:${c[1]}"><svg><use href="#ic-${ic}"/></svg></span>`; };
+    function registoEmCurso() {
+      try { return !!(tituloAtualRegisto() || (document.getElementById('nome').value || '').trim() || idEmEdicao !== null); } catch (_) { return false; }
+    }
+    function inicioIrRegisto() { abrirAbaComMemoria('registo'); window.scrollTo(0, 0); }
+    function inicioVerRegisto(id) {
+      const r = (registos || []).find(x => x.id === id);
+      abrirAbaComMemoria('historico');
+      const q = document.getElementById('pesquisaHist');
+      if (q && r) { q.value = r.nome || r.tituloOcorrencia || ''; try { renderizarHistorico(); } catch (_) {} }
+      window.scrollTo(0, 0);
+    }
+    async function renderizarInicio() {
+      const box = document.getElementById('inicioCorpo'); if (!box) return;
+      const nome = String((acessoAtual && acessoAtual.nome) || (cfg.dadosProf || {}).nome || '').trim().split(/\s+/)[0] || '';
+      const nomeBonito = nome ? nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : '';
+      const h = new Date().getHours(), saud = h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
+      const data = (d => d.charAt(0).toUpperCase() + d.slice(1))(new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }));
+      const fechado = cofreAtivo() && !cofreAberto();
+      let html = `<div class="ini-ola">${saud}${nomeBonito ? ', ' + escaparHtml(nomeBonito) : ''}</div><div class="ini-data">${escaparHtml(data)}</div>`;
+      try {
+        const falta = dpEmFalta(DP_ESSENCIAIS).length + dpEmFalta(DP_UTEIS).length;
+        if (falta) html += `<button type="button" class="ini-aviso amar" onclick="abrirDadosProf()"><span class="ic">🪪</span><span><b>Dados profissionais</b><small>Faltam ${falta} dado(s) para os documentos saírem completos</small></span><span class="vai">Completar ›</span></button>`;
+      } catch (_) {}
+      try { if (spLigado()) html += `<button type="button" class="ini-aviso laranja" onclick="abrirAbaComMemoria('definicoes')"><span class="ic">🟠</span><span><b>Modo só preencher ligado</b><small>O que gravar é apagado ${escaparHtml(textoSpDuracao(spMin()))} depois</small></span></button>`; } catch (_) {}
+      const emCurso = registoEmCurso();
+      html += `<button type="button" class="ini-novo" onclick="inicioIrRegisto()"><svg><use href="#ic-${emCurso ? 'registo' : 'mais-sinal'}"/></svg><span>${emCurso ? 'Continuar o registo' : 'Novo registo'}<small>${emCurso ? 'Tem um registo em curso' : 'Identificação de intervenientes'}</small></span></button>`;
+      html += `<div class="ini-grelha">
+        <button type="button" class="ini-atalho" onclick="abrirAbaComMemoria('fichas')">${iniIc('fichas', 'fichas')}<span><b>Fichas</b><small>RVD, LTE, Estatuto…</small></span></button>
+        <button type="button" class="ini-atalho" onclick="novaNota()">${iniIc('notas', 'notas')}<span><b>Nova nota</b><small>Texto, fotos, voz</small></span></button>
+        <button type="button" class="ini-atalho" onclick="novaFolha()">${iniIc('folha', 'folha')}<span><b>Folha de fotos</b><small>Suporte fotográfico</small></span></button>
+        <button type="button" class="ini-atalho" onclick="abrirReceberColega()">${iniIc('receber', 'receber')}<span><b>Receber</b><small>De outro utilizador</small></span></button>
+      </div>`;
+      if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por acabar e os últimos registos.</div>'; return; }
+      // Por acabar
+      try {
+        await carregarIndiceRasc();
+        const pa = (rascIndice || []).slice().sort((a, b) => (b.quando || 0) - (a.quando || 0));
+        if (pa.length) {
+          html += `<div class="ini-sec"><span>Por acabar (${pa.length})</span>${pa.length > 3 ? `<button type="button" onclick="inicioIrRegisto(); setTimeout(abrirCaixaPorAcabar, 150)">Ver todos</button>` : ''}</div><div class="ini-lista">`
+            + pa.slice(0, 3).map(x => `<button type="button" class="ini-item" onclick="continuarPorAcabar('${escaparHtml(String(x.id))}')">${iniIc(x.tipo === 'ficha' ? 'fichas' : 'registo', 'notas')}<span class="tx"><b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')}</small></span><span class="seta">›</span></button>`).join('') + '</div>';
+        }
+      } catch (e) { console.warn(e); }
+      // Últimos registos
+      const ult = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional').slice().sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 4);
+      html += `<div class="ini-sec"><span>Últimos registos</span>${ult.length ? `<button type="button" onclick="abrirAbaComMemoria('historico')">Ver todos</button>` : ''}</div><div class="ini-lista">`
+        + (ult.length ? ult.map(x => `<button type="button" class="ini-item" onclick="inicioVerRegisto(${Number(x.id)})">${iniIc('historico', 'historico')}<span class="tx"><b>${escaparHtml(x.tituloOcorrencia || 'Ocorrência')}</b><small>${escaparHtml([x.nome, x.dataPT, x.horaPT].filter(Boolean).join(' · '))}${x.spAte ? ' · 🟠 só preencher' : ''}</small></span><span class="seta">›</span></button>`).join('')
+          : '<div class="ini-vazio">Ainda não há registos. Toque em "Novo registo" para começar.</div>') + '</div>';
+      box.innerHTML = html;
+    }
+    try { sincronizarAspeto(); } catch (_) {}
     function alternarModoNoturno() {
       const ligado = !document.documentElement.classList.contains('modo-noturno');
       try { localStorage.setItem('sip_modo_noturno', ligado ? '1' : '0'); } catch (_) {}

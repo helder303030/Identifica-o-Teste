@@ -86,6 +86,11 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 
 ### Aspeto da aplicação
 - ☰ Mais → Definições → A minha conta → "🎨 Aspeto da aplicação": **Clássico** (como sempre foi, por defeito) ou **Novo** (ícones de traço, cartões mais limpos, títulos em letra normal). Só muda o aspeto; os dados e o funcionamento ficam iguais. A escolha fica só neste telemóvel.
+- No aspeto **Novo** aparecem mais duas opções (logo abaixo):
+  - **Barra de separadores**: *Em baixo* (por defeito, mais fácil de chegar com o polegar) ou *Em cima*.
+  - **Ao abrir a app, mostrar**: *Início* (por defeito) ou *Registo*.
+- **Página Início** (só no aspeto Novo): saudação e data; avisos (dados profissionais em falta, modo só preencher); botão grande **Novo registo** (ou **Continuar o registo** se houver um a meio); atalhos para Fichas, Nova nota, Folha de fotos e Receber de outro utilizador; lista "Por acabar" e "Últimos registos" (toque para abrir no Histórico).
+- Cada separador tem a sua cor (Início azul-escuro, Registo azul, Meios vermelho, Fichas verde-água, Notas âmbar, Histórico violeta, Mais cinzento).
 
 ### Definições (cartões com botão Gravar)
 - Cabeçalho, Dados profissionais, Violência doméstica, Local da ocorrência por defeito: grava sozinho, mas tem "💾 Gravar" (fica verde "Gravar alterações" quando há mudanças); ao gravar, o cartão fecha.
