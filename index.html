@@ -1443,6 +1443,9 @@
     .hist-pa-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: #0f172a; }
     .hist-pa-l small { color: #64748b; }
     .hist-pa-l button { border: 0; background: #b45309; color: #fff; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; flex: 0 0 auto; }
+    .titulo-trancado #wrapTituloOco, .titulo-trancado #manWrapTituloOco { display: none !important; }
+    .tranca-titulo { display: flex; gap: 10px; align-items: center; background: #eef2ff; border: 1.5px solid #6366f1; border-radius: 10px; padding: 10px 12px; color: #1e1b4b; }
+    .tranca-titulo .tt-ic { font-size: 1.3rem; } .tranca-titulo b { display: block; font-size: 1rem; } .tranca-titulo small { display: block; font-size: 0.78rem; color: #4338ca; margin-top: 2px; }
     /* Histórico no aspeto Novo */
     html.aspeto-novo #boxPesquisaHistorico { display: none; }
     html.aspeto-novo #boxPesquisaHistorico.hn-ver { display: block; }
@@ -2769,6 +2772,7 @@
             <input type="text" id="tituloOcorrenciaManual" class="req-state is-empty" data-req="tituloOcorrencia" placeholder="Escreva o título da ocorrência" oninput="avaliarCoresObrigatorios(); guardarContexto(); atualizarCartoesForm()" onchange="avisoAcidenteTrabalho()" />
             <button type="button" class="btn-list-back" onclick="voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco'); avaliarCoresObrigatorios(); guardarContexto()">↩ Lista</button>
           </div>
+          <div id="trancaTitulo" class="tranca-titulo" style="display:none;"></div>
         </div>
 
         <div id="caixaDetencao" class="detencao-box">
@@ -14511,7 +14515,52 @@
       msg.className = `nif-status ${ok ? 'nif-valid' : 'nif-invalid'}`;
     }
 
+    // Depois de gravado o primeiro interveniente de uma ocorrência, o título fica trancado para os seguintes
+    let trancaTituloOcupado = false;
+    function membrosOcorrenciaAtual() {
+      if (!grupoOcorrenciaAtual) return [];
+      return registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && x.id !== idEmEdicao);
+    }
+    function atualizarTrancaTitulo() {
+      const ban = document.getElementById('trancaTitulo'); if (!ban || trancaTituloOcupado) return;
+      const campo = ban.closest('.field');
+      const membros = membrosOcorrenciaAtual();
+      const ref = membros.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || membros.find(m => m.tituloOcorrencia);
+      if (!ref) { if (campo) campo.classList.remove('titulo-trancado'); ban.style.display = 'none'; return; }
+      const titulo = ref.tituloOcorrencia, n = membros.length;
+      campo.classList.add('titulo-trancado');
+      ban.style.display = '';
+      ban.innerHTML = `<span class="tt-ic">🔒</span><span><b>${escaparHtml(titulo)}</b><small>Ocorrência${ref.dataPT ? ' de ' + escaparHtml(ref.dataPT) : ''} com ${n} ${n === 1 ? 'interveniente gravado' : 'intervenientes gravados'}. O título é o mesmo para todos e não se muda aqui.</small></span>`;
+      // Campos da ocorrência vazios neste interveniente: vêm dos já gravados (NUIPC, NPP, data e hora)
+      [['nuipc', 'nuipc'], ['npp', 'npp'], ['dataOcorrencia', 'dataOcorrencia'], ['horaOcorrencia', 'horaOcorrencia']].forEach(([id, k]) => {
+        const el = document.getElementById(id), v = membros.map(m => m[k]).find(x => x && String(x).trim());
+        if (el && !el.value && v) { el.value = v; el.dataset.touched = '1'; if ((id === 'nuipc' || id === 'npp')) definirCardRecolhivel('boxProcesso', true); }
+      });
+      let atual = '';
+      try { atual = lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'); } catch (_) {}
+      if (normPesquisa(atual || '') !== normPesquisa(titulo)) {
+        trancaTituloOcupado = true;
+        Promise.resolve(definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', titulo))
+          .catch(() => {}).finally(() => { trancaTituloOcupado = false; try { guardarContexto(); atualizarCartoesForm(); } catch (_) {} avaliarCoresObrigatorios(); });
+      }
+    }
+    // NUIPC, NPP, data e hora da ocorrência: o que se põe num interveniente passa para todos os da mesma ocorrência
+    function propagarDadosOcorrencia(d) {
+      if (!d || !d.grupoOcorrenciaId) return [];
+      const campos = [['nuipc', 'NUIPC'], ['npp', 'NPP'], ['dataOcorrencia', 'data'], ['horaOcorrencia', 'hora']];
+      const outros = registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId && x !== d && x.id !== d.id);
+      const mudou = [];
+      campos.forEach(([k, nome]) => {
+        const v = d[k] != null ? String(d[k]).trim() : '';
+        if (!v) return;
+        let alguma = false;
+        outros.forEach(x => { if (String(x[k] || '').trim() !== v) { x[k] = v; alguma = true; } });
+        if (alguma) mudou.push(nome);
+      });
+      return mudou;
+    }
     function avaliarCoresObrigatorios() {
+      try { atualizarTrancaTitulo(); } catch (_) {}
       try { atualizarAvisoCPCJ(); } catch (_) {}   // morada preenchida por GPS, cartão, "mesma morada", histórico…
       const contactos = obterContactosLista();
       const estadoGrupo = {
@@ -22344,6 +22393,7 @@
       } else {
         registos.unshift(d);
       }
+      const propagados = propagarDadosOcorrencia(d);
 
       persistirRegistos();
       atualizarContador();
@@ -22357,6 +22407,7 @@
         mostrarAvisoCentral('✅', editado ? 'Registo atualizado' : d.tipoInterveniente === 'veiculo' ? 'Veículo gravado' : 'Identificação gravada', [
           `${quem}${d.qualidade ? ' (' + d.qualidade + ')' : ''}`,
           ...(nGrupo > 1 ? resumoOcorrencia(d.grupoOcorrenciaId) : []),
+          propagados.length ? `🔗 ${propagados.join(', ').replace(/, ([^,]*)$/, ' e $1')} ${propagados.length > 1 ? 'aplicados' : 'aplicado'} a todos os intervenientes da ocorrência` : '',
           ...textoFichasRegisto(d), ...textoFichasNaoAplicam(d),
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
@@ -27471,7 +27522,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 237;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 238;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
