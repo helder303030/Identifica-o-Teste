@@ -956,6 +956,15 @@
 
     /* Título da Ocorrência: a Detenção fica numa linha só, à direita do título (Sim e Não lado a lado) */
     .titulo-detencao-row { display: block; }
+    .termos-card { max-height: 92vh; display: flex; flex-direction: column; }
+    .termos-texto { overflow-y: auto; flex: 1 1 auto; min-height: 120px; max-height: 58vh; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;
+      font-size: 0.84rem; line-height: 1.5; color: #1e293b; }
+    .termos-texto h4 { margin: 12px 0 4px; font-size: 0.88rem; color: #1e3a8a; }
+    .termos-texto h4:first-child { margin-top: 0; }
+    .termos-texto p, .termos-texto ul { margin: 0 0 6px; }
+    .termos-texto ul { padding-left: 18px; }
+    .termos-chk { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: 0.86rem; font-weight: 700; color: #1e293b; }
+    .termos-chk input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; }
     .btn-gravar-sec { margin-top: 14px; background: #fff !important; color: #15803d !important; border: 1.5px solid #86efac !important; font-weight: 800; }
     .btn-gravar-sec.pendente { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; box-shadow: 0 2px 8px rgba(22, 163, 74, .35); }
     .marca-obrig { color: #dc2626; font-weight: 800; white-space: nowrap; }
@@ -2359,7 +2368,7 @@
         Esta aplicação destina-se a <strong>utilização estritamente pessoal</strong>.
       </p>
       <p style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.5; color:#1e293b;">
-        Todos os registos, definições e fotografias inseridos ficam guardados <strong>exclusivamente no armazenamento local deste dispositivo</strong>, não sendo enviados automaticamente para servidores externos. É da sua responsabilidade manter cópias de segurança periódicas e proteger o acesso ao equipamento.
+        Os registos, fotografias e definições ficam guardados <strong>neste telemóvel, protegidos (cifrados)</strong>, e só saem dele quando o utilizador os partilha, exporta, envia a um colega ou faz cópia de segurança. É da sua responsabilidade usar a aplicação de acordo com a lei e as regras da sua instituição, manter cópias de segurança e proteger o acesso ao telemóvel. <a href="#" onclick="event.preventDefault(); abrirTermos(false);" style="color:#1d4ed8; font-weight:700;">Ler os Termos e o Aviso Legal</a>
       </p>
       <button type="button" class="btn btn-primary" onclick="aceitarAvisoInicial()">Compreendi</button>
     </div>
@@ -2368,6 +2377,22 @@
     // Ao recarregar a página (puxar o ecrã para baixo) o aviso não volta a aparecer; ao abrir a app de novo, sim
     try { if (sessionStorage.getItem('sip_aviso_visto') === '1') document.getElementById('modalAvisoInicial').classList.remove('open'); } catch (_) {}
   </script>
+
+
+  <!-- Termos de Utilização e Aviso Legal -->
+  <div id="modalTermos" class="modal-bg" style="z-index:98000;">
+    <div class="modal-card termos-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 2px 0; color:#1e3a8a;">⚖️ Termos de Utilização e Aviso Legal</h3>
+      <div id="termosVersao" class="admin-sub" style="margin-bottom:8px;"></div>
+      <div id="termosTexto" class="termos-texto"></div>
+      <div id="termosAceitar" style="display:none;">
+        <label class="termos-chk"><input type="checkbox" id="chkTermos" onchange="document.getElementById('btnAceitarTermos').disabled = !this.checked" /> <span>Li e aceito os Termos de Utilização e o Aviso Legal.</span></label>
+        <button type="button" id="btnAceitarTermos" class="btn btn-primary" disabled onclick="aceitarTermos()">Aceitar e continuar</button>
+        <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="recusarTermos()">Não aceito</button>
+      </div>
+      <button type="button" id="btnFecharTermos" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharTermos()">Fechar</button>
+    </div>
+  </div>
 
   <!-- CABEÇALHO -->
   <div class="topbar">
@@ -2410,6 +2435,7 @@
     <div class="menu-mais" id="menuMais">
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
       <button type="button" id="menuMaisDef" onclick="fecharMenuMais(); abrirAbaComMemoria('definicoes')">⚙️ Definições</button>
+      <button type="button" id="menuMaisTermos" onclick="fecharMenuMais(); abrirTermos(false)">⚖️ Termos e avisos legais</button>
       <button type="button" id="menuMaisBloq" onclick="bloquearAgora()">🔒 Bloquear agora</button>
     </div>
   </div>
@@ -7490,6 +7516,76 @@
       return `${y}-${m}-${d}`;
     }
 
+
+    // ---------- Termos de Utilização e Aviso Legal ----------
+    // Ao mudar o texto de forma importante, aumentar TERMOS_VERSAO: todos têm de voltar a aceitar.
+    const TERMOS_VERSAO = '1.0', TERMOS_DATA = '06/12/2026', CH_TERMOS = 'sip_termos_aceites';
+    const TERMOS_HTML = `
+      <h4>1. O que é esta aplicação</h4>
+      <p>O SIP é uma ferramenta de apoio pessoal ao registo de identificações e ao preenchimento de documentos no exercício de funções. <strong>Não é um sistema oficial</strong> de nenhuma força ou serviço de segurança e <strong>não substitui</strong> os sistemas, formulários, registos e procedimentos oficiais da sua instituição.</p>
+      <h4>2. Quem pode utilizar</h4>
+      <p>Só pode ser utilizada por quem tem uma conta criada pelo administrador, no exercício das suas funções e de acordo com as regras da sua instituição sobre o uso de equipamentos e aplicações. A conta é pessoal e intransmissível: não partilhe o utilizador, a palavra-passe nem o telemóvel desbloqueado.</p>
+      <h4>3. Responsabilidade do utilizador</h4>
+      <ul>
+        <li>Recolher e registar apenas os dados necessários e com fundamento legal para o fazer.</li>
+        <li>Confirmar que os dados estão corretos e <strong>conferir todos os documentos gerados</strong> (fichas, autos, estatuto de vítima, PDF) antes de os usar, assinar ou entregar. Os modelos são de apoio e podem não estar atualizados.</li>
+        <li>Respeitar o segredo de justiça, o sigilo profissional e as regras da sua instituição.</li>
+        <li>Apagar os registos quando deixarem de ser necessários.</li>
+      </ul>
+      <h4>4. Onde ficam os dados</h4>
+      <p>Os registos, fotografias, áudios, notas e fichas ficam guardados <strong>só neste telemóvel</strong>, protegidos com cifra (encriptação). No servidor da aplicação (Google Firebase, na União Europeia) ficam apenas: os dados da conta (utilizador, nome, telemóvel associado, último acesso e versão da app), as configurações gerais definidas pelo administrador e uma cópia de recuperação da chave de proteção — <strong>sem os registos</strong>.</p>
+      <h4>5. Quando os dados saem do telemóvel</h4>
+      <p>Só por ação do utilizador:</p>
+      <ul>
+        <li>Partilhar, gerar PDF/TXT, fazer cópia de segurança ou "Enviar ao colega" (código QR ou ficheiro protegido).</li>
+        <li>Funções que usam a internet, só quando toca no botão: procurar a morada pelo GPS (OpenStreetMap), preencher a empresa pelo NIPC (NIF.pt), conversa traduzida (Google Tradutor), "Ditar ao vivo" (reconhecimento de voz do telemóvel, Google ou Apple) e os sites externos que a app abre (por exemplo SICAE, Racius, ASF, SIAC, Queixa Eletrónica).</li>
+      </ul>
+      <p>Depois de partilhados ou enviados, os dados deixam de estar sob o controlo da aplicação e passam a ser da responsabilidade de quem os enviou e de quem os recebeu.</p>
+      <h4>6. Segurança</h4>
+      <ul>
+        <li>Proteja o telemóvel e a app com impressão digital / rosto ou palavra-passe. Use o "🔒 Bloquear agora" quando deixar o telemóvel.</li>
+        <li>Se perder o telemóvel ou ele for roubado, avise logo o administrador: ele pode bloquear a conta e apagar os dados da app nesse telemóvel.</li>
+        <li>Guarde as cópias de segurança num local seguro.</li>
+      </ul>
+      <h4>7. Administrador</h4>
+      <p>O administrador pode criar, bloquear e apagar contas, definir regras para todos (por exemplo bloqueio por inatividade, apagamento automático de registos antigos, campos obrigatórios) e pedir o apagamento dos dados da app num telemóvel perdido. O administrador não tem acesso aos registos guardados nos telemóveis.</p>
+      <h4>8. Limitação de responsabilidade</h4>
+      <p>A aplicação é disponibilizada "tal como está", sem garantias de funcionamento contínuo, de ausência de erros ou de adequação a um fim específico. Os autores e o administrador não se responsabilizam por perdas de dados, falhas, erros nos documentos gerados, decisões tomadas com base na aplicação, nem pelo uso indevido ou ilegal que dela seja feito. A responsabilidade pelo tratamento dos dados é de quem os recolhe e utiliza.</p>
+      <h4>9. Proteção de dados</h4>
+      <p>O tratamento de dados pessoais feito com esta aplicação está sujeito ao Regulamento Geral sobre a Proteção de Dados (RGPD), à Lei n.º 58/2019 e, no âmbito da prevenção e investigação criminal, à Lei n.º 59/2019, bem como às regras da instituição do utilizador. As pessoas cujos dados são registados podem exercer os seus direitos junto da entidade responsável pelo tratamento.</p>
+      <h4>10. Alterações</h4>
+      <p>Estes termos podem ser alterados. Quando houver uma nova versão, a aplicação pede que a leia e aceite de novo. Pode consultá-los a qualquer momento em <strong>☰ Mais → ⚖️ Termos e avisos legais</strong>.</p>
+      <h4>11. Contacto</h4>
+      <p>Dúvidas sobre a aplicação: fale com o administrador (no ecrã de entrada, "Esqueci-me da palavra-passe / não consigo entrar", tem o email de apoio).</p>`;
+    function termosAceites() {
+      try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); return !!(t && t.v === TERMOS_VERSAO); } catch (_) { return false; }
+    }
+    function abrirTermos(aceitar) {
+      el('termosVersao').textContent = `Versão ${TERMOS_VERSAO} — ${TERMOS_DATA}` + (aceitar ? '' : (termosAceites() ? ' · ✓ aceite' : ''));
+      el('termosTexto').innerHTML = TERMOS_HTML;
+      el('termosTexto').scrollTop = 0;
+      el('termosAceitar').style.display = aceitar ? '' : 'none';
+      el('btnFecharTermos').style.display = aceitar ? 'none' : '';
+      el('chkTermos').checked = false; el('btnAceitarTermos').disabled = true;
+      el('modalTermos').classList.add('open');
+    }
+    function fecharTermos() { el('modalTermos').classList.remove('open'); }
+    function aceitarTermos() {
+      try { localStorage.setItem(CH_TERMOS, JSON.stringify({ v: TERMOS_VERSAO, em: Date.now(), utilizador: (acessoAtual && acessoAtual.utilizador) || '' })); } catch (_) {}
+      fecharTermos();
+      mostrarToast('✅ Termos aceites.');
+    }
+    function recusarTermos() {
+      abrirModalConfirmar('Não aceitar os termos',
+        'Sem aceitar os Termos de Utilização não é possível usar a aplicação. Os seus registos não são apagados: pode voltar a entrar e aceitar mais tarde.',
+        'Sair da conta', () => { fecharTermos(); terminarSessao(); });
+    }
+    // Depois de entrar: se ainda não aceitou esta versão, pede (por cima de tudo)
+    function verificarTermos() {
+      if (!appLiberada || !acessoAtual || termosAceites()) return;
+      if (bioBloqueada || el('ecraBio').classList.contains('aberto')) { setTimeout(verificarTermos, 1500); return; }   // primeiro desbloquear
+      abrirTermos(true);
+    }
     function aceitarAvisoInicial() {
       try { sessionStorage.setItem('sip_aviso_visto', '1'); } catch (_) {}
       const modal = document.getElementById('modalAvisoInicial');
@@ -25490,7 +25586,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 189;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 190;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26157,6 +26253,7 @@
       // se a app estava desbloqueada há menos de 5 minutos. Fechar a app apaga esta memória.
       const bloqueioNormal = () => { if (gracaValida()) marcarSessaoBio(); else bloquearComBio(); apagarGraca(); };
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
+      setTimeout(verificarTermos, 1200);
       prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); setTimeout(verificarOutrosRascunhos, 900); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
