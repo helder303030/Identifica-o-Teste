@@ -86,6 +86,8 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 
 ### Aspeto da aplicação
 - ☰ Mais → Definições → A minha conta → "🎨 Aspeto da aplicação": **Clássico** (como sempre foi, por defeito) ou **Novo** (ícones de traço, cartões mais limpos, títulos em letra normal). Só muda o aspeto; os dados e o funcionamento ficam iguais. A escolha fica só neste telemóvel.
+- **Regra do administrador** (Admin → "Aspeto da aplicação"): *Os dois, começa no Clássico* (por defeito), *Os dois, começa no Novo* (cada utilizador pode escolher; quem ainda não escolheu fica no indicado), *Só Clássico* ou *Só Novo* (todos ficam nesse aspeto; a escolha aparece bloqueada com "Definido pelo administrador"). Chega aos utilizadores na próxima vez que abrirem a app com internet.
+- **Modo noturno no aspeto Novo**: fundo escuro uniforme, botões principais com as suas cores e sem sombras claras. No Clássico o modo noturno fica como sempre foi.
 - No aspeto **Novo** aparecem mais duas opções (logo abaixo):
   - **Barra de separadores**: *Em baixo* (por defeito, mais fácil de chegar com o polegar) ou *Em cima*.
   - **Ao abrir a app, mostrar**: *Início* (por defeito) ou *Registo*.
