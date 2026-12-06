@@ -165,6 +165,13 @@
     .ini-pc-cont { background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff; border: 0; }
     .ini-pc-cont.off { opacity: 0.45; }
     .ini-pc-novo { background: #fff; color: #1d4ed8; border: 2px solid #2563eb; }
+    .ini-pc-acoes { display: flex; gap: 8px; margin: 2px 0 6px; }
+    .ini-pc-acoes button { flex: 1; border-radius: 10px; padding: 9px 8px; font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .ini-pc-des { background: #fffbeb; color: #92400e; border: 1.5px solid #f59e0b; }
+    .ini-pc-eli { background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; flex: 0 0 auto !important; padding: 9px 14px !important; }
+    .btn-por-acabar .pa-novo-txt { display: none; }
+    html.aspeto-novo .btn-por-acabar .pa-pal, html.aspeto-novo .btn-por-acabar .pa-badge { display: none; }
+    html.aspeto-novo .btn-por-acabar .pa-novo-txt { display: inline; }
     .ini-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid #f1f5f9; padding: 12px 0; font: inherit; cursor: pointer; }
     .ini-item:first-child { border-top: 0; }
     .ini-item .tl { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: var(--clara); color: var(--cor); }
@@ -2807,7 +2814,7 @@
           <div class="titulo-cab">
           <label for="tituloOcorrenciaSelect"><span data-label-key="tituloOcorrencia">Título da Ocorrência</span><span class="marca-obrig" id="marcaObrigTitulo" title="Obrigatório">&nbsp;*<small class="obrig-pal"> (obrigatório)</small></span></label>
           <div class="titulo-botoes">
-            <button type="button" id="btnPorAcabar" class="btn-por-acabar" onclick="alternarPorAcabar()" aria-expanded="false" aria-controls="caixaPorAcabar" title="Registos e fichas por acabar" style="display:none;">📝<span class="pa-pal">Por acabar</span><span class="pa-badge">0</span></button>
+            <button type="button" id="btnPorAcabar" class="btn-por-acabar" onclick="alternarPorAcabar()" aria-expanded="false" aria-controls="caixaPorAcabar" title="Registos e fichas por acabar" style="display:none;">📝<span class="pa-pal">Por acabar</span><span class="pa-badge">0</span><span class="pa-novo-txt"></span></button>
             <button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()" title="Limpar todas as caixas do registo"><span class="ico-lixo"></span> Limpar tudo</button>
           </div>
           </div>
@@ -21180,6 +21187,7 @@
       const n = contarPorAcabar();
       btn.style.display = n ? '' : 'none';
       btn.querySelector('.pa-badge').textContent = n > 99 ? '99+' : n;
+      const tn = btn.querySelector('.pa-novo-txt'); if (tn) tn.textContent = `Tem ${n} por completar · ver no Início ›`;
       btn.closest('.sec-titulo').classList.toggle('tem-por-acabar', n > 0);
       const linhas = rascIndice.slice().sort((a, b) => (b.id === rascAtivoId) - (a.id === rascAtivoId) || (b.quando || 0) - (a.quando || 0))
         .filter(s => s.id !== fichaRascId)
@@ -21196,6 +21204,7 @@
         linhas.push(linhaPorAcabar({ ic: '📷', titulo: 'Folha de suporte', sub: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp, f.tituloOc || (f.ocorrencia && f.ocorrencia.titulo)].filter(Boolean).join(' · ') || 'sem NUIPC / NPP',
           extra: `${f.fotos.length} foto(s)`, quando: rf.quando, cont: 'fecharCaixaPorAcabar();continuarRascunhoFolha()', desc: "descartarRascunhoOutro('folha')" }));
       }
+      try { if (abaAtual() === 'inicio') setTimeout(renderizarInicio, 0); } catch (_) {}
       if (!n) { fecharCaixaPorAcabar(); box.innerHTML = ''; return; }
       box.innerHTML = `<div class="pa-box"><div class="pa-cab"><strong>📝 Por acabar (${n})</strong><span>Toque em Continuar para retomar onde parou. Os que têm 🔗 pertencem a uma ocorrência que já tem intervenientes gravados; ao gravar, juntam-se a ela.</span></div>${linhas.join('')}</div>`;
       if (box.classList.contains('aberta')) box.style.maxHeight = box.scrollHeight + 'px';
@@ -21213,6 +21222,8 @@
       if (btn) { btn.classList.remove('aberto'); btn.setAttribute('aria-expanded', 'false'); }
     }
     async function alternarPorAcabar() {
+      // Aspeto Novo: o que está por completar gere-se na página Início
+      if (document.documentElement.classList.contains('aspeto-novo')) { fecharCaixaPorAcabar(); abrirAba('inicio'); window.scrollTo(0, 0); return; }
       const box = document.getElementById('caixaPorAcabar');
       if (box.classList.contains('aberta')) { fecharCaixaPorAcabar(); return; }
       await atualizarPorAcabar(); abrirCaixaPorAcabar();
@@ -21224,7 +21235,7 @@
       if (!porAcabarAutoAberto && contarPorAcabar()) {
         porAcabarAutoAberto = true;
         const painel = document.getElementById('panelRegisto');
-        if (painel && painel.classList.contains('active')) { abrirCaixaPorAcabar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        if (painel && painel.classList.contains('active') && !document.documentElement.classList.contains('aspeto-novo')) { abrirCaixaPorAcabar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       }
     }
     function verificarOutrosRascunhos() { return atualizarPorAcabar(); }
@@ -27846,7 +27857,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 245;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 246;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -28717,8 +28728,15 @@
     function inicioEscolherPA(id) { iniSelPA = String(iniSelPA) === String(id) ? '' : id; renderizarInicio(); }
     function inicioContinuarPA() {
       if (iniSelPA == null || iniSelPA === '') { mostrarToast('Toque primeiro no registo que quer continuar.'); return; }
-      continuarPorAcabar(String(iniSelPA));
+      const id = String(iniSelPA);
+      if (id === '__prof') continuarRascunhoProf(); else if (id === '__folha') continuarRascunhoFolha(); else continuarPorAcabar(id);
     }
+    let iniVerTodosPA = false;
+    function inicioEliminarPA() {
+      const id = String(iniSelPA || ''); if (!id) return;
+      if (id === '__prof') descartarRascunhoOutro('prof'); else if (id === '__folha') descartarRascunhoOutro('folha'); else descartarPorAcabar(id);
+    }
+    function inicioDesassociarPA() { const id = String(iniSelPA || ''); if (id) desassociarPorAcabar(id); }
     // Novo registo: o que estiver no formulário fica guardado em Por acabar e começa-se um registo limpo
     function inicioNovoRegisto() {
       try {
@@ -28752,16 +28770,25 @@
       try { if (spLigado()) html += `<button type="button" class="ini-aviso laranja" onclick="abrirAbaComMemoria('definicoes')"><span class="ic">🟠</span><span><b>Modo só preencher ligado</b><small>O que gravar é apagado ${escaparHtml(textoSpDuracao(spMin()))} depois</small></span></button>`; } catch (_) {}
       // Há registos / fichas por completar: escolher um e "Continuar", ou "Novo registo"
       let paIni = [];
-      if (!fechado) { try { await carregarIndiceRasc(); paIni = (rascIndice || []).slice().sort((a, b) => (b.quando || 0) - (a.quando || 0)); } catch (_) {} }
+      if (!fechado) { try {
+        await carregarIndiceRasc(); paIni = (rascIndice || []).slice();
+        const [rp, rf] = podeRasc() ? await Promise.all([lerRascunhoKV(IDB_CHAVE_RASC_PROF), lerRascunhoKV(IDB_CHAVE_RASC_FOLHA)]) : [null, null];
+        if (rp && rp.dados) { const d = rp.dados; paIni.push({ id: '__prof', tipo: 'outro', titulo: d.nome || d.entidade || d.viatura || 'Profissional sem nome', sub: ['Profissional', d.categoria].filter(Boolean).join(' · '), quando: rp.quando }); }
+        if (rf && rf.folha && !modalAberto('modalFolha')) { const f = rf.folha; paIni.push({ id: '__folha', tipo: 'outro', titulo: 'Folha de suporte', sub: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || 'a meio', extra: `${(f.fotos || []).length} foto(s)`, quando: rf.quando }); }
+        paIni.sort((a, b) => (b.quando || 0) - (a.quando || 0));
+      } catch (_) {} }
       if (paIni.length) {
         if (iniSelPA !== '' && !paIni.some(x => String(x.id) === String(iniSelPA))) iniSelPA = paIni[0].id;
-        const mostra = paIni.slice(0, 5);
+        const mostra = iniVerTodosPA ? paIni : paIni.slice(0, 5);
         html += `<div class="ini-pc"><div class="ini-pc-t">📝 Para completar (${paIni.length})<small>Toque no que quer continuar</small></div>`
-          + mostra.map(x => { const sel = String(x.id) === String(iniSelPA); const l = ligacaoPorAcabar(x);
+          + mostra.map(x => { const sel = String(x.id) === String(iniSelPA); const l = x.tipo === 'registo' ? ligacaoPorAcabar(x) : null;
             return `<button type="button" class="ini-pc-item${sel ? ' sel' : ''}" onclick="inicioEscolherPA('${escaparHtml(String(x.id))}')" aria-pressed="${sel}">`
               + `<span class="ini-pc-radio">${sel ? '✓' : ''}</span><span class="tx">${l && !l.ind ? `<small class="ini-lig${l.aviso ? ' aviso' : ''}">${escaparHtml(l.txt)}</small>` : ''}`
               + `<b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')} · ${escaparHtml(quantoTempo(x.quando))}</small></span></button>`; }).join('')
-          + (paIni.length > mostra.length ? `<button type="button" class="ini-pc-mais" onclick="inicioIrRegisto(); setTimeout(abrirCaixaPorAcabar, 150)">Ver todos (${paIni.length})</button>` : '')
+          + (paIni.length > mostra.length ? `<button type="button" class="ini-pc-mais" onclick="iniVerTodosPA = !iniVerTodosPA; renderizarInicio()">${iniVerTodosPA ? 'Mostrar menos' : `Ver todos (${paIni.length})`}</button>` : '')
+          + (() => { const x = paIni.find(y => String(y.id) === String(iniSelPA)); if (!x) return '';
+              const des = x.tipo === 'registo' && x.grupo && registos.some(r => r.grupoOcorrenciaId === x.grupo);
+              return `<div class="ini-pc-acoes">${des ? `<button type="button" class="ini-pc-des" onclick="inicioDesassociarPA()">✂️ Desassociar da ocorrência</button>` : ''}<button type="button" class="ini-pc-eli" onclick="inicioEliminarPA()">🗑️ Eliminar</button></div>`; })()
           + `<div class="ini-pc-bts"><button type="button" class="ini-pc-cont${iniSelPA === '' ? ' off' : ''}" onclick="inicioContinuarPA()"><svg><use href="#ic-registo"/></svg>Continuar registo</button>`
           + `<button type="button" class="ini-pc-novo" onclick="inicioNovoRegisto()"><svg><use href="#ic-mais-sinal"/></svg>Novo registo</button></div></div>`;
       }
