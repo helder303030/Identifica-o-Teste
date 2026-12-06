@@ -12157,6 +12157,7 @@
         }
         const regAtual = { ...d, grupoOcorrenciaId: grupoOcorrenciaAtual, dataISO: dataGrupoAtual, dataPT: formatarDataPT(dataGrupoAtual) };
         regrasAoGravar(regAtual, idEmEdicao);
+        const eraEdicaoAssoc = idEmEdicao !== null;
         if (idEmEdicao !== null) {
           const idx = registos.findIndex(x => x.id === idEmEdicao);
           if (idx !== -1) registos[idx] = regAtual;
@@ -12181,6 +12182,7 @@
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           ...resumoOcorrencia(grupoOcorrenciaAtual),
+          eraEdicaoAssoc ? '' : textoNovaVitimaRvd(regAtual),
           propagadosAssoc.length ? `🔗 ${propagadosAssoc.join(', ').replace(/, ([^,]*)$/, ' e $1')} ${propagadosAssoc.length > 1 ? 'aplicados' : 'aplicado'} a todos os intervenientes da ocorrência` : '',
           'Preencha o próximo. No fim toque em "Gravar Identificação".'
         ], { ms: 4500 }));
@@ -18240,6 +18242,9 @@
       const g = grupoDoAlvoRvd(alvo), p = pessoaDoAlvoRvd(alvo);
       if (g) registos.filter(x => x.grupoOcorrenciaId === g && x.rvdR && x.rvdR.atualizado && (!p || x.id !== p.id) && semAcentosRvd((x.rvdR.den || {}).nome) === nomeDen && nomeDen)
         .forEach(x => lista.push({ id: x.id, a: x.rvdR }));
+      // vítimas da mesma ocorrência que ainda não têm ficha também contam (só os dados de identificação)
+      if (g) registos.filter(x => x.grupoOcorrenciaId === g && (!p || x.id !== p.id) && elegivelRvd(x) && !(x.rvdR && x.rvdR.atualizado))
+        .forEach(x => lista.push({ id: x.id, a: { vit: { ...pessoaParaRvd(x, a.data), sexo: '', rel: '' } } }));
       lista.push({ id: p ? p.id : 'esta', a, esta: true });
       lista.sort((x, y) => (typeof x.id === 'number' ? x.id : Infinity) - (typeof y.id === 'number' ? y.id : Infinity));
       return lista;
@@ -22746,6 +22751,14 @@
       }
       if (trancaOcoLigada()) [...CAMPOS_LOCAL_OCO, 'localOcorrencia'].forEach(k => { d[k] = p[k] || ''; });
     }
+    // Nova vítima numa ocorrência de VD em que outra vítima já tem RVD-1L: o PDF dessa ficha deve ser gerado de novo
+    function textoNovaVitimaRvd(d) {
+      if (!d || !d.grupoOcorrenciaId || !elegivelRvd(d)) return '';
+      const com = registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId && x.id !== d.id && x.rvdR && x.rvdR.atualizado);
+      if (!com.length) return '';
+      const n = registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId && elegivelRvd(x)).length;
+      return `📄 Já há ficha RVD-1L de ${com.map(x => x.nome || '(sem nome)').join(', ')} nesta ocorrência. Agora há ${n} vítimas: se já entregou o PDF dessa ficha, gere-o de novo para incluir a nova vítima.`;
+    }
     function finalizarGravacao(d, nSemEstatuto, nSemRvd, nSemAct) {
       registarUtilizacoesDoRegisto(d);
       const editado = idEmEdicao !== null;
@@ -22779,6 +22792,7 @@
           ...(nGrupo > 1 ? resumoOcorrencia(d.grupoOcorrenciaId) : []),
           propagados.length ? `🔗 ${propagados.join(', ').replace(/, ([^,]*)$/, ' e $1')} ${propagados.length > 1 ? 'aplicados' : 'aplicado'} a todos os intervenientes da ocorrência` : '',
           ...textoFichasRegisto(d), ...textoFichasNaoAplicam(d),
+          editado ? '' : textoNovaVitimaRvd(d),
           n ? '⚖️ Estatuto de vítima associado' : '',
           (!podeTerEstatuto(d) && Array.isArray(estatutos) && estatutos.some(e => e.pessoaId === d.id)) ? `⚠️ Esta pessoa tem estatuto de vítima, mas agora está como ${d.qualidade || 'sem qualidade'}. Veja se o deve apagar.` : '',
           nSemEstatuto ? `⚠️ ${nSemEstatuto === 1 ? 'Falta 1 estatuto' : 'Faltam ' + nSemEstatuto + ' estatutos'} de vítima — pode completar no Histórico (Mais ações).` : '',
@@ -24537,7 +24551,9 @@
 
           persistirRegistos();
           renderizarHistorico();
-          mostrarToast(feitas.length ? `Registo associado. Fichas ${feitas.join(', ')} guardadas em 📋 Fichas, à parte.` : 'Registo associado com sucesso!', feitas.length ? 5000 : undefined);
+          const avRvd = textoNovaVitimaRvd(origem);
+          if (avRvd) mostrarAvisoCentral('🔗', 'Registo associado', [avRvd, feitas.length ? `Fichas ${feitas.join(', ')} guardadas em 📋 Fichas, à parte.` : ''].filter(Boolean), { tipo: 'info' });
+          else mostrarToast(feitas.length ? `Registo associado. Fichas ${feitas.join(', ')} guardadas em 📋 Fichas, à parte.` : 'Registo associado com sucesso!', feitas.length ? 5000 : undefined);
       };
       if (fichasOrigem.length) {
         mostrarAvisoCentral('⚠️', 'Ocorrência de outro tipo', [
@@ -28025,7 +28041,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 255;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 256;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
