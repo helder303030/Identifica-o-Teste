@@ -120,6 +120,9 @@
     html.aspeto-novo #btnTabMais { --cor: #334155; --clara: #e2e8f0; }
     html.aspeto-novo .nav-btn.active { color: var(--cor, #1e3a8a); }
     html.aspeto-novo .nav-btn.active .nav-svg { background: var(--clara, #e0e7ff); }
+    /* Ícones da barra sempre com a cor do separador (mais suave quando fechado) */
+    html.aspeto-novo .nav-btn .nav-svg { color: var(--cor, #334155); opacity: 0.8; }
+    html.aspeto-novo .nav-btn.active .nav-svg { opacity: 1; }
     html.aspeto-novo .nav-bd { top: 0; right: 6px; font-size: 0.62rem; padding: 1px 5px; }
     /* Barra em baixo (opção nas Definições) */
     html.aspeto-novo.barra-baixo .nav-tabs { position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0 auto; max-width: 760px; border-radius: 18px 18px 0 0; border-bottom: 0;
@@ -3835,7 +3838,7 @@
       </div>
       <div class="collapse-body">
         <div class="admin-sub" style="margin-bottom:10px;">Uma folha de texto com formatação, fotografias e ditado por voz. Pode associar a uma ocorrência, partilhar ou gerar PDF. Fica guardada só neste telemóvel, protegida.</div>
-        <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Nova nota</button>
+        <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Criar apontamento</button>
         <input type="search" id="notasPesquisa" class="notas-pesquisa" placeholder="🔍 Pesquisar nas notas…" oninput="renderizarNotasLista()" style="display:none;" />
         <div id="listaNotas" style="margin-top:12px;"></div>
       </div>
@@ -22888,7 +22891,7 @@
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaNotaDaOcorrencia('individual', ${id})">
           ${SVG_ICONS.edit}
-          <span>Nova Nota</span>
+          <span>Criar apontamento</span>
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); enviarAoColega('registo', ${id})">
           ${SVG_ICONS.share}
@@ -22943,7 +22946,7 @@
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaNotaDaOcorrencia('grupo', '${grupoId}')">
           ${SVG_ICONS.edit}
-          <span>Nova Nota</span>
+          <span>Criar apontamento</span>
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); enviarAoColega('grupo', '${grupoId}')">
           ${SVG_ICONS.share}
@@ -26435,7 +26438,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 227;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 228;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -27308,7 +27311,7 @@
       html += `<button type="button" class="ini-novo" onclick="inicioIrRegisto()"><svg><use href="#ic-${emCurso ? 'registo' : 'mais-sinal'}"/></svg><span>${emCurso ? 'Continuar o registo' : 'Novo registo'}<small>${emCurso ? 'Tem um registo em curso' : 'Identificação de intervenientes'}</small></span></button>`;
       html += `<div class="ini-grelha">
         <button type="button" class="ini-atalho" onclick="abrirAbaComMemoria('fichas')">${iniIc('fichas', 'fichas')}<span><b>Fichas</b><small>RVD, LTE, Estatuto…</small></span></button>
-        <button type="button" class="ini-atalho" onclick="novaNota()">${iniIc('notas', 'notas')}<span><b>Nova nota</b><small>Texto, fotos, voz</small></span></button>
+        <button type="button" class="ini-atalho" onclick="novaNota()">${iniIc('notas', 'notas')}<span><b>Criar apontamento</b><small>Texto, fotos, voz</small></span></button>
         <button type="button" class="ini-atalho" onclick="novaFolha()">${iniIc('folha', 'folha')}<span><b>Folha de fotos</b><small>Suporte fotográfico</small></span></button>
         <button type="button" class="ini-atalho" onclick="abrirReceberColega()">${iniIc('receber', 'receber')}<span><b>Receber</b><small>De outro utilizador</small></span></button>
       </div>`;

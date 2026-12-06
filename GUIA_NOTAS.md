@@ -91,7 +91,8 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - No aspeto **Novo** aparecem mais duas opções (logo abaixo):
   - **Barra de separadores**: *Em baixo* (por defeito, mais fácil de chegar com o polegar) ou *Em cima*.
   - **Primeiro ecrã ao abrir a app**: *Início* (por defeito, página com o resumo) ou *Registo* (abre logo o formulário).
-- **Página Início** (só no aspeto Novo): saudação e data; avisos (dados profissionais em falta, modo só preencher); botão grande **Novo registo** (ou **Continuar o registo** se houver um a meio); atalhos para Fichas, Nova nota, Folha de fotos e Receber de outro utilizador; lista "Por acabar" e "Últimos registos" (toque para abrir no Histórico).
+- **Página Início** (só no aspeto Novo): saudação e data; avisos (dados profissionais em falta, modo só preencher); botão grande **Novo registo** (ou **Continuar o registo** se houver um a meio); atalhos para Fichas, Criar apontamento, Folha de fotos e Receber de outro utilizador; lista "Por acabar" e "Últimos registos" (toque para abrir no Histórico).
+- Os ícones da barra têm sempre a cor do seu separador (mais suave quando fechado; o aberto fica com fundo destacado e nome a negrito).
 - Cada separador tem a sua cor (Início azul-escuro, Registo azul, Meios vermelho, Fichas verde-água, Notas âmbar, Histórico violeta, Mais cinzento).
 - **Definições** (só no aspeto Novo): os quadros aparecem numa lista agrupada (Conta, Documentos, Registo, Dados), cada um com ícone de cor, título curto e uma linha a explicar o que tem. O conteúdo de cada quadro é o mesmo.
 - **Registo** (só no aspeto Novo): cada quadro tem um número de passo (1, 2, 3…) no canto. Os quadros que não aparecem (por exemplo os de animal quando é uma pessoa) não contam, por isso a numeração é sempre seguida. O número tem cor: **azul** = quadro ainda vazio; **verde ✓** = com dados e nada obrigatório em falta; **vermelho !** = começado mas falta algo obrigatório nesse quadro.
@@ -158,3 +159,6 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - 🔍 Procurar campo; ↺ Repor original em cada campo e ↺ Repor todos os campos originais (os campos extra não mudam).
 - Campos protegidos (🔒, não se podem esconder): Título da Ocorrência, Qualidade e Nome — estão ligados às regras das fichas e à identificação do registo. Se algum estava escondido, volta a aparecer.
 - Os campos extra aparecem no grupo do sítio onde estão no Registo (etiqueta "extra"); no ✏️ têm também as opções, "Onde aparece" com o esquema, a ordem ⬆️ ⬇️ e Remover.
+
+### Criar apontamento
+- O botão "Nova nota" passou a chamar-se **"➕ Criar apontamento"** (separador Notas, atalho da página Início e menu ⋯ do Histórico), nos dois aspetos. Evita confusão com "documentos" (fichas, PDFs, tipo de documento).
