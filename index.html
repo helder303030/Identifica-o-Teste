@@ -17517,6 +17517,7 @@
         ['av', 'sup'].forEach(k => { a[k] = { ...a[k], ...(o[k] || {}) }; });
         if (!a.nuipc) a.nuipc = o.nuipc || ''; if (!a.npp) a.npp = o.npp || ''; a.outrosReg = o.outrosReg || '';
         if (!a.den.nome) a.den = { ...(o.den || {}) };
+        else if (!a.den.sexo && o.den && o.den.sexo && semAcentosRvd(o.den.nome) === semAcentosRvd(a.den.nome)) a.den.sexo = o.den.sexo;   // mesmo denunciado: o sexo vem da outra ficha
         a.local = o.local || a.local; a.localQual = o.localQual || ''; a.contexto = o.contexto || a.contexto; a.contextoQual = o.contextoQual || '';
         a.fontes = { ...(o.fontes || a.fontes) };
       }
@@ -18054,6 +18055,7 @@
           a.vit.nome ? `Vítima: ${a.vit.nome}` : '',
           c.completo ? `Nível de risco da cotação: ${c.nivel}${a.nivelAval ? ` · atribuído: ${a.nivelAval}` : ''}` : '',
           a.dias ? `Reavaliar até ${a.dias} dia(s).` : '',
+          c.completo && c.maisDe10 ? `⚠️ Mais de 10 respostas N/A ou S/I (${c.nasi}): o risco fica Médio só até nova avaliação, que deve ser feita o mais rapidamente possível (não esperar pelo prazo de 30 dias).` : '',
           tipo === 'atual' ? 'Fica gravada com a vítima quando tocar em "Gravar Identificação".' : tipo === 'solta' ? 'Fica no separador 📋 Fichas → RVD-1L. Pode associar a uma vítima quando quiser.' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da vítima) ou no separador 📋 Fichas.',
           faltas.length ? `⚠️ Ainda faltam ${faltas.length} resposta(s). A ficha só está pronta com todas.` : ''
         ], { tipo: faltas.length ? 'erro' : undefined });
@@ -18712,7 +18714,7 @@
     // Ferramentas: para uma pessoa do histórico ou em branco
     function actFerramentas() {
       const lista = registos.filter(elegivelAct).slice(0, 30);
-      const linhas = [{ acao: "abrirAct({ tipo: 'solta' })", nome: '📝 Nova, em branco', sub: 'Preenche tudo à mão; só gera o PDF (não fica gravada)' }];
+      const linhas = [{ acao: "abrirAct({ tipo: 'solta' })", nome: '📝 Nova, em branco', sub: 'Preenche tudo à mão; fica gravada em 📋 Fichas e pode associar depois a uma pessoa' }];
       lista.forEach(x => linhas.push({ acao: `abrirAct({ tipo: 'registo', id: ${x.id} })`, nome: x.nome || '(sem nome)', sub: `${x.qualidade} · ${x.tituloOcorrencia || ''} · ${x.dataPT || ''}`, feito: temAct(x) }));
       mostrarEscolhaAct('🏗️ Comunicação ACT', linhas, lista.length ? 'Escolha a vítima / lesado de um Acidente de Trabalho já registado (os dados passam sozinhos), ou comece em branco.' : 'Ainda não há vítimas / lesados de Acidente de Trabalho no histórico. Pode preencher em branco.');
     }
@@ -28012,7 +28014,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 253;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 254;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
