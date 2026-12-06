@@ -14608,14 +14608,16 @@
     }
     // Passa as fichas do interveniente para o separador 📋 Fichas, à parte (sem pessoa associada)
     async function separarFichasDoRegisto(r) {
-      const feitas = [];
-      if (r.rvdR && r.rvdR.atualizado) { await guardarFichaSolta('rvd', {}, r.rvdR); feitas.push('RVD-1L'); }
-      if (temAct(r)) { await guardarFichaSolta('act', {}, r.act); feitas.push('ACT'); }
+      const feitas = [], ids = [];
+      const guardar = async (tipo, dados) => { const al = {}; await guardarFichaSolta(tipo, al, dados); ids.push({ id: al.soltaId, tipo }); };
+      feitas.ids = ids;
+      if (r.rvdR && r.rvdR.atualizado) { await guardar('rvd', r.rvdR); feitas.push('RVD-1L'); }
+      if (temAct(r)) { await guardar('act', r.act); feitas.push('ACT'); }
       for (const f of IDS_FORM) {
         if (!Array.isArray(r[f]) || !r[f].length) continue;
         const copia = JSON.parse(JSON.stringify(r)); delete copia.rvdR; delete copia.act; delete copia.fotosDoc;
         IDS_FORM.forEach(g => { if (g !== f) { delete copia[g]; delete copia[g + 'Risco']; } });
-        await guardarFichaSolta(f, {}, copia); feitas.push(FORMULARIOS[f].curto);
+        await guardar(f, copia); feitas.push(FORMULARIOS[f].curto);
       }
       return feitas;
     }
@@ -14654,7 +14656,7 @@
     function trancaOcoLigada() { try { return localStorage.getItem('sip_tranca_oco') !== '0'; } catch (_) { return true; } }
     function principalDaOcorrencia(grupo) {
       const todos = registos.filter(x => x.grupoOcorrenciaId === grupo).sort((a, b) => a.id - b.id);
-      return todos.find(x => x.tipoRegisto !== 'profissional') || todos[0] || null;
+      return todos.find(x => x.principalOco && x.tipoRegisto !== 'profissional') || todos.find(x => x.tipoRegisto !== 'profissional') || todos[0] || null;
     }
     const CAMPOS_LOCAL_OCO = ['dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP'];
     const normLocal = (k, v) => { v = String(v || '').trim(); if (k === 'ocoPorta' && /^n\.?º?$/i.test(v)) v = ''; return normPesquisa(v); };
@@ -14693,7 +14695,7 @@
       const ban = document.getElementById('trancaTitulo'); if (!ban || trancaTituloOcupado || Date.now() < trancaCarregarAte) return;
       const campo = ban.closest('.field');
       const membros = membrosOcorrenciaAtual();
-      const porIdade = membros.slice().sort((a, b) => a.id - b.id);
+      const porIdade = membros.slice().sort((a, b) => (b.principalOco ? 1 : 0) - (a.principalOco ? 1 : 0) || a.id - b.id);
       let ref = porIdade.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || porIdade.find(m => m.tituloOcorrencia);
       // Sem nenhum gravado: os outros intervenientes da mesma ocorrência que estão em 📝 Por acabar também fixam o título
       const rascOutros = (!ref && grupoOcorrenciaAtual && Array.isArray(rascIndice)) ? rascIndice.filter(x => x.tipo === 'registo' && x.grupo === grupoOcorrenciaAtual && x.id !== rascAtivoId && x.tit).sort((a, b) => (a.quando || 0) - (b.quando || 0)) : [];
@@ -21281,6 +21283,18 @@
     }
     function desassociarIntervenienteForm() {
       if (!grupoOcorrenciaAtual) return;
+      // A editar um registo já gravado: desassocia o gravado (volta aos dados que tinha, se foi associado) e reabre-o
+      const gravado = idEmEdicao !== null ? registos.find(x => x.id === idEmEdicao && x.grupoOcorrenciaId) : null;
+      if (gravado) {
+        abrirModalConfirmar('Desassociar da ocorrência', `"${gravado.nome || gravado.matricula || 'Este interveniente'}" sai da ocorrência e fica como registo independente. ${gravado.dadosAntesAssoc ? 'Volta a ter os dados da ocorrência que tinha antes de ser associado e as fichas que foram separadas (se ainda estiverem em 📋 Fichas).' : 'Fica com os dados desta ocorrência e, sozinho, já se podem alterar.'} As alterações ainda por gravar neste formulário perdem-se.`, 'Desassociar', async () => {
+          await desassociarRegistoGravado(gravado);
+          rascunhoAcabou();
+          idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null;
+          try { limparPessoaSemRascunho(); limparContextoOcorrencia(); } catch (_) {}
+          await editarRegisto(gravado.id);
+        });
+        return;
+      }
       let nome = ''; try { nome = document.getElementById('nome').value.trim(); } catch (_) {}
       abrirModalConfirmar('Desassociar da ocorrência', textoDesassociar(grupoOcorrenciaAtual, nome ? `"${nome}"` : 'Este interveniente'), 'Desassociar', () => {
         grupoOcorrenciaAtual = null; dataGrupoAtual = null;
@@ -24370,7 +24384,7 @@
 
       // Uma ocorrência tem um só título: o registo passa a ter o título da ocorrência de destino.
       // Se for de outro tipo (ex.: VD → Burla) e tiver fichas, pergunta e separa as fichas para 📋 Fichas.
-      const refDestino = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id && x.tituloOcorrencia && x.tipoRegisto !== 'profissional') || registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
+      const refDestino = registoDestinoId !== null ? registos.find(x => x.id === registoDestinoId) : (() => { const pr = principalDaOcorrencia(grupoFinal); return pr && pr.id !== origem.id ? pr : registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id && x.tituloOcorrencia && x.tipoRegisto !== 'profissional') || registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id); })();
       const tituloDestino = refDestino && refDestino.tituloOcorrencia || '';
       const tituloOrigem = origem.tituloOcorrencia || '';
       const outroTipo = tituloDestino && tituloOrigem && !titulosCorrespondem(tituloOrigem, tituloDestino);
@@ -24381,10 +24395,23 @@
             const alvo = registos.find(x => x.id === registoDestinoId);
             if (alvo) alvo.grupoOcorrenciaId = grupoFinal;
           }
+          // O que recebe é o principal; quem foi associado guarda os seus dados para os recuperar se for desassociado
+          if (refDestino && !registos.some(x => x.grupoOcorrenciaId === grupoFinal && x.principalOco && x.id !== origem.id)) refDestino.principalOco = true;
+          delete origem.principalOco;
+          if (!origem.dadosAntesAssoc) {
+            const bk = {}; CAMPOS_ANTES_ASSOC.forEach(k => { bk[k] = origem[k] || ''; }); bk.fichas = [];
+            origem.dadosAntesAssoc = bk;
+          }
           origem.grupoOcorrenciaId = grupoFinal;
           let feitas = [];
-          if (separar) { feitas = await separarFichasDoRegisto(origem); tirarFichasDoRegisto(origem); }
+          if (separar) { feitas = await separarFichasDoRegisto(origem); tirarFichasDoRegisto(origem); origem.dadosAntesAssoc.fichas = (origem.dadosAntesAssoc.fichas || []).concat(feitas.ids || []); }
           if (tituloDestino) origem.tituloOcorrencia = tituloDestino;
+          if (refDestino) {
+            // Assume os dados da ocorrência de destino (data, hora, local; NUIPC e NPP se a ocorrência os tiver)
+            ['dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia'].forEach(k => { origem[k] = refDestino[k] || ''; });
+            const membrosDest = registos.filter(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
+            ['nuipc', 'npp'].forEach(k => { const v = membrosDest.map(m => m[k]).find(Boolean); if (v) origem[k] = v; });
+          }
 
           const refGrupo = registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
           if (refGrupo) {
@@ -24417,26 +24444,50 @@
       );
     }
 
+    // Dados da ocorrência que um registo tinha antes de ser associado a outra (voltam ao desassociar)
+    const CAMPOS_ANTES_ASSOC = ['tituloOcorrencia', 'dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia', 'nuipc', 'npp'];
+    async function reporDadosAntesAssoc(r) {
+      const bk = r && r.dadosAntesAssoc; if (!bk) return { repos: false, fichas: [] };
+      CAMPOS_ANTES_ASSOC.forEach(k => { r[k] = bk[k] || ''; });
+      const voltaram = [];
+      if (Array.isArray(bk.fichas) && bk.fichas.length) {
+        await carregarFichasSoltas();
+        for (const f of bk.fichas) {
+          const it = fichasSoltas.find(x => x.id === f.id); if (!it) continue;   // já foi apagada ou usada noutra pessoa
+          if (f.tipo === 'rvd') { r.rvdR = it.dados; voltaram.push('RVD-1L'); }
+          else if (f.tipo === 'act') { r.act = it.dados; voltaram.push('ACT'); }
+          else if (FORMULARIOS[f.tipo]) { r[f.tipo] = it.dados[f.tipo]; if (it.dados[f.tipo + 'Risco']) r[f.tipo + 'Risco'] = it.dados[f.tipo + 'Risco']; voltaram.push(FORMULARIOS[f.tipo].curto); }
+          else continue;
+          await removerFichaSolta(f.id);
+        }
+      }
+      delete r.dadosAntesAssoc; delete r.principalOco;
+      return { repos: true, fichas: voltaram };
+    }
+    async function desassociarRegistoGravado(r) {
+      const grupoAntigo = r.grupoOcorrenciaId;
+      r.grupoOcorrenciaId = null;
+      const rep = await reporDadosAntesAssoc(r);
+      delete r.principalOco;
+      const restantes = registos.filter(x => x.grupoOcorrenciaId === grupoAntigo);
+      if (restantes.length === 1) {
+        restantes[0].grupoOcorrenciaId = null;
+        await reporDadosAntesAssoc(restantes[0]);
+        delete restantes[0].principalOco;
+      }
+      persistirRegistos();
+      renderizarHistorico();
+      mostrarToast(rep.repos ? `Registo desassociado: voltou aos dados que tinha${rep.fichas.length ? ' e às fichas ' + rep.fichas.join(', ') : ''}.` : 'Registo desassociado.', rep.repos ? 5000 : undefined);
+      return rep;
+    }
     function iniciarDesassociar(id) {
       const r = registos.find(x => x.id === id);
       if (!r) return;
       abrirModalConfirmar(
         'Separar / Desassociar registo',
-        `Deseja separar "${r.nome || r.categoria || 'este registo'}" da ocorrência agrupada e torná-lo um registo independente?`,
+        `Deseja separar "${r.nome || r.categoria || 'este registo'}" da ocorrência agrupada e torná-lo um registo independente?${r.dadosAntesAssoc ? ' Volta a ter os dados da ocorrência que tinha antes de ser associado (título, data, hora, local, NUIPC e NPP) e as fichas que foram separadas, se ainda estiverem em 📋 Fichas.' : ' Fica com os dados desta ocorrência e, sozinho, já se podem alterar.'}`,
         'Desassociar',
-        () => {
-          const grupoAntigo = r.grupoOcorrenciaId;
-          r.grupoOcorrenciaId = null;
-
-          const restantes = registos.filter(x => x.grupoOcorrenciaId === grupoAntigo);
-          if (restantes.length === 1) {
-            restantes[0].grupoOcorrenciaId = null;
-          }
-
-          persistirRegistos();
-          renderizarHistorico();
-          mostrarToast('Registo desassociado.');
-        }
+        () => desassociarRegistoGravado(r)
       );
     }
 
@@ -27857,7 +27908,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 246;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 247;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
