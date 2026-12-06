@@ -18,6 +18,11 @@ Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
 ## A confirmar pelo dono da app
 - **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
+## Aspeto Clássico / Novo (ponto de regresso)
+- **v215 (commit 7d24cd1)** é a última versão ANTES de começar o aspeto novo. É o "como estava".
+- O aspeto novo é uma camada opcional (Definições → Aspeto: Clássico / Novo). Com Clássico a app tem de ficar exatamente igual à v215 — não mexer no Clássico.
+- Se o dono pedir "volta a ter tudo como estava" / "tira o aspeto novo": retirar a camada do aspeto novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
+
 ## Regras a lembrar
 - Modelos e capturas de ecrã sempre em branco ou com dados inventados.
 - Na app escrever sempre "utilizador(es)", nunca "colega(s)" (exceto textos dos formulários oficiais).
