@@ -10027,6 +10027,82 @@
 
     // Cada separador lembra-se da posição onde foi deixado (o primeiro acesso abre no topo)
     const posicaoAbas = {};
+
+    // ==================== BOTÃO "VOLTAR" DO TELEMÓVEL ====================
+    // Em vez de sair da app, o voltar recua um passo: fecha a janela aberta → fecha o quadro aberto (Definições)
+    // → sai da ficha / pasta aberta → volta ao separador anterior. No ecrã inicial, pede um segundo toque para sair.
+    const navPilha = [];
+    let navVoltando = false, navSairAte = 0;
+    function navEmpilhar(e) {
+      if (navVoltando) return;
+      const ult = navPilha[navPilha.length - 1];
+      if (ult && ult.tipo === e.tipo && ult.id === e.id && ult.aba === e.aba) return;
+      navPilha.push(e);
+      if (navPilha.length > 60) navPilha.shift();
+    }
+    function navVisivel(el) { return !!(el && (el.offsetParent !== null || getComputedStyle(el).position === 'fixed') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'); }
+    // Fecha a janela que está por cima (com o botão de fechar dela, para manter avisos e rascunhos). Devolve true se tratou.
+    function navFecharJanela() {
+      if (document.querySelector('.acesso-ecra.aberto, .bio-ecra.aberto')) return true;   // ecrã de entrada / bloqueio: não sai
+      const av = document.getElementById('avisoCentral');
+      if (av && av.classList.contains('open')) { fecharAvisoCentral(); return true; }
+      const mm = document.getElementById('menuMaisBg');
+      if (mm && mm.classList.contains('open')) { fecharMenuMais(); return true; }
+      const abertas = [...document.querySelectorAll('.modal-bg.open, .sheet-bg.open, .cam-ecra.open')];
+      if (!abertas.length) return false;
+      const z = el => Number(getComputedStyle(el).zIndex) || 0;
+      const topo = abertas.reduce((a, b) => (z(b) >= z(a) ? b : a));
+      if (topo.classList.contains('sheet-bg') && topo.getAttribute('onclick')) { topo.click(); return true; }
+      const cand = [...topo.querySelectorAll('[onclick]')].filter(b => /fechar\w*\(|cancelar\w*\(/i.test(b.getAttribute('onclick')) && !/event\.target/.test(b.getAttribute('onclick')) && navVisivel(b));
+      // Preferir o "Fechar / Cancelar / ✕" (o primeiro costuma ser o do cabeçalho)
+      const pref = cand.find(b => /^\s*(✕|×|x|fechar|cancelar|voltar|agora não|não)\b/i.test(b.textContent)) || cand[0];
+      if (pref) { pref.click(); return true; }
+      if (topo.getAttribute('onclick') && !/event\.target/.test(topo.getAttribute('onclick'))) { topo.click(); return true; }
+      return true;   // janela obrigatória (ex.: aceitar termos): fica
+    }
+    function navRecuar() {
+      if (navFecharJanela()) return true;
+      const aba = abaAtual();
+      if (aba === 'fichas' && typeof fichaTipoAberto !== 'undefined' && fichaTipoAberto) { voltarFichasInicio(); return true; }
+      if (aba === 'arquivo' && arqPastaAberta) { arqAbrirPasta(null); return true; }
+      if (aba === 'arquivo' && (document.getElementById('arqPesquisa') || {}).value) { document.getElementById('arqPesquisa').value = ''; renderizarArquivo(); return true; }
+      while (navPilha.length) {
+        const e = navPilha.pop();
+        if (e.tipo === 'card') {
+          const c = document.getElementById(e.id);
+          if (c && c.classList.contains('open') && c.closest('.panel.active')) {
+            c.classList.remove('open');
+            const r = c.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight - 80) window.scrollTo({ top: Math.max(0, scrollY + r.top - 90) });
+            return true;
+          }
+        } else if (e.tipo === 'aba' && e.aba !== aba) {
+          navVoltando = true;
+          try { abrirAbaComMemoria(e.aba); } finally { navVoltando = false; }
+          return true;
+        }
+      }
+      const raiz = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
+      if (aba !== raiz && !(raiz === 'inicio' && !document.getElementById('panelInicio'))) {
+        navVoltando = true; try { abrirAbaComMemoria(raiz); } finally { navVoltando = false; }
+        return true;
+      }
+      return false;
+    }
+    (function ligarVoltarTelemovel() {
+      if (!window.history || !history.pushState) return;
+      const guarda = () => { try { history.pushState({ sip: 'app' }, ''); } catch (_) {} };
+      try { history.replaceState({ sip: 'raiz' }, ''); } catch (_) {}
+      guarda();
+      window.addEventListener('popstate', () => {
+        let tratou = false;
+        try { tratou = navRecuar(); } catch (e) { console.warn('Voltar', e); tratou = true; }
+        if (tratou) { navSairAte = 0; guarda(); return; }
+        if (Date.now() < navSairAte) { history.back(); return; }   // segundo toque: sai
+        navSairAte = Date.now() + 2500;
+        mostrarToast('Toque outra vez em voltar para sair da app.', 2500);
+        guarda();
+      });
+    })();
     function abrirAbaComMemoria(aba) {
       const atual = abaAtual();
       if (atual === aba) return;
@@ -10039,6 +10115,12 @@
 
     function abrirAba(aba) {
       if (aba === 'inicio' && !document.documentElement.classList.contains('aspeto-novo')) aba = 'registo';
+      try {
+        const raizNav = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
+        const antes = abaAtual();
+        if (aba === raizNav) { if (typeof navPilha !== 'undefined') navPilha.length = 0; }   // no ecrã inicial, o voltar seguinte sai
+        else if (antes && antes !== aba && typeof navEmpilhar === 'function') navEmpilhar({ tipo: 'aba', aba: antes });
+      } catch (_) {}
       const pIni = document.getElementById('panelInicio'), bIni = document.getElementById('btnTabInicio');
       if (pIni) pIni.classList.toggle('active', aba === 'inicio');
       if (bIni) bIni.classList.toggle('active', aba === 'inicio');
@@ -10319,7 +10401,10 @@
     }
     function fecharMenuMais() { document.getElementById('menuMaisBg').classList.remove('open'); }
     function toggleCardRecolhivel(id) {
-      document.getElementById(id).classList.toggle('open');
+      const el = document.getElementById(id);
+      el.classList.toggle('open');
+      // Nas Definições, o botão "voltar" do telemóvel fecha o quadro que se abriu
+      if (el.classList.contains('open') && el.closest('#panelDefinicoes')) navEmpilhar({ tipo: 'card', id });
     }
 
     function definirCardRecolhivel(id, aberto) {
@@ -27206,7 +27291,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 235;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 236;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
