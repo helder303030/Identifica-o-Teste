@@ -164,6 +164,9 @@
     .ini-pc-bts svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
     .ini-pc-cont { background: linear-gradient(135deg, #4f46e5, #2563eb); color: #fff; border: 0; }
     .ini-pc-cont.off { opacity: 0.45; }
+    .btn-limpar-tudo .lt-novo { display: none; }
+    html.aspeto-novo .btn-limpar-tudo .lt-cl { display: none; }
+    html.aspeto-novo .btn-limpar-tudo .lt-novo { display: inline; }
     .ini-pc-novo { background: #fff; color: #1d4ed8; border: 2px solid #2563eb; }
     .ini-pc-acoes { display: flex; gap: 8px; margin: 2px 0 6px; }
     .ini-pc-acoes button { flex: 1; border-radius: 10px; padding: 9px 8px; font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
@@ -2815,7 +2818,7 @@
           <label for="tituloOcorrenciaSelect"><span data-label-key="tituloOcorrencia">Título da Ocorrência</span><span class="marca-obrig" id="marcaObrigTitulo" title="Obrigatório">&nbsp;*<small class="obrig-pal"> (obrigatório)</small></span></label>
           <div class="titulo-botoes">
             <button type="button" id="btnPorAcabar" class="btn-por-acabar" onclick="alternarPorAcabar()" aria-expanded="false" aria-controls="caixaPorAcabar" title="Registos e fichas por acabar" style="display:none;">📝<span class="pa-pal">Por acabar</span><span class="pa-badge">0</span><span class="pa-novo-txt"></span></button>
-            <button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()" title="Limpar todas as caixas do registo"><span class="ico-lixo"></span> Limpar tudo</button>
+            <button type="button" class="btn-limpar-tudo" onclick="pedirLimparTudo()" title="Limpar todas as caixas do registo"><span class="ico-lixo"></span><span class="lt-cl"> Limpar tudo</span><span class="lt-novo"> Limpar Registo</span></button>
           </div>
           </div>
 
@@ -21382,15 +21385,16 @@
       };
       let d = null; recolhaSilenciosa = true;
       try { d = recolherDados(); } catch (_) {} finally { recolhaSilenciosa = false; }
+      const nomeLimpar = document.documentElement.classList.contains('aspeto-novo') ? 'Limpar Registo' : 'Limpar tudo';
       if (podeRasc() && (formTemDados(d) || rascFormAtual)) {
-        mostrarAvisoCentral('🗑️', 'Limpar tudo', ['Todas as caixas do registo vão ficar vazias.', 'Quer guardar o que está escrito em 📝 Por acabar, para acabar mais tarde?'], { tipo: 'info', botoes: [
+        mostrarAvisoCentral('🗑️', nomeLimpar, ['Todas as caixas do registo vão ficar vazias.', 'Quer guardar o que está escrito em 📝 Por acabar, para acabar mais tarde?'], { tipo: 'info', botoes: [
           { txt: 'Cancelar', cls: 'btn-neutral', fn: () => {} },
           { txt: 'Apagar de vez', cls: 'btn-danger', fn: () => limpar(false) },
           { txt: '📝 Guardar e limpar', cls: 'btn-primary', fn: () => limpar(true) }
         ] });
         return;
       }
-      abrirModalConfirmar('Limpar tudo', 'Todas as caixas do registo vão ficar vazias.', 'Limpar tudo', () => limpar(false));
+      abrirModalConfirmar(nomeLimpar, 'Todas as caixas do registo vão ficar vazias.', nomeLimpar, () => limpar(false));
     }
     // ----- Caixotes cheios/vazios: com papéis quando o quadro tem alguma coisa escrita -----
     function controloRelevante(e, card) {
@@ -27927,7 +27931,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 251;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 252;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
