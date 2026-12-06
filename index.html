@@ -825,6 +825,14 @@
     .btn-mic { position: absolute; right: 6px; bottom: 8px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; }
     .btn-mic.ativo { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulsarMic 1.2s infinite; }
     @keyframes pulsarMic { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); } 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); } }
+    .sp-faixa { display: none; background: #ea580c; color: #fff; font-weight: 800; font-size: 0.85rem; text-align: center; padding: 7px 10px; border-radius: 10px; margin: 0 0 10px; box-shadow: 0 2px 8px rgba(234,88,12,.3); }
+    .sp-faixa small { display: block; font-weight: 500; font-size: 0.74rem; }
+    .sp-faixa .sp-apagar { margin-top: 6px; background: #fff; color: #c2410c; border: 0; border-radius: 8px; padding: 5px 12px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+    body.sp-ligado .sp-faixa { display: block; }
+    body.sp-ligado #btnGravarIdent { background: #ea580c; border-color: #ea580c; }
+    .sp-nota { display: none; font-size: 0.75rem; color: #9a3412; text-align: center; margin: -4px 0 10px; }
+    body.sp-ligado .sp-nota { display: block; }
+    .marca-sp { color: #c2410c; border-color: #fb923c; }
     .marca-apagar { font-size: 0.78rem; font-weight: 600; color: #9a3412; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; }
     .aviso-cofre { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: 0.82rem; line-height: 1.45; text-align: left; }
     .ct-abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 10px; }
@@ -2454,6 +2462,9 @@
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
 
+    <!-- Modo só preencher: só aparece quando está ligado -->
+    <div class="sp-faixa" id="spFaixa">🟠 MODO SÓ PREENCHER<small id="spFaixaTxt"></small><button type="button" class="sp-apagar" id="btnSpApagar" style="display:none;" onclick="spApagarAgora()"></button></div>
+
     <!-- 1. Título da Ocorrência + Detenção? -->
     <div class="card sec-titulo" data-cfg-section="tituloOcorrencia">
       <div id="caixaPorAcabar" class="caixa-por-acabar" style="max-height:0px;"></div>
@@ -3354,9 +3365,10 @@
     </div>
  <button type="button" class="btn btn-neutral btn-sm" style="display:block; width:auto; margin:10px auto 0;" onclick="abrirReceberColega()">📥 Receber de Outro Utilizador</button>
     <button type="button" id="btnAssocProf" class="btn assoc-btn btn-assoc-prof" style="display:none; --assoc-borda:#f87171;" onclick="associarOutroInterveniente('profissional')">🚑 Profissionais (bombeiros / INEM / médicos)</button>
-    <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-top:12px; margin-bottom:10px;" onclick="tentarGravar()">
+    <button type="button" id="btnGravarIdent" class="btn btn-primary" style="padding:13px; font-size:0.95rem; margin-top:12px; margin-bottom:10px;" onclick="tentarGravar()">
       Gravar Identificação
     </button>
+    <div class="sp-nota" id="spNotaGravar"></div>
     <div id="gravarInfoGrupo" class="gravar-info" style="display:none;"></div>
   </div>
 
@@ -3717,6 +3729,14 @@
       <div class="interruptor" id="linhaGraca" style="margin:12px 0 0;">
         <span><strong>⏳ Abrir sem pedir o dedo / palavra-passe</strong><br><small style="color:#475569;" id="txtGraca"></small></span>
         <select id="selGraca" onchange="alterarGraca(this.value)" style="width:auto; max-width:45%;"></select>
+      </div>
+      <label class="interruptor" id="linhaSpLigar" style="display:none; margin:12px 0 0;">
+        <span><strong>📝 Modo só preencher</strong><br><small style="color:#475569;" id="txtSpLigar"></small></span>
+        <input type="checkbox" id="chkSp" onchange="alternarSp(this)" />
+      </label>
+      <div class="interruptor" id="linhaSp" style="display:none; margin:12px 0 0;">
+        <span><strong>⏳ Modo só preencher: apagar ao fim de</strong><br><small style="color:#475569;" id="txtSp"></small></span>
+        <select id="selSp" onchange="alterarSpMin(this.value)" style="width:auto; max-width:45%;"></select>
       </div>
       <label class="interruptor" style="margin:12px 0 0;">
         <span><strong>⬇ Botão «Falta preencher»</strong><br><small style="color:#475569;">No Registo, um botão no canto leva ao próximo campo obrigatório vazio.</small></span>
@@ -8044,6 +8064,7 @@
     // Com o cofre ativo, grava-os encriptados. As gravações são feitas por ordem (a última ganha).
     let gravacaoEmCurso = null, gravarOutraVez = false;
     function persistirRegistos() {
+      try { spMarcarNovos(); } catch (e) { console.warn('Só preencher', e); }
       if (gravacaoEmCurso) { gravarOutraVez = true; return gravacaoEmCurso; }
       gravacaoEmCurso = (async () => {
         do {
@@ -8083,6 +8104,7 @@
           const ids = new Set(guardados.map(r => r && r.id));
           const emFalta = Array.isArray(antigos) ? antigos.filter(r => r && !ids.has(r.id)) : [];
           registos = emFalta.length ? [...emFalta, ...guardados] : guardados;
+          try { spRegistarConhecidos(); } catch (_) {}
           if (emFalta.length) await idbGravar(IDB_CHAVE_REGISTOS, registos);
           if (localStorage.getItem(DB_REGISTOS) !== null) localStorage.removeItem(DB_REGISTOS);
         } else if (!cofreAtivo()) {
@@ -8099,6 +8121,7 @@
         idbLigacao = null;
       }
       if (!idbLigacao && cofreEnvelopesLS) cofreEnvelopes.registos = cofreEnvelopesLS;
+      if (!cofreEnvelopes.registos) { try { spRegistarConhecidos(); } catch (_) {} }
       resolverArmazenamento();
       // Pedir ao browser para não apagar os dados automaticamente quando houver pouco espaço
       try {
@@ -8200,8 +8223,10 @@
         // Registos feitos entretanto (não deve acontecer, mas não se perdem)
         const novos = (registos || []).filter(r => r && !ids.has(r.id));
         registos = novos.length ? [...novos, ...lidos] : lidos;
+        try { spRegistarConhecidos(); } catch (_) {}
       }
       cofreEnvelopes = {};
+      try { spRegistarConhecidos(); } catch (_) {}
       if (Array.isArray(lidos) && registos.length !== lidos.length) persistirRegistos();
       if (Array.isArray(audios) && audios.length && typeof audiosAtuais !== 'undefined' && !audiosAtuais.length) {
         audiosAtuais = audios;
@@ -19213,6 +19238,7 @@
       await gravarRascunhoKV('rascItem_' + it.id, it);
       const s = { id: it.id, tipo: it.tipo, quando: it.quando, ...resumoRasc(it) };
       const i = rascIndice.findIndex(x => x.id === it.id);
+      try { const spAte = i !== -1 && rascIndice[i].spAte ? rascIndice[i].spAte : (spLigado() ? Date.now() + spMs() : 0); if (spAte) s.spAte = spAte; } catch (_) {}
       if (i === -1) rascIndice.unshift(s); else rascIndice[i] = s;
       await gravarRascunhoKV(IDB_CHAVE_RASC_INDICE, rascIndice);
       if (i === -1 && rascIndice.length > RASC_LIMITE && !rascAvisoLimite) {
@@ -22844,7 +22870,13 @@
         }
       }
 
-      const marcaApagar = (id) => id in faltam
+      const marcaApagar = (id, membros) => {
+        let sp = [];
+        try { sp = (membros || registos.filter(x => x.id === id)).map(x => x && x.spAte).filter(Boolean); } catch (_) {}
+        if (sp.length) return `<div class="marca-apagar marca-sp">⏳ Modo só preencher — apagado automaticamente dentro de ${textoSpFalta(Math.min(...sp) - Date.now())}</div>`;
+        return marcaApagarDias(id);
+      };
+      const marcaApagarDias = (id) => id in faltam
         ? `<div class="marca-apagar">🗑️ Vai ser apagado automaticamente ${faltam[id] === 0 ? 'amanhã' : faltam[id] === 1 ? 'dentro de 1 dia' : `dentro de ${faltam[id]} dias`} — faça backup se precisar</div>` : '';
 
       lista.innerHTML = blocos.map(b => {
@@ -22874,7 +22906,7 @@
               <div style="min-width:0; flex:1 1 auto;">
                 <div class="group-title">${tituloGrupo}</div>
                 <div class="group-sub">${subGrupo}</div>
-                ${marcaApagar(b.membros[0].id)}
+                ${marcaApagar(b.membros[0].id, b.membros)}
                 ${htmlFolhasHist('grupo', b.grupoId)}
                 ${htmlNotasHist('grupo', b.grupoId)}
                 ${htmlEstatutosHist('grupo', b.grupoId, e => !b.membros.some(m => m.id === e.pessoaId))}
@@ -23510,6 +23542,7 @@
             'Restaurar Backup',
             async () => {
               registos = obj.registos;
+              try { spRegistarConhecidos(); } catch (_) {}
               persistirRegistos();
               // Cópias antigas (sem notas/folhas) não apagam as notas e folhas que já existem
               if (Array.isArray(obj.notas)) { notas = obj.notas; await gravarNotas(); }
@@ -25589,7 +25622,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 191;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 192;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26188,7 +26221,9 @@
         localStorage.setItem(CH_BLOQUEIO_MIN, String(minBloqueioDe(p, cfgRemota)));
         localStorage.setItem(CH_OBRIG, JSON.stringify({ titulo: cfgRemota.obrigTitulo !== false, qualidade: cfgRemota.obrigQualidade !== false }));
         localStorage.setItem(CH_GRACA_MAX, String(typeof cfgRemota.gracaMax === 'number' ? cfgRemota.gracaMax : 5));
+        localStorage.setItem(CH_SP_CFG, JSON.stringify(spCfgDe(cfgRemota)));
         atualizarLinhaGraca();
+        atualizarSp();
         atualizarMarcasObrig();
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
@@ -26297,6 +26332,167 @@
     const CH_BIO = 'sip_biometria_v1';
     const BLOQUEAR_APOS_MS = 5 * 60 * 1000;
     let bioEscondidaEm = 0;
+    // ---------- Modo só preencher ----------
+    // Modo à parte: com ele DESLIGADO (o normal) nada muda na app. Ligado, a app funciona igual, mas cada registo
+    // gravado leva um prazo (spAte) e é apagado sozinho ao fim do tempo escolhido, com estatutos, folhas e "Por acabar" ligados.
+    // O administrador permite / obriga / liga por defeito e define o máximo; cada utilizador escolhe um tempo até esse máximo.
+    var CH_SP_CFG = 'sip_sp_cfg', CH_SP_ON = 'sip_sp_on', CH_SP_MIN = 'sip_sp_min';
+    var OPCOES_SP = [15, 30, 60, 120, 240, 480, 720, 1440], SP_MAX_PADRAO = 120;
+    var spConhecidos = null, spVarrendo = false;
+    function spCfgDe(c) {
+      c = c || {};
+      return { permitir: c.spPermitir !== false, obrigar: c.spObrigar === true, porDefeito: c.spPorDefeito === true, max: Number(c.spMax) || SP_MAX_PADRAO };
+    }
+    function spCfg() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CH_SP_CFG) || 'null') || {};
+        return { permitir: c.permitir !== false, obrigar: c.obrigar === true, porDefeito: c.porDefeito === true, max: Number(c.max) || SP_MAX_PADRAO };
+      } catch (_) { return { permitir: true, obrigar: false, porDefeito: false, max: SP_MAX_PADRAO }; }
+    }
+    function spMin() {
+      const c = spCfg(); let m = 0;
+      try { m = Number(localStorage.getItem(CH_SP_MIN)) || 0; } catch (_) {}
+      return m > 0 ? Math.min(m, c.max) : c.max;
+    }
+    function spMs() { return spMin() * 60000; }
+    function spLigado() {
+      const c = spCfg();
+      if (c.obrigar) return true;
+      if (!c.permitir) return false;
+      let v = null;
+      try { v = localStorage.getItem(CH_SP_ON); } catch (_) {}
+      return v === null ? c.porDefeito : v === '1';
+    }
+    function textoSpDuracao(min) {
+      min = Math.round(min);
+      if (min < 60) return min + ' min';
+      const h = Math.floor(min / 60), m = min % 60;
+      return h + ' h' + (m ? ' ' + m + ' min' : '');
+    }
+    function textoSpFalta(ms) { return textoSpDuracao(Math.max(1, Math.ceil(ms / 60000))); }
+    function spRegistarConhecidos() {
+      spConhecidos = new Map((Array.isArray(registos) ? registos : []).filter(Boolean).map(r => [r.id, r.spAte || 0]));
+    }
+    // Chamada antes de cada gravação dos registos: marca os registos NOVOS (só com o modo ligado)
+    // e repõe o prazo de um registo temporário que foi editado
+    function spMarcarNovos() {
+      if (!Array.isArray(registos)) return;
+      if (!spConhecidos) { spRegistarConhecidos(); return; }
+      const lig = spLigado();
+      let algum = false;
+      const grupoAte = {};
+      registos.forEach(r => { if (r && r.spAte && r.grupoOcorrenciaId) grupoAte[r.grupoOcorrenciaId] = Math.min(grupoAte[r.grupoOcorrenciaId] || Infinity, r.spAte); });
+      registos.forEach(r => {
+        if (!r) return;
+        if (spConhecidos.has(r.id)) {
+          const a = spConhecidos.get(r.id);
+          if (a && !r.spAte) r.spAte = a;
+        } else if (lig) {
+          const g = r.grupoOcorrenciaId;
+          r.spAte = (g && grupoAte[g]) || Date.now() + spMs();
+          if (g && !grupoAte[g]) grupoAte[g] = r.spAte;
+        }
+        if (r.spAte) algum = true;
+      });
+      spRegistarConhecidos();
+      if (lig || algum) atualizarSp();
+    }
+    function atualizarSp() {
+      const c = spCfg(), on = spLigado(), min = spMin(), pode = c.permitir || c.obrigar;
+      document.body.classList.toggle('sp-ligado', on);
+      const ft = el('spFaixaTxt');
+      if (ft) ft.textContent = `Tudo o que gravar é apagado deste telemóvel ${textoSpDuracao(min)} depois.` + (c.obrigar ? ' (Regra do administrador.)' : '');
+      const n = Array.isArray(registos) ? registos.filter(r => r && r.spAte).length : 0;
+      const b = el('btnSpApagar');
+      if (b) { b.style.display = n ? '' : 'none'; b.textContent = `🧹 Terminar e apagar agora (${n})`; }
+      const ng = el('spNotaGravar');
+      if (ng) ng.textContent = `⏳ Apagado automaticamente ${textoSpDuracao(min)} depois de gravar.`;
+      const ll = el('linhaSpLigar'), chk = el('chkSp'), tl = el('txtSpLigar');
+      if (ll) ll.style.display = pode ? '' : 'none';
+      if (chk) { chk.checked = on; chk.disabled = c.obrigar; }
+      if (tl) tl.textContent = c.obrigar ? 'Obrigatório (regra do administrador): tudo o que gravar é apagado ao fim do tempo abaixo.'
+        : 'Ligado: a app funciona igual, mas o que gravar é apagado deste telemóvel ao fim do tempo abaixo. Desligado: tudo fica guardado como sempre.';
+      const ls = el('linhaSp'), sel = el('selSp'), ts = el('txtSp');
+      if (ls) ls.style.display = pode ? '' : 'none';
+      if (sel) {
+        const ops = OPCOES_SP.filter(m => m <= c.max);
+        if (!ops.includes(c.max)) ops.push(c.max);
+        sel.innerHTML = ops.map(m => `<option value="${m}">${textoSpDuracao(m)}</option>`).join('');
+        sel.value = String(ops.includes(min) ? min : c.max);
+      }
+      if (ts) ts.textContent = `Conta a partir do momento em que grava. O administrador definiu no máximo ${textoSpDuracao(c.max)}.`;
+    }
+    function alternarSp(chk) {
+      try { localStorage.setItem(CH_SP_ON, chk.checked ? '1' : '0'); } catch (_) {}
+      atualizarSp();
+      mostrarToast(spLigado() ? `📝 Modo só preencher ligado: o que gravar é apagado ao fim de ${textoSpDuracao(spMin())}.` : 'Modo só preencher desligado: o que gravar fica guardado como sempre.', 4500);
+    }
+    function alterarSpMin(v) {
+      try { localStorage.setItem(CH_SP_MIN, String(Number(v) || SP_MAX_PADRAO)); } catch (_) {}
+      atualizarSp();
+      mostrarToast(`Modo só preencher: apagar ao fim de ${textoSpDuracao(spMin())} (para o que gravar a partir de agora).`);
+    }
+    // Apaga o que passou do prazo (ou tudo o que é temporário, se forcar)
+    async function varrerSp(forcar) {
+      if (spVarrendo || !Array.isArray(registos)) return { nR: 0, nD: 0 };
+      if (typeof bioBloqueada !== 'undefined' && bioBloqueada) return { nR: 0, nD: 0 };
+      if (cofreAtivo() && !cofreAberto()) return { nR: 0, nD: 0 };
+      spVarrendo = true;
+      let nR = 0, nD = 0;
+      try {
+        const agora = Date.now();
+        const emEdicao = new Set([idEmEdicao, typeof profIdEmEdicao !== 'undefined' ? profIdEmEdicao : null].filter(x => x !== null && x !== undefined));
+        const sai = registos.filter(r => r && r.spAte && (forcar || r.spAte <= agora) && !emEdicao.has(r.id));
+        if (sai.length) {
+          const ids = new Set(sai.map(r => r.id));
+          const chaves = new Set(sai.map(r => 'r:' + r.id));
+          const resto = registos.filter(r => !(r && ids.has(r.id)));
+          new Set(sai.map(r => r.grupoOcorrenciaId).filter(Boolean)).forEach(g => { if (!resto.some(r => r && r.grupoOcorrenciaId === g)) chaves.add('g:' + g); });
+          registos = resto;
+          nR = sai.length;
+          await persistirRegistos();
+          try {
+            await carregarEstatutos();
+            const n0 = estatutos.length;
+            estatutos = estatutos.filter(e => !(ids.has(e.pessoaId) || (e.ocorrencia && chaves.has(e.ocorrencia.chave))));
+            if (estatutos.length !== n0) await gravarEstatutos();
+          } catch (e) { console.warn('Só preencher (estatutos)', e); }
+          try {
+            if (!Array.isArray(folhas)) await carregarFolhas();
+            if (Array.isArray(folhas)) {
+              const n0 = folhas.length;
+              folhas = folhas.filter(f => !(f.ocorrencia && chaves.has(f.ocorrencia.chave)));
+              if (folhas.length !== n0) await gravarFolhas();
+            }
+          } catch (e) { console.warn('Só preencher (folhas)', e); }
+        }
+        try {
+          await carregarIndiceRasc();
+          const ex = (Array.isArray(rascIndice) ? rascIndice : []).filter(x => x && x.spAte && (forcar || x.spAte <= agora) && x.id !== rascAtivoId);
+          for (const x of ex) { await apagarItemRasc(x.id); nD++; }
+        } catch (e) { console.warn('Só preencher (por acabar)', e); }
+        if (nR || nD) {
+          try { atualizarContador(); renderizarHistorico(); atualizarInfoArmazenamento(); recarregarFolhasHist(); } catch (_) {}
+          if (!forcar) mostrarToast(`🧹 Modo só preencher: ${nR ? nR + ' registo(s)' : ''}${nR && nD ? ' e ' : ''}${nD ? nD + ' por acabar' : ''} apagado(s) automaticamente.`, 5000);
+        }
+      } finally { spVarrendo = false; }
+      try { atualizarSp(); } catch (_) {}
+      return { nR, nD };
+    }
+    function spApagarAgora() {
+      const n = Array.isArray(registos) ? registos.filter(r => r && r.spAte).length : 0;
+      abrirModalConfirmar('Terminar e apagar agora',
+        `Os ${n} registo(s) gravados no modo só preencher (com estatutos, fichas, fotografias e áudio) vão ser apagados já deste telemóvel. Confirme que já partilhou ou passou os documentos de que precisa. Não é possível desfazer.`,
+        'Apagar agora', async () => {
+          const r = await varrerSp(true);
+          mostrarToast(`🧹 ${r.nR} registo(s) apagado(s).`);
+        });
+    }
+    setInterval(() => { try { varrerSp(); } catch (_) {} }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { try { varrerSp(); } catch (_) {} }, 800); });
+    document.addEventListener('DOMContentLoaded', () => { try { atualizarSp(); } catch (_) {} });
+    setTimeout(() => { try { atualizarSp(); } catch (_) {} }, 0);
+
     // ---------- Abrir sem pedir o dedo / palavra-passe durante X minutos depois de sair ----------
     // Cada utilizador escolhe (por defeito 2 min); o administrador define o máximo (por defeito 5 min).
     // A chave dos registos fica guardada só durante esse tempo, cifrada com uma chave que não sai do navegador.
@@ -26445,6 +26641,7 @@
       el('ecraBio').classList.remove('aberto');
       el('bioConteudo').innerHTML = '';
       setTimeout(verificarApagarAntigos, 1200);
+      setTimeout(() => { try { varrerSp(); } catch (_) {} }, 1500);
       setTimeout(verificarRascunho, 600);
       setTimeout(verificarOutrosRascunhos, 700);
       recarregarFolhasHist();
@@ -27453,6 +27650,28 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">Modo só preencher</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Com o modo ligado, a app funciona igual, mas tudo o que é gravado (registos, estatutos, fichas, fotografias, áudio e "Por acabar") é apagado do telemóvel ao fim do tempo escolhido. Com o modo desligado, nada muda. Vale para todos na próxima vez que abrirem a app com internet.</div>
+            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+              <div><div class="admin-nome" style="font-size:.9rem;">Permitir o modo só preencher</div><div class="admin-sub">Cada colega pode ligar / desligar nas Definições.</div></div>
+              <input type="checkbox" id="cfgSpPermitir" ${c.spPermitir !== false ? 'checked' : ''} onchange="alterarSpAdmin('spPermitir', this.checked)" />
+            </div>
+            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+              <div><div class="admin-nome" style="font-size:.9rem;">Obrigar o modo só preencher</div><div class="admin-sub">Fica sempre ligado para todos: nada é guardado mais do que o tempo máximo.</div></div>
+              <input type="checkbox" id="cfgSpObrigar" ${c.spObrigar === true ? 'checked' : ''} onchange="alterarSpAdmin('spObrigar', this.checked)" />
+            </div>
+            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+              <div><div class="admin-nome" style="font-size:.9rem;">Ligado por defeito</div><div class="admin-sub">Começa ligado para quem ainda não escolheu (cada um pode desligar).</div></div>
+              <input type="checkbox" id="cfgSpPorDefeito" ${c.spPorDefeito === true ? 'checked' : ''} onchange="alterarSpAdmin('spPorDefeito', this.checked)" />
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+              <span class="admin-sub">Tempo máximo</span>
+              <select id="cfgSpMax" onchange="alterarSpAdmin('spMax', Number(this.value))" style="width:auto;">
+                ${OPCOES_SP.map(m => `<option value="${m}" ${(Number(c.spMax) || SP_MAX_PADRAO) === m ? 'selected' : ''}>${textoSpDuracao(m)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">Campos obrigatórios no Registo</div>
             <div class="admin-sub" style="margin-bottom:6px;">Ligado: não é possível gravar sem o campo preenchido (fica marcado com *). Desligado: só avisa, como os outros campos. Vale para todos os colegas, na próxima vez que abrirem a app com internet.</div>
             <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
@@ -27529,6 +27748,16 @@
       if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
       guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
         chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+    }
+    function alterarSpAdmin(chave, valor) {
+      const msgs = {
+        spPermitir: valor ? 'Os colegas podem usar o modo só preencher.' : 'Modo só preencher desativado (exceto se for obrigatório).',
+        spObrigar: valor ? 'Modo só preencher obrigatório para todos.' : 'O modo só preencher deixa de ser obrigatório.',
+        spPorDefeito: valor ? 'Modo só preencher ligado por defeito.' : 'Modo só preencher desligado por defeito.',
+        spMax: `Tempo máximo do modo só preencher: ${textoSpDuracao(valor)}.`
+      };
+      guardarConfigGeral({ [chave]: valor }, msgs[chave] + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      try { const c = spCfg(); const m = { spPermitir: 'permitir', spObrigar: 'obrigar', spPorDefeito: 'porDefeito', spMax: 'max' }[chave]; c[m] = valor; localStorage.setItem(CH_SP_CFG, JSON.stringify(c)); atualizarSp(); } catch (_) {}
     }
     function guardarGracaMax(v) {
       const m = Number(v) || 0;
