@@ -174,3 +174,13 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - A parte **Administrador** só aparece a quem é administrador.
 - Aspeto Novo: as 4 caixas de atalho da página Início têm cor própria (igual à cor do separador).
 - **Dados profissionais (v232):** o aviso do Início tem o botão **Mais tarde**, que o esconde durante 4 dias. O ! vermelho nas Definições continua. A janela de aviso ao abrir a app passou de 7 em 7 para 4 em 4 dias.
+
+## Arquivo (v233)
+- ☰ Mais → **🗄️ Arquivo**: guarda emails (texto colado), PDFs, fotografias e outros ficheiros por **pastas** e **data**, com pesquisa (título, texto, pasta, data, palavras-chave).
+- **Colar texto / email**: o "Assunto:" passa a título, a data do email ("Enviado:/Data:") passa a data e a **pasta é sugerida automaticamente** pelas palavras do assunto/texto (e aprende com os títulos já arquivados). O utilizador confirma sempre. O texto é guardado como texto; o PDF é gerado quando se pede (Guardar PDF / Partilhar).
+- **Importar ficheiro**: um ou vários (máx. 40 MB cada); o nome do ficheiro passa a título e também serve para sugerir a pasta.
+- 30 pastas iniciais (lista do utilizador); criar, mudar o nome e apagar (só vazias).
+- Encriptado com a mesma chave dos registos; só neste telemóvel. Espaço ocupado mostrado no topo; aviso quando falta espaço.
+- **Cópia do Arquivo** separada do backup dos registos (protegida com a palavra-passe quando os registos estão protegidos). Importar junta e não apaga nada (também funciona pelo Importar Backup normal).
+- **Admin**: "🗄️ Arquivo" liga/desliga **novos** documentos (config/geral `arquivoNovos`). Desligado, o que já está guardado continua disponível (ver, pesquisar, partilhar, exportar, apagar). O item do menu só desaparece se o Arquivo estiver vazio.
+- O apagar remoto pelo administrador também apaga o Arquivo (mesma base de dados).

@@ -1442,6 +1442,27 @@
     .hist-pa-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: #0f172a; }
     .hist-pa-l small { color: #64748b; }
     .hist-pa-l button { border: 0; background: #b45309; color: #fff; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; flex: 0 0 auto; }
+    .arq-link { display: block; margin: 8px auto 0; background: none; border: 0; color: #1d4ed8; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .arq-nota { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 10px; font-size: 0.86rem; margin-bottom: 10px; }
+    .arq-espaco { font-size: 0.8rem; color: #64748b; margin: 6px 0 4px; text-align: right; }
+    .arq-st { font-size: 0.78rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; margin: 10px 0 6px; }
+    .arq-pastas { display: flex; flex-direction: column; gap: 6px; }
+    .arq-pasta { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; width: 100%; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 12px; font: inherit; font-weight: 700; color: #78350f; cursor: pointer; }
+    .arq-pasta small { background: #f59e0b; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.78rem; flex: 0 0 auto; }
+    .arq-pasta.vazia { background: #f8fafc; border-color: #e2e8f0; color: #475569; font-weight: 600; }
+    .arq-pasta.vazia small { background: #cbd5e1; }
+    .arq-doc { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 6px; cursor: pointer; }
+    .arq-doc-ic { font-size: 1.4rem; } .arq-doc-t { flex: 1; min-width: 0; } .arq-doc-t b { display: block; color: #0f172a; font-size: 0.92rem; word-break: break-word; }
+    .arq-doc-t small { display: block; color: #64748b; font-size: 0.78rem; margin-top: 2px; } .arq-doc-vai { color: #94a3b8; font-size: 1.3rem; }
+    .arq-doc mark { background: #fde68a; color: inherit; border-radius: 3px; }
+    .arq-cab-pasta { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .arq-cab-pasta .btn { width: auto; } .arq-cab-pasta b { flex: 1; color: #78350f; word-break: break-word; }
+    .arq-mini { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; cursor: pointer; font-size: 1rem; }
+    .arq-vazio { text-align: center; color: #64748b; padding: 18px 8px; }
+    .arq-texto { white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.45; color: #1e293b; }
+    .arq-img { max-width: 100%; border-radius: 8px; }
+    .arq-sug { font-size: 0.8rem; color: #047857; font-weight: 700; min-height: 1em; margin-top: 3px; }
+    .arq-copia { margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; background: #f8fafc; }
+    .arq-copia > summary { font-weight: 800; color: #334155; cursor: pointer; }
     .aj-card { display: flex; flex-direction: column; }
     .aj-pesq { width: 100%; margin-bottom: 8px; }
     .aj-corpo { flex: 1 1 auto; }
@@ -2666,6 +2687,7 @@
   <div id="menuMaisBg" class="menu-mais-bg" onclick="if (event.target === this) fecharMenuMais()">
     <div class="menu-mais" id="menuMais">
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
+      <button type="button" id="menuMaisArq" onclick="fecharMenuMais(); abrirAbaComMemoria('arquivo')">🗄️ Arquivo</button>
       <button type="button" id="menuMaisAjuda" onclick="fecharMenuMais(); abrirAjuda()">❓ Ajuda e perguntas frequentes</button>
       <button type="button" id="menuMaisDef" onclick="fecharMenuMais(); abrirAbaComMemoria('definicoes')">⚙️ Definições</button>
       <button type="button" id="menuMaisTermos" onclick="fecharMenuMais(); abrirTermos(false)">⚖️ Termos e avisos legais</button>
@@ -3872,6 +3894,87 @@
         <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Criar apontamento</button>
         <input type="search" id="notasPesquisa" class="notas-pesquisa" placeholder="🔍 Pesquisar nas notas…" oninput="renderizarNotasLista()" style="display:none;" />
         <div id="listaNotas" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="panelArquivo" class="panel">
+    <div class="card">
+      <div class="card-title">🗄️ Arquivo</div>
+      <div class="admin-sub" style="margin-bottom:10px;">Guarde emails, ordens, escalas, legislação e outros documentos, por pastas e por data. Fica só neste telemóvel, protegido como os registos.</div>
+      <div id="arqNotaAdmin" class="arq-nota" style="display:none;">ℹ️ O administrador desligou novos documentos no Arquivo. Os seus documentos continuam disponíveis: pode ver, pesquisar, partilhar, exportar e apagar.</div>
+      <div id="arqBotoes">
+        <div class="grid-2" style="gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="arqNovo('texto')">📋 Colar texto / email</button>
+          <button type="button" class="btn btn-accent" onclick="arqNovo('ficheiro')">📥 Importar ficheiro</button>
+        </div>
+        <button type="button" class="arq-link" onclick="arqComoPdf()">💡 Como guardar um email em PDF</button>
+      </div>
+      <input type="search" id="arqPesquisa" class="notas-pesquisa" placeholder="🔍 Procurar no título, texto, pasta ou data…" oninput="renderizarArquivo()" style="margin-top:10px;" />
+      <div id="arqEspaco" class="arq-espaco"></div>
+      <div id="arqLista"></div>
+      <details class="arq-copia">
+        <summary>💾 Cópia do Arquivo</summary>
+        <div class="admin-sub" style="margin:6px 0 8px;">A cópia do Arquivo é separada do backup dos registos (pode ficar grande). Se os registos estiverem protegidos, a cópia também fica e abre com a sua palavra-passe. Importar junta os documentos e não apaga nada.</div>
+        <div class="grid-2" style="gap:8px;">
+          <button type="button" class="btn btn-teal btn-sm" onclick="arqExportar()">📤 Exportar Arquivo</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="document.getElementById('arqImportarInput').click()">📥 Importar Arquivo</button>
+        </div>
+        <input type="file" id="arqImportarInput" accept=".json,application/json" style="display:none;" onchange="importarBackup(event)" />
+      </details>
+    </div>
+  </div>
+
+  <div id="modalArq" class="modal-bg" onclick="fecharModalArq()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="arqModalTitulo" style="margin:0 0 10px 0; color:#1e3a8a;">📋 Guardar texto / email</h3>
+      <div id="arqBlocoTexto">
+        <label>Texto do email ou documento</label>
+        <textarea id="arqTexto" rows="7" placeholder="No email: Selecionar tudo → Copiar. Depois cole aqui." oninput="arqAtualizarSugestao()"></textarea>
+      </div>
+      <div id="arqBlocoFicheiro">
+        <button type="button" class="btn btn-accent btn-sm" onclick="document.getElementById('arqFicheiro').click()">📎 Escolher ficheiro(s): PDF, fotografias…</button>
+        <input type="file" id="arqFicheiro" multiple accept="application/pdf,image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" style="display:none;" onchange="arqFicheirosEscolhidos(event)" />
+        <div id="arqFicheiroNomes" class="admin-sub" style="margin:6px 0;"></div>
+      </div>
+      <label>Título</label>
+      <input type="text" id="arqTitulo" placeholder="Ex.: Escala de dezembro" oninput="this.dataset.mexido='1'; arqAtualizarSugestao()" />
+      <label>Pasta</label>
+      <div style="display:flex; gap:6px;"><select id="arqPasta" onchange="arqPastaManual=true; document.getElementById('arqSugestao').textContent='';" style="flex:1;"></select><button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="arqPastaNovaAbrir()" title="Nova pasta">➕</button></div>
+      <div id="arqSugestao" class="arq-sug"></div>
+      <label>Data</label>
+      <input type="date" id="arqData" />
+      <label>Palavras-chave / notas (opcional)</label>
+      <input type="text" id="arqNotas" placeholder="Ex.: OS 12/2026, trotinetes" oninput="arqAtualizarSugestao()" />
+      <div class="grid-2" style="gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-neutral" onclick="fecharModalArq()">Cancelar</button>
+        <button type="button" class="btn btn-success" id="btnArqGravar" onclick="arqGravar()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalArqVer" class="modal-bg" onclick="fecharArqVer()">
+    <div class="modal-card termos-card" onclick="event.stopPropagation()">
+      <h3 id="arqVerTitulo" style="margin:0 0 4px 0; color:#1e3a8a; word-break:break-word;"></h3>
+      <div id="arqVerInfo" class="admin-sub" style="margin-bottom:8px;"></div>
+      <div id="arqVerCorpo" class="termos-texto"></div>
+      <div class="grid-2" style="gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-teal btn-sm" onclick="arqPartilhar()">📤 Partilhar</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="arqDescarregar()">📄 Guardar PDF / ficheiro</button>
+        <button type="button" class="btn btn-neutral btn-sm" onclick="arqEditar()">✏️ Editar / mudar pasta</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="arqApagar()">🗑️ Apagar</button>
+      </div>
+      <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="fecharArqVer()">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalArqPasta" class="modal-bg" style="z-index:98500;" onclick="this.classList.remove('open')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="arqPastaTitulo" style="margin:0 0 10px 0; color:#1e3a8a;">➕ Nova pasta</h3>
+      <input type="text" id="arqPastaNome" maxlength="80" placeholder="Nome da pasta" onkeydown="if(event.key==='Enter')arqPastaGuardar()" />
+      <div class="grid-2" style="gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalArqPasta').classList.remove('open')">Cancelar</button>
+        <button type="button" class="btn btn-success" onclick="arqPastaGuardar()">Guardar</button>
       </div>
     </div>
   </div>
@@ -7875,6 +7978,414 @@
     function termosAceites() {
       try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); return !!(t && t.v === TERMOS_VERSAO); } catch (_) { return false; }
     }
+    // ==================== 🗄️ ARQUIVO PESSOAL (emails, ordens, legislação… em pastas, por data) ====================
+    // Fica só neste telemóvel, na mesma base de dados dos registos e encriptado com a mesma chave.
+    // Índice: 'arqIndice' = { pastas: [nomes], docs: [{ id, pasta, titulo, data, tipo:'texto'|'pdf'|'img'|'outro', nome, mime, tam, notas, busca, quando }] }
+    // Conteúdo de cada documento: 'arqDoc_<id>' (bytes encriptados). O texto colado é guardado como texto e o PDF é gerado quando se pede.
+    // O administrador pode desligar NOVOS documentos; o que já está guardado continua sempre disponível.
+    const ARQ_PASTAS_PADRAO = ['Escalas de serviço', 'Ordens de serviço', 'Legislação com Interesse', 'Trânsito', 'Alertas Operacionais',
+      'Bloqueio Preventivo de Valores Monetários', 'Cartas de condução', 'Autos de Contraordenação', 'Codificações do Código da Estrada',
+      'Comunicado Técnico/ Legislação Penal', 'DIC Local do crime', 'Drones Contraordenações / expedientes', 'Droga', 'Estou aqui Crianças',
+      'Estrangeiros', 'Fiscalização e seguro de velocípedes', 'Exames de apreciação técnica forense', 'Furto de velocípedes, trotinetes e bicicletas',
+      'Guia sem abrigo', 'Inscrição SAD PSP', 'Listagem de trabalhadores (porta a porta)', 'Livro de reclamações ASAE', 'Modelos de comunicação',
+      'Óxido Nitroso esclarecimentos', 'Preservação de imagens Carris', 'Procedimentos Alarmes', 'Procedimentos de viaturas em Abuso de confiança',
+      'Recolha de automóveis', 'Tabelas álcool', 'Violência Doméstica'];
+    // Palavras que indicam cada pasta (sem acentos). Serve para sugerir a pasta sozinho; o utilizador confirma sempre.
+    const ARQ_PALAVRAS = {
+      'escalas de servico': ['escala', 'escalas', 'turno', 'turnos', 'folga', 'folgas', 'piquete', 'gratificado', 'gratificados', 'servico remunerado', 'remunerados'],
+      'ordens de servico': ['ordem de servico', 'ordens de servico', 'determinacao', 'determinacoes', 'circular', 'despacho'],
+      'legislacao com interesse': ['decreto-lei', 'decreto lei', 'lei n', 'portaria', 'diario da republica', 'regulamento', 'legislacao'],
+      'transito': ['transito', 'codigo da estrada', 'condutor', 'condutores', 'sinalizacao', 'estacionamento', 'radar', 'velocidade', 'fiscalizacao rodoviaria'],
+      'alertas operacionais': ['alerta', 'alertas', 'procurado', 'procurada', 'desaparecido', 'desaparecida', 'vigilancia', 'atencao especial', 'difusao'],
+      'bloqueio preventivo de valores monetarios': ['bloqueio preventivo', 'bloqueio de conta', 'conta bancaria', 'iban', 'transferencia bancaria', 'burla', 'mbway', 'mb way', 'valores monetarios'],
+      'cartas de conducao': ['carta de conducao', 'cartas de conducao', 'titulo de conducao', 'imt', 'inibicao de conduzir', 'apreensao da carta'],
+      'autos de contraordenacao': ['auto de contraordenacao', 'autos de contraordenacao', 'contraordenacao', 'contraordenacoes', 'coima', 'coimas'],
+      'codificacoes do codigo da estrada': ['codificacao', 'codificacoes', 'codigo de infracao', 'codigos de infracao'],
+      'comunicado tecnico/ legislacao penal': ['comunicado tecnico', 'legislacao penal', 'codigo penal', 'processo penal', 'codigo de processo penal'],
+      'dic local do crime': ['local do crime', 'inspecao judiciaria', 'vestigios', 'preservacao do local', 'dic'],
+      'drones contraordenacoes / expedientes': ['drone', 'drones', 'aeronave nao tripulada', 'anac', 'uas'],
+      'droga': ['droga', 'drogas', 'estupefaciente', 'estupefacientes', 'haxixe', 'canabis', 'cannabis', 'cocaina', 'heroina', 'trafico'],
+      'estou aqui criancas': ['estou aqui', 'pulseira', 'crianca perdida', 'criancas perdidas'],
+      'estrangeiros': ['estrangeiro', 'estrangeiros', 'aima', 'visto', 'vistos', 'autorizacao de residencia', 'imigrante', 'imigrantes', 'cidadao estrangeiro'],
+      'fiscalizacao e seguro de velocipedes': ['seguro de velocipedes', 'seguro obrigatorio', 'fiscalizacao de velocipedes', 'velocipede com motor', 'trotinete eletrica'],
+      'exames de apreciacao tecnica forense': ['apreciacao tecnica', 'forense', 'pericia', 'pericial', 'laboratorio', 'exame pericial'],
+      'furto de velocipedes, trotinetes e bicicletas': ['furto de bicicleta', 'furto de trotinete', 'bicicleta furtada', 'trotinete furtada', 'furto de velocipede', 'bicicletas', 'trotinetes'],
+      'guia sem abrigo': ['sem abrigo', 'sem-abrigo', 'pernoita', 'pernoitar', 'situacao de rua'],
+      'inscricao sad psp': ['sad', 'assistencia na doenca', 'inscricao'],
+      'listagem de trabalhadores (porta a porta)': ['porta a porta', 'vendedor', 'vendedores', 'listagem de trabalhadores', 'venda ambulante', 'comercial'],
+      'livro de reclamacoes asae': ['livro de reclamacoes', 'asae', 'reclamacao', 'reclamacoes'],
+      'modelos de comunicacao': ['modelo', 'modelos', 'minuta', 'minutas', 'oficio'],
+      'oxido nitroso esclarecimentos': ['oxido nitroso', 'gas hilariante', 'protoxido', 'botija', 'botijas', 'n2o'],
+      'preservacao de imagens carris': ['preservacao de imagens', 'videovigilancia', 'carris', 'autocarro', 'eletrico', 'imagens de video'],
+      'procedimentos alarmes': ['alarme', 'alarmes', 'intrusao', 'central de alarmes', 'disparo'],
+      'procedimentos de viaturas em abuso de confianca': ['abuso de confianca', 'rent a car', 'rent-a-car', 'aluguer', 'viatura alugada', 'nao devolvida'],
+      'recolha de automoveis': ['recolha', 'reboque', 'rebocar', 'remocao', 'viatura abandonada', 'veiculo abandonado'],
+      'tabelas alcool': ['alcool', 'alcoolemia', 'taxa de alcool', 'tas', 'g/l', 'alcoolimetro'],
+      'violencia domestica': ['violencia domestica', 'rvd', 'agressor', 'maus tratos', 'vd']
+    };
+    const ARQ_MAX_BUSCA = 4000;
+    let arquivo = null, arqPastaAberta = null, arqEmEdicao = null, arqModo = 'texto', arqFicheiros = [], arqPastaManual = false, arqPastaRenomear = null;
+
+    function arqNovosPermitidos() { try { return localStorage.getItem('sip_arq_novos') !== '0'; } catch (_) { return true; } }
+    function arqQtdGuardada() { try { return Number(localStorage.getItem('sip_arq_qtd')) || 0; } catch (_) { return 0; } }
+    function atualizarMenuArquivo() {
+      const b = document.getElementById('menuMaisArq'); if (!b) return;
+      b.style.display = (arqNovosPermitidos() || arqQtdGuardada() > 0) ? '' : 'none';
+    }
+    async function carregarArquivo() {
+      if (arquivo) return arquivo;
+      if (cofreAtivo() && !cofreAberto()) return null;
+      const v = await lerRascunhoKV('arqIndice');
+      arquivo = (v && Array.isArray(v.docs)) ? v : { pastas: [...ARQ_PASTAS_PADRAO], docs: [] };
+      if (!Array.isArray(arquivo.pastas)) arquivo.pastas = [...ARQ_PASTAS_PADRAO];
+      return arquivo;
+    }
+    async function gravarArquivo() {
+      await gravarRascunhoKV('arqIndice', arquivo);
+      try { localStorage.setItem('sip_arq_qtd', String(arquivo.docs.length)); } catch (_) {}
+      atualizarMenuArquivo();
+    }
+    async function arqGravarBytes(id, bytes) {
+      const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      let v;
+      if (cofreAberto()) { const r = await cifrarBytes(cofreChave, u8); v = { cifrado: 1, iv: r.iv, dados: r.ct.buffer }; }
+      else v = { dados: u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength) };
+      await idbGravar('arqDoc_' + id, v);
+    }
+    async function arqLerBytes(id) {
+      const v = await idbLer('arqDoc_' + id);
+      if (!v) return null;
+      if (v.cifrado) {
+        if (!cofreAberto()) throw new Error('Arquivo fechado');
+        const iv = v.iv instanceof Uint8Array ? v.iv : new Uint8Array(v.iv);
+        return decifrarBytes(cofreChave, iv, new Uint8Array(v.dados));
+      }
+      return new Uint8Array(v.dados);
+    }
+    async function arqLerTexto(d) { const b = await arqLerBytes(d.id); return b ? new TextDecoder().decode(b) : ''; }
+
+    // Sugere a pasta pelo assunto / texto: palavras-chave de cada pasta + palavras dos títulos que já lá estão
+    function arqTemPalavra(txt, p) {
+      const e = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp('(^|[^a-z0-9])' + e + '($|[^a-z0-9])').test(txt);
+    }
+    function arqSugerirPasta(texto) {
+      if (!arquivo) return null;
+      const t = normPesquisa(texto || '');
+      if (!t.trim()) return null;
+      const assunto = normPesquisa((texto || '').split('\n').slice(0, 3).join(' '));
+      let melhor = null, pontos = 0;
+      arquivo.pastas.forEach(pasta => {
+        const chave = normPesquisa(pasta);
+        let s = 0;
+        const lista = (ARQ_PALAVRAS[chave] || []).concat(chave.split(/[^a-z0-9]+/).filter(w => w.length > 4));
+        lista.forEach(p => { if (arqTemPalavra(t, p)) s += (p.includes(' ') ? 3 : 1) + (arqTemPalavra(assunto, p) ? 2 : 0); });
+        // Aprende com o que o utilizador já arquivou nessa pasta
+        const usadas = new Set();
+        arquivo.docs.filter(d => d.pasta === pasta).slice(-60).forEach(d => normPesquisa(d.titulo).split(/[^a-z0-9]+/).filter(w => w.length > 4).forEach(w => usadas.add(w)));
+        usadas.forEach(w => { if (arqTemPalavra(assunto, w)) s += 0.5; });
+        if (s > pontos) { pontos = s; melhor = pasta; }
+      });
+      return pontos >= 1 ? melhor : null;
+    }
+    // Do texto de um email: o assunto vira título; a data do email (se houver) vira a data
+    function arqTituloDoTexto(texto) {
+      const linhas = String(texto || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const a = linhas.find(l => /^(assunto|subject)\s*:/i.test(l));
+      if (a) return a.replace(/^(assunto|subject)\s*:\s*/i, '').replace(/^((re|fw|fwd|enc|res)\s*:\s*)+/i, '').slice(0, 120);
+      const l = linhas.find(x => !/^(de|from|para|to|cc|enviado|sent|data|date)\s*:/i.test(x));
+      return (l || '').slice(0, 90);
+    }
+    function arqDataDoTexto(texto) {
+      const l = String(texto || '').split(/\r?\n/).find(x => /^(enviado|sent|data|date)\s*:/i.test(x.trim()));
+      if (!l) return '';
+      const m = l.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      const meses = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      const n = normPesquisa(l), m2 = n.match(/(\d{1,2}) de ([a-z]+) de (\d{4})/);
+      if (m2 && meses.includes(m2[2])) return `${m2[3]}-${String(meses.indexOf(m2[2]) + 1).padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+      return '';
+    }
+
+    function arqIcone(d) { return d.tipo === 'texto' ? '✉️' : d.tipo === 'pdf' ? '📄' : d.tipo === 'img' ? '🖼️' : '📎'; }
+    function arqDataPT(iso) { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
+    function arqLinhaDoc(d, comPasta, palavras) {
+      const marca = s => typeof marcarAjuda === 'function' ? marcarAjuda(escaparHtml(s), palavras || []) : escaparHtml(s);
+      return `<div class="arq-doc" onclick="arqAbrir('${d.id}')"><span class="arq-doc-ic">${arqIcone(d)}</span><span class="arq-doc-t"><b>${marca(d.titulo || d.nome || 'Sem título')}</b>` +
+        `<small>${arqDataPT(d.data)}${comPasta ? ' · 📁 ' + escaparHtml(d.pasta) : ''}${d.tam ? ' · ' + formatarTamanho(d.tam) : ''}</small></span><span class="arq-doc-vai">›</span></div>`;
+    }
+    async function renderizarArquivo() {
+      const box = document.getElementById('arqLista'); if (!box) return;
+      atualizarMenuArquivo();
+      const permitido = arqNovosPermitidos();
+      document.getElementById('arqBotoes').style.display = permitido ? '' : 'none';
+      document.getElementById('arqNotaAdmin').style.display = permitido ? 'none' : '';
+      if (cofreAtivo() && !cofreAberto()) { box.innerHTML = '<div class="arq-vazio">🔒 Abra primeiro os registos (impressão digital ou palavra-passe).</div>'; return; }
+      await carregarArquivo();
+      const total = arquivo.docs.reduce((s, d) => s + (d.tam || 0), 0);
+      document.getElementById('arqEspaco').textContent = `Arquivo: ${arquivo.docs.length} documento(s) · ${formatarTamanho(total)}`;
+      const termo = normPesquisa((document.getElementById('arqPesquisa') || {}).value || '').trim();
+      const palavras = termo.split(/\s+/).filter(w => w.length > 1);
+      const ordenar = l => l.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.quando || 0) - (a.quando || 0));
+      if (palavras.length) {
+        const r = ordenar(arquivo.docs.filter(d => palavras.every(w => normPesquisa([d.titulo, d.nome, d.pasta, d.notas, d.busca, arqDataPT(d.data)].join(' ')).includes(w))));
+        box.innerHTML = r.length ? `<div class="arq-st">${r.length} resultado(s)</div>` + r.slice(0, 200).map(d => arqLinhaDoc(d, true, palavras)).join('')
+          : `<div class="arq-vazio">Nada encontrado com "${escaparHtml(termo)}".</div>`;
+        return;
+      }
+      if (arqPastaAberta && arquivo.pastas.includes(arqPastaAberta)) {
+        const docs = ordenar(arquivo.docs.filter(d => d.pasta === arqPastaAberta));
+        let html = `<div class="arq-cab-pasta"><button type="button" class="btn btn-neutral btn-sm" onclick="arqAbrirPasta(null)">‹ Pastas</button><b>📁 ${escaparHtml(arqPastaAberta)}</b>` +
+          `<button type="button" class="arq-mini" onclick="arqPastaRenomearAbrir()" title="Mudar o nome">✏️</button><button type="button" class="arq-mini" onclick="arqPastaApagar()" title="Apagar pasta">🗑️</button></div>`;
+        if (!docs.length) html += '<div class="arq-vazio">Pasta vazia.</div>';
+        let mes = '';
+        docs.forEach(d => {
+          const m = (d.data || '').slice(0, 7);
+          if (m !== mes) { mes = m; const [a, mm] = m.split('-'); html += `<div class="arq-st">${m ? new Date(Number(a), Number(mm) - 1, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }) : 'Sem data'}</div>`; }
+          html += arqLinhaDoc(d, false);
+        });
+        box.innerHTML = html; return;
+      }
+      arqPastaAberta = null;
+      const cont = {}; arquivo.docs.forEach(d => { cont[d.pasta] = (cont[d.pasta] || 0) + 1; });
+      const recentes = ordenar(arquivo.docs).slice(0, 3);
+      let html = '';
+      if (recentes.length) html += '<div class="arq-st">Últimos guardados</div>' + recentes.map(d => arqLinhaDoc(d, true)).join('');
+      html += `<div class="arq-st" style="margin-top:12px;">Pastas</div><div class="arq-pastas">` +
+        arquivo.pastas.map((p, i) => `<button type="button" class="arq-pasta ${cont[p] ? '' : 'vazia'}" onclick="arqAbrirPasta(${i})"><span>📁 ${escaparHtml(p)}</span><small>${cont[p] || 0}</small></button>`).join('') +
+        `</div><button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="arqPastaNovaAbrir()">➕ Nova pasta</button>`;
+      box.innerHTML = html;
+    }
+    function arqAbrirPasta(i) { arqPastaAberta = i === null ? null : arquivo.pastas[i]; renderizarArquivo(); window.scrollTo(0, 0); }
+
+    // ---------- Novo / editar ----------
+    async function arqNovo(modo) {
+      if (!arqNovosPermitidos()) { mostrarToast('O administrador desligou novos documentos no Arquivo.'); return; }
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return; }
+      await carregarArquivo();
+      arqEmEdicao = null; arqModo = modo; arqFicheiros = []; arqPastaManual = false;
+      arqPreencherModal({ titulo: '', pasta: arqPastaAberta || '', data: obterDataHojeISO(), notas: '' }, '');
+      if (modo === 'ficheiro') setTimeout(() => document.getElementById('arqFicheiro').click(), 60);
+      else setTimeout(() => document.getElementById('arqTexto').focus(), 120);
+    }
+    function arqPreencherModal(d, texto) {
+      const sel = document.getElementById('arqPasta');
+      sel.innerHTML = '<option value="">— Escolha a pasta —</option>' + arquivo.pastas.map(p => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join('');
+      sel.value = d.pasta || '';
+      document.getElementById('arqTitulo').value = d.titulo || '';
+      document.getElementById('arqData').value = d.data || obterDataHojeISO();
+      document.getElementById('arqNotas').value = d.notas || '';
+      document.getElementById('arqTexto').value = texto || '';
+      document.getElementById('arqBlocoTexto').style.display = arqModo === 'texto' ? '' : 'none';
+      document.getElementById('arqBlocoFicheiro').style.display = (arqModo === 'ficheiro' && !arqEmEdicao) ? '' : 'none';
+      document.getElementById('arqFicheiroNomes').textContent = '';
+      document.getElementById('arqModalTitulo').textContent = arqEmEdicao ? '✏️ Editar documento' : (arqModo === 'texto' ? '📋 Guardar texto / email' : '📥 Guardar ficheiro');
+      document.getElementById('arqSugestao').textContent = '';
+      document.getElementById('modalArq').classList.add('open');
+    }
+    function arqAtualizarSugestao() {
+      const tit = document.getElementById('arqTitulo'), txt = document.getElementById('arqTexto').value;
+      if (arqModo === 'texto' && !arqEmEdicao) {
+        if (!tit.dataset.mexido) tit.value = arqTituloDoTexto(txt);
+        const dt = arqDataDoTexto(txt); if (dt) document.getElementById('arqData').value = dt;
+      }
+      if (arqPastaManual) return;
+      const base = [tit.value, document.getElementById('arqNotas').value, arqModo === 'texto' ? txt : arqFicheiros.map(f => f.name).join(' ')].join('\n');
+      const p = arqSugerirPasta(base), info = document.getElementById('arqSugestao');
+      if (p) { document.getElementById('arqPasta').value = p; info.textContent = '✨ Pasta sugerida pelo assunto. Pode mudar.'; }
+      else info.textContent = '';
+    }
+    function arqFicheirosEscolhidos(ev) {
+      arqFicheiros = [...(ev.target.files || [])];
+      ev.target.value = '';
+      const nomes = document.getElementById('arqFicheiroNomes');
+      nomes.textContent = arqFicheiros.length ? arqFicheiros.map(f => `${f.name} (${formatarTamanho(f.size)})`).join(' · ') : '';
+      const tit = document.getElementById('arqTitulo');
+      if (arqFicheiros.length === 1 && !tit.dataset.mexido) tit.value = arqFicheiros[0].name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+      if (arqFicheiros.length > 1) tit.placeholder = 'Vazio = usa o nome de cada ficheiro';
+      arqAtualizarSugestao();
+    }
+    function fecharModalArq() {
+      document.getElementById('modalArq').classList.remove('open');
+      const tit = document.getElementById('arqTitulo'); delete tit.dataset.mexido; tit.placeholder = 'Ex.: Escala de dezembro';
+    }
+    async function arqGravar() {
+      const pasta = document.getElementById('arqPasta').value;
+      const titulo = document.getElementById('arqTitulo').value.trim();
+      const data = document.getElementById('arqData').value || obterDataHojeISO();
+      const notasTxt = document.getElementById('arqNotas').value.trim();
+      const texto = document.getElementById('arqTexto').value;
+      if (!pasta) { mostrarToast('Escolha a pasta.'); return; }
+      const btn = document.getElementById('btnArqGravar'); btn.disabled = true;
+      try {
+        if (arqEmEdicao) {
+          const d = arquivo.docs.find(x => x.id === arqEmEdicao); if (!d) return;
+          Object.assign(d, { pasta, titulo: titulo || d.titulo, data, notas: notasTxt });
+          if (d.tipo === 'texto') { const b = new TextEncoder().encode(texto); await arqGravarBytes(d.id, b); d.tam = b.length; d.busca = texto.slice(0, ARQ_MAX_BUSCA); }
+          await gravarArquivo(); fecharModalArq(); mostrarToast('✅ Documento atualizado.'); renderizarArquivo(); return;
+        }
+        const novos = [];
+        if (arqModo === 'texto') {
+          if (!texto.trim()) { mostrarToast('Cole o texto do email ou documento.'); return; }
+          const b = new TextEncoder().encode(texto), id = 'arq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          await arqGravarBytes(id, b);
+          novos.push({ id, pasta, titulo: titulo || arqTituloDoTexto(texto) || 'Texto', data, tipo: 'texto', nome: '', mime: 'text/plain', tam: b.length, notas: notasTxt, busca: texto.slice(0, ARQ_MAX_BUSCA), quando: Date.now() });
+        } else {
+          if (!arqFicheiros.length) { mostrarToast('Escolha o ficheiro.'); return; }
+          for (const f of arqFicheiros) {
+            if (f.size > 40 * 1024 * 1024) { mostrarToast(`${f.name} é demasiado grande (máx. 40 MB).`, 4000); continue; }
+            const b = new Uint8Array(await f.arrayBuffer()), id = 'arq_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            await arqGravarBytes(id, b);
+            const tipo = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? 'pdf' : /^image\//.test(f.type) ? 'img' : 'outro';
+            novos.push({ id, pasta, titulo: (arqFicheiros.length === 1 && titulo) ? titulo : (titulo && arqFicheiros.length > 1 ? `${titulo} — ${f.name}` : f.name.replace(/\.[^.]+$/, '')),
+              data, tipo, nome: f.name, mime: f.type || 'application/octet-stream', tam: f.size, notas: notasTxt, busca: '', quando: Date.now() });
+          }
+          if (!novos.length) return;
+        }
+        arquivo.docs.push(...novos);
+        await gravarArquivo();
+        fecharModalArq();
+        mostrarToast(`✅ ${novos.length > 1 ? novos.length + ' documentos guardados' : 'Guardado'} em 📁 ${pasta}.`, 3000);
+        arqPastaAberta = pasta; renderizarArquivo();
+        try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.quota && e.quota - e.usage < 300 * 1024 * 1024) mostrarToast('⚠️ Pouco espaço livre para a app. Exporte o Arquivo e apague o que já não precisa.', 5000); } } catch (_) {}
+      } catch (e) {
+        console.warn('Arquivo', e); mostrarToast('Não foi possível guardar. Verifique o espaço livre do telemóvel.', 4500);
+      } finally { btn.disabled = false; }
+    }
+
+    // ---------- Ver / partilhar / apagar ----------
+    let arqAberto = null, arqUrl = null;
+    async function arqAbrir(id) {
+      const d = arquivo && arquivo.docs.find(x => x.id === id); if (!d) return;
+      arqAberto = d;
+      const corpo = document.getElementById('arqVerCorpo');
+      document.getElementById('arqVerTitulo').textContent = `${arqIcone(d)} ${d.titulo || d.nome}`;
+      document.getElementById('arqVerInfo').textContent = `📁 ${d.pasta} · ${arqDataPT(d.data)}${d.tam ? ' · ' + formatarTamanho(d.tam) : ''}${d.notas ? ' · ' + d.notas : ''}`;
+      corpo.innerHTML = '<div class="arq-vazio">A abrir…</div>';
+      document.getElementById('modalArqVer').classList.add('open');
+      try {
+        if (arqUrl) { URL.revokeObjectURL(arqUrl); arqUrl = null; }
+        if (d.tipo === 'texto') { corpo.innerHTML = `<div class="arq-texto">${escaparHtml(await arqLerTexto(d))}</div>`; return; }
+        const b = await arqLerBytes(d.id); if (!b) { corpo.innerHTML = '<div class="arq-vazio">Ficheiro não encontrado neste telemóvel.</div>'; return; }
+        arqUrl = URL.createObjectURL(new Blob([b], { type: d.mime }));
+        if (d.tipo === 'img') corpo.innerHTML = `<img src="${arqUrl}" class="arq-img" alt="">`;
+        else corpo.innerHTML = `<div class="arq-vazio">${arqIcone(d)} ${escaparHtml(d.nome || '')}<br><br><button type="button" class="btn btn-primary" onclick="arqAbrirFicheiro()">👁️ Abrir ${d.tipo === 'pdf' ? 'o PDF' : 'o ficheiro'}</button></div>`;
+      } catch (e) { corpo.innerHTML = '<div class="arq-vazio">Não foi possível abrir. Abra primeiro os registos.</div>'; }
+    }
+    function arqAbrirFicheiro() {
+      if (!arqUrl || !arqAberto) return;
+      const w = window.open(arqUrl, '_blank');
+      if (!w) arqDescarregar();
+    }
+    function fecharArqVer() { document.getElementById('modalArqVer').classList.remove('open'); arqAberto = null; }
+    function arqNomeFicheiro(d, ext) { return (String(d.titulo || d.nome || 'documento').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'documento') + ext; }
+    async function arqPdfDoTexto(d) {
+      if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Biblioteca de PDF indisponível.');
+      const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const limpo = s => String(s || '').replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ€–—‘’“”•…]/g, '');
+      const M = 18, LARG = 174, BAIXO = 282; let y = 20;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+      doc.splitTextToSize(limpo(d.titulo), LARG).forEach(l => { doc.text(l, M, y); y += 6; });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
+      doc.text(limpo(`Pasta: ${d.pasta}  ·  Data: ${arqDataPT(d.data)}${d.notas ? '  ·  ' + d.notas : ''}`), M, y + 1); y += 5;
+      doc.setDrawColor(180); doc.line(M, y, M + LARG, y); y += 6;
+      doc.setTextColor(0); doc.setFontSize(10.5);
+      doc.splitTextToSize(limpo(await arqLerTexto(d)), LARG).forEach(l => { if (y > BAIXO) { doc.addPage(); y = 18; } doc.text(l, M, y); y += 5; });
+      return doc.output('blob');
+    }
+    async function arqBlobDe(d) {
+      if (d.tipo === 'texto') return { blob: await arqPdfDoTexto(d), nome: arqNomeFicheiro(d, '.pdf'), mime: 'application/pdf' };
+      const b = await arqLerBytes(d.id);
+      const ext = (d.nome && /\.[a-z0-9]+$/i.test(d.nome)) ? d.nome.match(/\.[a-z0-9]+$/i)[0] : '';
+      return { blob: new Blob([b], { type: d.mime }), nome: arqNomeFicheiro(d, ext), mime: d.mime };
+    }
+    async function arqPartilhar() {
+      if (!arqAberto) return;
+      try { const f = await arqBlobDe(arqAberto); await entregarFicheiroGerado(f.blob, f.nome, f.mime, arqAberto.titulo, 'share'); } catch (e) { mostrarToast('Não foi possível partilhar.'); }
+    }
+    async function arqDescarregar() {
+      if (!arqAberto) return;
+      try { const f = await arqBlobDe(arqAberto); await entregarFicheiroGerado(f.blob, f.nome, f.mime, arqAberto.titulo, 'download'); } catch (e) { mostrarToast('Não foi possível gerar o ficheiro.'); }
+    }
+    async function arqEditar() {
+      const d = arqAberto; if (!d) return;
+      fecharArqVer(); arqEmEdicao = d.id; arqModo = d.tipo === 'texto' ? 'texto' : 'ficheiro'; arqPastaManual = true;
+      arqPreencherModal(d, d.tipo === 'texto' ? await arqLerTexto(d) : '');
+      document.getElementById('arqTitulo').dataset.mexido = '1';
+    }
+    function arqApagar() {
+      const d = arqAberto; if (!d) return;
+      abrirModalConfirmar('Apagar documento', `Apagar "${d.titulo || d.nome}" do Arquivo? Não pode ser desfeito.`, 'Apagar', async () => {
+        arquivo.docs = arquivo.docs.filter(x => x.id !== d.id);
+        try { await idbGravar('arqDoc_' + d.id, null); } catch (_) {}
+        await gravarArquivo(); fecharArqVer(); mostrarToast('🗑️ Documento apagado.'); renderizarArquivo();
+      });
+    }
+
+    // ---------- Pastas ----------
+    function arqPastaNovaAbrir() { arqPastaRenomear = null; document.getElementById('arqPastaTitulo').textContent = '➕ Nova pasta'; document.getElementById('arqPastaNome').value = ''; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
+    function arqPastaRenomearAbrir() { arqPastaRenomear = arqPastaAberta; document.getElementById('arqPastaTitulo').textContent = '✏️ Mudar o nome da pasta'; document.getElementById('arqPastaNome').value = arqPastaAberta; document.getElementById('modalArqPasta').classList.add('open'); setTimeout(() => document.getElementById('arqPastaNome').focus(), 80); }
+    async function arqPastaGuardar() {
+      const nome = document.getElementById('arqPastaNome').value.trim().replace(/\s+/g, ' ');
+      if (!nome) { mostrarToast('Escreva o nome da pasta.'); return; }
+      if (arquivo.pastas.some(p => p.toLowerCase() === nome.toLowerCase() && p !== arqPastaRenomear)) { mostrarToast('Já existe uma pasta com esse nome.'); return; }
+      if (arqPastaRenomear) {
+        arquivo.pastas = arquivo.pastas.map(p => p === arqPastaRenomear ? nome : p);
+        arquivo.docs.forEach(d => { if (d.pasta === arqPastaRenomear) d.pasta = nome; });
+        arqPastaAberta = nome;
+      } else {
+        arquivo.pastas.push(nome);
+        arquivo.pastas.sort((a, b) => a.localeCompare(b, 'pt'));
+        if (document.getElementById('modalArq').classList.contains('open')) { const sel = document.getElementById('arqPasta'); sel.add(new Option(nome, nome)); sel.value = nome; arqPastaManual = true; }
+      }
+      await gravarArquivo();
+      document.getElementById('modalArqPasta').classList.remove('open');
+      renderizarArquivo();
+    }
+    function arqPastaApagar() {
+      const p = arqPastaAberta; if (!p) return;
+      const n = arquivo.docs.filter(d => d.pasta === p).length;
+      if (n) { mostrarToast(`A pasta tem ${n} documento(s). Mude-os de pasta ou apague-os primeiro.`, 4000); return; }
+      abrirModalConfirmar('Apagar pasta', `Apagar a pasta "${p}"? Está vazia.`, 'Apagar', async () => {
+        arquivo.pastas = arquivo.pastas.filter(x => x !== p); arqPastaAberta = null; await gravarArquivo(); renderizarArquivo();
+      });
+    }
+
+    // ---------- Cópia do Arquivo (separada do backup dos registos) ----------
+    async function arqExportar() {
+      if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return; }
+      await carregarArquivo();
+      if (!arquivo.docs.length) { mostrarToast('O Arquivo está vazio.'); return; }
+      mostrarToast('A preparar a cópia do Arquivo…', 2000);
+      try {
+        const docs = [];
+        for (const d of arquivo.docs) { const b = await arqLerBytes(d.id); if (b) docs.push({ ...d, b64: bytesB64(b) }); }
+        const dados = { sipArquivo: 1, versao: 1, exportadoEm: new Date().toISOString(), pastas: arquivo.pastas, docs };
+        let conteudo = dados, protegido = false;
+        if (cofreAtivo()) { conteudo = await protegerBackup(dados); protegido = !!conteudo; if (!conteudo) { mostrarToast('Não foi possível proteger a cópia. Saia e volte a entrar com a palavra-passe.', 4500); return; } }
+        const blob = new Blob([JSON.stringify(conteudo)], { type: 'application/json' });
+        await entregarFicheiroGerado(blob, `sip_arquivo_${obterDataHojeISO()}${protegido ? '_protegido' : ''}.json`, 'application/json', 'Cópia do Arquivo', 'download');
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível exportar (pouca memória?). Tente apagar documentos grandes que já não precisa.', 5000); }
+    }
+    async function arqImportarDados(obj) {
+      if (!obj || !Array.isArray(obj.docs)) { mostrarToast('Ficheiro do Arquivo inválido.'); return; }
+      await carregarArquivo();
+      const ids = new Set(arquivo.docs.map(d => d.id)), novos = obj.docs.filter(d => d && d.id && !ids.has(d.id));
+      abrirModalConfirmar('Importar Arquivo', `A cópia tem ${obj.docs.length} documento(s); ${novos.length} ainda não estão neste telemóvel. Juntar ao Arquivo? (Não apaga nada do que já tem.)`, 'Importar', async () => {
+        for (const d of novos) { const { b64, ...meta } = d; await arqGravarBytes(d.id, b64Bytes(b64 || '')); arquivo.docs.push(meta); if (!arquivo.pastas.includes(d.pasta)) arquivo.pastas.push(d.pasta); }
+        (obj.pastas || []).forEach(p => { if (!arquivo.pastas.includes(p)) arquivo.pastas.push(p); });
+        await gravarArquivo(); mostrarToast(`✅ ${novos.length} documento(s) importado(s).`); arqPastaAberta = null; renderizarArquivo();
+      });
+    }
+    function arqComoPdf() {
+      mostrarAvisoCentral('💡', 'Como guardar um email em PDF', [
+        'Outlook (Android): abra o email → ⋯ (em cima, à direita) → Imprimir → em cima escolha "Guardar como PDF" → botão PDF ⬇ → guarde em Transferências.',
+        'Gmail (Android): abra o email → ⋮ ao lado da seta de responder → Imprimir → "Guardar como PDF".',
+        'iPhone (Mail / Outlook): seta de responder ou ⋯ → Imprimir → botão partilhar (em cima) → Guardar em Ficheiros.',
+        'Anexos em PDF: abra o anexo → Transferir / Partilhar → Guardar.',
+        'Depois, aqui no Arquivo: 📥 Importar ficheiro. Mais rápido para emails só de texto: no email, Selecionar tudo → Copiar, e aqui 📋 Colar texto / email (o assunto passa a título, a pasta é sugerida e o PDF sai quando quiser).'
+      ], { tipo: 'info' });
+    }
     // ==================== AJUDA: guia, perguntas frequentes e pesquisa ====================
     // Cada entrada: p = pergunta / título curto; r = resposta (HTML simples). Os temas com admin:true só aparecem ao administrador.
     const AJUDA_FAQ = [
@@ -7894,6 +8405,8 @@
       { p: 'O ASF preenche a apólice sozinho?', r: 'Sim. No quadro da Viatura toque em <b>ASF</b> (copia a matrícula e abre o site). Copie lá o número da apólice e volte à app: fica preenchida e aparece "✅ Apólice … preenchida". Os zeros à esquerda saem sozinhos. No iPhone pode ter de colar à mão.' },
       { p: 'Não vejo uma opção que o administrador ligou.', r: 'As regras do administrador chegam quando abre a app <b>com internet</b>. Feche e volte a abrir a app.' },
       { p: 'A app voltou a pedir para aceitar os Termos.', r: 'Saiu uma versão nova dos Termos. Leia e aceite. Pode relê-los em ☰ Mais → ⚖️ Termos e avisos legais.' },
+      { p: 'Como guardo um email no Arquivo?', r: '☰ Mais → <b>🗄️ Arquivo</b>. Para emails de texto: no email Selecionar tudo → Copiar e aqui <b>📋 Colar texto / email</b>: o assunto passa a título e a pasta é sugerida pelo assunto (pode mudar). Para PDF: no email Imprimir → Guardar como PDF e aqui <b>📥 Importar ficheiro</b>. O botão "💡 Como guardar um email em PDF" explica passo a passo.' },
+      { p: 'O Arquivo entra no backup?', r: 'Não, tem a sua própria cópia (pode ficar grande): Arquivo → <b>💾 Cópia do Arquivo → Exportar</b>. Se os registos estiverem protegidos, a cópia também fica. Importar junta e não apaga nada.' },
       { p: 'Aparece "🔌 … desligado" ao tocar num botão.', r: 'Esse serviço externo (dados de empresas, tradução, moradas ou voz) foi desligado pelo administrador ou por si em Definições → Serviços externos. Preencha os campos à mão.' }
     ];
     const AJUDA_TEMAS = [
@@ -7952,12 +8465,14 @@
         { p: 'Opções das caixas', r: 'Acrescentar, editar ou remover opções das listas (títulos, seguradoras, cores…). As mais usadas aparecem primeiro; "Repor ordem por uso" volta à ordem alfabética.' },
         { p: 'Campos extra', r: 'Criar campos próprios e escolher <b>onde aparecem</b> no Registo (por defeito no quadro "Campos Extra", depois dos Contactos).' },
         { p: 'Gerir campos e caixas', r: 'Mostrar / esconder campos, mudar o nome e repor o original. Título, Qualidade e Nome não se podem esconder.' },
+        { p: 'Arquivo', r: '☰ Mais → 🗄️ Arquivo: emails, ordens, escalas e legislação por pastas e datas, com pesquisa. Pode criar, mudar o nome e apagar pastas (só vazias). Fica só neste telemóvel, protegido.' },
         { p: 'Contactos úteis', r: '☰ Mais → Contactos úteis: CPCJ, ACT, Hospitais, Úteis e os seus contactos. "Da morada do registo" e "Mais perto de mim".' }
       ] },
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Contas (criar, bloquear, apagar dados de um telemóvel), regras da aplicação e serviços externos.' },
         { p: 'Regras da aplicação', r: 'Campos obrigatórios, bloqueio por inatividade, tempo para reabrir sem pedir nada, apagar registos antigos (por todos ou por conta), modo só preencher (desligado / opcional / obrigatório e tempo máximo) e aspeto da aplicação (os dois / só Clássico / só Novo).' },
         { p: 'Serviços externos e chaves', r: 'Ligar / desligar cada serviço e decidir se os utilizadores podem desligá-los. As chaves ficam no servidor e nunca vão para os telemóveis.' },
+        { p: 'Arquivo', r: 'Pode desligar novos documentos no Arquivo. O que cada utilizador já guardou continua sempre disponível (ver, pesquisar, partilhar, exportar, apagar).' },
         { p: 'Quando chegam as regras', r: 'Na próxima vez que cada utilizador abrir a app com internet.' }
       ] }
     ];
@@ -9286,7 +9801,7 @@
     }
 
     // ---------- mudar de separador a deslizar o dedo na horizontal ----------
-    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'definicoes'];
+    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'arquivo', 'definicoes'];
     // No aspeto Novo há também a página Início (antes do Registo); no Clássico a ordem fica igual
     function abasOrdem() { return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...ORDEM_ABAS] : ORDEM_ABAS; }
     function abaAtual() {
@@ -9493,7 +10008,8 @@
         document.getElementById('panel' + cap).classList.toggle('active', k === aba);
         const bt = document.getElementById('btnTab' + cap); if (bt) bt.classList.toggle('active', k === aba);
       });
-      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'definicoes');
+      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'definicoes' || aba === 'arquivo');
+      if (aba === 'arquivo') renderizarArquivo();
       if (aba === 'notas') renderizarNotasLista();
       if (aba === 'fichas') renderizarFichas();
       if (aba === 'definicoes') atualizarInfoArmazenamento();
@@ -9757,6 +10273,8 @@
       const a = abaAtual();
       document.getElementById('menuMaisFerr').classList.toggle('ativo', a === 'ferramentas');
       document.getElementById('menuMaisDef').classList.toggle('ativo', a === 'definicoes');
+      document.getElementById('menuMaisArq').classList.toggle('ativo', a === 'arquivo');
+      atualizarMenuArquivo();
       bg.classList.add('open');
     }
     function fecharMenuMais() { document.getElementById('menuMaisBg').classList.remove('open'); }
@@ -24477,6 +24995,7 @@
         try {
           const obj = JSON.parse(reader.result);
           if (obj && obj.sipBackupProtegido) { pedirPasseBackup(obj); return; }
+          if (obj && obj.sipArquivo) { arqImportarDados(obj); return; }
           if (!obj || !Array.isArray(obj.registos)) {
             mostrarToast('Ficheiro de backup inválido.');
             return;
@@ -24509,6 +25028,7 @@
         const dados = await abrirBackupProtegido(backupPorAbrir, pw);
         el('modalBackupPasse').classList.remove('open');
         backupPorAbrir = null; tentativasBackup = 0;
+        if (dados && dados.sipArquivo) { arqImportarDados(dados); return; }
         if (!dados || !Array.isArray(dados.registos)) { mostrarToast('Ficheiro de backup inválido.'); return; }
         confirmarImportarBackup(dados);
       } catch (_) {
@@ -26610,7 +27130,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 232;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 233;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -27296,6 +27816,8 @@
         localStorage.setItem(CH_SP_CFG, JSON.stringify(spCfgDe(cfgRemota)));
         localStorage.setItem('sip_aspeto_regra', ASPETO_REGRAS.includes(cfgRemota.aspetoModo) ? cfgRemota.aspetoModo : 'escolha_classico');
         aplicarAspeto();
+        localStorage.setItem('sip_arq_novos', cfgRemota.arquivoNovos === false ? '0' : '1');
+        atualizarMenuArquivo();
         localStorage.setItem(CH_APAGAR_REGRA, JSON.stringify(regraApagarDe(p, cfgRemota)));
         localStorage.setItem(CH_EXT_CFG, JSON.stringify(extCfgDe(cfgRemota)));
         atualizarLinhaGraca();
@@ -28939,6 +29461,14 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">🗄️ Arquivo (emails e documentos)</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém pode guardar documentos novos. O que cada utilizador já guardou <b>continua sempre disponível</b> (ver, pesquisar, partilhar, exportar e apagar); nada é apagado nem escondido.</div>
+            <select id="cfgArquivoNovos" onchange="alterarArquivoAdmin(this.value === '1')" style="width:auto;">
+              <option value="1" ${c.arquivoNovos !== false ? 'selected' : ''}>Ligado: podem guardar documentos</option>
+              <option value="0" ${c.arquivoNovos === false ? 'selected' : ''}>Desligado: só ver o que já têm</option>
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">Serviços externos</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada utilizador pode desligar para si nas Definições (se a opção abaixo estiver ligada).</div>
             <div class="interruptor" style="padding:6px 0 10px; border:0; border-bottom:1px dashed #cbd5e1; margin:0 0 4px;">
@@ -29044,6 +29574,10 @@
       if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
       guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
         chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada utilizador recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+    }
+    function alterarArquivoAdmin(lig) {
+      guardarConfigGeral({ arquivoNovos: !!lig }, (lig ? 'Arquivo ligado: podem guardar documentos.' : 'Arquivo desligado para novos documentos. O que já está guardado continua disponível.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
+      try { localStorage.setItem('sip_arq_novos', lig ? '1' : '0'); atualizarMenuArquivo(); } catch (_) {}
     }
     function alterarAspetoAdmin(v) {
       if (!ASPETO_REGRAS.includes(v)) return;
