@@ -1469,6 +1469,18 @@
     .hist-pa { margin-top: 8px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; color: #92400e; }
     .hist-pa-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: #0f172a; }
     .hist-pa-l small { color: #64748b; }
+    /* Cabeçalho da ocorrência: no Registo, os dados da ocorrência não se mudam (só no Histórico / Ver ocorrência) */
+    #panelRegisto.oco-cab-on #boxProcesso, #panelRegisto.oco-cab-on #boxLocalOcorrencia, #panelRegisto.oco-cab-on #wrapTituloOco,
+    #panelRegisto.oco-cab-on #manWrapTituloOco, #panelRegisto.oco-cab-on #trancaTitulo, #panelRegisto.oco-cab-on label[for="tituloOcorrenciaSelect"] { display: none !important; }
+    .cab-oco-resumo { margin: 0 0 14px; border: 2px solid #1e3a8a; background: #eff6ff; border-radius: 14px; padding: 12px 14px; color: #0f172a; }
+    .cab-oco-resumo .t { font-size: 0.72rem; font-weight: 800; color: #1e3a8a; letter-spacing: 0.04em; }
+    .cab-oco-resumo h4 { margin: 2px 0 8px; font-size: 1.05rem; color: #0f172a; }
+    .cab-oco-resumo .l { font-size: 0.9rem; margin: 3px 0; line-height: 1.35; }
+    .cab-oco-resumo .l b { color: #1e3a8a; }
+    .cab-oco-resumo small { display: block; margin-top: 8px; color: #475569; font-size: 0.76rem; }
+    .cab-oco-resumo .desas { margin-top: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-weight: 700; font-size: 0.78rem; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+    .btn-edit-oco { display:inline-block; margin-top:8px; margin-left:4px; border:1.5px solid #b45309; background:#fffbeb; color:#92400e; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
+    .hn-acoes .btn-edit-oco { flex: 1 1 100%; margin: 0; text-align: center; }
     .hist-edpend { margin: 8px 0 2px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; padding: 7px 10px; font-size: 0.8rem; color: #92400e; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .hist-edpend .bts { display: flex; gap: 6px; flex: 0 0 auto; }
     .hist-edpend button { border: 0; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
@@ -2853,6 +2865,8 @@
       </div>
     </div>
 
+    <div id="cabOcoResumo" class="cab-oco-resumo" style="display:none;"></div>
+
     <!-- 2. NUIPC e NPP (recolhido por defeito) -->
     <div class="card sec-processo collapsible-card" id="boxProcesso" data-cfg-section="processo">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxProcesso')">
@@ -4080,6 +4094,41 @@
     <div class="modal-card termos-card vo-card" onclick="event.stopPropagation()">
       <div id="voCorpo"></div>
       <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharVerOco()">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalCabOco" class="modal-bg" style="z-index:98200;" onclick="fecharCabOco()">
+    <div class="modal-card termos-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 4px 0; color:#1e3a8a;">✏️ Dados da ocorrência</h3>
+      <div class="vo-nota" id="cabOcoNota">Iguais para todos os intervenientes desta ocorrência. O que mudar aqui passa para todos.</div>
+      <div class="field"><label for="cabTitulo">Título da ocorrência *</label><input type="text" id="cabTitulo" list="listaTitulosCab" autocomplete="off" /><datalist id="listaTitulosCab"></datalist></div>
+      <div class="row" style="gap:12px;">
+        <div class="field"><label for="cabNuipc">NUIPC</label><input type="text" id="cabNuipc" placeholder="Opcional" /></div>
+        <div class="field"><label for="cabNpp">NPP</label><input type="text" id="cabNpp" placeholder="Opcional" /></div>
+      </div>
+      <div class="row" style="gap:12px;">
+        <div class="field"><label for="cabData">Data</label><input type="date" id="cabData" /></div>
+        <div class="field"><label for="cabHora">Hora</label><input type="time" id="cabHora" /></div>
+      </div>
+        <div class="field"><label for="cabDistrito">Distrito</label>
+          <div id="wrapCabDistrito"><select id="cabDistrito" onchange="aoMudarGeo('cab', 'distrito')"></select></div>
+          <div id="manWrapCabDistrito" class="manual-box" style="display:none;"><input type="text" id="cabDistritoManual" placeholder="Distrito" /><button type="button" class="btn-list-back" onclick="voltarListaGeo('cab', 'distrito')">↩ Lista</button></div></div>
+        <div class="field"><label for="cabConcelho">Concelho</label>
+          <div id="wrapCabConcelho"><select id="cabConcelho" onchange="aoMudarGeo('cab', 'concelho')"></select></div>
+          <div id="manWrapCabConcelho" class="manual-box" style="display:none;"><input type="text" id="cabConcelhoManual" placeholder="Concelho" /><button type="button" class="btn-list-back" onclick="voltarListaGeo('cab', 'concelho')">↩ Lista</button></div></div>
+        <div class="field"><label for="cabFreguesia">Freguesia</label>
+          <div id="wrapCabFreguesia"><select id="cabFreguesia" onchange="aoMudarGeo('cab', 'freguesia')"></select></div>
+          <div id="manWrapCabFreguesia" class="manual-box" style="display:none;"><input type="text" id="cabFreguesiaManual" placeholder="Freguesia" /><button type="button" class="btn-list-back" onclick="voltarListaGeo('cab', 'freguesia')">↩ Lista</button></div></div>
+        <div class="field"><label for="cabRua">Rua</label><input type="text" id="cabRua" placeholder="Rua ou Avenida" /></div>
+      <div class="row" style="gap:12px;">
+        <div class="field"><label for="cabPorta">N.º de porta</label><input type="text" id="cabPorta" /></div>
+        <div class="field"><label for="cabAndar">Andar e fração</label><input type="text" id="cabAndar" placeholder="Ex: 2.º Esq." /></div>
+        <div class="field"><label for="cabCP">Código postal</label><input type="text" id="cabCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('cabCP')" /></div>
+      </div>
+      <div class="grid-2" style="gap:8px; margin-top:6px;">
+        <button type="button" class="btn btn-neutral" onclick="fecharCabOco()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="gravarCabOco()">💾 Gravar</button>
+      </div>
     </div>
   </div>
 
@@ -8544,7 +8593,7 @@
     // Cada entrada: p = pergunta / título curto; r = resposta (HTML simples). Os temas com admin:true só aparecem ao administrador.
     const AJUDA_FAQ = [
       { p: 'Saí da app a meio de um registo. Perdi o que tinha escrito?', r: 'Não, se já tiver o mínimo: <b>título da ocorrência, qualidade e nome</b> (veículo: título e matrícula; animal: título e nome ou chip). Fica em <b>📝 Por acabar</b> (no aspeto Clássico, botão junto ao Título da Ocorrência; no aspeto Novo, lista <b>Para completar</b> no Início). Toque em <b>Continuar</b> para voltar onde parou. Sem esse mínimo não fica guardado e a app avisa. O que fica por acabar é apagado sozinho ao fim de 7 dias.' },
-      { p: 'Porque é que não consigo mudar o título, a data, a hora ou o local?', r: 'Numa ocorrência com vários intervenientes, o <b>primeiro gravado é o principal</b>: dá o título, a data, a hora e o local a todos (pessoas, empresas, veículos e animais). Para corrigir, edite o principal: a correção passa para os outros. O título nunca muda depois de gravado. A data, a hora e o local só ficam presos se o administrador tiver ligado <b>🔒 Dados da ocorrência iguais para todos</b>. O NUIPC e o NPP escritos em qualquer interveniente passam para todos.' },
+      { p: 'Porque é que não consigo mudar o título, a data, a hora ou o local?', r: 'Numa ocorrência com vários intervenientes, o título, o NUIPC, o NPP, a data, a hora e o local são <b>da ocorrência</b> e iguais para todos (pessoas, empresas, veículos e animais). No Registo aparecem num retângulo 🔒 só para consultar. Para os corrigir, no Histórico (ou em 👁️ Ver ocorrência) toque em <b>✏️ Dados da ocorrência</b>: o que mudar passa para todos. Se mudar o tipo de ocorrência e houver fichas de outro tipo (ex.: RVD-1L ao deixar de ser VD), a app avisa e essas fichas vão para 📋 Fichas.' },
       { p: 'Um interveniente ficou a meio numa ocorrência com outros. O que posso fazer?', r: 'Três caminhos: <b>Continuar</b> e gravar (fica junto aos outros), <b>Eliminar</b>, ou <b>✂️ Desassociar</b> (sai da ocorrência com os dados dela e, sozinho, já pode alterá-los).' },
       { p: 'Associei um registo a outra ocorrência por engano. Como desfaço?', r: 'No Histórico, menu do registo → <b>Desassociar</b>. Volta ao título, data, hora, local, NUIPC e NPP que tinha antes (ou fica sem NUIPC, se não tinha) e às fichas que foram separadas, se ainda estiverem em 📋 Fichas.' },
       { p: 'Associei uma vítima com fichas a uma ocorrência de outro tipo. E as fichas?', r: 'A app pergunta antes. Se confirmar, as fichas (RVD-1L, LTE, ACT) saem do interveniente e ficam guardadas à parte em <b>📋 Fichas</b>. VD com VD e acidente de trabalho com acidente de trabalho são do mesmo tipo e não perguntam.' },
@@ -8588,7 +8637,7 @@
         { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
         { p: 'Vários intervenientes na mesma ocorrência', r: 'Antes de gravar, use <b>Associar outro interveniente</b>. Ao gravar, a app mostra todos os intervenientes da ocorrência e o que falta a cada um (estatuto, RVD-1L, ACT).' },
         { p: 'Por acabar', r: 'O que fica a meio é guardado em 📝 Por acabar, se tiver pelo menos título, qualidade e nome (veículo: matrícula; animal: nome ou chip). 🔗 indica que pertence a uma ocorrência já com intervenientes gravados. No aspeto Novo gere-se no Início (Continuar · Desassociar · Eliminar). Só lá ficam registos novos, ainda nunca gravados: as alterações por gravar de um registo que já está no Histórico aparecem no próprio cartão do Histórico (✏️ Alterações por gravar · Continuar · Descartar). Ao reabrir a app o Registo começa limpo. Apagado sozinho ao fim de 7 dias.' },
-        { p: 'Ocorrência com vários intervenientes: as regras', r: '1) O <b>primeiro gravado é o principal</b> e dá título, data, hora e local a todos. 2) O título fica fixo; para outro título, desassocie. 3) NUIPC e NPP passam para todos. 4) Ao associar um registo a outro, o associado assume os dados do outro; ao desassociar, recupera os seus. 5) Em VD, um só suspeito por ocorrência. 6) 👁️ <b>Ver ocorrência</b> mostra tudo junto.' },
+        { p: 'Ocorrência com vários intervenientes: as regras', r: '1) Título, NUIPC, NPP, data, hora e local são <b>da ocorrência</b>, iguais para todos; no Registo aparecem num retângulo 🔒 e não se mudam aí. 2) Mudam-se em <b>✏️ Dados da ocorrência</b> (Histórico ou Ver ocorrência) e passam para todos. 3) Ao associar um registo, os dados dele ficam guardados e passa a ter os da ocorrência; ao desassociar, volta aos que tinha. Se foi criado já dentro da ocorrência, fica com os dados da ocorrência e, sozinho, já os pode mudar. 4) Em VD, um só suspeito por ocorrência. 5) 👁️ <b>Ver ocorrência</b> mostra tudo junto.' },
         { p: 'Língua e conversa traduzida', r: 'Na Identificação: <b>🌐 Língua</b> mostra os campos também noutra língua; <b>💬 Conversa</b> traduz o que cada um diz (precisa de internet).' },
         { p: 'Áudio e ditado', r: 'Nas caixas de texto: gravar guarda o som no telemóvel; ditar escreve enquanto fala (precisa de internet).' },
         { p: 'Apólice pela ASF', r: 'Botão ASF na Viatura: copia a matrícula e abre o site. Copie lá a apólice e volte: fica preenchida, sem zeros à esquerda.' },
@@ -14675,7 +14724,34 @@
       ] });
     }
     // Interveniente principal = o primeiro gravado da ocorrência (o mais antigo); dá data, hora e local a todos
-    function trancaOcoLigada() { try { return localStorage.getItem('sip_tranca_oco') !== '0'; } catch (_) { return true; } }
+    // Os dados da ocorrência (título, data, hora, local, NUIPC, NPP) são da ocorrência: iguais para todos, sempre
+    function trancaOcoLigada() { return true; }
+    // Referência do cabeçalho: um interveniente gravado da ocorrência (não profissional), sem contar com o que se está a editar
+    function refCabecalho(g, excluirId) {
+      if (!g) return null;
+      const todos = registos.filter(x => x.grupoOcorrenciaId === g && x.tipoRegisto !== 'profissional' && x.id !== excluirId).sort((a, b) => a.id - b.id);
+      return todos.find(x => x.principalOco) || todos[0] || null;
+    }
+    const CAMPOS_CAB_OCO = ['tituloOcorrencia', 'nuipc', 'npp', 'dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia'];
+    function textoLocalCab(p) {
+      return p.localOcorrencia || [p.ocoRua, p.ocoPorta && !/^n\.?º?\s*$/i.test(p.ocoPorta) ? p.ocoPorta : '', p.ocoAndar, p.ocoCP, p.ocoFreg, p.ocoConc, p.ocoDist].filter(Boolean).join(', ');
+    }
+    // Registo dentro de uma ocorrência que já tem intervenientes: retângulo só de leitura em vez das caixas da ocorrência
+    function atualizarModoOcorrencia() {
+      const painel = document.getElementById('panelRegisto'), box = document.getElementById('cabOcoResumo'); if (!painel || !box) return;
+      const p = grupoOcorrenciaAtual ? refCabecalho(grupoOcorrenciaAtual, idEmEdicao) : null;
+      painel.classList.toggle('oco-cab-on', !!p);
+      if (!p) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      const n = registos.filter(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && x.id !== idEmEdicao).length;
+      const proc = [p.nuipc ? 'NUIPC ' + p.nuipc : 'NUIPC —', p.npp ? 'NPP ' + p.npp : 'NPP —'].join(' · ');
+      const quando = [p.dataOcorrencia ? formatarDataPT(p.dataOcorrencia) : '', p.horaOcorrencia || ''].filter(Boolean).join(' · ') || 'sem data e hora';
+      const html = `<div class="t">🔒 OCORRÊNCIA</div><h4>${escaparHtml(p.tituloOcorrencia || 'Ocorrência')}</h4>`
+        + `<div class="l"><b>📁</b> ${escaparHtml(proc)}</div><div class="l"><b>📅</b> ${escaparHtml(quando)}</div><div class="l"><b>📍</b> ${escaparHtml(textoLocalCab(p) || 'sem local')}</div>`
+        + `<small>Dados da ocorrência (${n} ${n === 1 ? 'interveniente gravado' : 'intervenientes gravados'}), iguais para todos. Não se mudam aqui: para corrigir, use ✏️ Dados da ocorrência no Histórico.</small>`
+        + `<button type="button" class="desas" onclick="desassociarIntervenienteForm()">✂️ Desassociar desta ocorrência</button>`;
+      if (box.innerHTML !== html) box.innerHTML = html;
+      box.style.display = '';
+    }
     function principalDaOcorrencia(grupo) {
       const todos = registos.filter(x => x.grupoOcorrenciaId === grupo).sort((a, b) => a.id - b.id);
       return todos.find(x => x.principalOco && x.tipoRegisto !== 'profissional') || todos.find(x => x.tipoRegisto !== 'profissional') || todos[0] || null;
@@ -14701,8 +14777,9 @@
     function atualizarTrancaLocal() {
       const box = document.getElementById('boxLocalOcorrencia'), ban = document.getElementById('trancaLocal');
       if (!box || !ban || trancaTituloOcupado) return;
-      const p = trancaOcoLigada() && grupoOcorrenciaAtual ? principalDaOcorrencia(grupoOcorrenciaAtual) : null;
-      if (!p || p.id === idEmEdicao) { box.classList.remove('oco-trancada'); ban.style.display = 'none'; return; }
+      const p = grupoOcorrenciaAtual ? refCabecalho(grupoOcorrenciaAtual, idEmEdicao) : null;
+      if (!p) { box.classList.remove('oco-trancada'); ban.style.display = 'none'; return; }
+      ['nuipc', 'npp'].forEach(k => { const el = document.getElementById(k); if (el && el.value !== (p[k] || '')) { el.value = p[k] || ''; el.dataset.touched = '1'; } });
       box.classList.add('oco-trancada'); ban.style.display = '';
       const quando = [p.dataOcorrencia ? formatarDataPT(p.dataOcorrencia) : '', p.horaOcorrencia || ''].filter(Boolean).join(' · ') || 'sem data e hora';
       const onde = p.localOcorrencia || [p.ocoRua, p.ocoPorta && !/^n\.?º?\s*$/i.test(p.ocoPorta) ? p.ocoPorta : '', p.ocoFreg, p.ocoConc].filter(Boolean).join(', ') || 'sem local';
@@ -14778,6 +14855,7 @@
     }
     function avaliarCoresObrigatorios() {
       try { atualizarTextoGravar(); } catch (_) {}
+      try { atualizarModoOcorrencia(); } catch (_) {}
       try { atualizarTrancaTitulo(); } catch (_) {}
       try { if (Date.now() >= trancaCarregarAte) atualizarTrancaLocal(); } catch (_) {}
       try { atualizarAvisoCPCJ(); } catch (_) {}   // morada preenchida por GPS, cartão, "mesma morada", histórico…
@@ -22805,15 +22883,12 @@
         if (ant.dadosAntesAssoc) d.dadosAntesAssoc = ant.dadosAntesAssoc;
       }
       if (!d.grupoOcorrenciaId) { delete d.principalOco; delete d.dadosAntesAssoc; return; }
-      const outros = registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId && x.id !== d.id && x.id !== idAnterior);
-      if (!outros.length) return;
-      const p = principalDaOcorrencia(d.grupoOcorrenciaId);
-      if (!p || p.id === d.id || p.id === idAnterior || p.tipoRegisto === 'profissional') return;
-      if (d.tipoRegisto !== 'profissional') {
-        const refT = [p, ...outros].find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional');
-        if (refT) d.tituloOcorrencia = refT.tituloOcorrencia;
-      }
-      if (trancaOcoLigada()) [...CAMPOS_LOCAL_OCO, 'localOcorrencia'].forEach(k => { d[k] = p[k] || ''; });
+      // Os dados da ocorrência vêm do cabeçalho (os outros intervenientes gravados): título, data, hora, local, NUIPC e NPP
+      if (d.tipoRegisto === 'profissional') return;
+      const p = registos.filter(x => x.grupoOcorrenciaId === d.grupoOcorrenciaId && x.id !== d.id && x.id !== idAnterior && x.tipoRegisto !== 'profissional')
+        .sort((a, b) => (b.principalOco ? 1 : 0) - (a.principalOco ? 1 : 0) || a.id - b.id)[0];
+      if (!p) return;
+      CAMPOS_CAB_OCO.forEach(k => { d[k] = p[k] || ''; });
     }
     // Nova vítima numa ocorrência de VD em que outra vítima já tem RVD-1L: o PDF dessa ficha deve ser gerado de novo
     function textoNovaVitimaRvd(d) {
@@ -24410,10 +24485,73 @@
       document.getElementById('voCorpo').innerHTML = `
         <div class="vo-cab"><small>OCORRÊNCIA</small><h3>${escaparHtml(ref.tituloOcorrencia || 'Ocorrência')}</h3>
           <div class="vo-cab-dados">${cab.map(([k, v]) => `<div><span>${escaparHtml(k)}</span><b>${escaparHtml(v)}</b></div>`).join('')}</div></div>
-        <div class="vo-nota">Para mudar algum dado, toque em ✏️ Editar no interveniente. NUIPC, NPP, data e hora mudados num passam para todos.</div>
+        <div class="vo-nota">Título, NUIPC, NPP, data, hora e local são da ocorrência e iguais para todos: mudam-se em ✏️ Dados da ocorrência. Os dados de cada pessoa mudam-se em ✏️ Editar no interveniente.</div>
+        ${refCabecalho(grupoId) ? `<button type="button" class="btn-edit-oco" style="margin:0 0 10px;" onclick="abrirCabOco('${grupoId}')">✏️ Dados da ocorrência</button>` : ''}
         ${extra(htmlFolhasHist, 'grupo', grupoId)}${extra(htmlNotasHist, 'grupo', grupoId)}${extra(htmlEstatutosHist, 'grupo', grupoId)}
         ${membros.map(cartao).join('')}`;
       document.getElementById('modalVerOco').classList.add('open');
+    }
+    // ----- ✏️ Dados da ocorrência (cabeçalho): mudam-se aqui e passam para todos os intervenientes -----
+    let cabOcoGrupo = null;
+    async function abrirCabOco(g) {
+      const p = refCabecalho(g);
+      if (!p) { mostrarToast('Esta ocorrência não tem intervenientes com dados da ocorrência.'); return; }
+      cabOcoGrupo = g;
+      const v = (id, x) => { document.getElementById(id).value = x || ''; };
+      document.getElementById('listaTitulosCab').innerHTML = (cfg.titulos || []).map(t => `<option value="${escaparHtml(t)}"></option>`).join('');
+      v('cabTitulo', p.tituloOcorrencia); v('cabNuipc', p.nuipc); v('cabNpp', p.npp); v('cabData', p.dataOcorrencia); v('cabHora', p.horaOcorrencia);
+      v('cabRua', p.ocoRua); v('cabPorta', p.ocoPorta && !/^n\.?º?\s*$/i.test(p.ocoPorta) ? p.ocoPorta : ''); v('cabAndar', p.ocoAndar); v('cabCP', p.ocoCP);
+      popularDistritos('cab');
+      try { await definirGeo('cab', p.ocoDist || '', p.ocoConc || '', p.ocoFreg || ''); } catch (_) {}
+      const n = registos.filter(x => x.grupoOcorrenciaId === g).length;
+      document.getElementById('cabOcoNota').textContent = `Iguais para todos os ${n} intervenientes desta ocorrência. O que mudar aqui passa para todos.`;
+      document.getElementById('modalCabOco').classList.add('open');
+    }
+    function fecharCabOco() { document.getElementById('modalCabOco').classList.remove('open'); cabOcoGrupo = null; }
+    function lerCabOco() {
+      const t = id => document.getElementById(id).value.trim();
+      const n = { tituloOcorrencia: t('cabTitulo'), nuipc: t('cabNuipc'), npp: t('cabNpp'), dataOcorrencia: t('cabData'), horaOcorrencia: t('cabHora'),
+        ocoDist: lerGeo('cab', 'distrito'), ocoConc: lerGeo('cab', 'concelho'), ocoFreg: lerGeo('cab', 'freguesia'), ocoRua: t('cabRua'), ocoPorta: t('cabPorta'), ocoAndar: t('cabAndar'), ocoCP: t('cabCP') };
+      n.localOcorrencia = [n.ocoRua, n.ocoPorta && n.ocoPorta !== 'N.º' ? n.ocoPorta : '', n.ocoAndar, n.ocoCP, n.ocoFreg, n.ocoConc, n.ocoDist].filter(Boolean).join(', ');
+      if (!n.ocoPorta) n.ocoPorta = 'N.º';
+      return n;
+    }
+    async function gravarCabOco() {
+      const g = cabOcoGrupo; if (!g) return;
+      const n = lerCabOco();
+      if (!n.tituloOcorrencia) { mostrarToast('O título da ocorrência é obrigatório.'); return; }
+      const membros = registos.filter(x => x.grupoOcorrenciaId === g);
+      const p = refCabecalho(g) || {};
+      const outroTipo = !titulosCorrespondem(p.tituloOcorrencia || '', n.tituloOcorrencia);
+      const comFichas = outroTipo ? membros.filter(m => m.tipoRegisto !== 'profissional' && fichasDeRegisto(m).length) : [];
+      const aplicar = async () => {
+        const separadas = [];
+        for (const m of comFichas) { const f = await separarFichasDoRegisto(m); tirarFichasDoRegisto(m); separadas.push(`${m.nome || m.matricula || 'Interveniente'}: ${f.join(', ')}`); }
+        membros.forEach(m => {
+          if (m.tipoRegisto === 'profissional') { ['tituloOcorrencia', 'nuipc', 'npp', 'localOcorrencia'].forEach(k => { m[k] = n[k]; }); return; }
+          CAMPOS_CAB_OCO.forEach(k => { m[k] = n[k]; });
+        });
+        persistirRegistos();
+        fecharCabOco();
+        try { renderizarHistorico(); } catch (_) {}
+        if (modalAberto('modalVerOco') && voGrupo === g) abrirVerOcorrencia(g);
+        if (grupoOcorrenciaAtual === g) {
+          try { await definirSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco', n.tituloOcorrencia); await aplicarLocalPrincipal(n);
+            document.getElementById('nuipc').value = n.nuipc; document.getElementById('npp').value = n.npp; guardarContexto(); atualizarCartoesForm(); } catch (_) {}
+          avaliarCoresObrigatorios();
+        }
+        if (separadas.length) mostrarAvisoCentral('✏️', 'Dados da ocorrência atualizados', [`Passaram para os ${membros.length} intervenientes.`, `A ocorrência passou a «${n.tituloOcorrencia}»: as fichas que eram do outro tipo ficaram em 📋 Fichas, à parte.`, ...separadas], { tipo: 'info' });
+        else mostrarToast(`✏️ Dados da ocorrência atualizados nos ${membros.length} intervenientes.`);
+      };
+      if (comFichas.length) {
+        mostrarAvisoCentral('⚠️', 'Ocorrência de outro tipo', [
+          `Passar de «${p.tituloOcorrencia || '—'}» para «${n.tituloOcorrencia}» muda o tipo da ocorrência.`,
+          `Há fichas que deixam de servir: ${comFichas.map(m => `${m.nome || m.matricula || 'Interveniente'} (${fichasDeRegisto(m).join(', ')})`).join('; ')}.`,
+          'Se continuar, essas fichas são separadas dos intervenientes e ficam guardadas em 📋 Fichas, à parte.'
+        ], { tipo: 'aviso', botoes: [{ txt: '🔄 Mudar e separar as fichas', cls: 'btn-warning', fn: aplicar }, { txt: 'Voltar', cls: 'btn-neutral', fn: () => {} }] });
+        return;
+      }
+      aplicar();
     }
     function fecharVerOco() { document.getElementById('modalVerOco').classList.remove('open'); voGrupo = null; }
     function voEditar(id, prof) {
@@ -24619,8 +24757,8 @@
           if (refDestino) {
             // Assume os dados da ocorrência de destino (data, hora, local; NUIPC e NPP se a ocorrência os tiver)
             ['dataOcorrencia', 'horaOcorrencia', 'ocoDist', 'ocoConc', 'ocoFreg', 'ocoRua', 'ocoPorta', 'ocoAndar', 'ocoCP', 'localOcorrencia'].forEach(k => { origem[k] = refDestino[k] || ''; });
-            const membrosDest = registos.filter(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
-            ['nuipc', 'npp'].forEach(k => { const v = membrosDest.map(m => m[k]).find(Boolean); if (v) origem[k] = v; });
+            const cabDest = refCabecalho(grupoFinal, origem.id) || refDestino;
+            ['nuipc', 'npp'].forEach(k => { origem[k] = cabDest[k] || ''; });
           }
 
           const refGrupo = registos.find(x => x.grupoOcorrenciaId === grupoFinal && x.id !== origem.id);
@@ -25102,7 +25240,7 @@
         const head = g.querySelector('.group-header');
         const titulo = (head.querySelector('.group-title') || {}).textContent || 'Ocorrência';
         const sub = (head.querySelector('.group-sub') || {}).textContent || '';
-        const barra = head.querySelector('.card-actions-bar'), add = head.querySelector('.btn-add-interv'), ver = head.querySelector('.btn-ver-oco');
+        const barra = head.querySelector('.card-actions-bar'), add = head.querySelector('.btn-add-interv'), ver = head.querySelector('.btn-ver-oco'), edOco = head.querySelector('.btn-edit-oco');
         const ocFx = [...head.querySelectorAll('.hist-folhas')], marcas = [...head.querySelectorAll('.marca-apagar')], pa = head.querySelector('.hist-pa');
         const membros = [...g.querySelectorAll(':scope > .hist-compact')];
         g.className = 'hn-oc';
@@ -25117,7 +25255,9 @@
         membros.forEach(m => { hnLinha(m, true, titulo); lst.appendChild(m); });
         corpo.appendChild(lst);
         g.innerHTML = '';
-        g.append(cab, corpo, hnAcoes(add, barra, ver));
+        const ac = hnAcoes(add, barra, ver);
+        if (edOco) ac.prepend(edOco);
+        g.append(cab, corpo, ac);
       });
       // Registos individuais
       lista.querySelectorAll(':scope > .hist-compact').forEach(card => {
@@ -25266,6 +25406,7 @@
                 ${htmlEstatutosHist('grupo', b.grupoId, e => !b.membros.some(m => m.id === e.pessoaId))}
                 <button type="button" class="btn-add-interv" onclick="event.stopPropagation(); adicionarIntervenienteOcorrencia('${b.grupoId}')">➕ Adicionar interveniente</button>
                 <button type="button" class="btn-ver-oco" onclick="event.stopPropagation(); abrirVerOcorrencia('${b.grupoId}')">👁️ Ver tudo</button>
+                ${refCabecalho(b.grupoId) ? `<button type="button" class="btn-edit-oco" onclick="event.stopPropagation(); abrirCabOco('${b.grupoId}')">✏️ Dados da ocorrência</button>` : ''}
                 ${htmlPorAcabarDoGrupo(b.grupoId)}
               </div>
               <div class="card-actions-bar">
@@ -28124,7 +28265,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 259;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 260;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -30509,14 +30650,6 @@
               <b>Os dois, começa no Clássico / no Novo:</b> cada utilizador pode escolher nas Definições; quem ainda não escolheu fica no indicado. <b>Só Clássico / Só Novo:</b> todos ficam nesse aspeto e a escolha não aparece.</div>
             <select id="cfgAspetoModo" onchange="alterarAspetoAdmin(this.value)" style="width:auto;">
               ${[['escolha_classico', 'Os dois, começa no Clássico'], ['escolha_novo', 'Os dois, começa no Novo'], ['so_classico', 'Só Clássico'], ['so_novo', 'Só Novo']].map(([v, t]) => `<option value="${v}" ${(ASPETO_REGRAS.includes(c.aspetoModo) ? c.aspetoModo : 'escolha_classico') === v ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
-          </div>
-          <div class="admin-item">
-            <div class="admin-nome">🔒 Dados da ocorrência iguais para todos</div>
-            <div class="admin-sub" style="margin-bottom:6px;">Ligado: o primeiro interveniente gravado é o principal. A <b>data, hora e local</b> da ocorrência são os dele e não se mudam nos seguintes (pessoas, empresas, veículos e animais). Para corrigir, edita-se o principal e a mudança passa para todos. O título fica sempre trancado; o NUIPC e o NPP podem ser postos em qualquer um e passam para todos.</div>
-            <select id="cfgTrancaOco" onchange="alterarTrancaOcoAdmin(this.value === '1')" style="width:auto;">
-              <option value="1" ${c.trancarOcorrencia !== false ? 'selected' : ''}>Ligado: data, hora e local trancados</option>
-              <option value="0" ${c.trancarOcorrencia === false ? 'selected' : ''}>Desligado: podem mudar em cada interveniente</option>
             </select>
           </div>
           <div class="admin-item">
