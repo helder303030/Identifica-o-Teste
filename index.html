@@ -314,6 +314,9 @@
     .fx-dia { font-size: 0.7rem; font-weight: 800; color: #64748b; margin: 12px 0 2px; text-transform: uppercase; }
     .fx-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-top: 1px solid #e2e8f0; cursor: pointer; }
     .notas-pesquisa { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; box-sizing: border-box; }
+    .fx-aj-estado { display: block; margin-top: 4px; padding: 4px 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+    .fx-aj-estado.ok { background: #dcfce7; color: #166534; } .fx-aj-estado.falta { background: #fef3c7; color: #92400e; }
+    p.fx-aj-nota { margin: 8px 0 2px; color: #92400e; } ul.fx-aj-nota { margin: 0 0 8px; padding-left: 20px; }
     .fx-acoes { display: flex; gap: 4px; flex: 0 0 auto; }
     .fx-acoes button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.95rem; padding: 0; }
     .ver-paginas img { display: block; width: 100%; margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
@@ -9167,7 +9170,7 @@
       rvd: { passos: [
         'Uma vez só: preencha os <b>Dados profissionais</b> e, no cartão <b>🛡️ Violência Doméstica</b>, a matrícula e o posto do superior hierárquico (☰ Mais → Definições).',
         'No <b>Registo</b>, escolha um <b>Título da Ocorrência</b> de Violência Doméstica.',
-        'Registe a vítima com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: nome, data de nascimento, documento, morada e contactos.',
+        'Registe a vítima com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: nome, data de nascimento, documento, morada e contactos. É preenchida <b>uma ficha separada para cada vítima</b>: se houver mais do que uma, registe cada uma e faça a ficha de cada uma.',
         'Na mesma ocorrência, associe o suspeito (<b>Associar → Pessoa</b>, Qualidade <b>Suspeito</b>): passa a ser o denunciado na ficha.',
         'Preencha o <b>NUIPC / NPP</b>, o local, a data e a hora.',
         'No fim do Registo aparece a <b>Ficha RVD-1L</b> já com estes dados: responda às perguntas e grave. Também pode fazê-la depois no <b>Histórico</b>, no cartão da vítima.'
@@ -9177,10 +9180,14 @@
         'No <b>Registo</b>, registe o menor com a Qualidade <b>Suspeito</b> e a <b>data de nascimento</b> (12 aos 16 anos à data da ocorrência).',
         'Preencha a <b>data da ocorrência</b> e o <b>NPP</b>.',
         'No fim do Registo aparece a <b>Ficha LTE</b> já com os dados do menor: responda e grave.'
+      ], nota: [
+        'Dar conhecimento aos <b>pais / encarregados de educação</b>.',
+        'Fazer o <b>termo de entrega do menor</b> aos pais, escola, instituição ou responsáveis pelo menor na altura da ocorrência.',
+        'Preencher a <b>ficha de sinalização da CPCJ</b>, dar conhecimento e enviá-la à <b>CPCJ da área de residência do suspeito</b>.'
       ] },
       estatuto: { passos: [
         'Uma vez só: preencha os <b>Dados profissionais</b>, incluindo o contacto da unidade (☰ Mais → Definições).',
-        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b> (num acidente de trabalho não há estatuto de vítima).',
+        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b>. O estatuto de vítima só é atribuído a pessoas que tenham sido <b>vítimas ou lesadas de um crime</b>.',
         'Registe a pessoa com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: identificação, morada e contactos.',
         'Preencha o <b>NUIPC</b>, o local, a data e a hora.',
         'Toque em <b>⚖️ Estatuto de Vítima</b>, no fim do Registo. Também pode fazê-lo depois no <b>Histórico</b> (⋮ Mais ações → Estatuto de Vítima). O comprovativo faz-se no mesmo sítio.'
@@ -9204,7 +9211,18 @@
       const A = FICHAS_AJUDA[t]; if (!A) return '';
       const F = FICHAS_TIPOS[t];
       const novas = F.novas.map(n => '"' + n.txt.replace('➕ ', '') + '"').join(' ou ');
-      return `<ol>${A.passos.map(x => `<li>${x}</li>`).join('')}</ol>`
+      // Passo 1: mostra se os dados já estão preenchidos ou o que falta
+      let falta;
+      if (t === 'folha') {
+        const dp = (cfg && cfg.dadosProf) || {};
+        falta = [!dp.cabecalhoImg ? 'Cabeçalho da unidade de serviço (imagem)' : '', dp.cabecalhoImg && !cabDestinoLigado('folha') ? 'selecionar "Folha de suporte" em "Onde aparece o cabeçalho"' : ''].filter(Boolean);
+      } else {
+        falta = dpEmFalta(DP_ESSENCIAIS).concat(dpEmFalta(DP_UTEIS));
+        if (t === 'rvd') { const sp = (cfg && cfg.rvdSuperior) || {}; if (!String(sp.matricula || '').trim()) falta.push('Matrícula do superior hierárquico'); if (!String(sp.categoria || '').trim()) falta.push('Posto do superior hierárquico'); }
+      }
+      const estado = falta.length ? `<span class="fx-aj-estado falta">⚠️ Falta: ${escaparHtml(falta.join(', '))}</span>` : '<span class="fx-aj-estado ok">✅ Preenchido</span>';
+      return `<ol>${A.passos.map((x, i) => `<li>${x}${i === 0 ? estado : ''}</li>`).join('')}</ol>`
+        + (A.nota ? `<p class="fx-aj-nota">⚠️ <b>Não esquecer:</b></p><ul class="fx-aj-nota">${A.nota.map(x => `<li>${x}</li>`).join('')}</ul>` : '')
         + `<p>✍️ <b>Também pode preencher aqui, à parte:</b> toque em ${escaparHtml(novas)}, acima. Preenche-se do zero, sem ligação a uma ocorrência.</p>`;
     }
     let fichaTipoAberto = null, fichaFiltro = 'todas', fichasItensAtuais = [];
@@ -25993,7 +26011,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 207;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 208;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

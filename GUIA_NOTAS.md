@@ -35,7 +35,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - Ordem recomendada: Dados profissionais (uma vez) → Título da Ocorrência → local, data/hora, NUIPC/NPP → intervenientes com a qualidade certa → documentos de cada interveniente → gravar.
 - Mostrar um exemplo completo, passo a passo, com dados inventados.
 - (Fazer o levantamento campo a campo no código antes de escrever esta parte.)
-- **Já existe na app:** em 📋 Fichas, cada ficha tem "💡 Como fazer para sair já preenchida" com os passos (RVD-1L, LTE, Estatuto, ACT, Suporte fotográfico) e a indicação de que também se pode preencher à parte. Usar esses textos como base.
+- **Já existe na app:** em 📋 Fichas, cada ficha tem "💡 Como fazer para sair já preenchida" com os passos (RVD-1L, LTE, Estatuto, ACT, Suporte fotográfico) e a indicação de que também se pode preencher à parte. Usar esses textos como base. O passo 1 mostra "✅ Preenchido" ou "⚠️ Falta: …" (na RVD-1L conta também o superior hierárquico; na Folha, o cabeçalho). A LTE tem "Não esquecer": conhecimento aos pais / EE, termo de entrega do menor, ficha de sinalização CPCJ (CPCJ da área de residência do suspeito).
 
 ### Notas
 - Separador 📝 Notas: "🔍 Pesquisar nas notas…" procura no título, no texto, na ocorrência associada e na data (sem ligar a acentos).
