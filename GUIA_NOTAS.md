@@ -24,7 +24,8 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 ### Primeiro passo: Dados profissionais
 - **Onde:** ☰ Mais → Definições → 🪪 Dados profissionais.
 - **Essenciais:** Instituição, Posto / Categoria, Nome, Matrícula, Local / Subunidade. Sem eles, os documentos saem com espaços em branco.
-- **Também ajudam:** Comando, Destacamento / Divisão, Contacto da unidade, Cabeçalho da esquadra (imagem, para a folha fotográfica). Na PSP: Letras do NUIPC.
+- **Também ajudam:** Comando, Destacamento / Divisão, Contacto da unidade, Cabeçalho da unidade de serviço (imagem). Na PSP: Letras do NUIPC.
+- **Onde aparece o cabeçalho:** por baixo da imagem, caixas para escolher os documentos: Comprovativo do estatuto de vítima (ligado por defeito), Folha de suporte fotográfico (ligado), Notas em PDF (desligado). Novos documentos entram na lista (CAB_DESTINOS). A ficha LTE impressa continua sempre com o cabeçalho.
 - **Sugestão (sem aviso):** matrícula e posto do superior hierárquico que acompanha a VD (cartão 🛡️ Violência Doméstica), usados na ficha RVD-1L.
 - **Aviso:** se faltar algum essencial, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta.
 

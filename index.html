@@ -297,6 +297,10 @@
     .fx-cab:active { filter: brightness(0.97); }
     .fx-voltar { border: 0; background: transparent; color: var(--c); font-weight: 800; font-size: 0.88rem; padding: 0 0 8px; cursor: pointer; }
     .fx-cab-linha { display: flex; align-items: center; gap: 10px; }
+    .cab-onde { margin-top: 8px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; }
+    .cab-onde .t { font-weight: 800; font-size: 0.85rem; margin-bottom: 4px; }
+    .cab-onde label { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; padding: 4px 0; font-weight: 500; }
+    .cab-onde input { width: 20px; height: 20px; flex: 0 0 auto; }
     .fx-ajuda { margin-top: 10px; background: #fff; border: 1.5px dashed var(--b); border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; color: #334155; }
     .fx-ajuda summary { cursor: pointer; font-weight: 800; color: var(--c); }
     .fx-ajuda ol { margin: 8px 0 6px 18px; padding: 0; } .fx-ajuda li { margin: 3px 0; }
@@ -3844,14 +3848,15 @@
         <p class="cfg-ajuda">Estes dados são usados para preencher automaticamente os documentos (Estatuto de Vítima, folha de suporte fotográfico, etc.). Ficam guardados só neste telemóvel e vão nos backups.</p>
         <div class="dp-falta" id="dpFaltaAviso" style="display:none;"></div>
         <div class="field">
-          <label>Cabeçalho da esquadra (imagem)</label>
-          <img id="dpCabPrevia" alt="Cabeçalho da esquadra" style="display:none; width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#fff; margin-bottom:8px;" />
+          <label>Cabeçalho da unidade de serviço (imagem)</label>
+          <img id="dpCabPrevia" alt="Cabeçalho da unidade de serviço" style="display:none; width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#fff; margin-bottom:8px;" />
           <div class="cab-foto-botoes">
             <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('inputDpCab').click()">🖼️ Carregar imagem do cabeçalho</button>
             <button type="button" class="btn btn-danger btn-sm" id="btnDpCabRemover" style="display:none;" onclick="removerCabecalhoDocs()">🗑️ Remover</button>
           </div>
           <input type="file" id="inputDpCab" accept="image/*" style="display:none;" onchange="aoEscolherCabecalhoDocs(event)" />
-          <div class="admin-sub" style="margin-top:4px;">Uma imagem (foto ou captura) do cabeçalho oficial da sua esquadra, já preenchido. Fica no topo dos documentos.</div>
+          <div class="admin-sub" style="margin-top:4px;">Uma imagem (foto ou captura) do cabeçalho da sua unidade de serviço, já preenchido. O cabeçalho aparece no topo dos documentos selecionados abaixo.</div>
+          <div class="cab-onde" id="cabOnde"></div>
         </div>
         <div class="field">
           <label for="dpInstituicao">Instituição</label>
@@ -3900,7 +3905,7 @@
           <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Sai no Estatuto de Vítima: "Ligue para este número sempre que precisar de contactar esta autoridade".</div>
         </div>
         <div class="field" id="dpNuipcWrap" style="margin-bottom:0; margin-top:12px;">
-          <label for="dpNuipcLetras">Letras do NUIPC (da sua esquadra)</label>
+          <label for="dpNuipcLetras">Letras do NUIPC (da sua unidade de serviço)</label>
           <input type="text" id="dpNuipcLetras" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="Ex: ABCDE" style="text-transform:uppercase;" oninput="guardarDadosProf()" />
           <div class="hint" style="font-size:12px; opacity:.75; margin-top:4px;">Nos campos NUIPC a app ajuda a escrever: com 4 números põe a barra sozinha (com menos, escreve-a você), depois de 2 números põe o ponto e, depois do último número, estas letras (ex: 1234/26.0 ABCDE). Barras ou pontos a mais são ignorados.</div>
         </div>
@@ -4557,7 +4562,7 @@
         <button type="button" class="btn btn-neutral btn-sm" style="width:auto;" onclick="fecharEditorFolha()">✕ Fechar</button>
       </div>
       <div class="folha-corpo">
-        <div id="folhaSemCabecalho" class="aviso-folha">Ainda não carregou o cabeçalho da esquadra. Vá a Definições → 🪪 Dados profissionais. Sem ele, a folha sai sem cabeçalho.</div>
+        <div id="folhaSemCabecalho" class="aviso-folha">Ainda não carregou o cabeçalho da unidade de serviço. Vá a Definições → 🪪 Dados profissionais. Sem ele, a folha sai sem cabeçalho.</div>
         <div class="field"><label>Ocorrência associada</label>
           <div id="folhaOcorrencia" class="folha-assoc"></div></div>
         <div style="display:flex; gap:8px;">
@@ -7880,11 +7885,38 @@
       if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
       const rm = document.getElementById('btnDpCabRemover');
       if (rm) rm.style.display = d.cabecalhoImg ? '' : 'none';
+      try { renderizarCabOnde(); } catch (_) {}
       try { atualizarAvisoDp(); } catch (_) {}
+    }
+    // Onde aparece o cabeçalho: um interruptor por documento. Para juntar um documento novo, basta acrescentá-lo aqui
+    // (e usar cabecalhoEm('chave') no sítio onde o documento é feito).
+    const CAB_DESTINOS = [
+      { k: 'comprovativo', nome: 'Comprovativo do estatuto de vítima', padrao: true },
+      { k: 'folha', nome: 'Folha de suporte fotográfico', padrao: true },
+      { k: 'notas', nome: 'Notas (PDF)', padrao: false }
+    ];
+    function cabDestinoLigado(k) {
+      const o = ((cfg && cfg.dadosProf) || {}).cabOnde || {};
+      const d = CAB_DESTINOS.find(x => x.k === k);
+      return typeof o[k] === 'boolean' ? o[k] : !!(d && d.padrao);
+    }
+    // Imagem do cabeçalho para este documento ('' se não houver ou se não estiver selecionado)
+    function cabecalhoEm(k) { const src = ((cfg && cfg.dadosProf) || {}).cabecalhoImg; return src && cabDestinoLigado(k) ? src : ''; }
+    function renderizarCabOnde() {
+      const box = document.getElementById('cabOnde'); if (!box) return;
+      box.innerHTML = `<div class="t">Onde aparece o cabeçalho</div>` + CAB_DESTINOS.map(d =>
+        `<label><input type="checkbox" ${cabDestinoLigado(d.k) ? 'checked' : ''} onchange="alterarCabOnde('${d.k}', this.checked)" /> ${escaparHtml(d.nome)}</label>`).join('');
+    }
+    function alterarCabOnde(k, v) {
+      if (!cfg.dadosProf) cfg.dadosProf = {};
+      cfg.dadosProf.cabOnde = { ...(cfg.dadosProf.cabOnde || {}), [k]: v };
+      salvarCfg();
+      const d = CAB_DESTINOS.find(x => x.k === k);
+      mostrarToast(`Cabeçalho ${v ? 'aparece' : 'deixa de aparecer'} em: ${d ? d.nome : k}.`);
     }
     // Aviso para completar os Dados profissionais (sem eles os documentos saem com espaços em branco)
     const DP_ESSENCIAIS = [['instituicao', 'Instituição'], ['posto', 'Posto / Categoria'], ['nome', 'Nome'], ['matricula', 'Matrícula'], ['subunidade', 'Local / Subunidade']];
-    const DP_UTEIS = [['comando', 'Comando'], ['divisao', 'Destacamento / Divisão'], ['telefone', 'Contacto da unidade'], ['cabecalhoImg', 'Cabeçalho da esquadra (imagem)']];
+    const DP_UTEIS = [['comando', 'Comando'], ['divisao', 'Destacamento / Divisão'], ['telefone', 'Contacto da unidade'], ['cabecalhoImg', 'Cabeçalho da unidade de serviço (imagem)']];
     function dpEmFalta(lista) { const d = (cfg && cfg.dadosProf) || {}; return lista.filter(([k]) => !String(d[k] || '').trim()).map(x => x[1]); }
     function atualizarAvisoDp() {
       const f = dpEmFalta(DP_ESSENCIAIS), u = dpEmFalta(DP_UTEIS);
@@ -8018,13 +8050,13 @@
         cfg.dadosProf.cabecalhoImg = c.toDataURL('image/jpeg', 0.88);
         try { salvarCfg(); } catch (_) {}
         sincronizarDadosProf();
-        mostrarToast('Cabeçalho da esquadra guardado.');
+        mostrarToast('Cabeçalho da unidade de serviço guardado.');
       };
       img.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível abrir a imagem.'); };
       img.src = url;
     }
     function removerCabecalhoDocs() {
-      abrirModalConfirmar('Remover cabeçalho', 'A imagem do cabeçalho da esquadra vai ser removida deste telemóvel.', 'Remover', () => {
+      abrirModalConfirmar('Remover cabeçalho', 'A imagem do cabeçalho da unidade de serviço vai ser removida deste telemóvel.', 'Remover', () => {
         if (cfg.dadosProf) delete cfg.dadosProf.cabecalhoImg;
         salvarCfg(); sincronizarDadosProf();
       });
@@ -9084,7 +9116,7 @@
         'Toque em <b>🏗️ Comunicação ACT</b>, no fim do Registo. Também pode fazê-la depois no <b>Histórico</b>, no cartão da pessoa.'
       ] },
       folha: { passos: [
-        'Uma vez só: carregue o <b>cabeçalho da esquadra</b> (imagem) nos <b>Dados profissionais</b> (☰ Mais → Definições).',
+        'Uma vez só: carregue o <b>cabeçalho da unidade de serviço</b> (imagem) nos <b>Dados profissionais</b> e confirme que a <b>Folha de suporte</b> está selecionada em "Onde aparece o cabeçalho" (☰ Mais → Definições).',
         'Grave a ocorrência no <b>Registo</b>, com o <b>NUIPC / NPP</b>.',
         'No <b>Histórico</b>, na ocorrência: <b>⋮ Mais ações → Nova Folha de Suporte (fotografias)</b>. A folha sai já com o NUIPC / NPP e fica ligada à ocorrência.',
         'Junte as fotografias: cada uma fica numerada ("Fig. N").'
@@ -13890,7 +13922,7 @@
       mostrarTituloOcFolha();
       document.querySelectorAll('#folhaPorPagina button').forEach(b => b.classList.toggle('ativo', Number(b.dataset.n) === f.porPagina));
       const dp = cfg.dadosProf || {};
-      document.getElementById('folhaSemCabecalho').style.display = dp.cabecalhoImg ? 'none' : '';
+      document.getElementById('folhaSemCabecalho').style.display = dp.cabecalhoImg || !cabDestinoLigado('folha') ? 'none' : '';
       document.getElementById('modalFolha').classList.add('open');
       const corpo = document.querySelector('#modalFolha .folha-corpo');
       corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
@@ -14027,7 +14059,7 @@
     }
     const cacheRatioCab = {};
     async function ratioCabecalho() {
-      const src = (cfg.dadosProf || {}).cabecalhoImg;
+      const src = cabecalhoEm('folha');
       if (!src) return 0;
       const k = src.length + ':' + src.slice(-40);
       if (!cacheRatioCab[k]) { try { const i = await imagemDe(src); cacheRatioCab[k] = i.naturalHeight / i.naturalWidth; } catch (_) { return 0; } }
@@ -14052,7 +14084,7 @@
         <div class="fp-rotulo">Folha ${pi + 1} de ${paginas.length}</div>
         <div class="fp-pag"${editavel ? ' onclick="if (event.target === this) escolherFotoFolha(null)"' : ''}>
           ${els.map(e => {
-            if (e.t === 'cab') return `<img class="fp-abs" src="${dp.cabecalhoImg}" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};" alt="" />`;
+            if (e.t === 'cab') return `<img class="fp-abs" src="${cabecalhoEm('folha')}" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)};" alt="" />`;
             if (e.t === 'caixa') return `<div class="fp-abs fp-caixa" style="left:${pc(e.x, W)}; top:${pc(e.y, H)}; width:${pc(e.w, W)}; height:${pc(e.h, H)}; ${fs(9)}">
                 <div><b>NUIPC:</b>&nbsp; ${escaparHtml(f.nuipc || '')}</div><div><b>NPP:</b>&nbsp; ${escaparHtml(f.npp || '')}</div></div>`;
             if (e.t === 'titulo') return texto('<b>FOLHA DE SUPORTE</b>', e.y, 11, 'left:0; right:0; text-align:center;');
@@ -14241,7 +14273,7 @@
         if (pi > 0 || docExistente) doc.addPage();
         doc.setTextColor(0, 0, 0);
         for (const e of paginas[pi]) {
-          if (e.t === 'cab') { try { doc.addImage(dp.cabecalhoImg, 'JPEG', e.x, e.y, e.w, e.h); } catch (_) {} }
+          if (e.t === 'cab') { try { doc.addImage(cabecalhoEm('folha'), 'JPEG', e.x, e.y, e.w, e.h); } catch (_) {} }
           else if (e.t === 'caixa') {
             doc.setDrawColor(0); doc.setLineWidth(0.3); doc.rect(e.x, e.y, e.w, e.h);
             doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
@@ -14916,6 +14948,16 @@
       let y = 20;
       const novaPag = () => { doc.addPage(); y = 18; };
       doc.setTextColor(0, 0, 0);
+      const cabNota = cabecalhoEm('notas');
+      if (cabNota) {
+        try {
+          const ci = await imagemDe(cabNota);
+          let w = LARG, h = w * ci.naturalHeight / ci.naturalWidth;
+          if (h > 30) { h = 30; w = h * ci.naturalWidth / ci.naturalHeight; }
+          doc.addImage(cabNota, 'JPEG', M + (LARG - w) / 2, 12, w, h);
+          y = 12 + h + 8;
+        } catch (_) {}
+      }
       // Cabeçalho da nota
       doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
       doc.splitTextToSize(n.titulo || 'Nota', LARG).forEach(l => { doc.text(l, M, y); y += 6.5; });
@@ -18888,7 +18930,7 @@
       const assin = e.assinatura === 'dados' ? `<div class="est-assin-dados"><b>${escaparHtml(s.l1)}</b><br>${escaparHtml(s.l2)}</div><small>(autoridade que atribui este estatuto)</small>`
         : (e.assinatura === 'dedo' && e.assinaturaImg ? `<img src="${e.assinaturaImg}" alt="Assinatura" class="est-assin-img" />` : '<div style="height:30px;"></div>') + '<div class="est-assin-linha" style="width:45%;"></div><small>(assinatura e carimbo da autoridade que atribui este estatuto)</small>';
       const html = `<div class="ver-doc est-doc comp-doc">
-        ${(cfg.dadosProf || {}).cabecalhoImg ? `<img class="ver-doc-cab" src="${cfg.dadosProf.cabecalhoImg}" alt="" />` : ''}
+        ${cabecalhoEm('comprovativo') ? `<img class="ver-doc-cab" src="${cabecalhoEm('comprovativo')}" alt="" />` : ''}
         <p>${escaparHtml(textoTopoComp(e))}</p>
         <hr class="est-sep" /><h3>1. Dados da Autoridade que atribuiu o estatuto</h3>${tab(linhasComp1(e))}
         <hr class="est-sep" /><h3>2. Dados da pessoa a quem foi atribuído o estatuto</h3>${tab(linhasComp2(e))}
@@ -18911,13 +18953,13 @@
       const W = 210, M = 18, LARG = W - 2 * M, CINZA = 217;
       const alt = t => t * 0.3528 * 1.25;
       let y = 16;
-      const dp = cfg.dadosProf || {};
-      if (dp.cabecalhoImg) {
+      const cabSrc = cabecalhoEm('comprovativo');
+      if (cabSrc) {
         try {
-          const ci = await imagemDe(dp.cabecalhoImg);
+          const ci = await imagemDe(cabSrc);
           let w = LARG, h = w * ci.naturalHeight / ci.naturalWidth;
           if (h > 16) { h = 16; w = h * ci.naturalWidth / ci.naturalHeight; }
-          doc.addImage(dp.cabecalhoImg, 'JPEG', M + (LARG - w) / 2, y, w, h);
+          doc.addImage(cabSrc, 'JPEG', M + (LARG - w) / 2, y, w, h);
           y += h + 4;
         } catch (_) {}
       } else y = 18;
@@ -19046,7 +19088,7 @@
       if (!n) return;
       verAtual = { tipo: 'nota', id };
       const info = [new Date(n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }), n.ocorrencia ? n.ocorrencia.desc : ''].filter(Boolean).join(' · ');
-      abrirVisualizador('📝 Nota', `<div class="nota-pagina ver-nota"><div class="ver-nota-topo"><h2>${escaparHtml(n.titulo || 'Nota')}</h2><div class="admin-sub">${escaparHtml(info)}</div></div>${n.html || ''}</div>`,
+      abrirVisualizador('📝 Nota', `<div class="nota-pagina ver-nota">${cabecalhoEm('notas') ? `<img class="ver-doc-cab" src="${cabecalhoEm('notas')}" alt="" />` : ''}<div class="ver-nota-topo"><h2>${escaparHtml(n.titulo || 'Nota')}</h2><div class="admin-sub">${escaparHtml(info)}</div></div>${n.html || ''}</div>`,
         BOTOES_VER(`fecharVisualizador(); abrirNota('${id}')`, `pdfNota('${id}', 'share')`, `pdfNota('${id}', 'download')`));
       document.querySelectorAll('#verCorpo figure').forEach(fg => fg.classList.remove('sel'));
     }
@@ -25766,7 +25808,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 201;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 202;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26226,7 +26268,7 @@
     function enviarAjudaEntrar() {
       const v = id => el(id).value.trim();
       const er = el('ajErro');
-      const falta = [['ajNome', 'o nome'], ['ajAgente', 'o n.º de agente'], ['ajPosto', 'o posto / esquadra'], ['ajContacto', 'o contacto'], ['ajMotivo', 'o que aconteceu']].filter(([i]) => !v(i)).map(([, n]) => n);
+      const falta = [['ajNome', 'o nome'], ['ajAgente', 'o n.º de agente'], ['ajPosto', 'o posto / unidade'], ['ajContacto', 'o contacto'], ['ajMotivo', 'o que aconteceu']].filter(([i]) => !v(i)).map(([, n]) => n);
       if (falta.length) { er.textContent = 'Falta preencher: ' + falta.join(', ') + '.'; er.classList.add('ver'); return; }
       if (!emailApoio) { er.textContent = 'O administrador ainda não definiu o email de apoio. Contacte-o diretamente.'; er.classList.add('ver'); return; }
       const corpo = [
