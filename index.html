@@ -2802,7 +2802,7 @@
 
 
     <div id="bannerEdicao" class="edit-banner">
-      <span>A editar registo existente. Altere os dados e carregue em Gravar Identificação.</span>
+      <span>A editar registo existente. Altere os dados e carregue em Gravar alterações da identificação.</span>
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
 
@@ -14762,7 +14762,14 @@
       });
       return mudou;
     }
+    // A editar um registo já gravado: o botão diz que grava alterações
+    function atualizarTextoGravar() {
+      const b = document.getElementById('btnGravarIdent'); if (!b) return;
+      const t = idEmEdicao !== null ? 'Gravar alterações da identificação' : 'Gravar Identificação';
+      if (b.textContent.trim() !== t) b.textContent = t;
+    }
     function avaliarCoresObrigatorios() {
+      try { atualizarTextoGravar(); } catch (_) {}
       try { atualizarTrancaTitulo(); } catch (_) {}
       try { if (Date.now() >= trancaCarregarAte) atualizarTrancaLocal(); } catch (_) {}
       try { atualizarAvisoCPCJ(); } catch (_) {}   // morada preenchida por GPS, cartão, "mesma morada", histórico…
@@ -18610,12 +18617,12 @@
         a.empTel = (Array.isArray(e.contactos) && e.contactos[0]) || e.contacto1 || e.repContacto || '';
         a.empEmail = e.email || '';
         a.participante = 'Empregador';
-        a.participanteEsp = 'Empresa';
       }
       // profissionais: hospital para onde foi levado
       const profs = doGrupo.filter(x => x.tipoRegisto === 'profissional');
       const ph = profs.find(x => x.hospital && (!p || !x.vitimaNome || normTxtAct(x.vitimaNome) === normTxtAct(p.nome))) || profs.find(x => x.hospital);
-      if (ph) { a.hospital = ph.hospital; a.consHosp = true; }
+      if (ph) { a.hospital = ph.hospital; a.consHosp = true; } else a.hospital = 'Não aplicável';
+      a.hospPeriodo = 'Desconhecido';
       a._temEmpresa = !!e; a._temProf = profs.length > 0;
       return a;
     }
@@ -18815,6 +18822,10 @@
     function nomeCampoAct(c) { const g = c.k.startsWith('lt') ? 'Local de trabalho' : c.k.startsWith('emp') ? 'Empresa' : c.k.startsWith('sin') ? 'Sinistrado' : c.k.startsWith('centro') ? 'ACT' : ''; return g && !c.l.startsWith(g) ? `${g} — ${c.l}` : c.l; }
     function faltasAct(a) { return ACT_CAMPOS.filter(c => reqAct(c, a) && !a[c.k]); }
     function aoMudarAct() {
+      // "Especifique" do participante: só se escreve com "Outro"; ao mudar de opção, o texto apaga-se
+      const pe = document.getElementById('act_participanteEsp');
+      if (pe) { const outro = ((document.querySelector('input[name="act_participante"]:checked') || {}).value) === 'Outro';
+        if (!outro && pe.value) pe.value = ''; pe.disabled = !outro; pe.placeholder = outro ? 'Ex.: empresa de trabalho temporário, empresa utilizadora…' : 'Só com a opção "Outro"'; }
       const a = lerAct();
       ACT_CAMPOS.forEach(c => {
         const box = document.querySelector(`#actCorpo .act-campo[data-k="${c.k}"]`);
@@ -19078,7 +19089,7 @@
       marcar(1, 43, [383, 402, 421, 444, 462, 481], ACT_LOCAIS, a.localTipo);
       if (a.localTipo === ACT_LOCAIS[2]) { caixa(1, 202.3, 419.0, 352.4, a.viagemDe); caixa(1, 376.9, 419.0, 527.0, a.viagemPara); }
       marcar(1, 43, [523, 542, 560, 579, 598], ACT_PARTICIPANTES, a.participante);
-      caixa(1, 96.3, 617.1, 553.8, a.participanteEsp);
+      if (a.participante === 'Outro') caixa(1, 96.3, 617.1, 553.8, a.participanteEsp);
       caixa(1, 133.0, 648.2, 553.4, a.empDenom);
       caixa(1, 123.2, 679.2, 553.7, a.empSede);
       caixa(1, 231.7, 710.2, 553.0, a.empCae);
@@ -28014,7 +28025,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 254;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 255;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
