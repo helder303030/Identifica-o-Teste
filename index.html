@@ -18243,17 +18243,29 @@
       if (g) registos.filter(x => x.grupoOcorrenciaId === g && x.rvdR && x.rvdR.atualizado && (!p || x.id !== p.id) && semAcentosRvd((x.rvdR.den || {}).nome) === nomeDen && nomeDen)
         .forEach(x => lista.push({ id: x.id, a: x.rvdR }));
       // vítimas da mesma ocorrência que ainda não têm ficha também contam (só os dados de identificação)
-      if (g) registos.filter(x => x.grupoOcorrenciaId === g && (!p || x.id !== p.id) && elegivelRvd(x) && !(x.rvdR && x.rvdR.atualizado))
-        .forEach(x => lista.push({ id: x.id, a: { vit: { ...pessoaParaRvd(x, a.data), sexo: '', rel: '' } } }));
+      // (com ficha mas com outro denunciado: conta na mesma, com o sexo dessa ficha; a relação fica em branco)
+      if (g) registos.filter(x => x.grupoOcorrenciaId === g && (!p || x.id !== p.id) && elegivelRvd(x) && !lista.some(l => l.id === x.id))
+        .forEach(x => lista.push({ id: x.id, a: { vit: { ...pessoaParaRvd(x, a.data), sexo: (x.rvdR && x.rvdR.vit && x.rvdR.vit.sexo) || '', rel: '' } } }));
       lista.push({ id: p ? p.id : 'esta', a, esta: true });
       lista.sort((x, y) => (typeof x.id === 'number' ? x.id : Infinity) - (typeof y.id === 'number' ? y.id : Infinity));
       return lista;
+    }
+    // Antes de gerar o PDF: outras vítimas da ocorrência sem ficha saem com o sexo / relação em branco
+    function avisarVitimasSemFichaRvd(lista, seguir) {
+      const sem = (lista || []).filter(v => !v.esta && v.a && v.a.vit && (!v.a.vit.sexo || !v.a.vit.rel)).map(v => v.a.vit.nome || 'sem nome');
+      if (!sem.length) { seguir(); return; }
+      mostrarAvisoCentral('⚠️', sem.length > 1 ? 'Há vítimas sem ficha RVD-1L' : 'Há uma vítima sem ficha RVD-1L', [
+        `${sem.join(', ')} ${sem.length > 1 ? 'contam' : 'conta'} como vítima nesta ocorrência, mas ainda não ${sem.length > 1 ? 'têm' : 'tem'} ficha RVD-1L.`,
+        'No PDF, o sexo e a relação com o denunciado dessa(s) vítima(s) saem em branco.',
+        'Depois de fazer a ficha dela(s), gere este PDF de novo: fica preenchido sozinho.'
+      ], { tipo: 'info', botoes: [{ txt: '📄 Gerar assim', cls: 'btn-primary', fn: seguir }, { txt: 'Voltar', cls: 'btn-neutral', fn: () => {} }] });
     }
     async function pdfRvdModal(modo) {
       const a = rvdA; if (!a) return;
       if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast('Biblioteca de PDF indisponível.'); return; }
       const faltas = faltasRvd(a);
-      const gerar = async () => {
+      const gerar = () => avisarVitimasSemFichaRvd(vitimasDaFichaRvd(a, rvdAlvo), gerarJa);
+      const gerarJa = async () => {
         if (rvdAlvo && rvdAlvo.tipo !== 'solta') { lembrarAvaliadorRvd(a); guardarRvdNoAlvo(JSON.parse(JSON.stringify(a))); }
         try {
           const blob = await gerarPdfRvd(a, vitimasDaFichaRvd(a, rvdAlvo));
@@ -20781,6 +20793,7 @@
     async function pdfFichaOficial(t, id, modo) {
       if (!window.jspdf || !window.jspdf.jsPDF) { mostrarToast('Biblioteca de PDF indisponível.'); return; }
       const d = dadosFichaOficial(t, id); if (!d) return;
+      if (t === 'rvd' && !pdfFichaOficial.semAviso) { avisarVitimasSemFichaRvd(vitimasDaFichaRvd(d.a, d.alvo), () => { pdfFichaOficial.semAviso = true; pdfFichaOficial(t, id, modo).finally(() => { pdfFichaOficial.semAviso = false; }); }); return; }
       try {
         const blob = await gerarFichaOficial(t, id);
         const nome = t === 'rvd' ? `RVD-1L - ${(d.a.vit || {}).nome || 'vitima'}` : `Comunicacao ACT - ${d.a.sinNome || 'sem nome'}`;
@@ -28054,7 +28067,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 257;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 258;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
