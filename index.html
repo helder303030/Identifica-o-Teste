@@ -8159,12 +8159,13 @@
     function arqAbrirPasta(i) { arqPastaAberta = i === null ? null : arquivo.pastas[i]; renderizarArquivo(); window.scrollTo(0, 0); }
 
     // ---------- Novo / editar ----------
-    async function arqNovo(modo) {
+    async function arqNovo(modo, recebido) {
       if (!arqNovosPermitidos()) { mostrarToast('O administrador desligou novos documentos no Arquivo.'); return; }
       if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return; }
       await carregarArquivo();
       arqEmEdicao = null; arqModo = modo; arqFicheiros = []; arqPastaManual = false;
       arqPreencherModal({ titulo: '', pasta: arqPastaAberta || '', data: obterDataHojeISO(), notas: '' }, '');
+      if (recebido) return;
       if (modo === 'ficheiro') setTimeout(() => document.getElementById('arqFicheiro').click(), 60);
       else setTimeout(() => document.getElementById('arqTexto').focus(), 120);
     }
@@ -8377,13 +8378,50 @@
         await gravarArquivo(); mostrarToast(`✅ ${novos.length} documento(s) importado(s).`); arqPastaAberta = null; renderizarArquivo();
       });
     }
+    // ---------- "Partilhar → SIP" (Android): recebe o que foi partilhado e abre o Arquivo já preenchido ----------
+    async function lerPartilhaRecebida() {
+      if (!('caches' in window)) return null;
+      const cache = await caches.open('sip-partilha');
+      const r = await cache.match('./__partilha/meta'); if (!r) return null;
+      const meta = await r.json(), ficheiros = [];
+      for (let i = 0; i < (meta.ficheiros || []).length; i++) {
+        const fr = await cache.match('./__partilha/f' + i);
+        if (fr) ficheiros.push(new File([await fr.blob()], meta.ficheiros[i].nome, { type: meta.ficheiros[i].tipo }));
+      }
+      await caches.delete('sip-partilha');   // não fica nenhuma cópia fora do Arquivo encriptado
+      return { ...meta, ficheiros };
+    }
+    async function verificarPartilhaRecebida(tent) {
+      tent = tent || 0;
+      const pronto = appLiberada && acessoAtual && termosAceites() && !bioBloqueada && (!cofreAtivo() || cofreAberto());
+      if (!pronto) { if (tent < 120) setTimeout(() => verificarPartilhaRecebida(tent + 1), 1500); return; }
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      let p = null; try { p = await lerPartilhaRecebida(); } catch (e) { console.warn('Partilha', e); }
+      if (!p) return;
+      if (!arqNovosPermitidos()) { mostrarToast('O administrador desligou novos documentos no Arquivo.', 4000); return; }
+      document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+      abrirAba('arquivo'); window.scrollTo(0, 0);
+      const texto = [p.title && !String(p.text || '').includes(p.title) ? 'Assunto: ' + p.title : '', p.text, p.url].filter(Boolean).join('\n');
+      if (p.ficheiros.length) {
+        await arqNovo('ficheiro', true);
+        arqFicheirosEscolhidos({ target: { files: p.ficheiros, value: '' } });
+        if (p.title && p.ficheiros.length === 1) { const t = document.getElementById('arqTitulo'); t.value = p.title.slice(0, 120); t.dataset.mexido = '1'; arqAtualizarSugestao(); }
+        if (texto) document.getElementById('arqNotas').value = (p.title || '').slice(0, 120);
+      } else if (texto.trim()) {
+        await arqNovo('texto', true);
+        document.getElementById('arqTexto').value = texto;
+        arqAtualizarSugestao();
+      } else return;
+      mostrarToast('📥 Recebido por partilha. Confirme a pasta e toque em Guardar.', 3500);
+    }
+    document.addEventListener('DOMContentLoaded', () => { if (/[?&]partilha=1/.test(location.search)) setTimeout(() => verificarPartilhaRecebida(0), 800); });
     function arqComoPdf() {
       mostrarAvisoCentral('💡', 'Como guardar um email em PDF', [
         'Outlook (Android): abra o email → ⋯ (em cima, à direita) → Imprimir → em cima escolha "Guardar como PDF" → botão PDF ⬇ → guarde em Transferências.',
         'Gmail (Android): abra o email → ⋮ ao lado da seta de responder → Imprimir → "Guardar como PDF".',
         'iPhone (Mail / Outlook): seta de responder ou ⋯ → Imprimir → botão partilhar (em cima) → Guardar em Ficheiros.',
         'Anexos em PDF: abra o anexo → Transferir / Partilhar → Guardar.',
-        'Depois, aqui no Arquivo: 📥 Importar ficheiro. Mais rápido para emails só de texto: no email, Selecionar tudo → Copiar, e aqui 📋 Colar texto / email (o assunto passa a título, a pasta é sugerida e o PDF sai quando quiser).'
+        'Android: em vez de guardar, pode tocar em Partilhar → SIP e o ficheiro abre logo aqui no Arquivo (se o SIP não aparecer na lista, remova a app do ecrã inicial e volte a instalá-la uma vez). Ou, aqui no Arquivo: 📥 Importar ficheiro. Mais rápido para emails só de texto: no email, Selecionar tudo → Copiar, e aqui 📋 Colar texto / email (o assunto passa a título, a pasta é sugerida e o PDF sai quando quiser).'
       ], { tipo: 'info' });
     }
     // ==================== AJUDA: guia, perguntas frequentes e pesquisa ====================
@@ -8406,6 +8444,7 @@
       { p: 'Não vejo uma opção que o administrador ligou.', r: 'As regras do administrador chegam quando abre a app <b>com internet</b>. Feche e volte a abrir a app.' },
       { p: 'A app voltou a pedir para aceitar os Termos.', r: 'Saiu uma versão nova dos Termos. Leia e aceite. Pode relê-los em ☰ Mais → ⚖️ Termos e avisos legais.' },
       { p: 'Como guardo um email no Arquivo?', r: '☰ Mais → <b>🗄️ Arquivo</b>. Para emails de texto: no email Selecionar tudo → Copiar e aqui <b>📋 Colar texto / email</b>: o assunto passa a título e a pasta é sugerida pelo assunto (pode mudar). Para PDF: no email Imprimir → Guardar como PDF e aqui <b>📥 Importar ficheiro</b>. O botão "💡 Como guardar um email em PDF" explica passo a passo.' },
+      { p: 'Como envio um email ou PDF diretamente para o Arquivo (Android)?', r: 'No email, num anexo ou nas Transferências toque em <b>Partilhar → SIP</b>: a app abre o Arquivo já com o texto ou o ficheiro e sugere a pasta; confirme e toque em Guardar. Se o SIP não aparecer na lista de partilha, remova a app do ecrã inicial e instale-a de novo (uma vez). No iPhone não existe esta opção: use Importar ficheiro ou Colar texto.' },
       { p: 'O Arquivo entra no backup?', r: 'Não, tem a sua própria cópia (pode ficar grande): Arquivo → <b>💾 Cópia do Arquivo → Exportar</b>. Se os registos estiverem protegidos, a cópia também fica. Importar junta e não apaga nada.' },
       { p: 'Aparece "🔌 … desligado" ao tocar num botão.', r: 'Esse serviço externo (dados de empresas, tradução, moradas ou voz) foi desligado pelo administrador ou por si em Definições → Serviços externos. Preencha os campos à mão.' }
     ];
@@ -27130,7 +27169,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 233;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 234;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
