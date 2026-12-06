@@ -90,7 +90,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Modo noturno no aspeto Novo**: fundo escuro uniforme, botões principais com as suas cores e sem sombras claras. No Clássico o modo noturno fica como sempre foi.
 - No aspeto **Novo** aparecem mais duas opções (logo abaixo):
   - **Barra de separadores**: *Em baixo* (por defeito, mais fácil de chegar com o polegar) ou *Em cima*.
-  - **Ao abrir a app, mostrar**: *Início* (por defeito) ou *Registo*.
+  - **Primeiro ecrã ao abrir a app**: *Início* (por defeito, página com o resumo) ou *Registo* (abre logo o formulário).
 - **Página Início** (só no aspeto Novo): saudação e data; avisos (dados profissionais em falta, modo só preencher); botão grande **Novo registo** (ou **Continuar o registo** se houver um a meio); atalhos para Fichas, Nova nota, Folha de fotos e Receber de outro utilizador; lista "Por acabar" e "Últimos registos" (toque para abrir no Histórico).
 - Cada separador tem a sua cor (Início azul-escuro, Registo azul, Meios vermelho, Fichas verde-água, Notas âmbar, Histórico violeta, Mais cinzento).
 - **Definições** (só no aspeto Novo): os quadros aparecem numa lista agrupada (Conta, Documentos, Registo, Dados), cada um com ícone de cor, título curto e uma linha a explicar o que tem. O conteúdo de cada quadro é o mesmo.
@@ -139,3 +139,6 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - Os zeros à esquerda são retirados (ex.: 000123456 → 123456). O mesmo acontece se escrever ou colar a apólice à mão.
 - Se já houver outra apólice escrita, não é alterada (aparece um aviso com as duas).
 - O telemóvel tem de deixar a app ler o que foi copiado (no Android pode pedir autorização da primeira vez; no iPhone pode não funcionar sozinho — nesse caso cole à mão).
+
+### Cabeçalho da aplicação — pré-visualização
+- Definições → Cabeçalho (no aspeto Novo chama-se "Cabeçalho da aplicação"): enquanto escreve numa das 3 caixas, aparece no topo do ecrã uma pré-visualização flutuante do cabeçalho, que se atualiza a cada letra. Desaparece ao sair da caixa. Funciona nos dois aspetos.

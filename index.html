@@ -1405,6 +1405,11 @@
     .apolice-asf-box input { flex: 1 1 auto; min-width: 0; }
 
     #apolice.apolice-ok { border-color: #16a34a !important; box-shadow: 0 0 0 3px rgba(22,163,74,0.25) !important; }
+    .cab-previa { position: fixed; top: 8px; left: 12px; right: 12px; max-width: 760px; margin: 0 auto; z-index: 400; pointer-events: none; display: none;
+      background: #fff; border: 2px solid #2563eb; border-radius: 16px; padding: 6px 6px 8px; box-shadow: 0 10px 30px rgba(15,23,42,0.30); }
+    .cab-previa.aberta { display: block; }
+    .cab-previa-tit { font-size: 0.75rem; font-weight: 800; color: #1d4ed8; margin: 0 4px 6px; }
+    .cab-previa-corpo .topbar { margin: 0; }
     .btn-asf {
       width: auto;
       padding: 9px 10px;
@@ -2561,6 +2566,7 @@
   </div>
 
   <div id="bannerPorAcabar" style="display:none;"></div>
+  <div id="cabPrevia" class="cab-previa" aria-hidden="true"><div class="cab-previa-tit">👁️ Pré-visualização do cabeçalho</div><div class="cab-previa-corpo"></div></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="ic-registo" viewBox="0 0 24 24"><path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M15 3v5h5M8 13h8M8 17h5"/></symbol>
@@ -3898,7 +3904,7 @@
         <select id="selBarra" onchange="alterarBarra(this.value)" style="width:auto; max-width:45%;"><option value="baixo">Em baixo</option><option value="cima">Em cima</option></select>
       </div>
       <div class="interruptor so-novo" id="linhaAbrirEm" style="margin:12px 0 0;">
-        <span><strong>🏠 Ao abrir a app, mostrar</strong><br><small style="color:#475569;">A página Início tem o "Novo registo", o que está por acabar e os últimos registos.</small></span>
+        <span><strong>🏠 Primeiro ecrã ao abrir a app</strong><br><small style="color:#475569;">Início: página com o resumo (novo registo, por acabar, últimos registos). Registo: abre logo o formulário do registo.</small></span>
         <select id="selAbrirEm" onchange="alterarAbrirEm(this.value)" style="width:auto; max-width:45%;"><option value="inicio">Início</option><option value="registo">Registo</option></select>
       </div>
       <div class="sp-caixa" id="caixaSp" style="display:none;">
@@ -3955,7 +3961,7 @@
     <div class="so-novo def-grupo">Documentos</div>
     <div class="card sec-titulo collapsible-card" id="boxCfgCabecalho">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgCabecalho')">
-        <span class="so-novo def-ic" style="--cor:#1d4ed8;--clara:#dbeafe"><svg><use href="#ic-cabecalho"/></svg></span><div class="card-title" style="margin:0;"><span class="so-cla">Cabeçalho — Instituição, Unidade e Agente</span><span class="so-novo def-t">Cabeçalho dos documentos<small>Instituição, unidade e agente</small></span></div>
+        <span class="so-novo def-ic" style="--cor:#1d4ed8;--clara:#dbeafe"><svg><use href="#ic-cabecalho"/></svg></span><div class="card-title" style="margin:0;"><span class="so-cla">Cabeçalho — Instituição, Unidade e Agente</span><span class="so-novo def-t">Cabeçalho da aplicação<small>Instituição, unidade e agente</small></span></div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
@@ -8289,6 +8295,25 @@
       });
     }
 
+    // Pré-visualização flutuante do cabeçalho enquanto se escreve nas caixas das Definições
+    const CAMPOS_CAB_PREVIA = ['cfgCabInstituicao', 'cfgCabDivEsquadra', 'cfgCabAgenteMat'];
+    let temporizadorCabPrevia = null;
+    function atualizarCabPrevia() {
+      const box = document.getElementById('cabPrevia'), tb = document.querySelector('.topbar');
+      if (!box || !tb) return;
+      const c = tb.cloneNode(true);
+      c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      c.querySelectorAll('button').forEach(e => e.remove());
+      box.querySelector('.cab-previa-corpo').replaceChildren(c);
+    }
+    function mostrarCabPrevia(ligar) {
+      const box = document.getElementById('cabPrevia'); if (!box) return;
+      clearTimeout(temporizadorCabPrevia);
+      if (ligar) { atualizarCabPrevia(); box.classList.add('aberta'); }
+      else temporizadorCabPrevia = setTimeout(() => box.classList.remove('aberta'), 250);
+    }
+    document.addEventListener('focusin', ev => { const t = ev.target; if (t && CAMPOS_CAB_PREVIA.includes(t.id)) { mostrarCabPrevia(true); setTimeout(() => { const r = t.getBoundingClientRect(); if (r.top < 170) window.scrollBy({ top: r.top - 190, behavior: 'smooth' }); }, 350); } });
+    document.addEventListener('focusout', ev => { if (ev.target && CAMPOS_CAB_PREVIA.includes(ev.target.id)) mostrarCabPrevia(false); });
     function guardarCabecalhoCfg() {
       if (!cfg.cabecalho) cfg.cabecalho = {};
       cfg.cabecalho.instituicao = (document.getElementById('cfgCabInstituicao')?.value || '').trim();
@@ -8296,6 +8321,7 @@
       cfg.cabecalho.agenteMat = (document.getElementById('cfgCabAgenteMat')?.value || '').trim();
       salvarCfg();
       renderizarCabecalhoCaixas();
+      try { if (document.getElementById('cabPrevia').classList.contains('aberta')) atualizarCabPrevia(); } catch (_) {}
     }
 
     function abrirModalConfirmar(titulo, texto, labelBotao, callback) {
@@ -26231,7 +26257,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 221;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 222;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
