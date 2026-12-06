@@ -21,6 +21,18 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - "Não aceito" permite sair da conta.
 - Para reler: ☰ Mais → ⚖️ Termos e avisos legais.
 
+### Primeiro passo: Dados profissionais
+- **Onde:** ☰ Mais → Definições → 🪪 Dados profissionais.
+- **Essenciais:** Instituição, Posto / Categoria, Nome, Matrícula, Local / Subunidade. Sem eles, os documentos saem com espaços em branco.
+- **Também ajudam:** Comando, Destacamento / Divisão, Contacto da unidade, Cabeçalho da esquadra (imagem, para a folha fotográfica). Na PSP: Letras do NUIPC.
+- **Aviso:** se faltar algum essencial, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta.
+
+### Preencher uma ocorrência para os documentos saírem preenchidos (a desenvolver no guia)
+- Explicar, para cada documento (estatuto de vítima, RVD-1L, Comunicação ACT, fichas, auto/relato em texto, folha fotográfica), **que campos do Registo usa** e **o que tem de estar preenchido** para sair completo.
+- Ordem recomendada: Dados profissionais (uma vez) → Título da Ocorrência → local, data/hora, NUIPC/NPP → intervenientes com a qualidade certa → documentos de cada interveniente → gravar.
+- Mostrar um exemplo completo, passo a passo, com dados inventados.
+- (Fazer o levantamento campo a campo no código antes de escrever esta parte.)
+
 ### Registo
 - **Título da Ocorrência e Qualidade:** obrigatórios por defeito (marcados com *). Sem eles não grava; o botão "Ir para o campo" leva lá.
 - **Tipo de interveniente:** Pessoa · Empresa · Veículo · Animal (botões no topo).
@@ -70,12 +82,12 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Campos obrigatórios no Registo:** ligar / desligar Título da Ocorrência e Qualidade.
 - **Bloquear por inatividade:** tempo máximo sem tocar no ecrã.
 - **Abrir sem pedir o dedo / palavra-passe (máximo):** Nunca, 1, 2, 5, 10 min (por defeito 5).
-- **Apagar registos antigos automaticamente:** Desligado / Opcional / Obrigatório + número de dias (máximo para os colegas). Em "Contas" pode dar uma regra própria a cada pessoa.
+- **Apagar registos antigos automaticamente:** Desligado / Opcional / Obrigatório + número de dias (máximo para os utilizadores). Em "Contas" pode dar uma regra própria a cada pessoa.
 - **Modo só preencher:** Desligado / Opcional, começa desligado / Opcional, começa ligado / Obrigatório + tempo máximo (15 min a 24 h).
-- **Serviços externos — 👁️ Mostrar estas opções aos colegas:** ligado, os colegas veem os serviços nas Definições e podem desligá-los para si; desligado, não aparecem e vale só a escolha do administrador.
+- **Serviços externos — 👁️ Mostrar estas opções aos utilizadores:** ligado, os utilizadores veem os serviços nas Definições e podem desligá-los para si; desligado, não aparecem e vale só a escolha do administrador.
 - **Serviços externos:** NIF.pt, Google Tradutor, Pesquisa de moradas (OpenStreetMap), Reconhecimento de voz (Google / Apple). Desligar não apaga as chaves; ao voltar a ligar funciona logo. No NIF.pt e no Tradutor o servidor também recusa enquanto estiverem desligados.
 - **Chaves do NIF.pt e do Google Tradutor:** guardadas no servidor (nunca vão para os telemóveis). "Remover a chave" apaga-a de vez; para desligar temporariamente, usar o interruptor dos Serviços externos.
-- **As regras chegam aos colegas** na próxima vez que abrirem a app com internet.
+- **As regras chegam aos utilizadores** na próxima vez que abrirem a app com internet.
 
 ---
 

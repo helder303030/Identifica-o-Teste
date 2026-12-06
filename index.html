@@ -833,6 +833,8 @@
     .sp-nota { display: none; font-size: 0.75rem; color: #9a3412; text-align: center; margin: -4px 0 10px; }
     body.sp-ligado .sp-nota { display: block; }
     .marca-sp { color: #c2410c; border-color: #fb923c; }
+    .dp-falta { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; margin: 6px 0 10px; }
+    .dp-ponto { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 800; margin-left: 6px; vertical-align: middle; }
     .sp-caixa { margin: 12px 0 0; padding: 4px 10px; border: 1.5px solid #fb923c; border-radius: 10px; background: rgba(234,88,12,0.10); }
     .sp-caixa .interruptor { border: 0; margin: 0; padding: 8px 0; }
     .sp-caixa #linhaSp { border-top: 1px dashed #fdba74; }
@@ -2385,7 +2387,7 @@
         Esta aplicação destina-se a <strong>utilização estritamente pessoal</strong>.
       </p>
       <p style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.5; color:#1e293b;">
-        Os registos, fotografias e definições ficam guardados <strong>neste telemóvel, protegidos (cifrados)</strong>, e só saem dele quando o utilizador os partilha, exporta, envia a um colega ou faz cópia de segurança. É da sua responsabilidade usar a aplicação de acordo com a lei e as regras da sua instituição, manter cópias de segurança e proteger o acesso ao telemóvel. <a href="#" onclick="event.preventDefault(); abrirTermos(false);" style="color:#1d4ed8; font-weight:700;">Ler os Termos e o Aviso Legal</a>
+        Os registos, fotografias e definições ficam guardados <strong>neste telemóvel, protegidos (cifrados)</strong>, e só saem dele quando o utilizador os partilha, exporta, envia a outro utilizador ou faz cópia de segurança. É da sua responsabilidade usar a aplicação de acordo com a lei e as regras da sua instituição, manter cópias de segurança e proteger o acesso ao telemóvel. <a href="#" onclick="event.preventDefault(); abrirTermos(false);" style="color:#1d4ed8; font-weight:700;">Ler os Termos e o Aviso Legal</a>
       </p>
       <button type="button" class="btn btn-primary" onclick="aceitarAvisoInicial()">Compreendi</button>
     </div>
@@ -3824,11 +3826,12 @@
     <!-- Dados profissionais: usados para preencher documentos -->
     <div class="card collapsible-card" id="boxCfgDadosProf">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgDadosProf')">
-        <div class="card-title" style="margin:0;">🪪 Dados profissionais (para documentos)</div>
+        <div class="card-title" style="margin:0;">🪪 Dados profissionais (para documentos)<span class="dp-ponto" id="dpFaltaPonto" style="display:none;">!</span></div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
         <p class="cfg-ajuda">Estes dados são usados para preencher automaticamente os documentos (Estatuto de Vítima, folha de suporte fotográfico, etc.). Ficam guardados só neste telemóvel e vão nos backups.</p>
+        <div class="dp-falta" id="dpFaltaAviso" style="display:none;"></div>
         <div class="field">
           <label>Cabeçalho da esquadra (imagem)</label>
           <img id="dpCabPrevia" alt="Cabeçalho da esquadra" style="display:none; width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#fff; margin-bottom:8px;" />
@@ -4394,7 +4397,7 @@
   <div id="modalFormularios" class="modal-bg">
     <div class="modal-card">
       <h3 style="margin:0 0 4px 0; color:#0f172a;">📋 Formulários</h3>
-      <p style="margin:0 0 12px; font-size:0.82rem; color:#64748b;">Para preencher uma ficha sem fazer a identificação completa (por exemplo, quando um colega já identificou a pessoa).</p>
+      <p style="margin:0 0 12px; font-size:0.82rem; color:#64748b;">Para preencher uma ficha sem fazer a identificação completa (por exemplo, quando outro utilizador já identificou a pessoa).</p>
       <button type="button" class="form-escolha" style="--form-cor:#6d28d9; --form-claro:#f5f3ff; --form-borda:#c4b5fd;" onclick="abrirFichaForm('lte')">⚖️ Ficha LTE<small>Lei Tutelar Educativa — suspeitos dos 12 aos 16 anos</small></button>
       <button type="button" class="form-escolha" style="--form-cor:#0f766e; --form-claro:#f0fdfa; --form-borda:#5eead4;" onclick="document.getElementById('modalFormularios').classList.remove('open'); rvdFerramentas()">🛡️ Ficha RVD-1L<small>Avaliação de risco — vítimas de violência doméstica (uma por vítima)</small></button>
       <button type="button" class="btn btn-neutral" style="margin-top:4px;" onclick="document.getElementById('modalFormularios').classList.remove('open')">Cancelar</button>
@@ -4758,7 +4761,7 @@
 
   <div id="modalEnviarColega" class="modal-bg" style="z-index:7200;">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📤 Enviar ao colega</h3>
+      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📤 Enviar a outro utilizador</h3>
       <div id="envColResumo" class="act-nota" style="color:#1e293b; background:#eff6ff; border-color:#bfdbfe;"></div>
       <div id="envColEscolha">
         <div id="envColQrInfo" class="admin-sub" style="margin-bottom:10px;"></div>
@@ -4793,7 +4796,7 @@
   <div id="modalReceberColega" class="modal-bg" style="z-index:7200;">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 style="margin:0 0 6px 0; color:#1e3a8a;">📥 Receber de Outro Utilizador</h3>
-      <div class="admin-sub" style="margin-bottom:10px;">Junte a identificação, empresa, animal, viatura, folha de suporte ou a ocorrência inteira que um colega lhe enviou.</div>
+      <div class="admin-sub" style="margin-bottom:10px;">Junte a identificação, empresa, animal, viatura, folha de suporte ou a ocorrência inteira que outro utilizador lhe enviou.</div>
       <button type="button" class="btn btn-primary" onclick="lerQrColega()">🔳 Ler código QR</button>
       <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="abrirFicheiroRecebido()">📁 Abrir ficheiro recebido</button>
       <input type="file" id="recColFicheiro" accept=".txt,text/plain" style="display:none;" onchange="aoEscolherFicheiroRecebido(event)" />
@@ -4955,7 +4958,7 @@
   <div id="modalPartilhaConta" class="modal-bg">
     <div class="modal-card">
       <h3 style="margin:0 0 6px 0; color:#0f172a;">📤 Partilhar acesso</h3>
-      <p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">Como quer enviar o acesso ao colega?</p>
+      <p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">Como quer enviar o acesso ao utilizador?</p>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button type="button" class="btn btn-primary" onclick="partilharCredenciaisLink()">🔗 Link (mensagem de texto)</button>
         <button type="button" class="btn btn-success" onclick="partilharCredenciaisQR()">▦ QR code (imagem + mensagem)</button>
@@ -7581,7 +7584,7 @@
       <h4>5. Quando os dados saem do telemóvel</h4>
       <p>Só por ação do utilizador:</p>
       <ul>
-        <li>Partilhar, gerar PDF/TXT, fazer cópia de segurança ou "Enviar ao colega" (código QR ou ficheiro protegido).</li>
+        <li>Partilhar, gerar PDF/TXT, fazer cópia de segurança ou "Enviar a outro utilizador" (código QR ou ficheiro protegido).</li>
         <li>Funções que usam a internet, só quando toca no botão: procurar a morada pelo GPS (OpenStreetMap), preencher a empresa pelo NIPC (NIF.pt), conversa traduzida (Google Tradutor), "Ditar ao vivo" (reconhecimento de voz do telemóvel, Google ou Apple) e os sites externos que a app abre (por exemplo SICAE, Racius, ASF, SIAC, Queixa Eletrónica).</li>
       </ul>
       <p>Estas funções podem ser desligadas pelo administrador para todos, ou por cada utilizador para si, em <strong>☰ Mais → Definições</strong>. Com uma função desligada, nada é enviado para esse serviço e os campos preenchem-se à mão.</p>
@@ -7866,6 +7869,43 @@
       if (img) { img.style.display = d.cabecalhoImg ? '' : 'none'; if (d.cabecalhoImg) img.src = d.cabecalhoImg; else img.removeAttribute('src'); }
       const rm = document.getElementById('btnDpCabRemover');
       if (rm) rm.style.display = d.cabecalhoImg ? '' : 'none';
+      try { atualizarAvisoDp(); } catch (_) {}
+    }
+    // Aviso para completar os Dados profissionais (sem eles os documentos saem com espaços em branco)
+    const DP_ESSENCIAIS = [['instituicao', 'Instituição'], ['posto', 'Posto / Categoria'], ['nome', 'Nome'], ['matricula', 'Matrícula'], ['subunidade', 'Local / Subunidade']];
+    const DP_UTEIS = [['comando', 'Comando'], ['divisao', 'Destacamento / Divisão'], ['telefone', 'Contacto da unidade'], ['cabecalhoImg', 'Cabeçalho da esquadra (imagem)']];
+    function dpEmFalta(lista) { const d = (cfg && cfg.dadosProf) || {}; return lista.filter(([k]) => !String(d[k] || '').trim()).map(x => x[1]); }
+    function atualizarAvisoDp() {
+      const f = dpEmFalta(DP_ESSENCIAIS), u = dpEmFalta(DP_UTEIS);
+      const av = document.getElementById('dpFaltaAviso'), pt = document.getElementById('dpFaltaPonto');
+      if (pt) pt.style.display = f.length ? '' : 'none';
+      if (!av) return;
+      av.style.display = f.length || u.length ? '' : 'none';
+      av.innerHTML = (f.length ? `⚠️ <b>Falta preencher:</b> ${escaparHtml(f.join(', '))}. Sem estes dados, os documentos saem com espaços em branco.` : '')
+        + (u.length ? `${f.length ? '<br>' : ''}💡 Também ajuda preencher: ${escaparHtml(u.join(', '))}.` : '');
+    }
+    function abrirDadosProf() {
+      fecharAvisoCentral();
+      abrirAba('definicoes');
+      definirCardRecolhivel('boxCfgDadosProf', true);
+      setTimeout(() => { const b = document.getElementById('boxCfgDadosProf'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
+    }
+    // Ao abrir a app: se faltar algum dado essencial, avisa (no máximo uma vez por semana)
+    function verificarDadosProf(tent) {
+      tent = tent || 0;
+      if (!appLiberada || !acessoAtual) return;
+      const ocupado = !termosAceites() || bioBloqueada || document.querySelector('.modal-bg.open') || (document.getElementById('avisoCentral') || {}).classList?.contains('open');
+      if (ocupado) { if (tent < 20) setTimeout(() => verificarDadosProf(tent + 1), 3000); return; }
+      const f = dpEmFalta(DP_ESSENCIAIS);
+      if (!f.length) return;
+      let ult = 0;
+      try { ult = Number(localStorage.getItem('sip_dp_aviso')) || 0; } catch (_) {}
+      if (Date.now() - ult < 7 * 864e5) return;
+      try { localStorage.setItem('sip_dp_aviso', String(Date.now())); } catch (_) {}
+      mostrarAvisoCentral('🪪', 'Complete os seus Dados profissionais', [
+        'Os documentos (estatuto de vítima, RVD-1L, autos, folha fotográfica…) são preenchidos com estes dados. Sem eles, saem com espaços em branco.',
+        `Falta: ${f.join(', ')}.`
+      ], { tipo: 'info', botoes: [{ txt: '✏️ Preencher agora', cls: 'btn-primary', fn: abrirDadosProf }, { txt: 'Mais tarde', cls: 'btn-neutral', fn: () => {} }] });
     }
     // Instituição → lista de postos (os mesmos dos Profissionais, por isso as listas editadas nas Definições também contam)
     function preencherPostosDp(atual) {
@@ -13720,7 +13760,7 @@
             <button type="button" class="btn btn-neutral btn-sm" onclick="verFolha('${f.id}')">👁️ Ver</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="pdfFolha('${f.id}', 'share')">Partilhar</button>
             <button type="button" class="btn btn-accent btn-sm" onclick="pdfFolha('${f.id}', 'download')">Gerar PDF</button>
-            <button type="button" class="btn btn-neutral btn-sm" title="Enviar ao colega" onclick="enviarAoColega('folha', '${f.id}')">📤</button>
+            <button type="button" class="btn btn-neutral btn-sm" title="Enviar a outro utilizador" onclick="enviarAoColega('folha', '${f.id}')">📤</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="apagarFolha('${f.id}')">🗑️</button>
           </div>
         </div>`).join('');
@@ -15036,7 +15076,7 @@
         document.getElementById('envColResumo').innerHTML = resumoPacote(pacoteEnvio).map(l => `<div>${escaparHtml(l)}</div>`).join('');
         document.getElementById('envColQrInfo').textContent = media
           ? 'Tem fotografias ou folhas de suporte: o QR só leva os dados escritos. Para enviar tudo, use o ficheiro protegido.'
-          : 'Sem fotografias: pode usar o código QR (sem internet, o colega lê com a câmara).';
+          : 'Sem fotografias: pode usar o código QR (sem internet, quem recebe lê com a câmara).';
         document.getElementById('btnEnvColQr').textContent = media ? '🔳 Código QR (sem as fotografias)' : '🔳 Mostrar código QR';
         document.getElementById('btnEnvColQr').className = 'btn ' + (media ? 'btn-neutral' : 'btn-primary');
         document.getElementById('btnEnvColFich').className = 'btn ' + (media ? 'btn-primary' : 'btn-neutral');
@@ -15095,13 +15135,13 @@
         envioExp = exp;
         envioFicheiro = new Blob([corpo], { type: 'text/plain' });
         document.getElementById('envColCodigo').textContent = envioCodigo;
-        document.getElementById('envColFichEstado').textContent = `Ficheiro pronto (${Math.max(1, Math.round(envioFicheiro.size / 1024))} KB). Só abre até às ${new Date(exp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Envie-o e diga o código ao colega (de viva voz ou noutra mensagem).`;
+        document.getElementById('envColFichEstado').textContent = `Ficheiro pronto (${Math.max(1, Math.round(envioFicheiro.size / 1024))} KB). Só abre até às ${new Date(exp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}. Envie-o e diga o código a quem o vai receber (de viva voz ou noutra mensagem).`;
       } catch (e) { console.warn(e); document.getElementById('envColFichEstado').textContent = 'Não foi possível preparar o ficheiro.'; }
     }
     function nomeFicheiroEnvio() { const d = new Date(); return `SIP-envio-${d.toISOString().slice(0, 10)}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.txt`; }
     async function partilharFicheiroEnvio(modo) {
       if (!envioFicheiro) return;
-      await entregarFicheiroGerado(envioFicheiro, nomeFicheiroEnvio(), 'text/plain', 'SIP — envio de colega', modo);
+      await entregarFicheiroGerado(envioFicheiro, nomeFicheiroEnvio(), 'text/plain', 'SIP — envio de utilizador', modo);
     }
     async function copiarCodigoEnvio() { await copiarTextoSimples(envioCodigo); mostrarToast('📋 Código copiado.'); }
 
@@ -15125,7 +15165,7 @@
         if (!o || o.app !== 'SIP' || o.tipo !== 'partilha-cifrada') throw new Error('x');
         textoFicheiroRecebido = o;
         document.getElementById('recColCodigoBox').style.display = '';
-        document.getElementById('recColEstado').textContent = '📁 Ficheiro aberto. Escreva o código que o colega lhe deu.';
+        document.getElementById('recColEstado').textContent = '📁 Ficheiro aberto. Escreva o código que lhe deram.';
         setTimeout(() => document.getElementById('recColCodigo').focus(), 100);
       } catch (e) { document.getElementById('recColEstado').textContent = '⚠️ Este ficheiro não é um envio da SIP.'; }
     }
@@ -15136,8 +15176,8 @@
       if (normCodigo(cod).length < 9) { document.getElementById('recColEstado').textContent = '⚠️ O código tem 9 letras/números (ex.: K7P-4QX-2MD).'; return; }
       if (!o.exp || Date.now() > o.exp) {
         document.getElementById('recColEstado').textContent = o.exp
-          ? `⌛ Este envio expirou às ${new Date(o.exp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}${new Date(o.exp).toDateString() !== new Date().toDateString() ? ' de ' + new Date(o.exp).toLocaleDateString('pt-PT') : ''}. Peça ao colega para enviar outra vez e apague este ficheiro.`
-          : '⌛ Este ficheiro é de uma versão antiga e já não pode ser aberto. Peça ao colega para enviar outra vez.';
+          ? `⌛ Este envio expirou às ${new Date(o.exp).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}${new Date(o.exp).toDateString() !== new Date().toDateString() ? ' de ' + new Date(o.exp).toLocaleDateString('pt-PT') : ''}. Peça a quem lho enviou para enviar outra vez e apague este ficheiro.`
+          : '⌛ Este ficheiro é de uma versão antiga e já não pode ser aberto. Peça a quem lho enviou para enviar outra vez.';
         return;
       }
       document.getElementById('recColEstado').textContent = '🔓 A abrir…';
@@ -15148,7 +15188,7 @@
         fecharReceberColega();
         recebidoPorFicheiro = true;
         mostrarRecebido(p);
-      } catch (e) { console.warn(e); document.getElementById('recColEstado').textContent = '⚠️ Código errado (ou ficheiro danificado). Confirme com o colega.'; }
+      } catch (e) { console.warn(e); document.getElementById('recColEstado').textContent = '⚠️ Código errado (ou ficheiro danificado). Confirme com quem lho enviou.'; }
     }
     async function carregarJsQR() {
       if (window.jsQR) return;
@@ -22258,7 +22298,7 @@
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); enviarAoColega('registo', ${id})">
           ${SVG_ICONS.share}
-          <span>📤 Enviar ao colega (QR / ficheiro)</span>
+          <span>📤 Enviar a outro utilizador (QR / ficheiro)</span>
         </button>
       `;
       if (!isProf && podeTerEstatuto(r)) {
@@ -22313,7 +22353,7 @@
         </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); enviarAoColega('grupo', '${grupoId}')">
           ${SVG_ICONS.share}
-          <span>📤 Enviar a ocorrência inteira ao colega</span>
+          <span>📤 Enviar a ocorrência inteira a outro utilizador</span>
         </button>
         ${(() => { const vs = membros.filter(m => podeTerEstatuto(m)); return vs.length ? `<div class="sheet-sec">⚖️ Estatuto de vítima e comprovativo</div>` + vs.map(m => {
           const e1 = estatutoExistente('estatuto', m.id), e2 = estatutoExistente('comprovativo', m.id);
@@ -25662,7 +25702,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 197;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 198;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26030,7 +26070,7 @@
     const OPCOES_BLOQUEIO = [1, 2, 3, 5, 10, 15, 30, 60];
     function minBloqueioAdmin() { try { return Number(localStorage.getItem(CH_BLOQUEIO_MIN)) || 0; } catch (_) { return 0; } }
     function minBloqueioMeu() { try { return Number(localStorage.getItem(CH_BLOQUEIO_MEU)) || 0; } catch (_) { return 0; } }
-    // O colega pode escolher um tempo mais curto do que o do administrador (nunca mais comprido)
+    // O utilizador pode escolher um tempo mais curto do que o do administrador (nunca mais comprido)
     function minBloqueioAtual() {
       const adm = minBloqueioAdmin(), meu = minBloqueioMeu();
       if (adm > 0) return meu > 0 ? Math.min(meu, adm) : adm;
@@ -26154,7 +26194,7 @@
     function ecraPrimeiraConfig() {
       mostrarEcraAcesso(`
         <div class="acesso-titulo">⚙️ Configurar o administrador</div>
-        <p class="acesso-texto">Isto só é feito <strong>uma vez</strong>. Quem criar esta conta fica como administrador e pode depois criar as contas dos colegas.</p>
+        <p class="acesso-texto">Isto só é feito <strong>uma vez</strong>. Quem criar esta conta fica como administrador e pode depois criar as contas dos utilizadores.</p>
         <div class="acesso-erro" id="acessoErro"></div>
         <form onsubmit="event.preventDefault(); criarAdministrador();">
           <div class="field"><label for="cfgAdmNome">O seu nome</label>
@@ -26420,6 +26460,7 @@
       const bloqueioNormal = () => { if (gracaValida()) marcarSessaoBio(); else bloquearComBio(); apagarGraca(); };
       // Registos encriptados: abrir (ou criar) o cofre; se precisar, mostra o ecrã de desbloqueio
       setTimeout(verificarTermos, 1200);
+      setTimeout(() => { try { verificarDadosProf(); } catch (_) {} }, 4000);
       prepararCofre().then(normal => { if (normal) bloqueioNormal(); setTimeout(verificarRascunho, 800); setTimeout(verificarOutrosRascunhos, 900); recarregarFolhasHist(); }).catch(e => { console.warn('Cofre', e); bloqueioNormal(); });
       // Primeira vez neste telemóvel: não mostra as novidades (só aparecem depois de uma atualização)
       let versaoVista = null;
@@ -26481,9 +26522,9 @@
       return { permitir: m !== 'desligado', obrigar: m === 'obrigatorio', porDefeito: m === 'opcional_on', max: Number(c.spMax) || SP_MAX_PADRAO };
     }
     function alterarSpModo(m) {
-      const msgs = { desligado: 'Modo só preencher desligado: não aparece aos colegas.', opcional_off: 'Modo só preencher opcional: começa desligado, cada colega pode ligar.',
-        opcional_on: 'Modo só preencher opcional: começa ligado, cada colega pode desligar.', obrigatorio: 'Modo só preencher obrigatório: sempre ligado para todos.' };
-      guardarConfigGeral({ spModo: m, spPermitir: m !== 'desligado', spObrigar: m === 'obrigatorio', spPorDefeito: m === 'opcional_on' }, msgs[m] + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      const msgs = { desligado: 'Modo só preencher desligado: não aparece aos utilizadores.', opcional_off: 'Modo só preencher opcional: começa desligado, cada utilizador pode ligar.',
+        opcional_on: 'Modo só preencher opcional: começa ligado, cada utilizador pode desligar.', obrigatorio: 'Modo só preencher obrigatório: sempre ligado para todos.' };
+      guardarConfigGeral({ spModo: m, spPermitir: m !== 'desligado', spObrigar: m === 'obrigatorio', spPorDefeito: m === 'opcional_on' }, msgs[m] + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
       try { const c = spCfg(); c.permitir = m !== 'desligado'; c.obrigar = m === 'obrigatorio'; c.porDefeito = m === 'opcional_on'; localStorage.setItem(CH_SP_CFG, JSON.stringify(c)); atualizarSp(); } catch (_) {}
     }
     function spCfg() {
@@ -26640,7 +26681,7 @@
     // o NIF.pt e o Tradutor). Com o serviço ligado pelo administrador, cada utilizador pode desligar só para si.
     var CH_EXT_CFG = 'sip_ext_cfg', CH_EXT_MEU = 'sip_ext_meu';
     var SERVICOS_EXT = [
-      // nome / desc: o que os colegas veem (sem o nome do serviço usado); admin: nome no painel do administrador
+      // nome / desc: o que os utilizadores veem (sem o nome do serviço usado); admin: nome no painel do administrador
       { k: 'nifpt', campo: 'extNifpt', ic: '🏢', nome: 'Dados de empresas', admin: 'NIF.pt', desc: 'Preencher os dados da empresa pelo NIPC.' },
       { k: 'trad', campo: 'extTrad', ic: '🌐', nome: 'Tradução automática', admin: 'Google Tradutor', desc: 'Tradução na conversa traduzida.' },
       { k: 'morada', campo: 'extMorada', ic: '📍', nome: 'Pesquisa de moradas', admin: 'Pesquisa de moradas (OpenStreetMap)', desc: 'Morada pelo GPS e código postal automático.' },
@@ -26678,12 +26719,12 @@
       mostrarToast(`${s.ic} ${s.nome}: ${ligar ? 'ligado' : 'desligado (nada é enviado para este serviço)'}.`);
     }
     function alterarExtMostrar(v) {
-      guardarConfigGeral({ extMostrar: v }, (v ? 'Os colegas passam a ver os serviços externos nas Definições e podem desligá-los para si.' : 'Os serviços externos deixam de aparecer aos colegas: vale só a regra do administrador.') + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      guardarConfigGeral({ extMostrar: v }, (v ? 'Os utilizadores passam a ver os serviços externos nas Definições e podem desligá-los para si.' : 'Os serviços externos deixam de aparecer aos utilizadores: vale só a regra do administrador.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
       try { const c = extCfg(); c.mostrar = v; localStorage.setItem(CH_EXT_CFG, JSON.stringify(c)); atualizarExt(); } catch (_) {}
     }
     function alterarExtAdmin(campo, k, ligar) {
       const s = SERVICOS_EXT.find(x => x.k === k);
-      guardarConfigGeral({ [campo]: ligar }, `${s.admin}: ${ligar ? 'ligado (cada colega pode desligar para si)' : 'desligado para todos (a chave continua guardada)'}. Cada colega recebe a regra na próxima vez que abrir a app com internet.`);
+      guardarConfigGeral({ [campo]: ligar }, `${s.admin}: ${ligar ? 'ligado (cada utilizador pode desligar para si)' : 'desligado para todos (a chave continua guardada)'}. Cada utilizador recebe a regra na próxima vez que abrir a app com internet.`);
       try { const c = extCfg(); c[k] = ligar; localStorage.setItem(CH_EXT_CFG, JSON.stringify(c)); atualizarExt(); } catch (_) {}
     }
     document.addEventListener('DOMContentLoaded', () => { try { atualizarExt(); atualizarLinhaApagar(); } catch (_) {} });
@@ -27277,7 +27318,7 @@
             <strong>✅ ${c.reposta ? 'Palavra-passe reposta para' : 'Conta criada para'} ${escaparHtml(c.nome)}</strong><br>
             Utilizador: <code>${escaparHtml(c.utilizador)}</code><br>
             Palavra-passe provisória: <code>${escaparHtml(c.passe)}</code>
-            <div class="admin-sub" style="margin:6px 0;">Envie estes dados ao colega. A palavra-passe só aparece agora — na primeira entrada ele vai escolher uma nova.</div>
+            <div class="admin-sub" style="margin:6px 0;">Envie estes dados ao utilizador. A palavra-passe só aparece agora — na primeira entrada ele vai escolher uma nova.</div>
             <div class="admin-acoes">
               <button type="button" class="btn btn-primary" onclick="copiarCredenciais()">📋 Copiar mensagem</button>
               <button type="button" class="btn btn-success" onclick="partilharCredenciais()">📤 Partilhar</button>
@@ -27290,7 +27331,7 @@
           html += `<div class="admin-item" style="border-color:#1d4ed8;">
             <div class="admin-nome" style="margin-bottom:8px;">➕ Nova conta</div>
             <div class="acesso-erro" id="ncErro"></div>
-            <div class="field"><label for="ncNome">Nome do colega</label>
+            <div class="field"><label for="ncNome">Nome da pessoa</label>
               <input type="text" id="ncNome" oninput="sugerirUtilizadorNovaConta()" placeholder="ex.: Agente Silva" /></div>
             <div class="field"><label for="ncUtilizador">Utilizador</label>
               <input type="text" id="ncUtilizador" autocapitalize="none" spellcheck="false" placeholder="ex.: agente.silva" /></div>
@@ -27403,7 +27444,7 @@
     function cancelarPerdido(idDisp, jaApagado) {
       abrirModalConfirmar(jaApagado ? 'Retirar o aviso' : 'Cancelar telemóvel perdido',
         jaApagado ? 'O aviso desaparece desta lista. Os dados desse telemóvel já foram apagados e a conta continua bloqueada até a desbloquear.'
-          : 'Os dados desse telemóvel já não vão ser apagados. A conta continua bloqueada: use "Desbloquear" quando quiser que o colega volte a usar a app. A cópia de recuperação no servidor já foi apagada; volta a ser criada da próxima vez que o colega entrar.',
+          : 'Os dados desse telemóvel já não vão ser apagados. A conta continua bloqueada: use "Desbloquear" quando quiser que o utilizador volte a usar a app. A cópia de recuperação no servidor já foi apagada; volta a ser criada da próxima vez que o utilizador entrar.',
         jaApagado ? 'Retirar' : 'Cancelar o apagamento', async () => {
           try { await fbDb.doc('perdidos/' + idDisp).delete(); mostrarToast('Feito.'); renderAdminContas(); }
           catch (_) { mostrarToast('Não foi possível. Tente de novo.'); }
@@ -27435,7 +27476,7 @@
       const n = Math.round(Number(el('bloq_' + id).value));
       if (!(n >= 1 && n <= 120)) { mostrarToast('Escreva um valor entre 1 e 120 minutos.'); return; }
       bloqueioEdicao = '';
-      alterarConta(id, { bloqueioMin: n }, 'Guardado. O colega recebe a regra na próxima vez que abrir a app com internet.');
+      alterarConta(id, { bloqueioMin: n }, 'Guardado. O utilizador recebe a regra na próxima vez que abrir a app com internet.');
     }
     let apagarEdicao = '';
     function htmlApagarConta(c, cfg) {
@@ -27464,7 +27505,7 @@
       const n = Math.round(Number(el('apagar_' + id).value));
       if (!(n >= 7 && n <= 3650)) { mostrarToast('Escreva um valor entre 7 e 3650 dias.'); return; }
       apagarEdicao = '';
-      alterarConta(id, { apagarDias: n }, 'Guardado. O colega recebe a regra na próxima vez que abrir a app com internet.');
+      alterarConta(id, { apagarDias: n }, 'Guardado. O utilizador recebe a regra na próxima vez que abrir a app com internet.');
     }
     let limiteTradEdicao = '';
     function htmlLimiteTradConta(c, usado, cfg) {
@@ -27498,7 +27539,7 @@
       const n = Math.round(Number(el('limTrad_' + id).value));
       if (!(n >= 1000 && n <= LIMITE_TRAD_BLOQUEIO)) { mostrarToast(`Escreva um valor entre 1 000 e ${LIMITE_TRAD_BLOQUEIO.toLocaleString('pt-PT')}.`); return; }
       limiteTradEdicao = '';
-      alterarConta(id, { limiteTrad: n }, 'Limite guardado. O colega recebe-o na próxima vez que abrir a aplicação com internet.');
+      alterarConta(id, { limiteTrad: n }, 'Limite guardado. O utilizador recebe-o na próxima vez que abrir a aplicação com internet.');
     }
     let pesquisaContas = '';
     function normalizarProcura(t) {
@@ -27533,7 +27574,7 @@
       const nome = el('ncNome').value.trim();
       const u = normalizarUtilizador(el('ncUtilizador').value);
       const erro = (m) => { const e = el('ncErro'); e.textContent = m; e.classList.toggle('ver', !!m); };
-      if (!nome) { erro('Escreva o nome do colega.'); return; }
+      if (!nome) { erro('Escreva o nome da pessoa.'); return; }
       if (!utilizadorValido(u)) { erro('Utilizador inválido: 3 a 30 caracteres, só letras, números, ponto, hífen ou _.'); return; }
       const btn = el('btnCriarConta');
       btn.disabled = true; btn.textContent = 'A criar…';
@@ -27542,7 +27583,7 @@
       try {
         const existentes = await comLimite(fbDb.collection('utilizadores').where('utilizador', '==', u).get(), 15000);
         if (!existentes.empty) {
-          erro(`Já existe uma conta com o utilizador "${u}". Se o colega se esqueceu da palavra-passe, use "🔑 Repor palavra-passe" na conta dele.`);
+          erro(`Já existe uma conta com o utilizador "${u}". Se o utilizador se esqueceu da palavra-passe, use "🔑 Repor palavra-passe" na conta dele.`);
           btn.disabled = false; btn.textContent = 'Criar conta';
           return;
         }
@@ -27585,7 +27626,7 @@
         lote.set(fbDb.doc('nomes/' + u), { email: auth.email });
         lote.delete(fbDb.doc('utilizadores/' + id));
         await lote.commit();
-        // As sugestões antigas continuam visíveis para o colega
+        // As sugestões antigas continuam visíveis para o utilizador
         try {
           const sug = await fbDb.collection('sugestoes').where('uid', '==', id).get();
           if (!sug.empty) {
@@ -27621,7 +27662,7 @@
       if (navigator.share) { try { await navigator.share({ text: textoCredenciais() }); return; } catch (_) { return; } }
       copiarCredenciais();
     }
-    // O link e o QR enviados aos colegas apontam sempre para a app oficial (mesmo que a conta seja criada na app de testes)
+    // O link e o QR enviados aos utilizadores apontam sempre para a app oficial (mesmo que a conta seja criada na app de testes)
     function enderecoApp() { return ENDERECO_OFICIAL; }
     let promessaQR = null;
     function carregarQR() {
@@ -27750,7 +27791,7 @@
             <div class="admin-sub">v${escaparHtml(s.versao || '?')} · ${escaparHtml(s.dispositivo || '')}</div>
             ${s.resposta ? `<div class="sug-resposta"><strong>A sua resposta</strong> (${dataHora(s.respondidoEm)}):<br>${escaparHtml(s.resposta)}</div>` : ''}
             <div class="field" style="margin:8px 0 0;">
-              <textarea id="resp_${s.id}" rows="2" placeholder="${s.resposta ? 'Alterar resposta…' : 'Responder ao colega…'}"></textarea>
+              <textarea id="resp_${s.id}" rows="2" placeholder="${s.resposta ? 'Alterar resposta…' : 'Responder ao utilizador…'}"></textarea>
             </div>
             <div class="admin-acoes">
               <button type="button" class="btn btn-primary" onclick="responderSugestao('${s.id}')">📨 Enviar resposta</button>
@@ -27802,7 +27843,7 @@
         el('adminCorpo').innerHTML = `
           <div class="interruptor">
             <div><div class="admin-nome">Aplicação ligada</div>
-              <div class="admin-sub">Se desligar, todos os colegas ficam sem acesso (exceto você) até voltar a ligar.</div></div>
+              <div class="admin-sub">Se desligar, todos os utilizadores ficam sem acesso (exceto você) até voltar a ligar.</div></div>
             <input type="checkbox" id="cfgAppLigada" ${c.ligada !== false ? 'checked' : ''} onchange="alterarAppLigada(this)" />
           </div>
           <div class="admin-item">
@@ -27815,8 +27856,8 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Apagar registos antigos automaticamente</div>
-            <div class="admin-sub">Os registos com mais dias do que o indicado (pela data da ocorrência) são apagados dos telemóveis. Cada colega é avisado ${APAGAR_AVISO_DIAS} dias antes, para poder fazer backup. Em "Contas" pode definir uma regra diferente para cada pessoa.<br>
-              <b>Desligado:</b> nada é apagado e a opção não aparece aos colegas. <b>Opcional:</b> vem ligado com estes dias; cada colega pode desligar ou escolher menos dias. <b>Obrigatório:</b> sempre ligado; cada colega só pode escolher menos dias.</div>
+            <div class="admin-sub">Os registos com mais dias do que o indicado (pela data da ocorrência) são apagados dos telemóveis. Cada utilizador é avisado ${APAGAR_AVISO_DIAS} dias antes, para poder fazer backup. Em "Contas" pode definir uma regra diferente para cada pessoa.<br>
+              <b>Desligado:</b> nada é apagado e a opção não aparece aos utilizadores. <b>Opcional:</b> vem ligado com estes dias; cada utilizador pode desligar ou escolher menos dias. <b>Obrigatório:</b> sempre ligado; cada utilizador só pode escolher menos dias.</div>
             <select id="cfgApagarModo" data-ant="${apagarModoDe(c)}" onchange="alterarApagarModo(this)" style="width:auto; margin-top:8px;">
               <option value="desligado" ${apagarModoDe(c) === 'desligado' ? 'selected' : ''}>Desligado</option>
               <option value="opcional" ${apagarModoDe(c) === 'opcional' ? 'selected' : ''}>Opcional</option>
@@ -27844,7 +27885,7 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Abrir sem pedir o dedo / palavra-passe (máximo)</div>
-            <div class="admin-sub" style="margin-bottom:8px;">Depois de saírem da app (mesmo fechando-a), os colegas podem voltar a abrir sem pedir nada durante o tempo que escolhem (por defeito 2 min). Aqui define o máximo que podem escolher. "Nunca" obriga a pedir sempre.</div>
+            <div class="admin-sub" style="margin-bottom:8px;">Depois de saírem da app (mesmo fechando-a), os utilizadores podem voltar a abrir sem pedir nada durante o tempo que escolhem (por defeito 2 min). Aqui define o máximo que podem escolher. "Nunca" obriga a pedir sempre.</div>
             <select id="cfgGracaMax" onchange="guardarGracaMax(this.value)" style="width:auto;">
               ${[0, 1, 2, 5, 10].map(m => `<option value="${m}" ${(typeof c.gracaMax === 'number' ? c.gracaMax : 5) === m ? 'selected' : ''}>${m ? 'Máximo ' + m + ' min' : 'Nunca (pede sempre)'}</option>`).join('')}
             </select>
@@ -27852,7 +27893,7 @@
           <div class="admin-item">
             <div class="admin-nome">Modo só preencher</div>
             <div class="admin-sub" style="margin-bottom:6px;">Com o modo ligado, a app funciona igual, mas tudo o que é gravado (registos, estatutos, fichas, fotografias, áudio e "Por acabar") é apagado do telemóvel ao fim do tempo escolhido. Com o modo desligado, nada muda. Vale para todos na próxima vez que abrirem a app com internet.<br>
-              <b>Desligado:</b> o modo não aparece aos colegas. <b>Opcional, começa desligado:</b> cada um pode ligar. <b>Opcional, começa ligado:</b> vem ligado e cada um pode desligar. <b>Obrigatório:</b> sempre ligado, ninguém pode desligar.</div>
+              <b>Desligado:</b> o modo não aparece aos utilizadores. <b>Opcional, começa desligado:</b> cada um pode ligar. <b>Opcional, começa ligado:</b> vem ligado e cada um pode desligar. <b>Obrigatório:</b> sempre ligado, ninguém pode desligar.</div>
             <select id="cfgSpModo" onchange="alterarSpModo(this.value)" style="width:auto;">
               ${[['desligado', 'Desligado'], ['opcional_off', 'Opcional, começa desligado'], ['opcional_on', 'Opcional, começa ligado'], ['obrigatorio', 'Obrigatório']].map(([v, t]) => `<option value="${v}" ${spModoDe(c) === v ? 'selected' : ''}>${t}</option>`).join('')}
             </select>
@@ -27865,9 +27906,9 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Serviços externos</div>
-            <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada colega pode desligar para si nas Definições (se a opção abaixo estiver ligada).</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada utilizador pode desligar para si nas Definições (se a opção abaixo estiver ligada).</div>
             <div class="interruptor" style="padding:6px 0 10px; border:0; border-bottom:1px dashed #cbd5e1; margin:0 0 4px;">
-              <div><div class="admin-nome" style="font-size:.9rem;">👁️ Mostrar estas opções aos colegas</div><div class="admin-sub">Ligado: aparecem nas Definições e cada um pode desligar para si. Desligado: não aparecem e vale só o que escolher aqui.</div></div>
+              <div><div class="admin-nome" style="font-size:.9rem;">👁️ Mostrar estas opções aos utilizadores</div><div class="admin-sub">Ligado: aparecem nas Definições e cada um pode desligar para si. Desligado: não aparecem e vale só o que escolher aqui.</div></div>
               <input type="checkbox" ${c.extMostrar !== false ? 'checked' : ''} onchange="alterarExtMostrar(this.checked)" />
             </div>
             ${SERVICOS_EXT.map(s => `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
@@ -27877,7 +27918,7 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Campos obrigatórios no Registo</div>
-            <div class="admin-sub" style="margin-bottom:6px;">Ligado: não é possível gravar sem o campo preenchido (fica marcado com *). Desligado: só avisa, como os outros campos. Vale para todos os colegas, na próxima vez que abrirem a app com internet.</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Ligado: não é possível gravar sem o campo preenchido (fica marcado com *). Desligado: só avisa, como os outros campos. Vale para todos os utilizadores, na próxima vez que abrirem a app com internet.</div>
             <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
               <div class="admin-nome" style="font-size:.9rem;">Título da Ocorrência obrigatório</div>
               <input type="checkbox" id="cfgObrigTitulo" ${c.obrigTitulo !== false ? 'checked' : ''} onchange="alterarObrig('obrigTitulo', this)" />
@@ -27889,7 +27930,7 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Email para pedidos de ajuda</div>
-            <div class="admin-sub" style="margin-bottom:8px;">Aparece no ecrã de entrada ("Esqueci-me da palavra-passe / não consigo entrar"): os colegas enviam-lhe um email já preenchido. Este endereço fica visível para quem abrir a app — use de preferência um email só para isto.
+            <div class="admin-sub" style="margin-bottom:8px;">Aparece no ecrã de entrada ("Esqueci-me da palavra-passe / não consigo entrar"): os utilizadores enviam-lhe um email já preenchido. Este endereço fica visível para quem abrir a app — use de preferência um email só para isto.
               ${emailApoioAdmin ? `<br><strong style="color:#15803d;">✓ ${escaparHtml(emailApoioAdmin)}</strong>` : '<br><strong>Não definido.</strong>'}</div>
             <div style="display:flex; gap:8px;">
               <input type="email" id="cfgEmailApoio" placeholder="ex.: sip.apoio@gmail.com" autocomplete="off" spellcheck="false" style="flex:1;" value="${escaparHtml(emailApoioAdmin)}" />
@@ -27930,7 +27971,7 @@
       if (chk.checked) { guardarConfigGeral({ ligada: true }, 'Aplicação ligada para todos.'); return; }
       chk.checked = true;
       abrirModalConfirmar('Desligar a aplicação',
-        'Todos os colegas ficam sem acesso à aplicação (na próxima verificação, com internet) até voltar a ligar. Os registos deles não são apagados.',
+        'Todos os utilizadores ficam sem acesso à aplicação (na próxima verificação, com internet) até voltar a ligar. Os registos deles não são apagados.',
         'Desligar', () => guardarConfigGeral({ ligada: false }, 'Aplicação desligada para todos.'));
     }
     function alterarApagarModo(sel) {
@@ -27941,13 +27982,13 @@
         sel.value = v; sel.dataset.ant = v;
         guardarConfigGeral({ apagarModo: v, apagarAuto: v === 'obrigatorio', apagarDias: d },
           (v === 'desligado' ? 'Os registos deixam de ser apagados automaticamente (exceto contas com regra própria).'
-            : v === 'opcional' ? `Opcional: cada colega pode apagar os registos com mais de ${d} dias (ou menos), ou desligar.`
-            : `Obrigatório: os registos com mais de ${d} dias são apagados (cada colega pode escolher menos dias).`) + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+            : v === 'opcional' ? `Opcional: cada utilizador pode apagar os registos com mais de ${d} dias (ou menos), ou desligar.`
+            : `Obrigatório: os registos com mais de ${d} dias são apagados (cada utilizador pode escolher menos dias).`) + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
       };
       if (v !== 'obrigatorio') { guardar(); return; }
       sel.value = ant;
       abrirModalConfirmar('Apagar registos antigos',
-        `Os registos com mais de ${d} dias (pela data da ocorrência) vão ser apagados dos telemóveis de todos os colegas que não tenham regra própria, na próxima vez que abrirem a app com internet. Não é possível recuperá-los depois (só por backup).`,
+        `Os registos com mais de ${d} dias (pela data da ocorrência) vão ser apagados dos telemóveis de todos os utilizadores que não tenham regra própria, na próxima vez que abrirem a app com internet. Não é possível recuperá-los depois (só por backup).`,
         'Ativar', guardar);
     }
     function alterarApagarAuto(chk) {
@@ -27956,8 +27997,8 @@
       chk.checked = false;
       if (!(d >= 7 && d <= 3650)) { mostrarToast('Escolha entre 7 e 3650 dias.'); return; }
       abrirModalConfirmar('Apagar registos antigos',
-        `Os registos com mais de ${d} dias (pela data da ocorrência) vão ser apagados dos telemóveis de todos os colegas que não tenham regra própria, na próxima vez que abrirem a app com internet. Não é possível recuperá-los depois (só por backup).`,
-        'Ativar', () => guardarConfigGeral({ apagarAuto: true, apagarDias: d }, 'Ativado. Cada colega recebe a regra na próxima vez que abrir a app com internet.'));
+        `Os registos com mais de ${d} dias (pela data da ocorrência) vão ser apagados dos telemóveis de todos os utilizadores que não tenham regra própria, na próxima vez que abrirem a app com internet. Não é possível recuperá-los depois (só por backup).`,
+        'Ativar', () => guardarConfigGeral({ apagarAuto: true, apagarDias: d }, 'Ativado. Cada utilizador recebe a regra na próxima vez que abrir a app com internet.'));
     }
     function guardarApagarDias() {
       const d = Math.round(Number(el('cfgApagarDias').value));
@@ -27968,21 +28009,21 @@
       const m = Math.round(Number(el('cfgBloqueioMin').value)) || BLOQUEIO_MIN_PADRAO;
       if (chk.checked && !(m >= 1 && m <= 120)) { chk.checked = false; mostrarToast('Escolha entre 1 e 120 minutos.'); return; }
       guardarConfigGeral(chk.checked ? { bloqueioAuto: true, bloqueioMin: m } : { bloqueioAuto: false },
-        chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
+        chk.checked ? `Ativado: bloqueia ao fim de ${m} minuto(s) sem utilização. Cada utilizador recebe a regra na próxima vez que abrir a app com internet.` : 'Bloqueio por inatividade desligado (exceto contas com regra própria).');
     }
     function alterarSpAdmin(chave, valor) {
       const msgs = {
-        spPermitir: valor ? 'Os colegas podem usar o modo só preencher.' : 'Modo só preencher desativado (exceto se for obrigatório).',
+        spPermitir: valor ? 'Os utilizadores podem usar o modo só preencher.' : 'Modo só preencher desativado (exceto se for obrigatório).',
         spObrigar: valor ? 'Modo só preencher obrigatório para todos.' : 'O modo só preencher deixa de ser obrigatório.',
         spPorDefeito: valor ? 'Modo só preencher ligado por defeito.' : 'Modo só preencher desligado por defeito.',
         spMax: `Tempo máximo do modo só preencher: ${textoSpDuracao(valor)}.`
       };
-      guardarConfigGeral({ [chave]: valor }, msgs[chave] + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      guardarConfigGeral({ [chave]: valor }, msgs[chave] + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
       try { const c = spCfg(); const m = { spPermitir: 'permitir', spObrigar: 'obrigar', spPorDefeito: 'porDefeito', spMax: 'max' }[chave]; c[m] = valor; localStorage.setItem(CH_SP_CFG, JSON.stringify(c)); atualizarSp(); } catch (_) {}
     }
     function guardarGracaMax(v) {
       const m = Number(v) || 0;
-      guardarConfigGeral({ gracaMax: m }, m ? `Máximo ${m} min. Cada colega recebe a regra na próxima vez que abrir a app com internet.` : 'Passa a pedir sempre o dedo / palavra-passe depois de sair da app.');
+      guardarConfigGeral({ gracaMax: m }, m ? `Máximo ${m} min. Cada utilizador recebe a regra na próxima vez que abrir a app com internet.` : 'Passa a pedir sempre o dedo / palavra-passe depois de sair da app.');
       try { localStorage.setItem(CH_GRACA_MAX, String(m)); atualizarLinhaGraca(); } catch (_) {}
     }
     function alterarObrig(chave, chk) {
@@ -28079,7 +28120,7 @@
       const v = el('cfgTradLimPadrao').value.trim();
       const n = Math.round(Number(v));
       if (v === '' || !(n === 0 || (n >= 1000 && n <= LIMITE_TRAD_BLOQUEIO))) { mostrarToast(`Escreva 0 (sem limite) ou um valor entre 1 000 e ${LIMITE_TRAD_BLOQUEIO.toLocaleString('pt-PT')}.`); return; }
-      guardarConfigGeral({ tradLimitePadrao: n }, 'Limite padrão guardado. Cada colega recebe-o na próxima vez que abrir a aplicação com internet.');
+      guardarConfigGeral({ tradLimitePadrao: n }, 'Limite padrão guardado. Cada utilizador recebe-o na próxima vez que abrir a aplicação com internet.');
     }
     function guardarChaveTrad() {
       const k = el('cfgTradChave').value.trim();
