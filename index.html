@@ -25662,7 +25662,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 196;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 197;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26646,11 +26646,13 @@
       { k: 'morada', campo: 'extMorada', ic: '📍', nome: 'Pesquisa de moradas', admin: 'Pesquisa de moradas (OpenStreetMap)', desc: 'Morada pelo GPS e código postal automático.' },
       { k: 'ditar', campo: 'extDitar', ic: '🎙️', nome: 'Reconhecimento de voz', admin: 'Reconhecimento de voz (Google / Apple)', desc: 'Ditar ao vivo, ditado nas notas e nos campos, voz na conversa traduzida.' }
     ];
-    function extCfgDe(cfg) { const o = {}; SERVICOS_EXT.forEach(s => { o[s.k] = !(cfg && cfg[s.campo] === false); }); return o; }
+    function extCfgDe(cfg) { const o = { mostrar: !(cfg && cfg.extMostrar === false) }; SERVICOS_EXT.forEach(s => { o[s.k] = !(cfg && cfg[s.campo] === false); }); return o; }
+    // O administrador pode esconder a lista nas Definições: aí só conta a regra do administrador
+    function extMostrar() { return extCfg().mostrar !== false; }
     function extCfg() { try { return JSON.parse(localStorage.getItem(CH_EXT_CFG) || 'null') || {}; } catch (_) { return {}; } }
     function extMeu() { try { return JSON.parse(localStorage.getItem(CH_EXT_MEU) || 'null') || {}; } catch (_) { return {}; } }
     function extAdminLigado(k) { return extCfg()[k] !== false; }
-    function extAtivo(k) { return extAdminLigado(k) && extMeu()[k] !== false; }
+    function extAtivo(k) { return extAdminLigado(k) && (!extMostrar() || extMeu()[k] !== false); }
     function extMotivo(k) { return extAdminLigado(k) ? 'Desligou este serviço em ☰ Mais → Definições.' : 'O administrador desligou este serviço.'; }
     function extBloqueado(k) {
       if (extAtivo(k)) return false;
@@ -26663,7 +26665,7 @@
       const box = el('linhasExt');
       if (!box) return;
       const lista = SERVICOS_EXT.filter(s => extAdminLigado(s.k)), meu = extMeu();
-      box.style.display = lista.length ? '' : 'none';
+      box.style.display = lista.length && extMostrar() ? '' : 'none';
       box.innerHTML = `<div style="font-weight:800;">🔌 Serviços externos</div><small style="color:#475569;">Só são usados quando toca no botão respetivo. Desligado: nada é enviado para esse serviço e os campos preenchem-se à mão.</small>`
         + lista.map(s => `<label class="interruptor" style="margin:8px 0 0;"><span><strong>${s.ic} ${escaparHtml(s.nome)}</strong><br><small style="color:#475569;">${escaparHtml(s.desc)}</small></span><input type="checkbox" ${meu[s.k] !== false ? 'checked' : ''} onchange="alternarExtMeu('${s.k}', this.checked)" /></label>`).join('');
     }
@@ -26674,6 +26676,10 @@
       atualizarExt();
       const s = SERVICOS_EXT.find(x => x.k === k);
       mostrarToast(`${s.ic} ${s.nome}: ${ligar ? 'ligado' : 'desligado (nada é enviado para este serviço)'}.`);
+    }
+    function alterarExtMostrar(v) {
+      guardarConfigGeral({ extMostrar: v }, (v ? 'Os colegas passam a ver os serviços externos nas Definições e podem desligá-los para si.' : 'Os serviços externos deixam de aparecer aos colegas: vale só a regra do administrador.') + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      try { const c = extCfg(); c.mostrar = v; localStorage.setItem(CH_EXT_CFG, JSON.stringify(c)); atualizarExt(); } catch (_) {}
     }
     function alterarExtAdmin(campo, k, ligar) {
       const s = SERVICOS_EXT.find(x => x.k === k);
@@ -27859,7 +27865,11 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Serviços externos</div>
-            <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada colega pode desligar para si nas Definições.</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada colega pode desligar para si nas Definições (se a opção abaixo estiver ligada).</div>
+            <div class="interruptor" style="padding:6px 0 10px; border:0; border-bottom:1px dashed #cbd5e1; margin:0 0 4px;">
+              <div><div class="admin-nome" style="font-size:.9rem;">👁️ Mostrar estas opções aos colegas</div><div class="admin-sub">Ligado: aparecem nas Definições e cada um pode desligar para si. Desligado: não aparecem e vale só o que escolher aqui.</div></div>
+              <input type="checkbox" ${c.extMostrar !== false ? 'checked' : ''} onchange="alterarExtMostrar(this.checked)" />
+            </div>
             ${SERVICOS_EXT.map(s => `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
               <div><div class="admin-nome" style="font-size:.9rem;">${s.ic} ${escaparHtml(s.admin)}</div><div class="admin-sub">${escaparHtml(s.desc)}</div></div>
               <input type="checkbox" ${c[s.campo] !== false ? 'checked' : ''} onchange="alterarExtAdmin('${s.campo}', '${s.k}', this.checked)" />

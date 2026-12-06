@@ -57,7 +57,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Onde:** ☰ Mais → Definições → "🔌 Serviços externos".
 - Dados de empresas · Tradução automática · Pesquisa de moradas · Reconhecimento de voz.
 - Só são usados quando se toca no botão respetivo. Desligado: nada é enviado e os campos preenchem-se à mão.
-- Só aparecem os que o administrador deixou ligados. Cada um pode desligar para si.
+- Só aparecem se o administrador permitir, e só os que deixou ligados. Cada um pode desligar para si.
 - **Com um serviço desligado:** o botão fica mais claro e ao tocar aparece "🔌 … desligado" com o motivo. No GPS ficam só as coordenadas. Na conversa traduzida aparece só o texto do que foi dito.
 
 ### Definições (cartões com botão Gravar)
@@ -72,6 +72,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Abrir sem pedir o dedo / palavra-passe (máximo):** Nunca, 1, 2, 5, 10 min (por defeito 5).
 - **Apagar registos antigos automaticamente:** Desligado / Opcional / Obrigatório + número de dias (máximo para os colegas). Em "Contas" pode dar uma regra própria a cada pessoa.
 - **Modo só preencher:** Desligado / Opcional, começa desligado / Opcional, começa ligado / Obrigatório + tempo máximo (15 min a 24 h).
+- **Serviços externos — 👁️ Mostrar estas opções aos colegas:** ligado, os colegas veem os serviços nas Definições e podem desligá-los para si; desligado, não aparecem e vale só a escolha do administrador.
 - **Serviços externos:** NIF.pt, Google Tradutor, Pesquisa de moradas (OpenStreetMap), Reconhecimento de voz (Google / Apple). Desligar não apaga as chaves; ao voltar a ligar funciona logo. No NIF.pt e no Tradutor o servidor também recusa enquanto estiverem desligados.
 - **Chaves do NIF.pt e do Google Tradutor:** guardadas no servidor (nunca vão para os telemóveis). "Remover a chave" apaga-a de vez; para desligar temporariamente, usar o interruptor dos Serviços externos.
 - **As regras chegam aos colegas** na próxima vez que abrirem a app com internet.
