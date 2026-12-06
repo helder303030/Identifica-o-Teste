@@ -864,6 +864,7 @@
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
     .hist-est-pessoa .btn-hist-est { white-space:nowrap; border-radius:999px; padding:5px 12px; font-size:0.8rem; }
+    .btn-ver-oco { display:inline-block; margin-top:8px; margin-left:4px; border:1.5px solid #2563eb; background:#eff6ff; color:#1e3a8a; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
     .btn-add-interv { display:inline-block; margin-top:8px; border:1.5px dashed #16a34a; background:#f0fdf4; color:#166534; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
     .aviso-central-botoes { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
     .aviso-central-botoes .btn { width:auto; padding:10px 22px; font-size:1rem; }
@@ -1520,6 +1521,9 @@
     .hn-fxs .btn-hist-folha { padding: 3px 10px; font-size: 0.74rem; }
     .hn-acoes { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-top: 1px solid #f1f5f9; background: #f8fafc; flex-wrap: wrap; }
     .hn-acoes .btn-add-interv { flex: 1; margin: 0; min-width: 120px; }
+    .hn-acoes .btn-ver-oco { flex: 0 0 auto; margin: 0; }
+    .hn-acoes-2l > .btn-add-interv, .hn-acoes-2l > .btn-ver-oco { flex: 1 1 40%; text-align: center; }
+    .hn-acoes-2l > .act-btn:not(.act-btn-more) { flex: 1 1 30%; justify-content: center; }
     .arq-link { display: block; margin: 8px auto 0; background: none; border: 0; color: #1d4ed8; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
     .arq-nota { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 10px; font-size: 0.86rem; margin-bottom: 10px; }
     .arq-espaco { font-size: 0.8rem; color: #64748b; margin: 6px 0 4px; text-align: right; }
@@ -24710,10 +24714,11 @@
       card.prepend(row);
       return { barra: membro ? null : barra, add };
     }
-    function hnAcoes(add, barra) {
+    function hnAcoes(add, barra, ver) {
       const a = document.createElement('div'); a.className = 'hn-acoes';
       a.setAttribute('onclick', 'event.stopPropagation()');
       if (add) { add.textContent = '➕ Interveniente'; a.appendChild(add); }
+      if (ver) { ver.textContent = '👁️ Ver ocorrência'; a.appendChild(ver); a.classList.add('hn-acoes-2l'); }
       if (barra) [...barra.children].forEach(x => a.appendChild(x));
       return a;
     }
@@ -24723,7 +24728,7 @@
         const head = g.querySelector('.group-header');
         const titulo = (head.querySelector('.group-title') || {}).textContent || 'Ocorrência';
         const sub = (head.querySelector('.group-sub') || {}).textContent || '';
-        const barra = head.querySelector('.card-actions-bar'), add = head.querySelector('.btn-add-interv');
+        const barra = head.querySelector('.card-actions-bar'), add = head.querySelector('.btn-add-interv'), ver = head.querySelector('.btn-ver-oco');
         const ocFx = [...head.querySelectorAll('.hist-folhas')], marcas = [...head.querySelectorAll('.marca-apagar')], pa = head.querySelector('.hist-pa');
         const membros = [...g.querySelectorAll(':scope > .hist-compact')];
         g.className = 'hn-oc';
@@ -24738,7 +24743,7 @@
         membros.forEach(m => { hnLinha(m, true, titulo); lst.appendChild(m); });
         corpo.appendChild(lst);
         g.innerHTML = '';
-        g.append(cab, corpo, hnAcoes(add, barra));
+        g.append(cab, corpo, hnAcoes(add, barra, ver));
       });
       // Registos individuais
       lista.querySelectorAll(':scope > .hist-compact').forEach(card => {
@@ -24886,6 +24891,7 @@
                 ${htmlNotasHist('grupo', b.grupoId)}
                 ${htmlEstatutosHist('grupo', b.grupoId, e => !b.membros.some(m => m.id === e.pessoaId))}
                 <button type="button" class="btn-add-interv" onclick="event.stopPropagation(); adicionarIntervenienteOcorrencia('${b.grupoId}')">➕ Adicionar interveniente</button>
+                <button type="button" class="btn-ver-oco" onclick="event.stopPropagation(); abrirVerOcorrencia('${b.grupoId}')">👁️ Ver tudo</button>
                 ${htmlPorAcabarDoGrupo(b.grupoId)}
               </div>
               <div class="card-actions-bar">
@@ -27740,7 +27746,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 241;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 242;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
