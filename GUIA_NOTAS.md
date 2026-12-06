@@ -162,3 +162,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 
 ### Criar apontamento
 - O botão "Nova nota" passou a chamar-se **"➕ Criar apontamento"** (separador Notas, atalho da página Início e menu ⋯ do Histórico), nos dois aspetos. Evita confusão com "documentos" (fichas, PDFs, tipo de documento).
+- **Fichas no aspeto Novo**: os quadrados das fichas são iguais aos do Clássico (com cor e emoji), a pedido.
