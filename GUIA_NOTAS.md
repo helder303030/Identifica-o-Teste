@@ -28,7 +28,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Onde aparece o cabeçalho:** por baixo da imagem, caixas para escolher os documentos: Comprovativo do estatuto de vítima (ligado por defeito), Folha de suporte fotográfico (ligado), Notas em PDF (desligado), Ficha LTE (ligado). Novos documentos entram na lista (CAB_DESTINOS).
 - **Cartão de assinatura pessoal (imagem):** logo abaixo do cabeçalho. Aparece no fim dos documentos escolhidos em "Onde aparece a assinatura" (para já só Notas em PDF, ligado por defeito; lista ASS_DESTINOS).
 - **Sugestão (sem aviso):** matrícula e posto do superior hierárquico que acompanha a VD (cartão 🛡️ Violência Doméstica), usados na ficha RVD-1L.
-- **Aviso:** se faltar algum essencial, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta, e o cartão pisca a azul (só fechado) até estarem preenchidos.
+- **Aviso:** se faltar algum essencial, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta, O cartão pisca a azul (só fechado) e mostra o "!" até estar **tudo** preenchido: essenciais, Comando, Divisão, Contacto, Cabeçalho, Cartão de assinatura e (só PSP) Letras do NUIPC. O aviso semanal ao abrir continua só para os essenciais.
 
 ### Preencher uma ocorrência para os documentos saírem preenchidos (a desenvolver no guia)
 - Explicar, para cada documento (estatuto de vítima, RVD-1L, Comunicação ACT, fichas, auto/relato em texto, folha fotográfica), **que campos do Registo usa** e **o que tem de estar preenchido** para sair completo.

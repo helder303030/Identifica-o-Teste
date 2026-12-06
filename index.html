@@ -7962,21 +7962,22 @@
     }
     // Aviso para completar os Dados profissionais (sem eles os documentos saem com espaços em branco)
     const DP_ESSENCIAIS = [['instituicao', 'Instituição'], ['posto', 'Posto / Categoria'], ['nome', 'Nome'], ['matricula', 'Matrícula'], ['subunidade', 'Local / Subunidade']];
-    const DP_UTEIS = [['comando', 'Comando'], ['divisao', 'Destacamento / Divisão'], ['telefone', 'Contacto da unidade'], ['cabecalhoImg', 'Cabeçalho da unidade de serviço (imagem)']];
-    function dpEmFalta(lista) { const d = (cfg && cfg.dadosProf) || {}; return lista.filter(([k]) => !String(d[k] || '').trim()).map(x => x[1]); }
+    const DP_UTEIS = [['comando', 'Comando'], ['divisao', 'Destacamento / Divisão'], ['telefone', 'Contacto da unidade'], ['cabecalhoImg', 'Cabeçalho da unidade de serviço (imagem)'], ['assinaturaImg', 'Cartão de assinatura pessoal (imagem)'], ['nuipcLetras', 'Letras do NUIPC', 'Polícia']];
+    function dpEmFalta(lista) { const d = (cfg && cfg.dadosProf) || {}; return lista.filter(([k, , so]) => (!so || d.instituicao === so) && !String(d[k] || '').trim()).map(x => x[1]); }
     function atualizarAvisoDp() {
       const f = dpEmFalta(DP_ESSENCIAIS), u = dpEmFalta(DP_UTEIS);
       const av = document.getElementById('dpFaltaAviso'), pt = document.getElementById('dpFaltaPonto');
-      if (pt) pt.style.display = f.length ? '' : 'none';
+      // O "!" e o piscar ficam até estar tudo preenchido neste cartão
+      if (pt) pt.style.display = f.length || u.length ? '' : 'none';
       const bx = document.getElementById('boxCfgDadosProf');
-      if (bx) bx.classList.toggle('dp-pisca', f.length > 0);
+      if (bx) bx.classList.toggle('dp-pisca', f.length + u.length > 0);
       if (!av) return;
       // Só sugestão (não dispara avisos): superior hierárquico que acompanha a VD (cartão Violência doméstica)
       const sup = (cfg && cfg.rvdSuperior) || {};
       const supFalta = [!String(sup.matricula || '').trim() ? 'a matrícula' : '', !String(sup.categoria || '').trim() ? 'o posto' : ''].filter(Boolean);
       av.style.display = f.length || u.length || supFalta.length ? '' : 'none';
       av.innerHTML = (f.length ? `⚠️ <b>Falta preencher:</b> ${escaparHtml(f.join(', '))}. Sem estes dados, os documentos saem com espaços em branco.` : '')
-        + (u.length ? `${f.length ? '<br>' : ''}💡 Também ajuda preencher: ${escaparHtml(u.join(', '))}.` : '')
+        + (u.length ? `${f.length ? '<br>' : ''}⚠️ Falta também: ${escaparHtml(u.join(', '))}.` : '')
         + (supFalta.length ? `${f.length || u.length ? '<br>' : ''}💡 Violência doméstica: preencha ${supFalta.join(' e ')} do superior hierárquico que acompanha a VD (cartão 🛡️ Violência Doméstica, mais abaixo).` : '');
     }
     function abrirDadosProf() {
@@ -25992,7 +25993,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 205;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 206;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
