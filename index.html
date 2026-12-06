@@ -1404,6 +1404,7 @@
 
     .apolice-asf-box input { flex: 1 1 auto; min-width: 0; }
 
+    #apolice.apolice-ok { border-color: #16a34a !important; box-shadow: 0 0 0 3px rgba(22,163,74,0.25) !important; }
     .btn-asf {
       width: auto;
       padding: 9px 10px;
@@ -11678,6 +11679,8 @@
 
     async function consultarASF() {
       const mat = document.getElementById('matricula').value.trim().toUpperCase();
+      esperaApoliceAte = Date.now() + 15 * 60 * 1000; // ao voltar do site da ASF, preenche a apólice copiada
+      matriculaAsf = mat;
       if (mat) {
         try {
           await navigator.clipboard.writeText(mat);
@@ -11690,6 +11693,47 @@
       }
       window.open(URL_ASF_VERIFICAR, '_blank', 'noopener,noreferrer');
     }
+    // ----- Apólice copiada no site da ASF: ao voltar à app, preenche sozinha -----
+    let esperaApoliceAte = 0, matriculaAsf = '', ultimaApoliceVista = '';
+    // Sem zeros à esquerda (regra de preenchimento): "000123456" → "123456"
+    function apoliceSemZeros(v) { return String(v || '').replace(/\s+/g, '').toUpperCase().replace(/^0+(?=[0-9A-Z])/, ''); }
+    function textoPareceApolice(t) {
+      const v = String(t || '').trim();
+      if (!v || v.length > 40 || /\n/.test(v)) return '';
+      const c = v.replace(/\s+/g, '').toUpperCase();
+      if (!/^[A-Z0-9][A-Z0-9\/.\-]{3,29}$/.test(c)) return '';
+      if ((c.match(/\d/g) || []).length < 4) return '';
+      const m = c.replace(/-/g, '');
+      if (matriculaAsf && m === matriculaAsf.replace(/[\s-]/g, '')) return '';
+      if (/^[A-Z0-9]{2}-?[A-Z0-9]{2}-?[A-Z0-9]{2}$/.test(c)) return ''; // é uma matrícula
+      if (/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(c)) return ''; // é uma data
+      return apoliceSemZeros(c);
+    }
+    async function tentarApoliceDaASF() {
+      if (!esperaApoliceAte || Date.now() > esperaApoliceAte || abaAtual() !== 'registo') return;
+      const campo = document.getElementById('apolice'); if (!campo || campo.disabled) return;
+      let texto = '';
+      try { texto = await navigator.clipboard.readText(); } catch (_) { return; }
+      if (!texto || texto === ultimaApoliceVista) return;
+      const ap = textoPareceApolice(texto); if (!ap) return;
+      ultimaApoliceVista = texto;
+      const atual = apoliceSemZeros(campo.value);
+      if (atual === ap) { mostrarToast(`A apólice ${ap} já está preenchida.`, 3500); return; }
+      if (atual) { mostrarToast(`A apólice copiada (${ap}) é diferente da que está escrita (${atual}). Não foi alterada.`, 5000); return; }
+      campo.value = ap;
+      campo.dispatchEvent(new Event('input', { bubbles: true })); campo.dispatchEvent(new Event('change', { bubbles: true }));
+      esperaApoliceAte = 0;
+      try { if (document.getElementById('boxViatura')) definirCardRecolhivel('boxViatura', true); } catch (_) {}
+      try { campo.scrollIntoView({ block: 'center', behavior: 'smooth' }); campo.classList.add('apolice-ok'); setTimeout(() => campo.classList.remove('apolice-ok'), 2500); } catch (_) {}
+      mostrarToast(`✅ Apólice ${ap} preenchida.`, 4000);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(tentarApoliceDaASF, 600); });
+    window.addEventListener('focus', () => setTimeout(tentarApoliceDaASF, 600));
+    // Ao colar ou escrever a apólice à mão, tira também os zeros à esquerda
+    document.addEventListener('change', ev => {
+      const e = ev.target; if (!e || e.id !== 'apolice') return;
+      const v = e.value.trim().replace(/^0+(?=[0-9A-Za-z])/, ''); if (v !== e.value) e.value = v;
+    }, true);
 
     function chaveGeoRua(prefix) {
       const d = lerGeo(prefix, 'distrito') || '';
@@ -26187,7 +26231,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 220;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 221;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

@@ -133,3 +133,9 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **A app pede outra vez os Termos:** saiu uma versão nova; ler e aceitar.
 - **Um registo desapareceu:** ver se tinha a etiqueta "🟠 SÓ PREENCHER" ou se passou o prazo de apagar registos antigos.
 - **"🔌 … desligado":** o serviço foi desligado pelo administrador ou nas Definições → Serviços externos.
+
+### Apólice pela ASF (preenchimento automático)
+- No quadro da Viatura, o botão **ASF** copia a matrícula e abre o site da ASF. Se copiar lá o número da apólice e voltar à app (até 15 min depois), a apólice é preenchida sozinha no campo "N.º de Apólice" e aparece o aviso "✅ Apólice X preenchida".
+- Os zeros à esquerda são retirados (ex.: 000123456 → 123456). O mesmo acontece se escrever ou colar a apólice à mão.
+- Se já houver outra apólice escrita, não é alterada (aparece um aviso com as duas).
+- O telemóvel tem de deixar a app ler o que foi copiado (no Android pode pedir autorização da primeira vez; no iPhone pode não funcionar sozinho — nesse caso cole à mão).
