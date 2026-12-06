@@ -8,7 +8,7 @@ Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
 
 ## Pode ser feito já
 3. **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
-4. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições.
+4. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md` (atualizar a cada versão).
 5. **Tornar o repositório privado** — GitHub → Settings → Change visibility → Make private (feito pelo dono).
 
 ## Mais técnico, para mais tarde

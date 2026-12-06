@@ -25662,7 +25662,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 195;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 196;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26467,9 +26467,24 @@
     var CH_SP_CFG = 'sip_sp_cfg', CH_SP_ON = 'sip_sp_on', CH_SP_MIN = 'sip_sp_min';
     var OPCOES_SP = [15, 30, 60, 120, 240, 480, 720, 1440], SP_MAX_PADRAO = 120;
     var spConhecidos = null, spVarrendo = false;
+    // config/geral.spModo: 'desligado' | 'opcional_off' | 'opcional_on' | 'obrigatorio' (antes: spPermitir / spObrigar / spPorDefeito)
+    function spModoDe(c) {
+      c = c || {};
+      if (['desligado', 'opcional_off', 'opcional_on', 'obrigatorio'].includes(c.spModo)) return c.spModo;
+      if (c.spObrigar === true) return 'obrigatorio';
+      if (c.spPermitir === false) return 'desligado';
+      return c.spPorDefeito === true ? 'opcional_on' : 'opcional_off';
+    }
     function spCfgDe(c) {
       c = c || {};
-      return { permitir: c.spPermitir !== false, obrigar: c.spObrigar === true, porDefeito: c.spPorDefeito === true, max: Number(c.spMax) || SP_MAX_PADRAO };
+      const m = spModoDe(c);
+      return { permitir: m !== 'desligado', obrigar: m === 'obrigatorio', porDefeito: m === 'opcional_on', max: Number(c.spMax) || SP_MAX_PADRAO };
+    }
+    function alterarSpModo(m) {
+      const msgs = { desligado: 'Modo só preencher desligado: não aparece aos colegas.', opcional_off: 'Modo só preencher opcional: começa desligado, cada colega pode ligar.',
+        opcional_on: 'Modo só preencher opcional: começa ligado, cada colega pode desligar.', obrigatorio: 'Modo só preencher obrigatório: sempre ligado para todos.' };
+      guardarConfigGeral({ spModo: m, spPermitir: m !== 'desligado', spObrigar: m === 'obrigatorio', spPorDefeito: m === 'opcional_on' }, msgs[m] + ' Cada colega recebe a regra na próxima vez que abrir a app com internet.');
+      try { const c = spCfg(); c.permitir = m !== 'desligado'; c.obrigar = m === 'obrigatorio'; c.porDefeito = m === 'opcional_on'; localStorage.setItem(CH_SP_CFG, JSON.stringify(c)); atualizarSp(); } catch (_) {}
     }
     function spCfg() {
       try {
@@ -27830,20 +27845,12 @@
           </div>
           <div class="admin-item">
             <div class="admin-nome">Modo só preencher</div>
-            <div class="admin-sub" style="margin-bottom:6px;">Com o modo ligado, a app funciona igual, mas tudo o que é gravado (registos, estatutos, fichas, fotografias, áudio e "Por acabar") é apagado do telemóvel ao fim do tempo escolhido. Com o modo desligado, nada muda. Vale para todos na próxima vez que abrirem a app com internet.</div>
-            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
-              <div><div class="admin-nome" style="font-size:.9rem;">Permitir o modo só preencher</div><div class="admin-sub">Cada colega pode ligar / desligar nas Definições.</div></div>
-              <input type="checkbox" id="cfgSpPermitir" ${c.spPermitir !== false ? 'checked' : ''} onchange="alterarSpAdmin('spPermitir', this.checked)" />
-            </div>
-            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
-              <div><div class="admin-nome" style="font-size:.9rem;">Obrigar o modo só preencher</div><div class="admin-sub">Fica sempre ligado para todos: nada é guardado mais do que o tempo máximo.</div></div>
-              <input type="checkbox" id="cfgSpObrigar" ${c.spObrigar === true ? 'checked' : ''} onchange="alterarSpAdmin('spObrigar', this.checked)" />
-            </div>
-            <div class="interruptor" style="padding:6px 0; border:0; margin:0;">
-              <div><div class="admin-nome" style="font-size:.9rem;">Ligado por defeito</div><div class="admin-sub">Começa ligado para quem ainda não escolheu (cada um pode desligar).</div></div>
-              <input type="checkbox" id="cfgSpPorDefeito" ${c.spPorDefeito === true ? 'checked' : ''} onchange="alterarSpAdmin('spPorDefeito', this.checked)" />
-            </div>
-            <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+            <div class="admin-sub" style="margin-bottom:6px;">Com o modo ligado, a app funciona igual, mas tudo o que é gravado (registos, estatutos, fichas, fotografias, áudio e "Por acabar") é apagado do telemóvel ao fim do tempo escolhido. Com o modo desligado, nada muda. Vale para todos na próxima vez que abrirem a app com internet.<br>
+              <b>Desligado:</b> o modo não aparece aos colegas. <b>Opcional, começa desligado:</b> cada um pode ligar. <b>Opcional, começa ligado:</b> vem ligado e cada um pode desligar. <b>Obrigatório:</b> sempre ligado, ninguém pode desligar.</div>
+            <select id="cfgSpModo" onchange="alterarSpModo(this.value)" style="width:auto;">
+              ${[['desligado', 'Desligado'], ['opcional_off', 'Opcional, começa desligado'], ['opcional_on', 'Opcional, começa ligado'], ['obrigatorio', 'Obrigatório']].map(([v, t]) => `<option value="${v}" ${spModoDe(c) === v ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
               <span class="admin-sub">Tempo máximo</span>
               <select id="cfgSpMax" onchange="alterarSpAdmin('spMax', Number(this.value))" style="width:auto;">
                 ${OPCOES_SP.map(m => `<option value="${m}" ${(Number(c.spMax) || SP_MAX_PADRAO) === m ? 'selected' : ''}>${textoSpDuracao(m)}</option>`).join('')}
