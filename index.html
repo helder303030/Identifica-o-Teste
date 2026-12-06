@@ -1410,6 +1410,8 @@
     .cab-previa.aberta { display: block; }
     .cab-previa-tit { font-size: 0.75rem; font-weight: 800; color: #1d4ed8; margin: 0 4px 6px; }
     .cab-previa-corpo .topbar { margin: 0; }
+    .btn-seta-extra:disabled { opacity: 0.3; cursor: default; }
+    .cfg-box.extra-movido { outline: 3px solid #16a34a; outline-offset: 2px; transition: outline-color 0.3s; }
     .esq-extra { margin-top: 8px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 8px; background: #f8fafc; }
     .esq-tit { font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
     .esq-q { font-size: 0.74rem; color: #64748b; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; margin-bottom: 4px; }
@@ -23999,8 +24001,13 @@
     }
     function moverExtra(idx, dir) {
       const j = idx + dir; if (j < 0 || j >= cfg.extras.length) return;
+      const ex = cfg.extras[idx];
       [cfg.extras[idx], cfg.extras[j]] = [cfg.extras[j], cfg.extras[idx]];
       salvarCfg(); renderizarExtras(); renderizarDefinicoes();
+      // Acompanha o campo movido e mostra onde ficou
+      const bx = document.querySelector(`#listaConfigCampos .cfg-box[data-extra-id="${ex.id}"]`);
+      if (bx) { bx.scrollIntoView({ block: 'center', behavior: 'smooth' }); bx.classList.add('extra-movido'); setTimeout(() => bx.classList.remove('extra-movido'), 1600); }
+      mostrarToast(`"${ex.label}" ${dir < 0 ? 'subiu' : 'desceu'} para ${j + 1}.º de ${cfg.extras.length}.`);
     }
     function renderizarExtras() {
       const cont = document.getElementById('camposExtraContainer');
@@ -24084,8 +24091,8 @@
       if (selNovo) { const v = selNovo.value; selNovo.innerHTML = opcoesLocalExtra(v); }
       document.querySelectorAll('.nota-extra-defeito').forEach(n => n.textContent = 'ℹ️ ' + NOTA_EXTRA_DEFEITO);
       atualizarEsquemaNovoExtra();
-      document.getElementById('listaConfigCampos').innerHTML = (cfg.extras.length ? `<p style="font-size:0.8rem; color:#64748b; margin:0 0 8px;">ℹ️ ${NOTA_EXTRA_DEFEITO} Nos campos extra pode escolher outro sítio em "Onde aparece" e mudar a ordem com ⬆️ ⬇️.</p>` : '') + todos.map(item => `
-        <div class="cfg-box">
+      document.getElementById('listaConfigCampos').innerHTML = (cfg.extras.length ? `<p style="font-size:0.8rem; color:#64748b; margin:0 0 8px;">ℹ️ ${NOTA_EXTRA_DEFEITO} Nos campos extra pode escolher outro sítio em "Onde aparece"${cfg.extras.length > 1 ? ' e mudar a ordem com ⬆️ ⬇️ (a ordem nota-se entre campos que estão no mesmo sítio)' : ''}.</p>` : '') + todos.map(item => `
+        <div class="cfg-box" ${item.origem === 'extra' ? `data-extra-id="${item.id}"` : ''}>
           <div class="row">
             <div class="field" style="margin-bottom:6px;">
               <label>Título</label>
@@ -24125,8 +24132,9 @@
               <div class="esq-wrap">${htmlEsquemaExtra(item.local || '', item.label)}</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn btn-neutral btn-sm" ${item.idx === 0 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, -1)" title="Subir">⬆️</button>
-              <button type="button" class="btn btn-neutral btn-sm" ${item.idx === cfg.extras.length - 1 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, 1)" title="Descer">⬇️</button>
+              ${cfg.extras.length > 1 ? `<span style="font-size:0.78rem; font-weight:700; color:#475569;">${item.idx + 1}.º de ${cfg.extras.length}</span>
+              <button type="button" class="btn btn-neutral btn-sm btn-seta-extra" ${item.idx === 0 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, -1)" title="Subir">⬆️</button>
+              <button type="button" class="btn btn-neutral btn-sm btn-seta-extra" ${item.idx === cfg.extras.length - 1 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, 1)" title="Descer">⬇️</button>` : ''}
               <button type="button" class="btn btn-danger btn-sm" onclick="iniciarRemocaoExtra(${item.idx})">Remover Campo</button>
             </div>` : ''}
         </div>
@@ -26332,7 +26340,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 224;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 225;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
