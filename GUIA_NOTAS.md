@@ -168,3 +168,8 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - Na lista 📝 Por acabar (e na página Início), um interveniente que ficou a meio numa ocorrência já com registos gravados mostra a etiqueta **🔗 "3.º interveniente de Furto — 06/12/2026 (2 já gravados)"**; os outros mostram **"Registo individual"**. Ao gravar, juntam-se à ocorrência.
 - No Histórico, o cartão da ocorrência mostra a faixa **"📝 1 interveniente por acabar: Nome (Qualidade) — Continuar"**.
 - Se os registos da ocorrência forem apagados, o que está por acabar passa a "Registo individual".
+
+## Ajuda e perguntas frequentes (v231)
+- ☰ Mais → **❓ Ajuda e perguntas frequentes**: perguntas frequentes, guia por temas e caixa de pesquisa por palavras (destaca o que encontrou). Funciona sem internet.
+- A parte **Administrador** só aparece a quem é administrador.
+- Aspeto Novo: as 4 caixas de atalho da página Início têm cor própria (igual à cor do separador).

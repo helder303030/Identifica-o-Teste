@@ -140,6 +140,8 @@
     .ini-atalho { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 12px; font: inherit; cursor: pointer; min-height: 72px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
     .ini-atalho .tl { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; background: var(--clara); color: var(--cor); }
     .ini-atalho .tl svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .ini-atalho[style] { background: color-mix(in srgb, var(--clara) 60%, #ffffff); border-color: color-mix(in srgb, var(--cor) 28%, #ffffff); }
+    .ini-atalho[style] .tl { background: #ffffff; }
     .ini-atalho b { font-size: 0.98rem; color: #0f172a; display: block; } .ini-atalho small { font-size: 0.78rem; color: #64748b; display: block; margin-top: 1px; }
     .ini-sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; font-weight: 800; color: #0f172a; margin: 20px 4px 8px; }
     .ini-sec button { border: 0; background: none; color: #1d4ed8; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
@@ -1437,6 +1439,21 @@
     .hist-pa-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: #0f172a; }
     .hist-pa-l small { color: #64748b; }
     .hist-pa-l button { border: 0; background: #b45309; color: #fff; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; flex: 0 0 auto; }
+    .aj-card { display: flex; flex-direction: column; }
+    .aj-pesq { width: 100%; margin-bottom: 8px; }
+    .aj-corpo { flex: 1 1 auto; }
+    .aj-st { font-size: 0.8rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; margin: 4px 0 6px; }
+    .aj-tema { border: 1px solid #cbd5e1; border-radius: 12px; margin-bottom: 8px; background: #fff; }
+    .aj-tema > summary { padding: 11px 12px; font-weight: 800; color: #0f172a; cursor: pointer; list-style: none; }
+    .aj-tema > summary small { float: right; color: #64748b; font-weight: 600; }
+    .aj-tema[open] > summary { border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-radius: 12px 12px 0 0; }
+    .aj-tema .aj-item { margin: 0 10px; }
+    .aj-item { border-bottom: 1px solid #f1f5f9; }
+    .aj-sec .aj-item { border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; background: #fff; padding: 0 10px; }
+    .aj-item > summary { padding: 9px 0; font-weight: 700; color: #1e3a8a; cursor: pointer; font-size: 0.9rem; }
+    .aj-r { font-size: 0.88rem; color: #334155; line-height: 1.45; padding: 0 0 10px; }
+    .aj-corpo mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
+    .aj-vazio { text-align: center; color: #64748b; padding: 20px 8px; }
     .esq-extra { margin-top: 8px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 8px; background: #f8fafc; }
     .esq-tit { font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
     .esq-q { font-size: 0.74rem; color: #64748b; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; margin-bottom: 4px; }
@@ -2571,6 +2588,15 @@
     </div>
   </div>
 
+  <div id="modalAjuda" class="modal-bg" onclick="fecharAjuda()">
+    <div class="modal-card termos-card aj-card" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 6px 0; color:#1e3a8a;">❓ Ajuda e perguntas frequentes</h3>
+      <input type="search" id="ajudaPesquisa" class="aj-pesq" placeholder="🔍 Procurar (ex.: RVD, apólice, backup, meio…)" oninput="renderizarAjuda()" />
+      <div id="ajudaCorpo" class="termos-texto aj-corpo"></div>
+      <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharAjuda()">Fechar</button>
+    </div>
+  </div>
+
   <!-- CABEÇALHO -->
   <div class="topbar">
     <div class="brand">
@@ -2637,6 +2663,7 @@
   <div id="menuMaisBg" class="menu-mais-bg" onclick="if (event.target === this) fecharMenuMais()">
     <div class="menu-mais" id="menuMais">
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
+      <button type="button" id="menuMaisAjuda" onclick="fecharMenuMais(); abrirAjuda()">❓ Ajuda e perguntas frequentes</button>
       <button type="button" id="menuMaisDef" onclick="fecharMenuMais(); abrirAbaComMemoria('definicoes')">⚙️ Definições</button>
       <button type="button" id="menuMaisTermos" onclick="fecharMenuMais(); abrirTermos(false)">⚖️ Termos e avisos legais</button>
       <button type="button" id="menuMaisBloq" onclick="bloquearAgora()">🔒 Bloquear agora</button>
@@ -7844,6 +7871,122 @@
       <p>Dúvidas sobre a aplicação: fale com o administrador (no ecrã de entrada, "Esqueci-me da palavra-passe / não consigo entrar", tem o email de apoio).</p>`;
     function termosAceites() {
       try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); return !!(t && t.v === TERMOS_VERSAO); } catch (_) { return false; }
+    }
+    // ==================== AJUDA: guia, perguntas frequentes e pesquisa ====================
+    // Cada entrada: p = pergunta / título curto; r = resposta (HTML simples). Os temas com admin:true só aparecem ao administrador.
+    const AJUDA_FAQ = [
+      { p: 'Saí da app a meio de um registo. Perdi o que tinha escrito?', r: 'Não. Fica guardado em <b>📝 Por acabar</b> (botão junto ao Título da Ocorrência e, no aspeto Novo, na página Início). Toque em <b>Continuar</b> para voltar exatamente onde parou. O que fica por acabar é apagado sozinho ao fim de 7 dias.' },
+      { p: 'Gravei dois intervenientes e o terceiro ficou a meio. Continua ligado à mesma ocorrência?', r: 'Sim. Em Por acabar aparece com a etiqueta <b>🔗 3.º interveniente de … (2 já gravados)</b> e, no Histórico, a ocorrência mostra <b>📝 1 interveniente por acabar</b> com o botão Continuar. Ao gravar, junta-se aos outros.' },
+      { p: 'Como junto mais um interveniente a uma ocorrência que já gravei?', r: 'No <b>Histórico</b>, no cartão da ocorrência, toque em <b>➕ Adicionar interveniente</b>. Durante o registo, use a grelha <b>Associar outro interveniente</b> (Pessoa · Empresa · Veículo · 🚑 Meio · Animal) antes de gravar.' },
+      { p: 'Porque é que o botão 🚑 Meio está a piscar?', r: 'O título escolhido costuma ter meios de socorro no local (ex.: Acidente de Trabalho, Abertura de Porta com Socorro, Condução ao Hospital / Morgue, Incêndio, Suicídio, Tentativa de Suicídio, Homicídio). Deixa de piscar quando associar um meio (bombeiros, INEM, médico…). Se não houve meios, pode ignorar.' },
+      { p: 'Porque é que não me aparece a ficha RVD-1L?', r: 'A RVD-1L aparece quando o <b>Título da Ocorrência</b> é de violência doméstica e o interveniente é <b>vítima</b>. Faz-se <b>uma ficha por cada vítima</b>. Confirme o título e a qualidade. Também pode fazer a ficha à parte em <b>📋 Fichas → Ficha RVD-1L</b>.' },
+      { p: 'Quando é que dou o Estatuto de Vítima?', r: 'Só a pessoas que foram <b>vítimas ou lesadas de um crime</b>. Escolha a qualidade correta no interveniente; o botão ⚖️ Estatuto de Vítima aparece e deixa de piscar quando estiver preenchido. O comprovativo para o expediente sai em PDF.' },
+      { p: 'Os documentos saem com espaços em branco. Porquê?', r: 'Faltam os <b>Dados profissionais</b> (☰ Mais → Definições → 🪪 Dados profissionais): instituição, posto, nome, matrícula, local / subunidade, comando, divisão, contacto, cabeçalho e cartão de assinatura. Enquanto faltar algo, o quadro tem um <b>!</b> vermelho e pisca a azul.' },
+      { p: 'Mudei de telemóvel. Como passo os meus registos?', r: 'No telemóvel antigo: ☰ Mais → Definições → Cópia de segurança → <b>Exportar Backup</b>. No novo, depois de entrar: <b>Importar Backup</b>. Se os registos estiverem protegidos, o backup também fica e abre com a sua palavra-passe. A conta fica associada a um só telemóvel: fale com o administrador para a mudar.' },
+      { p: 'Perdi o telemóvel ou foi roubado. O que faço?', r: 'Avise <b>logo</b> o administrador. Ele bloqueia a conta e manda apagar os dados da app nesse telemóvel. Os registos estão encriptados e só abrem com a sua palavra-passe ou impressão digital.' },
+      { p: 'Esqueci-me da palavra-passe.', r: 'No ecrã de entrada, toque em <b>"Esqueci-me da palavra-passe / não consigo entrar"</b>. É enviado um pedido ao administrador.' },
+      { p: 'O que acontece aos dados no modo só preencher?', r: 'A app funciona igual, mas tudo o que gravar com o modo ligado (registos, estatutos, folhas, fotografias, áudio e Por acabar) é <b>apagado do telemóvel</b> ao fim do tempo escolhido. Os registos de antes de ligar o modo não são tocados. As Notas e os backups já feitos também não. Use-o quando só precisa de preencher e entregar.' },
+      { p: 'Um registo desapareceu do Histórico.', r: 'Veja se tinha a etiqueta <b>🟠 SÓ PREENCHER</b> (foi apagado no fim do prazo) ou se passou o prazo de <b>Apagar registos antigos</b> (Definições). Confirme também a pesquisa e o filtro de data no topo do Histórico.' },
+      { p: 'Como passo um registo a outro utilizador?', r: 'No Histórico, menu <b>⋯</b> do registo → <b>📤 Enviar a outro utilizador</b>: mostra um <b>código QR</b> ou cria um <b>ficheiro protegido</b> (leva tudo, com fotografias) com um código e prazo. O outro utilizador toca em <b>📥 Receber de outro utilizador</b>.' },
+      { p: 'O ASF preenche a apólice sozinho?', r: 'Sim. No quadro da Viatura toque em <b>ASF</b> (copia a matrícula e abre o site). Copie lá o número da apólice e volte à app: fica preenchida e aparece "✅ Apólice … preenchida". Os zeros à esquerda saem sozinhos. No iPhone pode ter de colar à mão.' },
+      { p: 'Não vejo uma opção que o administrador ligou.', r: 'As regras do administrador chegam quando abre a app <b>com internet</b>. Feche e volte a abrir a app.' },
+      { p: 'A app voltou a pedir para aceitar os Termos.', r: 'Saiu uma versão nova dos Termos. Leia e aceite. Pode relê-los em ☰ Mais → ⚖️ Termos e avisos legais.' },
+      { p: 'Aparece "🔌 … desligado" ao tocar num botão.', r: 'Esse serviço externo (dados de empresas, tradução, moradas ou voz) foi desligado pelo administrador ou por si em Definições → Serviços externos. Preencha os campos à mão.' }
+    ];
+    const AJUDA_TEMAS = [
+      { ic: '🚀', titulo: 'Primeiros passos', itens: [
+        { p: 'Entrar na app', r: 'Utilizador e palavra-passe dados pelo administrador. A conta fica associada a este telemóvel.' },
+        { p: 'Impressão digital e bloqueio', r: 'Em Definições → A minha conta: ligar a impressão digital / rosto, escolher ao fim de quanto tempo sem tocar a app bloqueia e quanto tempo pode reabrir sem pedir nada. Para bloquear já: ☰ Mais → 🔒 Bloquear agora.' },
+        { p: 'Dados profissionais (fazer logo no início)', r: 'Definições → 🪪 Dados profissionais. São usados em todos os documentos. Carregue também a <b>imagem do cabeçalho da unidade</b> e o <b>cartão de assinatura</b>, e escolha em que documentos aparecem.' },
+        { p: 'Cabeçalho da aplicação', r: 'Definições → Cabeçalho: as três caixas do topo da app (instituição, divisão / esquadra ou posto, agente). Enquanto escreve, aparece uma pré-visualização no topo do ecrã.' },
+        { p: 'Superior hierárquico (violência doméstica)', r: 'Definições → 🛡️ Violência Doméstica: matrícula e posto do superior que acompanha a VD. Saem na ficha RVD-1L.' }
+      ] },
+      { ic: '📝', titulo: 'Fazer um registo', itens: [
+        { p: 'Ordem recomendada', r: '1) Título da Ocorrência (e Detenção, se houver) → 2) NUIPC / NPP → 3) Local, data e hora → 4) Identificação do interveniente com a <b>qualidade</b> certa → 5) restantes quadros → 6) fichas desse interveniente → 7) Gravar.' },
+        { p: 'Obrigatórios', r: 'Título da Ocorrência e Qualidade (marcados com *). Sem eles não grava. O botão <b>⬇ Falta preencher</b> leva aos campos em falta.' },
+        { p: 'Tipo de interveniente', r: 'No topo da Identificação: <b>Pessoa · Empresa · Veículo · Animal</b>. Cada tipo mostra só os quadros que interessam.' },
+        { p: 'Veículo ou Viatura do interveniente?', r: '<b>Veículo</b> (tipo de interveniente): o próprio veículo é o objeto da ocorrência (furtado, abandonado, danificado). <b>🚗 Viatura do interveniente</b>: a viatura de que a pessoa é dona ou que conduzia.' },
+        { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b>: fotografe a frente e o verso (ou a página do passaporte com as linhas de código). Os campos preenchem-se sozinhos. Confirme sempre.' },
+        { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim.' },
+        { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
+        { p: 'Vários intervenientes na mesma ocorrência', r: 'Antes de gravar, use <b>Associar outro interveniente</b>. Ao gravar, a app mostra todos os intervenientes da ocorrência e o que falta a cada um (estatuto, RVD-1L, ACT).' },
+        { p: 'Por acabar', r: 'O que fica a meio é guardado em 📝 Por acabar. 🔗 indica que pertence a uma ocorrência já com intervenientes gravados. Apagado sozinho ao fim de 7 dias.' },
+        { p: 'Língua e conversa traduzida', r: 'Na Identificação: <b>🌐 Língua</b> mostra os campos também noutra língua; <b>💬 Conversa</b> traduz o que cada um diz (precisa de internet).' },
+        { p: 'Áudio e ditado', r: 'Nas caixas de texto: gravar guarda o som no telemóvel; ditar escreve enquanto fala (precisa de internet).' },
+        { p: 'Apólice pela ASF', r: 'Botão ASF na Viatura: copia a matrícula e abre o site. Copie lá a apólice e volte: fica preenchida, sem zeros à esquerda.' },
+        { p: 'Aspeto Novo: números dos quadros', r: 'Cada quadro tem um número: <b>azul</b> = vazio, <b>verde ✓</b> = completo, <b>vermelho !</b> = começado mas falta algo obrigatório.' }
+      ] },
+      { ic: '📋', titulo: 'Fichas e documentos', itens: [
+        { p: 'Onde estão as fichas', r: 'Separador <b>📋 Fichas</b>. Cada ficha guarda o histórico de todas as que fez, venham do Registo ou feitas à parte. 👁️ ver · ✏️ editar · 📤 partilhar · 📄 PDF. Em cada ficha há "💡 Como fazer para sair já preenchida".' },
+        { p: 'Ficha RVD-1L (violência doméstica)', r: 'Uma ficha <b>por cada vítima</b>. O denunciado vem do suspeito da ocorrência. Precisa do superior hierárquico preenchido (Definições → Violência Doméstica). Sai sobre o modelo oficial.' },
+        { p: 'Ficha LTE (Lei Tutelar Educativa)', r: 'Para suspeitos <b>dos 12 aos 16 anos</b>. Não esquecer: dar conhecimento aos pais / encarregado de educação, termo de entrega do menor e ficha de sinalização à CPCJ da área de residência do suspeito (contacto em Contactos úteis → CPCJ).' },
+        { p: 'Estatuto de Vítima', r: 'Só para vítimas ou lesados de crime. Gera o estatuto e o <b>comprovativo para o expediente</b>.' },
+        { p: 'Comunicação ACT', r: 'Para <b>acidente ou acidente de trabalho</b>. Registe a vítima / lesado, a empresa e os meios de socorro que foram ao local. Sai sobre o modelo oficial.' },
+        { p: 'Suporte fotográfico', r: 'Folhas A4 com fotografias, NUIPC / NPP e "Fig. N". Pode criar a partir de um registo (menu ⋯ no Histórico) ou à parte.' },
+        { p: 'Documento da ocorrência (PDF / TXT)', r: 'No Histórico, botão <b>Doc</b> do registo ou da ocorrência: gera o PDF ou o texto com todos os intervenientes, para anexar ou copiar.' }
+      ] },
+      { ic: '🚑', titulo: 'Meios de socorro', itens: [
+        { p: 'Registar um meio', r: 'Separador <b>🚑 Meios</b> (ou botão Meio no Registo): categoria, entidade / corporação, nome, n.º de identificação, viatura / indicativo, n.º de elementos e horas. Pode associar à ocorrência e registar o transporte hospitalar da vítima.' }
+      ] },
+      { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
+        { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
+      ] },
+      { ic: '🗂️', titulo: 'Histórico', itens: [
+        { p: 'Encontrar um registo', r: 'Pesquisa e filtro por data no topo. As ocorrências com vários intervenientes aparecem juntas num cartão.' },
+        { p: 'Menu ⋯ de cada registo', r: 'Editar · Associar a outra ocorrência · Separar da ocorrência · Estatuto de Vítima · Comprovativo · Nova folha de suporte · Criar apontamento · Enviar a outro utilizador · Apagar.' },
+        { p: 'Partilhar', r: 'Botão Partilhar: envia o texto (e, se quiser, as fotografias) por WhatsApp, email, etc.' }
+      ] },
+      { ic: '🔐', titulo: 'Segurança e dados', itens: [
+        { p: 'Onde ficam os dados', r: 'Os registos ficam <b>só neste telemóvel</b>, encriptados. Só abrem com a sua palavra-passe ou impressão digital.' },
+        { p: 'Modo só preencher', r: 'Definições → caixa laranja. Ligado: tudo o que grava é apagado ao fim do tempo escolhido (faixa laranja no Registo e etiqueta 🟠 no Histórico). "🧹 Terminar e apagar agora" apaga já. Recomendado quando não precisa de guardar.' },
+        { p: 'Cópia de segurança', r: 'Definições → Cópia de segurança: <b>Exportar</b> e <b>Importar Backup</b>. Faça regularmente. Se os registos estiverem protegidos, o backup também fica.' },
+        { p: 'Apagar registos antigos', r: 'Se o administrador ativar, os registos com mais de X dias (pela data da ocorrência) são apagados. Avisa 7 dias antes para fazer backup.' },
+        { p: 'Serviços externos', r: 'Dados de empresas, tradução, moradas e voz só são usados quando toca no botão. Pode desligá-los em Definições → Serviços externos.' }
+      ] },
+      { ic: '⚙️', titulo: 'Definições', itens: [
+        { p: 'Aspeto da aplicação', r: 'Definições → A minha conta: <b>Clássico</b> ou <b>Novo</b> (barra em baixo, página Início, cores). Só muda o aspeto.' },
+        { p: 'Local da ocorrência por defeito', r: 'Distrito, concelho e freguesia já preenchidos em cada registo novo.' },
+        { p: 'Opções das caixas', r: 'Acrescentar, editar ou remover opções das listas (títulos, seguradoras, cores…). As mais usadas aparecem primeiro; "Repor ordem por uso" volta à ordem alfabética.' },
+        { p: 'Campos extra', r: 'Criar campos próprios e escolher <b>onde aparecem</b> no Registo (por defeito no quadro "Campos Extra", depois dos Contactos).' },
+        { p: 'Gerir campos e caixas', r: 'Mostrar / esconder campos, mudar o nome e repor o original. Título, Qualidade e Nome não se podem esconder.' },
+        { p: 'Contactos úteis', r: '☰ Mais → Contactos úteis: CPCJ, ACT, Hospitais, Úteis e os seus contactos. "Da morada do registo" e "Mais perto de mim".' }
+      ] },
+      { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
+        { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Contas (criar, bloquear, apagar dados de um telemóvel), regras da aplicação e serviços externos.' },
+        { p: 'Regras da aplicação', r: 'Campos obrigatórios, bloqueio por inatividade, tempo para reabrir sem pedir nada, apagar registos antigos (por todos ou por conta), modo só preencher (desligado / opcional / obrigatório e tempo máximo) e aspeto da aplicação (os dois / só Clássico / só Novo).' },
+        { p: 'Serviços externos e chaves', r: 'Ligar / desligar cada serviço e decidir se os utilizadores podem desligá-los. As chaves ficam no servidor e nunca vão para os telemóveis.' },
+        { p: 'Quando chegam as regras', r: 'Na próxima vez que cada utilizador abrir a app com internet.' }
+      ] }
+    ];
+    function abrirAjuda() {
+      const q = document.getElementById('ajudaPesquisa'); if (q) q.value = '';
+      renderizarAjuda();
+      document.getElementById('modalAjuda').classList.add('open');
+      setTimeout(() => { const c = document.getElementById('ajudaCorpo'); if (c) c.scrollTop = 0; }, 0);
+    }
+    function fecharAjuda() { document.getElementById('modalAjuda').classList.remove('open'); }
+    function marcarAjuda(html, palavras) {
+      if (!palavras.length) return html;
+      // Destaca as palavras só no texto (não dentro das etiquetas HTML)
+      return html.replace(/(^|>)([^<]+)/g, (m, a, txt) => a + txt.replace(/\S+/g, w => palavras.some(p => normPesquisa(w).includes(p)) ? `<mark>${w}</mark>` : w));
+    }
+    function renderizarAjuda() {
+      const box = document.getElementById('ajudaCorpo'); if (!box) return;
+      const termo = normPesquisa((document.getElementById('ajudaPesquisa') || {}).value || '').trim();
+      const palavras = termo.split(/\s+/).filter(w => w.length > 1);
+      const admin = !!(acessoAtual && acessoAtual.admin);
+      const bate = it => !palavras.length || palavras.every(w => normPesquisa(it.p + ' ' + it.r.replace(/<[^>]+>/g, ' ')).includes(w));
+      const item = (it, aberto) => `<details class="aj-item" ${aberto ? 'open' : ''}><summary>${marcarAjuda(escaparHtml(it.p), palavras)}</summary><div class="aj-r">${marcarAjuda(it.r, palavras)}</div></details>`;
+      const faq = AJUDA_FAQ.filter(bate);
+      const temas = AJUDA_TEMAS.filter(t => !t.admin || admin).map(t => ({ ...t, itens: t.itens.filter(bate) })).filter(t => t.itens.length);
+      let html = '';
+      if (faq.length) html += `<div class="aj-sec"><div class="aj-st">❓ Perguntas frequentes</div>${faq.map(it => item(it, !!palavras.length && faq.length <= 3)).join('')}</div>`;
+      temas.forEach(t => {
+        html += `<details class="aj-tema" ${palavras.length ? 'open' : ''}><summary>${t.ic} ${escaparHtml(t.titulo)} <small>${t.itens.length}</small></summary>${t.itens.map(it => item(it, !!palavras.length)).join('')}</details>`;
+      });
+      if (!html) html = `<div class="aj-vazio">Não encontrei nada com "${escaparHtml(termo)}". Experimente outra palavra (ex.: RVD, apólice, backup, fotos, meio).</div>`;
+      if (!palavras.length) html = html.replace('<details class="aj-tema"', '<div class="aj-st" style="margin-top:14px;">📖 Guia por temas</div><details class="aj-tema"');
+      box.innerHTML = html;
     }
     function abrirTermos(aceitar) {
       el('termosVersao').textContent = `Versão ${TERMOS_VERSAO} — ${TERMOS_DATA}` + (aceitar ? '' : (termosAceites() ? ' · ✓ aceite' : ''));
@@ -26464,7 +26607,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 230;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 231;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -27308,6 +27451,7 @@
     }
     // ---- Página Início (aspeto Novo) ----
     const INI_CORES = { registo: ['#1d4ed8', '#dbeafe'], fichas: ['#0f766e', '#ccfbf1'], notas: ['#b45309', '#fef3c7'], folha: ['#15803d', '#dcfce7'], receber: ['#4f46e5', '#e0e7ff'], historico: ['#7c3aed', '#ede9fe'], rvd: ['#0f766e', '#ccfbf1'], act: ['#1d4ed8', '#dbeafe'], estatuto: ['#b45309', '#fef3c7'], lte: ['#6d28d9', '#ede9fe'] };
+    const iniCorBtn = cor => { const c = INI_CORES[cor] || INI_CORES.registo; return `style="--cor:${c[0]};--clara:${c[1]}"`; };
     const iniIc = (ic, cor) => { const c = INI_CORES[cor] || INI_CORES.registo; return `<span class="tl" style="--cor:${c[0]};--clara:${c[1]}"><svg><use href="#ic-${ic}"/></svg></span>`; };
     function registoEmCurso() {
       try { return !!(tituloAtualRegisto() || (document.getElementById('nome').value || '').trim() || idEmEdicao !== null); } catch (_) { return false; }
@@ -27336,10 +27480,10 @@
       const emCurso = registoEmCurso();
       html += `<button type="button" class="ini-novo" onclick="inicioIrRegisto()"><svg><use href="#ic-${emCurso ? 'registo' : 'mais-sinal'}"/></svg><span>${emCurso ? 'Continuar o registo' : 'Novo registo'}<small>${emCurso ? 'Tem um registo em curso' : 'Identificação de intervenientes'}</small></span></button>`;
       html += `<div class="ini-grelha">
-        <button type="button" class="ini-atalho" onclick="abrirAbaComMemoria('fichas')">${iniIc('fichas', 'fichas')}<span><b>Fichas</b><small>RVD, LTE, Estatuto…</small></span></button>
-        <button type="button" class="ini-atalho" onclick="novaNota()">${iniIc('notas', 'notas')}<span><b>Criar apontamento</b><small>Texto, fotos, voz</small></span></button>
-        <button type="button" class="ini-atalho" onclick="novaFolha()">${iniIc('folha', 'folha')}<span><b>Folha de fotos</b><small>Suporte fotográfico</small></span></button>
-        <button type="button" class="ini-atalho" onclick="abrirReceberColega()">${iniIc('receber', 'receber')}<span><b>Receber</b><small>De outro utilizador</small></span></button>
+        <button type="button" class="ini-atalho" ${iniCorBtn('fichas')} onclick="abrirAbaComMemoria('fichas')">${iniIc('fichas', 'fichas')}<span><b>Fichas</b><small>RVD, LTE, Estatuto…</small></span></button>
+        <button type="button" class="ini-atalho" ${iniCorBtn('notas')} onclick="novaNota()">${iniIc('notas', 'notas')}<span><b>Criar apontamento</b><small>Texto, fotos, voz</small></span></button>
+        <button type="button" class="ini-atalho" ${iniCorBtn('folha')} onclick="novaFolha()">${iniIc('folha', 'folha')}<span><b>Folha de fotos</b><small>Suporte fotográfico</small></span></button>
+        <button type="button" class="ini-atalho" ${iniCorBtn('receber')} onclick="abrirReceberColega()">${iniIc('receber', 'receber')}<span><b>Receber</b><small>De outro utilizador</small></span></button>
       </div>`;
       if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por acabar e os últimos registos.</div>'; return; }
       // Por acabar
