@@ -63,7 +63,7 @@
     /* Modo noturno no aspeto Novo: fundo sem "emendas" e os botões fortes mantêm as cores verdadeiras (o Clássico fica igual) */
     html.modo-noturno.aspeto-novo { background: #f1f5f9; filter: invert(0.94) hue-rotate(180deg) contrast(0.96); }
     html.modo-noturno.aspeto-novo :is(.btn-primary, .btn-accent, .btn-purple, .btn-teal, .btn-gps, .btn-success, .btn-danger, .btn-warning, .btn-neutral,
-      .btn-falta, .btn-est-falta, .btn-form, .btn-audio, .ini-novo, .nav-bd, .pa-badge, .hn-oc-cab, .act-btn-share, .ini-pc-cont):not(.conta-botoes .btn) { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
+      .btn-falta, .btn-est-falta, .btn-form, .btn-audio, .ini-novo, .nav-bd, .pa-badge, .hn-oc-cab, .act-btn-share, .ini-pc-cont, .vo-cab):not(.conta-botoes .btn) { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
     html.modo-noturno.aspeto-novo #panelRegisto > .card::before { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
     html.modo-noturno.aspeto-novo .card, html.modo-noturno.aspeto-novo .topbar, html.modo-noturno.aspeto-novo .nav-tabs,
     html.modo-noturno.aspeto-novo .ini-atalho { box-shadow: none; }
@@ -1460,6 +1460,29 @@
     .hist-pa-l button { border: 0; background: #b45309; color: #fff; font-weight: 700; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; flex: 0 0 auto; }
     .titulo-trancado #wrapTituloOco, .titulo-trancado #manWrapTituloOco { display: none !important; }
     .tranca-titulo { display: flex; gap: 10px; align-items: center; background: #eef2ff; border: 1.5px solid #6366f1; border-radius: 10px; padding: 10px 12px; color: #1e1b4b; }
+    .vo-card { max-height: 88vh; overflow-y: auto; }
+    .vo-cab { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+    .vo-cab small { font-size: 10px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
+    .vo-cab h3 { margin: 2px 0 8px; font-size: 18px; color: #fff; word-break: break-word; }
+    .vo-cab-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+    .vo-cab-dados span { display: block; font-size: 10px; opacity: .8; }
+    .vo-cab-dados b { font-size: 13px; word-break: break-word; }
+    .vo-nota { font-size: 12px; color: #475569; background: #f1f5f9; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+    .vo-p { border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+    .vo-p-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vo-p-cab b { display: block; font-size: 15px; color: #0f172a; word-break: break-word; }
+    .vo-p-cab small { color: #64748b; font-size: 12px; }
+    .vo-p-cab .btn { width: auto; flex: 0 0 auto; margin: 0; }
+    .vo-fichas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .vo-fichas span { font-size: 11px; background: #ecfdf5; color: #065f46; border-radius: 999px; padding: 3px 8px; }
+    .vo-dados { margin-top: 6px; }
+    .vo-l { display: flex; gap: 8px; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .vo-l span { color: #64748b; flex: 0 0 40%; }
+    .vo-l b { color: #0f172a; font-weight: 600; word-break: break-word; }
+    .vo-sec { font-size: 11px; font-weight: 800; color: #1e3a8a; margin-top: 8px; letter-spacing: .04em; }
+    .vo-t { font-size: 13px; color: #334155; padding: 2px 0; word-break: break-word; }
+    .vo-fotos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .vo-fotos img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; }
     .tranca-titulo .tt-ic { font-size: 1.3rem; } .tranca-titulo b { display: block; font-size: 1rem; } .tranca-titulo small { display: block; font-size: 0.78rem; color: #4338ca; margin-top: 2px; }
     /* Histórico no aspeto Novo */
     html.aspeto-novo #boxPesquisaHistorico { display: none; }
@@ -4025,6 +4048,13 @@
         <button type="button" class="btn btn-danger btn-sm" onclick="arqApagar()">🗑️ Apagar</button>
       </div>
       <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="fecharArqVer()">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modalVerOco" class="modal-bg" onclick="fecharVerOco()">
+    <div class="modal-card termos-card vo-card" onclick="event.stopPropagation()">
+      <div id="voCorpo"></div>
+      <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="fecharVerOco()">Fechar</button>
     </div>
   </div>
 
@@ -14540,12 +14570,16 @@
       const ban = document.getElementById('trancaTitulo'); if (!ban || trancaTituloOcupado) return;
       const campo = ban.closest('.field');
       const membros = membrosOcorrenciaAtual();
-      const ref = membros.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || membros.find(m => m.tituloOcorrencia);
+      let ref = membros.find(m => m.tituloOcorrencia && m.tipoRegisto !== 'profissional') || membros.find(m => m.tituloOcorrencia);
+      // Sem nenhum gravado: os outros intervenientes da mesma ocorrência que estão em 📝 Por acabar também fixam o título
+      const rascOutros = (!ref && grupoOcorrenciaAtual && Array.isArray(rascIndice)) ? rascIndice.filter(x => x.tipo === 'registo' && x.grupo === grupoOcorrenciaAtual && x.id !== rascAtivoId && x.tit).sort((a, b) => (a.quando || 0) - (b.quando || 0)) : [];
+      if (!ref && rascOutros.length) ref = { tituloOcorrencia: rascOutros[0].tit, porAcabar: true };
       if (!ref) { if (campo) campo.classList.remove('titulo-trancado'); ban.style.display = 'none'; return; }
-      const titulo = ref.tituloOcorrencia, n = membros.length;
+      const titulo = ref.tituloOcorrencia, n = ref.porAcabar ? rascOutros.length : membros.length;
       campo.classList.add('titulo-trancado');
       ban.style.display = '';
-      ban.innerHTML = `<span class="tt-ic">🔒</span><span><b>${escaparHtml(titulo)}</b><small>Ocorrência${ref.dataPT ? ' de ' + escaparHtml(ref.dataPT) : ''} com ${n} ${n === 1 ? 'interveniente gravado' : 'intervenientes gravados'}. O título é o mesmo para todos e não se muda aqui.</small></span>`;
+      const quantos = ref.porAcabar ? 'intervenientes ainda em 📝 Por acabar' : `${n} ${n === 1 ? 'interveniente gravado' : 'intervenientes gravados'}`;
+      ban.innerHTML = `<span class="tt-ic">🔒</span><span><b>${escaparHtml(titulo)}</b><small>Ocorrência${ref.dataPT ? ' de ' + escaparHtml(ref.dataPT) : ''} com ${quantos}. O título é o mesmo para todos e não se muda aqui.</small></span>`;
       // Campos da ocorrência vazios neste interveniente: vêm dos já gravados (NUIPC, NPP, data e hora)
       [['nuipc', 'nuipc'], ['npp', 'npp'], ['dataOcorrencia', 'dataOcorrencia'], ['horaOcorrencia', 'horaOcorrencia']].forEach(([id, k]) => {
         const el = document.getElementById(id), v = membros.map(m => m[k]).find(x => x && String(x).trim());
@@ -23888,6 +23922,10 @@
       document.getElementById('sheetMaisSub').textContent = `Ocorrência agrupada (${membros.length} registo(s))`;
 
       document.getElementById('sheetMaisBotoes').innerHTML = `
+        <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); abrirVerOcorrencia('${grupoId}')">
+          ${SVG_ICONS.doc}
+          <span>👁️ Ver a ocorrência completa</span>
+        </button>
         <button type="button" class="sheet-item item-assoc" onclick="fecharSheetMaisAcoes(); novaFolhaDaOcorrencia('grupo', '${grupoId}')">
           ${SVG_ICONS.camera}
           <span>Nova Folha de Suporte (fotografias)</span>
@@ -23911,6 +23949,57 @@
         </button>
       `;
       document.getElementById('sheetMaisAcoes').classList.add('open');
+    }
+
+    // Ver a ocorrência completa: todos os intervenientes abertos, fichas, folhas e apontamentos (só leitura).
+    // Para mudar algo, edita-se cada interveniente em separado (✏️ Editar).
+    let voGrupo = null;
+    function voLinhas(txt) {
+      return String(txt || '').split('\n').map(l => l.trim().replace(/^[-•]\s*/, '')).filter(l => l && !/^INTERVENIENTE\b/.test(l) && !/^Nome:/.test(l)).map(l => {
+        const m = l.match(/^([^:]{2,40}):\s*(.*)$/);
+        if (m && m[2]) return `<div class="vo-l"><span>${escaparHtml(m[1])}</span><b>${escaparHtml(m[2])}</b></div>`;
+        if (/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 \-\/()]+$/.test(l) && l.length > 3) return `<div class="vo-sec">${escaparHtml(l)}</div>`;
+        if (/^-{4,}$/.test(l)) return '';
+        return `<div class="vo-t">${escaparHtml(l)}</div>`;
+      }).join('');
+    }
+    function abrirVerOcorrencia(grupoId) {
+      const membros = registos.filter(x => x.grupoOcorrenciaId === grupoId).slice().reverse();
+      if (!membros.length) return;
+      voGrupo = grupoId;
+      const ref = membros.find(m => m.tipoRegisto !== 'profissional' && m.tituloOcorrencia) || membros[0];
+      const cab = [
+        ref.nuipc ? ['NUIPC', ref.nuipc] : null, ref.npp ? ['NPP', ref.npp] : null,
+        (ref.dataOcorrencia || ref.horaOcorrencia) ? ['Data / hora', `${ref.dataOcorrencia ? formatarDataPT(ref.dataOcorrencia) : ''} ${ref.horaOcorrencia || ''}`.trim()] : null,
+        ref.localOcorrencia ? ['Local', ref.localOcorrencia] : null,
+        ['Intervenientes', String(membros.length)]
+      ].filter(Boolean);
+      const extra = (fn, ...a) => { try { return fn(...a) || ''; } catch (_) { return ''; } };
+      const cartao = m => {
+        const prof = m.tipoRegisto === 'profissional';
+        const nome = m.nome || m.animNome || m.matricula || (prof ? (m.categoria || 'Profissional') : 'Sem nome');
+        const fichas = prof ? [] : extra(textoFichasRegisto, m);
+        const fotos = Array.isArray(m.fotosDoc) ? m.fotosDoc.filter(f => typeof f === 'string' && f.startsWith('data:image')) : [];
+        return `<div class="vo-p">
+          <div class="vo-p-cab"><div><b>${escaparHtml(nome)}</b><small>${escaparHtml(prof ? 'Profissional' : (m.qualidade || 'Sem qualidade'))}</small></div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="voEditar(${m.id}, ${prof})">✏️ Editar</button></div>
+          ${Array.isArray(fichas) && fichas.length ? `<div class="vo-fichas">${fichas.map(f => `<span>${escaparHtml(f)}</span>`).join('')}</div>` : ''}
+          <div class="vo-dados">${voLinhas(extra(textoPessoaIndividual, m, false))}</div>
+          ${fotos.length ? `<div class="vo-fotos">${fotos.map((f, i) => `<img src="${f}" alt="Documento ${i + 1}" onclick="abrirFotoAmpliada(this.src)">`).join('')}</div>` : ''}
+        </div>`;
+      };
+      document.getElementById('voCorpo').innerHTML = `
+        <div class="vo-cab"><small>OCORRÊNCIA</small><h3>${escaparHtml(ref.tituloOcorrencia || 'Ocorrência')}</h3>
+          <div class="vo-cab-dados">${cab.map(([k, v]) => `<div><span>${escaparHtml(k)}</span><b>${escaparHtml(v)}</b></div>`).join('')}</div></div>
+        <div class="vo-nota">Para mudar algum dado, toque em ✏️ Editar no interveniente. NUIPC, NPP, data e hora mudados num passam para todos.</div>
+        ${extra(htmlFolhasHist, 'grupo', grupoId)}${extra(htmlNotasHist, 'grupo', grupoId)}${extra(htmlEstatutosHist, 'grupo', grupoId)}
+        ${membros.map(cartao).join('')}`;
+      document.getElementById('modalVerOco').classList.add('open');
+    }
+    function fecharVerOco() { document.getElementById('modalVerOco').classList.remove('open'); voGrupo = null; }
+    function voEditar(id, prof) {
+      fecharVerOco();
+      if (prof) editarRegistoProfissional(id); else editarRegisto(id);
     }
 
     function fecharSheetMaisAcoes() {
@@ -27537,7 +27626,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 239;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 240;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
