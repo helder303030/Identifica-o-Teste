@@ -151,3 +151,10 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 
 ### Repor ordem por uso
 - Definições → Cópia de segurança e manutenção: as caixas de seleção mostram primeiro as opções mais usadas. "Repor ordem por uso" põe o contador a zero (volta à ordem alfabética) e a app volta a aprender. Não apaga registos nem opções. Há uma nota a explicar por baixo do botão.
+
+### Gerir campos e caixas (novo formato)
+- Os campos estão agrupados pelos quadros do Registo (Ocorrência, Identificação, Naturalidade e Morada, Contactos, Campos Extra, Viatura, Observações). Cada grupo mostra quantos campos tem e quantos estão ocultos.
+- Uma linha por campo: interruptor para mostrar/esconder e ✏️ para mudar o nome (e o tamanho, só nas caixas de texto grandes: Pequena / Média / Grande).
+- 🔍 Procurar campo; ↺ Repor original em cada campo e ↺ Repor todos os campos originais (os campos extra não mudam).
+- Campos protegidos (🔒, não se podem esconder): Título da Ocorrência, Qualidade e Nome — estão ligados às regras das fichas e à identificação do registo. Se algum estava escondido, volta a aparecer.
+- Os campos extra aparecem no grupo do sítio onde estão no Registo (etiqueta "extra"); no ✏️ têm também as opções, "Onde aparece" com o esquema, a ordem ⬆️ ⬇️ e Remover.

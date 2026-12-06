@@ -1411,7 +1411,28 @@
     .cab-previa-tit { font-size: 0.75rem; font-weight: 800; color: #1d4ed8; margin: 0 4px 6px; }
     .cab-previa-corpo .topbar { margin: 0; }
     .btn-seta-extra:disabled { opacity: 0.3; cursor: default; }
-    .cfg-box.extra-movido { outline: 3px solid #16a34a; outline-offset: 2px; transition: outline-color 0.3s; }
+    .extra-movido { outline: 3px solid #16a34a; outline-offset: 2px; transition: outline-color 0.3s; }
+    .gc-pesq { width: 100%; margin-bottom: 10px; }
+    .gc-nota { font-size: 0.8rem; color: #64748b; margin: 0 0 8px; }
+    .gc-grupo { border: 1px solid #cbd5e1; border-radius: 12px; margin-bottom: 8px; background: #fff; overflow: hidden; }
+    .gc-gcab { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px; border: 0; background: #f8fafc; font: inherit; font-weight: 800; color: #0f172a; cursor: pointer; text-align: left; }
+    .gc-gcab small { font-weight: 600; color: #64748b; margin-left: auto; font-size: 0.78rem; } .gc-gcab small b { color: #b45309; }
+    .gc-seta { color: #64748b; transition: transform .15s; } .gc-grupo.aberto .gc-seta { transform: rotate(90deg); }
+    .gc-gcorpo { padding: 4px 8px 8px; }
+    .gc-linha { border-bottom: 1px solid #f1f5f9; } .gc-linha:last-child { border-bottom: 0; }
+    .gc-linha.aberta { background: #f8fafc; border-radius: 10px; border: 1px solid #c7d2fe; margin: 4px 0; }
+    .gc-cab { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+    .gc-nome { flex: 1; font-size: 0.9rem; font-weight: 600; color: #0f172a; min-width: 0; }
+    .gc-linha.oculto .gc-nome { color: #94a3b8; }
+    .gc-tag { font-size: 0.68rem; font-weight: 700; color: #1d4ed8; background: #dbeafe; border-radius: 999px; padding: 1px 6px; } .gc-tag.oc { color: #92400e; background: #fef3c7; }
+    .gc-ed { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; width: 34px; height: 30px; padding: 0; cursor: pointer; flex: 0 0 auto; }
+    .gc-cad { width: 44px; text-align: center; cursor: help; flex: 0 0 auto; }
+    .gc-tg { position: relative; width: 44px; height: 26px; flex: 0 0 auto; display: inline-block; }
+    .gc-tg input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .gc-tg span { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: background .15s; cursor: pointer; }
+    .gc-tg span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+    .gc-tg input:checked + span { background: #16a34a; } .gc-tg input:checked + span::after { transform: translateX(18px); }
+    .gc-corpo { padding: 2px 8px 10px; }
     .esq-extra { margin-top: 8px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 8px; background: #f8fafc; }
     .esq-tit { font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
     .esq-q { font-size: 0.74rem; color: #64748b; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px; margin-bottom: 4px; }
@@ -24005,9 +24026,10 @@
       const j = idx + dir; if (j < 0 || j >= cfg.extras.length) return;
       const ex = cfg.extras[idx];
       [cfg.extras[idx], cfg.extras[j]] = [cfg.extras[j], cfg.extras[idx]];
+      campoEmEdicao = 'e:' + ex.id;
       salvarCfg(); renderizarExtras(); renderizarDefinicoes();
       // Acompanha o campo movido e mostra onde ficou
-      const bx = document.querySelector(`#listaConfigCampos .cfg-box[data-extra-id="${ex.id}"]`);
+      const bx = document.querySelector(`#listaConfigCampos [data-extra-id="${ex.id}"]`);
       if (bx) { bx.scrollIntoView({ block: 'center', behavior: 'smooth' }); bx.classList.add('extra-movido'); setTimeout(() => bx.classList.remove('extra-movido'), 1600); }
       mostrarToast(`"${ex.label}" ${dir < 0 ? 'subiu' : 'desceu'} para ${j + 1}.º de ${cfg.extras.length}.`);
     }
@@ -24084,63 +24106,134 @@
 
     function renderizarDefinicoes() {
       renderizarCfgForms();
-      const todos = [
-        ...cfg.campos.map((c, idx) => ({ ...c, origem: 'padrao', idx })),
-        ...cfg.extras.map((e, idx) => ({ ...e, origem: 'extra', idx }))
-      ];
-
       const selNovo = document.getElementById('novoCampoLocal');
       if (selNovo) { const v = selNovo.value; selNovo.innerHTML = opcoesLocalExtra(v); }
       document.querySelectorAll('.nota-extra-defeito').forEach(n => n.textContent = 'ℹ️ ' + NOTA_EXTRA_DEFEITO);
       atualizarEsquemaNovoExtra();
-      document.getElementById('listaConfigCampos').innerHTML = (cfg.extras.length ? `<p style="font-size:0.8rem; color:#64748b; margin:0 0 8px;">ℹ️ ${NOTA_EXTRA_DEFEITO} Nos campos extra pode escolher outro sítio em "Onde aparece"${cfg.extras.length > 1 ? ' e mudar a ordem com ⬆️ ⬇️ (a ordem nota-se entre campos que estão no mesmo sítio)' : ''}.</p>` : '') + todos.map(item => `
-        <div class="cfg-box" ${item.origem === 'extra' ? `data-extra-id="${item.id}"` : ''}>
-          <div class="row">
-            <div class="field" style="margin-bottom:6px;">
-              <label>Título</label>
-              <input type="text" value="${item.label}" onchange="editarCampoCfg('${item.origem}', ${item.idx}, 'label', this.value)" />
-            </div>
-            <div class="row" style="margin-bottom:6px;">
-              <div class="field" style="margin-bottom:0;">
-                <label>Altura (px)</label>
-                <input type="number" min="30" max="240" value="${item.altura || 38}" onchange="editarCampoCfg('${item.origem}', ${item.idx}, 'altura', Number(this.value))" />
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label>Visível</label>
-                <select onchange="editarCampoCfg('${item.origem}', ${item.idx}, 'visivel', this.value === 'true')">
-                  <option value="true" ${item.visivel !== false ? 'selected' : ''}>Sim</option>
-                  <option value="false" ${item.visivel === false ? 'selected' : ''}>Oculto</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          ${item.origem === 'extra' && item.tipo === 'select' ? `
-            <div class="opt-manage-list" style="margin-top:4px; margin-bottom:8px;">
-              <div style="font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:6px;">
-                Opções da caixa de seleção (${(item.opcoes || []).length}) — Adicionar, Editar ou Apagar:
-              </div>
-              ${htmlListaOpcoesEditavel(item.opcoes || [], item.idx, 'editarOpcaoExtraExistente', 'removerOpcaoExtraExistente')}
-              <div style="display:flex; gap:6px; margin-top:6px;">
-                <input type="text" id="novaOpcaoExtra_${item.idx}" placeholder="Nova opção" style="flex:1; min-width:0;"
-                  onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarOpcaoExtraExistente(${item.idx});}" />
-                <button type="button" class="btn btn-primary btn-sm" style="width:auto; white-space:nowrap;" onclick="adicionarOpcaoExtraExistente(${item.idx})">+ Opção</button>
-              </div>
-            </div>
-          ` : ''}
-          ${item.origem === 'extra' ? `
-            <div class="field" style="margin-bottom:8px;">
-              <label>Onde aparece</label>
-              <select onchange="editarCampoCfg('extra', ${item.idx}, 'local', this.value); this.parentElement.querySelector('.esq-wrap').innerHTML = htmlEsquemaExtra(this.value, cfg.extras[${item.idx}].label);">${opcoesLocalExtra(item.local || '')}</select>
-              <div class="esq-wrap">${htmlEsquemaExtra(item.local || '', item.label)}</div>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              ${cfg.extras.length > 1 ? `<span style="font-size:0.78rem; font-weight:700; color:#475569;">${item.idx + 1}.º de ${cfg.extras.length}</span>
-              <button type="button" class="btn btn-neutral btn-sm btn-seta-extra" ${item.idx === 0 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, -1)" title="Subir">⬆️</button>
-              <button type="button" class="btn btn-neutral btn-sm btn-seta-extra" ${item.idx === cfg.extras.length - 1 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, 1)" title="Descer">⬇️</button>` : ''}
-              <button type="button" class="btn btn-danger btn-sm" onclick="iniciarRemocaoExtra(${item.idx})">Remover Campo</button>
-            </div>` : ''}
-        </div>
-      `).join('');
+      renderizarListaCampos();
+    }
+
+    // ----- Gerir campos e caixas: agrupado pelos quadros do Registo (os campos extra entram no grupo do sítio onde aparecem) -----
+    const GRUPOS_CAMPOS = [
+      { id: 'ocorrencia', nome: 'Ocorrência', extra: 'local', chaves: ['tituloOcorrencia', 'processo', 'localOcorrencia'] },
+      { id: 'ident', nome: 'Identificação', extra: 'ident', chaves: ['qualidade', 'nome', 'dataNasc', 'idade', 'tipoDoc', 'numDoc', 'validadeDoc', 'emissaoDoc', 'filiacao', 'nif', 'niss', 'utente', 'profissao', 'situacaoProfissional', 'habilitacoes', 'estadoCivil'] },
+      { id: 'morada', nome: 'Naturalidade e Morada', extra: 'morada', chaves: ['naturalidade', 'morada'] },
+      { id: 'contactos', nome: 'Contactos', extra: 'contactos', chaves: ['contacto1', 'contacto2', 'email'] },
+      { id: 'extras', nome: 'Campos Extra', extra: '', chaves: [] },
+      { id: 'viatura', nome: 'Viatura', extra: 'viatura', chaves: ['viatura', 'matricula', 'marca', 'modelo', 'cor', 'seguradora', 'apolice', 'condutorVeiculo', 'numCartaConducao', 'observacoesVeiculo'] },
+      { id: 'obs', nome: 'Observações', extra: 'obs', chaves: ['observacoes'] }
+    ];
+    // Ligados às regras da app (fichas RVD/LTE/ACT, Meio, obrigatórios): não se podem esconder
+    const CAMPOS_PROTEGIDOS = { tituloOcorrencia: 'É o título que liga as regras das fichas (RVD, LTE, ACT) e os avisos.', qualidade: 'Indica se é vítima, suspeito, testemunha… e as fichas dependem disso.', nome: 'Sem o nome o registo não pode ser identificado.' };
+    const CAMPOS_GRANDES = ['observacoes', 'observacoesVeiculo'];
+    const TAMANHOS_CAIXA = [['Pequena', 60], ['Média', 96], ['Grande', 150]];
+    const gruposCamposAbertos = new Set();
+    let campoEmEdicao = null;
+    function normPesquisa(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+    function itensCampos() {
+      const porGrupo = {}; GRUPOS_CAMPOS.forEach(g => porGrupo[g.id] = []);
+      const outros = [];
+      cfg.campos.forEach((c, idx) => {
+        if (CAMPOS_PROTEGIDOS[c.key] && c.visivel === false) c.visivel = true;
+        const g = GRUPOS_CAMPOS.find(g => g.chaves.includes(c.key));
+        (g ? porGrupo[g.id] : outros).push({ ...c, origem: 'padrao', idx, ref: 'p:' + c.key });
+      });
+      cfg.extras.forEach((e, idx) => {
+        const l = EXTRA_LOCAIS[e.local] ? e.local : '';
+        const g = GRUPOS_CAMPOS.find(g => g.extra === l) || GRUPOS_CAMPOS.find(g => g.id === 'extras');
+        porGrupo[g.id].push({ ...e, origem: 'extra', idx, ref: 'e:' + e.id });
+      });
+      return { porGrupo, outros };
+    }
+    function htmlTamanho(item) {
+      const grande = item.origem === 'extra' ? item.tipo === 'textarea' : CAMPOS_GRANDES.includes(item.key);
+      if (!grande) return '';
+      const h = Number(item.altura) || 60;
+      const atual = TAMANHOS_CAIXA.reduce((a, b) => Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a)[1];
+      return `<div class="field" style="margin-bottom:8px;"><label>Tamanho da caixa</label>
+        <select onchange="editarCampoCfg('${item.origem}', ${item.idx}, 'altura', Number(this.value))">${TAMANHOS_CAIXA.map(([t, v]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+    }
+    function htmlEdicaoCampo(item) {
+      let h = `<div class="field" style="margin-bottom:8px;"><label>Nome que aparece no Registo</label>
+        <input type="text" value="${escaparHtml(item.label)}" onchange="mudarNomeCampo('${item.origem}', ${item.idx}, this.value)" /></div>`;
+      h += htmlTamanho(item);
+      if (item.origem === 'padrao') {
+        const orig = CAMPOS_PADRAO.find(c => c.key === item.key);
+        const mudado = orig && (orig.label !== item.label || (orig.altura || 38) !== (item.altura || 38) || item.visivel === false);
+        h += `<button type="button" class="btn btn-neutral btn-sm" ${mudado ? '' : 'disabled'} onclick="reporCampoOriginal(${item.idx})">↺ Repor original${orig ? ' ("' + escaparHtml(orig.label.split(' / ')[0]) + '")' : ''}</button>`;
+        return h;
+      }
+      if (item.tipo === 'select') h += `<div class="opt-manage-list" style="margin-bottom:8px;">
+          <div style="font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:6px;">Opções da caixa de seleção (${(item.opcoes || []).length})</div>
+          ${htmlListaOpcoesEditavel(item.opcoes || [], item.idx, 'editarOpcaoExtraExistente', 'removerOpcaoExtraExistente')}
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <input type="text" id="novaOpcaoExtra_${item.idx}" placeholder="Nova opção" style="flex:1; min-width:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();adicionarOpcaoExtraExistente(${item.idx});}" />
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto; white-space:nowrap;" onclick="adicionarOpcaoExtraExistente(${item.idx})">+ Opção</button>
+          </div></div>`;
+      h += `<div class="field" style="margin-bottom:8px;"><label>Onde aparece</label>
+          <select onchange="editarCampoCfg('extra', ${item.idx}, 'local', this.value); campoEmEdicao = '${item.ref}'; renderizarListaCampos();">${opcoesLocalExtra(item.local || '')}</select>
+          ${htmlEsquemaExtra(item.local || '', item.label)}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          ${cfg.extras.length > 1 ? `<span style="font-size:0.78rem; font-weight:700; color:#475569;">${item.idx + 1}.º de ${cfg.extras.length}</span>
+          <button type="button" class="btn btn-neutral btn-sm btn-seta-extra" ${item.idx === 0 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, -1)" title="Subir">⬆️</button>
+          <button type="button" class="btn btn-neutral btn-sm btn-seta-extra" ${item.idx === cfg.extras.length - 1 ? 'disabled' : ''} onclick="moverExtra(${item.idx}, 1)" title="Descer">⬇️</button>` : ''}
+          <button type="button" class="btn btn-danger btn-sm" onclick="iniciarRemocaoExtra(${item.idx})">Remover campo</button>
+        </div>`;
+      return h;
+    }
+    function htmlLinhaCampo(item) {
+      const prot = item.origem === 'padrao' && CAMPOS_PROTEGIDOS[item.key];
+      const vis = item.visivel !== false, aberto = campoEmEdicao === item.ref;
+      const nome = escaparHtml(String(item.label || '').split(' / ')[0]);
+      const ctl = prot ? `<span class="gc-cad" title="${escaparHtml(prot)}" onclick="mostrarToast(this.title, 4500)">🔒</span>`
+        : `<label class="gc-tg" title="${vis ? 'Visível' : 'Oculto'}"><input type="checkbox" ${vis ? 'checked' : ''} onchange="editarCampoCfg('${item.origem}', ${item.idx}, 'visivel', this.checked); renderizarListaCampos();"><span></span></label>`;
+      return `<div class="gc-linha${vis ? '' : ' oculto'}${aberto ? ' aberta' : ''}" data-ref="${item.ref}" ${item.origem === 'extra' ? `data-extra-id="${item.id}"` : ''} data-pesq="${escaparHtml(normPesquisa(item.label))}">
+        <div class="gc-cab"><span class="gc-nome">${nome}${item.origem === 'extra' ? ' <small class="gc-tag">extra</small>' : ''}${vis ? '' : ' <small class="gc-tag oc">oculto</small>'}</span>
+          ${ctl}<button type="button" class="gc-ed" onclick="abrirEdicaoCampo('${item.ref}')" title="Editar">✏️</button></div>
+        ${aberto ? `<div class="gc-corpo">${prot ? `<p class="gc-nota">🔒 ${escaparHtml(prot)} Por isso não se pode esconder.</p>` : ''}${htmlEdicaoCampo(item)}</div>` : ''}</div>`;
+    }
+    function renderizarListaCampos() {
+      const box = document.getElementById('listaConfigCampos'); if (!box) return;
+      const q = normPesquisa((document.getElementById('gcPesquisa') || {}).value || '');
+      const { porGrupo, outros } = itensCampos();
+      const grupos = GRUPOS_CAMPOS.map(g => ({ ...g, itens: porGrupo[g.id] })).concat(outros.length ? [{ id: 'outros', nome: 'Outros', itens: outros }] : []);
+      const html = grupos.filter(g => g.itens.length || g.id === 'extras').map(g => {
+        const itens = q ? g.itens.filter(it => normPesquisa(it.label).includes(q)) : g.itens;
+        if (q && !itens.length) return '';
+        const ocultos = g.itens.filter(it => it.visivel === false).length;
+        const aberto = q || gruposCamposAbertos.has(g.id);
+        return `<div class="gc-grupo${aberto ? ' aberto' : ''}">
+          <button type="button" class="gc-gcab" onclick="alternarGrupoCampos('${g.id}')"><span>${escaparHtml(g.nome)}</span>
+            <small>${g.itens.length} ${g.itens.length === 1 ? 'campo' : 'campos'}${ocultos ? ` · <b>${ocultos} ${ocultos === 1 ? 'oculto' : 'ocultos'}</b>` : ''}</small><span class="gc-seta">▸</span></button>
+          ${aberto ? `<div class="gc-gcorpo">${itens.map(htmlLinhaCampo).join('') || '<p class="gc-nota">Ainda não há campos extra aqui. Crie em "Adicionar campo extra".</p>'}</div>` : ''}</div>`;
+      }).join('');
+      // A parte de cima (nota e procura) só se cria uma vez: assim o teclado não fecha enquanto se escreve
+      if (!document.getElementById('gcGrupos')) {
+        box.innerHTML = `<p class="gc-nota" style="margin-bottom:8px;">Os campos estão agrupados pelos quadros do Registo. Use o interruptor para mostrar ou esconder e ✏️ para mudar o nome. Os campos extra aparecem no grupo do sítio onde estão no Registo. ${escaparHtml(NOTA_EXTRA_DEFEITO)}</p>
+          <input type="search" id="gcPesquisa" class="gc-pesq" placeholder="🔍 Procurar campo (ex.: apólice)" oninput="renderizarListaCampos()" />
+          <div id="gcGrupos"></div>
+          <button type="button" class="btn btn-neutral btn-sm" style="width:100%; margin-top:10px;" onclick="reporTodosCamposOriginais()">↺ Repor todos os campos originais</button>`;
+      }
+      document.getElementById('gcGrupos').innerHTML = html || '<p class="gc-nota">Nenhum campo encontrado.</p>';
+    }
+    function mudarNomeCampo(origem, idx, valor) {
+      const v = String(valor || '').trim();
+      const item = origem === 'padrao' ? cfg.campos[idx] : cfg.extras[idx]; if (!item) return;
+      if (!v) { mostrarToast('O nome não pode ficar vazio.'); renderizarListaCampos(); return; }
+      editarCampoCfg(origem, idx, 'label', v); renderizarListaCampos();
+    }
+    function alternarGrupoCampos(id) { if (gruposCamposAbertos.has(id)) gruposCamposAbertos.delete(id); else gruposCamposAbertos.add(id); renderizarListaCampos(); }
+    function abrirEdicaoCampo(ref) { campoEmEdicao = campoEmEdicao === ref ? null : ref; renderizarListaCampos(); }
+    function reporCampoOriginal(idx) {
+      const c = cfg.campos[idx], orig = CAMPOS_PADRAO.find(x => x.key === c.key); if (!orig) return;
+      c.label = orig.label; c.altura = orig.altura; c.visivel = true;
+      salvarCfg(); aplicarConfigDOM(); renderizarListaCampos(); mostrarToast('Campo reposto como original.');
+    }
+    function reporTodosCamposOriginais() {
+      abrirModalConfirmar('Repor todos os campos originais', 'Os nomes, os tamanhos e a visibilidade dos campos normais voltam ao original. Os campos extra e os dados dos registos não mudam.', 'Repor', () => {
+        cfg.campos.forEach(c => { const o = CAMPOS_PADRAO.find(x => x.key === c.key); if (o) { c.label = o.label; c.altura = o.altura; c.visivel = true; } });
+        salvarCfg(); aplicarConfigDOM(); renderizarListaCampos(); mostrarToast('Campos repostos como originais.');
+      });
     }
 
     function editarCampoCfg(origem, idx, prop, val) {
@@ -26342,7 +26435,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 226;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 227;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
