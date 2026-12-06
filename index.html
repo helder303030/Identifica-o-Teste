@@ -835,6 +835,10 @@
     .marca-sp { color: #c2410c; border-color: #fb923c; }
     .dp-falta { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; margin: 6px 0 10px; }
     .dp-ponto { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 800; margin-left: 6px; vertical-align: middle; }
+    .apagar-caixa { margin: 12px 0 0; padding: 4px 10px; border: 1.5px solid #f9a8d4; border-radius: 10px; background: rgba(236,72,153,0.08); }
+    .apagar-caixa .interruptor { border: 0; margin: 0; padding: 8px 0; }
+    .apagar-caixa #linhaApagarDias { border-top: 1px dashed #f9a8d4; }
+    .apagar-caixa small { color: #9d174d; }
     .sp-caixa { margin: 12px 0 0; padding: 4px 10px; border: 1.5px solid #fb923c; border-radius: 10px; background: rgba(234,88,12,0.10); }
     .sp-caixa .interruptor { border: 0; margin: 0; padding: 8px 0; }
     .sp-caixa #linhaSp { border-top: 1px dashed #fdba74; }
@@ -3748,13 +3752,15 @@
           <select id="selSp" onchange="alterarSpMin(this.value)" style="width:auto; max-width:45%;"></select>
         </div>
       </div>
-      <label class="interruptor" id="linhaApagarMeu" style="display:none; margin:12px 0 0;">
-        <span><strong>🗑️ Apagar os meus registos antigos</strong><br><small style="color:#475569;" id="txtApagarMeu"></small></span>
-        <input type="checkbox" id="chkApagarMeu" onchange="alternarApagarMeu(this)" />
-      </label>
-      <div class="interruptor" id="linhaApagarDias" style="display:none; margin:12px 0 0;">
-        <span><strong>🗑️ Apagar registos com mais de</strong><br><small style="color:#475569;" id="txtApagarDias"></small></span>
-        <select id="selApagarDias" onchange="alterarApagarMeusDias(this)" style="width:auto; max-width:45%;"></select>
+      <div class="apagar-caixa" id="caixaApagar" style="display:none;">
+        <label class="interruptor" id="linhaApagarMeu">
+          <span><strong>🗑️ Apagar os meus registos antigos</strong><br><small id="txtApagarMeu"></small></span>
+          <input type="checkbox" id="chkApagarMeu" onchange="alternarApagarMeu(this)" />
+        </label>
+        <div class="interruptor" id="linhaApagarDias" style="display:none;">
+          <span><strong>⏳ Apagar registos com mais de</strong><br><small id="txtApagarDias"></small></span>
+          <select id="selApagarDias" onchange="alterarApagarMeusDias(this)" style="width:auto; max-width:45%;"></select>
+        </div>
       </div>
       <div id="linhasExt" style="display:none; margin:14px 0 0;"></div>
       <label class="interruptor" style="margin:12px 0 0;">
@@ -25702,7 +25708,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 198;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 199;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -25963,7 +25969,7 @@
     }
     function atualizarLinhaApagar() {
       const r = regraApagar(), on = apagarMeuLigado(r), mostrar = r.modo !== 'desligado' && r.max > 0;
-      const l1 = el('linhaApagarMeu'), l2 = el('linhaApagarDias'), chk = el('chkApagarMeu'), t1 = el('txtApagarMeu'), sel = el('selApagarDias'), t2 = el('txtApagarDias');
+      const l1 = el('caixaApagar'), l2 = el('linhaApagarDias'), chk = el('chkApagarMeu'), t1 = el('txtApagarMeu'), sel = el('selApagarDias'), t2 = el('txtApagarDias');
       if (!l1 || !l2) return;
       l1.style.display = mostrar ? '' : 'none';
       l2.style.display = mostrar && on ? '' : 'none';
