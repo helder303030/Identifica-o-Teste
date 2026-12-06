@@ -6946,7 +6946,7 @@
       try { chave = localStorage.getItem('sip_trad_chave') || ''; } catch (_) {}
       document.getElementById('conversaAviso').textContent = chave ? '' :
         'A tradução ainda não está ligada: o administrador tem de colar a chave do Google Tradutor no painel de administração. Até lá aparece só o texto do que foi dito.';
-      if (chave && !extAtivo('trad')) { document.getElementById('conversaAviso').textContent = `O Google Tradutor está desligado. ${extMotivo('trad')} Aparece só o texto do que foi dito.`; chave = ''; }
+      if (chave && !extAtivo('trad')) { document.getElementById('conversaAviso').textContent = `A tradução automática está desligada. ${extMotivo('trad')} Aparece só o texto do que foi dito.`; chave = ''; }
       if (chave && typeof traducaoNoLimite === 'function') {
         traducaoNoLimite().then(l => {
           if (l) document.getElementById('conversaAviso').textContent = msgErroTraducao(new Error(l === 'pessoal' ? 'limitepessoal' : 'limite')).replace(' O texto dito fica escrito em cima.', '') + ' A voz continua a funcionar: o que for dito aparece escrito, mas sem tradução.';
@@ -7142,7 +7142,7 @@
       try { meuLim = Number(localStorage.getItem('sip_trad_limite')) || 0; } catch (_) {}
       const msgs = {
         semchave: 'Sem tradução: a tradução ainda não está ligada (falta a chave do Google Tradutor no painel de administração). O texto dito fica escrito em cima.',
-        desligado: 'Sem tradução: o Google Tradutor está desligado (pelo administrador ou nas Definições). O texto dito fica escrito em cima.',
+        desligado: 'Sem tradução: a tradução automática está desligada (pelo administrador ou nas Definições). O texto dito fica escrito em cima.',
         semrede: 'Sem internet: não foi possível traduzir. Quando tiver rede, toque em 🔁 Tentar de novo.',
         chave: 'O Google não aceitou a chave. Avise o administrador.',
         limite: 'A tradução gratuita deste mês acabou para todos (limite geral). Volta a funcionar no dia 1 do próximo mês. O texto dito fica escrito em cima.',
@@ -9821,7 +9821,7 @@
         if (!r.ok || !sv.ok) {
           const motivos = {
             semchave: 'O preenchimento automático não está configurado (falta a chave no painel de administração).',
-            desligado: 'O administrador desligou o NIF.pt.',
+            desligado: 'O administrador desligou o preenchimento dos dados de empresas.',
             espera: `O preenchimento automático só permite 1 pesquisa por minuto para todos (faltam ${sv.segundos || 60} s).`,
             sessao: 'A sessão expirou. Feche e abra a aplicação com internet.',
             conta: 'Esta conta não tem acesso à consulta.',
@@ -25662,7 +25662,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 194;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 195;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -26625,10 +26625,11 @@
     // o NIF.pt e o Tradutor). Com o serviço ligado pelo administrador, cada utilizador pode desligar só para si.
     var CH_EXT_CFG = 'sip_ext_cfg', CH_EXT_MEU = 'sip_ext_meu';
     var SERVICOS_EXT = [
-      { k: 'nifpt', campo: 'extNifpt', ic: '🏢', nome: 'NIF.pt', desc: 'Preencher os dados da empresa pelo NIPC.' },
-      { k: 'trad', campo: 'extTrad', ic: '🌐', nome: 'Google Tradutor', desc: 'Tradução na conversa traduzida.' },
-      { k: 'morada', campo: 'extMorada', ic: '📍', nome: 'Pesquisa de moradas (OpenStreetMap)', desc: 'Morada pelo GPS e código postal automático.' },
-      { k: 'ditar', campo: 'extDitar', ic: '🎙️', nome: 'Reconhecimento de voz (Google / Apple)', desc: 'Ditar ao vivo, ditado nas notas e nos campos, voz na conversa traduzida.' }
+      // nome / desc: o que os colegas veem (sem o nome do serviço usado); admin: nome no painel do administrador
+      { k: 'nifpt', campo: 'extNifpt', ic: '🏢', nome: 'Dados de empresas', admin: 'NIF.pt', desc: 'Preencher os dados da empresa pelo NIPC.' },
+      { k: 'trad', campo: 'extTrad', ic: '🌐', nome: 'Tradução automática', admin: 'Google Tradutor', desc: 'Tradução na conversa traduzida.' },
+      { k: 'morada', campo: 'extMorada', ic: '📍', nome: 'Pesquisa de moradas', admin: 'Pesquisa de moradas (OpenStreetMap)', desc: 'Morada pelo GPS e código postal automático.' },
+      { k: 'ditar', campo: 'extDitar', ic: '🎙️', nome: 'Reconhecimento de voz', admin: 'Reconhecimento de voz (Google / Apple)', desc: 'Ditar ao vivo, ditado nas notas e nos campos, voz na conversa traduzida.' }
     ];
     function extCfgDe(cfg) { const o = {}; SERVICOS_EXT.forEach(s => { o[s.k] = !(cfg && cfg[s.campo] === false); }); return o; }
     function extCfg() { try { return JSON.parse(localStorage.getItem(CH_EXT_CFG) || 'null') || {}; } catch (_) { return {}; } }
@@ -26661,7 +26662,7 @@
     }
     function alterarExtAdmin(campo, k, ligar) {
       const s = SERVICOS_EXT.find(x => x.k === k);
-      guardarConfigGeral({ [campo]: ligar }, `${s.nome}: ${ligar ? 'ligado (cada colega pode desligar para si)' : 'desligado para todos (a chave continua guardada)'}. Cada colega recebe a regra na próxima vez que abrir a app com internet.`);
+      guardarConfigGeral({ [campo]: ligar }, `${s.admin}: ${ligar ? 'ligado (cada colega pode desligar para si)' : 'desligado para todos (a chave continua guardada)'}. Cada colega recebe a regra na próxima vez que abrir a app com internet.`);
       try { const c = extCfg(); c[k] = ligar; localStorage.setItem(CH_EXT_CFG, JSON.stringify(c)); atualizarExt(); } catch (_) {}
     }
     document.addEventListener('DOMContentLoaded', () => { try { atualizarExt(); atualizarLinhaApagar(); } catch (_) {} });
@@ -27853,7 +27854,7 @@
             <div class="admin-nome">Serviços externos</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém usa o serviço (no NIF.pt e no Tradutor o servidor também recusa). As chaves continuam guardadas: ao voltar a ligar, funciona logo. Ligado: cada colega pode desligar para si nas Definições.</div>
             ${SERVICOS_EXT.map(s => `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
-              <div><div class="admin-nome" style="font-size:.9rem;">${s.ic} ${escaparHtml(s.nome)}</div><div class="admin-sub">${escaparHtml(s.desc)}</div></div>
+              <div><div class="admin-nome" style="font-size:.9rem;">${s.ic} ${escaparHtml(s.admin)}</div><div class="admin-sub">${escaparHtml(s.desc)}</div></div>
               <input type="checkbox" ${c[s.campo] !== false ? 'checked' : ''} onchange="alterarExtAdmin('${s.campo}', '${s.k}', this.checked)" />
             </div>`).join('')}
           </div>
