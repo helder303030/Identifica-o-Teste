@@ -297,6 +297,10 @@
     .fx-cab:active { filter: brightness(0.97); }
     .fx-voltar { border: 0; background: transparent; color: var(--c); font-weight: 800; font-size: 0.88rem; padding: 0 0 8px; cursor: pointer; }
     .fx-cab-linha { display: flex; align-items: center; gap: 10px; }
+    .fx-ajuda { margin-top: 10px; background: #fff; border: 1.5px dashed var(--b); border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; color: #334155; }
+    .fx-ajuda summary { cursor: pointer; font-weight: 800; color: var(--c); }
+    .fx-ajuda ol { margin: 8px 0 6px 18px; padding: 0; } .fx-ajuda li { margin: 3px 0; }
+    .fx-ajuda p { margin: 6px 0 0; }
     .fx-cab-ic { font-size: 1.8rem; } .fx-cab-nome { font-weight: 800; color: var(--c); font-size: 1.05rem; } .fx-cab-desc { font-size: 0.75rem; color: #475569; }
     .fx-novas { display: grid; gap: 8px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
     .fx-novas button { border: 0; background: var(--c); color: #fff; font-weight: 800; border-radius: 12px; padding: 13px 8px; font-size: 0.92rem; box-shadow: 0 3px 8px var(--s); cursor: pointer; }
@@ -3633,6 +3637,7 @@
         <div class="fx-voltar">‹ Fichas</div>
         <div class="fx-cab-linha"><span class="fx-cab-ic" id="fxIc"></span><div><div class="fx-cab-nome" id="fxNome"></div><div class="fx-cab-desc" id="fxDesc"></div></div></div>
         <div id="fxNovas" class="fx-novas" onclick="event.stopPropagation()"></div>
+        <details id="fxAjuda" class="fx-ajuda" onclick="event.stopPropagation()"><summary>💡 Como fazer para sair já preenchida</summary><div id="fxAjudaTexto"></div></details>
       </div>
       <div class="card">
         <div class="card-title" id="fxTituloLista"></div>
@@ -9047,6 +9052,51 @@
         novas: [{ txt: '➕ Nova folha de suporte', fn: () => novaFolha() }] },
       cpcj: { nome: 'CPCJ', curto: 'CPCJ', ic: '🧸', desc: 'Comunicação de menor em perigo', c: '#be185d', l: '#fdf2f8', b: '#f9a8d4', s: 'rgba(236,72,153,0.2)', breve: true, novas: [] }
     };
+    // Nota "como fazer para sair já preenchida" de cada ficha (separador Fichas)
+    const FICHAS_AJUDA = {
+      rvd: { passos: [
+        'Uma vez só: preencha os <b>Dados profissionais</b> e, no cartão <b>🛡️ Violência Doméstica</b>, a matrícula e o posto do superior hierárquico (☰ Mais → Definições).',
+        'No <b>Registo</b>, escolha um <b>Título da Ocorrência</b> de Violência Doméstica.',
+        'Registe a vítima com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: nome, data de nascimento, documento, morada e contactos.',
+        'Na mesma ocorrência, associe o suspeito (<b>Associar → Pessoa</b>, Qualidade <b>Suspeito</b>): passa a ser o denunciado na ficha.',
+        'Preencha o <b>NUIPC / NPP</b>, o local, a data e a hora.',
+        'No fim do Registo aparece a <b>Ficha RVD-1L</b> já com estes dados: responda às perguntas e grave. Também pode fazê-la depois no <b>Histórico</b>, no cartão da vítima.'
+      ] },
+      lte: { passos: [
+        'Uma vez só: preencha os <b>Dados profissionais</b> (☰ Mais → Definições).',
+        'No <b>Registo</b>, registe o menor com a Qualidade <b>Suspeito</b> e a <b>data de nascimento</b> (12 aos 16 anos à data da ocorrência).',
+        'Preencha a <b>data da ocorrência</b> e o <b>NPP</b>.',
+        'No fim do Registo aparece a <b>Ficha LTE</b> já com os dados do menor: responda e grave.'
+      ] },
+      estatuto: { passos: [
+        'Uma vez só: preencha os <b>Dados profissionais</b>, incluindo o contacto da unidade (☰ Mais → Definições).',
+        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b> (num acidente de trabalho não há estatuto de vítima).',
+        'Registe a pessoa com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: identificação, morada e contactos.',
+        'Preencha o <b>NUIPC</b>, o local, a data e a hora.',
+        'Toque em <b>⚖️ Estatuto de Vítima</b>, no fim do Registo. Também pode fazê-lo depois no <b>Histórico</b> (⋮ Mais ações → Estatuto de Vítima). O comprovativo faz-se no mesmo sítio.'
+      ] },
+      act: { passos: [
+        'Uma vez só: preencha os <b>Dados profissionais</b> (☰ Mais → Definições).',
+        'No <b>Registo</b>, escolha um <b>Título da Ocorrência</b> de <b>Acidente de trabalho</b>.',
+        'Registe o sinistrado com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: identificação, morada, contactos e profissão.',
+        'Na mesma ocorrência, associe a entidade empregadora (<b>Associar → Empresa</b>): NIPC, nome e morada.',
+        'Preencha o local, a data e a hora.',
+        'Toque em <b>🏗️ Comunicação ACT</b>, no fim do Registo. Também pode fazê-la depois no <b>Histórico</b>, no cartão da pessoa.'
+      ] },
+      folha: { passos: [
+        'Uma vez só: carregue o <b>cabeçalho da esquadra</b> (imagem) nos <b>Dados profissionais</b> (☰ Mais → Definições).',
+        'Grave a ocorrência no <b>Registo</b>, com o <b>NUIPC / NPP</b>.',
+        'No <b>Histórico</b>, na ocorrência: <b>⋮ Mais ações → Nova Folha de Suporte (fotografias)</b>. A folha sai já com o NUIPC / NPP e fica ligada à ocorrência.',
+        'Junte as fotografias: cada uma fica numerada ("Fig. N").'
+      ] }
+    };
+    function htmlAjudaFicha(t) {
+      const A = FICHAS_AJUDA[t]; if (!A) return '';
+      const F = FICHAS_TIPOS[t];
+      const novas = F.novas.map(n => '"' + n.txt.replace('➕ ', '') + '"').join(' ou ');
+      return `<ol>${A.passos.map(x => `<li>${x}</li>`).join('')}</ol>`
+        + `<p>✍️ <b>Também pode preencher aqui, à parte:</b> toque em ${escaparHtml(novas)}, acima. Preenche-se do zero, sem ligação a uma ocorrência.</p>`;
+    }
     let fichaTipoAberto = null, fichaFiltro = 'todas', fichasItensAtuais = [];
     // RVD-1L e ACT feitas à parte (sem pessoa): ficam gravadas aqui, protegidas como o resto
     const IDB_CHAVE_FICHAS_SOLTAS = 'fichasSoltas';
@@ -9168,6 +9218,8 @@
       document.getElementById('fxNome').textContent = F.nome;
       document.getElementById('fxDesc').textContent = F.desc;
       document.getElementById('fxNovas').innerHTML = F.novas.map((n, i) => `<button type="button" onclick="FICHAS_TIPOS['${t}'].novas[${i}].fn()">${n.txt}</button>`).join('');
+      const aj = document.getElementById('fxAjuda');
+      if (aj) { aj.style.display = FICHAS_AJUDA[t] ? '' : 'none'; document.getElementById('fxAjudaTexto').innerHTML = htmlAjudaFicha(t); if (!manter) aj.open = false; }
       const bSem = document.getElementById('fxFiltros').querySelector('[data-f="sem"]');
       bSem.style.display = t === 'lte' ? 'none' : ''; bSem.textContent = F.semTxt || 'Sem pessoa';
       fichasItensAtuais = await itensFichaTipo(t);
@@ -25714,7 +25766,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 200;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 201;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

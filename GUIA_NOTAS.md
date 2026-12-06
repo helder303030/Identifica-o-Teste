@@ -33,6 +33,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - Ordem recomendada: Dados profissionais (uma vez) → Título da Ocorrência → local, data/hora, NUIPC/NPP → intervenientes com a qualidade certa → documentos de cada interveniente → gravar.
 - Mostrar um exemplo completo, passo a passo, com dados inventados.
 - (Fazer o levantamento campo a campo no código antes de escrever esta parte.)
+- **Já existe na app:** em 📋 Fichas, cada ficha tem "💡 Como fazer para sair já preenchida" com os passos (RVD-1L, LTE, Estatuto, ACT, Suporte fotográfico) e a indicação de que também se pode preencher à parte. Usar esses textos como base.
 
 ### Registo
 - **Título da Ocorrência e Qualidade:** obrigatórios por defeito (marcados com *). Sem eles não grava; o botão "Ir para o campo" leva lá.
