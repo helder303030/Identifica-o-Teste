@@ -313,6 +313,7 @@
     .fx-filtros button.ativo { background: var(--c, #1d4ed8); color: #fff; }
     .fx-dia { font-size: 0.7rem; font-weight: 800; color: #64748b; margin: 12px 0 2px; text-transform: uppercase; }
     .fx-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-top: 1px solid #e2e8f0; cursor: pointer; }
+    .notas-pesquisa { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; box-sizing: border-box; }
     .fx-acoes { display: flex; gap: 4px; flex: 0 0 auto; }
     .fx-acoes button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.95rem; padding: 0; }
     .ver-paginas img { display: block; width: 100%; margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
@@ -3671,6 +3672,7 @@
       <div class="collapse-body">
         <div class="admin-sub" style="margin-bottom:10px;">Uma folha de texto com formatação, fotografias e ditado por voz. Pode associar a uma ocorrência, partilhar ou gerar PDF. Fica guardada só neste telemóvel, protegida.</div>
         <button type="button" class="btn btn-primary" onclick="novaNota()">➕ Nova nota</button>
+        <input type="search" id="notasPesquisa" class="notas-pesquisa" placeholder="🔍 Pesquisar nas notas…" oninput="renderizarNotasLista()" style="display:none;" />
         <div id="listaNotas" style="margin-top:12px;"></div>
       </div>
     </div>
@@ -7914,7 +7916,8 @@
     const CAB_DESTINOS = [
       { k: 'comprovativo', nome: 'Comprovativo do estatuto de vítima', padrao: true },
       { k: 'folha', nome: 'Folha de suporte fotográfico', padrao: true },
-      { k: 'notas', nome: 'Notas (PDF)', padrao: false }
+      { k: 'notas', nome: 'Notas (PDF)', padrao: false },
+      { k: 'lte', nome: 'Ficha LTE', padrao: true }
     ];
     function cabDestinoLigado(k) {
       const o = ((cfg && cfg.dadosProf) || {}).cabOnde || {};
@@ -14434,8 +14437,17 @@
       if (cofreAtivo() && !cofreAberto()) { box.innerHTML = '<div class="admin-sub">Abra os registos para ver as notas.</div>'; return; }
       await carregarNotas();
       renderizarEstatutosLista();
+      const pq = document.getElementById('notasPesquisa');
+      if (pq) pq.style.display = notas.length ? '' : 'none';
       if (!notas.length) { box.innerHTML = '<div class="admin-sub">Ainda não tem notas.</div>'; return; }
-      box.innerHTML = notas.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(n => {
+      const q = semAcentosCt(((pq && pq.value) || '').trim().toLowerCase());
+      const lista = !q ? notas : notas.filter(n => {
+        const quando = new Date(n.atualizadoEm || n.criadoEm).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
+        const txt = [n.titulo, textoSimplesNota(n.html), n.ocorrencia && (n.ocorrencia.titulo || ''), n.ocorrencia && (n.ocorrencia.desc || ''), quando].join(' ');
+        return q.split(/\s+/).every(p => semAcentosCt(txt.toLowerCase()).includes(p));
+      });
+      if (!lista.length) { box.innerHTML = '<div class="admin-sub">Nenhuma nota encontrada.</div>'; return; }
+      box.innerHTML = lista.slice().sort((a, b) => (b.atualizadoEm || 0) - (a.atualizadoEm || 0)).map(n => {
         const nFotos = (String(n.html).match(/<figure/g) || []).length;
         const resumo = textoSimplesNota(n.html).slice(0, 90);
         return `
@@ -19213,7 +19225,8 @@
     }
     function htmlModeloFicha(bl) {
       const dp = cfg.dadosProf || {};
-      return `<div class="ver-doc">${dp.cabecalhoImg ? `<img class="ver-doc-cab" src="${dp.cabecalhoImg}" alt="" />` : ''}${bl.map(b => {
+      const cab = cabecalhoEm('lte');
+      return `<div class="ver-doc">${cab ? `<img class="ver-doc-cab" src="${cab}" alt="" />` : ''}${bl.map(b => {
         if (b.t === 'titulo') return `<h2 class="ver-doc-titulo">${escaparHtml(b.txt)}</h2>`;
         if (b.t === 'campo') return `<div class="ver-doc-campo"><b>${escaparHtml(b.k)}:</b> ${escaparHtml(b.v)}</div>`;
         if (b.t === 'risco') return `<div class="ver-doc-risco" style="color:${b.cor}; border-color:${b.cor};">${escaparHtml(b.txt)}</div>`;
@@ -19229,13 +19242,13 @@
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const W = 210, M = 18, LARG = W - 2 * M, BAIXO = 281;
       let y = 14;
-      const dp = cfg.dadosProf || {};
-      if (dp.cabecalhoImg) {
+      const cab = cabecalhoEm('lte');
+      if (cab) {
         try {
-          const ci = await imagemDe(dp.cabecalhoImg);
+          const ci = await imagemDe(cab);
           let w = LARG, h = w * ci.naturalHeight / ci.naturalWidth;
           if (h > 38) { h = 38; w = h * ci.naturalWidth / ci.naturalHeight; }
-          doc.addImage(dp.cabecalhoImg, 'JPEG', M + (LARG - w) / 2, y, w, h);
+          doc.addImage(cab, 'JPEG', M + (LARG - w) / 2, y, w, h);
           y += h + 6;
         } catch (_) {}
       } else y = 20;
@@ -25979,7 +25992,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 204;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 205;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

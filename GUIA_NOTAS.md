@@ -25,7 +25,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Onde:** ☰ Mais → Definições → 🪪 Dados profissionais.
 - **Essenciais:** Instituição, Posto / Categoria, Nome, Matrícula, Local / Subunidade. Sem eles, os documentos saem com espaços em branco.
 - **Também ajudam:** Comando, Destacamento / Divisão, Contacto da unidade, Cabeçalho da unidade de serviço (imagem). Na PSP: Letras do NUIPC.
-- **Onde aparece o cabeçalho:** por baixo da imagem, caixas para escolher os documentos: Comprovativo do estatuto de vítima (ligado por defeito), Folha de suporte fotográfico (ligado), Notas em PDF (desligado). Novos documentos entram na lista (CAB_DESTINOS). A ficha LTE impressa continua sempre com o cabeçalho.
+- **Onde aparece o cabeçalho:** por baixo da imagem, caixas para escolher os documentos: Comprovativo do estatuto de vítima (ligado por defeito), Folha de suporte fotográfico (ligado), Notas em PDF (desligado), Ficha LTE (ligado). Novos documentos entram na lista (CAB_DESTINOS).
 - **Cartão de assinatura pessoal (imagem):** logo abaixo do cabeçalho. Aparece no fim dos documentos escolhidos em "Onde aparece a assinatura" (para já só Notas em PDF, ligado por defeito; lista ASS_DESTINOS).
 - **Sugestão (sem aviso):** matrícula e posto do superior hierárquico que acompanha a VD (cartão 🛡️ Violência Doméstica), usados na ficha RVD-1L.
 - **Aviso:** se faltar algum essencial, a app avisa ao abrir (no máximo uma vez por semana), com o botão "✏️ Preencher agora". No cartão aparece um "!" vermelho e a lista do que falta, e o cartão pisca a azul (só fechado) até estarem preenchidos.
@@ -36,6 +36,9 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - Mostrar um exemplo completo, passo a passo, com dados inventados.
 - (Fazer o levantamento campo a campo no código antes de escrever esta parte.)
 - **Já existe na app:** em 📋 Fichas, cada ficha tem "💡 Como fazer para sair já preenchida" com os passos (RVD-1L, LTE, Estatuto, ACT, Suporte fotográfico) e a indicação de que também se pode preencher à parte. Usar esses textos como base.
+
+### Notas
+- Separador 📝 Notas: "🔍 Pesquisar nas notas…" procura no título, no texto, na ocorrência associada e na data (sem ligar a acentos).
 
 ### Fichas: ver os documentos feitos
 - Em 📋 Fichas → escolher a ficha → lista das gravadas. Cada uma tem 👁️ (ver) e ✏️ (editar).
