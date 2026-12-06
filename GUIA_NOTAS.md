@@ -92,7 +92,7 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Página Início** (só no aspeto Novo): saudação e data; avisos (dados profissionais em falta, modo só preencher); botão grande **Novo registo** (ou **Continuar o registo** se houver um a meio); atalhos para Fichas, Nova nota, Folha de fotos e Receber de outro utilizador; lista "Por acabar" e "Últimos registos" (toque para abrir no Histórico).
 - Cada separador tem a sua cor (Início azul-escuro, Registo azul, Meios vermelho, Fichas verde-água, Notas âmbar, Histórico violeta, Mais cinzento).
 - **Definições** (só no aspeto Novo): os quadros aparecem numa lista agrupada (Conta, Documentos, Registo, Dados), cada um com ícone de cor, título curto e uma linha a explicar o que tem. O conteúdo de cada quadro é o mesmo.
-- **Registo** (só no aspeto Novo): cada quadro tem um número de passo (1, 2, 3…) no canto. Os quadros que não aparecem (por exemplo os de animal quando é uma pessoa) não contam, por isso a numeração é sempre seguida.
+- **Registo** (só no aspeto Novo): cada quadro tem um número de passo (1, 2, 3…) no canto. Os quadros que não aparecem (por exemplo os de animal quando é uma pessoa) não contam, por isso a numeração é sempre seguida. O número tem cor: **azul** = quadro ainda vazio; **verde ✓** = com dados e nada obrigatório em falta; **vermelho !** = começado mas falta algo obrigatório nesse quadro.
 
 ### Definições (cartões com botão Gravar)
 - Cabeçalho, Dados profissionais, Violência doméstica, Local da ocorrência por defeito: grava sozinho, mas tem "💾 Gravar" (fica verde "Gravar alterações" quando há mudanças); ao gravar, o cartão fecha.

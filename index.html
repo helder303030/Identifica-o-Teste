@@ -101,6 +101,8 @@
     html.aspeto-novo #panelRegisto > .card { position: relative; margin-top: 18px; }
     html.aspeto-novo #panelRegisto > .card::before { counter-increment: passo; content: counter(passo); position: absolute; top: -11px; left: 14px; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box;
       border-radius: 11px; background: #1d4ed8; color: #fff; font-size: 0.75rem; font-weight: 800; line-height: 18px; text-align: center; border: 2px solid var(--bg, #f1f5f9); z-index: 1; }
+    html.aspeto-novo #panelRegisto > .card.passo-ok::before { content: counter(passo) " ✓"; background: #16a34a; padding: 0 7px; }
+    html.aspeto-novo #panelRegisto > .card.passo-falta::before { content: counter(passo) " !"; background: #dc2626; padding: 0 7px; }
     /* Barra: cada separador com a sua cor; letra maior e mais fácil de tocar */
     html.aspeto-novo .nav-tabs { grid-template-columns: repeat(7, 1fr); gap: 2px; }
     html.aspeto-novo .nav-btn { font-size: 0.7rem; padding: 6px 0 5px; min-height: 56px; }
@@ -20138,6 +20140,21 @@
       const tit = painel.querySelector('.sec-titulo');
       if (tit && quadroTemDados(tit)) algum = true; // a Detenção não conta
       const t = painel.querySelector('.btn-limpar-tudo'); if (t) t.classList.toggle('tem-lixo', algum);
+      try { atualizarPassosNovo(); } catch (_) {}
+    }
+    // Aspeto Novo: o número de cada quadro do Registo mostra o estado (vazio / falta obrigatório / completo)
+    function atualizarPassosNovo() {
+      const painel = document.getElementById('panelRegisto');
+      if (!painel || aspetoAtual() !== 'novo') return;
+      painel.querySelectorAll(':scope > .card').forEach(card => {
+        let ok = false, falta = false;
+        if (card.offsetParent !== null) {
+          const tem = quadroTemDados(card);
+          falta = tem && [...card.querySelectorAll('.req-state.is-empty')].some(e => e.offsetParent && !e.disabled);
+          ok = tem && !falta;
+        }
+        card.classList.toggle('passo-ok', ok); card.classList.toggle('passo-falta', falta);
+      });
     }
     let temporizadorCaixotes = null;
     function agendarCaixotes() { clearTimeout(temporizadorCaixotes); temporizadorCaixotes = setTimeout(atualizarCaixotes, 250); }
@@ -26163,7 +26180,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 218;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 219;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
