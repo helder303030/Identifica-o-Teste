@@ -63,7 +63,7 @@
     /* Modo noturno no aspeto Novo: fundo sem "emendas" e os botões fortes mantêm as cores verdadeiras (o Clássico fica igual) */
     html.modo-noturno.aspeto-novo { background: #f1f5f9; filter: invert(0.94) hue-rotate(180deg) contrast(0.96); }
     html.modo-noturno.aspeto-novo :is(.btn-primary, .btn-accent, .btn-purple, .btn-teal, .btn-gps, .btn-success, .btn-danger, .btn-warning, .btn-neutral,
-      .btn-falta, .btn-est-falta, .btn-form, .btn-audio, .ini-novo, .nav-bd, .pa-badge, .hn-oc-cab, .act-btn-share, .ini-pc-cont, .vo-cab):not(.conta-botoes .btn) { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
+      .btn-falta, .btn-est-falta, .btn-form, .btn-audio, .ini-novo, .nav-bd, .pa-badge, .hn-oc-cab, .act-btn-share, .ini-pc-cont, .vo-cab, .ini-hero, .cor-bola, .pc2-ir, .pc2-acoes .c, .pc2-eli-n):not(.conta-botoes .btn) { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
     html.modo-noturno.aspeto-novo #panelRegisto > .card::before { filter: invert(1) hue-rotate(180deg) brightness(0.92); }
     html.modo-noturno.aspeto-novo .card, html.modo-noturno.aspeto-novo .topbar, html.modo-noturno.aspeto-novo .nav-tabs,
     html.modo-noturno.aspeto-novo .ini-atalho { box-shadow: none; }
@@ -183,6 +183,103 @@
     .ini-item small { display: block; font-size: 0.82rem; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ini-item .seta { color: #94a3b8; font-size: 1.3rem; }
     .ini-vazio { color: #64748b; font-size: 0.9rem; padding: 14px 0; text-align: center; }
+    /* v268: cor da app (só Novo; guardada neste telemóvel) */
+    html.aspeto-novo { --tm1: #0f172a; --tm2: #1e3a8a; --tm3: #2563eb; --tm-acc: #1d4ed8; --tm-clara: #dbeafe; --tm-ouro: #ffffff; }
+    html.aspeto-novo .ini-novo { background: linear-gradient(135deg, var(--tm2), var(--tm3)); box-shadow: 0 8px 20px color-mix(in srgb, var(--tm2) 35%, transparent); }
+    html.aspeto-novo .ini-sec button { color: var(--tm-acc); }
+    html.aspeto-novo #btnTabInicio { --cor: var(--tm-acc); --clara: var(--tm-clara); }
+    /* v268: Início — caixa do turno */
+    .ini-hero { position: relative; border-radius: 22px; padding: 16px 16px 14px; margin: 2px 0 12px; color: #fff; overflow: hidden;
+      background: linear-gradient(135deg, var(--tm1, #0f172a), var(--tm2, #1e3a8a) 55%, var(--tm3, #2563eb)); box-shadow: 0 10px 24px color-mix(in srgb, var(--tm2, #1e3a8a) 30%, transparent); }
+    .ini-hero::after { content: ""; position: absolute; right: -40px; top: -50px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,0.07); pointer-events: none; }
+    .ini-hero .h-ola { font-size: 1.32rem; font-weight: 800; line-height: 1.2; }
+    .ini-hero .h-data { font-size: 0.86rem; opacity: 0.85; margin-top: 2px; }
+    .ini-hero .h-est { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.07em; background: rgba(255,255,255,0.16); border-radius: 999px; padding: 4px 10px; }
+    .ini-hero .h-est .bola { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74,222,128,0.7); animation: hBola 1.8s infinite; }
+    .ini-hero .h-est.prox .bola { background: #fbbf24; animation: none; } .ini-hero .h-est.folga .bola { background: #93c5fd; animation: none; }
+    @keyframes hBola { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.7); } 70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+    .ini-hero .h-turno { font-size: 1.15rem; font-weight: 800; margin-top: 8px; color: var(--tm-ouro, #fff); }
+    .ini-hero .h-turno small { display: block; font-size: 0.84rem; font-weight: 600; color: #fff; opacity: 0.88; margin-top: 2px; }
+    .ini-hero .h-barra { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.22); margin-top: 10px; overflow: hidden; }
+    .ini-hero .h-barra i { display: block; height: 100%; border-radius: 999px; background: var(--tm-ouro, #fff); }
+    .ini-hero .h-falta { display: flex; justify-content: space-between; font-size: 0.78rem; opacity: 0.88; margin-top: 4px; }
+    .ini-hero .h-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font: inherit; font-size: 0.82rem; font-weight: 700; color: #fff; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+    .ini-hero .h-chip .ed { opacity: 0.7; font-size: 0.75rem; }
+    .ini-hero .h-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; position: relative; z-index: 1; }
+    .ini-hero .h-stats > div { background: rgba(255,255,255,0.13); border-radius: 14px; padding: 8px 6px; text-align: center; }
+    .ini-hero .h-stats b { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+    .ini-hero .h-stats small { display: block; font-size: 0.7rem; opacity: 0.9; margin-top: 2px; }
+    .ini-hero .h-stats > div.dest { background: #fbbf24; color: #422006; }
+    .ini-hero .h-escala { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; font: inherit; font-size: 0.9rem; font-weight: 800; color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); border-radius: 14px; padding: 10px; cursor: pointer; position: relative; z-index: 1; }
+    /* v268: Para completar (cartão amarelo) */
+    .ini-pc2 { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 18px; padding: 12px; margin: 0 0 12px; }
+    .ini-pc2 .pc2-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; font-weight: 800; color: #78350f; }
+    .ini-pc2 .pc2-cab button { font: inherit; font-size: 0.8rem; font-weight: 700; color: #92400e; background: #fff; border: 1px solid #fcd34d; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+    .pc2-row { background: #fff; border: 1px solid #fde68a; border-radius: 14px; margin-bottom: 6px; }
+    .pc2-row.aberta { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+    .pc2-row.marc { border-color: #dc2626; background: #fef2f2; }
+    .pc2-lin { display: flex; align-items: center; gap: 10px; padding: 10px; cursor: pointer; }
+    .pc2-lin .ic { font-size: 1.25rem; flex: 0 0 auto; }
+    .pc2-lin .tx { flex: 1; min-width: 0; }
+    .pc2-lin .tx b { display: block; color: #0f172a; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pc2-lin .tx small { display: block; color: #64748b; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pc2-lin .tx .ini-lig { white-space: normal; }
+    .pc2-ir { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #f59e0b; color: #fff; font-size: 1.45rem; font-weight: 800; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 3px 2px; }
+    .pc2-chk { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px; border: 2px solid #94a3b8; background: #fff; color: #fff; font-weight: 900; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+    .pc2-row.marc .pc2-chk { background: #dc2626; border-color: #dc2626; }
+    .pc2-acoes { display: flex; gap: 6px; padding: 0 10px 10px; flex-wrap: wrap; }
+    .pc2-acoes button { flex: 1; font: inherit; font-size: 0.85rem; font-weight: 700; border-radius: 10px; padding: 9px 8px; cursor: pointer; white-space: nowrap; }
+    .pc2-acoes .d { background: #fffbeb; color: #92400e; border: 1.5px solid #f59e0b; }
+    .pc2-acoes .e { background: #fef2f2; color: #b91c1c; border: 1.5px solid #fca5a5; flex: 0 0 auto; }
+    .pc2-acoes .c { background: #f59e0b; color: #fff; border: 0; }
+    .pc2-mais { background: none; border: 0; color: #92400e; font: inherit; font-weight: 700; font-size: 0.85rem; padding: 4px 2px; cursor: pointer; }
+    .pc2-eli-n { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 800; font-size: 0.92rem; color: #fff; background: #dc2626; border: 0; border-radius: 12px; padding: 11px; cursor: pointer; }
+    .pc2-eli-n:disabled { opacity: 0.4; }
+    /* v268: ícones redondos */
+    .ini-ics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0 2px; }
+    .ini-ics button { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; font: inherit; font-size: 0.76rem; font-weight: 700; color: #334155; cursor: pointer; padding: 4px 0; }
+    .ini-ics .rd { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--clara); color: var(--cor); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+    .ini-ics .rd svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    /* v268: últimos registos com barra de cor */
+    .ini-u { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 1px solid #e2e8f0; border-left: 5px solid var(--b, #16a34a); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font: inherit; cursor: pointer; }
+    .ini-u .tx { flex: 1; min-width: 0; } .ini-u b { display: block; font-size: 0.95rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ini-u small { display: block; font-size: 0.8rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .ini-u .hr { font-size: 0.8rem; font-weight: 700; color: #475569; white-space: nowrap; }
+    /* v268: escolher a cor */
+    .cor-grelha { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px; margin: 6px 0 4px; }
+    .cor-op { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; font: inherit; font-size: 0.72rem; font-weight: 600; color: #334155; cursor: pointer; text-align: center; line-height: 1.15; }
+    .cor-bola { width: 50px; height: 50px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; }
+    .cor-op.sel .cor-bola { box-shadow: 0 0 0 3px #0f172a; }
+    .cor-prev { border: 1px solid #e2e8f0; border-radius: 18px; padding: 10px; background: #f1f5f9; margin: 4px 0 12px; }
+    .cor-prev .ini-hero { margin: 0 0 8px; padding: 12px; }
+    .cor-prev .ini-novo { padding: 12px; font-size: 1rem; margin: 0 0 8px; }
+    .cor-prev .cp-nav { display: flex; justify-content: space-around; background: #fff; border-radius: 12px; padding: 6px; font-size: 0.7rem; color: #64748b; font-weight: 600; }
+    .cor-prev .cp-nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .cor-prev .cp-nav i { display: block; width: 34px; height: 8px; border-radius: 999px; background: #e2e8f0; }
+    .cor-prev .cp-nav .on { color: var(--tm-acc); } .cor-prev .cp-nav .on i { background: var(--tm-acc); }
+    .cor-prev .cp-ver { text-align: right; font-size: 0.8rem; font-weight: 700; color: var(--tm-acc); margin: 0 4px 8px; }
+    /* v268: escala */
+    .esc-lin { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .esc-lin .nm { flex: 0 0 72px; font-weight: 800; color: #0f172a; text-align: center; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 4px; min-width: 0; font: inherit; font-weight: 800; }
+    .esc-lin select { flex: 1; min-width: 0; }
+    .esc-lin .x { flex: 0 0 auto; background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+    .esc-ex { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; color: #475569; line-height: 1.45; margin: 6px 0 12px; }
+    .esc-ok { background: #ecfdf5; border: 1px solid #86efac; color: #14532d; border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; margin: 10px 0; line-height: 1.45; }
+    .esc-rot { font-size: 0.82rem; font-weight: 700; color: #334155; margin: 12px 0 6px; display: block; }
+    .esc-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .esc-nav button { font: inherit; font-weight: 700; font-size: 0.85rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 8px 4px; cursor: pointer; }
+    .esc-nav button.on { background: var(--tm-acc, #1d4ed8); color: #fff; border-color: transparent; }
+    .esc-g { display: flex; align-items: center; gap: 10px; border: 1px solid #e2e8f0; border-left: 5px solid #94a3b8; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; background: #fff; }
+    .esc-g.serv { border-left-color: #16a34a; } .esc-g.meu { box-shadow: 0 0 0 2px var(--tm-acc, #1d4ed8); }
+    .esc-g .gn { width: 38px; height: 38px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0f172a; flex: 0 0 auto; font-size: 0.9rem; }
+    .esc-g.serv .gn { background: #dcfce7; color: #14532d; }
+    .esc-g .tx { flex: 1; min-width: 0; } .esc-g b { display: block; font-size: 0.95rem; color: #0f172a; } .esc-g small { color: #64748b; font-size: 0.8rem; }
+    .esc-tab { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
+    .esc-tab th, .esc-tab td { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: center; white-space: nowrap; }
+    .esc-tab th { color: #475569; font-weight: 700; } .esc-tab td:first-child, .esc-tab th:first-child { text-align: left; }
+    .esc-tab tr.hoje td { background: #eff6ff; font-weight: 700; }
+    .esc-tab .s { color: #15803d; font-weight: 700; } .esc-tab .f { color: #94a3b8; }
+    .esc-tab .t { color: #b45309; font-weight: 700; }
 
     :root {
       --bg: #e2e8f0;
@@ -2844,6 +2941,8 @@
     <symbol id="ic-listas" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
     <symbol id="ic-campos" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
     <symbol id="ic-copia" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="ic-tel" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="ic-escala" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></symbol>
     <symbol id="ic-cpcj" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
   </svg>
   <div class="nav-tabs" role="tablist">
@@ -4301,6 +4400,10 @@
         <span><strong>🏠 Primeiro ecrã ao abrir a app</strong><br><small style="color:#475569;">Início: página com o resumo (novo registo, por acabar, últimos registos). Registo: abre logo o formulário do registo.</small></span>
         <select id="selAbrirEm" onchange="alterarAbrirEm(this.value)" style="width:auto; max-width:45%;"><option value="inicio">Início</option><option value="registo">Registo</option></select>
       </div>
+      <div class="interruptor so-novo" id="linhaCorApp" style="margin:12px 0 0;">
+        <span><strong>🎨 Cor da app</strong><br><small style="color:#475569;">Cor da caixa do turno, do botão Novo registo e do separador Início. Fica guardada neste telemóvel.</small></span>
+        <button type="button" class="btn btn-neutral" id="btnCorApp" onclick="abrirCorApp()" style="width:auto; max-width:45%; padding:8px 12px; display:flex; align-items:center; gap:8px;"><span id="corAppBola" class="cor-bola" style="width:22px; height:22px; border-width:2px;"></span><span id="corAppNome">Azul</span></button>
+      </div>
       <div class="sp-caixa" id="caixaSp" style="display:none;">
         <label class="interruptor" id="linhaSpLigar">
           <span><strong>📝 Modo só preencher</strong><br><small id="txtSpLigar"></small></span>
@@ -4349,6 +4452,16 @@
         <button type="button" class="btn btn-teal" onclick="mostrarNovidades(true)">🎉 Novidades desta versão</button>
       </div>
       </div>
+    </div>
+
+    <!-- Escala e turnos (só Novo: alimenta a caixa do turno no Início) -->
+    <div class="so-novo def-grupo">Serviço</div>
+    <div class="card collapsible-card so-novo" id="boxEscala">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxEscala'); renderizarCfgEscala()">
+        <span class="def-ic" style="--cor:#0f766e;--clara:#ccfbf1"><svg><use href="#ic-escala"/></svg></span><div class="card-title" style="margin:0;"><span class="def-t">Escala e turnos<small id="escalaResumo">Por definir</small></span></div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body"><div id="escalaCfgCorpo"></div></div>
     </div>
 
     <!-- Caixas do cabeçalho (recolhido por defeito) -->
@@ -5521,6 +5634,28 @@
         </div>
       </div>
       <button type="button" class="btn btn-neutral" style="width:100%; margin-top:10px;" onclick="document.getElementById('modalTradNota').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- COR DA APP (aspeto Novo) -->
+  <div id="modalCorApp" class="modal-bg" style="z-index:7000;">
+    <div class="modal-card" style="border-color:#cbd5e1;">
+      <h3 style="margin:0 0 4px 0; color:#0f172a;">🎨 Cor da app</h3>
+      <div id="corAppCorpo"></div>
+    </div>
+  </div>
+  <!-- ESCALA (ver quem está de serviço) -->
+  <div id="modalEscala" class="modal-bg" style="z-index:7000;">
+    <div class="modal-card" style="border-color:#cbd5e1; max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;"><h3 style="margin:0; color:#0f172a;">📅 Escala</h3><button type="button" class="btn btn-neutral" style="width:auto; padding:6px 12px;" onclick="escFechar('modalEscala')">Fechar</button></div>
+      <div id="escalaVerCorpo"></div>
+    </div>
+  </div>
+  <!-- TROCA / SERVIÇO EXTRA NUM DIA -->
+  <div id="modalTroca" class="modal-bg" style="z-index:7100;">
+    <div class="modal-card" style="border-color:#cbd5e1;">
+      <h3 style="margin:0 0 6px 0; color:#0f172a;">🔁 Troquei / serviço extra</h3>
+      <div id="trocaCorpo"></div>
     </div>
   </div>
 
@@ -8791,6 +8926,9 @@
       { p: 'O ASF preenche a apólice sozinho?', r: 'Sim. No quadro da Viatura toque em <b>ASF</b> (copia a matrícula e abre o site). Copie lá o número da apólice e volte à app: fica preenchida e aparece "✅ Apólice … preenchida". Os zeros à esquerda saem sozinhos. No iPhone pode ter de colar à mão.' },
       { p: 'Não vejo uma opção que o administrador ligou.', r: 'As regras do administrador chegam quando abre a app <b>com internet</b>. Feche e volte a abrir a app.' },
       { p: 'A app voltou a pedir para aceitar os Termos.', r: 'Saiu uma versão nova dos Termos. Leia e aceite. Pode relê-los em ☰ Mais → ⚖️ Termos e avisos legais.' },
+      { p: 'Página Início: caixa do turno e escala (aspeto Novo)', r: 'Em <b>Definições → Serviço → Escala e turnos</b> escolha o tipo (turnos de 8 horas 6/4, turnos de 12 horas ou segunda a sexta), o nome dos grupos (letras, números ou nomes), uma <b>data de referência</b> e o que cada grupo faz nesse dia, e o seu grupo. O Início passa a mostrar se está <b>em serviço</b> (com o tempo que falta), o <b>próximo turno</b> ou se está <b>de folga</b>. Tocar na etiqueta (ex.: «Hoje estou de folga») permite marcar uma <b>troca ou serviço extra</b> só para esse dia. «📅 Ver escala» mostra quem está de serviço em cada dia e a tabela dos dias seguintes (e anteriores). Fica só neste telemóvel.' },
+      { p: 'Como apago vários «Para completar» de uma vez?', r: 'No Início, no cartão amarelo <b>📝 Para completar</b>: a seta <b>›</b> continua logo o registo; tocar no resto da linha mostra <b>🗑️ Eliminar</b> e <b>Continuar</b> (e Desassociar, quando se aplica). Para apagar vários: <b>Selecionar</b>, marque os que quer e toque em <b>🗑️ Eliminar (n)</b>.' },
+      { p: 'Posso mudar a cor da app?', r: 'Sim, no aspeto Novo: <b>Definições → A minha conta → 🎨 Cor da app</b>. Toque numa das 12 cores para ver a pré-visualização e depois em <b>Usar esta cor</b>. Muda a caixa do turno, o botão Novo registo e o separador Início; as cores com significado (avisos, Histórico, apagar) ficam iguais. Fica guardada neste telemóvel.' },
       { p: 'Como funciona o Histórico (aspeto Novo)?', r: 'As ocorrências têm a <b>barra azul</b> e os registos individuais a <b>barra verde</b>, numa linha do tempo com a hora à esquerda. Em cima há filtros: Todos, Ocorrências, Individuais e <b>⚠️ Pendentes</b> (fichas por preencher, intervenientes por acabar ou alterações por gravar). <b>Toque na barra</b> para ver ➕ Interveniente, 📄 Doc, 🔗 Partilhar e ⋮; <b>toque num interveniente</b> para ver os detalhes e 👁️ Ver, 📄 Doc e 🔗 Partilhar. O ⋮ à frente de cada pessoa tem Editar, Associar, Fichas, Notas, Estatuto e Apagar. O quadrado <b>📋 Ver tudo</b> abre a ocorrência inteira e o ✏️ muda os dados da ocorrência.' },
       { p: 'Como está organizado o Arquivo (caixas)?', r: 'O Arquivo tem <b>caixas</b>: <b>✉️ Emails</b> (as pastas de emails), <b>📄 Documentos</b>, <b>📝 Modelos, formulários e notificações</b> e <b>🗂️ Ocorrências</b>. Pode criar mais em <b>➕ Nova caixa</b> (nome e ícone). Dentro de cada caixa há pastas; uma pasta pode mudar de caixa no botão ↔️. A caixa <b>Ocorrências</b> não guarda cópias: mostra os registos do Histórico arrumados por título e por mês, e quando um registo é apagado no Histórico sai também daí. A barra de pesquisa procura nos documentos do Arquivo e nas ocorrências, com os resultados separados.' },
       { p: 'Como guardo um email no Arquivo?', r: '☰ Mais → <b>🗄️ Arquivo</b>. Para emails de texto: no email Selecionar tudo → Copiar e aqui <b>📋 Colar texto / email</b>: o assunto passa a título e a pasta é sugerida pelo assunto (pode mudar). Para PDF: no email Imprimir → Guardar como PDF e aqui <b>📥 Importar ficheiro</b>. O botão "💡 Como guardar um email em PDF" explica passo a passo.' },
@@ -28593,7 +28731,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 267;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 268;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -29491,69 +29629,431 @@
       inicioIrRegisto();
       try { avaliarCoresObrigatorios(); } catch (_) {}
     }
+    function escFechar(id) { const m = document.getElementById(id); if (m) m.classList.remove('open'); }
+    // ---- Cor da app (só aspeto Novo; guardada neste telemóvel). Não mexe nas cores com significado (avisos, Histórico, apagar) ----
+    const CORES_APP = [
+      { id: 'azul', n: 'Azul (atual)', c: ['#0f172a', '#1e3a8a', '#2563eb'], acc: '#1d4ed8', cl: '#dbeafe' },
+      { id: 'marinho', n: 'Azul-marinho', c: ['#020617', '#0c1e4a', '#1e3a8a'], acc: '#1e3a8a', cl: '#e0e7ff' },
+      { id: 'petroleo', n: 'Verde-petróleo', c: ['#042f2e', '#115e59', '#14b8a6'], acc: '#0f766e', cl: '#ccfbf1' },
+      { id: 'floresta', n: 'Verde-floresta', c: ['#052e16', '#166534', '#22c55e'], acc: '#15803d', cl: '#dcfce7' },
+      { id: 'roxo', n: 'Roxo / índigo', c: ['#1e1b4b', '#4338ca', '#8b5cf6'], acc: '#6d28d9', cl: '#ede9fe' },
+      { id: 'bordeaux', n: 'Bordeaux', c: ['#2a0a12', '#881337', '#e11d48'], acc: '#be123c', cl: '#ffe4e6' },
+      { id: 'rosa', n: 'Rosa-framboesa', c: ['#500724', '#be185d', '#f472b6'], acc: '#be185d', cl: '#fce7f3' },
+      { id: 'sol', n: 'Pôr do sol', c: ['#431407', '#c2410c', '#f59e0b'], acc: '#c2410c', cl: '#ffedd5' },
+      { id: 'cafe', n: 'Castanho-café', c: ['#1c1917', '#78350f', '#b45309'], acc: '#92400e', cl: '#fef3c7' },
+      { id: 'grafite', n: 'Cinzento-grafite', c: ['#0f172a', '#334155', '#64748b'], acc: '#334155', cl: '#e2e8f0' },
+      { id: 'ciano', n: 'Ciano', c: ['#083344', '#0e7490', '#22d3ee'], acc: '#0e7490', cl: '#cffafe' },
+      { id: 'ouro', n: 'Noite e dourado', c: ['#0b1220', '#1e293b', '#475569'], acc: '#1e293b', cl: '#fef3c7', ouro: '#fbbf24' }
+    ];
+    const VARS_COR = ['--tm1', '--tm2', '--tm3', '--tm-acc', '--tm-clara', '--tm-ouro'];
+    function corAppAtual() { const id = prefNovo('sip_cor_app', 'azul'); return CORES_APP.find(c => c.id === id) || CORES_APP[0]; }
+    function valoresCor(c) { return [c.c[0], c.c[1], c.c[2], c.acc, c.cl, c.ouro || '#ffffff']; }
+    function estiloCor(c) { const v = valoresCor(c); return VARS_COR.map((k, i) => `${k}:${v[i]}`).join(';'); }
+    const gradCor = c => `linear-gradient(135deg, ${c.c[0]}, ${c.c[1]} 55%, ${c.c[2]})`;
+    function aplicarCorApp() {
+      const c = corAppAtual(), st = document.documentElement.style, v = valoresCor(c);
+      VARS_COR.forEach((k, i) => { if (c.id === 'azul') st.removeProperty(k); else st.setProperty(k, v[i]); });
+      const b = el('corAppBola'), n = el('corAppNome');
+      if (b) b.style.background = gradCor(c);
+      if (n) n.textContent = c.n.replace(' (atual)', '');
+    }
+    let corPrevId = null;
+    function abrirCorApp() { corPrevId = null; renderCorApp(); el('modalCorApp').classList.add('open'); }
+    function renderCorApp() {
+      const box = el('corAppCorpo'); if (!box) return;
+      const atual = corAppAtual();
+      if (!corPrevId) {
+        box.innerHTML = `<p style="margin:0 0 10px; font-size:0.86rem; color:#475569;">Toque numa cor para ver como fica antes de escolher.</p><div class="cor-grelha">`
+          + CORES_APP.map(c => `<button type="button" class="cor-op${c.id === atual.id ? ' sel' : ''}" onclick="corPrevId='${c.id}'; renderCorApp()"><span class="cor-bola" style="background:${gradCor(c)}">${c.id === atual.id ? '✓' : c.ouro ? `<span style="color:${c.ouro}">★</span>` : ''}</span>${escaparHtml(c.n)}</button>`).join('')
+          + `</div><button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="escFechar('modalCorApp')">Fechar</button>`;
+        return;
+      }
+      const c = CORES_APP.find(x => x.id === corPrevId) || atual;
+      const h = new Date().getHours(), saud = h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
+      box.innerHTML = `<p style="margin:0 0 8px; font-size:0.86rem; color:#475569;">Pré-visualização: <b>${escaparHtml(c.n)}</b> (números de exemplo)</p>
+        <div class="cor-prev" style="${estiloCor(c)}">
+          <div class="ini-hero"><div class="h-ola">${saud}</div><div class="h-data">${escaparHtml(dataBonita(new Date()))}</div>
+            <div class="h-est"><span class="bola"></span>EM SERVIÇO</div><div class="h-turno">Turno 16:00 – 00:00<small>Faltam 3h 42min</small></div><div class="h-barra"><i style="width:55%"></i></div>
+            <div class="h-stats"><div><b>4</b><small>registos no turno</small></div><div><b>2</b><small>ocorrências</small></div><div><b>0</b><small>por tratar</small></div></div></div>
+          <div class="ini-novo"><svg><use href="#ic-mais-sinal"/></svg><span>Novo registo</span></div>
+          <div class="cp-ver">Ver todos ›</div>
+          <div class="cp-nav"><span class="on"><i></i>Início</span><span><i></i>Registo</span><span><i></i>Fichas</span><span><i></i>Histórico</span><span><i></i>Mais</span></div>
+        </div>
+        <div class="grid-2"><button type="button" class="btn btn-neutral" onclick="corPrevId=null; renderCorApp()">‹ Voltar</button><button type="button" class="btn btn-primary" style="background:${gradCor(c)}; border:0;" onclick="usarCorApp('${c.id}')">Usar esta cor</button></div>`;
+    }
+    function usarCorApp(id) {
+      try { localStorage.setItem('sip_cor_app', id); } catch (_) {}
+      aplicarCorApp(); escFechar('modalCorApp');
+      mostrarToast('🎨 Cor da app: ' + corAppAtual().n.replace(' (atual)', '') + '.');
+      try { if (abaAtual() === 'inicio') renderizarInicio(); } catch (_) {}
+    }
+    function dataBonita(d, ano) { const t = d.toLocaleDateString('pt-PT', ano ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+
+    // ---- Escala e turnos (só neste telemóvel). Cada utilizador define a sua ----
+    const CH_ESCALA = 'sip_escala_v1';
+    const ESC_H = h => h * 60;
+    const ESC_TIPOS = {
+      '8h': { n: 'Turnos de 8 horas (6/4 · ciclo de 10 dias)', curto: 'Turnos de 8 h', pos: [
+        { n: '1.ª Noite', t: [0, ESC_H(8)] }, { n: '2.ª Noite', t: [0, ESC_H(8)] }, { n: '1.ª Manhã', t: [ESC_H(8), ESC_H(16)] }, { n: '2.ª Manhã', t: [ESC_H(8), ESC_H(16)] },
+        { n: '1.ª Tarde', t: [ESC_H(16), ESC_H(24)] }, { n: '2.ª Tarde', t: [ESC_H(16), ESC_H(24)] }, { n: '1.ª Folga' }, { n: '2.ª Folga' }, { n: '3.ª Folga' }, { n: '4.ª Folga' }],
+        ex: ['2.ª Noite', '2.ª Tarde', '2.ª Folga', '4.ª Folga', '2.ª Manhã'] },
+      '12h': { n: 'Turnos de 12 horas (ciclo de 5 dias)', curto: 'Turnos de 12 h', pos: [
+        { n: 'Manhã', t: [ESC_H(8), ESC_H(20)] }, { n: 'Tarde/Noite', t: [ESC_H(20), ESC_H(32)] }, { n: 'Noite/Manhã', cont: true }, { n: '1.ª Folga' }, { n: '2.ª Folga' }],
+        ex: ['Manhã', 'Tarde/Noite', 'Noite/Manhã', '1.ª Folga', '2.ª Folga'] },
+      'semana': { n: 'Segunda a sexta (horário normal)', curto: 'Segunda a sexta' }
+    };
+    const ESC_PADRAO = () => ({ tipo: '', nomes: 'letras', grupos: [], meu: -1, ref: '', ini: '09:00', fim: '17:30', trocas: {} });
+    function escCfg() {
+      try { const c = JSON.parse(localStorage.getItem(CH_ESCALA) || 'null'); if (c && typeof c === 'object') { const r = { ...ESC_PADRAO(), ...c }; if (!Array.isArray(r.grupos)) r.grupos = []; if (!r.trocas || typeof r.trocas !== 'object') r.trocas = {}; return r; } } catch (_) {}
+      return ESC_PADRAO();
+    }
+    function escGravar(c) {
+      const lim = escIso(new Date(Date.now() - 60 * 864e5));
+      Object.keys(c.trocas || {}).forEach(k => { if (k < lim) delete c.trocas[k]; });
+      try { localStorage.setItem(CH_ESCALA, JSON.stringify(c)); } catch (_) {}
+    }
+    const escIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const escData = iso => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, m - 1, d); };
+    const escSomar = (iso, n) => { const d = escData(iso); d.setDate(d.getDate() + n); return escIso(d); };
+    const escDias = (a, b) => Math.round((escData(b) - escData(a)) / 864e5);
+    const escHm = min => { min = ((min % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); };
+    const escMin = hm => { const m = /^(\d{1,2}):(\d{2})/.exec(hm || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+    const escDdMm = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+    function escNomeGrupo(c, i) {
+      if (c.nomes === 'numeros') return String(i + 1);
+      if (c.nomes === 'nomes') return String((c.grupos[i] && c.grupos[i].nome) || '').trim() || 'Grupo ' + (i + 1);
+      return i < 26 ? String.fromCharCode(65 + i) : 'G' + (i + 1);
+    }
+    const escTemCiclo = c => c.tipo === '8h' || c.tipo === '12h';
+    function escConfigurada(c) {
+      c = c || escCfg();
+      if (c.tipo === 'semana') return escMin(c.ini) != null && escMin(c.fim) != null;
+      return escTemCiclo(c) && !!c.ref && c.meu >= 0 && !!c.grupos[c.meu] && c.grupos[c.meu].pos >= 0;
+    }
+    // O que um grupo faz num dia: { folga, n (nome), turnos: [[início, fim] em minutos desde as 00:00 desse dia], troca }
+    function escDiaGrupo(c, iso, gi, semTroca) {
+      if (gi == null) gi = c.meu;
+      const t = !semTroca && gi === c.meu ? (c.trocas || {})[iso] : null;
+      if (t) {
+        if (t.folga) return { folga: true, n: 'Folga (troca)', turnos: [], troca: true };
+        let a = escMin(t.ini), b = escMin(t.fim); if (a == null || b == null) return { folga: true, n: 'Folga', turnos: [] };
+        if (b <= a) b += 1440;
+        return { folga: false, n: 'Serviço (troca / extra)', turnos: [[a, b]], troca: true };
+      }
+      if (c.tipo === 'semana') {
+        const wd = escData(iso).getDay();
+        if (wd === 0 || wd === 6) return { folga: true, n: wd === 6 ? 'Folga (sábado)' : 'Folga (domingo)', turnos: [] };
+        let a = escMin(c.ini), b = escMin(c.fim); if (a == null || b == null) return null; if (b <= a) b += 1440;
+        return { folga: false, n: 'Serviço', turnos: [[a, b]] };
+      }
+      const T = ESC_TIPOS[c.tipo]; const g = c.grupos[gi];
+      if (!T || !T.pos || !g || !(g.pos >= 0) || !c.ref) return null;
+      const L = T.pos.length, idx = (((Number(g.pos) + escDias(c.ref, iso)) % L) + L) % L, p = T.pos[idx];
+      return { folga: !p.t && !p.cont, n: p.n, turnos: p.t ? [p.t] : [], cont: !!p.cont, idx };
+    }
+    const escHorasTxt = d => d && d.turnos.length ? d.turnos.map(t => escHm(t[0]) + ' – ' + escHm(t[1])).join(', ') : d && d.cont ? 'até às 08:00' : 'De folga';
+    function escAbrev(d) {
+      if (!d) return '—';
+      if (d.troca) return d.folga ? 'F*' : 'S*';
+      if (d.folga) return 'F';
+      const m = /^(\d)\.ª (\S)/.exec(d.n); if (m) return m[1] + m[2];
+      return d.n.split('/').map(w => w.charAt(0)).join('/');
+    }
+    // Turnos do meu grupo à volta de agora (em milissegundos)
+    function escIntervalos(c, isoIni, dias) {
+      const out = [];
+      for (let k = 0; k < dias; k++) {
+        const iso = escSomar(isoIni, k), d = escDiaGrupo(c, iso); if (!d) continue;
+        const [y, m, dd] = iso.split('-').map(Number);
+        d.turnos.forEach(t => out.push({ iso, ini: new Date(y, m - 1, dd, 0, t[0]).getTime(), fim: new Date(y, m - 1, dd, 0, t[1]).getTime(), d }));
+      }
+      return out;
+    }
+    function escEstado(c, agora) {
+      agora = agora || Date.now();
+      const hoje = escIso(new Date(agora));
+      const ints = escIntervalos(c, escSomar(hoje, -1), 45);
+      const dHoje = escDiaGrupo(c, hoje);
+      const atual = ints.find(x => x.ini <= agora && agora < x.fim);
+      if (atual) return { estado: 'servico', t: atual, hoje, dHoje };
+      const prox = ints.find(x => x.ini > agora);
+      if (prox && prox.iso === hoje) return { estado: 'prox', t: prox, hoje, dHoje };
+      return { estado: dHoje && dHoje.folga ? 'folga' : 'fora', t: prox || null, hoje, dHoje };
+    }
+    function escFaltaTxt(ms) {
+      const min = Math.max(1, Math.round(ms / 60000));
+      if (min < 60) return min + ' min';
+      const h = Math.floor(min / 60), m = min % 60;
+      return h + 'h' + (m ? ' ' + String(m).padStart(2, '0') + 'min' : '');
+    }
+    function escQuandoTxt(t, hoje) {
+      const n = escDias(hoje, t.iso);
+      const dia = n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : (s => s.charAt(0).toUpperCase() + s.slice(1))(escData(t.iso).toLocaleDateString('pt-PT', { weekday: 'long' })) + (n > 6 ? ' ' + escDdMm(t.iso) : '');
+      const falta = t.ini - Date.now();
+      return { dia, horas: escHm(Math.round((t.ini - escData(t.iso).getTime()) / 60000)) + ' – ' + escHm(Math.round((t.fim - escData(t.iso).getTime()) / 60000)),
+        falta: falta < 864e5 ? 'daqui a ' + escFaltaTxt(falta) : n === 1 ? 'amanhã' : 'daqui a ' + n + ' dias' };
+    }
+    function escResumoTxt(c) {
+      c = c || escCfg();
+      if (!c.tipo) return 'Por definir';
+      if (c.tipo === 'semana') return 'Segunda a sexta · ' + (c.ini || '') + '–' + (c.fim || '');
+      return ESC_TIPOS[c.tipo].curto + (c.meu >= 0 && c.grupos[c.meu] ? ' · grupo ' + escNomeGrupo(c, c.meu) : '') + (escConfigurada(c) ? '' : ' · por acabar');
+    }
+    // ---- Definições → Escala e turnos ----
+    function renderizarCfgEscala() {
+      const box = el('escalaCfgCorpo'); const rs = el('escalaResumo');
+      const c = escCfg(); if (rs) rs.textContent = escResumoTxt(c);
+      if (!box) return;
+      const T = ESC_TIPOS[c.tipo];
+      let h = `<p style="margin:0 0 8px; font-size:0.86rem; color:#475569;">Defina a sua escala para a página Início mostrar se está de serviço, quanto falta e o próximo serviço. Fica só neste telemóvel.</p>
+        <label class="esc-rot">Tipo de escala</label>
+        <select onchange="escMudar('tipo', this.value)"><option value="">— Escolher (ex.: turnos de 8 horas) —</option>${Object.keys(ESC_TIPOS).map(k => `<option value="${k}"${c.tipo === k ? ' selected' : ''}>${ESC_TIPOS[k].n}</option>`).join('')}</select>`;
+      if (escTemCiclo(c)) {
+        const hoje = escIso(new Date());
+        h += `<label class="esc-rot">Nome dos grupos</label>
+          <select onchange="escMudar('nomes', this.value)"><option value="letras"${c.nomes === 'letras' ? ' selected' : ''}>Letras (A, B, C…)</option><option value="numeros"${c.nomes === 'numeros' ? ' selected' : ''}>Números (1, 2, 3…)</option><option value="nomes"${c.nomes === 'nomes' ? ' selected' : ''}>Nomes à escolha</option></select>
+          <label class="esc-rot">Data de referência (a mesma para todos os grupos)</label>
+          <input type="date" id="escRef" value="${escaparHtml(c.ref || '')}" onchange="escMudar('ref', this.value)">
+          ${c.ref ? '' : `<button type="button" class="btn btn-neutral" style="margin-top:6px; padding:8px;" onclick="escMudar('ref', '${hoje}')">Usar o dia de hoje (${escDdMm(hoje)})</button>`}
+          <div class="esc-ex">💡 <b>Como calibrar:</b> escolha um dia (por exemplo hoje) e diga o que cada grupo faz <b>nesse dia</b>. A app calcula o resto para a frente e para trás.<br>
+            Exemplo: em 07/12/2026 → ${T.ex.map((x, i) => `<b>${String.fromCharCode(65 + i)}</b> = ${x}`).join(' · ')}</div>
+          <label class="esc-rot">O que cada grupo faz ${c.ref ? 'em ' + escDdMm(c.ref) + '/' + c.ref.slice(0, 4) : 'na data de referência'}</label>`;
+        h += c.grupos.map((g, i) => `<div class="esc-lin"><input class="nm" value="${escaparHtml(escNomeGrupo(c, i))}" ${c.nomes === 'nomes' ? `onchange="escNome(${i}, this.value)"` : 'readonly tabindex="-1"'} aria-label="Nome do grupo">
+            <select onchange="escPos(${i}, this.value)" aria-label="Posição do grupo ${escaparHtml(escNomeGrupo(c, i))}"><option value="">Escolher (ex.: ${escaparHtml(T.ex[i % T.ex.length])})</option>${T.pos.map((p, k) => `<option value="${k}"${Number(g.pos) === k && g.pos !== '' && g.pos >= 0 ? ' selected' : ''}>${escaparHtml(p.n)}${p.t ? ' (' + escHm(p.t[0]) + '–' + escHm(p.t[1]) + ')' : ''}</option>`).join('')}</select>
+            <button type="button" class="x" onclick="escTirarGrupo(${i})" title="Tirar este grupo" aria-label="Tirar este grupo">🗑️</button></div>`).join('');
+        h += `<button type="button" class="btn btn-neutral" style="padding:9px;" onclick="escMaisGrupo()">➕ Acrescentar grupo</button>
+          <label class="esc-rot">O meu grupo</label>
+          <select onchange="escMudar('meu', this.value)"><option value="-1">— Escolher (ex.: B) —</option>${c.grupos.map((g, i) => `<option value="${i}"${c.meu === i ? ' selected' : ''}>${escaparHtml(escNomeGrupo(c, i))}</option>`).join('')}</select>`;
+      } else if (c.tipo === 'semana') {
+        h += `<div class="grid-2" style="margin-top:8px;"><div><label class="esc-rot">Entrada</label><input type="time" value="${escaparHtml(c.ini || '')}" onchange="escMudar('ini', this.value)"></div><div><label class="esc-rot">Saída</label><input type="time" value="${escaparHtml(c.fim || '')}" onchange="escMudar('fim', this.value)"></div></div>
+          <div class="esc-ex">💡 Ex.: entrada 09:00, saída 17:30. Sábados e domingos ficam de folga.</div>`;
+      }
+      if (c.tipo) {
+        if (escConfigurada(c)) {
+          const hoje = escIso(new Date()), d = escDiaGrupo(c, hoje), e = escEstado(c);
+          const prox = e.t && e.estado !== 'servico' ? escQuandoTxt(e.t, hoje) : null;
+          h += `<div class="esc-ok">✅ <b>Hoje (${escDdMm(hoje)})</b>: ${escaparHtml(d.n)}${d.turnos.length ? ' · ' + escHorasTxt(d) : ''}${prox ? `<br>Próximo serviço: <b>${escaparHtml(prox.dia)}, ${prox.horas}</b>` : ''}<br><small>Confirme com a sua escala. Se não bater certo, corrija a posição do seu grupo.</small></div>
+            <button type="button" class="btn btn-teal" onclick="abrirEscala()">📅 Ver a escala</button>`;
+        } else if (escTemCiclo(c)) {
+          const falta = [!c.ref && 'a data de referência', !(c.meu >= 0) && 'o seu grupo', c.meu >= 0 && c.grupos[c.meu] && !(c.grupos[c.meu].pos >= 0) && 'o que o seu grupo faz nesse dia'].filter(Boolean);
+          h += `<div class="esc-ex" style="border-color:#f59e0b; background:#fffbeb; color:#78350f;">Falta escolher: ${falta.join(', ')}.</div>`;
+        }
+        h += `<button type="button" class="btn btn-neutral" style="margin-top:8px; color:#b91c1c;" onclick="escApagar()">🗑️ Apagar a escala</button>`;
+      }
+      box.innerHTML = h;
+    }
+    function escMudar(k, v) {
+      const c = escCfg();
+      if (k === 'tipo') {
+        if (v !== c.tipo) { c.tipo = v; c.grupos.forEach(g => { g.pos = -1; }); if ((v === '8h' || v === '12h') && !c.grupos.length) c.grupos = [0, 1, 2, 3, 4].map(() => ({ pos: -1 })); }
+      } else if (k === 'meu') c.meu = Number(v);
+      else c[k] = v;
+      escGravar(c); renderizarCfgEscala();
+      try { if (abaAtual() === 'inicio') renderizarInicio(); } catch (_) {}
+    }
+    function escPos(i, v) { const c = escCfg(); if (!c.grupos[i]) return; c.grupos[i].pos = v === '' ? -1 : Number(v); escGravar(c); renderizarCfgEscala(); }
+    function escNome(i, v) { const c = escCfg(); if (!c.grupos[i]) return; c.grupos[i].nome = String(v || '').trim().slice(0, 20); escGravar(c); renderizarCfgEscala(); }
+    function escMaisGrupo() { const c = escCfg(); if (c.grupos.length >= 20) return; c.grupos.push({ pos: -1 }); escGravar(c); renderizarCfgEscala(); }
+    function escTirarGrupo(i) {
+      const c = escCfg(); if (!c.grupos[i]) return;
+      const tirar = () => { const c2 = escCfg(); c2.grupos.splice(i, 1); if (c2.meu === i) c2.meu = -1; else if (c2.meu > i) c2.meu--; escGravar(c2); renderizarCfgEscala(); };
+      if (c.grupos[i].pos >= 0 || c.meu === i) abrirModalConfirmar('Tirar grupo', `O grupo ${escNomeGrupo(c, i)} vai sair da escala.`, 'Tirar', tirar); else tirar();
+    }
+    function escApagar() {
+      abrirModalConfirmar('Apagar a escala', 'A escala e as trocas guardadas neste telemóvel vão ser apagadas.', 'Apagar', () => {
+        try { localStorage.removeItem(CH_ESCALA); } catch (_) {}
+        renderizarCfgEscala(); mostrarToast('Escala apagada.');
+      });
+    }
+    function irDefinirEscala() {
+      escFechar('modalEscala');
+      abrirAbaComMemoria('definicoes');
+      setTimeout(() => { try { const b = el('boxEscala'); if (b && !b.classList.contains('open')) toggleCardRecolhivel('boxEscala'); renderizarCfgEscala(); b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {} }, 120);
+    }
+    // ---- Troca / serviço extra (só esse dia) ----
+    function abrirTrocaHoje() {
+      const c = escCfg(), hoje = escIso(new Date()), t = (c.trocas || {})[hoje], normal = escDiaGrupo(c, hoje, null, true);
+      el('trocaCorpo').innerHTML = `<p style="margin:0 0 10px; font-size:0.88rem; color:#334155;">Só para hoje (${escDdMm(hoje)}). Pela escala: <b>${escaparHtml(normal ? normal.n + (normal.turnos.length ? ' · ' + escHorasTxt(normal) : '') : '—')}</b>.${t ? '<br><span style="color:#92400e;">Hoje já tem uma alteração guardada.</span>' : ''}</p>
+        <button type="button" class="btn btn-teal" onclick="escTroca('folga')">🌴 Hoje fico de folga (troquei)</button>
+        <span class="esc-rot">👮 Hoje faço serviço (troca ou serviço extra)</span>
+        <div class="grid-2"><div><small>Entrada</small><input type="time" id="trocaIni" value="${escaparHtml((t && t.ini) || '20:00')}"></div><div><small>Saída</small><input type="time" id="trocaFim" value="${escaparHtml((t && t.fim) || '04:00')}"></div></div>
+        <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="escTroca('servico')">Guardar o serviço de hoje</button>
+        ${t ? `<button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="escTroca(null)">↩️ Repor a escala normal</button>` : ''}
+        <button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="escFechar('modalTroca')">Cancelar</button>`;
+      el('modalTroca').classList.add('open');
+    }
+    function escTroca(tipo) {
+      const c = escCfg(), hoje = escIso(new Date());
+      if (tipo === 'folga') c.trocas[hoje] = { folga: true };
+      else if (tipo === 'servico') {
+        const a = (el('trocaIni') || {}).value, b = (el('trocaFim') || {}).value;
+        if (escMin(a) == null || escMin(b) == null || a === b) { mostrarToast('Indique a hora de entrada e de saída.'); return; }
+        c.trocas[hoje] = { ini: a, fim: b };
+      } else delete c.trocas[hoje];
+      escGravar(c); escFechar('modalTroca');
+      mostrarToast(tipo === 'folga' ? '🌴 Hoje: folga (só este dia).' : tipo === 'servico' ? '👮 Serviço de hoje guardado (só este dia).' : 'Escala normal reposta para hoje.');
+      renderizarInicio();
+    }
+    // ---- Ver a escala: quem está de serviço num dia + tabela dos próximos dias ----
+    let escVerIso = '', escTabIni = '';
+    function abrirEscala(iso) {
+      const c = escCfg();
+      if (!escConfigurada(c)) { irDefinirEscala(); mostrarToast('Primeiro defina a sua escala.'); return; }
+      escVerIso = iso || escIso(new Date()); escTabIni = escVerIso;
+      renderEscala(); el('modalEscala').classList.add('open');
+    }
+    function escIrDia(iso) { if (!iso) return; escVerIso = iso; escTabIni = iso; renderEscala(); }
+    function renderEscala() {
+      const c = escCfg(), box = el('escalaVerCorpo'); if (!box) return;
+      const hoje = escIso(new Date()), ont = escSomar(hoje, -1), ama = escSomar(hoje, 1);
+      let h = `<div class="esc-nav"><button type="button" class="${escVerIso === ont ? 'on' : ''}" onclick="escIrDia('${ont}')">‹ Ontem</button><button type="button" class="${escVerIso === hoje ? 'on' : ''}" onclick="escIrDia('${hoje}')">Hoje</button><button type="button" class="${escVerIso === ama ? 'on' : ''}" onclick="escIrDia('${ama}')">Amanhã ›</button></div>
+        <input type="date" value="${escVerIso}" onchange="escIrDia(this.value)" aria-label="Escolher o dia" style="margin-bottom:8px;">
+        <div style="font-weight:800; color:#0f172a; margin:4px 2px 8px;">${escaparHtml(dataBonita(escData(escVerIso), true))}</div>`;
+      if (escTemCiclo(c)) {
+        const lst = c.grupos.map((g, i) => ({ i, d: escDiaGrupo(c, escVerIso, i) })).filter(x => x.d);
+        const ordem = x => x.d.folga ? 10000 + (parseInt(x.d.n, 10) || 0) : x.d.cont ? -1 : x.d.turnos[0] ? x.d.turnos[0][0] : 0;
+        lst.sort((a, b) => ordem(a) - ordem(b));
+        h += lst.map(x => `<div class="esc-g${x.d.folga ? '' : ' serv'}${x.i === c.meu ? ' meu' : ''}"><span class="gn">${escaparHtml(escNomeGrupo(c, x.i))}</span><span class="tx"><b>${escaparHtml(x.d.n)}</b><small>${escaparHtml(escHorasTxt(x.d))}${x.i === c.meu ? ' · o meu grupo' : ''}</small></span></div>`).join('')
+          + (c.grupos.length > lst.length ? `<div class="esc-ex">Há grupos sem posição escolhida. <a href="#" onclick="irDefinirEscala(); return false;">Acabar em Definições</a></div>` : '');
+      } else {
+        const d = escDiaGrupo(c, escVerIso);
+        h += `<div class="esc-g${d && !d.folga ? ' serv' : ''} meu"><span class="gn">Eu</span><span class="tx"><b>${escaparHtml(d ? d.n : '—')}</b><small>${escaparHtml(escHorasTxt(d))}</small></span></div>`;
+      }
+      // tabela de 10 dias (para a frente e para trás)
+      const cols = escTemCiclo(c) ? c.grupos.map((g, i) => i) : [c.meu];
+      const dias = Array.from({ length: 10 }, (_, k) => escSomar(escTabIni, k));
+      h += `<div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;"><b style="color:#0f172a;">Próximos dias</b><span style="display:flex; gap:6px;"><button type="button" class="btn btn-neutral" style="width:auto; padding:6px 10px;" onclick="escTabIni = escSomar(escTabIni, -10); renderEscala()">‹ Anteriores</button><button type="button" class="btn btn-neutral" style="width:auto; padding:6px 10px;" onclick="escTabIni = escSomar(escTabIni, 10); renderEscala()">Seguintes ›</button></span></div>
+        <div style="overflow-x:auto;"><table class="esc-tab"><thead><tr><th>Dia</th>${cols.map(i => `<th>${escTemCiclo(c) ? escaparHtml(escNomeGrupo(c, i)) + (i === c.meu ? ' ★' : '') : 'Eu'}</th>`).join('')}</tr></thead><tbody>`
+        + dias.map(iso => `<tr class="${iso === hoje ? 'hoje' : ''}"><td>${escaparHtml(escData(iso).toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', ''))} ${escDdMm(iso)}</td>${cols.map(i => { const d = escDiaGrupo(c, iso, i); return `<td class="${d && d.troca ? 't' : d && !d.folga ? 's' : 'f'}">${escAbrev(d)}</td>`; }).join('')}</tr>`).join('')
+        + `</tbody></table></div><div style="font-size:0.74rem; color:#64748b; margin-top:6px;">${c.tipo === '8h' ? 'N = Noite (00–08) · M = Manhã (08–16) · T = Tarde (16–24) · F = Folga' : c.tipo === '12h' ? 'M = Manhã (08–20) · T/N = Tarde/Noite (entra às 20) · N/M = Noite/Manhã (sai às 08) · F = Folga' : 'S = Serviço · F = Folga'} · * = troca / extra</div>
+        <button type="button" class="btn btn-neutral" style="margin-top:10px;" onclick="irDefinirEscala()">⚙️ Alterar a escala</button>`;
+      box.innerHTML = h;
+    }
+    try { aplicarCorApp(); } catch (_) {}
+
+    // ---- Página Início (aspeto Novo) ----
+    let iniSelModo = false; const iniMarcados = new Set();
+    function inicioAbrirPA(id) { if (iniSelModo) { inicioMarcarPA(id); return; } inicioEscolherPA(id); }
+    function inicioMarcarPA(id) { id = String(id); if (iniMarcados.has(id)) iniMarcados.delete(id); else iniMarcados.add(id); renderizarInicio(); }
+    function inicioIrPA(id) { iniSelPA = id; inicioContinuarPA(); }
+    function inicioModoSel() { iniSelModo = !iniSelModo; iniMarcados.clear(); iniSelPA = ''; renderizarInicio(); }
+    function inicioEliminarMarcados() {
+      const ids = [...iniMarcados]; if (!ids.length) return;
+      abrirModalConfirmar('Eliminar', `${ids.length === 1 ? '1 registo vai ser apagado' : ids.length + ' registos vão ser apagados'} de 📝 Para completar. Não é possível desfazer.`, 'Eliminar', async () => {
+        for (const id of ids) {
+          try {
+            if (id === '__prof') await gravarRascunhoKV(IDB_CHAVE_RASC_PROF, null);
+            else if (id === '__folha') await gravarRascunhoKV(IDB_CHAVE_RASC_FOLHA, null);
+            else {
+              const s = (rascIndice || []).find(x => String(x.id) === id); if (!s) continue;
+              if (s.id === rascAtivoId) {
+                if (idEmEdicao !== null) { idEmEdicao = null; dataISOEmEdicao = null; dataPTEmEdicao = null; horaPTEmEdicao = null; document.getElementById('bannerEdicao').classList.remove('active'); }
+                limparPessoaSemRascunho(); limparContextoOcorrencia(); grupoOcorrenciaAtual = null;
+                try { atualizarCaixotes(); } catch (_) {}
+              } else await apagarItemRasc(s.id);
+              if (s.id === fichaRascId) fichaRascId = null;
+            }
+          } catch (e) { console.warn(e); }
+        }
+        iniSelModo = false; iniMarcados.clear(); iniSelPA = '';
+        mostrarToast(ids.length === 1 ? 'Apagado.' : ids.length + ' apagados.');
+        verificarOutrosRascunhos();
+      });
+    }
+    const iniHora = t => { if (!t) return ''; const d = new Date(t); const hm = d.toTimeString().slice(0, 5); return escIso(d) === escIso(new Date()) ? hm : escDdMm(escIso(d)) + ' ' + hm; };
+    function iniHeroHtml(saud, nomeBonito, nPorTratar) {
+      const c = escCfg(), agora = Date.now();
+      const regs = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional');
+      const ocorr = l => new Set(l.map(x => x.grupoOcorrenciaId || 'r' + x.id)).size;
+      const pt = `<div class="${nPorTratar ? 'dest' : ''}"><b>${nPorTratar}</b><small>por tratar</small></div>`;
+      let h = `<div class="ini-hero"><div class="h-ola">${saud}${nomeBonito ? ', ' + escaparHtml(nomeBonito) : ''}</div><div class="h-data">${escaparHtml(dataBonita(new Date()))}</div>`;
+      const statsFora = () => { const d0 = escData(escIso(new Date())).getTime(); return `<div class="h-stats"><div><b>${regs.filter(x => Number(x.id) >= d0).length}</b><small>hoje</small></div><div><b>${regs.filter(x => Number(x.id) >= agora - 7 * 864e5).length}</b><small>últimos 7 dias</small></div>${pt}</div>`; };
+      if (!escConfigurada(c)) {
+        return h + statsFora() + `<button type="button" class="h-escala" onclick="irDefinirEscala()">🕒 Definir a minha escala</button></div>`;
+      }
+      const e = escEstado(c, agora), dh = e.dHoje || {};
+      const chipTxt = { prox: `👮 Hoje estou de serviço · entro às ${e.t ? escQuandoTxt(e.t, e.hoje).horas.slice(0, 5) : ''}`, folga: `🌴 Hoje estou de folga${dh.n && /^\d\.ª Folga$/.test(dh.n) ? ' · ' + dh.n : ''}`, fora: `✅ Serviço de hoje terminado${dh.n ? ' · ' + dh.n : ''}` };
+      const chip = txt => `<button type="button" class="h-chip" onclick="abrirTrocaHoje()" title="Troquei / fiz um serviço extra hoje">${escaparHtml(txt)}${dh.troca ? ' (troca)' : ''} <span class="ed">✎</span></button>`;
+      if (e.estado === 'servico') {
+        const t = e.t, tot = t.fim - t.ini, pct = Math.max(2, Math.min(100, Math.round((agora - t.ini) / tot * 100)));
+        const naTurno = regs.filter(x => Number(x.id) >= t.ini && Number(x.id) <= agora);
+        h += `<div class="h-est"><span class="bola"></span>EM SERVIÇO${dh.n && !dh.troca && e.t.iso === e.hoje ? ' · ' + escaparHtml(dh.n.toUpperCase()) : ''}</div>
+          <div class="h-turno">Turno ${escHm(new Date(t.ini).getHours() * 60 + new Date(t.ini).getMinutes())} – ${escHm(new Date(t.fim).getHours() * 60 + new Date(t.fim).getMinutes())}<small>Faltam ${escFaltaTxt(t.fim - agora)}</small></div>
+          <div class="h-barra"><i style="width:${pct}%"></i></div>
+          <div class="h-stats"><div><b>${naTurno.length}</b><small>registos no turno</small></div><div><b>${ocorr(naTurno)}</b><small>ocorrências</small></div>${pt}</div>`;
+      } else if (e.estado === 'prox') {
+        const q = escQuandoTxt(e.t, e.hoje);
+        h += `<div class="h-est prox"><span class="bola"></span>PRÓXIMO TURNO</div><div class="h-turno">Hoje ${q.horas}<small>Começa ${q.falta}</small></div>${chip(chipTxt.prox)}` + statsFora();
+      } else {
+        const q = e.t ? escQuandoTxt(e.t, e.hoje) : null;
+        h += `<div class="h-est folga"><span class="bola"></span>${e.estado === 'folga' ? 'DE FOLGA' : 'FORA DE SERVIÇO'}</div>`
+          + (q ? `<div class="h-turno">Próximo serviço: ${escaparHtml(q.dia)}, ${q.horas}<small>${escaparHtml(q.falta)}</small></div>` : '') + chip(chipTxt[e.estado]) + statsFora();
+      }
+      return h + `<button type="button" class="h-escala" onclick="abrirEscala()">📅 Ver escala</button></div>`;
+    }
     async function renderizarInicio() {
       const box = document.getElementById('inicioCorpo'); if (!box) return;
       const nome = String((acessoAtual && acessoAtual.nome) || (cfg.dadosProf || {}).nome || '').trim().split(/\s+/)[0] || '';
       const nomeBonito = nome ? nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : '';
       const h = new Date().getHours(), saud = h < 6 ? 'Boa noite' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
-      const data = (d => d.charAt(0).toUpperCase() + d.slice(1))(new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }));
       const fechado = cofreAtivo() && !cofreAberto();
-      let html = `<div class="ini-ola">${saud}${nomeBonito ? ', ' + escaparHtml(nomeBonito) : ''}</div><div class="ini-data">${escaparHtml(data)}</div>`;
+      // Registos / fichas por completar
+      let paIni = [];
+      if (!fechado) { try {
+        await carregarIndiceRasc(); paIni = rascParaCompletar().slice();
+        const [rp, rf] = podeRasc() ? await Promise.all([lerRascunhoKV(IDB_CHAVE_RASC_PROF), lerRascunhoKV(IDB_CHAVE_RASC_FOLHA)]) : [null, null];
+        if (rp && rp.dados && !profEdicaoDeGravado(rp)) { const d = rp.dados; paIni.push({ id: '__prof', tipo: 'outro', ic: '🚑', titulo: d.nome || d.entidade || d.viatura || 'Profissional sem nome', sub: ['Profissional', d.categoria].filter(Boolean).join(' · '), quando: rp.quando }); }
+        if (rf && rf.folha && !modalAberto('modalFolha')) { const f = rf.folha; paIni.push({ id: '__folha', tipo: 'outro', ic: '📷', titulo: 'Folha de suporte', sub: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || 'a meio', extra: `${(f.fotos || []).length} foto(s)`, quando: rf.quando }); }
+        paIni.sort((a, b) => (b.quando || 0) - (a.quando || 0));
+      } catch (_) {} }
+      let html = iniHeroHtml(saud, nomeBonito, paIni.length);
       try {
         const falta = dpEmFalta(DP_ESSENCIAIS).length + dpEmFalta(DP_UTEIS).length;
         let adiado = 0; try { adiado = Number(localStorage.getItem('sip_dp_ini_adiar')) || 0; } catch (_) {}
         if (falta && Date.now() - adiado >= 4 * 864e5) html += `<div role="button" tabindex="0" class="ini-aviso amar" onclick="abrirDadosProf()"><span class="ic">🪪</span><span><b>Dados profissionais</b><small>Faltam ${falta} dado(s) para os documentos saírem completos</small></span><span class="ini-aviso-acoes"><span class="vai">Completar ›</span><button type="button" class="ini-adiar" onclick="event.stopPropagation(); adiarAvisoDadosProf()">Mais tarde</button></span></div>`;
       } catch (_) {}
       try { if (spLigado()) html += `<button type="button" class="ini-aviso laranja" onclick="abrirAbaComMemoria('definicoes')"><span class="ic">🟠</span><span><b>Modo só preencher ligado</b><small>O que gravar é apagado ${escaparHtml(textoSpDuracao(spMin()))} depois</small></span></button>`; } catch (_) {}
-      // Há registos / fichas por completar: escolher um e "Continuar", ou "Novo registo"
-      let paIni = [];
-      if (!fechado) { try {
-        await carregarIndiceRasc(); paIni = rascParaCompletar();
-        const [rp, rf] = podeRasc() ? await Promise.all([lerRascunhoKV(IDB_CHAVE_RASC_PROF), lerRascunhoKV(IDB_CHAVE_RASC_FOLHA)]) : [null, null];
-        if (rp && rp.dados && !profEdicaoDeGravado(rp)) { const d = rp.dados; paIni.push({ id: '__prof', tipo: 'outro', titulo: d.nome || d.entidade || d.viatura || 'Profissional sem nome', sub: ['Profissional', d.categoria].filter(Boolean).join(' · '), quando: rp.quando }); }
-        if (rf && rf.folha && !modalAberto('modalFolha')) { const f = rf.folha; paIni.push({ id: '__folha', tipo: 'outro', titulo: 'Folha de suporte', sub: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || 'a meio', extra: `${(f.fotos || []).length} foto(s)`, quando: rf.quando }); }
-        paIni.sort((a, b) => (b.quando || 0) - (a.quando || 0));
-      } catch (_) {} }
+      // Novo registo (o que estiver no formulário fica em Para completar)
+      const emCurso = registoEmCurso();
+      html += `<button type="button" class="ini-novo" onclick="inicioNovoRegisto()"><svg><use href="#ic-mais-sinal"/></svg><span>Novo registo<small>Identificação de intervenientes</small></span></button>`;
+      const ativoNaLista = paIni.some(x => x.id === rascAtivoId);
+      if (emCurso && !ativoNaLista) html += `<button type="button" class="ini-aviso amar" style="margin-top:-4px;" onclick="inicioIrRegisto()"><span class="ic">✏️</span><span><b>Continuar o registo em curso</b><small>Está no formulário do Registo</small></span><span class="vai">›</span></button>`;
+      // Para completar
       if (paIni.length) {
         if (iniSelPA !== '' && !paIni.some(x => String(x.id) === String(iniSelPA))) iniSelPA = '';
-        const mostra = iniVerTodosPA ? paIni : paIni.slice(0, 5);
-        html += `<div class="ini-pc"><div class="ini-pc-t">📝 Para completar (${paIni.length})<small>Toque no que quer continuar</small></div>`
-          + mostra.map(x => { const sel = String(x.id) === String(iniSelPA); const l = x.tipo === 'registo' ? ligacaoPorAcabar(x) : null;
-            return `<button type="button" class="ini-pc-item${sel ? ' sel' : ''}" onclick="inicioEscolherPA('${escaparHtml(String(x.id))}')" aria-pressed="${sel}">`
-              + `<span class="ini-pc-radio">${sel ? '✓' : ''}</span><span class="tx">${l && !l.ind ? `<small class="ini-lig${l.aviso ? ' aviso' : ''}">${escaparHtml(l.txt)}</small>` : ''}`
-              + `<b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')} · ${escaparHtml(quantoTempo(x.quando))}</small></span></button>`; }).join('')
-          + (paIni.length > mostra.length ? `<button type="button" class="ini-pc-mais" onclick="iniVerTodosPA = !iniVerTodosPA; renderizarInicio()">${iniVerTodosPA ? 'Mostrar menos' : `Ver todos (${paIni.length})`}</button>` : '')
-          + (() => { const x = paIni.find(y => String(y.id) === String(iniSelPA)); if (!x) return '';
-              const des = x.tipo === 'registo' && x.grupo && registos.some(r => r.grupoOcorrenciaId === x.grupo);
-              return `<div class="ini-pc-acoes">${des ? `<button type="button" class="ini-pc-des" onclick="inicioDesassociarPA()">✂️ Desassociar da ocorrência</button>` : ''}<button type="button" class="ini-pc-eli" onclick="inicioEliminarPA()">🗑️ Eliminar</button></div>`; })()
-          + `<div class="ini-pc-bts"><button type="button" class="ini-pc-cont${iniSelPA === '' ? ' off' : ''}" onclick="inicioContinuarPA()"><svg><use href="#ic-registo"/></svg>Continuar registo</button>`
-          + `<button type="button" class="ini-pc-novo" onclick="inicioNovoRegisto()"><svg><use href="#ic-mais-sinal"/></svg>Novo registo</button></div></div>`;
+        [...iniMarcados].forEach(id => { if (!paIni.some(x => String(x.id) === id)) iniMarcados.delete(id); });
+        const mostra = iniVerTodosPA || iniSelModo ? paIni : paIni.slice(0, 5);
+        html += `<div class="ini-pc2"><div class="pc2-cab"><span>📝 Para completar · ${paIni.length}</span><button type="button" onclick="inicioModoSel()">${iniSelModo ? 'Cancelar' : 'Selecionar'}</button></div>`
+          + mostra.map(x => {
+            const id = escaparHtml(String(x.id)), aberta = !iniSelModo && String(x.id) === String(iniSelPA), marc = iniSelModo && iniMarcados.has(String(x.id));
+            const l = x.tipo === 'registo' ? ligacaoPorAcabar(x) : null;
+            const nomeX = x.tipo === 'ficha' ? (x.sub || x.titulo) : x.titulo;
+            const subX = x.tipo === 'ficha' ? 'Ficha por preencher · ' + String(x.titulo || '').replace(/^Ficha\s+/, '') : [x.sub, x.extra].filter(Boolean).join(' · ');
+            const ic = x.tipo === 'ficha' ? (x.ic || '📄') : (x.ic || '👤');
+            const des = aberta && x.tipo === 'registo' && x.grupo && registos.some(r => r.grupoOcorrenciaId === x.grupo);
+            return `<div class="pc2-row${aberta ? ' aberta' : ''}${marc ? ' marc' : ''}"><div class="pc2-lin" role="button" tabindex="0" onclick="inicioAbrirPA('${id}')">`
+              + (iniSelModo ? `<span class="pc2-chk">${marc ? '✓' : ''}</span>` : `<span class="ic">${ic}</span>`)
+              + `<span class="tx">${l && !l.ind ? `<small class="ini-lig${l.aviso ? ' aviso' : ''}">${escaparHtml(l.txt)}</small>` : ''}<b>${escaparHtml(nomeX || '(sem nome)')}</b><small>${escaparHtml(subX || 'a meio')} · ${escaparHtml(iniHora(x.quando))}</small></span>`
+              + (iniSelModo ? '' : `<button type="button" class="pc2-ir" onclick="event.stopPropagation(); inicioIrPA('${id}')" title="Continuar" aria-label="Continuar">›</button>`) + `</div>`
+              + (aberta ? `<div class="pc2-acoes">${des ? `<button type="button" class="d" onclick="inicioDesassociarPA()">✂️ Desassociar</button>` : ''}<button type="button" class="e" onclick="inicioEliminarPA()">🗑️ Eliminar</button><button type="button" class="c" onclick="inicioContinuarPA()">Continuar ›</button></div>` : '')
+              + `</div>`;
+          }).join('')
+          + (!iniSelModo && paIni.length > 5 ? `<button type="button" class="pc2-mais" onclick="iniVerTodosPA = !iniVerTodosPA; renderizarInicio()">${iniVerTodosPA ? 'Mostrar menos' : `Ver todos (${paIni.length})`}</button>` : '')
+          + (iniSelModo ? `<button type="button" class="pc2-eli-n" onclick="inicioEliminarMarcados()" ${iniMarcados.size ? '' : 'disabled'}>🗑️ Eliminar (${iniMarcados.size})</button>` : '')
+          + `</div>`;
       }
-      const emCurso = registoEmCurso();
-      if (!paIni.length) html += `<button type="button" class="ini-novo" onclick="inicioIrRegisto()"><svg><use href="#ic-${emCurso ? 'registo' : 'mais-sinal'}"/></svg><span>${emCurso ? 'Continuar o registo' : 'Novo registo'}<small>${emCurso ? 'Tem um registo em curso' : 'Identificação de intervenientes'}</small></span></button>`;
-      html += `<div class="ini-grelha">
-        <button type="button" class="ini-atalho" ${iniCorBtn('fichas')} onclick="abrirAbaComMemoria('fichas')">${iniIc('fichas', 'fichas')}<span><b>Fichas</b><small>RVD, LTE, Estatuto…</small></span></button>
-        <button type="button" class="ini-atalho" ${iniCorBtn('notas')} onclick="novaNota()">${iniIc('notas', 'notas')}<span><b>Criar apontamento</b><small>Texto, fotos, voz</small></span></button>
-        <button type="button" class="ini-atalho" ${iniCorBtn('folha')} onclick="novaFolha()">${iniIc('folha', 'folha')}<span><b>Folha de fotos</b><small>Suporte fotográfico</small></span></button>
-        <button type="button" class="ini-atalho" ${iniCorBtn('receber')} onclick="abrirReceberColega()">${iniIc('receber', 'receber')}<span><b>Receber</b><small>De outro utilizador</small></span></button>
-      </div>`;
-      if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por acabar e os últimos registos.</div>'; return; }
-      // Por acabar
-      try {
-        await carregarIndiceRasc();
-        const pa = [];
-        if (pa.length) {
-          html += `<div class="ini-sec"><span>Por acabar (${pa.length})</span>${pa.length > 3 ? `<button type="button" onclick="inicioIrRegisto(); setTimeout(abrirCaixaPorAcabar, 150)">Ver todos</button>` : ''}</div><div class="ini-lista">`
-            + pa.slice(0, 3).map(x => `<button type="button" class="ini-item" onclick="continuarPorAcabar('${escaparHtml(String(x.id))}')">${iniIc(x.tipo === 'ficha' ? 'fichas' : 'registo', 'notas')}<span class="tx">${(l => l && !l.ind ? `<small class="ini-lig">${escaparHtml(l.txt)}</small>` : '')(ligacaoPorAcabar(x))}<b>${escaparHtml((x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)')}</b><small>${escaparHtml([x.tipo === 'ficha' ? x.titulo : x.sub, x.extra].filter(Boolean).join(' · ') || 'a meio')}</small></span><span class="seta">›</span></button>`).join('') + '</div>';
-        }
-      } catch (e) { console.warn(e); }
-      // Últimos registos
-      const ult = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional').slice().sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 4);
-      html += `<div class="ini-sec"><span>Últimos registos</span>${ult.length ? `<button type="button" onclick="abrirAbaComMemoria('historico')">Ver todos</button>` : ''}</div><div class="ini-lista">`
-        + (ult.length ? ult.map(x => `<button type="button" class="ini-item" onclick="inicioVerRegisto(${Number(x.id)})">${iniIc('historico', 'historico')}<span class="tx"><b>${escaparHtml(x.tituloOcorrencia || 'Ocorrência')}</b><small>${escaparHtml([x.nome, x.dataPT, x.horaPT].filter(Boolean).join(' · '))}${x.spAte ? ' · 🟠 só preencher' : ''}</small></span><span class="seta">›</span></button>`).join('')
-          : '<div class="ini-vazio">Ainda não há registos. Toque em "Novo registo" para começar.</div>') + '</div>';
+      const ic = (cor, svg, txt, acao) => { const k = INI_CORES[cor] || INI_CORES.registo; return `<button type="button" onclick="${acao}"><span class="rd" style="--cor:${k[0]};--clara:${k[1]}"><svg><use href="#ic-${svg}"/></svg></span>${txt}</button>`; };
+      html += `<div class="ini-ics">${ic('fichas', 'fichas', 'Fichas', "abrirAbaComMemoria('fichas')")}${ic('notas', 'notas', 'Apontar', 'novaNota()')}${ic('folha', 'folha', 'Fotos', 'novaFolha()')}${ic('receber', 'receber', 'Receber', 'abrirReceberColega()')}${ic('historico', 'tel', 'Contactos', "abrirAbaComMemoria('ferramentas')")}</div>`;
+      if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por completar e os últimos registos.</div>'; return; }
+      // Últimos registos (2)
+      const ult = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional').slice().sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 2);
+      html += `<div class="ini-sec"><span>Últimos registos</span>${ult.length ? `<button type="button" onclick="abrirAbaComMemoria('historico')">Ver todos ›</button>` : ''}</div>`
+        + (ult.length ? ult.map(x => { const oc = !!x.grupoOcorrenciaId; return `<button type="button" class="ini-u" style="--b:${oc ? '#2563eb' : '#16a34a'}" onclick="inicioVerRegisto(${Number(x.id)})"><span class="tx"><b>${escaparHtml(x.tituloOcorrencia || 'Ocorrência')}</b><small>${escaparHtml([x.nome || x.matricula || x.animNome, oc ? 'Ocorrência' : 'Individual'].filter(Boolean).join(' · '))}${x.spAte ? ' · 🟠 só preencher' : ''}</small></span><span class="hr">${escaparHtml(x.dataPT === formatarDataPT(escIso(new Date())) ? (x.horaPT || '') : [x.dataPT ? x.dataPT.slice(0, 5) : '', x.horaPT].filter(Boolean).join(' '))}</span></button>`; }).join('')
+          : '<div class="ini-lista"><div class="ini-vazio">Ainda não há registos. Toque em "Novo registo" para começar.</div></div>');
       box.innerHTML = html;
     }
+    // A caixa do turno vai-se atualizando (de minuto a minuto) com a página Início aberta
+    setInterval(() => { try { if (!document.hidden && abaAtual() === 'inicio' && !document.querySelector('.modal-bg.open')) renderizarInicio(); } catch (_) {} }, 60000);
     try { sincronizarAspeto(); } catch (_) {}
     function alternarModoNoturno() {
       const ligado = !document.documentElement.classList.contains('modo-noturno');
