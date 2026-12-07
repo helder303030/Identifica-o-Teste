@@ -1608,6 +1608,12 @@
     .arq-doc-t small { display: block; color: #64748b; font-size: 0.78rem; margin-top: 2px; } .arq-doc-vai { color: #94a3b8; font-size: 1.3rem; }
     .arq-doc mark { background: #fde68a; color: inherit; border-radius: 3px; }
     .arq-cab-pasta { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .arq-cab-pasta .btn { width: auto; } .arq-cab-pasta b { flex: 1; color: #78350f; word-break: break-word; }
+    .arq-ult { background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 14px; margin: 8px 0 4px; overflow: hidden; }
+    .arq-ult-cab { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 11px 12px; font: inherit; font-weight: 800; color: #78350f; cursor: pointer; text-align: left; }
+    .arq-ult-cab span { flex: 1; } .arq-ult-cab small { background: #f59e0b; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: .75rem; }
+    .arq-ult-cab i { font-style: normal; font-size: 1.1rem; transition: transform .15s; } .arq-ult.open .arq-ult-cab i { transform: rotate(90deg); }
+    .arq-ult-l { display: none; padding: 0 10px 6px; } .arq-ult.open .arq-ult-l { display: block; }
+    .arq-voltar { display: flex; align-items: center; gap: 6px; width: 100%; background: #dc2626; color: #fff; border: 0; border-radius: 12px; padding: 11px 14px; margin: 6px 0 4px; font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; box-shadow: 0 3px 8px rgba(220,38,38,.25); text-align: left; }
     .arq-caixas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .arq-caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 12px; font: inherit; color: #1e3a8a; cursor: pointer; min-height: 86px; }
     .arq-caixa .ic { font-size: 1.6rem; line-height: 1; } .arq-caixa b { font-size: .98rem; word-break: break-word; } .arq-caixa small { color: #475569; font-size: .76rem; }
@@ -8365,6 +8371,11 @@
       if (k.startsWith('g:')) { const g = k.slice(2); if (registos.filter(x => x.grupoOcorrenciaId === g).length) abrirVerOcorrencia(g); return; }
       inicioVerRegisto(Number(k.slice(2)));
     }
+    function arqUltAlternar(b) {
+      const w = b.parentElement, ab = !w.classList.contains('open');
+      w.classList.toggle('open', ab); b.setAttribute('aria-expanded', String(ab));
+      try { localStorage.setItem('sip_arq_ult', ab ? '1' : '0'); } catch (_) {}
+    }
     function arqAbrirCaixa(id) { arqCaixaAberta = id; arqPastaAberta = null; arqOcoTitulo = null; renderizarArquivo(); window.scrollTo(0, 0); }
     function arqAbrirTitulo(i) { const ts = [...new Set(arqOcorrencias().map(e => e.titulo))].sort((a, b) => a.localeCompare(b, 'pt')); arqOcoTitulo = ts[i] || null; renderizarArquivo(); window.scrollTo(0, 0); }
     function arqLinhaDoc(d, comPasta, palavras) {
@@ -8397,7 +8408,7 @@
       if (arqPastaAberta && arquivo.pastas.includes(arqPastaAberta)) {
         const docs = ordenar(arquivo.docs.filter(d => d.pasta === arqPastaAberta));
         const cx = arqCaixa(arqCaixaDaPasta(arqPastaAberta)) || {};
-        let html = `<div class="arq-cab-pasta"><button type="button" class="btn btn-neutral btn-sm" onclick="arqAbrirCaixa('${cx.id || 'email'}')">‹ ${escaparHtml(cx.nome || 'Caixa')}</button><b>📁 ${escaparHtml(arqPastaAberta)}</b>` +
+        let html = `<button type="button" class="arq-voltar" onclick="arqAbrirCaixa('${cx.id || 'email'}')">‹ Voltar a ${escaparHtml(cx.ic || '')} ${escaparHtml(cx.nome || 'Caixa')}</button><div class="arq-cab-pasta"><b>📁 ${escaparHtml(arqPastaAberta)}</b>` +
           `<button type="button" class="arq-mini" onclick="arqPastaMudarCaixa()" title="Mudar de caixa">↔️</button><button type="button" class="arq-mini" onclick="arqPastaRenomearAbrir()" title="Mudar o nome">✏️</button><button type="button" class="arq-mini" onclick="arqPastaApagar()" title="Apagar pasta">🗑️</button></div>`;
         if (!docs.length) html += '<div class="arq-vazio">Pasta vazia.</div>';
         let mes = '';
@@ -8410,7 +8421,7 @@
       }
       arqPastaAberta = null;
       const cont = {}; arquivo.docs.forEach(d => { cont[d.pasta] = (cont[d.pasta] || 0) + 1; });
-      const voltar = (txt, fn) => `<div class="arq-cab-pasta"><button type="button" class="btn btn-neutral btn-sm" onclick="${fn}">‹ ${escaparHtml(txt)}</button>`;
+      const voltar = (txt, fn) => `<button type="button" class="arq-voltar" onclick="${fn}">‹ ${txt === 'Caixas' ? 'Voltar às caixas' : 'Voltar a ' + escaparHtml(txt)}</button><div class="arq-cab-pasta">`;
       // Caixa Ocorrências: títulos → registos desse título por data
       if (arqCaixaAberta === 'oco') {
         const ents = arqOcorrencias();
@@ -8440,7 +8451,10 @@
       arqCaixaAberta = null;
       const recentes = ordenar(arquivo.docs).slice(0, 3);
       let html = '';
-      if (recentes.length) html += '<div class="arq-st">Últimos guardados</div>' + recentes.map(d => arqLinhaDoc(d, true)).join('');
+      if (recentes.length) {
+        let ab = false; try { ab = localStorage.getItem('sip_arq_ult') === '1'; } catch (_) {}
+        html += `<div class="arq-ult${ab ? ' open' : ''}"><button type="button" class="arq-ult-cab" onclick="arqUltAlternar(this)" aria-expanded="${ab}"><span>🕘 Últimos guardados</span><small>${recentes.length}</small><i>▸</i></button><div class="arq-ult-l">${recentes.map(d => arqLinhaDoc(d, true)).join('')}</div></div>`;
+      }
       const nDocs = id => arquivo.docs.filter(d => arqCaixaDaPasta(d.pasta) === id).length, nPastas = id => arquivo.pastas.filter(p => arqCaixaDaPasta(p) === id).length;
       html += `<div class="arq-st" style="margin-top:12px;">Caixas</div><div class="arq-caixas">`
         + arquivo.caixas.map(c => `<button type="button" class="arq-caixa" onclick="arqAbrirCaixa('${c.id}')"><span class="ic">${c.ic}</span><b>${escaparHtml(c.nome)}</b><small>${nPastas(c.id)} pasta(s) · ${nDocs(c.id)} doc.</small></button>`).join('')
@@ -28575,7 +28589,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 265;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 266;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
