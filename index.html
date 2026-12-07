@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a5f" />
   <script>try { if (localStorage.getItem('sip_modo_noturno') === '1') document.documentElement.classList.add('modo-noturno'); } catch (_) {}</script>
-  <script>try { var _r = localStorage.getItem('sip_aspeto_regra') || '', _u = localStorage.getItem('sip_aspeto'); if (_r === 'so_novo' || (_r !== 'so_classico' && (_u === 'novo' || (_u !== 'classico' && _r === 'escolha_novo')))) { document.documentElement.classList.add('aspeto-novo'); if (localStorage.getItem('sip_barra') !== 'cima') document.documentElement.classList.add('barra-baixo'); } } catch (_) {}</script>
+  <script>try { var _r = localStorage.getItem('sip_aspeto_regra') || 'so_novo'; if (['escolha_classico','escolha_novo','so_classico','so_novo'].indexOf(_r) < 0) _r = 'so_novo'; var _u = localStorage.getItem('sip_aspeto'); if (_r === 'so_novo' || (_r !== 'so_classico' && (_u === 'novo' || (_u !== 'classico' && _r === 'escolha_novo')))) { document.documentElement.classList.add('aspeto-novo'); if (localStorage.getItem('sip_barra') !== 'cima') document.documentElement.classList.add('barra-baixo'); } } catch (_) {}</script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -214,6 +214,18 @@
     .ini-hero .h-stats small { font-size: 0.66rem; opacity: 0.92; line-height: 1.1; text-align: left; }
     .ini-hero .h-stats > div.dest { background: #fbbf24; color: #422006; }
     .ini-hero .h-escala { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; font: inherit; font-size: 0.85rem; font-weight: 800; color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 7px; cursor: pointer; position: relative; z-index: 1; }
+    .ini-hero .h-ceu { position: absolute; top: 8px; right: 10px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0; background: none; border: 0; color: #fff; font: inherit; cursor: pointer; padding: 2px 4px; }
+    .ini-hero .h-ceu .ic { font-size: 2.1rem; line-height: 1.05; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
+    .ini-hero .h-ceu small { font-size: 0.7rem; font-weight: 700; opacity: 0.95; white-space: nowrap; background: rgba(255,255,255,0.16); border-radius: 999px; padding: 1px 7px; margin-top: 1px; }
+    .ini-hero .h-ola, .ini-hero .h-data { padding-right: 84px; }
+    .tp-agora { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #e0f2fe, #f0f9ff); border: 1px solid #bae6fd; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .tp-agora .ic { font-size: 2.8rem; line-height: 1; } .tp-agora b { display: block; font-size: 1.8rem; color: #0f172a; line-height: 1.1; } .tp-agora small { display: block; color: #334155; font-size: 0.82rem; }
+    .tp-horas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .tp-h { flex: 0 0 52px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px 2px; }
+    .tp-h small { font-size: 0.72rem; color: #64748b; } .tp-h span { font-size: 1.3rem; } .tp-h b { font-size: 0.9rem; color: #0f172a; } .tp-h .ch { color: #0369a1; font-weight: 700; min-height: 0.9em; }
+    .tp-d { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e2e8f0; padding: 8px 2px; font-size: 0.86rem; }
+    .tp-d .dn { flex: 0 0 92px; font-weight: 700; color: #0f172a; } .tp-d .ic { font-size: 1.3rem; } .tp-d .ds { flex: 1; min-width: 0; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tp-d .ch { color: #0369a1; font-size: 0.78rem; } .tp-d b { color: #0f172a; white-space: nowrap; }
+    .tp-res { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font: inherit; cursor: pointer; } .tp-res b { display: block; color: #0f172a; } .tp-res small { color: #64748b; }
     /* v268: Para completar (cartão amarelo) */
     .ini-pc2 { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 18px; padding: 12px; margin: 0 0 12px; }
     .ini-pc2 .pc2-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; font-weight: 800; color: #78350f; }
@@ -5681,6 +5693,13 @@
       <div id="escalaVerCorpo"></div>
     </div>
   </div>
+  <!-- TEMPO (previsão) -->
+  <div id="modalTempo" class="modal-bg" style="z-index:7000;">
+    <div class="modal-card" style="border-color:#cbd5e1; max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;"><h3 style="margin:0; color:#0f172a;">🌦️ Tempo</h3><button type="button" class="btn btn-neutral" style="width:auto; padding:6px 12px;" onclick="escFechar('modalTempo')">Fechar</button></div>
+      <div id="tempoCorpo"></div>
+    </div>
+  </div>
   <!-- TROCA / SERVIÇO EXTRA NUM DIA -->
   <div id="modalTroca" class="modal-bg" style="z-index:7100;">
     <div class="modal-card" style="border-color:#cbd5e1;">
@@ -8959,6 +8978,7 @@
       { p: 'Página Início: caixa do turno e escala (aspeto Novo)', r: 'Em <b>Definições → Serviço → Escala e turnos</b> escolha o tipo (turnos de 8 horas 6/4, turnos de 12 horas ou segunda a sexta), o nome dos grupos (letras, números ou nomes), uma <b>data de referência</b> e o que cada grupo faz nesse dia, e o seu grupo. O Início passa a mostrar se está <b>em serviço</b> (com o tempo que falta), o <b>próximo turno</b> ou se está <b>de folga</b>. Tocar na etiqueta (ex.: «Hoje estou de folga») permite marcar uma <b>troca ou serviço extra</b> só para esse dia. «📅 Ver escala» mostra quem está de serviço em cada dia e a tabela dos dias seguintes (e anteriores). Fica só neste telemóvel.' },
       { p: 'Como apago vários «Para completar» de uma vez?', r: 'No Início, no cartão amarelo <b>📝 Para completar</b>: a seta <b>›</b> continua logo o registo; tocar no resto da linha mostra <b>🗑️ Eliminar</b> e <b>Continuar</b> (e Desassociar, quando se aplica). Para apagar vários: <b>Selecionar</b>, marque os que quer e toque em <b>🗑️ Eliminar (n)</b>.' },
       { p: 'Posso mudar as cores da app?', r: 'Sim, no aspeto Novo, em <b>Definições → A minha conta</b>: <b>🎨 Cor da app</b> (caixa do turno, botão Novo registo e separador Início), <b>🖌️ Cor do cabeçalho</b> (caixa de cima com o nome SIP) e <b>🖼️ Cor de fundo</b> (todas as páginas). Toque numa cor para ver a pré-visualização; passe o dedo para o lado (ou use ‹ ›) para ver as outras. No cabeçalho e no fundo há uma barra para clarear ou escurecer (sempre em tons claros, para se ler bem). Depois toque em <b>Usar esta cor</b>. As cores com significado (avisos, Histórico, apagar) ficam iguais. Fica guardado neste telemóvel.' },
+      { p: 'O que é o ícone do sol / lua / tempo no Início?', r: 'Na caixa do turno, em cima à direita, aparece o tempo no seu <b>local de trabalho</b> (chuva, nublado, sol, lua…) com a temperatura; sem local definido, aparece o sol ou a lua conforme a hora. Toque nele para ver a previsão (próximas horas e 5 dias) em <b>📍 Onde estou</b> (pede a localização do telemóvel) ou no <b>🏢 local de trabalho</b>. O local de trabalho escolhe-se aí («Mudar local») ou em Definições → Serviço → Escala e turnos. A previsão vem do Open-Meteo (gratuito); só é enviada a localização aproximada (~1 km).' },
       { p: 'Como guardo os contactos dos grupos de trabalho?', r: 'No Início toque em <b>Contactos</b> (ou em «📅 Ver escala») e escolha o grupo. Em cada grupo pode acrescentar elementos com nome, posto (PSP, GNR ou PJ), matrícula e contacto; o botão verde <b>📞</b> liga logo. Para passar a escala e os contactos a outro utilizador use <b>📤 Enviar a escala e os contactos</b> (código QR ou ficheiro protegido); quem recebe abre em Início → <b>Receber</b>. O grupo de cada um e as trocas não são enviados. Os <b>Contactos úteis</b> (CPCJ, hospitais, ACT…) também estão no mesmo sítio.' },
       { p: 'Como funciona o Histórico (aspeto Novo)?', r: 'As ocorrências têm a <b>barra azul</b> e os registos individuais a <b>barra verde</b>, numa linha do tempo com a hora à esquerda. Em cima há filtros: Todos, Ocorrências, Individuais e <b>⚠️ Pendentes</b> (fichas por preencher, intervenientes por acabar ou alterações por gravar). <b>Toque na barra</b> para ver ➕ Interveniente, 📄 Doc, 🔗 Partilhar e ⋮; <b>toque num interveniente</b> para ver os detalhes e 👁️ Ver, 📄 Doc e 🔗 Partilhar. O ⋮ à frente de cada pessoa tem Editar, Associar, Fichas, Notas, Estatuto e Apagar. O quadrado <b>📋 Ver tudo</b> abre a ocorrência inteira e o ✏️ muda os dados da ocorrência.' },
       { p: 'Como está organizado o Arquivo (caixas)?', r: 'O Arquivo tem <b>caixas</b>: <b>✉️ Emails</b> (as pastas de emails), <b>📄 Documentos</b>, <b>📝 Modelos, formulários e notificações</b> e <b>🗂️ Ocorrências</b>. Pode criar mais em <b>➕ Nova caixa</b> (nome e ícone). Dentro de cada caixa há pastas; uma pasta pode mudar de caixa no botão ↔️. A caixa <b>Ocorrências</b> não guarda cópias: mostra os registos do Histórico arrumados por título e por mês, e quando um registo é apagado no Histórico sai também daí. A barra de pesquisa procura nos documentos do Arquivo e nas ocorrências, com os resultados separados.' },
@@ -28764,7 +28784,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 270;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 271;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -29448,7 +29468,7 @@
         localStorage.setItem(CH_OBRIG, JSON.stringify({ titulo: cfgRemota.obrigTitulo !== false, qualidade: cfgRemota.obrigQualidade !== false }));
         localStorage.setItem(CH_GRACA_MAX, String(typeof cfgRemota.gracaMax === 'number' ? cfgRemota.gracaMax : 5));
         localStorage.setItem(CH_SP_CFG, JSON.stringify(spCfgDe(cfgRemota)));
-        localStorage.setItem('sip_aspeto_regra', ASPETO_REGRAS.includes(cfgRemota.aspetoModo) ? cfgRemota.aspetoModo : 'escolha_classico');
+        localStorage.setItem('sip_aspeto_regra', ASPETO_REGRAS.includes(cfgRemota.aspetoModo) ? cfgRemota.aspetoModo : 'so_novo');
         aplicarAspeto();
         localStorage.setItem('sip_arq_novos', cfgRemota.arquivoNovos === false ? '0' : '1');
         localStorage.setItem('sip_tranca_oco', cfgRemota.trancarOcorrencia === false ? '0' : '1');
@@ -29558,9 +29578,9 @@
       if (b) { b.textContent = ligado ? '☀️' : '🌙'; b.title = b.ariaLabel = ligado ? 'Modo de dia' : 'Modo noturno'; }
     }
     // Aspeto Clássico / Novo: só a classe html.aspeto-novo muda (escolha guardada neste telemóvel)
-    // Regra do administrador (config/geral.aspetoModo): 'escolha_classico' (por defeito) | 'escolha_novo' | 'so_classico' | 'so_novo'
+    // Regra do administrador (config/geral.aspetoModo): 'so_novo' (por defeito) | 'escolha_novo' | 'escolha_classico' | 'so_classico'
     const ASPETO_REGRAS = ['escolha_classico', 'escolha_novo', 'so_classico', 'so_novo'];
-    function aspetoRegra() { try { const r = localStorage.getItem('sip_aspeto_regra'); return ASPETO_REGRAS.includes(r) ? r : 'escolha_classico'; } catch (_) { return 'escolha_classico'; } }
+    function aspetoRegra() { try { const r = localStorage.getItem('sip_aspeto_regra'); return ASPETO_REGRAS.includes(r) ? r : 'so_novo'; } catch (_) { return 'so_novo'; } }
     function aspetoAtual() {
       const r = aspetoRegra();
       if (r === 'so_novo') return 'novo';
@@ -29888,6 +29908,7 @@
       let h = `<p style="margin:0 0 8px; font-size:0.86rem; color:#475569;">Defina a sua escala para a página Início mostrar se está de serviço, quanto falta e o próximo serviço. Fica só neste telemóvel.</p>
         <label class="esc-rot">Tipo de escala</label>
         <select onchange="escMudar('tipo', this.value)"><option value="">— Escolher (ex.: turnos de 8 horas) —</option>${Object.keys(ESC_TIPOS).map(k => `<option value="${k}"${c.tipo === k ? ' selected' : ''}>${ESC_TIPOS[k].n}</option>`).join('')}</select>`;
+      { const tr = tempoTrab(); h += `<div class="interruptor" style="margin:12px 0 4px;"><span><strong>🌦️ Local de trabalho (tempo)</strong><br><small style="color:#475569;">${tr ? escaparHtml(tr.nome) + ' · o ícone do tempo na caixa do turno é deste local.' : 'Escolha a localidade da esquadra / posto para ver o tempo lá.'}</small></span><button type="button" class="btn btn-neutral" style="width:auto; padding:8px 12px;" onclick="abrirTempo('trab'); setTimeout(tempoMudarTrab, 30)">${tr ? 'Mudar' : 'Escolher'}</button></div>`; }
       if (escTemCiclo(c)) {
         const hoje = escIso(new Date());
         h += `<label class="esc-rot">Nome dos grupos</label>
@@ -30123,6 +30144,128 @@
     }
     try { aplicarCorApp(); } catch (_) {}
 
+    // ---- Tempo (Open-Meteo: gratuito, sem conta nem chave). Só se envia a localização arredondada (~1 km) ----
+    const CH_TEMPO_TRAB = 'sip_tempo_trab', CH_TEMPO_CACHE = 'sip_tempo_cache_';
+    const TEMPO_VALIDADE = 30 * 60000;
+    const tempoEmCurso = {};
+    function tempoTrab() { try { const o = JSON.parse(localStorage.getItem(CH_TEMPO_TRAB) || 'null'); return o && isFinite(o.lat) && isFinite(o.lon) ? o : null; } catch (_) { return null; } }
+    function tempoCache(k) { try { return JSON.parse(localStorage.getItem(CH_TEMPO_CACHE + k) || 'null'); } catch (_) { return null; } }
+    // Código do tempo (WMO) → ícone e descrição
+    function tempoIcone(cod, dia) {
+      cod = Number(cod);
+      if (cod === 0) return dia ? '☀️' : '🌙';
+      if (cod === 1) return dia ? '🌤️' : '🌙';
+      if (cod === 2) return dia ? '⛅' : '☁️';
+      if (cod === 3) return '☁️';
+      if (cod === 45 || cod === 48) return '🌫️';
+      if (cod >= 51 && cod <= 57) return '🌦️';
+      if (cod >= 61 && cod <= 67) return '🌧️';
+      if (cod >= 71 && cod <= 77) return '🌨️';
+      if (cod >= 80 && cod <= 82) return dia ? '🌦️' : '🌧️';
+      if (cod === 85 || cod === 86) return '🌨️';
+      if (cod >= 95) return '⛈️';
+      return dia ? '🌤️' : '🌙';
+    }
+    function tempoDesc(cod) {
+      cod = Number(cod);
+      const t = { 0: 'Céu limpo', 1: 'Pouco nublado', 2: 'Parcialmente nublado', 3: 'Nublado', 45: 'Nevoeiro', 48: 'Nevoeiro', 51: 'Chuvisco fraco', 53: 'Chuvisco', 55: 'Chuvisco forte', 56: 'Chuvisco gelado', 57: 'Chuvisco gelado',
+        61: 'Chuva fraca', 63: 'Chuva', 65: 'Chuva forte', 66: 'Chuva gelada', 67: 'Chuva gelada', 71: 'Neve fraca', 73: 'Neve', 75: 'Neve forte', 77: 'Granizo miúdo', 80: 'Aguaceiros fracos', 81: 'Aguaceiros', 82: 'Aguaceiros fortes', 85: 'Aguaceiros de neve', 86: 'Aguaceiros de neve', 95: 'Trovoada', 96: 'Trovoada com granizo', 99: 'Trovoada com granizo' };
+      return t[cod] || '—';
+    }
+    // Sem tempo: sol / lua conforme a hora do dia
+    function iconeHora(h) { return h >= 6 && h < 8 ? '🌅' : h >= 8 && h < 18 ? '☀️' : h >= 18 && h < 20 ? '🌇' : '🌙'; }
+    async function tempoObter(k, lat, lon, forcar) {
+      const c = tempoCache(k), la = Math.round(lat * 100) / 100, lo = Math.round(lon * 100) / 100;
+      if (!forcar && c && c.lat === la && c.lon === lo && Date.now() - c.t < TEMPO_VALIDADE) return c;
+      if (!navigator.onLine) return c;
+      if (tempoEmCurso[k]) return tempoEmCurso[k];
+      tempoEmCurso[k] = (async () => {
+        try {
+          const u = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,is_day,wind_speed_10m,precipitation&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
+          const r = await fetch(u); if (!r.ok) throw new Error('tempo ' + r.status);
+          const d = await r.json();
+          const n = { t: Date.now(), lat: la, lon: lo, d };
+          try { localStorage.setItem(CH_TEMPO_CACHE + k, JSON.stringify(n)); } catch (_) {}
+          return n;
+        } catch (e) { console.warn(e); return c; } finally { delete tempoEmCurso[k]; }
+      })();
+      return tempoEmCurso[k];
+    }
+    // Ícone da caixa do turno: tempo no local de trabalho (se definido), senão onde estive da última vez, senão sol / lua
+    function tempoHeroHtml() {
+      const tr = tempoTrab(); let c = null, onde = '';
+      if (tr) { c = tempoCache('trab'); onde = 'trabalho'; }
+      if (!c || !c.d) { const a = tempoCache('aqui'); if (a && a.d && Date.now() - a.t < 6 * 3600e3) { c = a; onde = 'aqui'; } }
+      const cur = c && c.d && c.d.current && Date.now() - c.t < 6 * 3600e3 ? c.d.current : null;
+      if (tr && (!c || Date.now() - c.t > TEMPO_VALIDADE)) tempoObter('trab', tr.lat, tr.lon).then(n => { if (n && n.d && (!c || n.t !== c.t)) { try { if (abaAtual() === 'inicio' && !document.querySelector('.modal-bg.open')) renderizarInicio(); } catch (_) {} } });
+      const ic = cur ? tempoIcone(cur.weather_code, cur.is_day) : iconeHora(new Date().getHours());
+      const txt = cur ? `${Math.round(cur.temperature_2m)}°${onde === 'trabalho' ? ' · trabalho' : ''}` : 'Tempo';
+      return `<button type="button" class="h-ceu" onclick="abrirTempo()" title="${cur ? escaparHtml(tempoDesc(cur.weather_code)) : 'Ver o tempo'}" aria-label="Ver a previsão do tempo"><span class="ic">${ic}</span><small>${escaparHtml(txt)}</small></button>`;
+    }
+    // ---- Janela do tempo: onde estou / local de trabalho ----
+    let tempoAba = 'trab';
+    function abrirTempo(aba) { tempoAba = aba || (tempoTrab() ? 'trab' : 'aqui'); el('modalTempo').classList.add('open'); renderTempo(); }
+    async function renderTempo(forcar) {
+      const box = el('tempoCorpo'); if (!box) return;
+      const tr = tempoTrab();
+      const tabs = `<div class="esc-nav" style="grid-template-columns:1fr 1fr;"><button type="button" class="${tempoAba === 'aqui' ? 'on' : ''}" onclick="tempoAba='aqui'; renderTempo()">📍 Onde estou</button><button type="button" class="${tempoAba === 'trab' ? 'on' : ''}" onclick="tempoAba='trab'; renderTempo()">🏢 ${escaparHtml(tr ? tr.nome : 'Trabalho')}</button></div>`;
+      if (tempoAba === 'trab' && !tr) {
+        box.innerHTML = tabs + `<div class="esc-ex">Ainda não definiu o local de trabalho. Escolha a localidade (ex.: a da sua esquadra / posto) para ver o tempo lá e ter o ícone na caixa do turno.</div>${tempoProcurarHtml()}`;
+        return;
+      }
+      let c = tempoCache(tempoAba);
+      if (tempoAba === 'aqui') {
+        if (!c || forcar || Date.now() - c.t > TEMPO_VALIDADE) {
+          box.innerHTML = tabs + (c && c.d ? tempoMostrarHtml(c, 'Onde estou', true) : '') + `<div class="ini-vazio">📍 A pedir a localização do telemóvel…</div>`;
+          const pos = await new Promise(ok => { if (!navigator.geolocation) return ok(null); navigator.geolocation.getCurrentPosition(p => ok(p), () => ok(null), { enableHighAccuracy: false, timeout: 12000, maximumAge: 10 * 60000 }); });
+          if (!pos) { box.innerHTML = tabs + (c && c.d ? tempoMostrarHtml(c, 'Onde estou (última vez)', true) : '') + `<div class="esc-ex">Não foi possível saber onde está. Autorize a localização para esta app nas definições do telemóvel e toque em Atualizar.</div><button type="button" class="btn btn-neutral" onclick="renderTempo(true)">🔄 Atualizar</button>`; return; }
+          box.innerHTML = tabs + `<div class="ini-vazio">⏳ A carregar a previsão…</div>`;
+          c = await tempoObter('aqui', pos.coords.latitude, pos.coords.longitude, true);
+        }
+      } else {
+        if (!c || forcar || Date.now() - c.t > TEMPO_VALIDADE) { box.innerHTML = tabs + (c && c.d ? tempoMostrarHtml(c, tr.nome) : '') + `<div class="ini-vazio">⏳ A carregar a previsão…</div>`; c = await tempoObter('trab', tr.lat, tr.lon, forcar); }
+      }
+      if (tempoAba === 'trab' && !tempoTrab()) return renderTempo();
+      if (!el('modalTempo').classList.contains('open')) return;
+      box.innerHTML = tabs + (c && c.d ? tempoMostrarHtml(c, tempoAba === 'trab' ? tr.nome : 'Onde estou') : `<div class="esc-ex">Sem previsão (precisa de internet).</div>`)
+        + `<div class="grid-2" style="margin-top:10px;"><button type="button" class="btn btn-neutral" onclick="renderTempo(true)">🔄 Atualizar</button>${tempoAba === 'trab' ? `<button type="button" class="btn btn-neutral" onclick="tempoMudarTrab()">✏️ Mudar local</button>` : `<button type="button" class="btn btn-neutral" onclick="escFechar('modalTempo')">Fechar</button>`}</div>
+        <div style="font-size:0.72rem; color:#64748b; margin-top:8px;">Previsão: Open-Meteo (gratuito). Para «Onde estou» só é enviada a localização aproximada (~1 km); nada fica guardado fora deste telemóvel.</div>`;
+      try { if (abaAtual() === 'inicio') renderizarInicio(); } catch (_) {}
+    }
+    function tempoMostrarHtml(c, nome, velho) {
+      const d = c.d, cur = d.current || {}, H = d.hourly || {}, D = d.daily || {};
+      const agoraIso = (cur.time || '').slice(0, 13);
+      let i0 = (H.time || []).findIndex(t => t.slice(0, 13) >= agoraIso); if (i0 < 0) i0 = 0;
+      const horas = (H.time || []).slice(i0, i0 + 12).map((t, k) => { const i = i0 + k; return `<div class="tp-h"><small>${t.slice(11, 13)}h</small><span>${tempoIcone(H.weather_code[i], H.is_day ? H.is_day[i] : 1)}</span><b>${Math.round(H.temperature_2m[i])}°</b><small class="ch">${H.precipitation_probability && H.precipitation_probability[i] != null ? H.precipitation_probability[i] + '%' : ''}</small></div>`; }).join('');
+      const dias = (D.time || []).map((t, i) => `<div class="tp-d"><span class="dn">${i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : escaparHtml((s => s.charAt(0).toUpperCase() + s.slice(1))(escData(t).toLocaleDateString('pt-PT', { weekday: 'long' })))}</span><span class="ic">${tempoIcone(D.weather_code[i], 1)}</span><span class="ds">${escaparHtml(tempoDesc(D.weather_code[i]))}</span><span class="ch">💧${D.precipitation_probability_max && D.precipitation_probability_max[i] != null ? D.precipitation_probability_max[i] : 0}%</span><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b></div>`).join('');
+      return `<div class="tp-agora"><span class="ic">${tempoIcone(cur.weather_code, cur.is_day)}</span><span><b>${Math.round(cur.temperature_2m)}°</b><small>${escaparHtml(tempoDesc(cur.weather_code))} · 💨 ${Math.round(cur.wind_speed_10m || 0)} km/h</small><small>${escaparHtml(nome)} · atualizado ${escaparHtml(new Date(c.t).toTimeString().slice(0, 5))}${velho ? ' (antigo)' : ''}</small></span></div>
+        <div class="tp-horas">${horas}</div><div class="tp-dias">${dias}</div>`;
+    }
+    function tempoProcurarHtml() {
+      return `<label class="esc-rot">Local de trabalho (localidade)</label><div style="display:flex; gap:6px;"><input id="tempoPesq" placeholder="Ex.: Lisboa, Amadora, Faro…" autocomplete="off" onkeydown="if (event.key === 'Enter') tempoProcurar()" style="flex:1;"><button type="button" class="btn btn-primary" style="width:auto; padding:8px 14px;" onclick="tempoProcurar()">Procurar</button></div><div id="tempoRes"></div>`;
+    }
+    function tempoMudarTrab() { const box = el('tempoCorpo'); box.innerHTML = tempoProcurarHtml() + (tempoTrab() ? `<button type="button" class="btn btn-neutral" style="margin-top:10px; color:#b91c1c;" onclick="tempoTirarTrab()">🗑️ Tirar o local de trabalho</button>` : '') + `<button type="button" class="btn btn-neutral" style="margin-top:8px;" onclick="renderTempo()">‹ Voltar</button>`; setTimeout(() => { const i = el('tempoPesq'); if (i) i.focus(); }, 50); }
+    let tempoResultados = [];
+    async function tempoProcurar() {
+      const q = String((el('tempoPesq') || {}).value || '').trim(), res = el('tempoRes'); if (!res) return;
+      if (q.length < 2) { res.innerHTML = '<div class="esc-ex">Escreva pelo menos 2 letras.</div>'; return; }
+      res.innerHTML = '<div class="ini-vazio">A procurar…</div>';
+      try {
+        const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=pt&format=json`);
+        const d = await r.json();
+        tempoResultados = (d.results || []).sort((a, b) => (b.country_code === 'PT') - (a.country_code === 'PT'));
+        res.innerHTML = tempoResultados.length ? tempoResultados.map((x, i) => `<button type="button" class="tp-res" onclick="tempoEscolherTrab(${i})"><b>${escaparHtml(x.name)}</b><small>${escaparHtml([x.admin2, x.admin1, x.country].filter(Boolean).join(' · '))}</small></button>`).join('') : '<div class="esc-ex">Não encontrei. Experimente o nome da cidade ou vila.</div>';
+      } catch (e) { res.innerHTML = '<div class="esc-ex">Sem ligação. Tente com internet.</div>'; }
+    }
+    function tempoEscolherTrab(i) {
+      const x = tempoResultados[i]; if (!x) return;
+      try { localStorage.setItem(CH_TEMPO_TRAB, JSON.stringify({ nome: x.name, lat: Math.round(x.latitude * 100) / 100, lon: Math.round(x.longitude * 100) / 100 })); localStorage.removeItem(CH_TEMPO_CACHE + 'trab'); } catch (_) {}
+      mostrarToast('🏢 Local de trabalho: ' + x.name + '.');
+      tempoAba = 'trab';
+      if (el('modalTempo').classList.contains('open')) renderTempo(); else abrirTempo('trab');
+      try { renderizarCfgEscala(); } catch (_) {}
+    }
+    function tempoTirarTrab() { try { localStorage.removeItem(CH_TEMPO_TRAB); localStorage.removeItem(CH_TEMPO_CACHE + 'trab'); } catch (_) {} tempoAba = 'aqui'; renderTempo(); try { renderizarInicio(); renderizarCfgEscala(); } catch (_) {} }
     // ---- Página Início (aspeto Novo) ----
     let iniSelModo = false; const iniMarcados = new Set();
     function inicioAbrirPA(id) { if (iniSelModo) { inicioMarcarPA(id); return; } inicioEscolherPA(id); }
@@ -30158,7 +30301,7 @@
       const regs = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional');
       const ocorr = l => new Set(l.map(x => x.grupoOcorrenciaId || 'r' + x.id)).size;
       const pt = `<div class="${nPorTratar ? 'dest' : ''}"><b>${nPorTratar}</b><small>por tratar</small></div>`;
-      let h = `<div class="ini-hero"><div class="h-ola">${saud}${nomeBonito ? ', ' + escaparHtml(nomeBonito) : ''}</div><div class="h-data">${escaparHtml(dataBonita(new Date()))}</div>`;
+      let h = `<div class="ini-hero">${tempoHeroHtml()}<div class="h-ola">${saud}${nomeBonito ? ', ' + escaparHtml(nomeBonito) : ''}</div><div class="h-data">${escaparHtml(dataBonita(new Date()))}</div>`;
       const statsFora = () => { const d0 = escData(escIso(new Date())).getTime(); return `<div class="h-stats"><div><b>${regs.filter(x => Number(x.id) >= d0).length}</b><small>hoje</small></div><div><b>${regs.filter(x => Number(x.id) >= agora - 7 * 864e5).length}</b><small>últimos 7 dias</small></div>${pt}</div>`; };
       if (!escConfigurada(c)) {
         return h + statsFora() + `<button type="button" class="h-escala" onclick="irDefinirEscala()">🕒 Definir a minha escala</button></div>`;
@@ -31669,7 +31812,7 @@
             <div class="admin-sub" style="margin-bottom:6px;">Só muda o aspeto: os dados e o funcionamento ficam iguais. Vale para todos na próxima vez que abrirem a app com internet.<br>
               <b>Os dois, começa no Clássico / no Novo:</b> cada utilizador pode escolher nas Definições; quem ainda não escolheu fica no indicado. <b>Só Clássico / Só Novo:</b> todos ficam nesse aspeto e a escolha não aparece.</div>
             <select id="cfgAspetoModo" onchange="alterarAspetoAdmin(this.value)" style="width:auto;">
-              ${[['escolha_classico', 'Os dois, começa no Clássico'], ['escolha_novo', 'Os dois, começa no Novo'], ['so_classico', 'Só Clássico'], ['so_novo', 'Só Novo']].map(([v, t]) => `<option value="${v}" ${(ASPETO_REGRAS.includes(c.aspetoModo) ? c.aspetoModo : 'escolha_classico') === v ? 'selected' : ''}>${t}</option>`).join('')}
+              ${[['escolha_classico', 'Os dois, começa no Clássico'], ['escolha_novo', 'Os dois, começa no Novo'], ['so_classico', 'Só Clássico'], ['so_novo', 'Só Novo']].map(([v, t]) => `<option value="${v}" ${(ASPETO_REGRAS.includes(c.aspetoModo) ? c.aspetoModo : 'so_novo') === v ? 'selected' : ''}>${t}</option>`).join('')}
             </select>
           </div>
           <div class="admin-item">
