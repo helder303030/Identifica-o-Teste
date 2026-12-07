@@ -9,7 +9,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v213';
+const VERSAO_CACHE = 'sip-cache-v271';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -88,8 +88,31 @@ async function cachePrimeiro(pedido) {
   return guardada || (await atualizar) || Response.error();
 }
 
+// "Partilhar → SIP" (Android): o telemóvel envia o email / ficheiro para ./partilhar.
+// Guarda-o por momentos numa cache própria e abre a app, que o passa logo para o Arquivo (encriptado) e apaga esta cópia.
+async function receberPartilha(pedido) {
+  try {
+    const fd = await pedido.formData();
+    const cache = await caches.open('sip-partilha');
+    for (const k of await cache.keys()) await cache.delete(k);
+    const ficheiros = fd.getAll('ficheiros').filter((f) => f && typeof f === 'object' && f.size > 0);
+    const meta = { title: String(fd.get('title') || ''), text: String(fd.get('text') || ''), url: String(fd.get('url') || ''), ficheiros: [], quando: Date.now() };
+    for (let i = 0; i < ficheiros.length; i++) {
+      const f = ficheiros[i];
+      meta.ficheiros.push({ nome: f.name || ('ficheiro' + (i + 1)), tipo: f.type || 'application/octet-stream' });
+      await cache.put('./__partilha/f' + i, new Response(f, { headers: { 'Content-Type': f.type || 'application/octet-stream' } }));
+    }
+    await cache.put('./__partilha/meta', new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (_) {}
+  return Response.redirect(new URL('./index.html?partilha=1', self.location.href).href, 303);
+}
+
 self.addEventListener('fetch', (ev) => {
   const pedido = ev.request;
+  if (pedido.method === 'POST' && new URL(pedido.url).pathname.endsWith('/partilhar')) {
+    ev.respondWith(receberPartilha(pedido));
+    return;
+  }
   if (pedido.method !== 'GET') return;
   const url = new URL(pedido.url);
   // Só ficheiros da própria app; pedidos externos (ex.: moradas OpenStreetMap) seguem normalmente
