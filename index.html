@@ -8444,6 +8444,12 @@
     let arqCaixaAberta = null, arqOcoTitulo = null, arqPastaModo = 'pasta', arqIconeSel = '🗂️', arqCaixaRenomear = null;
     let arquivo = null, arqPastaAberta = null, arqEmEdicao = null, arqModo = 'texto', arqFicheiros = [], arqPastaManual = false, arqPastaRenomear = null;
 
+    // Versão nas Definições: o número da atualização só aparece se o administrador ligar (no Painel aparece sempre)
+    function mostrarVersaoConta() {
+      const e = document.getElementById('contaVersao'); if (!e) return;
+      let ver = false; try { ver = localStorage.getItem('sip_ver_atualizacao') === '1'; } catch (_) {}
+      e.textContent = `${VERSAO_APP} (${DATA_VERSAO})` + (ver ? ` · atualização ${ATUALIZACAO_APP}` : '');
+    }
     function arqNovosPermitidos() { try { return localStorage.getItem('sip_arq_novos') !== '0'; } catch (_) { return true; } }
     function arqQtdGuardada() { try { return Number(localStorage.getItem('sip_arq_qtd')) || 0; } catch (_) { return 0; } }
     function atualizarMenuArquivo() {
@@ -28784,7 +28790,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 272;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 273;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -29471,6 +29477,7 @@
         localStorage.setItem('sip_aspeto_regra', ASPETO_REGRAS.includes(cfgRemota.aspetoModo) ? cfgRemota.aspetoModo : 'so_novo');
         aplicarAspeto();
         localStorage.setItem('sip_arq_novos', cfgRemota.arquivoNovos === false ? '0' : '1');
+        localStorage.setItem('sip_ver_atualizacao', cfgRemota.mostrarAtualizacao === true ? '1' : '0'); try { mostrarVersaoConta(); } catch (_) {}
         localStorage.setItem('sip_tranca_oco', cfgRemota.trancarOcorrencia === false ? '0' : '1');
         atualizarMenuArquivo();
         localStorage.setItem(CH_APAGAR_REGRA, JSON.stringify(regraApagarDe(p, cfgRemota)));
@@ -29564,7 +29571,7 @@
     function atualizarCartaoConta() {
       el('contaNome').textContent = (acessoAtual && acessoAtual.nome) || '—';
       el('contaUtilizador').textContent = (acessoAtual && acessoAtual.utilizador) || '—';
-      el('contaVersao').textContent = `${VERSAO_APP} (${DATA_VERSAO})`;   // o número da atualização só aparece no Painel de Administração
+      mostrarVersaoConta();
       el('btnAbrirAdmin').style.display = acessoAtual && acessoAtual.admin ? 'block' : 'none';
       atualizarLinhaBiometria();
       atualizarLinhaBloqueio();
@@ -31816,6 +31823,14 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">🔢 Número da atualização</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Em Definições → A minha conta, a «Versão da aplicação» mostra a versão e a data (ex.: 2.1.0). Ligado: mostra também o número da atualização (ex.: «· atualização ${ATUALIZACAO_APP}»). Aqui no Painel o número aparece sempre.</div>
+            <select id="cfgVerAtualizacao" onchange="alterarVerAtualizacaoAdmin(this.value === '1')" style="width:auto;">
+              <option value="0" ${c.mostrarAtualizacao !== true ? 'selected' : ''}>Desligado: só a versão</option>
+              <option value="1" ${c.mostrarAtualizacao === true ? 'selected' : ''}>Ligado: versão e número da atualização</option>
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">🗄️ Arquivo (emails e documentos)</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém pode guardar documentos novos. O que cada utilizador já guardou <b>continua sempre disponível</b> (ver, pesquisar, partilhar, exportar e apagar); nada é apagado nem escondido.</div>
             <select id="cfgArquivoNovos" onchange="alterarArquivoAdmin(this.value === '1')" style="width:auto;">
@@ -31933,6 +31948,10 @@
     function alterarTrancaOcoAdmin(lig) {
       guardarConfigGeral({ trancarOcorrencia: !!lig }, (lig ? 'Ligado: data, hora e local da ocorrência ficam iguais aos do primeiro interveniente.' : 'Desligado: data, hora e local podem mudar em cada interveniente.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
       try { localStorage.setItem('sip_tranca_oco', lig ? '1' : '0'); avaliarCoresObrigatorios(); } catch (_) {}
+    }
+    function alterarVerAtualizacaoAdmin(lig) {
+      guardarConfigGeral({ mostrarAtualizacao: !!lig }, (lig ? 'Os utilizadores passam a ver o número da atualização.' : 'Os utilizadores veem só a versão (sem o número da atualização).') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
+      try { localStorage.setItem('sip_ver_atualizacao', lig ? '1' : '0'); mostrarVersaoConta(); } catch (_) {}
     }
     function alterarArquivoAdmin(lig) {
       guardarConfigGeral({ arquivoNovos: !!lig }, (lig ? 'Arquivo ligado: podem guardar documentos.' : 'Arquivo desligado para novos documentos. O que já está guardado continua disponível.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
