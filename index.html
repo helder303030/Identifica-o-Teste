@@ -1613,7 +1613,9 @@
     .arq-ult-cab span { flex: 1; } .arq-ult-cab small { background: #f59e0b; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: .75rem; }
     .arq-ult-cab i { font-style: normal; font-size: 1.1rem; transition: transform .15s; } .arq-ult.open .arq-ult-cab i { transform: rotate(90deg); }
     .arq-ult-l { display: none; padding: 0 10px 6px; } .arq-ult.open .arq-ult-l { display: block; }
-    .arq-voltar { display: flex; align-items: center; gap: 6px; width: 100%; background: #dc2626; color: #fff; border: 0; border-radius: 12px; padding: 11px 14px; margin: 6px 0 4px; font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; box-shadow: 0 3px 8px rgba(220,38,38,.25); text-align: left; }
+    .arq-voltar { display: inline-flex; align-items: center; gap: 4px; background: #fee2e2; color: #b91c1c; border: 1.5px solid #f87171; border-radius: 999px; padding: 6px 12px; margin: 8px 0 4px; font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+    html.aspeto-novo .arq-topo { background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 1.5px solid #a5b4fc; border-radius: 16px; padding: 12px; margin: -4px -4px 4px; }
+    html.aspeto-novo .arq-topo .admin-sub { color: #3730a3; }
     .arq-caixas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .arq-caixa { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 12px; font: inherit; color: #1e3a8a; cursor: pointer; min-height: 86px; }
     .arq-caixa .ic { font-size: 1.6rem; line-height: 1; } .arq-caixa b { font-size: .98rem; word-break: break-word; } .arq-caixa small { color: #475569; font-size: .76rem; }
@@ -4077,6 +4079,7 @@
 
   <div id="panelArquivo" class="panel">
     <div class="card">
+      <div class="arq-topo">
       <div class="card-title">🗄️ Arquivo</div>
       <div class="admin-sub" style="margin-bottom:10px;">Guarde emails, ordens, escalas, legislação e outros documentos, por pastas e por data. Fica só neste telemóvel, protegido como os registos.</div>
       <div id="arqNotaAdmin" class="arq-nota" style="display:none;">ℹ️ O administrador desligou novos documentos no Arquivo. Os seus documentos continuam disponíveis: pode ver, pesquisar, partilhar, exportar e apagar.</div>
@@ -4088,6 +4091,7 @@
         <button type="button" class="arq-link" onclick="arqComoPdf()">💡 Como guardar um email em PDF</button>
       </div>
       <input type="search" id="arqPesquisa" class="notas-pesquisa" placeholder="🔍 Procurar no Arquivo e nas ocorrências…" oninput="renderizarArquivo()" style="margin-top:10px;" />
+      </div>
       <div id="arqEspaco" class="arq-espaco"></div>
       <div id="arqLista"></div>
       <details class="arq-copia">
@@ -8252,7 +8256,7 @@
     // Caixas: agrupam as pastas (Emails, Documentos e as que o utilizador criar). "Ocorrências" é só uma vista do Histórico (não guarda cópias).
     const ARQ_CAIXAS_PADRAO = [{ id: 'email', nome: 'Emails', ic: '✉️' }, { id: 'docs', nome: 'Documentos', ic: '📄' }, { id: 'modelos', nome: 'Modelos, formulários e notificações', ic: '📝' }];
     const ARQ_PASTA_CAIXA_PADRAO = { 'Modelos de comunicação': 'modelos' };
-    const ARQ_ICONES = ['🗂️', '📝', '📚', '📅', '⚖️', '🚓', '📌', '🧾', '🏛️', '🚦', '📁'];
+    const ARQ_ICONES = ['🗂️', '📝', '📋', '📑', '📒', '📕', '📗', '📘', '🗃️', '🗄️', '💼', '🧷', '🔖', '🏷️', '👮', '🚔', '🚨', '🛡️', '🔍', '🔑', '🚗', '🏍️', '🚲', '🛴', '🚒', '🚑', '🏥', '🏫', '🏠', '👶', '🧑‍⚖️', '💊', '💶', '🍷', '📷', '🎙️', '📞', '✉️', '🗓️', '⏰', '⚠️', '⭐', '❤️', '📚', '📅', '⚖️', '🚓', '📌', '🧾', '🏛️', '🚦', '📁'];
     let arqCaixaAberta = null, arqOcoTitulo = null, arqPastaModo = 'pasta', arqIconeSel = '🗂️', arqCaixaRenomear = null;
     let arquivo = null, arqPastaAberta = null, arqEmEdicao = null, arqModo = 'texto', arqFicheiros = [], arqPastaManual = false, arqPastaRenomear = null;
 
@@ -28589,7 +28593,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 266;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 267;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
