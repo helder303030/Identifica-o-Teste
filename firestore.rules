@@ -54,6 +54,13 @@ service cloud.firestore {
       allow read, write: if admin();
     }
 
+    // Lista telefónica do COMETLIS (carregada pelo administrador a partir do Excel).
+    // "atual" é a lista em uso; "anterior" serve para voltar atrás.
+    match /listaTelefonica/{d} {
+      allow read: if ativo();
+      allow write: if admin() && d in ['atual', 'anterior'];
+    }
+
     // Contas dos utilizadores (perfil, estado e telemóvel associado)
     match /utilizadores/{uid} {
       allow read: if (autenticado() && request.auth.uid == uid) || admin();

@@ -1135,6 +1135,14 @@
     .ct-botoes a.ct-ligar { background: #dcfce7; border-color: #86efac; color: #14532d; }
     .ct-botoes a.ct-mail { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
     .ct-dist { float: right; font-size: 0.75rem; color: #64748b; font-weight: 700; }
+    .lt-grupo { border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; background: #fff; }
+    .lt-grupo > summary { padding: 9px 12px; font-weight: 700; font-size: 0.86rem; color: #0f172a; cursor: pointer; }
+    .lt-grupo > summary small { font-weight: 500; color: #64748b; }
+    .lt-c { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-top: 1px solid #f1f5f9; font-size: 0.84rem; }
+    .lt-c .lt-p { flex: 1; min-width: 0; color: #0f172a; word-break: break-word; }
+    .lt-c .lt-p small { display: block; color: #64748b; font-size: 0.74rem; }
+    .lt-ext { font-weight: 800; color: #1d4ed8; white-space: nowrap; border: 0; background: none; padding: 0; font-size: 0.84rem; cursor: pointer; }
+    .lt-tel { text-decoration: none; background: #dcfce7; border: 1px solid #86efac; color: #14532d; border-radius: 999px; padding: 3px 9px; font-size: 0.8rem; white-space: nowrap; }
     .ct-aviso { font-size: 0.8rem; background: #fef9c3; border: 1px solid #fde047; color: #713f12; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
     .aviso-cpcj .ct-item { margin: 8px 0 0; }
     .aviso-cpcj { background: #fff7ed; border: 2px solid #ea580c; color: #7c2d12; border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; font-size: 0.86rem; line-height: 1.4; }
@@ -4556,11 +4564,19 @@
       </div>
       <div class="collapse-body">
         <div class="ct-abas" role="tablist">
+          <button type="button" class="ct-aba" data-ct="psp" onclick="abaContactos('psp')">🚓 COMETLIS</button>
           <button type="button" class="ct-aba ativo" data-ct="cpcj" onclick="abaContactos('cpcj')">👶 CPCJ</button>
           <button type="button" class="ct-aba" data-ct="act" onclick="abaContactos('act')">🏗️ ACT</button>
           <button type="button" class="ct-aba" data-ct="hosp" onclick="abaContactos('hosp')">🏥 Hospitais</button>
           <button type="button" class="ct-aba" data-ct="uteis" onclick="abaContactos('uteis')">☎️ Úteis</button>
           <button type="button" class="ct-aba" data-ct="meus" onclick="abaContactos('meus')">⭐ Os meus</button>
+        </div>
+
+        <div class="ct-painel" id="ctPainel_psp" style="display:none;">
+          <input type="search" id="ctPspProcura" autocomplete="off" placeholder="🔎 Serviço, esquadra, posto ou extensão" oninput="procurarListaTel()" style="margin-bottom:8px;" />
+          <select id="ctPspDivisao" onchange="mostrarDivisaoListaTel()"></select>
+          <div id="ctPspRes" style="margin-top:10px;"></div>
+          <div class="admin-sub" id="ctPspInfo" style="margin-top:8px;"></div>
         </div>
 
         <div class="ct-painel" id="ctPainel_cpcj">
@@ -5277,6 +5293,7 @@
         <button type="button" class="admin-aba ativa" data-aba="contas" onclick="mudarAbaAdmin('contas')">👥 Contas</button>
         <button type="button" class="admin-aba" data-aba="sugestoes" onclick="mudarAbaAdmin('sugestoes')">💬 Sugestões <span id="adminBadgeSug"></span></button>
         <button type="button" class="admin-aba" data-aba="app" onclick="mudarAbaAdmin('app')">⚙️ Aplicação</button>
+        <button type="button" class="admin-aba" data-aba="listatel" onclick="mudarAbaAdmin('listatel')">📇 Lista tel.</button>
       </div>
       <div class="admin-corpo" id="adminCorpo"></div>
     </div>
@@ -9309,7 +9326,8 @@
         { p: 'Campos extra', r: 'Criar campos próprios e escolher <b>onde aparecem</b> no Registo (por defeito no quadro "Campos Extra", depois dos Contactos).' },
         { p: 'Gerir campos e caixas', r: 'Mostrar / esconder campos, mudar o nome e repor o original. Título, Qualidade e Nome não se podem esconder.' },
         { p: 'Arquivo', r: '☰ Mais → 🗄️ Arquivo: emails, ordens, escalas e legislação por pastas e datas, com pesquisa. Pode criar, mudar o nome e apagar pastas (só vazias). Fica só neste telemóvel, protegido.' },
-        { p: 'Contactos úteis', r: '☰ Mais → Contactos úteis: CPCJ, ACT, Hospitais, Úteis e os seus contactos. "Da morada do registo" e "Mais perto de mim".' }
+        { p: 'Contactos úteis', r: '☰ Mais → Contactos úteis: COMETLIS, CPCJ, ACT, Hospitais, Úteis e os seus contactos. "Da morada do registo" e "Mais perto de mim".' },
+        { p: 'Lista telefónica do COMETLIS', r: '☰ Mais → Contactos úteis → <b>🚓 COMETLIS</b>. Escreva o que procura (ex.: «piquete», «20ª esquadra», «Sintra EIC» ou uma extensão) ou escolha uma divisão para ver os serviços. Toque na <b>extensão</b> para a copiar e no botão verde <b>📞</b> para ligar para o número externo. A lista fica guardada no telemóvel (funciona sem internet) e é atualizada pelo administrador: a versão nova chega sozinha da próxima vez que abrir a app com internet.' }
       ] },
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Contas (criar, bloquear, apagar dados de um telemóvel), regras da aplicação e serviços externos.' },
@@ -16760,6 +16778,7 @@
       if (qual === 'act') prepararActContactos();
       if (qual === 'uteis') mostrarUteis();
       if (qual === 'meus') mostrarMeusContactos();
+      if (qual === 'psp') prepararListaTel();
     }
     function prepararCpcj() {
       const d = document.getElementById('ctCpcjDistrito');
@@ -31260,7 +31279,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 290;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 291;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -31957,6 +31976,7 @@
         atualizarLinhaApagar();
         atualizarExt();
         atualizarMarcasObrig();
+        listaTelSincronizar(cfgRemota.listaTelV);
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -33665,6 +33685,7 @@
       document.querySelectorAll('.admin-aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba));
       if (aba === 'contas') renderAdminContas();
       else if (aba === 'sugestoes') renderAdminSugestoes();
+      else if (aba === 'listatel') renderAdminListaTel();
       else renderAdminApp();
     }
     function adminCarregar() { el('adminCorpo').innerHTML = '<div class="acesso-girar"></div>'; }
@@ -34608,6 +34629,321 @@
     mostrarAvisoEndereco();
 
     iniciarAcesso();
+
+    // ================= LISTA TELEFÓNICA DO COMETLIS =================
+    // O administrador carrega o Excel no Painel (separador 📇 Lista tel.). A lista fica no Firebase
+    // (listaTelefonica/atual, só para contas ativas) e cada telemóvel guarda uma cópia (funciona sem internet).
+    // config/geral.listaTelV diz qual é a versão atual: quando muda, o telemóvel vai buscar a lista nova.
+    const CH_LISTA_TEL = 'sip_lista_tel';
+    let listaTelCache = null, listaTelIndice = null, listaTelABuscar = false;
+    function listaTelLocal() {
+      if (listaTelCache === null) { try { listaTelCache = JSON.parse(localStorage.getItem(CH_LISTA_TEL) || 'null'); } catch (_) { listaTelCache = null; } }
+      return listaTelCache && Array.isArray(listaTelCache.divs) ? listaTelCache : null;
+    }
+    function listaTelGuardarLocal(d) {
+      listaTelCache = d; listaTelIndice = null;
+      try { if (d) localStorage.setItem(CH_LISTA_TEL, JSON.stringify(d)); else localStorage.removeItem(CH_LISTA_TEL); } catch (e) { console.warn('Lista telefónica não guardada', e); }
+      const p = document.getElementById('ctPainel_psp');
+      if (p && p.style.display !== 'none') prepararListaTel(true);
+    }
+    // Chamado ao confirmar a conta (com internet): vai buscar a lista se a versão mudou
+    async function listaTelSincronizar(v) {
+      const loc = listaTelLocal();
+      if (!v) { if (loc) listaTelGuardarLocal(null); return; }
+      if (loc && loc.v === v) return;
+      if (listaTelABuscar || !fbDb) return;
+      listaTelABuscar = true;
+      try {
+        const s = await comLimite(fbDb.doc('listaTelefonica/atual').get({ source: 'server' }), 20000);
+        if (s.exists) { const d = s.data(); listaTelGuardarLocal({ v: d.v, quando: d.quando || 0, total: d.total || 0, divs: d.divs || [] }); }
+        else if (loc) listaTelGuardarLocal(null);
+      } catch (e) { console.warn('Lista telefónica não atualizada', e); }
+      finally { listaTelABuscar = false; }
+    }
+    // Todos os contactos numa lista simples, com o texto para a pesquisa (sem acentos)
+    function listaTelTodos() {
+      if (listaTelIndice) return listaTelIndice;
+      const d = listaTelLocal(); listaTelIndice = [];
+      if (!d) return listaTelIndice;
+      d.divs.forEach((dv, di) => (dv.g || []).forEach(g => (g.c || []).forEach(c => {
+        listaTelIndice.push({ di, d: dv.d, g: g.t, ...c, txt: semAcentosCt([dv.d, g.t, c.s, c.p, c.e, c.n].join(' ')) });
+      })));
+      return listaTelIndice;
+    }
+    const ltNum = n => String(n || '').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
+    function htmlLinhaListaTel(c, comDivisao) {
+      const sub = [c.s, comDivisao ? c.g : '', comDivisao ? c.d : ''].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(' · ');
+      return `<div class="lt-c"><div class="lt-p">${escCt(c.p || c.s || '—')}${sub ? `<small>${escCt(sub)}</small>` : ''}</div>
+        ${c.e ? `<button type="button" class="lt-ext" onclick="copiarCt(this)" data-t="${escCt(c.e)}" title="Copiar a extensão">☎️ ${escCt(c.e)}</button>` : ''}
+        ${c.n ? `<a class="lt-tel" href="tel:${escCt(c.n)}">📞 ${escCt(ltNum(c.n))}</a>` : ''}</div>`;
+    }
+    function prepararListaTel(forcar) {
+      const sel = document.getElementById('ctPspDivisao'), info = document.getElementById('ctPspInfo');
+      if (!sel) return;
+      const d = listaTelLocal();
+      if (!d) {
+        sel.style.display = 'none'; document.getElementById('ctPspProcura').style.display = 'none';
+        document.getElementById('ctPspRes').innerHTML = '<div class="ct-aviso">A lista telefónica do COMETLIS ainda não está neste telemóvel. Aparece sozinha da próxima vez que abrir a app com internet (depois de o administrador a carregar).</div>';
+        info.textContent = '';
+        return;
+      }
+      sel.style.display = ''; document.getElementById('ctPspProcura').style.display = '';
+      if (forcar || sel.options.length !== d.divs.length + 1) {
+        const atual = sel.value;
+        sel.innerHTML = '<option value="">Ver por divisão…</option>' + d.divs.map((dv, i) => `<option value="${i}">${escCt(dv.d)}</option>`).join('');
+        if (atual && d.divs[atual]) sel.value = atual;
+      }
+      info.textContent = `Lista telefónica do COMETLIS${d.quando ? ' de ' + new Date(d.quando).toLocaleDateString('pt-PT') : ''} · ${listaTelTodos().length} contactos. Toque na extensão para a copiar. É atualizada pelo administrador.`;
+      if (document.getElementById('ctPspProcura').value.trim()) procurarListaTel(); else mostrarDivisaoListaTel();
+    }
+    function procurarListaTel() {
+      const q = semAcentosCt(document.getElementById('ctPspProcura').value.trim());
+      const box = document.getElementById('ctPspRes');
+      if (!q) { mostrarDivisaoListaTel(); return; }
+      if (q.length < 2 && !/\d/.test(q)) { box.innerHTML = ''; return; }
+      const partes = q.split(/\s+/).filter(Boolean);
+      const sel = document.getElementById('ctPspDivisao').value;
+      const l = listaTelTodos().filter(c => (sel === '' || String(c.di) === sel) && partes.every(p => c.txt.includes(p)));
+      const MAX = 60;
+      box.innerHTML = l.length
+        ? `<div class="admin-sub" style="margin-bottom:6px;">${l.length} resultado${l.length > 1 ? 's' : ''}${sel !== '' ? ' em ' + escCt(listaTelLocal().divs[sel].d) : ''}${l.length > MAX ? ` (mostra os primeiros ${MAX}: escreva mais palavras para afinar)` : ''}.</div>`
+          + `<div class="lt-grupo">${l.slice(0, MAX).map(c => htmlLinhaListaTel(c, true)).join('')}</div>`
+        : '<div class="admin-sub">Nenhum contacto encontrado.</div>';
+    }
+    function mostrarDivisaoListaTel() {
+      const box = document.getElementById('ctPspRes'), d = listaTelLocal();
+      if (!d) return;
+      if (document.getElementById('ctPspProcura').value.trim()) { procurarListaTel(); return; }
+      const dv = d.divs[document.getElementById('ctPspDivisao').value];
+      if (!dv) { box.innerHTML = '<div class="admin-sub">Escreva o que procura (ex.: «piquete», «20ª esquadra», «Sintra EIC» ou uma extensão) ou escolha uma divisão.</div>'; return; }
+      box.innerHTML = (dv.t ? `<div class="ct-linha" style="font-size:.8rem; color:#475569; margin-bottom:6px;">📍 ${escCt(dv.t)}</div>` : '')
+        + (dv.g || []).map(g => `<details class="lt-grupo"><summary>${escCt(g.t)} <small>(${(g.c || []).length})</small></summary>${(g.c || []).map(c => htmlLinhaListaTel(c.s === g.t ? { ...c, s: '' } : c, false)).join('')}</details>`).join('');
+    }
+
+    // ---- Leitura do Excel (.xlsx) sem bibliotecas: o .xlsx é um ZIP com ficheiros XML ----
+    async function lerZipXlsx(buf) {
+      const dv = new DataView(buf), u8 = new Uint8Array(buf);
+      let fim = -1;
+      for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) { if (dv.getUint32(i, true) === 0x06054b50) { fim = i; break; } }
+      if (fim < 0) throw new Error('O ficheiro não é um Excel (.xlsx) válido.');
+      const n = dv.getUint16(fim + 10, true);
+      let p = dv.getUint32(fim + 16, true);
+      const ficheiros = {}, dec = new TextDecoder();
+      for (let k = 0; k < n; k++) {
+        if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('O ficheiro Excel está danificado.');
+        const metodo = dv.getUint16(p + 10, true), tam = dv.getUint32(p + 20, true);
+        const ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true);
+        const off = dv.getUint32(p + 42, true);
+        const nome = dec.decode(u8.subarray(p + 46, p + 46 + ln));
+        ficheiros[nome] = { metodo, tam, off };
+        p += 46 + ln + le + lc;
+      }
+      return async nome => {
+        const f = ficheiros[nome]; if (!f) return null;
+        const ini = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+        const dados = u8.subarray(ini, ini + f.tam);
+        if (f.metodo === 0) return dec.decode(dados);
+        if (f.metodo !== 8) throw new Error('Formato de compressão não suportado.');
+        if (typeof DecompressionStream === 'undefined') throw new Error('Este navegador não consegue ler ficheiros Excel. Use o Chrome, o Edge ou o Safari atualizados.');
+        const s = new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return await new Response(s).text();
+      };
+    }
+    // Devolve [{nome, linhas: [[A, B, C, …], …]}] (só texto, números como texto)
+    async function lerFolhasXlsx(buf) {
+      const ler = await lerZipXlsx(buf);
+      const xml = t => new DOMParser().parseFromString(t || '<x/>', 'application/xml');
+      const tags = (no, t) => [...no.getElementsByTagNameNS('*', t)];
+      const wb = await ler('xl/workbook.xml');
+      if (!wb) throw new Error('O ficheiro não é um Excel (.xlsx) válido.');
+      const rels = {};
+      tags(xml(await ler('xl/_rels/workbook.xml.rels')), 'Relationship').forEach(r => { rels[r.getAttribute('Id')] = r.getAttribute('Target'); });
+      const partilhados = tags(xml(await ler('xl/sharedStrings.xml')), 'si').map(si => tags(si, 't').map(t => t.textContent).join(''));
+      const folhas = [];
+      for (const sh of tags(xml(wb), 'sheet')) {
+        const rid = sh.getAttribute('r:id') || [...sh.attributes].find(a => a.localName === 'id' && a.name !== 'sheetId')?.value;
+        let alvo = rels[rid] || ''; if (!alvo) continue;
+        alvo = alvo.startsWith('/') ? alvo.slice(1) : 'xl/' + alvo.replace(/^\.\//, '');
+        const doc = xml(await ler(alvo));
+        const linhas = [];
+        tags(doc, 'row').forEach(r => {
+          const lin = [];
+          tags(r, 'c').forEach(c => {
+            const ref = c.getAttribute('r') || '', letras = (ref.match(/^[A-Z]+/) || [''])[0];
+            let col = 0; for (const ch of letras) col = col * 26 + ch.charCodeAt(0) - 64;
+            const t = c.getAttribute('t'), v = tags(c, 'v')[0];
+            let val = '';
+            if (t === 's') val = partilhados[Number(v && v.textContent)] || '';
+            else if (t === 'inlineStr') val = tags(c, 't').map(x => x.textContent).join('');
+            else val = v ? v.textContent : '';
+            if (col > 0) lin[col - 1] = String(val).trim();
+          });
+          linhas[Number(r.getAttribute('r') || linhas.length + 1) - 1] = lin;
+        });
+        folhas.push({ nome: (sh.getAttribute('name') || '').trim(), linhas: Array.from(linhas, l => l || []) });
+      }
+      return folhas;
+    }
+    // Arruma as folhas no formato da lista do COMETLIS: título da divisão, cabeçalho com «Extensão»,
+    // títulos de secção (só na coluna A) e contactos (A serviço, B posto, C extensão, D número externo).
+    function interpretarListaTel(folhas) {
+      const divs = [], ignoradas = [];
+      const so = x => String(x || '').trim();
+      const digitos = x => { const t = so(x).replace(/\.0+$/, '').replace(/[^\d]/g, ''); return /^0*$/.test(t) ? '' : t; };
+      folhas.forEach(f => {
+        const L = f.linhas;
+        const cab = L.findIndex(l => /extens/.test(semAcentosCt(l[2])));
+        if (cab < 0) { ignoradas.push(f.nome); return; }
+        let titulo = '';
+        for (let i = cab - 1; i >= 0; i--) { if (so(L[i][0])) { titulo = so(L[i][0]).replace(/\s+/g, ' '); break; } }
+        const grupos = []; let g = null, s = '', p = '';
+        for (let i = cab + 1; i < L.length; i++) {
+          const l = L[i] || [], A = so(l[0]).replace(/\s+/g, ' '), B = so(l[1]).replace(/\s+/g, ' '), e = digitos(l[2]), n = digitos(l[3]);
+          if (A && !B && !so(l[2]) && !so(l[3])) { g = { t: A, c: [] }; grupos.push(g); s = ''; p = ''; continue; }
+          if (!e && !n) continue;
+          if (A && A !== s) { s = A; p = B; } else if (B) p = B;
+          if (!g) { g = { t: A || 'Geral', c: [] }; grupos.push(g); }
+          const c = { s, p, e, n }; Object.keys(c).forEach(k => { if (!c[k]) delete c[k]; });
+          g.c.push(c);
+        }
+        const gs = grupos.filter(x => x.c.length);
+        if (gs.length) divs.push({ d: f.nome || titulo, t: titulo, g: gs }); else ignoradas.push(f.nome);
+      });
+      const total = divs.reduce((a, d) => a + d.g.reduce((b, g) => b + g.c.length, 0), 0);
+      return { divs, ignoradas, total };
+    }
+    // Compara duas listas: novos, alterados e retirados (pela divisão + extensão, ou número + posto)
+    function compararListaTel(antes, depois) {
+      const mapa = divs => {
+        const m = new Map();
+        (divs || []).forEach(dv => (dv.g || []).forEach(g => (g.c || []).forEach(c => {
+          let k = dv.d + '|' + (c.e || 'n' + (c.n || '') + '|' + (c.p || '')), j = 2;
+          while (m.has(k)) k = k.replace(/#\d+$/, '') + '#' + j++;
+          m.set(k, { txt: `${c.p || c.s || '—'} · ${c.s && c.s !== c.p ? c.s + ' · ' : ''}${dv.d}`, val: [g.t, c.s, c.p, c.e, c.n].join('|'), c, d: dv.d });
+        })));
+        return m;
+      };
+      const a = mapa(antes), b = mapa(depois), novos = [], alterados = [], retirados = [];
+      b.forEach((x, k) => { const y = a.get(k); if (!y) novos.push(x); else if (y.val !== x.val) alterados.push({ ...x, antes: y }); });
+      a.forEach((x, k) => { if (!b.has(k)) retirados.push(x); });
+      return { novos, alterados, retirados };
+    }
+
+    // ---- Painel de Administração: separador 📇 Lista tel. ----
+    let listaTelNova = null;
+    async function renderAdminListaTel() {
+      adminCarregar();
+      let atual = null, anterior = null;
+      try {
+        const [sa, sb] = await Promise.all([
+          comLimite(fbDb.doc('listaTelefonica/atual').get({ source: 'server' }), 20000),
+          comLimite(fbDb.doc('listaTelefonica/anterior').get({ source: 'server' }), 20000).catch(() => null)
+        ]);
+        atual = sa.exists ? sa.data() : null; anterior = sb && sb.exists ? sb.data() : null;
+      } catch (e) { adminErro(e); return; }
+      if (abaAdmin !== 'listatel') return;
+      const quando = x => x && x.quando ? new Date(x.quando).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+      el('adminCorpo').innerHTML = `
+        <div class="admin-item">
+          <div class="admin-nome">📇 Lista telefónica do COMETLIS</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Aparece aos utilizadores em Contactos úteis → <b>🚓 COMETLIS</b>, com pesquisa. Fica guardada no Firebase (só contas ativas a podem ler) e em cada telemóvel, por isso funciona sem internet. Quando sair uma lista nova, basta carregar aqui o Excel: os telemóveis atualizam sozinhos da próxima vez que abrirem a app com internet.</div>
+          ${atual ? `<div class="conta-linha"><span>Lista atual</span><span>${atual.total || 0} contactos</span></div>
+            <div class="conta-linha"><span>Carregada em</span><span>${quando(atual)}</span></div>
+            ${atual.ficheiro ? `<div class="conta-linha"><span>Ficheiro</span><span style="word-break:break-all;">${escaparHtml(atual.ficheiro)}</span></div>` : ''}
+            <div class="admin-sub" style="margin-top:6px;">${(atual.divs || []).map(d => `${escaparHtml(d.d)} (${(d.g || []).reduce((a, g) => a + (g.c || []).length, 0)})`).join(' · ')}</div>`
+          : '<div class="ct-aviso">Ainda não há lista carregada.</div>'}
+          <label class="btn btn-primary" style="display:block; text-align:center; margin-top:10px; cursor:pointer;">📂 Carregar Excel (.xlsx)
+            <input type="file" id="ltFicheiro" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none;" onchange="adminLerListaTel(this)" /></label>
+          <div id="ltPrevia" style="margin-top:10px;"></div>
+        </div>
+        ${anterior ? `<div class="admin-item">
+          <div class="admin-nome">↩️ Lista anterior</div>
+          <div class="admin-sub" style="margin-bottom:8px;">${anterior.total || 0} contactos, carregada em ${quando(anterior)}. Se a lista nova tiver algum problema, pode voltar a esta.</div>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="adminReporListaTelAnterior()">↩️ Voltar à lista anterior</button>
+        </div>` : ''}
+        ${atual ? `<div class="admin-item">
+          <div class="admin-nome">🗑️ Retirar a lista</div>
+          <div class="admin-sub" style="margin-bottom:8px;">A lista deixa de aparecer e é apagada dos telemóveis na próxima vez que abrirem a app com internet.</div>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="adminApagarListaTel()">🗑️ Retirar a lista</button>
+        </div>` : ''}`;
+      listaTelAtualAdmin = atual;
+    }
+    let listaTelAtualAdmin = null;
+    async function adminLerListaTel(inp) {
+      const f = inp.files && inp.files[0], box = el('ltPrevia');
+      inp.value = '';
+      if (!f) return;
+      listaTelNova = null;
+      box.innerHTML = '<div class="admin-sub">A ler o ficheiro…</div>';
+      let r;
+      try {
+        if (!/\.xlsx$/i.test(f.name)) throw new Error('Escolha um ficheiro Excel com a terminação .xlsx (os .xls antigos não servem: abra no Excel e guarde como .xlsx).');
+        r = interpretarListaTel(await lerFolhasXlsx(await f.arrayBuffer()));
+      } catch (e) { box.innerHTML = `<div class="ct-aviso">${escaparHtml(e.message || 'Não foi possível ler o ficheiro.')}</div>`; return; }
+      if (!r.total) { box.innerHTML = '<div class="ct-aviso">Não foram encontrados contactos neste ficheiro. A app procura em cada folha a linha com «Extensão» e, por baixo, o posto de trabalho (coluna B), a extensão (C) e o número externo (D). Se o formato do Excel mudou, é preciso ajustar a leitura na app.</div>'; return; }
+      const tamanho = JSON.stringify(r.divs).length;
+      if (tamanho > 900000) { box.innerHTML = '<div class="ct-aviso">A lista é demasiado grande para guardar (mais de 900 KB).</div>'; return; }
+      const dif = compararListaTel(listaTelAtualAdmin && listaTelAtualAdmin.divs, r.divs);
+      listaTelNova = { divs: r.divs, total: r.total, ficheiro: f.name.slice(0, 120) };
+      const lista = (l, f2) => l.length ? `<details style="margin-top:4px;"><summary class="admin-sub" style="cursor:pointer;">Ver (${l.length})</summary><div class="admin-sub" style="max-height:220px; overflow:auto;">${l.slice(0, 300).map(f2).join('<br>')}${l.length > 300 ? '<br>…' : ''}</div></details>` : '';
+      const desc = c => [c.p, c.e ? 'ext. ' + c.e : '', c.n ? ltNum(c.n) : ''].filter(Boolean).join(' · ');
+      box.innerHTML = `<div class="admin-item" style="background:#f8fafc;">
+        <div class="admin-nome">Ficheiro lido: ${r.total} contactos em ${r.divs.length} divisões</div>
+        <div class="admin-sub">${r.divs.map(d => `${escaparHtml(d.d)} (${d.g.reduce((a, g) => a + g.c.length, 0)})`).join(' · ')}</div>
+        ${r.ignoradas.length ? `<div class="ct-aviso" style="margin-top:6px;">Folhas sem contactos reconhecidos (ficam de fora): ${r.ignoradas.map(escaparHtml).join(', ')}</div>` : ''}
+        ${listaTelAtualAdmin ? `<div style="margin-top:8px;">
+          <div class="admin-sub">🟢 <b>${dif.novos.length}</b> novos</div>${lista(dif.novos, x => '🟢 ' + escaparHtml(x.txt + ' — ' + desc(x.c)))}
+          <div class="admin-sub">🟡 <b>${dif.alterados.length}</b> alterados</div>${lista(dif.alterados, x => '🟡 ' + escaparHtml(x.txt + ' — antes: ' + desc(x.antes.c) + ' → agora: ' + desc(x.c)))}
+          <div class="admin-sub">🔴 <b>${dif.retirados.length}</b> retirados</div>${lista(dif.retirados, x => '🔴 ' + escaparHtml(x.txt + ' — ' + desc(x.c)))}
+          ${!dif.novos.length && !dif.alterados.length && !dif.retirados.length ? '<div class="admin-sub" style="margin-top:4px;">É igual à lista atual.</div>' : ''}
+        </div>` : ''}
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="listaTelNova=null; el('ltPrevia').innerHTML='';">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminGuardarListaTel()">✅ Guardar e enviar a todos</button>
+        </div></div>`;
+    }
+    async function adminGravarListaTel(nova, guardarAnterior) {
+      const v = Date.now();
+      const lote = fbDb.batch();
+      if (guardarAnterior && listaTelAtualAdmin) lote.set(fbDb.doc('listaTelefonica/anterior'), listaTelAtualAdmin);
+      lote.set(fbDb.doc('listaTelefonica/atual'), { v, quando: v, total: nova.total, ficheiro: nova.ficheiro || '', por: (acessoAtual && acessoAtual.nome) || '', divs: nova.divs });
+      lote.update(fbDb.doc('config/geral'), { listaTelV: v });
+      await comLimite(lote.commit(), 30000);
+      listaTelGuardarLocal({ v, quando: v, total: nova.total, divs: nova.divs });
+    }
+    async function adminGuardarListaTel() {
+      if (!listaTelNova) return;
+      try {
+        await adminGravarListaTel(listaTelNova, true);
+        listaTelNova = null;
+        mostrarToast('✅ Lista telefónica guardada. Os telemóveis atualizam da próxima vez que abrirem a app com internet.', 4500);
+        renderAdminListaTel();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet. Tente de novo.' : 'Não foi possível guardar: ' + ((e && e.message) || ''), 4500); }
+    }
+    async function adminReporListaTelAnterior() {
+      if (!confirm('Voltar à lista anterior? A lista atual passa a ser a "anterior".')) return;
+      try {
+        const s = await comLimite(fbDb.doc('listaTelefonica/anterior').get({ source: 'server' }), 20000);
+        if (!s.exists) { mostrarToast('Não há lista anterior.'); return; }
+        const a = s.data();
+        await adminGravarListaTel({ divs: a.divs || [], total: a.total || 0, ficheiro: a.ficheiro || '' }, true);
+        mostrarToast('↩️ Voltou à lista anterior.', 3500);
+        renderAdminListaTel();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
+    }
+    async function adminApagarListaTel() {
+      if (!confirm('Retirar a lista telefónica? Deixa de aparecer a todos os utilizadores (fica guardada como "anterior").')) return;
+      try {
+        const lote = fbDb.batch();
+        if (listaTelAtualAdmin) lote.set(fbDb.doc('listaTelefonica/anterior'), listaTelAtualAdmin);
+        lote.delete(fbDb.doc('listaTelefonica/atual'));
+        lote.update(fbDb.doc('config/geral'), { listaTelV: firebase.firestore.FieldValue.delete() });
+        await comLimite(lote.commit(), 30000);
+        listaTelGuardarLocal(null);
+        mostrarToast('🗑️ Lista retirada.');
+        renderAdminListaTel();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
+    }
   </script>
 </body>
 </html>
