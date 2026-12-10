@@ -10748,7 +10748,7 @@
       ] },
       estatuto: { passos: [
         'Uma vez só: preencha os <b>Dados profissionais</b>, incluindo o contacto da unidade (☰ Mais → Definições).',
-        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b>. O estatuto de vítima só é atribuído a pessoas que tenham sido <b>vítimas ou lesadas de um crime</b>.',
+        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b>. O estatuto de vítima só é atribuído a pessoas que tenham sido <b>vítimas ou lesadas de um crime</b>. Em títulos que não são crime (ex.: Abertura de Porta, Acidente de Viação, Incêndio) a app não deixa fazer o estatuto.',
         'Registe a pessoa com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: identificação, morada e contactos.',
         'Preencha o <b>NUIPC</b>, o local, a data e a hora.',
         'Toque em <b>⚖️ Estatuto de Vítima</b>, no fim do Registo. Também pode fazê-lo depois no <b>Histórico</b> (⋮ Mais ações → Estatuto de Vítima). O comprovativo faz-se no mesmo sítio.'
@@ -14533,7 +14533,7 @@
       atualizarAvisoCPCJ();
       const bEst = document.getElementById('btnEstatutoForm');
       if (bEst) {
-        const semCrime = eAcidenteTrabalho(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'));
+        const semCrime = eTituloSemEstatuto(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'));
         const outrosVit = grupoOcorrenciaAtual && registos.some(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && podeTerEstatuto(x));
         const atualEst = tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value);
         bEst.style.display = !semCrime && (atualEst || outrosVit) ? '' : 'none';
@@ -18950,6 +18950,15 @@
     function normTxtAct(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
     // Só "Acidente de Trabalho" (ou um título que seja só "Acidente"). Acidente de viação nunca conta para a ACT.
     function eAcidenteTrabalho(t) { const n = normTxtAct(t); return n.includes('acidente de trabalho') || n === 'acidente'; }
+    // Títulos que não são crime: não há estatuto de vítima (nem comprovativo)
+    const TITULOS_SEM_ESTATUTO = ['abertura de porta', 'abertura de porta com socorro', 'acidente de viacao', 'transito', 'alarme', 'incendio', 'mordedura de canideo',
+      'contraordenacao', 'desentendimentos', 'desentendimentos familiares', 'discussao', 'ruido de vizinhanca', 'ruido de obras', 'conducao ao hospital / morgue',
+      'suicidio', 'tentativa de suicidio', 'termo de entrega de menor', 'participacao circunstancial dos factos', 'conducao sem habilitacao legal', 'conducao sob o estado de embriaguez'];
+    function eTituloSemEstatuto(t) {
+      if (eAcidenteTrabalho(t)) return true;
+      const n = normTxtAct(t);
+      return TITULOS_SEM_ESTATUTO.includes(n) || n.startsWith('abertura de porta');
+    }
     function elegivelAct(x) {
       // Título de acidente de trabalho + Vítima ou Lesado/Ofendido
       return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ACT.includes(x.qualidade) && eAcidenteTrabalho(x.tituloOcorrencia);
@@ -20237,11 +20246,15 @@
       ] });
     }
     function podeTerEstatuto(r) {
-      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade) && !eAcidenteTrabalho(r.tituloOcorrencia);
+      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade) && !eTituloSemEstatuto(r.tituloOcorrencia);
     }
     function avisarNaoPodeEstatuto(r, tipo) {
       if (r && QUALIDADES_ESTATUTO.includes(r.qualidade) && eAcidenteTrabalho(r.tituloOcorrencia)) {
         mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', ['Num Acidente de Trabalho não há crime, por isso não há estatuto de vítima (nem comprovativo).', 'Para o acidente de trabalho existe a Comunicação ACT.'], { tipo: 'erro' });
+        return;
+      }
+      if (r && QUALIDADES_ESTATUTO.includes(r.qualidade) && eTituloSemEstatuto(r.tituloOcorrencia)) {
+        mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', [`Em «${r.tituloOcorrencia}» não há crime, por isso não há estatuto de vítima (nem comprovativo).`, 'O estatuto de vítima só se faz em ocorrências de crime.'], { tipo: 'erro' });
         return;
       }
       mostrarAvisoCentral('⛔', tipo === 'comprovativo' || (estAtual && estAtual.tipo === 'comprovativo' && document.getElementById('modalEstatuto').classList.contains('open')) ? 'Sem comprovativo do estatuto' : 'Sem estatuto de vítima', [`${(r && r.nome) || 'Esta pessoa'} está como ${(r && r.qualidade) || 'sem qualidade'}.`, 'Só quem está como Vítima ou Lesado/Ofendido pode ter estatuto de vítima (e comprovativo).'], { tipo: 'erro' });
@@ -20285,7 +20298,7 @@
     function fecharEscolhaEstOc() { document.getElementById('modalEstOc').classList.remove('open'); }
     async function estatutoDaPessoaDoFormulario(d) {
       if (!d) { try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; } }
-      if ((d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) || eAcidenteTrabalho(d.tituloOcorrencia)) { avisarNaoPodeEstatuto(d); return; }
+      if ((d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) || eTituloSemEstatuto(d.tituloOcorrencia)) { avisarNaoPodeEstatuto(d); return; }
       const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
       if (ja) { avisarJaTemEstatuto(ja, 'registo'); return; }
       estVoltarPara = 'registo';
@@ -28824,7 +28837,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 276;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 277;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
