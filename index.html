@@ -574,6 +574,7 @@
     p.fx-aj-nota { margin: 8px 0 2px; color: #92400e; } ul.fx-aj-nota { margin: 0 0 8px; padding-left: 20px; }
     .fx-acoes { display: flex; gap: 4px; flex: 0 0 auto; }
     .fx-acoes button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.95rem; padding: 0; }
+    .fx-acoes button.fx-apagar { border-color: #fca5a5; background: #fef2f2; }
     .ver-paginas img { display: block; width: 100%; margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
     .fx-dia + .fx-item { border-top: 0; }
     .fx-item b { color: #0f172a; font-size: 0.86rem; display: block; } .fx-item small { color: #64748b; font-size: 0.72rem; display: block; margin-top: 1px; }
@@ -8984,6 +8985,7 @@
       { p: 'Página Início: caixa do turno e escala (aspeto Novo)', r: 'Em <b>Definições → Serviço → Escala e turnos</b> escolha o tipo (turnos de 8 horas 6/4, turnos de 12 horas ou segunda a sexta), o nome dos grupos (letras, números ou nomes), uma <b>data de referência</b> e o que cada grupo faz nesse dia, e o seu grupo. O Início passa a mostrar se está <b>em serviço</b> (com o tempo que falta), o <b>próximo turno</b> ou se está <b>de folga</b>. Tocar na etiqueta (ex.: «Hoje estou de folga») permite marcar uma <b>troca ou serviço extra</b> só para esse dia. «📅 Ver escala» mostra quem está de serviço em cada dia e a tabela dos dias seguintes (e anteriores). Fica só neste telemóvel.' },
       { p: 'Como apago vários «Para completar» de uma vez?', r: 'No Início, no cartão amarelo <b>📝 Para completar</b>: a seta <b>›</b> continua logo o registo; tocar no resto da linha mostra <b>🗑️ Eliminar</b> e <b>Continuar</b> (e Desassociar, quando se aplica). Para apagar vários: <b>Selecionar</b>, marque os que quer e toque em <b>🗑️ Eliminar (n)</b>.' },
       { p: 'Posso mudar as cores da app?', r: 'Sim, no aspeto Novo, em <b>Definições → A minha conta</b>: <b>🎨 Cor da app</b> (caixa do turno, botão Novo registo e separador Início), <b>🖌️ Cor do cabeçalho</b> (caixa de cima com o nome SIP) e <b>🖼️ Cor de fundo</b> (todas as páginas). Toque numa cor para ver a pré-visualização; passe o dedo para o lado (ou use ‹ ›) para ver as outras. No cabeçalho e no fundo há uma barra para clarear ou escurecer (sempre em tons claros, para se ler bem). Depois toque em <b>Usar esta cor</b>. As cores com significado (avisos, Histórico, apagar) ficam iguais. Fica guardado neste telemóvel.' },
+      { p: 'Como apago uma ficha?', r: 'No separador <b>📋 Fichas</b>, entre no tipo de ficha (RVD-1L, LTE, Estatuto, ACT ou Folhas) e toque no <b>🗑️</b> da linha. A app pede confirmação. Se a ficha estiver ligada a uma pessoa, só a ficha é apagada: a pessoa e o registo no Histórico ficam como estão.' },
       { p: 'O que é o ícone do sol / lua / tempo no Início?', r: 'Na caixa do turno, em cima à direita, aparece o tempo no seu <b>local de trabalho</b> (chuva, nublado, sol, lua…) com a temperatura; sem local definido, aparece o sol ou a lua conforme a hora. Toque nele para ver a previsão (próximas horas e 5 dias) em <b>📍 Onde estou</b> (pede a localização do telemóvel) ou no <b>🏢 local de trabalho</b>. O local de trabalho escolhe-se aí («Mudar local») ou em Definições → Serviço → Escala e turnos. A previsão vem do Open-Meteo (gratuito); só é enviada a localização aproximada (~1 km).' },
       { p: 'Como guardo os contactos dos grupos de trabalho?', r: 'No Início toque em <b>Contactos</b> (ou em «📅 Ver escala») e escolha o grupo. Em cada grupo pode acrescentar elementos com nome, posto (PSP, GNR ou PJ), matrícula e contacto; o botão verde <b>📞</b> liga logo. Para passar a escala e os contactos a outro utilizador use <b>📤 Enviar a escala e os contactos</b> (código QR ou ficheiro protegido); quem recebe abre em Início → <b>Receber</b>. O grupo de cada um e as trocas não são enviados. Os <b>Contactos úteis</b> (CPCJ, hospitais, ACT…) também estão no mesmo sítio.' },
       { p: 'Como funciona o Histórico (aspeto Novo)?', r: 'As ocorrências têm a <b>barra azul</b> e os registos individuais a <b>barra verde</b>, numa linha do tempo com a hora à esquerda. Em cima há filtros: Todos, Ocorrências, Individuais e <b>⚠️ Pendentes</b> (fichas por preencher, intervenientes por acabar ou alterações por gravar). <b>Toque na barra</b> para ver ➕ Interveniente, 📄 Doc, 🔗 Partilhar e ⋮; <b>toque num interveniente</b> para ver os detalhes e 👁️ Ver, 📄 Doc e 🔗 Partilhar. O ⋮ à frente de cada pessoa tem Editar, Associar, Fichas, Notas, Estatuto e Apagar. O quadrado <b>📋 Ver tudo</b> abre a ocorrência inteira e o ✏️ muda os dados da ocorrência.' },
@@ -10829,6 +10831,20 @@
     }
     function corPillNivel(n) { const t = String(n || '').toLowerCase(); return t.includes('elev') ? 'verm' : t.includes('méd') || t.includes('med') ? 'amar' : t.includes('baix') ? 'verde' : 'cinza'; }
     // Todas as fichas de um tipo: gravadas em pessoas, gravadas à parte e por acabar (rascunhos)
+    // 🗑️ nas listas do separador Fichas: pede confirmação, apaga e atualiza a lista
+    function fxApagarConfirmar(titulo, texto, fazer) {
+      abrirModalConfirmar(titulo, texto, 'Apagar', async () => {
+        try { await fazer(); mostrarToast('🗑️ Apagado.'); } catch (e) { console.warn(e); mostrarToast('Não foi possível apagar.'); }
+        try { atualizarCartoesForm(); } catch (_) {}
+        try { if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } catch (_) {}
+        try { if (fichaTipoAberto) await abrirFichaTipo(fichaTipoAberto, true); } catch (_) {}
+      });
+    }
+    // Depois de confirmar (janela já aberta por outra função), volta a mostrar a lista do separador Fichas
+    function fxAtualizarDepois() {
+      const fn = acaoConfirmarPendente; if (typeof fn !== 'function') return;
+      acaoConfirmarPendente = async () => { await fn(); setTimeout(() => { try { if (fichaTipoAberto) abrirFichaTipo(fichaTipoAberto, true); } catch (_) {} }, 400); };
+    }
     async function itensFichaTipo(t) {
       const itens = [];
       const proc = x => [x.nuipc && 'NUIPC ' + x.nuipc, x.npp && 'NPP ' + x.npp].filter(Boolean).join(' · ');
@@ -10840,7 +10856,8 @@
           if (t === 'rvd') { const fl = faltasRvd(a).length; if (fl) { pill = ['Incompleta', 'amar']; acabar = true; } else { const n = a.nivelAval || a.nivelCot || calcularRvd(a).nivel; pill = [n ? 'Risco ' + String(n).toLowerCase() : 'Concluída', corPillNivel(n)]; } }
           else { const fl = faltasAct(a).length; pill = fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde']; acabar = !!fl; }
           itens.push({ quando: Date.parse(a.atualizado) || r.id, nome: r.nome || '(sem nome)', sub: [proc(t === 'rvd' ? a : r) || proc(r), '🔗 ' + (r.qualidade || 'associada')].filter(Boolean).join(' · '), pill, acabar, sem: false,
-            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }), ver: () => verFichaOficial(t, r.id) });
+            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }), ver: () => verFichaOficial(t, r.id),
+            apagar: () => fxApagarConfirmar(t === 'rvd' ? 'Apagar ficha RVD-1L' : 'Apagar Comunicação ACT', `Apagar ${t === 'rvd' ? 'a ficha RVD-1L' : 'a Comunicação ACT'} de ${r.nome || 'esta pessoa'}? A pessoa e o registo no Histórico ficam como estão. Não é possível desfazer.`, () => { const rr = registos.find(z => z.id === r.id); if (rr) { if (t === 'rvd') delete rr.rvdR; else delete rr.act; persistirRegistos(); } }) });
         });
         await carregarFichasSoltas();
         fichasSoltas.filter(x => x.tipo === t).forEach(x => {
@@ -10848,19 +10865,22 @@
           const nome = t === 'rvd' ? (a.vit || {}).nome : a.sinNome;
           let fl = 0; try { fl = t === 'rvd' ? faltasRvd(a).length : faltasAct(a).length; } catch (_) {}
           itens.push({ quando: x.atualizadoEm, nome: nome || '(sem pessoa associada)', sub: [proc(a), 'sem pessoa associada'].filter(Boolean).join(' · '),
-            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id), ver: () => verFichaOficial(t, x.id) });
+            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id), ver: () => verFichaOficial(t, x.id),
+            apagar: () => fxApagarConfirmar('Apagar ficha', `Apagar esta ${t === 'rvd' ? 'ficha RVD-1L' : 'Comunicação ACT'} guardada à parte${nome ? ' (' + nome + ')' : ''}? Não é possível desfazer.`, () => removerFichaSolta(x.id)) });
         });
       } else if (t === 'lte') {
         registos.forEach(r => {
           if (!Array.isArray(r.lte) || !r.lte.length) return;
           itens.push({ quando: r.id, nome: r.nome || '(sem nome)', sub: [proc(r), r.tituloOcorrencia].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: false,
-            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte'), ver: () => verFicha(r.id, 'lte') });
+            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte'), ver: () => verFicha(r.id, 'lte'),
+            apagar: () => fxApagarConfirmar('Apagar ficha LTE', `Apagar a ficha LTE de ${r.nome || 'esta pessoa'}? A pessoa e o registo no Histórico ficam como estão. Não é possível desfazer.`, () => { const rr = registos.find(z => z.id === r.id); if (rr) { delete rr.lte; delete rr.lteRisco; persistirRegistos(); } }) });
         });
         await carregarFichasSoltas();
         fichasSoltas.filter(x => x.tipo === 'lte').forEach(x => {
           const a = x.dados || {};
           itens.push({ quando: x.atualizadoEm, nome: a.nome || '(sem nome)', sub: [proc(a), a.tituloOcorrencia, 'à parte, sem ocorrência'].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: true,
-            procura: [a.nome, a.nuipc, a.npp].join(' '), abrir: () => verFicha(x.id, 'lte'), ver: () => verFicha(x.id, 'lte') });
+            procura: [a.nome, a.nuipc, a.npp].join(' '), abrir: () => verFicha(x.id, 'lte'), ver: () => verFicha(x.id, 'lte'),
+            apagar: () => fxApagarConfirmar('Apagar ficha LTE', `Apagar esta ficha LTE guardada à parte${a.nome ? ' (' + a.nome + ')' : ''}? Não é possível desfazer.`, () => removerFichaSolta(x.id)) });
         });
       } else if (t === 'folha') {
         await carregarFolhas();
@@ -10868,16 +10888,18 @@
           const sem = !f.ocorrencia;
           itens.push({ quando: f.atualizadoEm || f.criadoEm, nome: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || f.tituloOc || 'Folha sem NUIPC / NPP',
             sub: [`${(f.fotos || []).length} foto(s)`, sem ? 'sem ocorrência associada' : '🔗 ' + (f.ocorrencia.desc || 'associada')].join(' · '), pill: [`${(f.fotos || []).length} 📷`, 'verde'], acabar: false, sem,
-            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id), ver: () => verFolha(f.id) });
+            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id), ver: () => verFolha(f.id),
+            apagar: () => fxApagarConfirmar('Apagar folha de suporte', 'A folha e as fotografias dela são apagadas deste telemóvel. A ocorrência fica como está. Não é possível desfazer.', async () => { await carregarFolhas(); folhas = folhas.filter(z => z.id !== f.id); await gravarFolhas(); try { renderizarFerramentas(); } catch (_) {} }) });
         });
-        if (porAcabarOutros && porAcabarOutros.folha) itens.push({ quando: porAcabarOutros.folha.quando || Date.now(), nome: 'Folha de suporte a meio', sub: '📝 alterações por guardar', pill: ['Por acabar', 'amar'], acabar: true, sem: true, procura: '', abrir: () => continuarRascunhoFolha() });
+        if (porAcabarOutros && porAcabarOutros.folha) itens.push({ quando: porAcabarOutros.folha.quando || Date.now(), nome: 'Folha de suporte a meio', sub: '📝 alterações por guardar', pill: ['Por acabar', 'amar'], acabar: true, sem: true, procura: '', abrir: () => continuarRascunhoFolha(), apagar: () => { descartarRascunhoOutro('folha'); fxAtualizarDepois(); } });
       } else if (t === 'estatuto') {
         await carregarEstatutos();
         estatutos.forEach(e => {
           const sem = !e.pessoaId && !e.ocorrencia;
           itens.push({ quando: e.atualizadoEm || e.criadoEm, nome: (e.tipo === 'comprovativo' ? '🧾 Comprovativo · ' : '') + (e.v.nome || '(sem nome)'),
             sub: [e.nuipc && 'NUIPC ' + e.nuipc, sem ? 'sem pessoa associada' : '🔗 ' + ((e.ocorrencia && (e.ocorrencia.titulo || e.ocorrencia.desc)) || 'associado')].filter(Boolean).join(' · '),
-            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id), ver: () => verEstatuto(e.id) });
+            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id), ver: () => verEstatuto(e.id),
+            apagar: () => fxApagarConfirmar(e.tipo === 'comprovativo' ? 'Apagar comprovativo' : 'Apagar estatuto de vítima', `Apagar ${e.tipo === 'comprovativo' ? 'o comprovativo' : 'o estatuto de vítima'} de ${e.v.nome || 'esta pessoa'}? A pessoa e o registo no Histórico ficam como estão. Não é possível desfazer.`, async () => { await carregarEstatutos(); estatutos = estatutos.filter(z => z.id !== e.id); await gravarEstatutos(); try { renderizarEstatutosLista(); recarregarFolhasHist(); } catch (_) {} }) });
         });
       }
       // Por acabar (rascunhos) deste tipo
@@ -10886,7 +10908,7 @@
         const nomeT = { rvd: 'Ficha RVD-1L', act: 'Comunicação ACT', estatuto: 'Estatuto de Vítima', lte: 'Ficha LTE' }[t];
         rascParaCompletar().filter(x => x.ftipo === t || (!x.ftipo && x.tipo === 'ficha' && x.titulo === nomeT)).forEach(x => {
           itens.push({ quando: x.quando, nome: (x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)', sub: '📝 ' + (x.extra || 'a meio'), pill: ['Por acabar', 'amar'], acabar: true, sem: x.tipo === 'ficha',
-            procura: [x.sub, x.titulo].join(' '), abrir: () => continuarPorAcabar(x.id) });
+            procura: [x.sub, x.titulo].join(' '), abrir: () => continuarPorAcabar(x.id), apagar: () => { descartarPorAcabar(x.id); fxAtualizarDepois(); } });
         });
       } catch (e) { console.warn(e); }
       return itens.sort((a, b) => (b.quando || 0) - (a.quando || 0));
@@ -10941,7 +10963,7 @@
         const i = fichasItensAtuais.indexOf(x);
         const acao = x.ver && !x.acabar ? 'ver' : 'abrir';
         html += `<div class="fx-item" onclick="fichasItensAtuais[${i}].${acao}()"><div style="min-width:0;flex:1;"><b>${escaparHtml(x.nome)}</b><small>${d.toTimeString().slice(0, 5)}${x.sub ? ' · ' + escaparHtml(x.sub) : ''}</small></div><span class="fx-pill ${x.pill[1]}">${escaparHtml(x.pill[0])}</span>`
-          + `<span class="fx-acoes">${x.ver ? `<button type="button" title="Ver" onclick="event.stopPropagation(); fichasItensAtuais[${i}].ver()">👁️</button>` : ''}<button type="button" title="Editar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].abrir()">✏️</button></span></div>`;
+          + `<span class="fx-acoes">${x.ver ? `<button type="button" title="Ver" onclick="event.stopPropagation(); fichasItensAtuais[${i}].ver()">👁️</button>` : ''}<button type="button" title="Editar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].abrir()">✏️</button>${x.apagar ? `<button type="button" class="fx-apagar" title="Apagar" aria-label="Apagar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].apagar()">🗑️</button>` : ''}</span></div>`;
       });
       box.innerHTML = html;
     }
@@ -28790,7 +28812,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 273;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 274;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
