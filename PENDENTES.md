@@ -29,6 +29,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
 ## Ideias para discutir
+- **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
 - **Dica do dia** no Início.
 - **Novidades da app** no Início (o que mudou na última versão).
@@ -50,6 +51,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Lista telefónica do COMETLIS: o administrador carrega o Excel no Painel (resumo do que muda, voltar à anterior, mensagem com o que fazer quando o Excel falha), os telemóveis atualizam sozinhos e pesquisam em Contactos úteis → 🚓 COMETLIS (abre por defeito), também sem internet — v291 / v292 / v293 (Ajuda e guia do administrador atualizados).
 - Patrulha: locais fixos (em todos os mapas, aviso ao passar, «passou por X de N») e partilhar o resumo por mensagem — v290.
 - Patrulha: simular percurso (pela ordem das horas, 10×/60×/300×, barra) e «a que horas passei aqui?» (tocar no mapa) — v289.
 - Patrulha: intervalos sem gravação (tracejado no mapa, fora da distância, no resumo e no PDF, aviso ao voltar à SIP) — v288.
