@@ -33,6 +33,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await p.selectOption('#dpComandoSel', '__outro'); await p.waitForTimeout(100);
   ok(await p.isVisible('#dpComando'), '«Outro» devia mostrar o campo para escrever');
   await p.evaluate(() => { cfg.dadosProf.comando = 'Metropolitano do Porto'; sincronizarDadosProf(); });
+  // Outras fichas: a RVD-1L preenche o Comando por extenso; o que se escreve nela volta para a caixa
+  ok(await p.evaluate(async () => { abrirRvd({ tipo: 'solta' }); await new Promise(r => setTimeout(r, 600)); const v = rvdA.av.comando; fecharRvd(); return v === 'Comando Metropolitano do Porto'; }), 'a ficha RVD não preencheu «Comando Metropolitano do Porto»');
+  ok(await p.evaluate(() => { cfg.dadosProf.comando = ''; lembrarAvaliadorRvd({ av: { comando: 'Comando Distrital de Faro' }, sup: {} }); return cfg.dadosProf.comando === 'Distrital de Faro' && document.getElementById('dpComandoSel').value === 'Distrital de Faro'; }), 'o comando escrito na RVD não voltou para a caixa dos Dados profissionais');
+  await p.evaluate(() => { cfg.dadosProf.comando = 'Metropolitano do Porto'; sincronizarDadosProf(); });
   // PDF: nº de imagens da página 1 com / sem brasão do comando
   const imgs = async (comando, forcado) => p.evaluate(async ([c, f]) => {
     await relCarregarPdfLib(); if (!relModeloBytes) relModeloBytes = await (await fetch('modelos/boletim.pdf')).arrayBuffer();

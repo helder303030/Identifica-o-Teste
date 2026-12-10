@@ -53,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Comando da caixa dos Dados profissionais passa a «Comando …» por extenso na ficha RVD-1L (e volta de lá para a caixa) — v303.
 - Boletim por comando: caixa com os comandos da PSP nos Dados profissionais e modelos (brasão) criados pelo administrador no Painel — v302. A confirmar: se o layout do boletim é igual noutros comandos (hoje só muda o brasão); falta publicar as regras do Firestore.
 - Danos na viatura no relatório (X com R / A / D no desenho e breve descrição, no PDF nas posições certas) — v301.
 - Atalho «Tática» (brasão em imagem fixa) na fila de atalhos do Início, no lugar da faixa escura — v300. Ideia futura: fixar também os outros ícones da fila como imagens, para ficarem iguais em todos os telemóveis.
