@@ -16,7 +16,6 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
-- **Patrulha e rota — 2.ª fase (o que falta)**: locais fixos que aparecem em todas as patrulhas com "passou por 4 de 6" (E), partilhar o resumo por mensagem (C).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
 - **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
 - **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
@@ -51,6 +50,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Patrulha: locais fixos (em todos os mapas, aviso ao passar, «passou por X de N») e partilhar o resumo por mensagem — v290.
 - Patrulha: simular percurso (pela ordem das horas, 10×/60×/300×, barra) e «a que horas passei aqui?» (tocar no mapa) — v289.
 - Patrulha: intervalos sem gravação (tracejado no mapa, fora da distância, no resumo e no PDF, aviso ao voltar à SIP) — v288.
 - Patrulha: modo bolso (ecrã preto com toques bloqueados, sai com 2 s de toque ou voltar), pergunta ao iniciar, botão na patrulha e no Início — v287.

@@ -169,6 +169,21 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await p.evaluate(() => patMapaClique('ver', { lat: 38.7095, lng: -9.1364 })); await p.waitForTimeout(300);
   ok(/Passou aqui/.test(await p.textContent('#patMapaVer .leaflet-popup-content').catch(() => '')), 'o toque no mapa não mostrou as horas');
   await p.screenshot({ path: path.join(SAIDA, 'patrulha_horas_aqui.png') });
+  // Locais fixos: um no percurso (pelo toque no mapa) e outro longe
+  await p.click('#patMapaVer .pat-pop-bt'); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => patVista === 'locais' && !!document.getElementById('patLocNome')), 'Guardar como local fixo não abriu o formulário');
+  await p.fill('#patLocNome', 'Escola Inventada'); await p.fill('#patLocNota', 'ver à entrada'); await p.click('.pat-nota-box .tat-bt.verde'); await p.waitForTimeout(400);
+  await p.evaluate(() => patLocalNovo(38.80, -9.20)); await p.waitForTimeout(1500);
+  await p.fill('#patLocNome', 'Largo Longe'); await p.click('.pat-nota-box .tat-bt.verde'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => patLocais.length === 2 && patLocais[0].morada === 'Rua Inventada, 12, Bairro Teste, Lisboa'), 'locais fixos: ' + await p.evaluate(() => JSON.stringify(patLocais)));
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_locais.png') });
+  await p.evaluate((i) => patVerAnterior(i), primeira); await p.waitForTimeout(1200);
+  ok(/passou por 1 de 2/i.test(await p.textContent('#patVista')), 'resumo dos locais fixos: ' + (await p.textContent('#patVista')).match(/Locais fixos[^]{0,40}/));
+  ok(await p.locator('#patMapaVer .pat-mk').filter({ hasText: '📌' }).count() >= 1, 'local fixo não aparece no mapa');
+  const txt = await p.evaluate((i) => patResumoTexto(patArq.find(x => x.inicio === i)), primeira);
+  ok(/Patrulha auto/.test(txt) && /Viatura/.test(txt) && /passou por 1 de 2/.test(txt) && /✅ Escola Inventada/.test(txt) && /⬜ Largo Longe/.test(txt), 'texto do resumo:\n' + txt);
+  ok(await p.locator('#patVista .pat-bt-partilhar').count() === 1, 'falta o botão Partilhar resumo');
+  ok(await p.evaluate(async () => (await patLocaisBackup()).length === 2), 'backup sem os locais fixos');
   // Simular percurso
   await p.click('#patBtSim'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => !!patSim && patSim.i >= 0 && document.getElementById('patSimHud').style.display !== 'none'), 'a simulação não arrancou: ' + await p.evaluate(() => JSON.stringify(patSim && { i: patSim.i, rodar: patSim.rodar })));
@@ -213,6 +228,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   ok(await p.evaluate(() => pat.estado === 'ativa' && pat.automatica && !!pat.turno), 'não começou com o turno');
   ok(await p.evaluate(() => document.getElementById('modalPatBolso').classList.contains('open')), 'não perguntou pelo modo bolso no início automático');
   await p.evaluate(() => document.getElementById('modalPatBolso').classList.remove('open'));
+  await p.evaluate(() => patAoPosicao({ coords: { latitude: 38.7095, longitude: -9.1364, accuracy: 8 }, timestamp: Date.now() })); await p.waitForTimeout(200);
+  ok(/Passou por «Escola Inventada»/.test(await p.textContent('#toast')), 'não avisou ao passar pelo local fixo: ' + await p.textContent('#toast'));
   await p.evaluate(() => patBolsoEntrar()); await p.evaluate(() => { pat.turno.fim = Date.now() - 1000; patVerTurno(); }); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !patBolsoAtivo), 'modo bolso não saiu quando o turno acabou');
   ok(await p.evaluate(() => pat.estado === 'terminada'), 'não terminou no fim do turno');
