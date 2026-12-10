@@ -16,6 +16,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
+- **Relatório de serviço — fase seguinte**: marcar os danos no desenho da viatura (carro / mota) com R, A, D e a «Breve descrição dos danos» (hoje saem em branco). Ideia para mais tarde: o administrador poder trocar no Painel o brasão ou textos fixos do boletim, se o modelo oficial mudar.
+- **Relatório em curso sem cifra**: como a patrulha em curso, o relatório do turno em curso fica no telemóvel sem cifra (os terminados ficam encriptados com o cofre).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
 - **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
 - **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
@@ -51,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Relatório de serviço (Boletim de Serviço e Manutenção 1.º Escalão): começar no Início ou na Área Tática, condutor / viatura / km / rádios / lista de verificação (sugestões da última vez), ocorrências com um toque (hora de 5 em 5 min, GPS, terminar), policiamento de visibilidade sem horas em comum com as ocorrências, outras situações, abastecimento, lavagem, «Recebi a viatura» (apeado → auto), fim do turno com km, meios materiais e deficiências, PDF igual ao modelo com o nome do grupo data-hora (ex.: 100816DEZ26), páginas de continuação, relatórios anteriores e gestão de condutores / viaturas / rádios — v295.
 - Lista telefónica do COMETLIS: o administrador carrega o Excel no Painel (resumo do que muda, voltar à anterior, mensagem com o que fazer quando o Excel falha), os telemóveis atualizam sozinhos e pesquisam em Contactos úteis → 🚓 COMETLIS (abre por defeito), também sem internet — v291 / v292 / v293 / v294 (Ajuda e guia do administrador atualizados; «Retirar e apagar também a anterior»).
 - Patrulha: locais fixos (em todos os mapas, aviso ao passar, «passou por X de N») e partilhar o resumo por mensagem — v290.
 - Patrulha: simular percurso (pela ordem das horas, 10×/60×/300×, barra) e «a que horas passei aqui?» (tocar no mapa) — v289.
