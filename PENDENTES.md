@@ -49,6 +49,7 @@ quando fica feita, passa para "Feito" (com a versão).
 
 ## Feito
 - Área Tática: Datum 73 e Datum Lisboa, converter coordenadas escritas com rumo e distância, diagnóstico do GPS sem posição — v283.
+- Soletrador: voz do telemóvel melhorada por defeito e vozes das duas línguas em cada alfabeto — v284.
 - Área Tática (2.ª entrega): coordenadas em 7 formatos sem Internet, SMS de socorro, Ligar 112, SOS luz e som, contacto de emergência — v282.
 - Soletrador com voz masculina gravada (inglês e português) — v280 / v281.
 - Área Tática (1.ª entrega): bússola, lanterna com SOS, relógio / cronómetro / contagem decrescente, soletrador internacional e português — v278.

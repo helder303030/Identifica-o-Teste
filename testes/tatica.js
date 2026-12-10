@@ -170,28 +170,67 @@ const SAIDA = path.join(__dirname, 'saida');
     ok(solPt === 'Aveiro – Coimbra – Hífen – Nove – (Espaço) – Barra – Évora', 'soletrador português: ' + solPt);
     ok(await p.locator('#solTabela .tat-tabela > div').count() === 36, 'tabela do alfabeto incompleta');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_soletrador.png`) });
-    // Gravações (inglês e português): cada letra, número e sinal tem o seu ficheiro e a app toca a sequência certa
+    // Gravações guardadas na app (opção da lista «Voz» e recurso): cada letra, número e sinal tem o seu ficheiro
     await p.evaluate(() => solEscolher('int'));
     await p.fill('#solTexto', 'Ax9 -/');
     const fich = await p.evaluate(() => solItens(document.getElementById('solTexto').value).map(solFicheiroGrav));
     ok(JSON.stringify(fich) === JSON.stringify(['a', 'x', '9', 'break', 'dash', 'slash']), 'ficheiros de áudio: ' + fich.join(','));
     const faltam = await p.evaluate(async () => { const f = [...'abcdefghijklmnopqrstuvwxyz0123456789'].concat(['dash', 'slash', 'decimal', 'comma', 'at', 'plus', 'break']); const m = []; for (const l of ['en', 'pt']) for (const n of f) { const r = await fetch(`audio/${l}/${n}.wav`); if (!r.ok) m.push(l + '/' + n); } return m; });
     ok(!faltam.length, 'faltam gravações: ' + faltam.join(','));
-    await p.click('#solFalarBt'); await p.waitForTimeout(800);
-    ok(await p.evaluate(() => solAtivo && solFontes.length === 6), 'a leitura em inglês não agendou as 6 gravações');
-    await p.click('#solFalarBt'); await p.waitForTimeout(150);
-    ok(await p.evaluate(() => !solAtivo && solFontes.length === 0), 'segundo toque não parou a leitura');
-    // Português: por defeito a voz masculina gravada
-    await p.evaluate(() => { try { localStorage.removeItem('sip_tat_voz_pt'); } catch (_) {} solEscolher('pt'); });
-    ok(await p.evaluate(() => document.getElementById('solVoz').value === SOL_GRAVADA && solUsaGravada()), 'português não começa com a voz gravada');
-    await p.click('#solFalarBt'); await p.waitForTimeout(800);
-    ok(await p.evaluate(() => solAtivo && solFontes.length === 6), 'a leitura em português não agendou as gravações');
-    await p.click('#solFalarBt'); await p.waitForTimeout(150);
-    // Português: a lista de vozes só mostra pt-PT e a masculina fica à frente
+    // Vozes do telemóvel simuladas: a lista só mostra a língua certa e a masculina fica à frente
+    const FAKE = [
+      { name: 'Joana', lang: 'pt-PT', localService: true, voiceURI: 'j' }, { name: 'Maria', lang: 'pt-BR', localService: true, voiceURI: 'm' }, { name: 'Microsoft Duarte', lang: 'pt-PT', localService: true, voiceURI: 'd' },
+      { name: 'Samantha', lang: 'en-US', localService: true, voiceURI: 's' }, { name: 'Google UK English Male', lang: 'en-GB', localService: false, voiceURI: 'g' }, { name: 'Daniel', lang: 'en-GB', localService: true, voiceURI: 'dan' }, { name: 'Bad News', lang: 'en-US', localService: true, voiceURI: 'bn' }
+    ];
+    await p.evaluate((f) => { window.__falas = []; window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } }; speechSynthesis.getVoices = () => f; speechSynthesis.cancel = () => {}; speechSynthesis.speak = (u) => { window.__falas.push({ t: u.text, v: u.voice && u.voice.voiceURI, lang: u.lang, pitch: u.pitch, rate: u.rate }); setTimeout(() => u.onend && u.onend(), 5); }; }, FAKE);
     await p.evaluate(() => solEscolher('pt'));
-    const ordem = await p.evaluate(() => { const fake = [{ name: 'Joana', lang: 'pt-PT', localService: true, voiceURI: 'j' }, { name: 'Maria', lang: 'pt-BR', localService: true, voiceURI: 'm' }, { name: 'Microsoft Duarte', lang: 'pt-PT', localService: true, voiceURI: 'd' }];
-      const orig = speechSynthesis.getVoices; speechSynthesis.getVoices = () => fake; const r = solVozesPt().map(v => v.voiceURI); speechSynthesis.getVoices = orig; return r; });
-    ok(JSON.stringify(ordem) === JSON.stringify(['d', 'j']), 'ordem das vozes pt-PT: ' + ordem.join(','));
+    const ordemPt = await p.evaluate(() => solVozesLista().map(v => v.voiceURI));
+    ok(JSON.stringify(ordemPt) === JSON.stringify(['d', 'j']), 'ordem das vozes pt-PT: ' + ordemPt.join(','));
+    await p.evaluate(() => solEscolher('int'));
+    const ordemEn = await p.evaluate(() => solVozesLista().map(v => v.voiceURI));
+    ok(ordemEn[0] === 'dan' && ordemEn[ordemEn.length - 1] === 'bn' && ordemEn.length === 4, 'ordem das vozes em inglês: ' + ordemEn.join(','));
+    const opcoes = await p.evaluate(() => [...document.querySelectorAll('#solVoz option')].map(o => o.value));
+    ok(opcoes[0] === '' && opcoes[opcoes.length - 1] === '__gravada' && opcoes.includes('d') && opcoes.includes('j') && !opcoes.includes('m'), 'lista de vozes (inglês + portuguesas, sem Brasil): ' + opcoes.join('|'));
+    // Inglês: lê uma palavra de cada vez com a melhor voz do telemóvel
+    await p.fill('#solTexto', 'Aq9'); await p.click('#solFalarBt'); await p.waitForTimeout(1200);
+    const fEn = await p.evaluate(() => window.__falas);
+    ok(JSON.stringify(fEn.map(x => x.t)) === JSON.stringify(['Alpha', 'Keh-beck', 'Niner']) && fEn.every(x => x.v === 'dan' && x.lang === 'en-GB'), 'leitura em inglês: ' + JSON.stringify(fEn.map(x => [x.t, x.v])));
+    ok(fEn.every(x => x.pitch < 1 && x.rate < 1), 'inglês não é mais grave e pausado');
+    // Voz portuguesa a ler o alfabeto internacional (cada alfabeto aceita as duas línguas)
+    await p.selectOption('#solVoz', 'd'); await p.evaluate(() => { window.__falas = []; });
+    await p.fill('#solTexto', 'Aq9'); await p.click('#solFalarBt'); await p.waitForTimeout(1200);
+    const fCruz = await p.evaluate(() => window.__falas);
+    ok(JSON.stringify(fCruz.map(x => x.t)) === JSON.stringify(['Alfa', 'Quebec', '9']) && fCruz.every(x => x.v === 'd' && x.lang === 'pt-PT'), 'voz portuguesa no alfabeto internacional: ' + JSON.stringify(fCruz.map(x => [x.t, x.v])));
+    await p.evaluate(() => { localStorage.removeItem('sip_tat_voz_en'); solEscolher('int'); });
+    // Português: a melhor voz pt-PT, palavras soltas
+    await p.evaluate(() => { window.__falas = []; solEscolher('pt'); });
+    await p.fill('#solTexto', 'a9'); await p.click('#solFalarBt'); await p.waitForTimeout(1000);
+    const fPt = await p.evaluate(() => window.__falas);
+    ok(JSON.stringify(fPt.map(x => x.t)) === JSON.stringify(['Aveiro', 'Nove']) && fPt.every(x => x.v === 'd' && x.lang === 'pt-PT'), 'leitura em português: ' + JSON.stringify(fPt.map(x => [x.t, x.v])));
+    // Escolher outra voz da lista e guardar
+    // Voz inglesa a ler o alfabeto português
+    await p.selectOption('#solVoz', 'dan'); await p.evaluate(() => { window.__falas = []; });
+    await p.fill('#solTexto', 'a9'); await p.click('#solFalarBt'); await p.waitForTimeout(1000);
+    const fCruz2 = await p.evaluate(() => window.__falas);
+    ok(JSON.stringify(fCruz2.map(x => x.t)) === JSON.stringify(['Aveiro', '9']) && fCruz2.every(x => x.v === 'dan' && x.lang === 'en-GB'), 'voz inglesa no alfabeto português: ' + JSON.stringify(fCruz2.map(x => [x.t, x.v])));
+    await p.selectOption('#solVoz', 'j'); await p.evaluate(() => { window.__falas = []; });
+    await p.click('#solFalarBt'); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => window.__falas.length === 2 && window.__falas.every(x => x.v === 'j') && localStorage.getItem('sip_tat_voz_pt') === 'j'), 'escolha de outra voz não foi usada/guardada');
+    // Segundo toque pára a leitura
+    await p.evaluate(() => { speechSynthesis.speak = (u) => { window.__falas.push({ t: u.text }); /* nunca acaba sozinho */ }; window.__falas = []; });
+    await p.click('#solFalarBt'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => solAtivo), 'a leitura não ficou ativa');
+    await p.click('#solFalarBt'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => !solAtivo && window.__falas.length === 1), 'segundo toque não parou a leitura');
+    // Voz gravada escolhida na lista: toca as gravações (Web Audio)
+    await p.selectOption('#solVoz', '__gravada'); await p.evaluate(() => { window.__falas = []; });
+    await p.fill('#solTexto', 'Ax9 -/'); await p.click('#solFalarBt'); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => solAtivo && solFontes.length === 5 + 1 && window.__falas.length === 0), 'a voz gravada não agendou as gravações');
+    await p.click('#solFalarBt'); await p.waitForTimeout(150);
+    // Sem nenhuma voz inglesa no telemóvel: usa a gravada
+    await p.evaluate(() => { speechSynthesis.getVoices = () => []; solEscolher('int'); });
+    ok(await p.evaluate(() => solUsaGravada()), 'sem vozes no telemóvel não recorreu à gravada');
+    await p.evaluate(() => { try { localStorage.removeItem('sip_tat_voz_pt'); } catch (_) {} });
     await p.evaluate(() => { solEscolher('int'); fecharFerrTatica(); });
 
     if (erros.length) falhas.push(`${nome}: erros na página: ${erros.join(' | ')}`);
