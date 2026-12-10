@@ -574,6 +574,7 @@
     p.fx-aj-nota { margin: 8px 0 2px; color: #92400e; } ul.fx-aj-nota { margin: 0 0 8px; padding-left: 20px; }
     .fx-acoes { display: flex; gap: 4px; flex: 0 0 auto; }
     .fx-acoes button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.95rem; padding: 0; }
+    .fx-acoes button.fx-apagar { border-color: #fca5a5; background: #fef2f2; }
     .ver-paginas img { display: block; width: 100%; margin: 0 0 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
     .fx-dia + .fx-item { border-top: 0; }
     .fx-item b { color: #0f172a; font-size: 0.86rem; display: block; } .fx-item small { color: #64748b; font-size: 0.72rem; display: block; margin-top: 1px; }
@@ -2476,6 +2477,97 @@
 
     .modal-bg.open { display: flex; }
 
+    /* ==================== 🎯 ÁREA TÁTICA (os dois aspetos) ==================== */
+    .tat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tat-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 14px 12px; font: inherit; cursor: pointer; min-height: 118px; color: #0f172a; }
+    .tat-card .ic { font-size: 2rem; line-height: 1; }
+    .tat-card b { font-size: 0.98rem; }
+    .tat-card small { font-size: 0.76rem; color: #64748b; line-height: 1.3; }
+    .tat-card:active { transform: scale(0.98); }
+    .tat-aviso { margin-top: 12px; font-size: 0.78rem; color: #475569; background: #f1f5f9; border-radius: 10px; padding: 10px 12px; line-height: 1.45; }
+    .ini-tat { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #0f172a; color: #f8fafc; border: 0; border-radius: 16px; padding: 12px 14px; font: inherit; cursor: pointer; margin: 8px 0 4px; }
+    .ini-tat .ic { font-size: 1.6rem; line-height: 1; }
+    .ini-tat b { display: block; font-size: 0.98rem; } .ini-tat small { display: block; font-size: 0.76rem; color: #cbd5e1; margin-top: 1px; }
+    .ini-tat .vai { margin-left: auto; font-size: 1.4rem; color: #94a3b8; }
+
+    .modal-bg.tat-ecra { padding: 0; background: #0b1220; align-items: stretch; justify-content: stretch; z-index: 420; }
+    html.modo-noturno .tat-ecra { filter: invert(1) hue-rotate(180deg); }
+    .tat-caixa { display: flex; flex-direction: column; width: 100%; height: 100%; color: #e2e8f0; }
+    .tat-topo { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; border-bottom: 1px solid #1e293b; font-weight: 800; font-size: 1.05rem; }
+    .tat-topo span { flex: 1; }
+    .tat-fechar { background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+    .tat-corpo { flex: 1; overflow-y: auto; padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+    .tat-bts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .tat-bt { flex: 1 1 0; min-width: 0; min-height: 54px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 14px; font: inherit; font-weight: 700; font-size: 0.98rem; cursor: pointer; padding: 8px 10px; }
+    .tat-bt.ativo { background: #f59e0b; border-color: #f59e0b; color: #111827; }
+    .tat-bt.verde { background: #15803d; border-color: #15803d; }
+    .tat-bt.verm { background: #b91c1c; border-color: #b91c1c; }
+    .tat-bt:disabled { opacity: 0.45; }
+    .tat-nota { margin-top: 14px; font-size: 0.82rem; color: #94a3b8; line-height: 1.45; text-align: center; }
+    .tat-sec { margin-top: 22px; padding-top: 14px; border-top: 1px solid #1e293b; }
+    .tat-sec h4 { margin: 0 0 8px; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Bússola */
+    .tat-bus { text-align: center; }
+    .tat-bus-graus b { font-size: 3.6rem; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: #f8fafc; }
+    .tat-bus-graus span { display: block; font-size: 1.5rem; font-weight: 800; color: #f59e0b; margin-top: -4px; }
+    .tat-bus-mils { font-size: 0.9rem; color: #94a3b8; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .tat-dial { position: relative; width: min(78vw, 46vh, 340px); aspect-ratio: 1; margin: 14px auto 6px; }
+    .tat-dial svg { width: 100%; height: 100%; display: block; }
+    .tat-dial .pont { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #ef4444; z-index: 2; }
+    .tat-bus-rumo { font-size: 1.15rem; font-weight: 800; min-height: 1.6em; margin-top: 4px; }
+    .tat-bus-rumo small { display: block; font-size: 0.8rem; font-weight: 600; color: #94a3b8; }
+
+    /* Lanterna */
+    .tat-lan-bt { display: block; width: min(60vw, 230px); aspect-ratio: 1; margin: 18px auto 6px; border-radius: 50%; border: 6px solid #334155; background: #1e293b; color: #f8fafc; font: inherit; font-size: 1.3rem; font-weight: 800; cursor: pointer; }
+    .tat-lan-bt .ic { display: block; font-size: 3.4rem; margin-bottom: 6px; }
+    .tat-lan-bt.ligada { background: #fde68a; border-color: #f59e0b; color: #111827; box-shadow: 0 0 60px rgba(253, 230, 138, 0.55); }
+    .tat-lan-ecra { position: fixed; inset: 0; z-index: 5; display: none; align-items: flex-end; justify-content: center; padding-bottom: calc(30px + env(safe-area-inset-bottom)); background: #ffffff; color: #64748b; font-weight: 700; cursor: pointer; }
+    .tat-lan-ecra.on { display: flex; }
+    .tat-lan-ecra.verm { background: #ff0000; color: #7f1d1d; }
+    .tat-lan-ecra.apagado { background: #000000; color: #334155; }
+
+    /* Relógio e cronómetro */
+    .tat-hora { text-align: center; font-size: 3.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; line-height: 1.1; }
+    .tat-data { text-align: center; color: #94a3b8; font-size: 0.95rem; margin-top: 4px; }
+    .tat-zulu { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+    .tat-zulu b { color: #f59e0b; }
+    .tat-crono { text-align: center; font-size: 2.9rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #f8fafc; }
+    .tat-crono.fim { color: #ef4444; animation: tatPisca 0.5s steps(2) infinite; }
+    @keyframes tatPisca { 50% { opacity: 0.2; } }
+    .tat-voltas { margin-top: 10px; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+    .tat-voltas div { display: flex; justify-content: space-between; padding: 6px 4px; border-bottom: 1px solid #1e293b; }
+    .tat-voltas span:first-child { color: #94a3b8; }
+
+    /* Soletrador */
+    .tat-sol-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 14px; }
+    .tat-sol-out { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tat-sol-out .ch { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 8px 10px; min-width: 64px; text-align: center; }
+    .tat-sol-out .ch b { display: block; font-size: 1.5rem; color: #f59e0b; line-height: 1.1; }
+    .tat-sol-out .ch span { display: block; font-size: 0.95rem; font-weight: 700; color: #f8fafc; }
+    .tat-sol-out .ch small { display: block; font-size: 0.7rem; color: #94a3b8; }
+    .tat-sol-out .esp { flex-basis: 100%; height: 2px; }
+    .tat-gps { border-radius: 12px; padding: 12px 14px; font-size: 0.95rem; line-height: 1.45; background: #111a2e; border: 1px solid #334155; }
+    .tat-gps.ok { border-color: #15803d; } .tat-gps.aviso { border-color: #f59e0b; } .tat-gps.erro { border-color: #b91c1c; color: #fecaca; }
+    .tat-fmt { margin-top: 12px; background: #111a2e; border: 1px solid #1e293b; border-radius: 14px; padding: 12px 14px; }
+    .tat-fmt small { display: block; color: #94a3b8; font-size: 0.78rem; margin-bottom: 4px; }
+    .tat-fmt b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; word-break: break-word; color: #f8fafc; }
+    .tat-fmt.fraco b { color: #94a3b8; }
+    .tat-fmt .tat-bt { min-height: 44px; font-size: 0.9rem; }
+    a.tat-lig { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; box-sizing: border-box; }
+    .tat-dest-lin { font-size: 0.95rem; } .tat-dest-lin span { color: #94a3b8; }
+    .tat-dest-ed { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .tat-dest-ed label { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+    .tat-dest-ed input, .tat-dest-ed select { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+    .tat-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1rem; font-weight: 700; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 14px; }
+    .tat-dica { margin: 10px 0 0; padding-left: 18px; font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; text-align: left; }
+    .tat-voz { margin-top: 14px; }
+    .tat-voz label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
+    .tat-voz select { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+    .tat-tabela { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; font-size: 0.92rem; }
+    .tat-tabela div { background: #111a2e; border-radius: 10px; padding: 7px 10px; }
+    .tat-tabela b { color: #f59e0b; display: inline-block; min-width: 1.4em; }
+
     /* Línguas: tradução dos campos e perguntas faladas */
     .btn-lingua { text-transform: none; letter-spacing: 0; font-size: 0.78rem; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; flex: none; }
     .btn-lingua.ativa { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
@@ -2990,6 +3082,7 @@
   </div>
   <div id="menuMaisBg" class="menu-mais-bg" onclick="if (event.target === this) fecharMenuMais()">
     <div class="menu-mais" id="menuMais">
+      <button type="button" id="menuMaisTat" onclick="fecharMenuMais(); abrirAbaComMemoria('tatica')">🎯 Área Tática</button>
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
       <button type="button" id="menuMaisArq" onclick="fecharMenuMais(); abrirAbaComMemoria('arquivo')">🗄️ Arquivo</button>
       <button type="button" id="menuMaisAjuda" onclick="fecharMenuMais(); abrirAjuda()">❓ Ajuda e perguntas frequentes</button>
@@ -4122,7 +4215,7 @@
     </div>
 
     <div class="grid-2" style="gap:10px;">
-      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravarProfissional(false)">
+      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" id="btnGravarProf" onclick="tentarGravarProfissional(false)">
         Gravar Profissional
       </button>
       <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="tentarGravarProfissional(true)">
@@ -4337,6 +4430,22 @@
         <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalArqPasta').classList.remove('open')">Cancelar</button>
         <button type="button" class="btn btn-success" onclick="arqPastaGuardar()">Guardar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ÁREA TÁTICA (os dois aspetos; aberta pelo menu Mais e, no aspeto Novo, pelo Início) -->
+  <div id="panelTatica" class="panel">
+    <div class="card">
+      <div class="card-title" style="margin:0 0 4px 0;">🎯 Área Tática</div>
+      <div class="admin-sub" style="margin-bottom:12px;">Ferramentas para o terreno. Funcionam sem Internet nem rede.</div>
+      <div class="tat-grid" id="tatGrid"></div>
+      <div class="tat-aviso">Enquanto uma ferramenta está aberta, o ecrã não se apaga. A bússola usa o sensor do telemóvel e pode precisar de calibração; não substitui uma bússola de verdade.</div>
+    </div>
+  </div>
+  <div class="modal-bg tat-ecra" id="modalTatica">
+    <div class="tat-caixa">
+      <div class="tat-topo"><span id="tatTitulo"></span><button type="button" class="tat-fechar" onclick="fecharFerrTatica()">✕ Fechar</button></div>
+      <div class="tat-corpo" id="tatCorpo"></div>
     </div>
   </div>
 
@@ -4647,6 +4756,20 @@
         </div>
         <div class="hint" style="font-size:12px; opacity:.75; margin-top:6px;">O Comando e o Destacamento/Divisão estão nos Dados Profissionais.</div>
         <button type="button" class="btn btn-gravar-sec" onclick="gravarSecCfg('boxCfgRvd', 'Dados da Violência Doméstica gravados')">💾 Gravar</button>
+      </div>
+    </div>
+
+    <div class="card collapsible-card so-novo" id="boxCfgEmerg">
+      <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgEmerg')">
+        <span class="def-ic" style="--cor:#b91c1c;--clara:#fee2e2"><svg><use href="#ic-tel"/></svg></span><div class="card-title" style="margin:0;"><span class="def-t">Contacto de emergência<small>Quem recebe o SMS de socorro da Área Tática</small></span></div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+      <div class="collapse-body">
+        <p class="cfg-ajuda">Na Área Tática, o botão «Enviar SMS com a posição» usa este contacto. Fica guardado só neste telemóvel e vai nos backups. Pode escolher outro destinatário na hora.</p>
+        <div class="field"><label for="cfgEmgNome">Nome</label><input type="text" id="cfgEmgNome" autocomplete="off" placeholder="Ex: Central / Chefe / Família" /></div>
+        <div class="field"><label for="cfgEmgTel">Telefone</label><input type="tel" id="cfgEmgTel" autocomplete="off" inputmode="tel" placeholder="Ex: 910 000 000" /></div>
+        <button type="button" class="btn btn-primary btn-sm" style="margin-bottom:10px;" onclick="cfgEmgLista()">📖 Escolher da lista telefónica</button>
+        <button type="button" class="btn btn-gravar-sec" onclick="gravarSecCfg('boxCfgEmerg', 'Contacto de emergência gravado')">💾 Gravar</button>
       </div>
     </div>
 
@@ -8984,6 +9107,7 @@
       { p: 'Página Início: caixa do turno e escala (aspeto Novo)', r: 'Em <b>Definições → Serviço → Escala e turnos</b> escolha o tipo (turnos de 8 horas 6/4, turnos de 12 horas ou segunda a sexta), o nome dos grupos (letras, números ou nomes), uma <b>data de referência</b> e o que cada grupo faz nesse dia, e o seu grupo. O Início passa a mostrar se está <b>em serviço</b> (com o tempo que falta), o <b>próximo turno</b> ou se está <b>de folga</b>. Tocar na etiqueta (ex.: «Hoje estou de folga») permite marcar uma <b>troca ou serviço extra</b> só para esse dia. «📅 Ver escala» mostra quem está de serviço em cada dia e a tabela dos dias seguintes (e anteriores). Fica só neste telemóvel.' },
       { p: 'Como apago vários «Para completar» de uma vez?', r: 'No Início, no cartão amarelo <b>📝 Para completar</b>: a seta <b>›</b> continua logo o registo; tocar no resto da linha mostra <b>🗑️ Eliminar</b> e <b>Continuar</b> (e Desassociar, quando se aplica). Para apagar vários: <b>Selecionar</b>, marque os que quer e toque em <b>🗑️ Eliminar (n)</b>.' },
       { p: 'Posso mudar as cores da app?', r: 'Sim, no aspeto Novo, em <b>Definições → A minha conta</b>: <b>🎨 Cor da app</b> (caixa do turno, botão Novo registo e separador Início), <b>🖌️ Cor do cabeçalho</b> (caixa de cima com o nome SIP) e <b>🖼️ Cor de fundo</b> (todas as páginas). Toque numa cor para ver a pré-visualização; passe o dedo para o lado (ou use ‹ ›) para ver as outras. No cabeçalho e no fundo há uma barra para clarear ou escurecer (sempre em tons claros, para se ler bem). Depois toque em <b>Usar esta cor</b>. As cores com significado (avisos, Histórico, apagar) ficam iguais. Fica guardado neste telemóvel.' },
+      { p: 'Como apago uma ficha?', r: 'No separador <b>📋 Fichas</b>, entre no tipo de ficha (RVD-1L, LTE, Estatuto, ACT ou Folhas) e toque no <b>🗑️</b> da linha. A app pede confirmação. Se a ficha estiver ligada a uma pessoa, só a ficha é apagada: a pessoa e o registo no Histórico ficam como estão.' },
       { p: 'O que é o ícone do sol / lua / tempo no Início?', r: 'Na caixa do turno, em cima à direita, aparece o tempo no seu <b>local de trabalho</b> (chuva, nublado, sol, lua…) com a temperatura; sem local definido, aparece o sol ou a lua conforme a hora. Toque nele para ver a previsão (próximas horas e 5 dias) em <b>📍 Onde estou</b> (pede a localização do telemóvel) ou no <b>🏢 local de trabalho</b>. O local de trabalho escolhe-se aí («Mudar local») ou em Definições → Serviço → Escala e turnos. A previsão vem do Open-Meteo (gratuito); só é enviada a localização aproximada (~1 km).' },
       { p: 'Como guardo os contactos dos grupos de trabalho?', r: 'No Início toque em <b>Contactos</b> (ou em «📅 Ver escala») e escolha o grupo. Em cada grupo pode acrescentar elementos com nome, posto (PSP, GNR ou PJ), matrícula e contacto; o botão verde <b>📞</b> liga logo. Para passar a escala e os contactos a outro utilizador use <b>📤 Enviar a escala e os contactos</b> (código QR ou ficheiro protegido); quem recebe abre em Início → <b>Receber</b>. O grupo de cada um e as trocas não são enviados. Os <b>Contactos úteis</b> (CPCJ, hospitais, ACT…) também estão no mesmo sítio.' },
       { p: 'Como funciona o Histórico (aspeto Novo)?', r: 'As ocorrências têm a <b>barra azul</b> e os registos individuais a <b>barra verde</b>, numa linha do tempo com a hora à esquerda. Em cima há filtros: Todos, Ocorrências, Individuais e <b>⚠️ Pendentes</b> (fichas por preencher, intervenientes por acabar ou alterações por gravar). <b>Toque na barra</b> para ver ➕ Interveniente, 📄 Doc, 🔗 Partilhar e ⋮; <b>toque num interveniente</b> para ver os detalhes e 👁️ Ver, 📄 Doc e 🔗 Partilhar. O ⋮ à frente de cada pessoa tem Editar, Associar, Fichas, Notas, Estatuto e Apagar. O quadrado <b>📋 Ver tudo</b> abre a ocorrência inteira e o ✏️ muda os dados da ocorrência.' },
@@ -9028,6 +9152,14 @@
       ] },
       { ic: '🚑', titulo: 'Meios de socorro', itens: [
         { p: 'Registar um meio', r: 'Separador <b>🚑 Meios</b> (ou botão Meio no Registo): categoria, entidade / corporação, nome, n.º de identificação, viatura / indicativo, n.º de elementos e horas. Pode associar à ocorrência e registar o transporte hospitalar da vítima.' }
+      ] },
+      { ic: '🎯', titulo: 'Área Tática', itens: [
+        { p: 'Onde fica', r: '<b>☰ Mais → 🎯 Área Tática</b> (nos dois aspetos). No aspeto Novo também há um atalho no <b>Início</b>. As ferramentas funcionam <b>sem Internet nem rede</b> e, enquanto estão abertas, o ecrã não se apaga.' },
+        { p: 'Bússola', r: 'Graus, ponto cardeal (N, NE, E…) e milésimos (NATO 6400). <b>📌 Fixar rumo</b> guarda a direção e a app diz para que lado virar, com o rumo inverso. Segure o telemóvel deitado. Se os graus parecerem errados, afaste-se de metais e carros e mova o telemóvel em forma de 8. No iPhone toque em <b>Ativar bússola</b> e autorize o sensor.' },
+        { p: 'Coordenadas e socorro', r: 'Mostra a sua posição por <b>GPS, sem Internet nem rede</b>, em vários formatos: decimal (Google Maps, Waze), graus-minutos-segundos, graus e minutos decimais (aviação, náutica), <b>UTM</b> (Proteção Civil), <b>MGRS</b> (militar), <b>PT-TM06</b> (cartografia oficial) e Plus Code. Cada formato tem <b>📋 Copiar</b> e <b>📻 Ditar</b> (soletra em fonético para rádio ou telefone). Ao ar livre; sem rede, a primeira posição pode demorar alguns minutos. <b>📩 Enviar SMS com a posição</b> envia uma mensagem curta com a posição para o contacto de emergência (☰ Mais → Definições → Contacto de emergência, no aspeto Novo; ou ✏️ Alterar destinatário dentro da ferramenta), para um contacto da lista telefónica (em alguns Android), um dos «Os meus contactos» ou um número escrito. <b>📞 Ligar 112</b> e <b>🆘 SOS luz e som</b> estão logo ali. Alguns telemóveis têm ainda SOS por satélite (função do próprio telemóvel). <b>Converter coordenadas escritas:</b> escreva ou cole uma coordenada que lhe ditaram (decimal, graus-minutos-segundos, UTM, MGRS, M e P ou Plus Code) e a app mostra-a em todos os formatos, com o <b>rumo e a distância</b> a partir de si e o botão <b>🧭 Fixar este rumo na bússola</b>. Para M e P escolha o sistema (PT-TM06, Datum 73 ou Datum Lisboa; veja na legenda da carta). <b>Se não aparecer posição:</b> dentro de casa o GPS quase nunca funciona; no modo de voo, muitos telemóveis desligam também a localização, por isso volte a ligar a Localização (GPS).' },
+        { p: 'Lanterna', r: 'Liga a luz da câmara. Onde o telemóvel não deixa (por exemplo no iPhone), usa o ecrã branco no máximo. <b>🆘 SOS</b> pisca · · · — — — · · · a repetir; <b>🟥 Ecrã vermelho</b> para ver no escuro sem encandear. Toque no ecrã para desligar.' },
+        { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
+        { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. Lê com a <b>melhor voz do telemóvel</b> para a língua (português de Portugal ou inglês), mais grave e pausada e <b>uma palavra de cada vez</b>. Na lista <b>🎙️ Voz</b> pode escolher outra voz do telemóvel, <b>de qualquer das duas línguas</b> (por exemplo, uma voz portuguesa a ler o alfabeto internacional, ou uma voz inglesa a ler o português), ou a <b>voz masculina gravada na app</b> do alfabeto escolhido (funciona sem Internet; também é usada se o telemóvel não tiver nenhuma voz dessa língua). Um segundo toque em «Ler em voz alta» pára. As vozes dependem do telemóvel: nas definições de voz do sistema pode instalar outras, de preferência masculinas.' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
@@ -9501,6 +9633,7 @@
         if (boxId === 'boxCfgCabecalho') guardarCabecalhoCfg();
         else if (boxId === 'boxCfgDadosProf') guardarDadosProf();
         else if (boxId === 'boxCfgRvd') guardarSuperiorRvd();
+        else if (boxId === 'boxCfgEmerg') tatGuardarEmergDef();
         else salvarCfg();
       } catch (e) { console.warn(e); mostrarToast('Não foi possível gravar.'); return; }
       const box = document.getElementById(boxId);
@@ -10390,7 +10523,7 @@
     }
 
     // ---------- mudar de separador a deslizar o dedo na horizontal ----------
-    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'arquivo', 'definicoes'];
+    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'tatica', 'arquivo', 'definicoes'];
     // No aspeto Novo há também a página Início (antes do Registo); no Clássico a ordem fica igual
     function abasOrdem() { return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...ORDEM_ABAS] : ORDEM_ABAS; }
     function abaAtual() {
@@ -10681,12 +10814,13 @@
         document.getElementById('panel' + cap).classList.toggle('active', k === aba);
         const bt = document.getElementById('btnTab' + cap); if (bt) bt.classList.toggle('active', k === aba);
       });
-      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'definicoes' || aba === 'arquivo');
+      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'tatica' || aba === 'definicoes' || aba === 'arquivo');
       if (aba === 'arquivo') renderizarArquivo();
       if (aba === 'notas') renderizarNotasLista();
       if (aba === 'fichas') renderizarFichas();
       if (aba === 'definicoes') atualizarInfoArmazenamento();
       if (aba === 'ferramentas') { renderizarFerramentas(); renderizarNotasLista(); }
+      if (aba === 'tatica') renderizarTatica();
       setTimeout(atualizarBotaoFalta, 50);
       if (aba === 'profissionais') {
         atualizarDatalistEntidadesProf();
@@ -10707,6 +10841,1066 @@
         renderizarGestaoOpcoes();
         renderizarDefinicoes();
       }
+    }
+
+
+    // ==================== 🎯 ÁREA TÁTICA ====================
+    // Ferramentas para o terreno, nos dois aspetos. Tudo corre no telemóvel, sem Internet nem rede.
+    const TAT_FERR = {
+      bussola: { ic: '🧭', nome: 'Bússola', desc: 'Rumo em tempo real, graus, milésimos e rumo fixado' },
+      coordenadas: { ic: '📍', nome: 'Coordenadas e socorro', desc: 'Posição por GPS sem Internet em todos os formatos, SMS de socorro e 112' },
+      lanterna: { ic: '🔦', nome: 'Lanterna', desc: 'Luz, ecrã branco ou vermelho e sinal SOS' },
+      relogio: { ic: '⏱️', nome: 'Relógio e cronómetro', desc: 'Hora local e Zulu, cronómetro com voltas e contagem decrescente' },
+      soletrador: { ic: '📻', nome: 'Soletrador de rádio', desc: 'Alfabeto fonético internacional e português' }
+    };
+    let tatAberta = null, tatLimpar = [], tatWake = null, tatVoltar = null;
+
+    function renderizarTatica() {
+      const g = document.getElementById('tatGrid');
+      if (!g || g.dataset.feito) return;
+      g.innerHTML = Object.entries(TAT_FERR).map(([k, f]) =>
+        `<button type="button" class="tat-card" onclick="abrirFerrTatica('${k}')"><span class="ic">${f.ic}</span><b>${f.nome}</b><small>${f.desc}</small></button>`).join('');
+      g.dataset.feito = '1';
+    }
+
+    async function tatPedirEcraLigado() {
+      try { if (navigator.wakeLock && document.visibilityState === 'visible') tatWake = await navigator.wakeLock.request('screen'); } catch (_) { tatWake = null; }
+    }
+    document.addEventListener('visibilitychange', () => { if (tatAberta && document.visibilityState === 'visible') tatPedirEcraLigado(); });
+
+    function abrirFerrTatica(k, voltarPara) {
+      const f = TAT_FERR[k];
+      if (!f) return;
+      if (tatAberta) fecharFerrTatica(true);
+      tatAberta = k; tatVoltar = voltarPara || null;
+      document.getElementById('tatTitulo').textContent = `${f.ic} ${f.nome}`;
+      const corpo = document.getElementById('tatCorpo');
+      corpo.innerHTML = ({ bussola: htmlBussola, coordenadas: htmlCoordenadas, lanterna: htmlLanterna, relogio: htmlRelogio, soletrador: htmlSoletrador })[k]();
+      corpo.scrollTop = 0;
+      document.getElementById('modalTatica').classList.add('open');
+      tatPedirEcraLigado();   // o ecrã não se apaga enquanto a ferramenta está aberta
+      ({ bussola: iniciarBussola, coordenadas: iniciarCoordenadas, lanterna: iniciarLanterna, relogio: iniciarRelogio, soletrador: iniciarSoletrador })[k]();
+    }
+
+    function fecharFerrTatica(semVoltar) {
+      const voltar = tatVoltar; tatVoltar = null;
+      tatLimpar.forEach(fn => { try { fn(); } catch (e) { console.warn('Área Tática', e); } });
+      tatLimpar = [];
+      tatAberta = null;
+      try { if (tatWake) tatWake.release(); } catch (_) {}
+      tatWake = null;
+      document.getElementById('modalTatica').classList.remove('open');
+      document.getElementById('tatCorpo').innerHTML = '';
+      if (!semVoltar && voltar) abrirFerrTatica(voltar);   // ex.: depois de «Ditar» ou «SOS», volta às coordenadas
+    }
+
+    // ---------- 🧭 Bússola ----------
+    const TAT_PONTOS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+    let busH = null, busRumo = null, busRaf = 0;
+    function tatPonto(g) { return TAT_PONTOS[Math.round(((g % 360) + 360) % 360 / 22.5) % 16]; }
+    function tatGraus3(g) { return String(Math.round(((g % 360) + 360) % 360) % 360).padStart(3, '0'); }
+
+    function htmlBussola() {
+      let s = '<circle r="96" fill="#111a2e" stroke="#334155" stroke-width="2"/>';
+      for (let a = 0; a < 360; a += 5) {
+        const grande = a % 30 === 0, r1 = grande ? 80 : (a % 10 === 0 ? 85 : 88);
+        s += `<line x1="0" y1="-${r1}" x2="0" y2="-94" stroke="${grande ? '#e2e8f0' : '#64748b'}" stroke-width="${grande ? 2 : 1}" transform="rotate(${a})"/>`;
+      }
+      const card = { 0: 'N', 90: 'E', 180: 'S', 270: 'O' };
+      for (let a = 0; a < 360; a += 30) {
+        const t = card[a] || String(a), c = a === 0 ? '#ef4444' : (card[a] ? '#f8fafc' : '#94a3b8');
+        s += `<text x="0" y="-62" transform="rotate(${a})" text-anchor="middle" dominant-baseline="middle" fill="${c}" font-size="${card[a] ? 17 : 10}" font-weight="800" font-family="system-ui, sans-serif">${t}</text>`;
+      }
+      s += '<g id="busMarca" style="display:none"><path d="M0,-96 L-7,-80 L7,-80 Z" fill="#f59e0b"/></g>';
+      s += '<line x1="0" y1="-40" x2="0" y2="40" stroke="#334155" stroke-width="1"/><line x1="-40" y1="0" x2="40" y2="0" stroke="#334155" stroke-width="1"/><circle r="3" fill="#f59e0b"/>';
+      return `<div class="tat-bus">
+        <div class="tat-bus-graus"><b id="busGraus">---°</b><span id="busCard">—</span></div>
+        <div class="tat-bus-mils" id="busMils">— mils (NATO 6400)</div>
+        <div class="tat-dial"><div class="pont"></div><svg viewBox="-100 -100 200 200"><g id="busDial">${s}</g></svg></div>
+        <div class="tat-bus-rumo" id="busRumoTxt"></div>
+        <button type="button" class="tat-bt verde" id="busAtivar" style="width:100%; margin-top:10px;" onclick="busAtivar()">▶️ Ativar bússola</button>
+        <div class="tat-bts"><button type="button" class="tat-bt" id="busFixar" onclick="busFixarRumo()">📌 Fixar rumo</button><button type="button" class="tat-bt" onclick="busLimparRumo()">Limpar rumo</button></div>
+        <div class="tat-nota" id="busNota">Segure o telemóvel deitado, com o topo virado para onde quer ir. Se os graus parecerem errados, afaste-se de metais, carros e ímanes e mova o telemóvel em forma de 8 para calibrar.</div>
+      </div>`;
+    }
+    function busPrecisaAutorizacao() { const D = window.DeviceOrientationEvent; return !!(D && typeof D.requestPermission === 'function'); }
+    function iniciarBussola() {
+      busH = null;
+      busDesenharRumo();
+      // Começa logo a ouvir o sensor. Se o telemóvel pedir autorização (iPhone e alguns Android), fica o botão "Ativar" até chegar a primeira leitura.
+      const bt = document.getElementById('busAtivar'); if (bt) bt.style.display = busPrecisaAutorizacao() ? '' : 'none';
+      busLigar();
+    }
+    function busAtivar() {
+      if (!busPrecisaAutorizacao()) { busNota('A aguardar o sensor…'); return; }
+      window.DeviceOrientationEvent.requestPermission()
+        .then(r => { if (r !== 'granted') busNota('Sem autorização para usar o sensor. Nas definições do telemóvel, permita "Movimento e orientação" para o browser.'); else busEsperarLeitura(); })
+        .catch(() => busNota('Não foi possível pedir autorização ao sensor.'));
+    }
+    let busLeu = false, busEspera = 0;
+    function busEsperarLeitura() {
+      clearTimeout(busEspera);
+      busEspera = setTimeout(() => {
+        if (busLeu || !tatAberta) return;
+        const bt = document.getElementById('busAtivar'); if (bt) bt.style.display = '';
+        busNota('Não foi possível ler a bússola. Este aparelho pode não ter sensor de orientação (os computadores normalmente não têm).');
+      }, 3500);
+    }
+    function busNota(t) { const n = document.getElementById('busNota'); if (n) n.textContent = t; }
+    function busLigar() {
+      let viuAbs = false;
+      busLeu = false;
+      const onAbs = e => { if (e.alpha == null) return; viuAbs = true; busNovo(360 - e.alpha); };
+      const onRel = e => {
+        if (e.webkitCompassHeading != null) { busNovo(e.webkitCompassHeading); return; }   // iPhone
+        if (!viuAbs && e.absolute && e.alpha != null) busNovo(360 - e.alpha);
+      };
+      if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onAbs);
+      window.addEventListener('deviceorientation', onRel);
+      if (!busPrecisaAutorizacao()) busEsperarLeitura();
+      tatLimpar.push(() => { clearTimeout(busEspera); cancelAnimationFrame(busRaf); busRaf = 0; window.removeEventListener('deviceorientationabsolute', onAbs); window.removeEventListener('deviceorientation', onRel); });
+    }
+    function busNovo(h) {
+      const ang = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (Number(window.orientation) || 0);
+      h = (((h + ang) % 360) + 360) % 360;
+      if (!busLeu) { busLeu = true; const bt = document.getElementById('busAtivar'); if (bt) bt.style.display = 'none'; busNota('Segure o telemóvel deitado, com o topo virado para onde quer ir. Se os graus parecerem errados, afaste-se de metais, carros e ímanes e mova o telemóvel em forma de 8 para calibrar.'); }
+      if (busH === null) busH = h;
+      else { const d = ((h - busH + 540) % 360) - 180; busH = (busH + d * 0.3 + 360) % 360; }   // suaviza sem saltar no 0/360
+      if (!busRaf) busRaf = requestAnimationFrame(busDesenhar);
+    }
+    function busDesenhar() {
+      busRaf = 0;
+      if (busH === null) return;
+      const dial = document.getElementById('busDial'); if (!dial) return;
+      dial.setAttribute('transform', `rotate(${-busH})`);
+      document.getElementById('busGraus').textContent = tatGraus3(busH) + '°';
+      document.getElementById('busCard').textContent = tatPonto(busH);
+      document.getElementById('busMils').textContent = `${String(Math.round(busH * 6400 / 360) % 6400).padStart(4, '0')} mils (NATO 6400)`;
+      busDesenharRumo();
+    }
+    function busDesenharRumo() {
+      const el = document.getElementById('busRumoTxt'), marca = document.getElementById('busMarca');
+      if (!el) return;
+      if (busRumo === null) { el.innerHTML = '<small>Sem rumo fixado</small>'; if (marca) marca.style.display = 'none'; return; }
+      if (marca) { marca.style.display = ''; marca.setAttribute('transform', `rotate(${busRumo})`); }
+      const inv = (busRumo + 180) % 360;
+      let dir = '';
+      if (busH !== null) {
+        const d = ((busRumo - busH + 540) % 360) - 180;
+        dir = Math.abs(d) <= 3 ? '<span style="color:#22c55e">✅ No rumo</span>'
+          : d > 0 ? `Vire ${Math.round(d)}° à direita ➡️` : `⬅️ Vire ${Math.round(-d)}° à esquerda`;
+      }
+      el.innerHTML = `${dir}<small>Rumo ${tatGraus3(busRumo)}° (${tatPonto(busRumo)}) · inverso ${tatGraus3(inv)}° (${tatPonto(inv)})</small>`;
+    }
+    function busFixarRumo() {
+      if (busH === null) { mostrarToast('A bússola ainda não está a ler o sensor.'); return; }
+      busRumo = Math.round(busH) % 360;
+      busDesenharRumo();
+      mostrarToast(`📌 Rumo fixado: ${tatGraus3(busRumo)}°`);
+    }
+    function busLimparRumo() { busRumo = null; busDesenharRumo(); }
+
+    // ---------- 🔦 Lanterna ----------
+    let lanTrack = null, lanSemFlash = false, lanLigada = false, lanSosTimer = 0, lanModoEcra = null, lanSom = false, lanAC = null, lanOsc = null, lanGanho = null;
+    function htmlLanterna() {
+      return `<button type="button" class="tat-lan-bt" id="lanBt" onclick="lanAlternar()"><span class="ic">🔦</span><span id="lanBtTxt">Ligar</span></button>
+        <div class="tat-nota" id="lanNota">Usa a luz da câmara. Se o telemóvel não deixar (por exemplo no iPhone), o ecrã fica branco no máximo.</div>
+        <div class="tat-bts">
+          <button type="button" class="tat-bt verm" id="lanSos" onclick="lanSos()">🆘 SOS</button>
+          <button type="button" class="tat-bt${lanSom ? ' ativo' : ''}" id="lanSomBt" onclick="lanSom = !lanSom; this.classList.toggle('ativo', lanSom); mostrarToast(lanSom ? '🔊 O SOS vai apitar.' : '🔇 SOS sem som.')">🔊 Som</button>
+          <button type="button" class="tat-bt" onclick="lanEcra('branco')">⬜ Ecrã branco</button>
+          <button type="button" class="tat-bt" onclick="lanEcra('verm')">🟥 Ecrã vermelho</button>
+        </div>
+        <div class="tat-nota">SOS: · · · — — — · · · em sinais de luz, a repetir. O ecrã vermelho ajuda a ver no escuro sem encandear.</div>
+        <div class="tat-lan-ecra" id="lanEcra" onclick="lanApagarTudo()">Toque para desligar</div>`;
+    }
+    function iniciarLanterna() {
+      lanLigada = false; lanModoEcra = null;
+      tatLimpar.push(lanApagarTudo, () => { if (lanTrack) { try { lanTrack.stop(); } catch (_) {} lanTrack = null; } });
+    }
+    async function lanObterFlash() {
+      if (lanTrack) return lanTrack;
+      if (lanSemFlash || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } });
+        const t = s.getVideoTracks()[0];
+        const cap = t && t.getCapabilities ? t.getCapabilities() : {};
+        if (!cap.torch) { s.getTracks().forEach(x => x.stop()); lanSemFlash = true; return null; }
+        if (!tatAberta) { s.getTracks().forEach(x => x.stop()); return null; }
+        lanTrack = t;
+        return t;
+      } catch (e) { console.warn('Lanterna', e); lanSemFlash = true; return null; }
+    }
+    async function lanFlash(on) {
+      if (!lanTrack) return false;
+      try { await lanTrack.applyConstraints({ advanced: [{ torch: !!on }] }); return true; } catch (_) { return false; }
+    }
+    function lanMostrarEcra(modo, aceso) {
+      const e = document.getElementById('lanEcra'); if (!e) return;
+      e.classList.add('on');
+      e.classList.toggle('verm', modo === 'verm');
+      e.classList.toggle('apagado', !aceso);
+    }
+    function lanAtualizarBotao() {
+      const b = document.getElementById('lanBt'), t = document.getElementById('lanBtTxt'), s = document.getElementById('lanSos');
+      if (b) b.classList.toggle('ligada', lanLigada && !lanSosTimer);
+      if (t) t.textContent = lanLigada && !lanSosTimer ? 'Desligar' : 'Ligar';
+      if (s) s.classList.toggle('ativo', !!lanSosTimer);
+    }
+    async function lanAlternar() {
+      if (lanLigada || lanSosTimer) { lanApagarTudo(); return; }
+      const t = await lanObterFlash();
+      if (t && await lanFlash(true)) { lanLigada = true; lanModoEcra = null; }
+      else { lanLigada = true; lanModoEcra = 'branco'; lanMostrarEcra('branco', true); const n = document.getElementById('lanNota'); if (n) n.textContent = 'Este telemóvel não deixa ligar a luz da câmara: a usar o ecrã branco. Suba o brilho do ecrã ao máximo.'; }
+      lanAtualizarBotao();
+    }
+    function lanEcra(modo) {
+      lanPararSos(); lanFlash(false);
+      lanLigada = true; lanModoEcra = modo;
+      lanMostrarEcra(modo, true);
+      lanAtualizarBotao();
+    }
+    function lanPararSos() {
+      if (lanSosTimer) { clearTimeout(lanSosTimer); lanSosTimer = 0; }
+      try { if (lanGanho) lanGanho.gain.value = 0; if (lanOsc) lanOsc.stop(); } catch (_) {}
+      lanOsc = null; lanGanho = null;
+      try { if (lanAC) lanAC.close(); } catch (_) {}
+      lanAC = null;
+    }
+    function lanSomLigar() {   // tem de ser chamado num toque do utilizador
+      if (!lanSom) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        lanAC = new AC(); if (lanAC.state === 'suspended') lanAC.resume();
+        lanOsc = lanAC.createOscillator(); lanGanho = lanAC.createGain();
+        lanOsc.type = 'square'; lanOsc.frequency.value = 1000; lanGanho.gain.value = 0;
+        lanOsc.connect(lanGanho); lanGanho.connect(lanAC.destination); lanOsc.start();
+      } catch (e) { console.warn('Som SOS', e); lanAC = null; lanOsc = null; lanGanho = null; }
+    }
+    function lanApagarTudo() {
+      lanPararSos();
+      lanFlash(false);
+      lanLigada = false; lanModoEcra = null;
+      const e = document.getElementById('lanEcra'); if (e) e.classList.remove('on', 'verm', 'apagado');
+      lanAtualizarBotao();
+    }
+    async function lanSos() {
+      if (lanSosTimer) { lanApagarTudo(); return; }
+      lanApagarTudo();
+      lanSomLigar();
+      const t = await lanObterFlash();
+      const usaFlash = !!(t && await lanFlash(false));
+      // ponto 250 ms, traço 750 ms, intervalo 250 ms; entre letras 750 ms; entre repetições 1750 ms
+      const P = 250, T = 750, seq = [];
+      const letra = (d) => { for (let i = 0; i < 3; i++) { seq.push([true, d]); seq.push([false, i < 2 ? P : T]); } };
+      letra(P); letra(T); letra(P);
+      seq[seq.length - 1] = [false, 7 * P];
+      let i = 0;
+      const passo = () => {
+        if (!tatAberta) { lanSosTimer = 0; return; }
+        const [on, dur] = seq[i];
+        if (usaFlash) lanFlash(on); else lanMostrarEcra('branco', on);
+        if (lanGanho) lanGanho.gain.value = on ? 0.6 : 0;
+        i = (i + 1) % seq.length;
+        lanSosTimer = setTimeout(passo, dur);
+      };
+      lanLigada = true;
+      lanSosTimer = setTimeout(passo, 10);
+      lanAtualizarBotao();
+      mostrarToast(usaFlash ? '🆘 SOS com a luz da câmara.' : '🆘 SOS no ecrã. Toque no ecrã para parar.');
+    }
+
+    // ---------- ⏱️ Relógio, cronómetro e contagem decrescente ----------
+    // Os tempos continuam a contar mesmo com a ferramenta fechada (contam pela hora do telemóvel)
+    const tatCrono = { inicio: 0, acum: 0, corre: false, voltas: [] };
+    const tatCont = { fim: 0, resta: 0, corre: false, timer: 0, tocou: false };
+    const TAT_MESES_DTG = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const tatP2 = n => String(n).padStart(2, '0');
+    function tatFmtTempo(ms, decimas) {
+      ms = Math.max(0, ms);
+      const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, d = Math.floor(ms / 100) % 10;
+      return (h ? h + ':' + tatP2(m) : tatP2(m)) + ':' + tatP2(s) + (decimas ? ',' + d : '');
+    }
+    function htmlRelogio() {
+      return `<div class="tat-hora" id="relHora">--:--:--</div>
+        <div class="tat-data" id="relData"></div>
+        <div class="tat-zulu"><span>Zulu (UTC) <b id="relZulu">--:--Z</b></span><span>DTG <b id="relDtg">—</b></span></div>
+        <div class="tat-sec"><h4>Cronómetro</h4>
+          <div class="tat-crono" id="croTempo">00:00,0</div>
+          <div class="tat-bts"><button type="button" class="tat-bt verde" id="croIniciar" onclick="croAlternar()">▶️ Iniciar</button><button type="button" class="tat-bt" id="croVolta" onclick="croVolta()">🏁 Volta</button><button type="button" class="tat-bt" onclick="croRepor()">↺ Repor</button></div>
+          <div class="tat-voltas" id="croVoltas"></div>
+        </div>
+        <div class="tat-sec"><h4>Contagem decrescente</h4>
+          <div class="tat-crono" id="conTempo">00:00</div>
+          <div class="tat-bts"><button type="button" class="tat-bt" onclick="conSomar(30)">+30 s</button><button type="button" class="tat-bt" onclick="conSomar(60)">+1 min</button><button type="button" class="tat-bt" onclick="conSomar(300)">+5 min</button><button type="button" class="tat-bt" onclick="conSomar(600)">+10 min</button></div>
+          <div class="tat-bts"><button type="button" class="tat-bt verde" id="conIniciar" onclick="conAlternar()">▶️ Iniciar</button><button type="button" class="tat-bt" onclick="conRepor()">↺ Repor</button></div>
+          <div class="tat-nota">No fim, o telemóvel apita e vibra (se o som estiver ligado).</div>
+        </div>`;
+    }
+    function iniciarRelogio() {
+      const tick = () => {
+        const d = new Date();
+        const h = document.getElementById('relHora'); if (!h) return;
+        h.textContent = `${tatP2(d.getHours())}:${tatP2(d.getMinutes())}:${tatP2(d.getSeconds())}`;
+        document.getElementById('relData').textContent = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('relZulu').textContent = `${tatP2(d.getUTCHours())}:${tatP2(d.getUTCMinutes())}Z`;
+        document.getElementById('relDtg').textContent = `${tatP2(d.getUTCDate())}${tatP2(d.getUTCHours())}${tatP2(d.getUTCMinutes())}Z${TAT_MESES_DTG[d.getUTCMonth()]}${String(d.getUTCFullYear()).slice(-2)}`;
+        croDesenhar(); conDesenhar();
+      };
+      tick();
+      const iv = setInterval(tick, 100);
+      croDesenharVoltas();
+      tatLimpar.push(() => clearInterval(iv));
+    }
+    function croTempo() { return tatCrono.acum + (tatCrono.corre ? Date.now() - tatCrono.inicio : 0); }
+    function croDesenhar() {
+      const el = document.getElementById('croTempo'); if (!el) return;
+      el.textContent = tatFmtTempo(croTempo(), true);
+      const b = document.getElementById('croIniciar');
+      if (b) { b.textContent = tatCrono.corre ? '⏸️ Pausar' : (croTempo() ? '▶️ Continuar' : '▶️ Iniciar'); b.classList.toggle('verde', !tatCrono.corre); }
+      const v = document.getElementById('croVolta'); if (v) v.disabled = !tatCrono.corre;
+    }
+    function croAlternar() {
+      if (tatCrono.corre) { tatCrono.acum += Date.now() - tatCrono.inicio; tatCrono.corre = false; }
+      else { tatCrono.inicio = Date.now(); tatCrono.corre = true; }
+      croDesenhar();
+    }
+    function croVolta() {
+      if (!tatCrono.corre) return;
+      const total = croTempo(), ant = tatCrono.voltas.length ? tatCrono.voltas[0].total : 0;
+      tatCrono.voltas.unshift({ total, volta: total - ant });
+      croDesenharVoltas();
+    }
+    function croRepor() { tatCrono.inicio = 0; tatCrono.acum = 0; tatCrono.corre = false; tatCrono.voltas = []; croDesenhar(); croDesenharVoltas(); }
+    function croDesenharVoltas() {
+      const el = document.getElementById('croVoltas'); if (!el) return;
+      const n = tatCrono.voltas.length;
+      el.innerHTML = tatCrono.voltas.map((v, i) => `<div><span>Volta ${n - i}</span><span>${tatFmtTempo(v.volta, true)}</span><span>${tatFmtTempo(v.total, true)}</span></div>`).join('');
+    }
+    function conResta() { return tatCont.corre ? Math.max(0, tatCont.fim - Date.now()) : tatCont.resta; }
+    function conDesenhar() {
+      const el = document.getElementById('conTempo'); if (!el) return;
+      const r = conResta();
+      el.textContent = tatFmtTempo(Math.ceil(r / 1000) * 1000, false);
+      el.classList.toggle('fim', tatCont.tocou);
+      const b = document.getElementById('conIniciar');
+      if (b) { b.textContent = tatCont.corre ? '⏸️ Pausar' : '▶️ Iniciar'; b.classList.toggle('verde', !tatCont.corre); }
+    }
+    function conSomar(seg) {
+      tatCont.tocou = false;
+      if (tatCont.corre) { tatCont.fim += seg * 1000; conAgendar(); }
+      else tatCont.resta += seg * 1000;
+      conDesenhar();
+    }
+    function conAgendar() {
+      clearTimeout(tatCont.timer);
+      tatCont.timer = setTimeout(conFim, Math.max(0, tatCont.fim - Date.now()));
+    }
+    function conAlternar() {
+      if (tatCont.corre) { tatCont.resta = conResta(); tatCont.corre = false; clearTimeout(tatCont.timer); }
+      else {
+        if (!tatCont.resta) { mostrarToast('Escolha primeiro o tempo (+30 s, +1 min…).'); return; }
+        tatCont.tocou = false; tatCont.fim = Date.now() + tatCont.resta; tatCont.corre = true; conAgendar();
+      }
+      conDesenhar();
+    }
+    function conRepor() { clearTimeout(tatCont.timer); tatCont.corre = false; tatCont.resta = 0; tatCont.tocou = false; conDesenhar(); }
+    function conFim() {
+      tatCont.corre = false; tatCont.resta = 0; tatCont.tocou = true;
+      conDesenhar();
+      try { if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); } catch (_) {}
+      tatApitar(3);
+      mostrarToast('⏱️ Fim da contagem decrescente.', 4000);
+    }
+    function tatApitar(vezes) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        const ac = new AC();
+        for (let i = 0; i < vezes; i++) {
+          const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * 0.45;
+          o.type = 'square'; o.frequency.value = 1000;
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+          o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.32);
+        }
+        setTimeout(() => { try { ac.close(); } catch (_) {} }, vezes * 450 + 400);
+      } catch (_) {}
+    }
+
+    // ---------- 📻 Soletrador de rádio ----------
+    const TAT_ALFA = {
+      int: { nome: 'Internacional (NATO / ICAO)', voz: 'en-GB',
+        letras: 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' '),
+        numeros: ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'],
+        diz: ['ZI-ro', 'UAN', 'TU', 'TRI', 'FÓ-ar', 'FAIF', 'SIKS', 'SÉ-van', 'EIT', 'NAI-nar'],
+        sinais: { '-': 'Dash', '/': 'Slash', '.': 'Decimal', ',': 'Comma', '@': 'At', '+': 'Plus' }, espaco: 'Break' },
+      pt: { nome: 'Português', voz: 'pt-PT',
+        letras: 'Aveiro Braga Coimbra Dafundo Évora Faro Guarda Horta Itália José Kilograma Lisboa Maria Nazaré Ovar Porto Queluz Rossio Setúbal Tavira Unidade Viseu Waldemar Xavier York Zulmira'.split(' '),
+        numeros: ['Zero', 'Um', 'Dois', 'Três', 'Quatro', 'Cinco', 'Seis', 'Sete', 'Oito', 'Nove'],
+        sinais: { '-': 'Hífen', '/': 'Barra', '.': 'Ponto', ',': 'Vírgula', '@': 'Arroba', '+': 'Mais' }, espaco: 'Espaço' }
+    };
+    let solAlfa = 'int', solTabela = false;
+    try { if (localStorage.getItem('sip_tat_alfabeto') === 'pt') solAlfa = 'pt'; } catch (_) {}
+    function htmlSoletrador() {
+      return `<div class="tat-bts" style="margin-top:0;"><button type="button" class="tat-bt" id="solInt" onclick="solEscolher('int')">🌐 Internacional</button><button type="button" class="tat-bt" id="solPt" onclick="solEscolher('pt')">🇵🇹 Português</button></div>
+        <input type="text" class="tat-sol-in" id="solTexto" style="margin-top:12px;" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Escreva (ex.: matrícula, nome)" oninput="solDesenhar()">
+        <div class="tat-sol-out" id="solSaida"></div>
+        <div class="tat-voz" id="solVozCx"><label for="solVoz">🎙️ Voz</label><select id="solVoz" onchange="solGuardarVoz(this.value)"></select></div>
+        <div class="tat-bts"><button type="button" class="tat-bt verde" id="solFalarBt" onclick="solFalar()">🔊 Ler em voz alta</button><button type="button" class="tat-bt" onclick="solCopiar()">📋 Copiar</button><button type="button" class="tat-bt" onclick="solLimpar()">Limpar</button></div>
+        <div class="tat-sec"><button type="button" class="tat-bt" style="width:100%;" id="solVerTab" onclick="solAlternarTabela()">📖 Ver alfabeto completo</button><div id="solTabela" style="margin-top:10px;"></div></div>`;
+    }
+    function iniciarSoletrador() {
+      solEscolher(solAlfa, true);
+      tatLimpar.push(solPararVoz);
+      try { if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', solPreencherVozes); tatLimpar.push(() => speechSynthesis.removeEventListener('voiceschanged', solPreencherVozes)); } catch (_) {}
+    }
+    function solEscolher(a, inicio) {
+      solAlfa = a === 'pt' ? 'pt' : 'int';
+      try { localStorage.setItem('sip_tat_alfabeto', solAlfa); } catch (_) {}
+      document.getElementById('solInt').classList.toggle('ativo', solAlfa === 'int');
+      document.getElementById('solPt').classList.toggle('ativo', solAlfa === 'pt');
+      solPararVoz();
+      solDesenhar(); solDesenharTabela(); solPreencherVozes();
+      if (!inicio) mostrarToast(`Alfabeto ${TAT_ALFA[solAlfa].nome}`);
+    }
+    // Devolve [{c, p, diz}] para cada carácter do texto (acentos e Ç contam como a letra base)
+    function solItens(txt) {
+      const A = TAT_ALFA[solAlfa], out = [];
+      for (const ch of String(txt || '')) {
+        const b = ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+        if (/^[A-Z]$/.test(b)) out.push({ c: ch.toUpperCase(), p: A.letras[b.charCodeAt(0) - 65] });
+        else if (/^[0-9]$/.test(b)) out.push({ c: b, p: A.numeros[+b], diz: A.diz ? A.diz[+b] : '' });
+        else if (/\s/.test(ch)) { if (out.length && !out[out.length - 1].esp) out.push({ esp: true }); }
+        else if (A.sinais[ch]) out.push({ c: ch, p: A.sinais[ch] });
+      }
+      while (out.length && out[out.length - 1].esp) out.pop();
+      return out;
+    }
+    function solDesenhar() {
+      const el = document.getElementById('solSaida'), inp = document.getElementById('solTexto'); if (!el || !inp) return;
+      const it = solItens(inp.value);
+      el.innerHTML = it.length ? it.map(x => x.esp ? '<div class="esp"></div>'
+        : `<div class="ch"><b>${escaparHtml(x.c)}</b><span>${escaparHtml(x.p)}</span>${x.diz ? `<small>diz-se «${x.diz}»</small>` : ''}</div>`).join('')
+        : '<div class="tat-nota" style="width:100%;">Escreva acima e aparece aqui letra a letra.</div>';
+    }
+    function solTextoSoletrado() {
+      const A = TAT_ALFA[solAlfa];
+      return solItens((document.getElementById('solTexto') || {}).value).map(x => x.esp ? `(${A.espaco})` : x.p).join(' – ');
+    }
+    async function solCopiar() {
+      const t = solTextoSoletrado();
+      if (!t) { mostrarToast('Escreva primeiro o texto.'); return; }
+      await copiarTextoSimples(t); mostrarToast('📋 Copiado.');
+    }
+    function solLimpar() { const i = document.getElementById('solTexto'); if (i) { i.value = ''; i.focus(); } solDesenhar(); }
+    // ----- Leitura em voz alta -----
+    // Por defeito lê com a melhor voz do telemóvel para a língua (português de Portugal ou inglês), mais grave e pausada,
+    // uma palavra de cada vez. A lista «Voz» deixa escolher outra voz do telemóvel ou a voz masculina gravada dentro da app
+    // (audio/en e audio/pt, sem Internet), que também é usada quando o telemóvel não tem nenhuma voz dessa língua.
+    const SOL_GRAVADA = '__gravada';
+    let solCtx = null, solFontes = [], solTocar = 0, solAtivo = false, solBuf = {};
+    function solPararVoz() {
+      solTocar++; solAtivo = false;
+      solFontes.forEach(f => { try { f.onended = null; f.stop(); } catch (_) {} });
+      solFontes = [];
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) {}
+      const b = document.getElementById('solFalarBt'); if (b) b.textContent = '🔊 Ler em voz alta';
+    }
+    function solFicheiroGrav(x) {
+      if (x.esp) return 'break';
+      if (/^[A-Z]$/.test(x.c)) return x.c.toLowerCase();
+      if (/^[0-9]$/.test(x.c)) return x.c;
+      return ({ '-': 'dash', '/': 'slash', '.': 'decimal', ',': 'comma', '@': 'at', '+': 'plus' })[x.c] || '';
+    }
+    function solChaveVoz() { return solAlfa === 'pt' ? 'sip_tat_voz_pt' : 'sip_tat_voz_en'; }
+    function solEscolhaVoz() {
+      const sel = document.getElementById('solVoz');
+      if (sel) return sel.value;
+      try { return localStorage.getItem(solChaveVoz()) || ''; } catch (_) { return ''; }
+    }
+    function solUsaGravada() {
+      const e = solEscolhaVoz();
+      if (e === SOL_GRAVADA) return true;
+      if (e && solVozPorUri(e)) return false;
+      return !solVozesLista().length;   // o telemóvel não tem nenhuma voz desta língua: usa a gravada
+    }
+    function solFalar() {
+      const it = solItens((document.getElementById('solTexto') || {}).value);
+      if (!it.length) { mostrarToast('Escreva primeiro o texto.'); return; }
+      const aFalar = solAtivo;
+      solPararVoz();
+      if (aFalar) return;   // segundo toque: pára
+      if (solUsaGravada()) solFalarGravado(it); else solFalarTelemovel(it);
+    }
+    async function solCarregar(pasta, nome) {
+      const k = pasta + '/' + nome;
+      if (solBuf[k]) return solBuf[k];
+      const r = await fetch(`audio/${k}.wav`);
+      if (!r.ok) throw new Error('sem ' + k);
+      const dados = await r.arrayBuffer();
+      solBuf[k] = await new Promise((ok, falha) => { const p = solCtx.decodeAudioData(dados, ok, falha); if (p && p.then) p.then(ok, falha); });
+      return solBuf[k];
+    }
+    async function solFalarGravado(it) {
+      const pasta = solAlfa === 'pt' ? 'pt' : 'en';
+      const nomes = it.map(solFicheiroGrav).filter(Boolean);
+      if (!nomes.length) return;
+      const minha = ++solTocar; solAtivo = true;
+      const bt = document.getElementById('solFalarBt'); if (bt) bt.textContent = '⏹️ Parar';
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error('sem áudio');
+        if (!solCtx) solCtx = new AC();
+        if (solCtx.state === 'suspended') await solCtx.resume();
+        const bufs = await Promise.all(nomes.map(n => solCarregar(pasta, n)));
+        if (minha !== solTocar) return;
+        let t = solCtx.currentTime + 0.2;
+        bufs.forEach((b, i) => {
+          const f = solCtx.createBufferSource();
+          f.buffer = b; f.connect(solCtx.destination); f.start(t);
+          solFontes.push(f);
+          t += b.duration + (nomes[i] === 'break' ? 0.35 : 0.3);   // intervalo entre palavras
+          if (i === bufs.length - 1) f.onended = () => { if (minha !== solTocar) return; solAtivo = false; solFontes = []; const x = document.getElementById('solFalarBt'); if (x) x.textContent = '🔊 Ler em voz alta'; };
+        });
+      } catch (e) {
+        console.warn('Soletrador', e);
+        if (minha !== solTocar) return;
+        solPararVoz();
+        mostrarToast('Não foi possível tocar as gravações. A usar a voz do telemóvel.');
+        solFalarTelemovel(it);
+      }
+    }
+    // Pontuação para escolher a melhor voz: só a língua certa (pt-PT nunca Brasil; inglês), vozes sem rede, nomes masculinos e vozes «naturais»
+    const SOL_NOMES_F = /(joana|c[aá]tia|helena|fernanda|raquel|luciana|maria|in[eê]s|female|feminin|francisca|vit[oó]ria|camila|giovanna|let[ií]cia|samantha|karen|moira|tessa|fiona|kate|serena|susan|hazel|zira|jenny|aria|emma|amy|olivia|libby|sonia|victoria|allison|ava|joanna|kendra|kimberly|salli|ivy|nicole|siri|catherine|linda|sara|jessa|michelle|google us english\b|google uk english female)/i;
+    const SOL_NOMES_M = /(duarte|diogo|jo[aã]o|ricardo|\bmale\b|masculin|felipe|ant[oó]nio|miguel|pedro|rui|tiago|daniel|arthur|oliver|rishi|aaron|alex\b|gordon|guy\b|ryan|george|mark\b|david|james|christopher|eric|brian|matthew|lee\b|thomas|google uk english male)/i;
+    const SOL_NOMES_NOVIDADE = /(bad news|good news|bubbles|whisper|zarvox|trinoids|organ|cellos|bells|boing|bahh|wobble|jester|superstar|albert|deranged|hysterical|princess|junior|kathy|ralph|fred\b)/i;
+    // Vozes do telemóvel: pt-PT (nunca Brasil) e inglês. «Próprias» = a língua do alfabeto escolhido; «outras» = a outra língua
+    // (assim também se pode ler o alfabeto internacional com voz portuguesa, ou o português com voz inglesa).
+    function solVozesTodas() { let v = []; try { v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (_) {} return v; }
+    const solEPt = x => /^pt[-_]pt$/i.test(x.lang || ''), solEEn = x => /^en([-_]|$)/i.test(x.lang || '');
+    function solVozesLista() { return solVozesTodas().filter(solAlfa === 'pt' ? solEPt : solEEn).sort((a, b) => solPontosVoz(b) - solPontosVoz(a)); }
+    function solVozesOutras() { return solVozesTodas().filter(solAlfa === 'pt' ? solEEn : solEPt).sort((a, b) => solPontosVoz(b) - solPontosVoz(a)); }
+    function solVozPorUri(uri) { return solVozesLista().concat(solVozesOutras()).find(v => v.voiceURI === uri) || null; }
+    function solPontosVoz(v) {
+      const n = v.name || '';
+      let pts = 0;
+      if (SOL_NOMES_NOVIDADE.test(n)) pts -= 50;
+      if (SOL_NOMES_M.test(n)) pts += 8;
+      if (SOL_NOMES_F.test(n)) pts -= 8;
+      if (v.localService) pts += 3;
+      if (/natural|neural|enhanced|premium|online/i.test(n)) pts += 2;
+      if (/^en[-_]gb$/i.test(v.lang || '')) pts += 1;
+      return pts;
+    }
+    function solVozAutomatica() {
+      const e = solEscolhaVoz(), esc = e && solVozPorUri(e);
+      if (esc) return esc;
+      const lista = solVozesLista(); return lista.length ? lista[0] : null;
+    }
+    function solGuardarVoz(uri) { try { if (uri) localStorage.setItem(solChaveVoz(), uri); else localStorage.removeItem(solChaveVoz()); } catch (_) {} }
+    function solPreencherVozes() {
+      const cx = document.getElementById('solVozCx'), sel = document.getElementById('solVoz'); if (!cx || !sel) return;
+      cx.style.display = '';
+      const proprias = solVozesLista(), outras = solVozesOutras();
+      let guardada = ''; try { guardada = localStorage.getItem(solChaveVoz()) || ''; } catch (_) {}
+      if (guardada !== SOL_GRAVADA && !solVozPorUri(guardada)) guardada = '';
+      const opt = v => `<option value="${escaparHtml(v.voiceURI)}"${v.voiceURI === guardada ? ' selected' : ''}>${escaparHtml(v.name)} (${escaparHtml(v.lang)})${v.localService ? '' : ' · precisa de rede'}</option>`;
+      const grupo = (nome, l) => l.length ? `<optgroup label="${nome}">${l.map(opt).join('')}</optgroup>` : '';
+      const nPt = 'Vozes em português de Portugal', nEn = 'Vozes em inglês';
+      sel.innerHTML = `<option value=""${guardada === '' ? ' selected' : ''}>Automática (a melhor voz do telemóvel)</option>`
+        + grupo(solAlfa === 'pt' ? nPt : nEn, proprias) + grupo(solAlfa === 'pt' ? nEn : nPt, outras)
+        + `<option value="${SOL_GRAVADA}"${guardada === SOL_GRAVADA ? ' selected' : ''}>Gravada na app: voz masculina em ${solAlfa === 'pt' ? 'português' : 'inglês'} (sem Internet)</option>`;
+    }
+    // Como se diz cada palavra em inglês para que as vozes do telemóvel a pronunciem bem
+    const SOL_FALA_EN = { Alfa: 'Alpha', Juliett: 'Juliet', Quebec: 'Keh-beck', Nine: 'Niner' };
+    function solFalarTelemovel(it) {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { mostrarToast('Este telemóvel não tem leitura em voz alta.'); return; }
+      const A = TAT_ALFA[solAlfa];
+      const v = solVozAutomatica();
+      const lingua = v ? (/^pt/i.test(v.lang) ? 'pt' : 'en') : (solAlfa === 'pt' ? 'pt' : 'en');
+      // Com uma voz da outra língua, os números dizem-se como números (a voz lê «9» na sua língua) e as palavras ficam como estão
+      const palavras = it.map(x => x.esp ? A.espaco : (/^[0-9]$/.test(x.c || '') && lingua !== (solAlfa === 'int' ? 'en' : 'pt') ? x.c : (solAlfa === 'int' ? (lingua === 'en' ? (SOL_FALA_EN[x.p] || x.p) : (x.p === 'Juliett' ? 'Juliet' : x.p)) : x.p)));
+      const minha = ++solTocar; solAtivo = true;
+      const bt = document.getElementById('solFalarBt'); if (bt) bt.textContent = '⏹️ Parar';
+      try { speechSynthesis.cancel(); } catch (_) {}
+      let i = 0;
+      // Uma palavra de cada vez, com uma pausa entre elas: mais clara do que uma frase corrida
+      const seguinte = () => {
+        if (minha !== solTocar) return;
+        if (i >= palavras.length) { solAtivo = false; const b = document.getElementById('solFalarBt'); if (b) b.textContent = '🔊 Ler em voz alta'; return; }
+        const u = new SpeechSynthesisUtterance(palavras[i++]);
+        u.lang = v ? v.lang : (lingua === 'pt' ? 'pt-PT' : 'en-GB');
+        if (v) { try { u.voice = v; } catch (_) {} }   // se o telemóvel recusar a voz, lê com a voz de origem
+        u.pitch = lingua === 'pt' ? 0.75 : 0.8; u.rate = lingua === 'pt' ? 0.82 : 0.85;   // mais grave e pausado, ao estilo rádio
+        let feito = false;
+        const avancar = () => { if (feito) return; feito = true; clearTimeout(guarda); setTimeout(seguinte, 280); };
+        const guarda = setTimeout(avancar, 5000);   // se o telemóvel não avisar que acabou, segue na mesma
+        u.onend = u.onerror = avancar;
+        speechSynthesis.speak(u);
+      };
+      seguinte();
+    }
+    function solAlternarTabela() {
+      solTabela = !solTabela;
+      document.getElementById('solVerTab').textContent = solTabela ? '📖 Esconder alfabeto' : '📖 Ver alfabeto completo';
+      solDesenharTabela();
+    }
+    function solDesenharTabela() {
+      const el = document.getElementById('solTabela'); if (!el) return;
+      if (!solTabela) { el.innerHTML = ''; return; }
+      const A = TAT_ALFA[solAlfa];
+      el.innerHTML = '<div class="tat-tabela">'
+        + A.letras.map((p, i) => `<div><b>${String.fromCharCode(65 + i)}</b> ${p}</div>`).join('')
+        + A.numeros.map((p, i) => `<div><b>${i}</b> ${p}${A.diz ? ` <small style="color:#94a3b8">(${A.diz[i]})</small>` : ''}</div>`).join('')
+        + '</div>';
+    }
+
+    // ---------- 📍 Conversões de coordenadas (tudo calculado no telemóvel) ----------
+    // Projeção Transversa de Mercator (séries de Krüger, precisão de milímetros) usada para UTM, MGRS e PT-TM06.
+    function tatTM(lat, lon, lon0, k0, E0, N0, a, f, lat0) {
+      const rad = Math.PI / 180, n = f / (2 - f);
+      const A = a / (1 + n) * (1 + n * n / 4 + Math.pow(n, 4) / 64);
+      const al = [n / 2 - 2 * n * n / 3 + 5 * Math.pow(n, 3) / 16, 13 * n * n / 48 - 3 * Math.pow(n, 3) / 5, 61 * Math.pow(n, 3) / 240];
+      const c = 2 * Math.sqrt(n) / (1 + n);
+      const xi = (la, lo) => {
+        const s = Math.sin(la * rad), t = Math.sinh(Math.atanh(s) - c * Math.atanh(c * s)), dl = (lo - lon0) * rad;
+        const xi1 = Math.atan2(t, Math.cos(dl)), eta1 = Math.atanh(Math.sin(dl) / Math.sqrt(1 + t * t));
+        let X = xi1, Y = eta1;
+        for (let j = 1; j <= 3; j++) { X += al[j - 1] * Math.sin(2 * j * xi1) * Math.cosh(2 * j * eta1); Y += al[j - 1] * Math.cos(2 * j * xi1) * Math.sinh(2 * j * eta1); }
+        return [X, Y];
+      };
+      const [X, Y] = xi(lat, lon);
+      const X0 = lat0 ? xi(lat0, lon0)[0] : 0;
+      return { e: E0 + k0 * A * Y, n: N0 + k0 * A * (X - X0) };
+    }
+    const TAT_WGS84 = { a: 6378137, f: 1 / 298.257223563 };
+    const TAT_GRS80 = { a: 6378137, f: 1 / 298.257222101 };
+    function tatUTM(lat, lon) {
+      const zona = Math.min(60, Math.max(1, Math.floor((lon + 180) / 6) + 1));
+      const lon0 = (zona - 1) * 6 - 180 + 3;
+      const r = tatTM(lat, lon, lon0, 0.9996, 500000, lat < 0 ? 10000000 : 0, TAT_WGS84.a, TAT_WGS84.f, 0);
+      const banda = 'CDEFGHJKLMNPQRSTUVWXX'[Math.min(20, Math.max(0, Math.floor((lat + 80) / 8)))];
+      return { zona, banda, e: r.e, n: r.n };
+    }
+    function tatMGRS(lat, lon) {
+      const u = tatUTM(lat, lon);
+      const cols = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'][(u.zona - 1) % 3], linhas = 'ABCDEFGHJKLMNPQRSTUV';
+      const e100 = Math.floor(u.e / 100000), n100 = Math.floor(u.n / 100000);
+      const col = cols[(e100 - 1 + 8) % 8], lin = linhas[(n100 + (u.zona % 2 === 0 ? 5 : 0)) % 20];
+      const f5 = v => String(Math.floor(v % 100000)).padStart(5, '0');
+      return { zona: u.zona, banda: u.banda, quadrado: col + lin, e: f5(u.e), n: f5(u.n) };
+    }
+    // Sistema oficial de Portugal Continental (ETRS89 / PT-TM06): M = este, P = norte, em metros
+    function tatPTTM06(lat, lon) {
+      const r = tatTM(lat, lon, -8.133108333333334, 1, 0, 0, TAT_GRS80.a, TAT_GRS80.f, 39.66825833333333);
+      return { m: r.e, p: r.n };
+    }
+    // Plus Code (Open Location Code), 10 dígitos: precisão de cerca de 14 m
+    function tatPlusCode(lat, lon) {
+      const AL = '23456789CFGHJMPQRVWX';
+      lat = Math.min(90 - 1e-9, Math.max(-90, lat)); lon = ((lon + 180) % 360 + 360) % 360 - 180;
+      let la = Math.floor((lat + 90) * 8000 + 1e-7), lo = Math.floor((lon + 180) * 8000 + 1e-7);
+      const c = [];
+      for (let i = 0; i < 5; i++) { c.unshift(AL[lo % 20]); c.unshift(AL[la % 20]); la = Math.floor(la / 20); lo = Math.floor(lo / 20); }
+      const s = c.join('');
+      return s.slice(0, 8) + '+' + s.slice(8);
+    }
+    function tatGMS(v, pos, neg, casas) {
+      const h = v < 0 ? neg : pos; v = Math.abs(v);
+      let g = Math.floor(v), m = Math.floor((v - g) * 60), s = ((v - g) * 60 - m) * 60;
+      s = Math.round(s * Math.pow(10, casas)) / Math.pow(10, casas);
+      if (s >= 60) { s = 0; m++; } if (m >= 60) { m = 0; g++; }
+      return { g, m, s: s.toFixed(casas), h };
+    }
+    function tatGMD(v, pos, neg) {
+      const h = v < 0 ? neg : pos; v = Math.abs(v);
+      let g = Math.floor(v), m = Math.round((v - g) * 60 * 1000) / 1000;
+      if (m >= 60) { m = 0; g++; }
+      return { g, m: m.toFixed(3), h };
+    }
+
+    // ---------- Conversão inversa e sistemas Hayford-Gauss (Datum 73 e Datum Lisboa) ----------
+    function tatTMInv(e, n, lon0, k0, E0, N0, a, f, lat0) {
+      const rad = Math.PI / 180, nn = f / (2 - f);
+      const A = a / (1 + nn) * (1 + nn * nn / 4 + Math.pow(nn, 4) / 64);
+      const al = [nn / 2 - 2 * nn * nn / 3 + 5 * Math.pow(nn, 3) / 16, 13 * nn * nn / 48 - 3 * Math.pow(nn, 3) / 5, 61 * Math.pow(nn, 3) / 240];
+      const be = [nn / 2 - 2 * nn * nn / 3 + 37 * Math.pow(nn, 3) / 96, nn * nn / 48 + Math.pow(nn, 3) / 15, 17 * Math.pow(nn, 3) / 480];
+      const de = [2 * nn - 2 * nn * nn / 3 - 2 * Math.pow(nn, 3), 7 * nn * nn / 3 - 8 * Math.pow(nn, 3) / 5, 56 * Math.pow(nn, 3) / 15];
+      const c = 2 * Math.sqrt(nn) / (1 + nn);
+      let X0 = 0;
+      if (lat0) {
+        const s = Math.sin(lat0 * rad), t = Math.sinh(Math.atanh(s) - c * Math.atanh(c * s));
+        const x1 = Math.atan2(t, 1); X0 = x1; for (let j = 1; j <= 3; j++) X0 += al[j - 1] * Math.sin(2 * j * x1);
+      }
+      const xi = (n - N0) / (k0 * A) + X0, eta = (e - E0) / (k0 * A);
+      let x1 = xi, y1 = eta;
+      for (let j = 1; j <= 3; j++) { x1 -= be[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta); y1 -= be[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta); }
+      const chi = Math.asin(Math.sin(x1) / Math.cosh(y1));
+      let lat = chi; for (let j = 1; j <= 3; j++) lat += de[j - 1] * Math.sin(2 * j * chi);
+      return { lat: lat / rad, lon: lon0 + Math.atan2(Math.sinh(y1), Math.cos(x1)) / rad };
+    }
+    function tatGeo2Cart(lat, lon, a, f) {
+      const rad = Math.PI / 180, e2 = f * (2 - f), s = Math.sin(lat * rad), N = a / Math.sqrt(1 - e2 * s * s);
+      return [N * Math.cos(lat * rad) * Math.cos(lon * rad), N * Math.cos(lat * rad) * Math.sin(lon * rad), N * (1 - e2) * s];
+    }
+    function tatCart2Geo(X, Y, Z, a, f) {
+      const e2 = f * (2 - f), p = Math.hypot(X, Y);
+      let lat = Math.atan2(Z, p * (1 - e2));
+      for (let i = 0; i < 8; i++) { const s = Math.sin(lat), N = a / Math.sqrt(1 - e2 * s * s); lat = Math.atan2(Z + e2 * N * s, p); }
+      return { lat: lat * 180 / Math.PI, lon: Math.atan2(Y, X) * 180 / Math.PI };
+    }
+    const TAT_INTL = { a: 6378388, f: 1 / 297 };
+    // Parâmetros (EPSG): do sistema antigo para WGS84, convenção «coordinate frame»
+    const TAT_HAYFORD = {
+      datum73: { nome: 'Datum 73', h: { x: -239.749, y: 88.181, z: 30.488, rx: -0.263, ry: -0.082, rz: -1.211, s: 2.229 }, lon0: -8.13190611111111, lat0: 39.6666666666667, E0: 180.598, N0: -86.99 },
+      lisboa: { nome: 'Datum Lisboa', h: { x: -288.885, y: -91.744, z: 126.244, rx: 1.691, ry: -0.41, rz: 0.211, s: -4.598 }, lon0: -8.13190611111111, lat0: 39.6666666666667, E0: 200000, N0: 300000 }
+    };
+    function tatHelmertR(h) {
+      const sec = Math.PI / 648000, rx = h.rx * sec, ry = h.ry * sec, rz = h.rz * sec;
+      return [[1, rz, -ry], [-rz, 1, rx], [ry, -rx, 1]];
+    }
+    function tatInv3(m) {
+      const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+      const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+      return [[(e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det], [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det], [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det]];
+    }
+    function tatHayfordDeWGS84(lat, lon, k) {
+      const sis = TAT_HAYFORD[k], h = sis.h, X = tatGeo2Cart(lat, lon, TAT_WGS84.a, TAT_WGS84.f);
+      const R = tatInv3(tatHelmertR(h)), v = [X[0] - h.x, X[1] - h.y, X[2] - h.z], k1 = 1 / (1 + h.s * 1e-6);
+      const L = R.map(r => (r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) * k1);
+      const g = tatCart2Geo(L[0], L[1], L[2], TAT_INTL.a, TAT_INTL.f);
+      const t = tatTM(g.lat, g.lon, sis.lon0, 1, sis.E0, sis.N0, TAT_INTL.a, TAT_INTL.f, sis.lat0);
+      return { m: t.e, p: t.n };
+    }
+    function tatHayfordParaWGS84(m, p, k) {
+      const sis = TAT_HAYFORD[k], h = sis.h;
+      const g = tatTMInv(m, p, sis.lon0, 1, sis.E0, sis.N0, TAT_INTL.a, TAT_INTL.f, sis.lat0);
+      const L = tatGeo2Cart(g.lat, g.lon, TAT_INTL.a, TAT_INTL.f), R = tatHelmertR(h), k1 = 1 + h.s * 1e-6;
+      const W = R.map((r, i) => [h.x, h.y, h.z][i] + k1 * (r[0] * L[0] + r[1] * L[1] + r[2] * L[2]));
+      return tatCart2Geo(W[0], W[1], W[2], TAT_WGS84.a, TAT_WGS84.f);
+    }
+    function tatPTTM06Inv(m, p) { return tatTMInv(m, p, -8.133108333333334, 1, 0, 0, TAT_GRS80.a, TAT_GRS80.f, 39.66825833333333); }
+    function tatUTMInv(zona, banda, e, n) {
+      const sul = banda < 'N';
+      return tatTMInv(e, n, (zona - 1) * 6 - 180 + 3, 0.9996, 500000, sul ? 10000000 : 0, TAT_WGS84.a, TAT_WGS84.f, 0);
+    }
+    function tatMGRSInv(zona, banda, quad, ed, nd) {
+      const cols = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'][(zona - 1) % 3], linhas = 'ABCDEFGHJKLMNPQRSTUV';
+      const ci = cols.indexOf(quad[0]), li = linhas.indexOf(quad[1]);
+      if (ci < 0 || li < 0 || ed.length !== nd.length) return null;
+      const celula = Math.pow(10, 5 - ed.length);
+      const e = (ci + 1) * 100000 + parseInt(ed, 10) * celula + celula / 2;
+      const n100 = (li - (zona % 2 === 0 ? 5 : 0) + 20) % 20;
+      let n = n100 * 100000 + parseInt(nd, 10) * celula + celula / 2;
+      const lat0 = 'CDEFGHJKLMNPQRSTUVWX'.indexOf(banda) * 8 - 80;
+      const minN = tatUTM(Math.max(-80, lat0), (zona - 1) * 6 - 180 + 3).n;
+      while (n < minN - 150000) n += 2000000;
+      while (n >= minN - 150000 + 2000000) n -= 2000000;
+      const r = tatUTMInv(zona, banda, e, n);
+      return r;
+    }
+    function tatPlusCodeInv(cod) {
+      const AL = '23456789CFGHJMPQRVWX', d = cod.replace('+', '').toUpperCase().slice(0, 10);
+      let lat = -90, lon = -180, res = 20, ult = 20;
+      for (let i = 0; i < 5 && i * 2 + 1 < d.length; i++) { ult = res; lat += AL.indexOf(d[i * 2]) * res; lon += AL.indexOf(d[i * 2 + 1]) * res; res /= 20; }
+      return { lat: lat + ult / 2, lon: lon + ult / 2 };
+    }
+    // Lê uma coordenada escrita à mão, em qualquer formato. Devolve {lat, lon, desc} ou {erro} ou {mp, m, p} (M e P: falta saber o sistema)
+    function tatLerCoordenada(txt) {
+      let s = String(txt || '').trim().replace(/[′’‘`´]/g, "'").replace(/[″”“]/g, '"').replace(/[º˚]/g, '°').replace(/''/g, '"');
+      if (!s) return { erro: 'Escreva ou cole uma coordenada.' };
+      const U = s.toUpperCase();
+      let m;
+      if ((m = U.replace(/\s+/g, '').match(/^([23456789CFGHJMPQRVWX]{8})\+([23456789CFGHJMPQRVWX]{2,})$/))) {
+        const r = tatPlusCodeInv(m[1] + m[2]); return { lat: r.lat, lon: r.lon, desc: 'Plus Code' };
+      }
+      if ((m = U.replace(/[\s,;]+/g, '').match(/^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z]{2})(\d{2,10})$/)) && m[4].length % 2 === 0) {
+        const z = +m[1], h = m[4].length / 2, r = tatMGRSInv(z, m[2], m[3], m[4].slice(0, h), m[4].slice(h));
+        if (z < 1 || z > 60 || !r) return { erro: 'Não consegui ler esse MGRS. Confirme a zona, as letras e os números.' };
+        return { lat: r.lat, lon: r.lon, desc: 'MGRS' };
+      }
+      if ((m = U.match(/^(\d{1,2})\s*([C-HJ-NP-X])\s+(\d{5,7})[\s,;]+(\d{6,8})$/))) {
+        const z = +m[1]; if (z < 1 || z > 60) return { erro: 'Zona UTM inválida (1 a 60).' };
+        const r = tatUTMInv(z, m[2], +m[3], +m[4]); return { lat: r.lat, lon: r.lon, desc: 'UTM' };
+      }
+      if ((m = U.match(/^M\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*[;,]?\s*P\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)$/))) {
+        return { mp: true, m: parseFloat(m[1].replace(',', '.')), p: parseFloat(m[2].replace(',', '.')) };
+      }
+      const s2 = U.replace(/[°"']/g, ' ').replace(/;/g, ' ');
+      if (/[^0-9\s.,+\-NSEWO]/.test(s2)) return { erro: 'Não reconheci esse formato. Pode escrever, por exemplo: 38.7075 -9.1364 · 38°42\'27"N 9°08\'11"W · 29S 488140 4284327 · 29S MC 88140 84327 · M -87269 P -106184 · 8CCGPV57+2C' };
+      const tok = s2.match(/[NSEWO]|[-+]?\d+(?:[.,]\d+)?/g) || [];
+      const isH = t => /^[NSEWO]$/.test(t), num = t => parseFloat(String(t).replace(',', '.'));
+      const letras = tok.filter(isH);
+      let grupos;
+      if (letras.length === 2) {
+        const i1 = tok.findIndex(isH), i2 = tok.findIndex((t, i) => i > i1 && isH(t));
+        grupos = isH(tok[0]) ? [tok.slice(0, i2), tok.slice(i2)] : [tok.slice(0, i1 + 1), tok.slice(i1 + 1)];
+      } else if (letras.length === 0 && [2, 4, 6].includes(tok.length)) {
+        const k = tok.length / 2; grupos = [tok.slice(0, k), tok.slice(k)];
+      } else return { erro: 'Não percebi onde acaba a latitude e começa a longitude. Separe com N/S e E/W ou escreva dois valores.' };
+      const val = g => {
+        const h = g.find(isH), ns = g.filter(t => !isH(t)).map(num);
+        if (ns.length < 1 || ns.length > 3 || ns.some(isNaN)) return null;
+        const neg = String(g.find(t => !isH(t))).startsWith('-') || h === 'S' || h === 'W' || h === 'O';
+        if ((ns.length > 1 && Math.abs(ns[1]) >= 60) || (ns.length > 2 && Math.abs(ns[2]) >= 60)) return null;
+        const v = Math.abs(ns[0]) + (ns[1] || 0) / 60 + (ns[2] || 0) / 3600;
+        return { v: neg ? -v : v, h, partes: ns.length };
+      };
+      let a = val(grupos[0]), b = val(grupos[1]);
+      if (!a || !b) return { erro: 'Não consegui ler os números (minutos e segundos têm de ser menores que 60).' };
+      if ((a.h && /[EWO]/.test(a.h)) || (b.h && /[NS]/.test(b.h))) [a, b] = [b, a];
+      if ((a.h && !/[NS]/.test(a.h)) || (b.h && !/[EWO]/.test(b.h))) return { erro: 'Uma coordenada tem de ser N/S (latitude) e a outra E/W (longitude).' };
+      if (Math.abs(a.v) > 90 || Math.abs(b.v) > 180) return { erro: 'Valores fora do limite (latitude até 90°, longitude até 180°).' };
+      return { lat: a.v, lon: b.v, desc: ['decimal', 'graus e minutos decimais', 'graus, minutos e segundos'][a.partes - 1] };
+    }
+    function tatConverterMP(m, p, sis) {
+      const r = sis === 'pttm06' ? tatPTTM06Inv(m, p) : tatHayfordParaWGS84(m, p, sis);
+      return { lat: r.lat, lon: r.lon };
+    }
+    function tatDistRumo(la1, lo1, la2, lo2) {
+      const rad = Math.PI / 180, R = 6371008.8, f1 = la1 * rad, f2 = la2 * rad, dl = (lo2 - lo1) * rad, df = f2 - f1;
+      const h = Math.sin(df / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) ** 2;
+      const d = 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+      const rumo = (Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)) / rad + 360) % 360;
+      return { d, rumo };
+    }
+
+    // ---------- 📍 Coordenadas e socorro ----------
+    let tatPos = null, tatWatch = null, tatFmts = [], tatFmtsConv = [], tatConv = null, tatSisMP = 'pttm06', tatDest = null, tatEditDest = false, coInicio = 0, coErro = 0, coTimer = 0, coRender = 0;
+    function tatTelLimpo(t) { return String(t || '').replace(/[^\d+]/g, ''); }
+    function tatContactoEmerg() { const c = (typeof cfg === 'object' && cfg && cfg.contactoEmergencia) || null; return c && c.tel ? c : null; }
+    function tatDestinoAtual() { return tatDest || tatContactoEmerg(); }
+    function tatGuardarEmerg(nome, tel) {
+      tel = tatTelLimpo(tel);
+      if (!tel) { mostrarToast('Escreva o número de telefone.'); return false; }
+      cfg.contactoEmergencia = { nome: String(nome || '').trim(), tel };
+      salvarCfg();
+      return true;
+    }
+    function tatFormatos(p) {
+      const dec = v => v.toFixed(5);
+      const la = tatGMS(p.lat, 'N', 'S', 1), lo = tatGMS(p.lon, 'E', 'W', 1);
+      const lad = tatGMD(p.lat, 'N', 'S'), lod = tatGMD(p.lon, 'E', 'W');
+      const u = tatUTM(p.lat, p.lon), m = tatMGRS(p.lat, p.lon), t = tatPTTM06(p.lat, p.lon);
+      const f = [];
+      f.push({ nome: 'Decimal (Google Maps, Waze, telemóvel)', valor: `${dec(p.lat)}, ${dec(p.lon)}`, dita: `${dec(p.lat)} ${dec(p.lon)}` });
+      f.push({ nome: 'Graus, minutos e segundos', valor: `${la.g}°${tatP2(la.m)}'${la.s.padStart(4, '0')}"${la.h} ${lo.g}°${tatP2(lo.m)}'${lo.s.padStart(4, '0')}"${lo.h}`, dita: `${la.g} ${tatP2(la.m)} ${Math.round(la.s)} ${la.h} ${lo.g} ${tatP2(lo.m)} ${Math.round(lo.s)} ${lo.h}` });
+      f.push({ nome: 'Graus e minutos decimais (aviação, náutica)', valor: `${lad.h} ${lad.g}°${lad.m.padStart(6, '0')}' ${lod.h} ${String(lod.g).padStart(3, '0')}°${lod.m.padStart(6, '0')}'`, dita: `${lad.h} ${lad.g} ${lad.m} ${lod.h} ${lod.g} ${lod.m}` });
+      f.push({ nome: 'UTM (Proteção Civil, bombeiros)', valor: `${u.zona}${u.banda} ${String(Math.round(u.e)).padStart(6, '0')} ${String(Math.round(u.n)).padStart(7, '0')}`, dita: `${u.zona}${u.banda} ${Math.round(u.e)} ${Math.round(u.n)}` });
+      f.push({ nome: 'MGRS (militar, NATO)', valor: `${m.zona}${m.banda} ${m.quadrado} ${m.e} ${m.n}`, dita: `${m.zona}${m.banda} ${m.quadrado} ${m.e} ${m.n}` });
+      const cont = p.lat > 36.8 && p.lat < 42.2 && p.lon > -9.6 && p.lon < -6.1;
+      f.push({ nome: 'PT-TM06 / ETRS89 (cartografia oficial)' + (cont ? '' : ' · só vale no Continente'), valor: `M ${t.m.toFixed(1)}  P ${t.p.toFixed(1)}`, dita: `M ${Math.round(t.m)} P ${Math.round(t.p)}`, aviso: !cont });
+      const d73 = tatHayfordDeWGS84(p.lat, p.lon, 'datum73'), dl = tatHayfordDeWGS84(p.lat, p.lon, 'lisboa');
+      f.push({ nome: 'Datum 73 · Hayford-Gauss (cartas militares)' + (cont ? '' : ' · só vale no Continente'), valor: `M ${d73.m.toFixed(1)}  P ${d73.p.toFixed(1)}`, dita: `M ${Math.round(d73.m)} P ${Math.round(d73.p)}`, aviso: !cont });
+      f.push({ nome: 'Datum Lisboa · Hayford-Gauss (cartas antigas)' + (cont ? '' : ' · só vale no Continente'), valor: `M ${dl.m.toFixed(1)}  P ${dl.p.toFixed(1)}`, dita: `M ${Math.round(dl.m)} P ${Math.round(dl.p)}`, aviso: !cont });
+      f.push({ nome: 'Plus Code (Google, sem morada)', valor: tatPlusCode(p.lat, p.lon), dita: tatPlusCode(p.lat, p.lon).replace('+', ' ') });
+      return f;
+    }
+    function htmlCoordenadas() {
+      return `<div class="tat-gps" id="coStatus"></div>
+        <div class="tat-bts"><button type="button" class="tat-bt verde" onclick="coIniciar(true)">📡 Obter / atualizar posição</button></div>
+        <div id="coFormatos"></div>
+        <div class="tat-sec" id="coConverter">
+          <h4>Converter coordenadas escritas</h4>
+          <div class="tat-nota" style="text-align:left; margin:0 0 8px;">Escreva ou cole uma coordenada que lhe ditaram, em qualquer formato (decimal, graus-minutos-segundos, UTM, MGRS, M e P, Plus Code). A app percebe sozinha e mostra-a em todos os formatos, com o rumo e a distância a partir de si.</div>
+          <input type="text" class="tat-in" id="coEntrada" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ex.: 29S MC 88140 84327" onkeydown="if (event.key === 'Enter') coConverter()">
+          <div class="tat-bts"><button type="button" class="tat-bt verde" onclick="coConverter()">🔎 Converter</button><button type="button" class="tat-bt" onclick="coLimparConv()">Limpar</button></div>
+          <div id="coConv"></div>
+        </div>
+        <div class="tat-sec" id="coSocorro">
+          <h4>Pedir socorro</h4>
+          <div class="tat-dest" id="coDest"></div>
+          <div class="tat-bts"><button type="button" class="tat-bt verm" onclick="coEnviarSms()">📩 Enviar SMS com a posição</button></div>
+          <div class="tat-bts"><a class="tat-bt verm tat-lig" href="tel:112">📞 Ligar 112</a><button type="button" class="tat-bt" onclick="coSosLuzSom()">🆘 SOS luz e som</button></div>
+          <div class="tat-nota" style="text-align:left;">O SMS segue com a posição (graus decimais, MGRS e ligação do Google Maps) e leva menos de 160 caracteres, para passar mesmo com pouca rede: um SMS passa muitas vezes onde uma chamada não passa, e o telemóvel costuma voltar a tentar quando apanhar rede. Sem rede do seu operador, o telemóvel costuma conseguir ligar o 112 por outra rede que exista. Alguns telemóveis têm também SOS por satélite (função do próprio aparelho, nas definições de emergência do telemóvel).</div>
+        </div>`;
+    }
+    function iniciarCoordenadas() {
+      coRender = 0; coDesenhar(true); coDesenharDest(); coDesenharConv();
+      coIniciar(false);
+      coTimer = setInterval(() => { if (!tatPos) coStatusSemPosicao(); }, 1000);
+      tatLimpar.push(coParar, () => { clearInterval(coTimer); coTimer = 0; });
+    }
+    // Sem posição: mostra há quanto tempo está a procurar e porque pode estar a falhar
+    function coStatusSemPosicao() {
+      const seg = Math.max(0, Math.round((Date.now() - coInicio) / 1000));
+      const tempo = seg >= 60 ? `${Math.floor(seg / 60)} min ${seg % 60} s` : `${seg} s`;
+      let h = coErro === 2 ? `📡 O telemóvel ainda não consegue determinar a posição (há ${tempo}). A continuar a tentar…`
+        : `📡 A procurar sinal GPS há ${tempo}… Sem rede, a primeira posição pode demorar alguns minutos.`;
+      if (seg >= 15 || coErro) h += `<ul class="tat-dica"><li><b>Dentro de casa o GPS quase nunca funciona.</b> Vá para o exterior, com o céu aberto, e espere 1 a 5 minutos.</li>
+        <li><b>Modo de voo:</b> em muitos telemóveis desliga também a localização. Com o modo de voo ligado, volte a ligar a <b>Localização (GPS)</b> nas definições rápidas (Android) ou em Definições → Privacidade → Serviços de Localização (iPhone).</li>
+        <li>Se tiver a opção, escolha a localização de <b>alta precisão</b> e deixe o ecrã ligado.</li></ul>`;
+      coStatus(h, coErro === 2 ? 'aviso' : 'espera');
+    }
+    function coParar() { if (tatWatch != null) { try { navigator.geolocation.clearWatch(tatWatch); } catch (_) {} tatWatch = null; } }
+    function coStatus(html, cls) { const e = document.getElementById('coStatus'); if (e) { e.className = 'tat-gps ' + (cls || ''); e.innerHTML = html; } }
+    function coIniciar(forcar) {
+      if (!navigator.geolocation) { coStatus('Este telemóvel não dá acesso à localização.', 'erro'); return; }
+      if (tatWatch != null) { if (!forcar) return; coParar(); }
+      coInicio = Date.now(); coErro = 0;
+      if (!tatPos) coStatusSemPosicao();
+      tatWatch = navigator.geolocation.watchPosition(pos => {
+        const c = pos.coords; coErro = 0;
+        tatPos = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, altAcc: c.altitudeAccuracy, t: pos.timestamp || Date.now() };
+        coDesenhar();
+      }, err => {
+        if (err.code === 1) { coStatus('Sem autorização para usar a localização. Permita a localização para esta app nas definições do telemóvel (e ligue o GPS).', 'erro'); coParar(); }
+        else { coErro = err.code; if (!tatPos) coStatusSemPosicao(); }
+      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 60000 });
+    }
+    function coHora(t) { const d = new Date(t); return `${tatP2(d.getHours())}:${tatP2(d.getMinutes())}:${tatP2(d.getSeconds())}`; }
+    function coDesenhar(forcar) {
+      const el = document.getElementById('coFormatos'); if (!el) return;
+      if (!tatPos) { tatFmts = []; el.innerHTML = ''; return; }
+      const p = tatPos, idade = Math.max(0, Math.round((Date.now() - p.t) / 60000));
+      const fraca = p.acc > 100;
+      coStatus(`${fraca ? '⚠️' : '✅'} Posição às ${coHora(p.t)}${idade >= 1 ? ` (há ${idade} min)` : ''} · precisão ±${Math.round(p.acc)} m${p.alt != null && !isNaN(p.alt) ? ` · altitude ${Math.round(p.alt)} m` : ''}${fraca ? '<br>Precisão fraca: aguarde mais um pouco, ao ar livre.' : ''}`, fraca ? 'aviso' : 'ok');
+      // O GPS dá uma leitura por segundo: a lista só é redesenhada de 5 em 5 s, para não falhar um toque em «Copiar»
+      const agora = Date.now();
+      if (!forcar && tatFmts.length && el.children.length && agora - coRender < 5000) return;
+      coRender = agora;
+      tatFmts = tatFormatos(p);
+      el.innerHTML = tatFmts.map((f, i) => coLinhaFmt(f, i, false)).join('')
+        + `<div class="tat-bts"><button type="button" class="tat-bt" onclick="coCopiarTudo()">📋 Copiar tudo</button></div>
+           <div class="tat-bts"><a class="tat-bt tat-lig" href="${coLinkGoogle()}" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="tat-bt tat-lig" href="${coLinkWaze()}" target="_blank" rel="noopener">🚗 Waze</a></div>
+           <div class="tat-nota">Os mapas precisam de Internet; as coordenadas acima não.</div>`;
+    }
+    // ----- Converter coordenadas escritas -----
+    function coLinhaFmt(f, i, conv) {
+      return `<div class="tat-fmt${f.aviso ? ' fraco' : ''}"><small>${escaparHtml(f.nome)}</small><b>${escaparHtml(f.valor)}</b>
+        <div class="tat-bts" style="margin-top:8px;"><button type="button" class="tat-bt" onclick="coCopiar(${i}${conv ? ', 1' : ''})">📋 Copiar</button><button type="button" class="tat-bt" onclick="coDitar(${i}${conv ? ', 1' : ''})">📻 Ditar</button></div></div>`;
+    }
+    function coConverter() {
+      const inp = document.getElementById('coEntrada'); if (!inp) return;
+      const r = tatLerCoordenada(inp.value);
+      if (r.erro) { tatConv = { erro: r.erro }; coDesenharConv(); return; }
+      if (r.mp) { tatConv = { mp: { m: r.m, p: r.p } }; }
+      else tatConv = { lat: r.lat, lon: r.lon, desc: r.desc };
+      coDesenharConv();
+    }
+    function coLimparConv() { tatConv = null; const i = document.getElementById('coEntrada'); if (i) { i.value = ''; i.focus(); } coDesenharConv(); }
+    function coSistemaMP(k) { tatSisMP = k; coDesenharConv(); }
+    function coPosicaoConv() {
+      if (!tatConv || tatConv.erro) return null;
+      if (tatConv.mp) { const r = tatConverterMP(tatConv.mp.m, tatConv.mp.p, tatSisMP); return { lat: r.lat, lon: r.lon }; }
+      return { lat: tatConv.lat, lon: tatConv.lon };
+    }
+    function coFmtDist(d) { return d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(d < 10000 ? 2 : 1).replace('.', ',')} km`; }
+    function coDesenharConv() {
+      const el = document.getElementById('coConv'); if (!el) return;
+      if (!tatConv) { tatFmtsConv = []; el.innerHTML = ''; return; }
+      if (tatConv.erro) { tatFmtsConv = []; el.innerHTML = `<div class="tat-gps erro" style="margin-top:10px;">${escaparHtml(tatConv.erro)}</div>`; return; }
+      const q = coPosicaoConv();
+      const nomes = { pttm06: 'PT-TM06', datum73: 'Datum 73', lisboa: 'Datum Lisboa' };
+      let h = '';
+      if (tatConv.mp) {
+        h += `<div class="tat-gps espera" style="margin-top:10px;">Entendi M ${tatConv.mp.m} · P ${tatConv.mp.p}. Em que sistema estão estes valores? Veja na legenda da carta.</div>
+          <div class="tat-bts">${Object.entries(nomes).map(([k, n]) => `<button type="button" class="tat-bt${tatSisMP === k ? ' ativo' : ''}" onclick="coSistemaMP('${k}')">${n}</button>`).join('')}</div>`;
+      } else h += `<div class="tat-gps ok" style="margin-top:10px;">✅ Entendi: ${escaparHtml(tatConv.desc)}</div>`;
+      const cont = q.lat > 36.5 && q.lat < 42.5 && q.lon > -10 && q.lon < -6;
+      if (tatConv.mp && !cont) h += `<div class="tat-gps aviso" style="margin-top:10px;">⚠️ Esta posição fica fora de Portugal Continental. Confirme o sistema escolhido.</div>`;
+      if (tatPos) {
+        const dr = tatDistRumo(tatPos.lat, tatPos.lon, q.lat, q.lon), rg = tatGraus3(dr.rumo);
+        h += dr.d < 5
+          ? `<div class="tat-fmt"><small>Em relação à sua posição (${coHora(tatPos.t)})</small><b>Está no local (a menos de 5 m)</b></div>`
+          : `<div class="tat-fmt"><small>Em relação à sua posição (${coHora(tatPos.t)})</small><b>A ${coFmtDist(dr.d)} · rumo ${rg}° (${tatPonto(dr.rumo)})</b>
+          <div class="tat-bts" style="margin-top:8px;"><button type="button" class="tat-bt verde" onclick="coFixarRumoConv()">🧭 Fixar este rumo na bússola</button></div></div>`;
+      } else h += `<div class="tat-nota" style="text-align:left;">Para ver o rumo e a distância, obtenha primeiro a sua posição (botão verde de cima).</div>`;
+      tatFmtsConv = tatFormatos(q);
+      h += tatFmtsConv.map((f, i) => coLinhaFmt(f, i, true)).join('');
+      const g = `https://maps.google.com/?q=${q.lat.toFixed(6)},${q.lon.toFixed(6)}`, w = `https://waze.com/ul?ll=${q.lat.toFixed(6)},${q.lon.toFixed(6)}&navigate=yes`;
+      h += `<div class="tat-bts"><a class="tat-bt tat-lig" href="${g}" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="tat-bt tat-lig" href="${w}" target="_blank" rel="noopener">🚗 Waze</a></div>`;
+      el.innerHTML = h;
+    }
+    function coFixarRumoConv() {
+      const q = coPosicaoConv(); if (!q || !tatPos) return;
+      busRumo = Math.round(tatDistRumo(tatPos.lat, tatPos.lon, q.lat, q.lon).rumo) % 360;
+      mostrarToast(`📌 Rumo fixado: ${tatGraus3(busRumo)}°`);
+      abrirFerrTatica('bussola', 'coordenadas');
+    }
+    function coLinkGoogle() { return tatPos ? `https://maps.google.com/?q=${tatPos.lat.toFixed(6)},${tatPos.lon.toFixed(6)}` : '#'; }
+    function coLinkWaze() { return tatPos ? `https://waze.com/ul?ll=${tatPos.lat.toFixed(6)},${tatPos.lon.toFixed(6)}&navigate=yes` : '#'; }
+    async function coCopiar(i, conv) { const l = conv ? tatFmtsConv : tatFmts; if (!l[i]) return; await copiarTextoSimples(l[i].valor); mostrarToast('📋 Copiado.'); }
+    async function coCopiarTudo() { if (!tatFmts.length) return; await copiarTextoSimples(tatFmts.map(f => `${f.nome}: ${f.valor}`).join('\n') + `\n${coLinkGoogle()}`); mostrarToast('📋 Copiado.'); }
+    function coDitar(i, conv) {
+      const l = conv ? tatFmtsConv : tatFmts;
+      if (!l[i]) return;
+      const txt = l[i].dita;
+      abrirFerrTatica('soletrador', 'coordenadas');
+      const inp = document.getElementById('solTexto'); if (inp) { inp.value = txt; solDesenhar(); }
+    }
+    function coMensagemSms() {
+      const p = tatPos;
+      if (!p) return 'SOCORRO! Preciso de ajuda. Nao consigo obter a minha posicao.';
+      const m = tatMGRS(p.lat, p.lon);
+      return `SOCORRO! Preciso de ajuda. Local (+-${Math.round(p.acc)}m, ${tatP2(new Date(p.t).getHours())}:${tatP2(new Date(p.t).getMinutes())}): ${p.lat.toFixed(5)},${p.lon.toFixed(5)} MGRS ${m.zona}${m.banda}${m.quadrado}${m.e}${m.n} ${coLinkGoogle()}`;
+    }
+    function coEnviarSms() {
+      const d = tatDestinoAtual();
+      if (!d) { tatEditDest = true; coDesenharDest(); mostrarToast('Escolha primeiro para quem enviar o SMS.'); return; }
+      window.location.href = coUrlSms(d);
+    }
+    function coUrlSms(d) {
+      const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
+      return `sms:${tatTelLimpo(d.tel)}${sep}body=${encodeURIComponent(coMensagemSms())}`;
+    }
+    function coSosLuzSom() { lanSom = true; abrirFerrTatica('lanterna', 'coordenadas'); lanSos(); }
+    // Para quem enviar: contacto de emergência (Definições), os meus contactos, lista telefónica ou número escrito
+    function coDesenharDest() {
+      const el = document.getElementById('coDest'); if (!el) return;
+      const d = tatDestinoAtual(), emerg = tatContactoEmerg();
+      let h = `<div class="tat-dest-lin"><span>📩 SMS para:</span> <b>${d ? escaparHtml((d.nome ? d.nome + ' · ' : '') + d.tel) : 'ninguém escolhido'}</b></div>
+        <button type="button" class="tat-bt" style="width:100%; min-height:44px; margin-top:8px;" onclick="tatEditDest = !tatEditDest; coDesenharDest()">${tatEditDest ? 'Fechar' : '✏️ Alterar destinatário'}</button>`;
+      if (tatEditDest) {
+        const meus = (Array.isArray(cfg.meusContactos) ? cfg.meusContactos : []).filter(c => c.tel);
+        h += `<div class="tat-dest-ed">
+          ${emerg ? `<button type="button" class="tat-bt" onclick="coUsarEmerg()">🆘 Contacto de emergência: ${escaparHtml(emerg.nome || emerg.tel)}</button>` : ''}
+          <button type="button" class="tat-bt" onclick="coEscolherLista()">📖 Escolher da lista telefónica</button>
+          ${meus.length ? `<label>⭐ Os meus contactos (da app)</label><select id="coMeus" onchange="coUsarMeu(this.value)"><option value="">Escolher…</option>${meus.map((c, i) => `<option value="${i}">${escaparHtml(c.nome)} · ${escaparHtml(c.tel)}</option>`).join('')}</select>` : ''}
+          <label>✏️ Nome e número</label>
+          <input type="text" id="coNome" placeholder="Nome (opcional)" autocomplete="off" value="${escaparHtml(d ? d.nome || '' : '')}">
+          <input type="tel" id="coTel" placeholder="Número de telefone" autocomplete="off" inputmode="tel" value="${escaparHtml(d ? d.tel : '')}">
+          <div class="tat-bts"><button type="button" class="tat-bt verde" onclick="coUsarEscrito(false)">Usar só agora</button><button type="button" class="tat-bt" onclick="coUsarEscrito(true)">💾 Guardar como contacto de emergência</button></div>
+        </div>`;
+      }
+      el.innerHTML = h;
+    }
+    function coUsarEmerg() { tatDest = null; tatEditDest = false; coDesenharDest(); }
+    function coUsarMeu(i) { const meus = (cfg.meusContactos || []).filter(c => c.tel); const c = meus[+i]; if (!c) return; tatDest = { nome: c.nome, tel: tatTelLimpo(c.tel) }; tatEditDest = false; coDesenharDest(); }
+    function coUsarEscrito(guardar) {
+      const nome = (document.getElementById('coNome') || {}).value || '', tel = tatTelLimpo((document.getElementById('coTel') || {}).value);
+      if (!tel) { mostrarToast('Escreva o número de telefone.'); return; }
+      if (guardar) { if (!tatGuardarEmerg(nome, tel)) return; tatDest = null; mostrarToast('🆘 Contacto de emergência guardado.'); }
+      else tatDest = { nome: nome.trim(), tel };
+      tatEditDest = false; coDesenharDest();
+    }
+    async function tatLerListaTelefonica() {
+      if (!(navigator.contacts && navigator.contacts.select)) { mostrarToast('Este telemóvel não deixa abrir a lista telefónica a partir da app (só alguns Android). Escreva o número.', 4500); return null; }
+      try {
+        const r = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (!r || !r.length) return null;
+        const c = r[0]; return { nome: (c.name && c.name[0]) || '', tel: tatTelLimpo((c.tel && c.tel[0]) || '') };
+      } catch (e) { console.warn('Lista telefónica', e); return null; }
+    }
+    async function coEscolherLista() {
+      const c = await tatLerListaTelefonica(); if (!c) return;
+      if (!c.tel) { mostrarToast('Esse contacto não tem número de telefone.'); return; }
+      tatDest = c; tatEditDest = false; coDesenharDest();
+    }
+    // Definições (aspeto Novo): contacto de emergência
+    function tatPreencherEmergDef() {
+      const c = tatContactoEmerg() || {};
+      const n = document.getElementById('cfgEmgNome'), t = document.getElementById('cfgEmgTel');
+      if (n) n.value = c.nome || ''; if (t) t.value = c.tel || '';
+    }
+    function tatGuardarEmergDef() {
+      const nome = (document.getElementById('cfgEmgNome') || {}).value || '', tel = tatTelLimpo((document.getElementById('cfgEmgTel') || {}).value);
+      if (!tel) { delete cfg.contactoEmergencia; salvarCfg(); return; }
+      cfg.contactoEmergencia = { nome: nome.trim(), tel }; salvarCfg();
+    }
+    async function cfgEmgLista() {
+      const c = await tatLerListaTelefonica(); if (!c) return;
+      if (!c.tel) { mostrarToast('Esse contacto não tem número de telefone.'); return; }
+      document.getElementById('cfgEmgNome').value = c.nome; document.getElementById('cfgEmgTel').value = c.tel;
     }
 
     // ==================== 📋 SEPARADOR FICHAS ====================
@@ -10746,7 +11940,7 @@
       ] },
       estatuto: { passos: [
         'Uma vez só: preencha os <b>Dados profissionais</b>, incluindo o contacto da unidade (☰ Mais → Definições).',
-        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b>. O estatuto de vítima só é atribuído a pessoas que tenham sido <b>vítimas ou lesadas de um crime</b>.',
+        'No <b>Registo</b>, escolha o <b>Título da Ocorrência</b>. O estatuto de vítima só é atribuído a pessoas que tenham sido <b>vítimas ou lesadas de um crime</b>. Em títulos que não são crime (ex.: Abertura de Porta, Acidente de Viação, Incêndio) a app não deixa fazer o estatuto.',
         'Registe a pessoa com a Qualidade <b>Vítima</b> ou <b>Lesado/Ofendido</b>: identificação, morada e contactos.',
         'Preencha o <b>NUIPC</b>, o local, a data e a hora.',
         'Toque em <b>⚖️ Estatuto de Vítima</b>, no fim do Registo. Também pode fazê-lo depois no <b>Histórico</b> (⋮ Mais ações → Estatuto de Vítima). O comprovativo faz-se no mesmo sítio.'
@@ -10829,6 +12023,20 @@
     }
     function corPillNivel(n) { const t = String(n || '').toLowerCase(); return t.includes('elev') ? 'verm' : t.includes('méd') || t.includes('med') ? 'amar' : t.includes('baix') ? 'verde' : 'cinza'; }
     // Todas as fichas de um tipo: gravadas em pessoas, gravadas à parte e por acabar (rascunhos)
+    // 🗑️ nas listas do separador Fichas: pede confirmação, apaga e atualiza a lista
+    function fxApagarConfirmar(titulo, texto, fazer) {
+      abrirModalConfirmar(titulo, texto, 'Apagar', async () => {
+        try { await fazer(); mostrarToast('🗑️ Apagado.'); } catch (e) { console.warn(e); mostrarToast('Não foi possível apagar.'); }
+        try { atualizarCartoesForm(); } catch (_) {}
+        try { if (document.getElementById('panelHistorico').classList.contains('active')) renderizarHistorico(); } catch (_) {}
+        try { if (fichaTipoAberto) await abrirFichaTipo(fichaTipoAberto, true); } catch (_) {}
+      });
+    }
+    // Depois de confirmar (janela já aberta por outra função), volta a mostrar a lista do separador Fichas
+    function fxAtualizarDepois() {
+      const fn = acaoConfirmarPendente; if (typeof fn !== 'function') return;
+      acaoConfirmarPendente = async () => { await fn(); setTimeout(() => { try { if (fichaTipoAberto) abrirFichaTipo(fichaTipoAberto, true); } catch (_) {} }, 400); };
+    }
     async function itensFichaTipo(t) {
       const itens = [];
       const proc = x => [x.nuipc && 'NUIPC ' + x.nuipc, x.npp && 'NPP ' + x.npp].filter(Boolean).join(' · ');
@@ -10840,7 +12048,8 @@
           if (t === 'rvd') { const fl = faltasRvd(a).length; if (fl) { pill = ['Incompleta', 'amar']; acabar = true; } else { const n = a.nivelAval || a.nivelCot || calcularRvd(a).nivel; pill = [n ? 'Risco ' + String(n).toLowerCase() : 'Concluída', corPillNivel(n)]; } }
           else { const fl = faltasAct(a).length; pill = fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde']; acabar = !!fl; }
           itens.push({ quando: Date.parse(a.atualizado) || r.id, nome: r.nome || '(sem nome)', sub: [proc(t === 'rvd' ? a : r) || proc(r), '🔗 ' + (r.qualidade || 'associada')].filter(Boolean).join(' · '), pill, acabar, sem: false,
-            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }), ver: () => verFichaOficial(t, r.id) });
+            procura: [r.nome, r.nuipc, r.npp, a.nuipc, a.npp].join(' '), abrir: t === 'rvd' ? () => abrirRvd({ tipo: 'registo', id: r.id }) : () => abrirAct({ tipo: 'registo', id: r.id }), ver: () => verFichaOficial(t, r.id),
+            apagar: () => fxApagarConfirmar(t === 'rvd' ? 'Apagar ficha RVD-1L' : 'Apagar Comunicação ACT', `Apagar ${t === 'rvd' ? 'a ficha RVD-1L' : 'a Comunicação ACT'} de ${r.nome || 'esta pessoa'}? A pessoa e o registo no Histórico ficam como estão. Não é possível desfazer.`, () => { const rr = registos.find(z => z.id === r.id); if (rr) { if (t === 'rvd') delete rr.rvdR; else delete rr.act; persistirRegistos(); } }) });
         });
         await carregarFichasSoltas();
         fichasSoltas.filter(x => x.tipo === t).forEach(x => {
@@ -10848,19 +12057,22 @@
           const nome = t === 'rvd' ? (a.vit || {}).nome : a.sinNome;
           let fl = 0; try { fl = t === 'rvd' ? faltasRvd(a).length : faltasAct(a).length; } catch (_) {}
           itens.push({ quando: x.atualizadoEm, nome: nome || '(sem pessoa associada)', sub: [proc(a), 'sem pessoa associada'].filter(Boolean).join(' · '),
-            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id), ver: () => verFichaOficial(t, x.id) });
+            pill: fl ? ['Incompleta', 'amar'] : ['Concluída', 'verde'], acabar: !!fl, sem: true, procura: [nome, a.nuipc, a.npp].join(' '), abrir: () => abrirFichaSolta(x.id), ver: () => verFichaOficial(t, x.id),
+            apagar: () => fxApagarConfirmar('Apagar ficha', `Apagar esta ${t === 'rvd' ? 'ficha RVD-1L' : 'Comunicação ACT'} guardada à parte${nome ? ' (' + nome + ')' : ''}? Não é possível desfazer.`, () => removerFichaSolta(x.id)) });
         });
       } else if (t === 'lte') {
         registos.forEach(r => {
           if (!Array.isArray(r.lte) || !r.lte.length) return;
           itens.push({ quando: r.id, nome: r.nome || '(sem nome)', sub: [proc(r), r.tituloOcorrencia].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: false,
-            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte'), ver: () => verFicha(r.id, 'lte') });
+            procura: [r.nome, r.nuipc, r.npp].join(' '), abrir: () => abrirFormDoRegisto(r.id, 'lte'), ver: () => verFicha(r.id, 'lte'),
+            apagar: () => fxApagarConfirmar('Apagar ficha LTE', `Apagar a ficha LTE de ${r.nome || 'esta pessoa'}? A pessoa e o registo no Histórico ficam como estão. Não é possível desfazer.`, () => { const rr = registos.find(z => z.id === r.id); if (rr) { delete rr.lte; delete rr.lteRisco; persistirRegistos(); } }) });
         });
         await carregarFichasSoltas();
         fichasSoltas.filter(x => x.tipo === 'lte').forEach(x => {
           const a = x.dados || {};
           itens.push({ quando: x.atualizadoEm, nome: a.nome || '(sem nome)', sub: [proc(a), a.tituloOcorrencia, 'à parte, sem ocorrência'].filter(Boolean).join(' · '), pill: ['Concluída', 'verde'], acabar: false, sem: true,
-            procura: [a.nome, a.nuipc, a.npp].join(' '), abrir: () => verFicha(x.id, 'lte'), ver: () => verFicha(x.id, 'lte') });
+            procura: [a.nome, a.nuipc, a.npp].join(' '), abrir: () => verFicha(x.id, 'lte'), ver: () => verFicha(x.id, 'lte'),
+            apagar: () => fxApagarConfirmar('Apagar ficha LTE', `Apagar esta ficha LTE guardada à parte${a.nome ? ' (' + a.nome + ')' : ''}? Não é possível desfazer.`, () => removerFichaSolta(x.id)) });
         });
       } else if (t === 'folha') {
         await carregarFolhas();
@@ -10868,16 +12080,18 @@
           const sem = !f.ocorrencia;
           itens.push({ quando: f.atualizadoEm || f.criadoEm, nome: [f.nuipc && 'NUIPC ' + f.nuipc, f.npp && 'NPP ' + f.npp].filter(Boolean).join(' · ') || (f.ocorrencia && (f.ocorrencia.titulo || f.ocorrencia.desc)) || f.tituloOc || 'Folha sem NUIPC / NPP',
             sub: [`${(f.fotos || []).length} foto(s)`, sem ? 'sem ocorrência associada' : '🔗 ' + (f.ocorrencia.desc || 'associada')].join(' · '), pill: [`${(f.fotos || []).length} 📷`, 'verde'], acabar: false, sem,
-            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id), ver: () => verFolha(f.id) });
+            procura: [f.nuipc, f.npp, f.tituloOc, f.ocorrencia && f.ocorrencia.desc].join(' '), abrir: () => abrirFolha(f.id), ver: () => verFolha(f.id),
+            apagar: () => fxApagarConfirmar('Apagar folha de suporte', 'A folha e as fotografias dela são apagadas deste telemóvel. A ocorrência fica como está. Não é possível desfazer.', async () => { await carregarFolhas(); folhas = folhas.filter(z => z.id !== f.id); await gravarFolhas(); try { renderizarFerramentas(); } catch (_) {} }) });
         });
-        if (porAcabarOutros && porAcabarOutros.folha) itens.push({ quando: porAcabarOutros.folha.quando || Date.now(), nome: 'Folha de suporte a meio', sub: '📝 alterações por guardar', pill: ['Por acabar', 'amar'], acabar: true, sem: true, procura: '', abrir: () => continuarRascunhoFolha() });
+        if (porAcabarOutros && porAcabarOutros.folha) itens.push({ quando: porAcabarOutros.folha.quando || Date.now(), nome: 'Folha de suporte a meio', sub: '📝 alterações por guardar', pill: ['Por acabar', 'amar'], acabar: true, sem: true, procura: '', abrir: () => continuarRascunhoFolha(), apagar: () => { descartarRascunhoOutro('folha'); fxAtualizarDepois(); } });
       } else if (t === 'estatuto') {
         await carregarEstatutos();
         estatutos.forEach(e => {
           const sem = !e.pessoaId && !e.ocorrencia;
           itens.push({ quando: e.atualizadoEm || e.criadoEm, nome: (e.tipo === 'comprovativo' ? '🧾 Comprovativo · ' : '') + (e.v.nome || '(sem nome)'),
             sub: [e.nuipc && 'NUIPC ' + e.nuipc, sem ? 'sem pessoa associada' : '🔗 ' + ((e.ocorrencia && (e.ocorrencia.titulo || e.ocorrencia.desc)) || 'associado')].filter(Boolean).join(' · '),
-            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id), ver: () => verEstatuto(e.id) });
+            pill: e.especial ? ['Esp. vulnerável', 'amar'] : ['Concluído', 'verde'], acabar: false, sem, procura: [e.v.nome, e.nuipc].join(' '), abrir: () => abrirEstatuto(e.id), ver: () => verEstatuto(e.id),
+            apagar: () => fxApagarConfirmar(e.tipo === 'comprovativo' ? 'Apagar comprovativo' : 'Apagar estatuto de vítima', `Apagar ${e.tipo === 'comprovativo' ? 'o comprovativo' : 'o estatuto de vítima'} de ${e.v.nome || 'esta pessoa'}? A pessoa e o registo no Histórico ficam como estão. Não é possível desfazer.`, async () => { await carregarEstatutos(); estatutos = estatutos.filter(z => z.id !== e.id); await gravarEstatutos(); try { renderizarEstatutosLista(); recarregarFolhasHist(); } catch (_) {} }) });
         });
       }
       // Por acabar (rascunhos) deste tipo
@@ -10886,7 +12100,7 @@
         const nomeT = { rvd: 'Ficha RVD-1L', act: 'Comunicação ACT', estatuto: 'Estatuto de Vítima', lte: 'Ficha LTE' }[t];
         rascParaCompletar().filter(x => x.ftipo === t || (!x.ftipo && x.tipo === 'ficha' && x.titulo === nomeT)).forEach(x => {
           itens.push({ quando: x.quando, nome: (x.tipo === 'ficha' ? x.sub : x.titulo) || '(sem nome)', sub: '📝 ' + (x.extra || 'a meio'), pill: ['Por acabar', 'amar'], acabar: true, sem: x.tipo === 'ficha',
-            procura: [x.sub, x.titulo].join(' '), abrir: () => continuarPorAcabar(x.id) });
+            procura: [x.sub, x.titulo].join(' '), abrir: () => continuarPorAcabar(x.id), apagar: () => { descartarPorAcabar(x.id); fxAtualizarDepois(); } });
         });
       } catch (e) { console.warn(e); }
       return itens.sort((a, b) => (b.quando || 0) - (a.quando || 0));
@@ -10941,7 +12155,7 @@
         const i = fichasItensAtuais.indexOf(x);
         const acao = x.ver && !x.acabar ? 'ver' : 'abrir';
         html += `<div class="fx-item" onclick="fichasItensAtuais[${i}].${acao}()"><div style="min-width:0;flex:1;"><b>${escaparHtml(x.nome)}</b><small>${d.toTimeString().slice(0, 5)}${x.sub ? ' · ' + escaparHtml(x.sub) : ''}</small></div><span class="fx-pill ${x.pill[1]}">${escaparHtml(x.pill[0])}</span>`
-          + `<span class="fx-acoes">${x.ver ? `<button type="button" title="Ver" onclick="event.stopPropagation(); fichasItensAtuais[${i}].ver()">👁️</button>` : ''}<button type="button" title="Editar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].abrir()">✏️</button></span></div>`;
+          + `<span class="fx-acoes">${x.ver ? `<button type="button" title="Ver" onclick="event.stopPropagation(); fichasItensAtuais[${i}].ver()">👁️</button>` : ''}<button type="button" title="Editar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].abrir()">✏️</button>${x.apagar ? `<button type="button" class="fx-apagar" title="Apagar" aria-label="Apagar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].apagar()">🗑️</button>` : ''}</span></div>`;
       });
       box.innerHTML = html;
     }
@@ -10952,6 +12166,7 @@
       else { m.style.bottom = ''; m.style.top = (r.bottom + 6) + 'px'; }
       const a = abaAtual();
       document.getElementById('menuMaisFerr').classList.toggle('ativo', a === 'ferramentas');
+      document.getElementById('menuMaisTat').classList.toggle('ativo', a === 'tatica');
       document.getElementById('menuMaisDef').classList.toggle('ativo', a === 'definicoes');
       document.getElementById('menuMaisArq').classList.toggle('ativo', a === 'arquivo');
       atualizarMenuArquivo();
@@ -14511,7 +15726,7 @@
       atualizarAvisoCPCJ();
       const bEst = document.getElementById('btnEstatutoForm');
       if (bEst) {
-        const semCrime = eAcidenteTrabalho(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'));
+        const semCrime = eTituloSemEstatuto(lerSeletorOuManual('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'manWrapTituloOco'));
         const outrosVit = grupoOcorrenciaAtual && registos.some(x => x.grupoOcorrenciaId === grupoOcorrenciaAtual && podeTerEstatuto(x));
         const atualEst = tipoIntervenienteAtual === 'pessoa' && QUALIDADES_ESTATUTO.includes(document.getElementById('qualidade').value);
         bEst.style.display = !semCrime && (atualEst || outrosVit) ? '' : 'none';
@@ -18928,6 +20143,15 @@
     function normTxtAct(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
     // Só "Acidente de Trabalho" (ou um título que seja só "Acidente"). Acidente de viação nunca conta para a ACT.
     function eAcidenteTrabalho(t) { const n = normTxtAct(t); return n.includes('acidente de trabalho') || n === 'acidente'; }
+    // Títulos que não são crime: não há estatuto de vítima (nem comprovativo)
+    const TITULOS_SEM_ESTATUTO = ['abertura de porta', 'abertura de porta com socorro', 'acidente de viacao', 'transito', 'alarme', 'incendio', 'mordedura de canideo',
+      'contraordenacao', 'desentendimentos', 'desentendimentos familiares', 'discussao', 'ruido de vizinhanca', 'ruido de obras', 'conducao ao hospital / morgue',
+      'suicidio', 'tentativa de suicidio', 'termo de entrega de menor', 'participacao circunstancial dos factos', 'conducao sem habilitacao legal', 'conducao sob o estado de embriaguez'];
+    function eTituloSemEstatuto(t) {
+      if (eAcidenteTrabalho(t)) return true;
+      const n = normTxtAct(t);
+      return TITULOS_SEM_ESTATUTO.includes(n) || n.startsWith('abertura de porta');
+    }
     function elegivelAct(x) {
       // Título de acidente de trabalho + Vítima ou Lesado/Ofendido
       return !!x && (x.tipoInterveniente || 'pessoa') === 'pessoa' && x.tipoRegisto !== 'profissional' && QUALIDADES_ACT.includes(x.qualidade) && eAcidenteTrabalho(x.tituloOcorrencia);
@@ -20215,11 +21439,15 @@
       ] });
     }
     function podeTerEstatuto(r) {
-      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade) && !eAcidenteTrabalho(r.tituloOcorrencia);
+      return !!r && r.tipoRegisto !== 'profissional' && (r.tipoInterveniente || 'pessoa') === 'pessoa' && QUALIDADES_ESTATUTO.includes(r.qualidade) && !eTituloSemEstatuto(r.tituloOcorrencia);
     }
     function avisarNaoPodeEstatuto(r, tipo) {
       if (r && QUALIDADES_ESTATUTO.includes(r.qualidade) && eAcidenteTrabalho(r.tituloOcorrencia)) {
         mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', ['Num Acidente de Trabalho não há crime, por isso não há estatuto de vítima (nem comprovativo).', 'Para o acidente de trabalho existe a Comunicação ACT.'], { tipo: 'erro' });
+        return;
+      }
+      if (r && QUALIDADES_ESTATUTO.includes(r.qualidade) && eTituloSemEstatuto(r.tituloOcorrencia)) {
+        mostrarAvisoCentral('⛔', 'Sem estatuto de vítima', [`Em «${r.tituloOcorrencia}» não há crime, por isso não há estatuto de vítima (nem comprovativo).`, 'O estatuto de vítima só se faz em ocorrências de crime.'], { tipo: 'erro' });
         return;
       }
       mostrarAvisoCentral('⛔', tipo === 'comprovativo' || (estAtual && estAtual.tipo === 'comprovativo' && document.getElementById('modalEstatuto').classList.contains('open')) ? 'Sem comprovativo do estatuto' : 'Sem estatuto de vítima', [`${(r && r.nome) || 'Esta pessoa'} está como ${(r && r.qualidade) || 'sem qualidade'}.`, 'Só quem está como Vítima ou Lesado/Ofendido pode ter estatuto de vítima (e comprovativo).'], { tipo: 'erro' });
@@ -20263,7 +21491,7 @@
     function fecharEscolhaEstOc() { document.getElementById('modalEstOc').classList.remove('open'); }
     async function estatutoDaPessoaDoFormulario(d) {
       if (!d) { try { d = recolherDados(); } catch (e) { console.warn(e); d = {}; } }
-      if ((d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) || eAcidenteTrabalho(d.tituloOcorrencia)) { avisarNaoPodeEstatuto(d); return; }
+      if ((d.qualidade && !QUALIDADES_ESTATUTO.includes(d.qualidade)) || eTituloSemEstatuto(d.tituloOcorrencia)) { avisarNaoPodeEstatuto(d); return; }
       const ja = idEmEdicao ? estatutoExistente('estatuto', idEmEdicao) : estatutoExistente('estatuto', null, d.nome, d.numDoc);
       if (ja) { avisarJaTemEstatuto(ja, 'registo'); return; }
       estVoltarPara = 'registo';
@@ -24031,6 +25259,18 @@
       avaliarCoresProfissionais();
     }
 
+    // O botão principal muda de texto quando se está a editar um profissional já guardado
+    (function () {
+      const banner = document.getElementById('bannerEdicaoProf');
+      const btn = document.getElementById('btnGravarProf');
+      if (!banner || !btn) return;
+      const atualizar = () => {
+        btn.textContent = banner.classList.contains('active') ? 'Guardar alterações do profissional' : 'Gravar Profissional';
+      };
+      new MutationObserver(atualizar).observe(banner, { attributes: true, attributeFilter: ['class'] });
+      atualizar();
+    })();
+
     function cancelarEdicaoProf() {
       profIdEmEdicao = null;
       profDataISOEmEdicao = null;
@@ -26455,6 +27695,7 @@
     }
 
     function renderizarDefinicoes() {
+      try { tatPreencherEmergDef(); } catch (_) {}
       renderizarCfgForms();
       const selNovo = document.getElementById('novoCampoLocal');
       if (selNovo) { const v = selNovo.value; selNovo.innerHTML = opcoesLocalExtra(v); }
@@ -28790,7 +30031,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 273;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 284;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -30386,6 +31627,7 @@
       }
       const atl = (ic, fundo, txt, acao) => `<button type="button" onclick="${acao}"><span class="qd" style="background:${fundo}">${ic}</span>${txt}</button>`;
       html += `<div class="ini-ics">${atl('📋', '#ccfbf1', 'Fichas', "abrirAbaComMemoria('fichas')")}${atl('📝', '#fef3c7', 'Apontar', 'novaNota()')}${atl('📷', '#dcfce7', 'Fotos', 'novaFolha()')}${atl('📥', '#e0e7ff', 'Receber', 'abrirReceberColega()')}${atl('📞', '#fce7f3', 'Contactos', 'abrirContactos()')}</div>`;
+      html += `<button type="button" class="ini-tat" onclick="abrirAbaComMemoria('tatica')"><span class="ic">🎯</span><span><b>Área Tática</b><small>Bússola · Coordenadas · Lanterna · Relógio · Soletrador</small></span><span class="vai">›</span></button>`;
       if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por completar e os últimos registos.</div>'; return; }
       // Últimos registos (2)
       const ult = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional').slice().sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 2);

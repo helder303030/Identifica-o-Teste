@@ -1,0 +1,37 @@
+# SIP — regras do projeto
+
+## O projeto
+- App **SIP** (Sistema de Identificação Profissional): PWA num ficheiro único `index.html`, com `sw.js` e Firebase (projeto `sip-registos`).
+- Os utilizadores são polícias. Escrever sempre **"utilizador(es)"**, nunca "colega(s)".
+- Falar com o dono do projeto em **português de Portugal**, em linguagem simples (não é técnico).
+- Todos os textos da app em **português de Portugal**, nunca do Brasil (ex.: «Repor» e não «Zerar», «ecrã» e não «tela», «telemóvel» e não «celular», «guardar» e não «salvar»).
+
+## Como trabalhar
+- **Ao começar cada sessão, ler o `PENDENTES.md`** (caderno de ideias e notas). Sempre que se discutir uma ideia que fique para depois, acrescentá-la lá; quando ficar feita, passá-la para "Feito" com a versão.
+- Quando o dono fizer uma **pergunta** ou uma **sugestão**: dar opinião e **não alterar o código sem ordem** ("discutimos antes de alterar").
+- **Plano curto antes de pedidos médios ou grandes** (funcionalidade nova, várias mudanças juntas, mexer no aspeto de uma página): apresentar primeiro um plano de 5 a 10 linhas (o que vai mudar, onde fica, o que não muda) e só começar depois do "sim" do dono. Pedidos **pequenos e claros** (um texto, uma cor, um tamanho): fazer logo. Na dúvida sobre o tamanho, perguntar. Se o dono escrever **"faz já"**, saltar o plano.
+- Trabalhar e publicar só no ramo de testes `claude/index-code-changes-k8cjg3` (publica sozinho na app de testes). A app oficial (`main`) só muda quando o dono fizer o merge. **Não criar pull requests** sem ele pedir.
+- Em **cada atualização**:
+  - aumentar `ATUALIZACAO_APP` (index.html) e `sip-cache-vNN` (sw.js), sempre com o mesmo número;
+  - acrescentar uma linha no `GUIA_NOTAS.md` (a seguir à da versão anterior);
+  - atualizar a Ajuda (FAQ dentro do index.html) quando houver novidades;
+  - correr os testes (ver `testes/README.md`): pelo menos `node testes/classico.js`, `node testes/erros.js` e `node testes/fichas.js`.
+- Não deixar ficheiros soltos no projeto (prints, rascunhos de testes); os prints dos testes ficam em `testes/saida/`.
+- Manter sempre as funções que já existem (não tirar nada sem o dono pedir).
+
+## Aspeto da app
+- O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"). Confirmar com `node testes/classico.js`.
+- Mudanças de **funcionamento** valem para os dois aspetos; mudanças só de **apresentação** são só para o aspeto Novo (`html.aspeto-novo`, classe `so-novo`).
+- Por defeito a app fica no aspeto **Novo** (regra do administrador `so_novo`; muda-se no Painel de Administração).
+- Os formulários oficiais mantêm o formato oficial.
+
+## Segurança e privacidade
+- Nunca pedir nem mexer na chave do Firebase (conta de serviço).
+- Nunca pedir chaves ou palavras-passe no chat e nunca as escrever no código.
+- Prints, exemplos e testes sempre com **dados inventados**.
+- Não mexer nos fluxos do SICAE / Racius.
+- Mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`.
+
+## Outros
+- Não gastar dinheiro: usar só serviços gratuitos.
+- A app ainda não tem utilizadores: não é preciso migrar dados antigos.

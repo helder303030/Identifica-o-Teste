@@ -1,0 +1,18 @@
+# Testes automáticos da SIP
+
+Correm no browser Chromium com Playwright, sem servidor nem Firebase: a app é lida diretamente do disco e os dados são inventados.
+Os prints ficam em `testes/saida/` (não vai para o GitHub nem para o Firebase).
+
+Correr a partir da pasta do projeto:
+
+| Comando | O que verifica |
+|---|---|
+| `node testes/classico.js` | O aspeto **Clássico** está igual ao da v215 (Definições e Registo). Tem de dizer `CLASSICO IGUAL À v215`. |
+| `node testes/erros.js` | Abre todos os separadores nos dois aspetos e confirma que não há erros. |
+| `node testes/fichas.js` | Preenche e gera as fichas (RVD, LTE, ACT, Estatuto…). Tem de acabar em `ERROS: nenhum`. |
+| `node testes/inicio.js [data-hora] [grupo] [cor] [tag]` | Página Início (aspeto Novo): caixa do turno, Para completar, cores, escala, contactos e envio da escala. Ex.: `node testes/inicio.js 2026-12-07T22:30:00 1 azul a` |
+| `node testes/tempo.js` | Aspeto por defeito (Só Novo) e janela do tempo (com respostas do Open-Meteo simuladas). |
+| `node testes/apagar-fichas.js [novo\|classico]` | Botão 🗑️ nas listas do separador Fichas. |
+| `node testes/tatica.js` | Área Tática nos dois aspetos: menu Mais, atalho do Início, bússola, lanterna, relógio/cronómetro e soletrador. Tem de acabar em `TATICA: sem erros`. |
+
+Depois de cada atualização correr pelo menos `classico.js`, `erros.js` e `fichas.js`.

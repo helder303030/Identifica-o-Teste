@@ -1,30 +1,64 @@
-# O que falta fazer na SIP
+# Caderno de ideias e notas da SIP
 
-Lista combinada com o dono da app. Atualizar sempre que um ponto ficar feito.
+Ideias, pedidos e notas combinados com o dono da app, para não se perderem entre conversas.
+**Cada sessão nova lê este ficheiro ao começar.** Quando se discute uma ideia que fica para depois, acrescenta-se aqui;
+quando fica feita, passa para "Feito" (com a versão).
 
-## À espera de material do dono da app
-1. **Assistente da "Descrição dos factos"** — sugestões de texto conforme o título da ocorrência, mais o texto dos profissionais com o total. Faltam os textos de exemplo por título.
-2. **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
+## Como começar uma conversa nova
+1. Abrir o Claude Code (claude.ai/code ou a app) e carregar em **nova sessão**.
+2. Escolher o repositório **helder303030/Identifica-o-Teste**.
+3. Se pedir um ambiente, escolher o mesmo de sempre.
+4. Primeira mensagem, por exemplo:
+   > "Lê o CLAUDE.md e o PENDENTES.md. Trabalha no ramo `claude/index-code-changes-k8cjg3`. Hoje quero: …"
 
-## Pode ser feito já
-3. **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
-4. **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md` (atualizar a cada versão).
-5. **Tornar o repositório privado** — GitHub → Settings → Change visibility → Make private (feito pelo dono).
+   (Dizer o ramo é importante: uma sessão nova costuma criar outro ramo e aí as mudanças não aparecem na app de testes.)
+- Para guardar uma ideia para depois: dizer **"guarda no PENDENTES"**.
+- Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
-## Mais técnico, para mais tarde
-6. Dividir o código em ficheiros mais pequenos.
-7. Testes automáticos.
+## Combinado (por fazer)
+- **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
+- **Escala "Personalizada"** — tipo de escala à medida (ciclo e horários escolhidos pelo utilizador), além de 8 h, 12 h e segunda a sexta. Ficou como opcional.
+- **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
+- **Notas longas que abrem e fecham** (expandir / recolher).
+- **Ícones de linha no aspeto Novo** (em vez de emojis, onde fizer sentido).
+- **Revisão dos Termos e avisos legais e do Guia de utilização** (lembrar: mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
+- **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
+- **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
+- **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
-## A confirmar pelo dono da app
+## Ideias para discutir
+- **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
+- **Dica do dia** no Início.
+- **Novidades da app** no Início (o que mudou na última versão).
+- **Alertas do Arquivo** no Início (ex.: documentos recentes ou por tratar).
+
+## À espera de material do dono
+- **Assistente da "Descrição dos factos"** — sugestões de texto conforme o título da ocorrência, mais o texto dos profissionais com o total. Faltam os textos de exemplo por título.
+- **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
+
+## A confirmar pelo dono
 - **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
-## Aspeto Clássico / Novo (ponto de regresso)
-- **v215 (commit 7d24cd1)** é a última versão ANTES de começar o aspeto novo. É o "como estava".
-- O aspeto novo é uma camada opcional (Definições → Aspeto: Clássico / Novo). Com Clássico a app tem de ficar exatamente igual à v215 — não mexer no Clássico.
-- Se o dono pedir "volta a ter tudo como estava" / "tira o aspeto novo": retirar a camada do aspeto novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
+## Mais técnico, para mais tarde
+- Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
 
-## Regras a lembrar
-- Modelos e capturas de ecrã sempre em branco ou com dados inventados.
-- Na app escrever sempre "utilizador(es)", nunca "colega(s)" (exceto textos dos formulários oficiais).
-- Fichas novas (ex.: CPCJ): cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver e ✏️ Editar, e entra em "Como fazer para sair já preenchida".
-- Cada atualização aumenta ATUALIZACAO_APP (index.html) e sip-cache (sw.js) para o mesmo número.
+## Notas importantes
+- **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215 (`node testes/classico.js`). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
+- **Fichas novas (ex.: CPCJ)**: cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver, ✏️ Editar e 🗑️ Apagar, e entra em "Como fazer para sair já preenchida".
+- A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
+
+## Feito
+- Área Tática: Datum 73 e Datum Lisboa, converter coordenadas escritas com rumo e distância, diagnóstico do GPS sem posição — v283.
+- Soletrador: voz do telemóvel melhorada por defeito e vozes das duas línguas em cada alfabeto — v284.
+- Área Tática (2.ª entrega): coordenadas em 7 formatos sem Internet, SMS de socorro, Ligar 112, SOS luz e som, contacto de emergência — v282.
+- Soletrador com voz masculina gravada (inglês e português) — v280 / v281.
+- Área Tática (1.ª entrega): bússola, lanterna com SOS, relógio / cronómetro / contagem decrescente, soletrador internacional e português — v278.
+- Estatuto de vítima só em títulos de crime — v277.
+- Botão «Guardar alterações do profissional» ao editar — v276.
+- Testes automáticos (pasta `testes/`) e regras do projeto em `CLAUDE.md` — v275.
+- 🗑️ Apagar em todas as listas do separador Fichas — v274.
+- Número da atualização escondido aos utilizadores, com opção no Painel — v272 / v273.
+- Aspeto Novo por defeito, ícone e previsão do tempo — v271.
+- Início novo (caixa do turno, Para completar, atalhos), escala e turnos, contactos dos grupos e envio da escala, cores da app / cabeçalho / fundo — v268 a v270.
+- Arquivo com caixas, caixa "Modelos, formulários e notificações", topo destacado — v263 a v267.
+- Histórico novo (barras azul / verde, linha do tempo, filtros) — v265.

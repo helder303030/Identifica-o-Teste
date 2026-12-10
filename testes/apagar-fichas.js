@@ -1,0 +1,17 @@
+const { chromium, devices } = require('playwright');
+(async () => { const asp = process.argv[2] || 'novo'; const b = await chromium.launch(); const p = await (await b.newContext({ ...devices['Pixel 5'], serviceWorkers:'block' })).newPage();
+ const erros=[]; p.on('pageerror', e => erros.push(e.message)); await require('./sessao.js')(p);
+ await p.addInitScript(a => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_aspeto', a); }, asp);
+ await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1000);
+ const o = await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); fecharAvisoCentral();
+  const dorme = ms => new Promise(r => setTimeout(r, ms)); const h = obterDataHojeISO(); const o = {};
+  registos.unshift({ id: 11, tipoRegisto: 'civil', tipoInterveniente: 'pessoa', nome: 'ANA EXEMPLO', qualidade: 'Vítima', tituloOcorrencia: 'Violência Doméstica', dataISO: h, dataPT: formatarDataPT(h), horaPT: '10:00', contactos: [], rvdR: { atualizado: new Date().toISOString() }, act: { atualizado: new Date().toISOString() }, lte: [{ x: 1 }] }); persistirRegistos();
+  await carregarEstatutos(); estatutos.push({ id: 'e1', tipo: 'estatuto', v: { nome: 'RUI INVENTADO' }, criadoEm: Date.now() }); await gravarEstatutos();
+  await carregarFolhas(); folhas.push({ id: 'f1', nuipc: '1/26.0', fotos: [], criadoEm: Date.now() }); await gravarFolhas();
+  abrirAba('fichas'); await dorme(200);
+  const um = async t => { await abrirFichaTipo(t); await dorme(100); const n0 = fichasItensAtuais.length, temBtn = !!document.querySelector('#fxLista .fx-apagar'); document.querySelector('#fxLista .fx-apagar').click(); await dorme(100); const tx = document.getElementById('confirmarTexto').textContent; executarConfirmacao(); await dorme(500); return [t, n0, temBtn, fichasItensAtuais.length, tx.slice(0, 70)].join(' | '); };
+  for (const t of ['rvd', 'act', 'lte', 'estatuto', 'folha']) o[t] = await um(t);
+  await gravarItemRasc({ id: 'rX', tipo: 'ficha', quando: Date.now(), form: { tipo: 'rvd', quem: 'MARTA EXEMPLO' } }); o.rasc = await um('rvd');
+  o.reg = JSON.stringify(Object.keys(registos.find(r => r.id === 11)).filter(k => /rvd|act|lte/.test(k))) + ' existe=' + !!registos.find(r => r.id === 11);
+  return o; });
+ console.log(o, erros); await b.close(); })();
