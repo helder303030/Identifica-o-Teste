@@ -14,5 +14,6 @@ Correr a partir da pasta do projeto:
 | `node testes/tempo.js` | Aspeto por defeito (Só Novo) e janela do tempo (com respostas do Open-Meteo simuladas). |
 | `node testes/apagar-fichas.js [novo\|classico]` | Botão 🗑️ nas listas do separador Fichas. |
 | `node testes/tatica.js` | Área Tática nos dois aspetos: menu Mais, atalho do Início, bússola, lanterna, relógio/cronómetro e soletrador. Tem de acabar em `TATICA: sem erros`. |
+| `node testes/patrulha.js` | Patrulha e rota (Área Tática): percurso com GPS simulado, distância, pontos com morada, pausas de 10 min ou mais, terminar, apagar, mapa no Início e opção nas Definições. Tem de acabar em `PATRULHA: sem erros`. |
 
 Depois de cada atualização correr pelo menos `classico.js`, `erros.js` e `fichas.js`.

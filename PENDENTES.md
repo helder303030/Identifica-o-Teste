@@ -16,6 +16,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
+- **Patrulha e rota — 2.ª fase**: "a que horas passei aqui?" (tocar numa rua do mapa), simular rota pela ordem das horas (1×, 5×, 20×), patrulhas anteriores guardadas numa lista (B), locais fixos que aparecem em todas as patrulhas com "passou por 4 de 6" (E), partilhar o resumo da patrulha por mensagem / PDF (C).
+- **Patrulha e rota — a pensar**: proteger a rota com o cofre (hoje fica no telemóvel sem cifra, como as definições).
 - **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
 - **Escala "Personalizada"** — tipo de escala à medida (ciclo e horários escolhidos pelo utilizador), além de 8 h, 12 h e segunda a sexta. Ficou como opcional.
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
@@ -48,6 +50,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Patrulha e rota (1.ª fase): percurso em tempo real no mapa, distância, tempo, pausar / terminar / apagar, marcar pontos com tipo, nota e morada, pausas de 10 min ou mais registadas, mapa no Início com opção nas Definições — v285.
 - Área Tática: Datum 73 e Datum Lisboa, converter coordenadas escritas com rumo e distância, diagnóstico do GPS sem posição — v283.
 - Soletrador: voz do telemóvel melhorada por defeito e vozes das duas línguas em cada alfabeto — v284.
 - Área Tática (2.ª entrega): coordenadas em 7 formatos sem Internet, SMS de socorro, Ligar 112, SOS luz e som, contacto de emergência — v282.
