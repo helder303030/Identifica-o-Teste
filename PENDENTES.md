@@ -56,6 +56,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Ajuda e guia do administrador em dia: cores e cabeçalho por conta, onde ficam os dados, libertar telemóvel, separadores do Painel, telemóvel perdido, sugestões e boletim — v312.
 - Teste do relatório (`testes/relatorio.js`) deixou de depender da hora real: confirma que a app recusa horas sobrepostas e testa o resto a uma hora livre (só o teste; a app não mudou) — depois da v311.
 - Registos de cada conta no mesmo telemóvel: cada conta vê só os seus (registos, notas, fichas, patrulhas, relatórios, Arquivo), ninguém tem de apagar os do outro, «Guardar à parte» para telemóveis antigos, falha dos registos sem cifra fechada — v311.
 - Dados já guardados num telemóvel ficam da conta que lá aceitou os termos (ou ativou a proteção), e não de quem entra a seguir — v310.
