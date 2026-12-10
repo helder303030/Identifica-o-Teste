@@ -4,6 +4,17 @@ Ideias, pedidos e notas combinados com o dono da app, para não se perderem entr
 **Cada sessão nova lê este ficheiro ao começar.** Quando se discute uma ideia que fica para depois, acrescenta-se aqui;
 quando fica feita, passa para "Feito" (com a versão).
 
+## Como começar uma conversa nova
+1. Abrir o Claude Code (claude.ai/code ou a app) e carregar em **nova sessão**.
+2. Escolher o repositório **helder303030/Identifica-o-Teste**.
+3. Se pedir um ambiente, escolher o mesmo de sempre.
+4. Primeira mensagem, por exemplo:
+   > "Lê o CLAUDE.md e o PENDENTES.md. Trabalha no ramo `claude/index-code-changes-k8cjg3`. Hoje quero: …"
+
+   (Dizer o ramo é importante: uma sessão nova costuma criar outro ramo e aí as mudanças não aparecem na app de testes.)
+- Para guardar uma ideia para depois: dizer **"guarda no PENDENTES"**.
+- Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
+
 ## Combinado (por fazer)
 - **Escala "Personalizada"** — tipo de escala à medida (ciclo e horários escolhidos pelo utilizador), além de 8 h, 12 h e segunda a sexta. Ficou como opcional.
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
