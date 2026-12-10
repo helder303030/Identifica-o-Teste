@@ -87,6 +87,17 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await ctx.setGeolocation({ latitude: 38.7155, longitude: -9.1364, accuracy: 8 }); await p.waitForTimeout(600);
   ok(await p.evaluate(() => patUltimoPonto()[0] === 38.7155), 'deixou de gravar com a ferramenta fechada');
 
+  // Intervalo sem gravação: 5 min sem posições e ~330 m mais à frente → tracejado, troço novo, fora da distância
+  const antesFalha = await p.evaluate(() => { const s = pat.segs[pat.segs.length - 1]; s[s.length - 1][2] -= 5 * 60000; return { d: patDistancia(), n: pat.segs.length }; });
+  await ctx.setGeolocation({ latitude: 38.7185, longitude: -9.1364, accuracy: 8 }); await p.waitForTimeout(600);
+  const depoisFalha = await p.evaluate(() => ({ d: patDistancia(), n: pat.segs.length, f: patFalhas().length }));
+  ok(depoisFalha.f === 1 && depoisFalha.n === antesFalha.n + 1, 'intervalo sem gravação não registado: ' + JSON.stringify(depoisFalha));
+  ok(Math.abs(depoisFalha.d - antesFalha.d) < 1, 'o salto contou para a distância');
+  await p.evaluate(() => { patSaidaEm = Date.now() - 12 * 60000; patAoVoltar(Date.now()); }); await p.waitForTimeout(200);
+  ok(/Esteve 12 min fora da SIP/.test(await p.textContent('#toast')), 'aviso ao voltar: ' + await p.textContent('#toast'));
+  await ctx.setGeolocation({ latitude: 38.7195, longitude: -9.1364, accuracy: 8 }); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => patFalhas().length === 1), 'um passo normal criou outro intervalo');
+
   // Início: mapa da patrulha
   await p.evaluate(() => abrirAba('inicio')); await p.waitForTimeout(1500);
   ok(await p.locator('#iniPatMapa.leaflet-container').count() === 1, 'mapa não aparece no Início');
@@ -150,6 +161,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await p.evaluate((i) => patVerAnterior(i), primeira); await p.waitForTimeout(1200);
   ok(await p.locator('#patMapaVer.leaflet-container').count() === 1, 'mapa da patrulha anterior não abriu');
   await p.screenshot({ path: path.join(SAIDA, 'patrulha_ver.png') });
+  ok(/sem gravação/i.test(await p.textContent('#patVista')), 'a patrulha anterior não mostra os períodos sem gravação');
+  ok(await p.locator('#patMapaVer path[stroke-dasharray]').count() >= 1, 'falta o tracejado no mapa');
   const gpx = await p.evaluate((i) => patGpx(patArq.find(x => x.inicio === i)), primeira);
   ok(gpx.includes('<trkseg>') && gpx.includes('Viatura') && gpx.includes('Rua Inventada'), 'GPX incompleto');
   for (const [fn, ext] of [['patExportarPdf', 'pdf'], ['patExportarGpx', 'gpx']]) {
