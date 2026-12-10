@@ -4123,7 +4123,7 @@
     </div>
 
     <div class="grid-2" style="gap:10px;">
-      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravarProfissional(false)">
+      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" id="btnGravarProf" onclick="tentarGravarProfissional(false)">
         Gravar Profissional
       </button>
       <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="tentarGravarProfissional(true)">
@@ -24053,6 +24053,18 @@
       avaliarCoresProfissionais();
     }
 
+    // O botão principal muda de texto quando se está a editar um profissional já guardado
+    (function () {
+      const banner = document.getElementById('bannerEdicaoProf');
+      const btn = document.getElementById('btnGravarProf');
+      if (!banner || !btn) return;
+      const atualizar = () => {
+        btn.textContent = banner.classList.contains('active') ? 'Guardar alterações do profissional' : 'Gravar Profissional';
+      };
+      new MutationObserver(atualizar).observe(banner, { attributes: true, attributeFilter: ['class'] });
+      atualizar();
+    })();
+
     function cancelarEdicaoProf() {
       profIdEmEdicao = null;
       profDataISOEmEdicao = null;
@@ -28812,7 +28824,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 275;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 276;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
