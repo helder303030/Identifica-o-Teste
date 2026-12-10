@@ -4,6 +4,7 @@
 - App **SIP** (Sistema de Identificação Profissional): PWA num ficheiro único `index.html`, com `sw.js` e Firebase (projeto `sip-registos`).
 - Os utilizadores são polícias. Escrever sempre **"utilizador(es)"**, nunca "colega(s)".
 - Falar com o dono do projeto em **português de Portugal**, em linguagem simples (não é técnico).
+- Todos os textos da app em **português de Portugal**, nunca do Brasil (ex.: «Repor» e não «Zerar», «ecrã» e não «tela», «telemóvel» e não «celular», «guardar» e não «salvar»).
 
 ## Como trabalhar
 - **Ao começar cada sessão, ler o `PENDENTES.md`** (caderno de ideias e notas). Sempre que se discutir uma ideia que fique para depois, acrescentá-la lá; quando ficar feita, passá-la para "Feito" com a versão.

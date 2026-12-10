@@ -11072,13 +11072,13 @@
         <div class="tat-zulu"><span>Zulu (UTC) <b id="relZulu">--:--Z</b></span><span>DTG <b id="relDtg">—</b></span></div>
         <div class="tat-sec"><h4>Cronómetro</h4>
           <div class="tat-crono" id="croTempo">00:00,0</div>
-          <div class="tat-bts"><button type="button" class="tat-bt verde" id="croIniciar" onclick="croAlternar()">▶️ Iniciar</button><button type="button" class="tat-bt" id="croVolta" onclick="croVolta()">🏁 Volta</button><button type="button" class="tat-bt" onclick="croZerar()">↺ Zerar</button></div>
+          <div class="tat-bts"><button type="button" class="tat-bt verde" id="croIniciar" onclick="croAlternar()">▶️ Iniciar</button><button type="button" class="tat-bt" id="croVolta" onclick="croVolta()">🏁 Volta</button><button type="button" class="tat-bt" onclick="croRepor()">↺ Repor</button></div>
           <div class="tat-voltas" id="croVoltas"></div>
         </div>
         <div class="tat-sec"><h4>Contagem decrescente</h4>
           <div class="tat-crono" id="conTempo">00:00</div>
           <div class="tat-bts"><button type="button" class="tat-bt" onclick="conSomar(30)">+30 s</button><button type="button" class="tat-bt" onclick="conSomar(60)">+1 min</button><button type="button" class="tat-bt" onclick="conSomar(300)">+5 min</button><button type="button" class="tat-bt" onclick="conSomar(600)">+10 min</button></div>
-          <div class="tat-bts"><button type="button" class="tat-bt verde" id="conIniciar" onclick="conAlternar()">▶️ Iniciar</button><button type="button" class="tat-bt" onclick="conZerar()">↺ Zerar</button></div>
+          <div class="tat-bts"><button type="button" class="tat-bt verde" id="conIniciar" onclick="conAlternar()">▶️ Iniciar</button><button type="button" class="tat-bt" onclick="conRepor()">↺ Repor</button></div>
           <div class="tat-nota">No fim, o telemóvel apita e vibra (se o som estiver ligado).</div>
         </div>`;
     }
@@ -11116,7 +11116,7 @@
       tatCrono.voltas.unshift({ total, volta: total - ant });
       croDesenharVoltas();
     }
-    function croZerar() { tatCrono.inicio = 0; tatCrono.acum = 0; tatCrono.corre = false; tatCrono.voltas = []; croDesenhar(); croDesenharVoltas(); }
+    function croRepor() { tatCrono.inicio = 0; tatCrono.acum = 0; tatCrono.corre = false; tatCrono.voltas = []; croDesenhar(); croDesenharVoltas(); }
     function croDesenharVoltas() {
       const el = document.getElementById('croVoltas'); if (!el) return;
       const n = tatCrono.voltas.length;
@@ -11149,7 +11149,7 @@
       }
       conDesenhar();
     }
-    function conZerar() { clearTimeout(tatCont.timer); tatCont.corre = false; tatCont.resta = 0; tatCont.tocou = false; conDesenhar(); }
+    function conRepor() { clearTimeout(tatCont.timer); tatCont.corre = false; tatCont.resta = 0; tatCont.tocou = false; conDesenhar(); }
     function conFim() {
       tatCont.corre = false; tatCont.resta = 0; tatCont.tocou = true;
       conDesenhar();
@@ -29388,7 +29388,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 278;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 279;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

@@ -65,10 +65,10 @@ const SAIDA = path.join(__dirname, 'saida');
     ok(/^00:01,\d$/.test(await p.textContent('#croTempo')), 'cronómetro mostra ' + await p.textContent('#croTempo'));
     await p.evaluate(() => { conSomar(60); conSomar(30); }); await p.waitForTimeout(150);
     ok((await p.textContent('#conTempo')) === '01:30', 'contagem mostra ' + await p.textContent('#conTempo'));
-    await p.evaluate(() => { conZerar(); conSomar(1); conAlternar(); }); await p.waitForTimeout(1400);
+    await p.evaluate(() => { conRepor(); conSomar(1); conAlternar(); }); await p.waitForTimeout(1400);
     ok(await p.evaluate(() => tatCont.tocou && document.getElementById('conTempo').classList.contains('fim')), 'contagem não terminou');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_relogio.png`) });
-    await p.evaluate(() => { croZerar(); conZerar(); fecharFerrTatica(); });
+    await p.evaluate(() => { croRepor(); conRepor(); fecharFerrTatica(); });
 
     // Soletrador nos dois alfabetos
     await p.evaluate(() => abrirFerrTatica('soletrador')); await p.waitForTimeout(150);
