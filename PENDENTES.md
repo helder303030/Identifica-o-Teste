@@ -45,7 +45,6 @@ quando fica feita, passa para "Feito" (com a versão).
 - **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
 ## Mais técnico, para mais tarde
-- `testes/relatorio.js` falha a certas horas (passo «policiamento em curso + nova ocorrência»: a janela de confirmação não aparece); já falhava na v304. Rever o teste (usa a hora atual).
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
 
 ## Notas importantes
@@ -54,6 +53,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Teste do relatório (`testes/relatorio.js`) deixou de depender da hora real: confirma que a app recusa horas sobrepostas e testa o resto a uma hora livre (só o teste; a app não mudou) — depois da v311.
+- Registos de cada conta no mesmo telemóvel: cada conta vê só os seus (registos, notas, fichas, patrulhas, relatórios, Arquivo), ninguém tem de apagar os do outro, «Guardar à parte» para telemóveis antigos, falha dos registos sem cifra fechada — v311.
 - Dados já guardados num telemóvel ficam da conta que lá aceitou os termos (ou ativou a proteção), e não de quem entra a seguir — v310.
 - Dados pessoais e personalização (cabeçalho, Dados profissionais, cores, escala, preferências…) de cada conta no telemóvel: outra conta no mesmo telemóvel começa vazia e cada um encontra os seus ao voltar — v309.
 - Cabeçalho mais baixo (100 px), ícone e sigla «SIP» mais pequenos — v308.
