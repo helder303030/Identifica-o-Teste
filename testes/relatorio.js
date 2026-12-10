@@ -113,6 +113,16 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => rel.ocorr.length === 2 && /Registado - NUIPC 1234\/26\.0 - NPP 45\/20\d\d$/.test(relTextoOcorrencia(rel.ocorr[1])) && /por acidente de viação/.test(relTextoOcorrencia(rel.ocorr[1]))), 'segunda ocorrência: ' + await p.evaluate(() => relTextoOcorrencia(rel.ocorr[1])));
   // Policiamento em curso + nova ocorrência: termina o policiamento à hora da ocorrência
+  // A hora real pode coincidir com as ocorrências de teste (18:45–19:50): primeiro confirma que a app recusa horas sobrepostas
+  const hoje = h => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
+  await p.clock.setFixedTime(hoje(19));
+  const nOc = await p.evaluate(() => rel.ocorr.length);
+  await p.evaluate(() => relNovaOcorrencia()); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => /Horas sobrepostas/.test(document.body.innerText)), 'às 19:00 (hora já ocupada) não avisou de horas sobrepostas');
+  ok(await p.evaluate(n => rel.ocorr.length === n, nOc), 'criou uma ocorrência numa hora já ocupada');
+  await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && x.textContent.trim() === 'Não'); if (b) b.click(); }); await p.waitForTimeout(200);
+  // Daqui para a frente o relógio parte das 22:00 (hora livre), seja qual for a hora real
+  await p.clock.setSystemTime(hoje(22));
   await p.evaluate(() => { rel.visib.push({ id: 'vt', ini: relArred5(escHm(((escMin(relHmAgora()) - 30) + 1440) % 1440)), fim: '', local: 'Jardim Inventado' }); relGuardar(); relMostrar('curso'); }); await p.waitForTimeout(200);
   ok(await p.locator('#relCorpo .rel-grande.laranja').count() === 1, 'falta o botão Terminar policiamento');
   await p.evaluate(() => relNovaOcorrencia()); await p.waitForTimeout(300);
