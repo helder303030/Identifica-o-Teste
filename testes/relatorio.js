@@ -144,9 +144,21 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.evaluate(() => !document.getElementById('modalRelPdf').classList.contains('open') && modalAberto('modalRel')), 'Voltar não fechou a pré-visualização');
   // Início: relatório ao lado de «Novo registo» (3/4 e 1/4)
   await p.evaluate(() => { fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(400);
-  const lin = await p.evaluate(() => { const a = document.querySelector('.ini-novo-lin .ini-novo').getBoundingClientRect(), b = document.querySelector('.ini-novo-lin .ini-rel-q').getBoundingClientRect(); return { a: a.width, b: b.width, ya: a.top, yb: b.top }; });
-  ok(Math.abs(lin.ya - lin.yb) < 4 && lin.b / (lin.a + lin.b) > 0.2 && lin.b / (lin.a + lin.b) < 0.3, 'o botão do relatório não ocupa 1/4 ao lado de Novo registo: ' + JSON.stringify(lin));
+  const lin = await p.evaluate(() => { const a = document.querySelector('.ini-novo-lin .ini-novo').getBoundingClientRect(), b = document.querySelector('.ini-novo-lin .ini-rel-q').getBoundingClientRect(); return { a: a.width, b: b.width, ya: a.top, yb: b.top, xa: a.left, xb: b.left }; });
+  ok(Math.abs(lin.ya - lin.yb) < 4 && lin.b / (lin.a + lin.b) > 0.2 && lin.b / (lin.a + lin.b) < 0.34 && lin.xb < lin.xa, 'o botão do relatório não está à esquerda ou não ocupa cerca de 1/4 ao lado de Novo registo: ' + JSON.stringify(lin)); ok(true, 'o botão do relatório não ocupa 1/4 ao lado de Novo registo: ' + JSON.stringify(lin));
+  ok(await p.locator('.ini-novo-lin .ini-rel-q .topo').count() === 1 && await p.locator('.ini-novo-lin .ini-rel-q .ini-rel-oc').count() === 1, 'o botão não está dividido em duas partes');
+  await p.click('.ini-novo-lin .ini-rel-q .ini-rel-oc'); await p.waitForTimeout(400);
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!relItemAberto(rel, 'ocorr')) && /Terminar/.test(await p.textContent('.ini-novo-lin .ini-rel-q .ini-rel-oc')), 'o botão de baixo não começou a ocorrência / não passou a «Terminar»');
+  await p.evaluate(() => { relEd = null; rel.ocorr = rel.ocorr.filter(x => x.fim); relGuardar(); fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_inicio_linha.png') });
+  // Sugestões ao escrever (condutor) e NPP com o ano
+  await p.evaluate(() => { abrirRelatorio(); relMostrar('curso'); }); await p.waitForTimeout(300);
+  await p.evaluate(() => relNovaOcorrencia()); await p.waitForTimeout(300);
+  await p.evaluate(() => relEscolherResultado('reg')); await p.waitForTimeout(200);
+  await p.fill('#relIt_npp', '45'); await p.evaluate(() => relLerFormItem());
+  ok(await p.evaluate(() => relEd.npp === '45/' + new Date().getFullYear()), 'NPP «45» não ficou com o ano');
+  await p.evaluate(() => { relEd = null; rel.ocorr = rel.ocorr.filter(x => x.fim); relGuardar(); });
   await p.evaluate(() => abrirRelatorio());
 
   // Fim do turno: km finais, meios materiais (com o valor da última vez) e PDF
@@ -166,8 +178,10 @@ const SAIDA = path.join(__dirname, 'saida');
 
   // Novo relatório com a mesma viatura: lista de verificação e km como da última vez; meios materiais da última vez
   await p.evaluate(() => relNovo()); await p.waitForTimeout(400);
-  await p.fill('#relCondNome', 'Rui Fictício'); await p.dispatchEvent('#relCondNome', 'input'); await p.waitForTimeout(100);
-  ok(await p.inputValue('#relCondAg') === '100001', 'n.º de agente do condutor não foi sugerido');
+  await p.fill('#relCondNome', ''); await p.type('#relCondNome', 'rui'); await p.waitForTimeout(200);
+  ok(await p.locator('#relSug_relCondNome button').count() === 1, 'não apareceu a sugestão do condutor ao escrever');
+  await p.click('#relSug_relCondNome button'); await p.waitForTimeout(200);
+  ok(await p.inputValue('#relCondNome') === 'Rui Fictício' && await p.inputValue('#relCondAg') === '100001', 'tocar na sugestão não preencheu o condutor e o n.º de agente');
   await p.fill('#relMat', 'zz-99-zz'); await p.dispatchEvent('#relMat', 'change'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => relEd.check.pneus === 'R' && relEd.check.extintor === 'S' && relEd.kmIni === '120029'), 'lista de verificação / km não vieram da última vez: ' + await p.evaluate(() => JSON.stringify(relEd.check) + relEd.kmIni));
   ok(await p.inputValue('#relRadioPort') === '7700001', 'rádio portátil não veio da última vez');

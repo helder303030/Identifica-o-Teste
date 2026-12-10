@@ -2542,6 +2542,9 @@
     .rel-g { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
     .rel-g .tx { flex: 1; min-width: 0; } .rel-g b { display: block; font-size: 0.9rem; } .rel-g small { display: block; font-size: 0.76rem; color: #64748b; }
     .rel-g button { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+    .rel-sug { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; } .rel-sug:empty { display: none; }
+    .rel-sug button { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid #93c5fd; background: #eff6ff; color: #1e3a8a; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 0.95rem; cursor: pointer; }
+    .rel-sug button small { color: #475569; font-size: 0.76rem; }
     .rel-andar { display: flex; align-items: center; gap: 4px; } .rel-andar span { font-weight: 800; }
     .rel-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 2px; }
     .rel-chips button { border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; color: #0f172a; }
@@ -2554,11 +2557,14 @@
     .ini-novo-lin { display: flex; gap: 8px; margin: 4px 0 12px; align-items: stretch; }
     .ini-novo-lin .ini-novo { flex: 3 1 0; width: auto; margin: 0; min-width: 0; padding: 20px 10px; }
     .ini-rel-q { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 18px; padding: 10px 4px; font: inherit; font-size: 0.82rem; font-weight: 800; line-height: 1.15; background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; cursor: pointer; box-shadow: 0 8px 20px rgba(15,118,110,0.28); }
-    .ini-rel-q .ic { font-size: 1.6rem; line-height: 1; } .ini-rel-q small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.92; }
-    .ini-rel-q.em { background: linear-gradient(135deg, #b45309, #f59e0b); box-shadow: 0 8px 20px rgba(180,83,9,0.3); }
-    .ini-rel-box { margin: -4px 0 10px; }
-    .ini-rel-oc { display: block; width: 100%; border: 0; border-radius: 14px; background: #1d4ed8; color: #fff; font: inherit; font-weight: 800; padding: 12px; cursor: pointer; }
-    .ini-rel-oc.fim { background: #dc2626; } .ini-rel-oc small { font-weight: 400; opacity: 0.9; }
+    .ini-rel-q .ic { font-size: 1.5rem; line-height: 1; } .ini-rel-q small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.92; }
+    .ini-rel-q.em { flex: 1.25 1 0; padding: 0; overflow: hidden; background: #b45309; align-items: stretch; justify-content: stretch; gap: 0; box-shadow: 0 8px 20px rgba(180,83,9,0.3); }
+    .ini-rel-q.em button { border: 0; font: inherit; color: #fff; cursor: pointer; text-align: center; line-height: 1.15; }
+    .ini-rel-q.em .topo { flex: 1; background: linear-gradient(135deg, #b45309, #f59e0b); font-size: 0.8rem; font-weight: 800; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ini-rel-q.em .topo .ic { font-size: 1.2rem; }
+    .ini-rel-oc { display: block; width: 100%; border: 0; background: #1d4ed8; color: #fff; font: inherit; font-weight: 800; font-size: 0.8rem; padding: 8px 2px; cursor: pointer; }
+    .ini-rel-q.em .ini-rel-oc { flex: 1; border-top: 2px solid rgba(255,255,255,0.7); }
+    .ini-rel-oc.fim { background: #dc2626; } .ini-rel-oc small { display: block; font-weight: 400; font-size: 0.68rem; opacity: 0.92; }
     .ini-tat { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #0f172a; color: #f8fafc; border: 0; border-radius: 16px; padding: 12px 14px; font: inherit; cursor: pointer; margin: 8px 0 4px; }
     .ini-tat .ic { font-size: 1.6rem; line-height: 1; }
     .ini-tat b { display: block; font-size: 0.98rem; } .ini-tat small { display: block; font-size: 0.76rem; color: #cbd5e1; margin-top: 1px; }
@@ -4913,7 +4919,7 @@
         </div>
         <div class="field">
           <label for="dpComando">Comando</label>
-          <input type="text" id="dpComando" autocomplete="off" placeholder="Ex: Comando Territorial de …" oninput="guardarDadosProf()" />
+          <input type="text" id="dpComando" autocomplete="off" placeholder="Ex: Metropolitano de Lisboa" oninput="guardarDadosProf()" />
         </div>
         <div class="field">
           <label for="dpDivisao">Destacamento / Divisão</label>
@@ -9384,7 +9390,7 @@
         { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
         { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. Lê com a <b>melhor voz do telemóvel</b> para a língua (português de Portugal ou inglês), mais grave e pausada e <b>uma palavra de cada vez</b>. Na lista <b>🎙️ Voz</b> pode escolher outra voz do telemóvel, <b>de qualquer das duas línguas</b> (por exemplo, uma voz portuguesa a ler o alfabeto internacional, ou uma voz inglesa a ler o português), ou a <b>voz masculina gravada na app</b> do alfabeto escolhido (funciona sem Internet; também é usada se o telemóvel não tiver nenhuma voz dessa língua). Um segundo toque em «Ler em voz alta» pára. As vozes dependem do telemóvel: nas definições de voz do sistema pode instalar outras, de preferência masculinas.' },
         { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>🎬 Simular percurso:</b> numa patrulha terminada ou anterior, o marcador parte do 🏁 e refaz o trajeto pela ordem das horas, com a hora a que passou em cada sítio; os pontos e as pausas aparecem quando lá chega, nas paragens o relógio salta para a frente; tem pausar, velocidade (10×, 60×, 300×) e uma barra para ir a qualquer momento. <b>🕒 A que horas passei aqui?</b> Toque numa rua do mapa e aparecem as horas a que passou lá. <b>📌 Locais fixos:</b> sítios que interessam em todas as patrulhas (escola, local com problemas…). Crie-os em «📌 Locais fixos» (onde está) ou tocando no mapa → «Guardar como local fixo». Aparecem sempre no mapa, a app avisa quando passa por eles e o resumo diz «passou por 4 de 6» com as horas. <b>📤 Partilhar resumo:</b> envia por mensagem (WhatsApp, SMS, e-mail…) um texto com horas, distância, pontos, pausas e locais fixos. <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>🌑 Modo bolso:</b> com a patrulha a gravar (botão na patrulha ou no Início, e a app pergunta ao iniciar) o ecrã fica preto e os toques ficam bloqueados, sem parar o GPS; para sair, carregue 2 segundos no ecrã ou use o botão voltar. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Noutra app (redes sociais, mensagens…) a SIP deixa de gravar; com o <b>ecrã dividido</b> (duas apps lado a lado) continua a gravar. <b>⚠️ Períodos sem gravação:</b> quando a SIP fica sem posição (outra app, ecrã bloqueado ou sem sinal), esse troço aparece <b>tracejado a cinzento</b> no mapa, não conta para a distância e fica listado no resumo e no PDF; ao voltar à SIP aparece um aviso. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' },
-        { p: 'Relatório de serviço (boletim do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço) ou em <b>🎯 Área Tática → 📋 Relatório de serviço</b>. Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (vêm da última vez) e as <b>deficiências</b> da viatura. O botão <b>📋 Relatório</b> fica ao lado de «Novo registo» no Início. <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação e os km vêm como da última vez. <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de»; o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim. O texto que sai no boletim é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Não pode ter horas em comum com as ocorrências</b>: a app não deixa gravar, explica porquê e pergunta se quer alterar o horário do policiamento. Se tocar em Nova ocorrência durante um policiamento, a app termina-o à hora da ocorrência. <b>📝 Outra situação</b> (sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no boletim a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha); aí pode rever os meios materiais e as deficiências. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
+        { p: 'Relatório de serviço (boletim do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço) ou em <b>🎯 Área Tática → 📋 Relatório de serviço</b>. Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (preenchidos igual ao último relatório) e as <b>deficiências</b> da viatura. O botão <b>📋 Relatório</b> fica à esquerda de «Novo registo» no Início; com o relatório em curso fica dividido: em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência». Ao escrever o nome ou a matrícula aparecem sugestões para tocar. No NPP, «45» ou «45/» passa a «45/ano atual». <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação e os km vêm como da última vez. <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de»; o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim. O texto que sai no boletim é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Não pode ter horas em comum com as ocorrências</b>: a app não deixa gravar, explica porquê e pergunta se quer alterar o horário do policiamento. Se tocar em Nova ocorrência durante um policiamento, a app termina-o à hora da ocorrência. <b>📝 Outra situação</b> (sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no boletim a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha); aí pode rever os meios materiais e as deficiências. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
@@ -31365,7 +31371,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 296;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 297;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32504,6 +32510,7 @@
       const x = relEd, v = id => { const e = document.getElementById(id); return e ? String(e.value || '') : null; };
       ['ini', 'fim', 'hora'].forEach(k => { const val = v('relIt_' + k); if (val !== null) x[k] = val ? relArred5(val) : ''; });
       ['origem', 'local', 'resumo', 'proc', 'nuipc', 'npp', 'fregu', 'texto', 'litros', 'km'].forEach(k => { const val = v('relIt_' + k); if (val !== null) x[k] = val.trim(); });
+      if (x.npp && /^\d+\/?$/.test(x.npp)) x.npp = x.npp.replace(/\/$/, '') + '/' + new Date().getFullYear();   // NPP «45» ou «45/» → «45/ano»
       const vm = v('relIt_motivo'); if (vm !== null) x.motivo = vm;   // sem cortar o espaço final: «por haver notícia de »
       const vn = v('relIt_num'); if (vn !== null) x.num = vn.trim();
       const va = v('relIt_andar'); if (va !== null) { x.andar = va.replace(/\D/g, '').slice(0, 3); if (x.andar) x.nivel = ''; }
@@ -32705,6 +32712,7 @@
         else if (relVista === 'guardados') h = relHtmlGuardados(fechado);
       } catch (e) { console.warn('Relatório', e); h = '<div class="esc-ex">Não foi possível mostrar este ecrã.</div>'; }
       box.innerHTML = h;
+      relLigarSug();
     }
     function relHtmlInicio(fechado) {
       return `<button type="button" class="rel-grande azul" onclick="relNovo()"><span class="ic">📋</span><span><b>Iniciar relatório</b><small>Condutor, viatura, km e lista de verificação. Depois vai juntando as ocorrências ao longo do turno.</small></span></button>
@@ -32712,6 +32720,42 @@
         <div class="rel-lista-bts"><button type="button" class="btn btn-neutral" onclick="relMostrar('anteriores')">📚 Relatórios anteriores</button>
         <button type="button" class="btn btn-neutral" onclick="relMostrar('guardados')">⚙️ Condutores, viaturas e rádios</button></div>
         ${fechado ? '<div class="esc-ex">🔒 Abra os registos para ver as sugestões (condutores e viaturas) e os relatórios anteriores.</div>' : ''}`;
+    }
+    // Sugestões ao escrever: botões por baixo do campo (condutor, matrícula, tipo, rádios, origem)
+    const REL_SUG_IDS = ['relCondNome', 'relMat', 'relTipoViat', 'relRadioFixo', 'relRadioPort', 'relIt_origem'];
+    const relNormSug = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    function relSugLista(id) {
+      const G = relGuard || { condutores: [], viaturas: [], radiosFixo: [], radiosPort: [] };
+      const ord = (a, b) => (b.usado || 0) - (a.usado || 0);
+      if (id === 'relCondNome') return G.condutores.slice().sort(ord).map(c => ({ t: c.nome, sub: c.ag ? 'Ag. ' + c.ag : '', ag: c.ag }));
+      if (id === 'relMat') return G.viaturas.slice().sort(ord).map(v => ({ t: relNormMat(v.mat).replace(/^(..)(..)(..)$/, '$1-$2-$3'), sub: v.tipo || '' }));
+      if (id === 'relTipoViat') return G.viaturas.map(v => v.tipo).concat(['LIGEIRO DE PASSAGEIROS', 'LIGEIRO DE MERCADORIAS', 'MOTOCICLO']).filter((x, i, a) => x && a.indexOf(x) === i).map(t => ({ t }));
+      if (id === 'relRadioFixo') return G.radiosFixo.map(t => ({ t }));
+      if (id === 'relRadioPort') return G.radiosPort.map(t => ({ t }));
+      if (id === 'relIt_origem') return ['CCCO', 'Esquadra', 'Particular', 'Iniciativa própria'].map(t => ({ t }));
+      return [];
+    }
+    function relSug(id) {
+      const e = document.getElementById(id), box = document.getElementById('relSug_' + id); if (!e || !box) return;
+      const q = relNormSug(e.value);
+      const L = relSugLista(id).filter(x => { const n = relNormSug(x.t); return n !== q && (!q || n.includes(q)); }).slice(0, 5);
+      box._l = L;
+      box.innerHTML = L.map((x, i) => `<button type="button" onpointerdown="event.preventDefault()" onclick="relSugEscolher('${id}', ${i})"><b>${relE(x.t)}</b>${x.sub ? `<small>${relE(x.sub)}</small>` : ''}</button>`).join('');
+    }
+    function relSugEscolher(id, i) {
+      const e = document.getElementById(id), box = document.getElementById('relSug_' + id), x = box && box._l && box._l[i]; if (!e || !x) return;
+      e.value = x.t; box.innerHTML = '';
+      if (id === 'relCondNome') { relAoMudarCondutor(x.t); const ag = document.getElementById('relCondAg'); if (ag && x.ag) ag.value = x.ag; }
+      else if (id === 'relMat') relAoMudarMatricula(x.t);
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function relLigarSug() {
+      REL_SUG_IDS.forEach(id => {
+        const e = document.getElementById(id); if (!e || document.getElementById('relSug_' + id)) return;
+        const box = document.createElement('div'); box.className = 'rel-sug'; box.id = 'relSug_' + id; e.insertAdjacentElement('afterend', box);
+        e.addEventListener('input', () => relSug(id)); e.addEventListener('focus', () => relSug(id));
+        e.addEventListener('blur', () => setTimeout(() => { box.innerHTML = ''; }, 200));
+      });
     }
     function relDl(id, lista) { return `<datalist id="${id}">${(lista || []).map(x => `<option value="${relE(x)}"></option>`).join('')}</datalist>`; }
     function relHtmlCheck(R) {
@@ -32734,20 +32778,20 @@
         <label class="esc-rot">Patrulhamento</label>
         <div class="rel-seg">${['auto', 'apeado'].map(m => `<button type="button" class="${R.modo === m ? 'sel' : ''}" onclick="relEscolherModo('${m}')">${m === 'auto' ? '🚓 Auto' : '🚶 Apeado'}</button>`).join('')}</div>
         <div class="rel-sec">Condutor</div>
-        <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relCondNome" list="relDlCond" autocomplete="off" value="${relE(R.condutor.nome)}" placeholder="Nome do condutor" oninput="relAoMudarCondutor(this.value)"></div>
+        <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relCondNome" autocomplete="off" value="${relE(R.condutor.nome)}" placeholder="Nome do condutor" oninput="relAoMudarCondutor(this.value)"></div>
         <div><label class="esc-rot">N.º de agente</label><input id="relCondAg" inputmode="numeric" autocomplete="off" value="${relE(R.condutor.ag)}"></div></div>
         ${relDl('relDlCond', conds.map(c => c.nome))}
         <div class="rel-sec">Chefe de viatura <small>(os seus dados)</small></div>
         <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relChefeNome" autocomplete="off" value="${relE(R.chefe.nome)}"></div>
         <div><label class="esc-rot">N.º de agente</label><input id="relChefeAg" inputmode="numeric" autocomplete="off" value="${relE(R.chefe.ag)}"></div></div>
         ${temViat ? `<div class="rel-sec">Viatura</div>
-        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" list="relDlMat" autocomplete="off" value="${relE(R.matricula)}" placeholder="AA-00-AA" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
-        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" list="relDlTipo" autocomplete="off" value="${relE(R.tipoViat)}" placeholder="Ligeiro de passageiros"></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" autocomplete="off" value="${relE(R.matricula)}" placeholder="AA-00-AA" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
+        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" autocomplete="off" value="${relE(R.tipoViat)}" placeholder="Ligeiro de passageiros"></div></div>
         ${relDl('relDlMat', viats.map(v => relNormMat(v.mat).replace(/^(..)(..)(..)$/, '$1-$2-$3')))}${relDl('relDlTipo', ['LIGEIRO DE PASSAGEIROS', 'LIGEIRO DE MERCADORIAS', 'MOTOCICLO'])}
         <div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input id="relKmIni" inputmode="numeric" autocomplete="off" value="${relE(R.kmIni)}"></div>${R.novo ? '<div></div>' : `<div><label class="esc-rot">Km finais</label><input id="relKmFim" inputmode="numeric" autocomplete="off" value="${relE(R.kmFim)}"></div>`}</div>` : ''}
         <div class="rel-sec">Rádios</div>
-        <div class="grid-2"><div><label class="esc-rot">Rádio fixo</label><input id="relRadioFixo" list="relDlRf" inputmode="numeric" autocomplete="off" value="${relE(R.radioFixo)}"></div>
-        <div><label class="esc-rot">Rádio portátil</label><input id="relRadioPort" list="relDlRp" inputmode="numeric" autocomplete="off" value="${relE(R.radioPortatil)}"></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Rádio fixo</label><input id="relRadioFixo" inputmode="numeric" autocomplete="off" value="${relE(R.radioFixo)}"></div>
+        <div><label class="esc-rot">Rádio portátil</label><input id="relRadioPort" inputmode="numeric" autocomplete="off" value="${relE(R.radioPortatil)}"></div></div>
         ${relDl('relDlRf', G.radiosFixo)}${relDl('relDlRp', G.radiosPort)}
         ${temViat ? relHtmlCheck(R) : ''}
         ${relHtmlMeios(R)}
@@ -32818,7 +32862,7 @@
         const auto = relTextoOcorrencia(Object.assign({}, x, { textoPdf: '' }));
         return `<div class="grid-2">${hora('ini', 'Hora da comunicação')}${hora('fim', 'Hora de fim', x.fim ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>
           <div class="admin-sub">As horas vão de 5 em 5 minutos (arredonda para a mais próxima).</div>
-          <label class="esc-rot">Quem comunicou</label><input id="relIt_origem" list="relDlOrig" autocomplete="off" value="${relE(x.origem)}" placeholder="Ex.: CCCO">${relDl('relDlOrig', ['CCCO', 'Esquadra', 'Particular', 'Iniciativa própria'])}
+          <label class="esc-rot">Quem comunicou</label><input id="relIt_origem" autocomplete="off" value="${relE(x.origem)}" placeholder="Ex.: CCCO">${relDl('relDlOrig', ['CCCO', 'Esquadra', 'Particular', 'Iniciativa própria'])}
           <label class="esc-rot">Local da ocorrência</label>
           <div class="rel-gps"><input id="relIt_local" autocomplete="off" value="${relE(x.local)}" placeholder="Rua / Avenida / Praça"><button type="button" onclick="relGpsLocal()" title="Rua e número pelo GPS">📍 GPS</button></div>
           <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div>
@@ -32860,19 +32904,19 @@
       const G = relGuard || { viaturas: [] };
       return `<div class="admin-sub" style="margin-bottom:6px;">No boletim, a 1.ª linha fica «Patrulhamento Apeado» até esta hora e a 2.ª linha «Patrulhamento Auto» a partir dela.</div>
         <div class="grid-2"><div><label class="esc-rot">Hora em que recebeu a viatura</label><input type="time" id="relEntHora" step="300" value="${relE(R.entrega.hora)}"></div><div></div></div>
-        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" list="relDlMat" autocomplete="off" value="${relE(R.matricula)}" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
-        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" list="relDlTipo" autocomplete="off" value="${relE(R.tipoViat)}"></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" autocomplete="off" value="${relE(R.matricula)}" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
+        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" autocomplete="off" value="${relE(R.tipoViat)}"></div></div>
         ${relDl('relDlMat', G.viaturas.map(v => relNormMat(v.mat).replace(/^(..)(..)(..)$/, '$1-$2-$3')))}${relDl('relDlTipo', ['LIGEIRO DE PASSAGEIROS', 'LIGEIRO DE MERCADORIAS', 'MOTOCICLO'])}
         <div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input id="relKmIni" inputmode="numeric" autocomplete="off" value="${relE(R.kmIni)}"></div><div></div></div>
         ${relHtmlCheck(R)}
         <button type="button" class="btn btn-primary rel-gravar" onclick="relGravarEntrega()">💾 Gravar</button>`;
     }
-    // Meios materiais (vêm da última vez) e deficiências da viatura: no início e no fim do turno
+    // Meios materiais (preenchidos igual ao último relatório) e deficiências da viatura: no início e no fim do turno
     function relHtmlMeios(R) {
       const campo = ([k, n]) => `<div class="rel-mat"><label>${relE(n)}</label><input id="relMat_${k}" autocomplete="off" value="${relE(R.mat[k] != null ? R.mat[k] : '')}"></div>`;
       const defs = Object.fromEntries(REL_MAT_G.concat(REL_MAT_T()).map(([k, , d]) => [k, d]));
       Object.keys(defs).forEach(k => { if (R.mat[k] == null) R.mat[k] = defs[k]; });
-      return `<details class="rel-det" ${relMeiosAberto ? 'open' : ''} ontoggle="relMeiosAberto = this.open"><summary>Registo de meios materiais <small>(vêm da última vez)</small></summary>
+      return `<details class="rel-det" ${relMeiosAberto ? 'open' : ''} ontoggle="relMeiosAberto = this.open"><summary>Registo de meios materiais <small>(preenchido igual ao último relatório)</small></summary>
           <div class="rel-sec">Material de guerra</div>${REL_MAT_G.map(campo).join('')}
           <div class="rel-sec">Material de trânsito</div>${REL_MAT_T().map(campo).join('')}
           <div class="rel-mat"><label>Autos de Apreensão</label><span class="rel-seg pequeno">${['sim', 'nao'].map(q => `<button type="button" class="${R.apreensao === q ? 'sel' : ''}" onclick="relEscolherApreensao('${q}')">${q === 'sim' ? 'Sim' : 'Não'}</button>`).join('')}</span></div></details>`;
@@ -32941,15 +32985,13 @@
     function relAtualizarInicio() {
       try { if (typeof abaAtual === 'function' && abaAtual() === 'inicio') renderizarInicio(); } catch (_) {}
     }
-    // Botão pequeno ao lado de «Novo registo» (1/4 da largura)
+    // Botão ao lado de «Novo registo» (à esquerda, 1/4 da largura). Com o relatório em curso fica em duas partes:
+    // em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência» (o mesmo botão muda)
     function relInicioBtn() {
-      return `<button type="button" class="ini-rel-q${rel ? ' em' : ''}" onclick="abrirRelatorio()" title="Relatório de serviço"><span class="ic">📋</span><span>${rel ? 'Completar' : 'Relatório'}<small>${rel ? 'relatório' : 'de serviço'}</small></span></button>`;
-    }
-    // Com o relatório em curso: botão rápido da ocorrência, mesmo por baixo
-    function relInicioExtra() {
-      if (!rel) return '';
-      const oA = relItemAberto(rel, 'ocorr'), n = rel.ocorr.length;
-      return `<div class="ini-rel-box">${oA ? `<button type="button" class="ini-rel-oc fim" onclick="relEditarItem('ocorr', '${oA.id}', true)">⏹️ Terminar ocorrência <small>desde as ${relE(oA.ini)}</small></button>` : `<button type="button" class="ini-rel-oc" onclick="relNovaOcorrencia()">📻 Nova ocorrência <small>marca a hora · ${n} ${n === 1 ? 'ocorrência' : 'ocorrências'} no turno</small></button>`}</div>`;
+      if (!rel) return `<button type="button" class="ini-rel-q" onclick="abrirRelatorio()" title="Relatório de serviço"><span class="ic">📋</span><span>Relatório<small>de serviço</small></span></button>`;
+      const oA = relItemAberto(rel, 'ocorr');
+      return `<div class="ini-rel-q em"><button type="button" class="topo" onclick="abrirRelatorio()"><span class="ic">📋</span><span>Completar<small>relatório</small></span></button>`
+        + (oA ? `<button type="button" class="ini-rel-oc fim" onclick="relEditarItem('ocorr', '${oA.id}', true)">⏹️ Terminar<small>ocorrência · ${relE(oA.ini)}</small></button>` : `<button type="button" class="ini-rel-oc" onclick="relNovaOcorrencia()">📻 Nova<small>ocorrência</small></button>`) + `</div>`;
     }
     function relPreVer() { const R = relAlvo(); if (R) relGerarPdf(R, true); }
     // Pré-visualização: as páginas do PDF desenhadas dentro da app (pdf.js), com «‹ Voltar»
@@ -33938,7 +33980,7 @@
       try { if (spLigado()) html += `<button type="button" class="ini-aviso laranja" onclick="abrirAbaComMemoria('definicoes')"><span class="ic">🟠</span><span><b>Modo só preencher ligado</b><small>O que gravar é apagado ${escaparHtml(textoSpDuracao(spMin()))} depois</small></span></button>`; } catch (_) {}
       // Novo registo (o que estiver no formulário fica em Para completar)
       const emCurso = registoEmCurso();
-      html += `<div class="ini-novo-lin"><button type="button" class="ini-novo" onclick="inicioNovoRegisto()"><svg><use href="#ic-mais-sinal"/></svg><span>Novo registo<small>Identificação de intervenientes</small></span></button>${(() => { try { return relInicioBtn(); } catch (_) { return ''; } })()}</div>${(() => { try { return relInicioExtra(); } catch (_) { return ''; } })()}`;
+      html += `<div class="ini-novo-lin">${(() => { try { return relInicioBtn(); } catch (_) { return ''; } })()}<button type="button" class="ini-novo" onclick="inicioNovoRegisto()"><svg><use href="#ic-mais-sinal"/></svg><span>Novo registo<small>Identificação de intervenientes</small></span></button></div>`;
       const ativoNaLista = paIni.some(x => x.id === rascAtivoId);
       if (emCurso && !ativoNaLista) html += `<button type="button" class="ini-aviso amar" style="margin-top:-4px;" onclick="inicioIrRegisto()"><span class="ic">✏️</span><span><b>Continuar o registo em curso</b><small>Está no formulário do Registo</small></span><span class="vai">›</span></button>`;
       // Para completar
