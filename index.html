@@ -9716,11 +9716,13 @@
       sel.innerHTML = '<option value="">— Escolher o comando —</option>' + PSP_COMANDOS.map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option value="${c}">${c}</option>`).join('')}</optgroup>`).join('') + '<option value="__outro">Outro (escrever)</option>';
     }
     // Nas fichas oficiais (RVD) o comando escreve-se por extenso («Comando Distrital de Faro»); nos Dados profissionais guarda-se sem a palavra «Comando»
-    const comandoPorExtenso = c => { c = String(c || '').trim(); return c && !/^comando\b/i.test(c) ? 'Comando ' + c : c; };
+    // Só os comandos da lista levam / perdem a palavra «Comando»; o que foi escrito à mão em «Outro» fica como está
+    const comandoNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const comandoDaLista = c => pspTodosComandos().find(x => comandoNorm(x) === comandoNorm(c));
+    const comandoPorExtenso = c => { c = String(c || '').trim(); return comandoDaLista(c) ? 'Comando ' + comandoDaLista(c) : c; };
     function comandoSemPalavra(c) {
-      c = String(c || '').trim().replace(/^comando\s+/i, '');
-      const n = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      return pspTodosComandos().find(x => n(x) === n(c)) || c;
+      c = String(c || '').trim();
+      return comandoDaLista(c.replace(/^comando\s+/i, '')) || c;
     }
     function dpMostrarComando(valor) {
       dpPopularComandos();
@@ -31435,7 +31437,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 303;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 304;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

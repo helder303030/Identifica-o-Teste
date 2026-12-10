@@ -53,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Acerto do Comando nas fichas (só os comandos da lista levam «Comando» na RVD; texto escrito à mão fica como estava) e confirmação por comparação de imagens de que RVD, ACT, LTE, Estatuto, Comprovativo e Folha de suporte saem iguais à v301 — v304.
 - Comando da caixa dos Dados profissionais passa a «Comando …» por extenso na ficha RVD-1L (e volta de lá para a caixa) — v303.
 - Boletim por comando: caixa com os comandos da PSP nos Dados profissionais e modelos (brasão) criados pelo administrador no Painel — v302. A confirmar: se o layout do boletim é igual noutros comandos (hoje só muda o brasão); falta publicar as regras do Firestore.
 - Danos na viatura no relatório (X com R / A / D no desenho e breve descrição, no PDF nas posições certas) — v301.
