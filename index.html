@@ -9404,7 +9404,7 @@
       { p: 'Como apago vários «Para completar» de uma vez?', r: 'No Início, no cartão amarelo <b>📝 Para completar</b>: a seta <b>›</b> continua logo o registo; tocar no resto da linha mostra <b>🗑️ Eliminar</b> e <b>Continuar</b> (e Desassociar, quando se aplica). Para apagar vários: <b>Selecionar</b>, marque os que quer e toque em <b>🗑️ Eliminar (n)</b>.' },
       { p: 'Posso mudar as cores da app?', r: 'Sim, no aspeto Novo, em <b>Definições → A minha conta</b>: <b>🎨 Cor da app</b> (caixa do turno, botão Novo registo e separador Início), <b>🖌️ Cor do cabeçalho</b> (caixa de cima com o nome SIP) e <b>🖼️ Cor de fundo</b> (todas as páginas). Toque numa cor para ver a pré-visualização; passe o dedo para o lado (ou use ‹ ›) para ver as outras. No cabeçalho e no fundo há 36 cores e uma barra para escolher do <b>muito claro ao muito escuro</b>, sempre em degradê; as letras passam a claras ou escuras conforme a cor, para se lerem bem. <b>Original</b> volta ao azul-noite do cabeçalho e ao fundo cinzento-claro. Depois toque em <b>Usar esta cor</b>. As cores com significado (avisos, Histórico, apagar) ficam iguais. Fica guardado neste telemóvel.' },
       { p: 'O que aparece no cabeçalho?', r: 'O cabeçalho é azul-noite com dourado: à esquerda o ícone da SIP (impressão digital), o nome e a data / hora; à direita o modo noturno 🌙 e a sua foto. As três caixas que escreve em <b>Definições → Cabeçalho da aplicação</b> aparecem assim: a 1.ª numa <b>fita dourada</b> em cima, a 2.ª numa caixa com contorno dourado e a 3.ª em letra grande por baixo (ex.: o seu nome). No aspeto Novo o relógio mostra só a hora (a data está no Início); no Clássico mostra a data e a hora. O cabeçalho é o mesmo nos dois aspetos. A cor do cabeçalho muda-se no aspeto Novo, em Definições → A minha conta → 🖌️ Cor do cabeçalho.' },
-      { p: 'Outra pessoa entrou no meu telemóvel com a conta dela. Vê os meus dados?', r: 'Não. Os dados pessoais e a personalização são de <b>cada conta</b>: cabeçalho e foto, Dados profissionais, contacto de emergência, listas e sugestões, escala, local de trabalho, cores, aspeto, modo noturno e preferências. Quando entra outra conta no mesmo telemóvel, a app guarda os seus à parte e abre os da outra pessoa (vazios na primeira vez). Quando voltar a entrar, encontra tudo como deixou. Os registos já eram de cada conta e estão protegidos com a palavra-passe. Estes dados ficam só no telemóvel, não vão para o servidor.' },
+      { p: 'Outra pessoa entrou no meu telemóvel com a conta dela. Vê os meus dados ou os meus registos?', r: 'Não. Tudo o que é seu fica numa <b>gaveta da sua conta</b> neste telemóvel: os <b>registos</b>, áudios, notas, fichas, patrulhas, relatórios, rascunhos e documentos do Arquivo (sempre fechados com a sua palavra-passe), e também o cabeçalho e a foto, os Dados profissionais, o contacto de emergência, as listas e sugestões, a escala, o local de trabalho, as cores, o aspeto, o modo noturno e as preferências. Quando entra outra conta, a app guarda os seus à parte e abre os da outra pessoa (vazios na primeira vez). Ela não vê nem apaga nada seu. Quando voltar a entrar, encontra tudo como deixou e abre os registos com a sua palavra-passe. Se aparecer «Registos de outra conta» (telemóvel usado antes desta regra), toque em <b>Guardar à parte e continuar</b>; <b>Apagar</b> só se o telemóvel mudou de dono de vez. Nada disto vai para o servidor.' },
       { p: 'Como apago uma ficha?', r: 'No separador <b>📋 Fichas</b>, entre no tipo de ficha (RVD-1L, LTE, Estatuto, ACT ou Folhas) e toque no <b>🗑️</b> da linha. A app pede confirmação. Se a ficha estiver ligada a uma pessoa, só a ficha é apagada: a pessoa e o registo no Histórico ficam como estão.' },
       { p: 'O que é o ícone do sol / lua / tempo no Início?', r: 'Na caixa do turno, em cima à direita, aparece o tempo no seu <b>local de trabalho</b> (chuva, nublado, sol, lua…) com a temperatura; sem local definido, aparece o sol ou a lua conforme a hora. Toque nele para ver a previsão (próximas horas e 5 dias) em <b>📍 Onde estou</b> (pede a localização do telemóvel) ou no <b>🏢 local de trabalho</b>. O local de trabalho escolhe-se aí («Mudar local») ou em Definições → Serviço → Escala e turnos. A previsão vem do Open-Meteo (gratuito); só é enviada a localização aproximada (~1 km).' },
       { p: 'Como guardo os contactos dos grupos de trabalho?', r: 'No Início toque em <b>Contactos</b> (ou em «📅 Ver escala») e escolha o grupo. Em cada grupo pode acrescentar elementos com nome, posto (PSP, GNR ou PJ), matrícula e contacto; o botão verde <b>📞</b> liga logo. Para passar a escala e os contactos a outro utilizador use <b>📤 Enviar a escala e os contactos</b> (código QR ou ficheiro protegido); quem recebe abre em Início → <b>Receber</b>. O grupo de cada um e as trocas não são enviados. Os <b>Contactos úteis</b> (CPCJ, hospitais, ACT…) também estão no mesmo sítio.' },
@@ -10535,7 +10535,16 @@
       cofreChave = null; cofreBruta = null; cofreEnvelopes = {};
       registos = [];
       try { if (idbLigacao) { await idbGravar(IDB_CHAVE_REGISTOS, []); await idbGravar(IDB_CHAVE_AUDIOS, []); } } catch (_) {}
-      try { localStorage.removeItem(DB_REGISTOS); } catch (_) {}
+      // v311: apaga também o resto dos dados dessa conta (notas, fichas, patrulhas, relatórios, rascunhos, Arquivo), que ficavam
+      // fechados com uma chave que já não existe; não toca nas gavetas das outras contas nem nos dados do telemóvel
+      try {
+        const db = await abrirIDB();
+        await new Promise(r => { const tx = db.transaction(IDB_STORE, 'readwrite'), st = tx.objectStore(IDB_STORE);
+          st.openCursor().onsuccess = ev => { const c = ev.target.result; if (!c) return; const k = c.key;
+            if (!(typeof k === 'string' && k.startsWith('perfil|')) && !PERFIL_IDB_TELEMOVEL.includes(k) && k !== IDB_CHAVE_REGISTOS && k !== IDB_CHAVE_AUDIOS) c.delete(); c.continue(); };
+          tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+      } catch (_) {}
+      try { localStorage.removeItem(DB_REGISTOS); localStorage.removeItem(CH_BIO); localStorage.removeItem(CH_GRACA); } catch (_) {}
       aoAbrirDados();
     }
 
@@ -10666,8 +10675,9 @@
       el('bioConteudo').innerHTML = `
         <div class="acesso-titulo" style="text-align:center;">⚠️ Registos de outra conta</div>
         <p class="acesso-texto">Os registos guardados neste telemóvel foram feitos com outra conta e estão protegidos com a palavra-passe dessa pessoa. Não podem ser abertos com esta conta.</p>
-        <p class="acesso-texto">Para usar a app com a sua conta, esses registos têm de ser apagados deste telemóvel.</p>
-        <button type="button" class="btn btn-danger" onclick="confirmarApagarOutraConta()">Apagar os registos e continuar</button>
+        <p class="acesso-texto">Pode guardá-los à parte: ficam fechados à chave para essa pessoa (não os vê nem os apaga) e voltam a aparecer quando ela entrar com a conta dela. Se o telemóvel mudou de dono de vez, pode apagá-los.</p>
+        <button type="button" class="btn btn-primary" onclick="guardarAParteOutraConta()">Guardar à parte e continuar</button>
+        <button type="button" class="btn btn-danger" style="margin-top:8px;" onclick="confirmarApagarOutraConta()">Apagar os registos e continuar</button>
         <button type="button" class="acesso-ligacao" onclick="terminarSessao()">Sair</button>`;
       el('ecraBio').classList.add('aberto');
     }
@@ -31504,7 +31514,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 310;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 311;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32261,46 +32271,92 @@
       ecraBloqueado(icone, titulo, texto, { tentar: true });
     }
 
-    // ---------- v309: dados pessoais e personalização de cada conta ----------
-    // Tudo o que é de cada pessoa (cabeçalho, foto, Dados profissionais, contacto de emergência, listas e sugestões, escala,
-    // local de trabalho, cores, aspeto, modo noturno, preferências, termos aceites, patrulha / relatório em curso) fica numa
-    // «gaveta» da conta, neste telemóvel. Ao entrar outra conta, guarda-se a gaveta da anterior e abre-se a da nova
-    // (vazia na primeira vez). Nada vai para o Firebase. Os registos já eram de cada conta (cofre com a palavra-passe).
-    // Ficam do telemóvel: sessão, cofre, impressão digital, regras e listas do administrador e caches.
+    // ---------- v309 / v311: tudo o que é de cada conta fica na «gaveta» dessa conta, neste telemóvel ----------
+    // Pessoal (localStorage): cabeçalho, foto, Dados profissionais, contacto de emergência e restantes definições, listas e sugestões,
+    // escala, local de trabalho, cores, aspeto, modo noturno, preferências, termos aceites, patrulha / relatório em curso.
+    // Cofre (v311): a chave que fecha os registos, a impressão digital e TODOS os dados da base do telemóvel (registos, áudios,
+    // notas, fichas, patrulhas, relatórios, rascunhos, Arquivo), que continuam cifrados com a palavra-passe da conta.
+    // Ao entrar outra conta guarda-se a gaveta da anterior e abre-se a da nova (vazia na 1.ª vez); ninguém vê nem apaga o que é dos outros.
+    // Ficam do telemóvel: sessão, regras e listas do administrador, modelos do boletim e caches. Nada vai para o Firebase.
+    // As gavetas ficam na mesma base (IndexedDB), com chaves «perfil|<conta>|…»; a v309 / v310 guardava a parte pessoal em sip_perfis_v1.
     const CH_PERFIL_DONO = 'sip_perfil_dono', CH_PERFIS = 'sip_perfis_v1';
+    const PERFIL_IDB_TELEMOVEL = ['relModelos'];         // dados da base que são do telemóvel (IDB_REL_MOD: modelos do boletim, vêm do administrador)
     function perfilChaves() {
       return [DB_CFG, DB_CTX, DB_RUAS, DB_USAGE, DB_LINGUA, 'sip_cor_app', 'sip_cor_topo', 'sip_cor_fundo', 'sip_aspeto', 'sip_modo_noturno',
         'sip_barra', 'sip_abrir_em', 'sip_teclado_alt', 'sip_tat_alfabeto', 'sip_tat_voz_en', 'sip_tat_voz_pt', 'sip_sugestao_dedo',
         'sip_dica_veiculo', 'sip_dica_viatura', 'sip_ia_instrucoes_vistas', 'sip_dp_aviso', 'sip_dp_ini_adiar', 'sip_trad_nota_para',
         'sip_trad_chave', CH_NIFPT_CHAVE, CH_ESCALA, CH_TEMPO_TRAB, CH_TEMPO_CACHE + 'trab', CH_BOTAO_FALTA, CH_POS_FALTA, CH_BLOQUEIO_MEU,
         CH_APAGAR_MEU_ON, CH_APAGAR_MEU_DIAS, CH_SP_ON, CH_SP_MIN, CH_EXT_MEU, CH_GRACA_MEU, LS_ULTIMO_BACKUP, LS_LEMBRETE_BACKUP,
-        CH_TERMOS, CH_PAT, CH_PAT_PEND, CH_PAT_TURNO, CH_REL, CH_REL_PEND];
+        CH_TERMOS, CH_PAT, CH_PAT_PEND, CH_PAT_TURNO, CH_REL, CH_REL_PEND, 'sip_arq_qtd', 'sip_arq_ult'];
     }
-    // Devolve true se trocou de gaveta (a página vai recarregar com os dados da conta que entrou)
+    function perfilChavesCofre() { return [CH_COFRE, CH_BIO, DB_REGISTOS]; }
+    // De quem são os dados que já estão no telemóvel, antes de haver dono: o cofre manda (os registos nunca se separam da sua conta);
+    // depois quem aceitou os termos; sem nada, é de quem entra
+    function perfilDonoInicial() {
+      try { const c = lerCofre(); if (c && c.utilizador) return c.utilizador; } catch (_) {}
+      try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); if (t && t.utilizador) return t.utilizador; } catch (_) {}
+      return '';
+    }
+    function perfilLegado() { try { return JSON.parse(localStorage.getItem(CH_PERFIS) || '{}') || {}; } catch (_) { return {}; } }
+    // Guarda na gaveta de «de» e abre a de «para»: as chaves de localStorage indicadas e toda a base do telemóvel (menos a do telemóvel).
+    // A base muda numa só transação: ou muda tudo, ou nada.
+    async function perfilMover(de, para, chaves) {
+      await armazenamentoPronto;
+      const lsAtual = {}; chaves.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) lsAtual[k] = v; } catch (_) {} });
+      const legado = perfilLegado();
+      const db = await abrirIDB();
+      const lsNovo = await new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite'), st = tx.objectStore(IDB_STORE);
+        const atuais = [], meus = [], prefPara = 'perfil|' + para + '|idb|', chDe = 'perfil|' + de + '|ls', chPara = 'perfil|' + para + '|ls';
+        let lsDe = null, lsPara = null, resultado = {};
+        st.openCursor().onsuccess = ev => {
+          const c = ev.target.result;
+          if (c) {
+            const k = c.key;
+            if (typeof k === 'string' && k.startsWith('perfil|')) { if (k.startsWith(prefPara)) meus.push([k, c.value]); else if (k === chDe) lsDe = c.value; else if (k === chPara) lsPara = c.value; }
+            else if (!PERFIL_IDB_TELEMOVEL.includes(k)) atuais.push([k, c.value]);
+            c.continue(); return;
+          }
+          atuais.forEach(([k, v]) => { st.put(v, 'perfil|' + de + '|idb|' + k); st.delete(k); });
+          meus.forEach(([k, v]) => { st.put(v, k.slice(prefPara.length)); st.delete(k); });
+          const guardar = { ...(legado[de] || {}), ...(lsDe || {}) };
+          chaves.forEach(k => { delete guardar[k]; if (k in lsAtual) guardar[k] = lsAtual[k]; });
+          st.put(guardar, chDe);
+          const dePara = { ...(legado[para] || {}), ...(lsPara || {}) }, resto = { ...dePara };
+          chaves.forEach(k => { if (k in dePara) resultado[k] = dePara[k]; delete resto[k]; });
+          if (Object.keys(resto).length) st.put(resto, chPara); else st.delete(chPara);
+        };
+        tx.oncomplete = () => res(resultado);
+        tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('Troca de conta abortada'));
+      });
+      chaves.forEach(k => { if (k in lsNovo) localStorage.setItem(k, lsNovo[k]); else localStorage.removeItem(k); });
+      try { localStorage.removeItem(CH_GRACA); } catch (_) {}
+      try { sessionStorage.removeItem(CH_COFRE_SESSAO); sessionStorage.removeItem('sip_bio_sessao'); sessionStorage.setItem('sip_aviso_visto', '1'); } catch (_) {}
+      delete legado[de]; delete legado[para];
+      try { if (Object.keys(legado).length) localStorage.setItem(CH_PERFIS, JSON.stringify(legado)); else localStorage.removeItem(CH_PERFIS); } catch (_) {}
+    }
+    function perfilEcraMudar() {
+      try { mostrarEcraAcesso(`<div class="acesso-girar"></div><p class="acesso-texto" style="text-align:center;">A abrir os dados da sua conta…</p>`); } catch (_) {}
+    }
+    // Devolve true se vai trocar de gaveta (a página recarrega no fim com os dados da conta que entrou)
     function perfilTrocarConta() {
       const quem = acessoAtual && acessoAtual.utilizador; if (!quem) return false;
-      let dono = null, perfis = {};
-      try { dono = localStorage.getItem(CH_PERFIL_DONO); perfis = JSON.parse(localStorage.getItem(CH_PERFIS) || '{}') || {}; } catch (_) {}
+      let dono = null; try { dono = localStorage.getItem(CH_PERFIL_DONO); } catch (_) {}
       if (dono === quem) return false;
-      // 1.ª vez com esta regra: os dados que já estão no telemóvel são da conta que aceitou os termos (ou ativou a proteção dos registos)
-      // neste telemóvel; se não se souber, ficam da conta que está a entrar
-      if (!dono) {
-        try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); dono = (t && t.utilizador) || ''; } catch (_) {}
-        if (!dono) { try { const c = lerCofre(); dono = (c && c.utilizador) || ''; } catch (_) {} }
-        if (!dono || dono === quem) { try { localStorage.setItem(CH_PERFIL_DONO, quem); } catch (_) {} return false; }
-      }
-      const chaves = perfilChaves(), guardar = {};
-      chaves.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) guardar[k] = v; } catch (_) {} });
-      perfis[dono] = guardar;
-      const meu = perfis[quem] || {}; delete perfis[quem];
-      try {
-        localStorage.setItem(CH_PERFIS, JSON.stringify(perfis));
-        chaves.forEach(k => { if (Object.prototype.hasOwnProperty.call(meu, k)) localStorage.setItem(k, meu[k]); else localStorage.removeItem(k); });
-        localStorage.setItem(CH_PERFIL_DONO, quem);
-      } catch (e) { console.warn('Trocar a gaveta da conta', e); avisarFalhaGravacao(); return false; }
-      try { sessionStorage.setItem('sip_aviso_visto', '1'); } catch (_) {}
-      location.reload();
+      if (!dono) { dono = perfilDonoInicial(); if (!dono || dono === quem) { try { localStorage.setItem(CH_PERFIL_DONO, quem); } catch (_) {} return false; } }
+      perfilEcraMudar();
+      perfilMover(dono, quem, perfilChaves().concat(perfilChavesCofre()))
+        .then(() => { localStorage.setItem(CH_PERFIL_DONO, quem); location.reload(); })
+        .catch(e => { console.warn('Trocar a gaveta da conta', e); avisarFalhaGravacao(); mostrarEcraAcesso(`<div class="acesso-titulo" style="text-align:center;">⚠️ Não foi possível abrir os dados da sua conta</div><p class="acesso-texto" style="text-align:center;">Nada foi apagado. Feche a app e tente outra vez.</p>`); });
       return true;
+    }
+    // Registos de outra conta no telemóvel (cofre de outra pessoa): guardá-los à parte, na gaveta dessa conta, e continuar
+    async function guardarAParteOutraConta() {
+      const c = lerCofre(), quem = acessoAtual && acessoAtual.utilizador;
+      if (!c || !c.utilizador || !quem || c.utilizador === quem) return;
+      perfilEcraMudar(); el('ecraBio').classList.remove('aberto');
+      try { await perfilMover(c.utilizador, quem, perfilChavesCofre()); location.reload(); }
+      catch (e) { console.warn('Guardar à parte', e); mostrarToast('Não foi possível guardar à parte. Nada foi apagado.'); location.reload(); }
     }
 
     function liberarApp() {

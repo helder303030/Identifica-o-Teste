@@ -54,6 +54,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Registos de cada conta no mesmo telemóvel: cada conta vê só os seus (registos, notas, fichas, patrulhas, relatórios, Arquivo), ninguém tem de apagar os do outro, «Guardar à parte» para telemóveis antigos, falha dos registos sem cifra fechada — v311.
 - Dados já guardados num telemóvel ficam da conta que lá aceitou os termos (ou ativou a proteção), e não de quem entra a seguir — v310.
 - Dados pessoais e personalização (cabeçalho, Dados profissionais, cores, escala, preferências…) de cada conta no telemóvel: outra conta no mesmo telemóvel começa vazia e cada um encontra os seus ao voltar — v309.
 - Cabeçalho mais baixo (100 px), ícone e sigla «SIP» mais pequenos — v308.
