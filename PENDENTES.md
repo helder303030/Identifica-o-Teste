@@ -53,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Cabeçalho mais baixo (100 px), ícone e sigla «SIP» mais pequenos — v308.
 - Cabeçalho novo também no aspeto Clássico (com data e hora; no Novo só a hora), lupa substituída pelo ícone novo em todo o lado, fita um pouco mais abaixo; regra do Clássico passa a excluir o cabeçalho e o ícone — v307.
 - Cabeçalho de ponta a ponta (sem margens) e ícone novo no ecrã de entrada e no separador do navegador — v306.
 - Cabeçalho novo no aspeto Novo (azul-noite com reflexos e impressões digitais, dourado com brilho, fita «1.ª caixa», ícone da impressão digital), 36 cores do muito claro ao muito escuro no cabeçalho e no fundo, e ícone novo da app instalada — v305.
