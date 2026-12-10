@@ -16,7 +16,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
-- **Relatório de serviço — fase seguinte**: marcar os danos no desenho da viatura (carro / mota) com R, A, D e a «Breve descrição dos danos» (hoje saem em branco). Ideia para mais tarde: o administrador poder trocar no Painel o brasão ou textos fixos do boletim, se o modelo oficial mudar.
+- **Relatório de serviço — ideia para mais tarde**: Ideia para mais tarde: o administrador poder trocar no Painel o brasão ou textos fixos do boletim, se o modelo oficial mudar.
 - **Relatório em curso sem cifra**: como a patrulha em curso, o relatório do turno em curso fica no telemóvel sem cifra (os terminados ficam encriptados com o cofre).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
 - **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
@@ -53,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Danos na viatura no relatório (X com R / A / D no desenho e breve descrição, no PDF nas posições certas) — v301.
 - Atalho «Tática» (brasão em imagem fixa) na fila de atalhos do Início, no lugar da faixa escura — v300. Ideia futura: fixar também os outros ícones da fila como imagens, para ficarem iguais em todos os telemóveis.
 - Exemplo no «Breve resumo» do relatório — v299.
 - Relatório de serviço no separador Fichas (cartão «Relatório Carro Patrulha», lista com pesquisa e editar), tipo de viatura por defeito, títulos no motivo, botão com a altura certa — v298.
