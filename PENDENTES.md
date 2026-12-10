@@ -17,6 +17,9 @@ quando fica feita, passa para "Feito" (com a versão).
 
 ## Combinado (por fazer)
 
+- **Ideia futura: mais administradores.** O servidor já aceita várias contas administradoras; falta um botão no Painel para dar/tirar esse papel. Só o dono pode dar ou tirar, e a conta do dono não pode ser despromovida. O outro administrador fica a poder fazer tudo (contas, telemóveis, ligar/desligar a app, chaves dos serviços).
+- **Ideia futura: contas especiais** (sem ser administrador) com separadores/funções extra, marcados pelo administrador no Painel. Se o separador usar dados do servidor, ajustar também as regras do Firebase. Falta decidir que separadores.
+- **Decidido: o mínimo de dados fora do telemóvel.** Cabeçalho, cores e registos ficam só no telemóvel de cada utilizador (separados por conta); não vão para o servidor.
 - **Relatório em curso sem cifra**: como a patrulha em curso, o relatório do turno em curso fica no telemóvel sem cifra (os terminados ficam encriptados com o cofre).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
 - **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
@@ -53,6 +56,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Ajuda e guia do administrador em dia: cores e cabeçalho por conta, onde ficam os dados, libertar telemóvel, separadores do Painel, telemóvel perdido, sugestões e boletim — v312.
 - Teste do relatório (`testes/relatorio.js`) deixou de depender da hora real: confirma que a app recusa horas sobrepostas e testa o resto a uma hora livre (só o teste; a app não mudou) — depois da v311.
 - Registos de cada conta no mesmo telemóvel: cada conta vê só os seus (registos, notas, fichas, patrulhas, relatórios, Arquivo), ninguém tem de apagar os do outro, «Guardar à parte» para telemóveis antigos, falha dos registos sem cifra fechada — v311.
 - Dados já guardados num telemóvel ficam da conta que lá aceitou os termos (ou ativou a proteção), e não de quem entra a seguir — v310.
