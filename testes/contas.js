@@ -1,4 +1,4 @@
-// Dados pessoais e personalização de cada conta (v309): duas contas inventadas no mesmo telemóvel.
+// Dados pessoais e personalização de cada conta (v309 / v310): duas contas inventadas no mesmo telemóvel.
 // A conta «ana» personaliza (cabeçalho, cores, escala, modo noturno); ao entrar a «bruno» tudo tem de estar vazio / por defeito;
 // a «bruno» escreve o seu cabeçalho; ao voltar a «ana» tem de encontrar tudo como deixou. Tem de acabar em «CONTAS: sem erros».
 const { chromium, devices } = require('playwright');
@@ -41,6 +41,17 @@ const sessao = require('./sessao.js'), path = require('path');
 
   await entrar('bruno'); e = await estado();
   ver(/PSP BRUNO/.test(e.cab), 'a mesma conta ao recarregar não perde nada');
+  // Telemóvel já usado antes desta regra: dados preenchidos pela «carla» (que aceitou os termos); entra o «duarte» pela 1.ª vez
+  await p.evaluate(() => { localStorage.removeItem('sip_perfil_dono'); localStorage.removeItem('sip_perfis_v1'); cfg.cabecalho = { instituicao: 'PSP CARLA', divEsquadra: '', agenteMat: 'Carla Exemplo' }; salvarCfg();
+    localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3', em: Date.now(), utilizador: 'carla' })); localStorage.setItem('teste_quem', 'duarte'); });
+  await p.evaluate(() => location.reload()); await p.waitForTimeout(3000); await p.waitForLoadState('load'); e = await estado();
+  ver(e.dono === 'duarte' && !/CARLA/.test(e.cab) && !e.caixa, 'duarte: os dados da carla (que aceitou os termos) não aparecem');
+  await entrar('carla'); e = await estado();
+  ver(/PSP CARLA/.test(e.cab), 'carla: encontra os seus dados');
+  // Sem saber de quem são (termos sem conta e sem cofre): ficam da conta que entra
+  await p.evaluate(() => { localStorage.removeItem('sip_perfil_dono'); localStorage.removeItem('sip_perfis_v1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.removeItem('sip_cofre_v1'); localStorage.setItem('teste_quem', 'eva'); });
+  await p.evaluate(() => location.reload()); await p.waitForTimeout(3000); await p.waitForLoadState('load'); e = await estado();
+  ver(e.dono === 'eva' && /PSP CARLA/.test(e.cab), 'sem saber de quem são, os dados ficam da conta que entra');
   console.log('erros da página:', erros);
   console.log(falhas.length || erros.length ? 'CONTAS: COM ERROS' : 'CONTAS: sem erros');
   process.exitCode = falhas.length || erros.length ? 1 : 0;

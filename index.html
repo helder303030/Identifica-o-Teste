@@ -31504,7 +31504,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 309;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 310;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32282,7 +32282,13 @@
       let dono = null, perfis = {};
       try { dono = localStorage.getItem(CH_PERFIL_DONO); perfis = JSON.parse(localStorage.getItem(CH_PERFIS) || '{}') || {}; } catch (_) {}
       if (dono === quem) return false;
-      if (!dono) { try { localStorage.setItem(CH_PERFIL_DONO, quem); } catch (_) {} return false; } // 1.ª vez: o que está no telemóvel fica desta conta
+      // 1.ª vez com esta regra: os dados que já estão no telemóvel são da conta que aceitou os termos (ou ativou a proteção dos registos)
+      // neste telemóvel; se não se souber, ficam da conta que está a entrar
+      if (!dono) {
+        try { const t = JSON.parse(localStorage.getItem(CH_TERMOS) || 'null'); dono = (t && t.utilizador) || ''; } catch (_) {}
+        if (!dono) { try { const c = lerCofre(); dono = (c && c.utilizador) || ''; } catch (_) {} }
+        if (!dono || dono === quem) { try { localStorage.setItem(CH_PERFIL_DONO, quem); } catch (_) {} return false; }
+      }
       const chaves = perfilChaves(), guardar = {};
       chaves.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) guardar[k] = v; } catch (_) {} });
       perfis[dono] = guardar;
