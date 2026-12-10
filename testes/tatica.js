@@ -80,17 +80,23 @@ const SAIDA = path.join(__dirname, 'saida');
     ok(solPt === 'Aveiro – Coimbra – Hífen – Nove – (Espaço) – Barra – Évora', 'soletrador português: ' + solPt);
     ok(await p.locator('#solTabela .tat-tabela > div').count() === 36, 'tabela do alfabeto incompleta');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_soletrador.png`) });
-    // Gravações em inglês: cada letra, número e sinal tem o seu ficheiro e a app monta a sequência certa
+    // Gravações (inglês e português): cada letra, número e sinal tem o seu ficheiro e a app toca a sequência certa
     await p.evaluate(() => solEscolher('int'));
     await p.fill('#solTexto', 'Ax9 -/');
-    const fich = await p.evaluate(() => solItens(document.getElementById('solTexto').value).map(solFicheiroInt));
+    const fich = await p.evaluate(() => solItens(document.getElementById('solTexto').value).map(solFicheiroGrav));
     ok(JSON.stringify(fich) === JSON.stringify(['a', 'x', '9', 'break', 'dash', 'slash']), 'ficheiros de áudio: ' + fich.join(','));
-    const faltam = await p.evaluate(async () => { const f = [...'abcdefghijklmnopqrstuvwxyz0123456789'].concat(['dash', 'slash', 'decimal', 'comma', 'at', 'plus', 'break']); const m = []; for (const n of f) { const r = await fetch(`audio/en/${n}.mp3`); if (!r.ok) m.push(n); } return m; });
+    const faltam = await p.evaluate(async () => { const f = [...'abcdefghijklmnopqrstuvwxyz0123456789'].concat(['dash', 'slash', 'decimal', 'comma', 'at', 'plus', 'break']); const m = []; for (const l of ['en', 'pt']) for (const n of f) { const r = await fetch(`audio/${l}/${n}.wav`); if (!r.ok) m.push(l + '/' + n); } return m; });
     ok(!faltam.length, 'faltam gravações: ' + faltam.join(','));
-    await p.evaluate(() => solFalar()); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => /audio\/en\/a\.mp3$/.test((solAudio && solAudio.src) || '')), 'a leitura em inglês não tocou a gravação');
-    await p.evaluate(() => solFalar());
-    ok(await p.evaluate(() => !solAtivo), 'segundo toque não parou a leitura');
+    await p.click('#solFalarBt'); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => solAtivo && solFontes.length === 6), 'a leitura em inglês não agendou as 6 gravações');
+    await p.click('#solFalarBt'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => !solAtivo && solFontes.length === 0), 'segundo toque não parou a leitura');
+    // Português: por defeito a voz masculina gravada
+    await p.evaluate(() => { try { localStorage.removeItem('sip_tat_voz_pt'); } catch (_) {} solEscolher('pt'); });
+    ok(await p.evaluate(() => document.getElementById('solVoz').value === SOL_GRAVADA && solUsaGravada()), 'português não começa com a voz gravada');
+    await p.click('#solFalarBt'); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => solAtivo && solFontes.length === 6), 'a leitura em português não agendou as gravações');
+    await p.click('#solFalarBt'); await p.waitForTimeout(150);
     // Português: a lista de vozes só mostra pt-PT e a masculina fica à frente
     await p.evaluate(() => solEscolher('pt'));
     const ordem = await p.evaluate(() => { const fake = [{ name: 'Joana', lang: 'pt-PT', localService: true, voiceURI: 'j' }, { name: 'Maria', lang: 'pt-BR', localService: true, voiceURI: 'm' }, { name: 'Microsoft Duarte', lang: 'pt-PT', localService: true, voiceURI: 'd' }];
