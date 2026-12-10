@@ -1,0 +1,91 @@
+// Área Tática (os dois aspetos): menu Mais, atalho do Início, bússola, lanterna, relógio/cronómetro e soletrador.
+// Uso: node testes/tatica.js   → tem de acabar em "TATICA: sem erros"
+const { chromium, devices } = require('playwright');
+const path = require('path');
+const SAIDA = path.join(__dirname, 'saida');
+(async () => {
+  const b = await chromium.launch();
+  const falhas = [];
+  for (const novo of [false, true]) {
+    const nome = novo ? 'NOVO' : 'CLASSICO';
+    const p = await (await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' })).newPage();
+    const erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text().slice(0, 150)); });
+    await require('./sessao.js')(p);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
+    await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); fecharAvisoCentral(); });
+    const ok = (cond, txt) => { if (!cond) falhas.push(`${nome}: ${txt}`); };
+
+    // Entrada pelo menu Mais
+    await p.evaluate(() => abrirMenuMais()); await p.waitForTimeout(200);
+    await p.click('#menuMaisTat'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => abaAtual() === 'tatica'), 'menu Mais não abriu a Área Tática');
+    ok(await p.locator('#tatGrid .tat-card').count() === 4, 'não há 4 ferramentas');
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_pagina.png`) });
+
+    // Atalho no Início (só no aspeto Novo)
+    if (novo) {
+      await p.evaluate(() => abrirAba('inicio')); await p.waitForTimeout(400);
+      ok(await p.locator('#inicioCorpo .ini-tat').count() === 1, 'falta o atalho no Início');
+      await p.click('#inicioCorpo .ini-tat'); await p.waitForTimeout(300);
+      ok(await p.evaluate(() => abaAtual() === 'tatica'), 'atalho do Início não abriu a Área Tática');
+    }
+
+    // Bússola (sensor simulado: alpha 315 → rumo 045° NE)
+    await p.evaluate(() => abrirFerrTatica('bussola')); await p.waitForTimeout(200);
+    await p.evaluate(() => { const ev = new Event('deviceorientationabsolute'); Object.assign(ev, { alpha: 315, beta: 0, gamma: 0, absolute: true }); window.dispatchEvent(ev);
+      const ev2 = new Event('deviceorientation'); Object.assign(ev2, { alpha: 315, absolute: true }); window.dispatchEvent(ev2); });
+    await p.waitForTimeout(150);
+    const bus = await p.evaluate(() => [document.getElementById('busGraus').textContent, document.getElementById('busCard').textContent, document.getElementById('busMils').textContent]);
+    ok(bus[0] === '045°' && bus[1] === 'NE' && bus[2].startsWith('0800'), 'bússola mostra ' + bus.join(' / '));
+    await p.evaluate(() => busFixarRumo());
+    ok(/No rumo/.test(await p.evaluate(() => document.getElementById('busRumoTxt').textContent)), 'rumo fixado não diz "No rumo"');
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_bussola.png`) });
+    // O botão "voltar" do telemóvel fecha a ferramenta
+    await p.evaluate(() => navRecuar()); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => !document.getElementById('modalTatica').classList.contains('open') && abaAtual() === 'tatica'), 'voltar não fechou a ferramenta');
+
+    // Lanterna (sem câmara no teste → ecrã branco)
+    await p.evaluate(() => abrirFerrTatica('lanterna')); await p.waitForTimeout(150);
+    await p.evaluate(() => lanAlternar()); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => document.getElementById('lanEcra').classList.contains('on')), 'lanterna não acendeu o ecrã');
+    await p.evaluate(() => lanApagarTudo());
+    await p.evaluate(() => lanSos()); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => !!lanSosTimer), 'SOS não arrancou');
+    await p.evaluate(() => fecharFerrTatica());
+    ok(await p.evaluate(() => !lanSosTimer), 'SOS continuou depois de fechar');
+
+    // Relógio, cronómetro e contagem decrescente
+    await p.evaluate(() => abrirFerrTatica('relogio')); await p.waitForTimeout(200);
+    ok(/^\d\d:\d\d:\d\d$/.test(await p.textContent('#relHora')), 'relógio sem hora');
+    ok(/^\d{6}Z[A-Z]{3}\d\d$/.test(await p.textContent('#relDtg')), 'DTG mal formado');
+    await p.evaluate(() => croAlternar()); await p.waitForTimeout(1100);
+    await p.evaluate(() => croVolta());
+    ok(await p.locator('#croVoltas > div').count() === 1, 'volta não registada');
+    ok(/^00:01,\d$/.test(await p.textContent('#croTempo')), 'cronómetro mostra ' + await p.textContent('#croTempo'));
+    await p.evaluate(() => { conSomar(60); conSomar(30); }); await p.waitForTimeout(150);
+    ok((await p.textContent('#conTempo')) === '01:30', 'contagem mostra ' + await p.textContent('#conTempo'));
+    await p.evaluate(() => { conZerar(); conSomar(1); conAlternar(); }); await p.waitForTimeout(1400);
+    ok(await p.evaluate(() => tatCont.tocou && document.getElementById('conTempo').classList.contains('fim')), 'contagem não terminou');
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_relogio.png`) });
+    await p.evaluate(() => { croZerar(); conZerar(); fecharFerrTatica(); });
+
+    // Soletrador nos dois alfabetos
+    await p.evaluate(() => abrirFerrTatica('soletrador')); await p.waitForTimeout(150);
+    await p.fill('#solTexto', 'aç-9 /é');
+    const sol = (await p.evaluate(() => solTextoSoletrado()));
+    ok(sol === 'Alfa – Charlie – Dash – Nine – (Break) – Slash – Echo', 'soletrador internacional: ' + sol);
+    await p.evaluate(() => { solEscolher('pt'); solAlternarTabela(); }); await p.waitForTimeout(150);
+    const solPt = (await p.evaluate(() => solTextoSoletrado()));
+    ok(solPt === 'Aveiro – Coimbra – Hífen – Nove – (Espaço) – Barra – Évora', 'soletrador português: ' + solPt);
+    ok(await p.locator('#solTabela .tat-tabela > div').count() === 36, 'tabela do alfabeto incompleta');
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_soletrador.png`) });
+    await p.evaluate(() => { solEscolher('int'); fecharFerrTatica(); });
+
+    if (erros.length) falhas.push(`${nome}: erros na página: ${erros.join(' | ')}`);
+    console.log(nome, 'feito');
+    await p.context().close();
+  }
+  await b.close();
+  console.log(falhas.length ? 'TATICA: FALHAS\n - ' + falhas.join('\n - ') : 'TATICA: sem erros');
+})();
