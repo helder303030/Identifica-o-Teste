@@ -53,7 +53,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
-- Cabeçalho novo no aspeto Novo (azul-noite com reflexos e impressões digitais, dourado com brilho, fita «1.ª caixa», ícone da impressão digital), 36 cores do muito claro ao muito escuro no cabeçalho e no fundo, e ícone novo da app instalada — v305. Por decidir: usar o ícone novo também no ecrã de entrada e no separador do navegador (hoje continua a lupa).
+- Cabeçalho de ponta a ponta (sem margens) e ícone novo no ecrã de entrada e no separador do navegador — v306.
+- Cabeçalho novo no aspeto Novo (azul-noite com reflexos e impressões digitais, dourado com brilho, fita «1.ª caixa», ícone da impressão digital), 36 cores do muito claro ao muito escuro no cabeçalho e no fundo, e ícone novo da app instalada — v305.
 - Acerto do Comando nas fichas (só os comandos da lista levam «Comando» na RVD; texto escrito à mão fica como estava) e confirmação por comparação de imagens de que RVD, ACT, LTE, Estatuto, Comprovativo e Folha de suporte saem iguais à v301 — v304.
 - Comando da caixa dos Dados profissionais passa a «Comando …» por extenso na ficha RVD-1L (e volta de lá para a caixa) — v303.
 - Boletim por comando: caixa com os comandos da PSP nos Dados profissionais e modelos (brasão) criados pelo administrador no Painel — v302. A confirmar: se o layout do boletim é igual noutros comandos (hoje só muda o brasão); falta publicar as regras do Firestore.
