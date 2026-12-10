@@ -2578,7 +2578,24 @@
     .pat-centrar { position: absolute; right: 10px; bottom: 26px; z-index: 500; width: 44px; height: 44px; border-radius: 12px; border: 1px solid #94a3b8; background: #ffffff; font-size: 1.3rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
     .pat-sem-mapa { display: flex; align-items: center; justify-content: center; height: 100%; color: #475569; font-size: 0.9rem; }
     .tat-bt.pat-bt-peq { flex: 0 0 100%; min-height: 40px; font-size: 0.85rem; background: transparent; color: #fca5a5; border-color: #7f1d1d; }
-    .pat-tipos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }
+    .pat-tipos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+    .pat-modos { display: flex; gap: 8px; margin-top: 12px; }
+    .pat-modos button { flex: 1; min-height: 46px; background: #111a2e; color: #cbd5e1; border: 2px solid #1e293b; border-radius: 12px; font: inherit; font-weight: 800; font-size: 0.98rem; cursor: pointer; }
+    .pat-modos button.sel { border-color: #38bdf8; background: #0c4a6e; color: #f8fafc; }
+    .tat-bt.pat-bt-lista { width: 100%; margin-top: 18px; }
+    .tat-bt.pat-voltar { flex: none; width: 100%; min-height: 44px; margin-bottom: 10px; }
+    .pat-tit { margin: 4px 0 12px; font-size: 1.1rem; color: #f8fafc; }
+    .pat-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .pat-filtros label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #94a3b8; }
+    .pat-filtros input, .pat-filtros select { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.95rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 10px; color-scheme: dark; }
+    .pat-limpar-f { background: none; border: 0; color: #93c5fd; font: inherit; font-size: 0.85rem; font-weight: 700; padding: 8px 2px; cursor: pointer; }
+    .pat-n-res { font-size: 0.82rem; color: #94a3b8; margin: 4px 2px; }
+    .pat-dia { font-size: 0.8rem; font-weight: 800; color: #f59e0b; text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 2px 6px; }
+    .pat-linha { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #111a2e; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font: inherit; color: #f8fafc; cursor: pointer; }
+    .pat-linha .ic { font-size: 1.5rem; } .pat-linha .tx { flex: 1; min-width: 0; }
+    .pat-linha b { display: block; font-size: 0.95rem; } .pat-linha small { display: block; font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+    .pat-linha .vai { color: #64748b; font-size: 1.3rem; }
+    .pat-resumo .lg { grid-column: 1 / -1; }
     .pat-tipos button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #111a2e; color: #cbd5e1; border: 2px solid #1e293b; border-radius: 12px; padding: 6px 2px; font: inherit; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
     .pat-tipos button span { font-size: 1.35rem; line-height: 1.1; }
     .pat-tipos button.sel { border-color: var(--c); background: #1e293b; color: #f8fafc; }
@@ -4817,15 +4834,27 @@
 
     <div class="card collapsible-card so-novo" id="boxCfgPatrulha">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxCfgPatrulha')">
-        <span class="def-ic" style="--cor:#1d4ed8;--clara:#dbeafe"><svg><use href="#ic-local"/></svg></span><div class="card-title" style="margin:0;"><span class="def-t">Patrulha e rota<small>Mapa da patrulha na página Início</small></span></div>
+        <span class="def-ic" style="--cor:#1d4ed8;--clara:#dbeafe"><svg><use href="#ic-local"/></svg></span><div class="card-title" style="margin:0;"><span class="def-t">Patrulha e rota<small>Ativar, começar com o turno, auto ou apeado, mapa no Início</small></span></div>
         <span class="collapse-arrow">▸</span>
       </div>
       <div class="collapse-body">
-        <p class="cfg-ajuda">A patrulha começa-se na Área Tática (🚓 Patrulha e rota). O percurso, os pontos e as pausas ficam guardados só neste telemóvel.</p>
+        <p class="cfg-ajuda">A patrulha está na Área Tática (🚓 Patrulha e rota). O percurso, os pontos e as pausas ficam guardados só neste telemóvel e vão nos backups.</p>
         <label class="interruptor" style="margin:0;">
-          <span><strong>🗺️ Mostrar o mapa da patrulha no Início</strong><br><small style="color:#475569;">Aparece por baixo dos últimos registos e vai-se atualizando durante a patrulha.</small></span>
-          <input type="checkbox" id="chkPatInicio" checked onchange="patAlternarInicio(this)" />
+          <span><strong>🚓 Patrulha e rota ativa</strong><br><small style="color:#475569;">Desligada, deixa de aparecer na Área Tática e no Início.</small></span>
+          <input type="checkbox" id="chkPatAtiva" checked onchange="patAlternarAtiva(this)" />
         </label>
+        <div id="patDefDet">
+          <div class="field" style="margin-top:12px;"><label for="selPatComeco">Como começa a patrulha</label>
+            <select id="selPatComeco" onchange="patMudarComeco(this.value)"><option value="manual">À mão (botão Iniciar)</option><option value="turno">Automática com o turno</option></select></div>
+          <p class="cfg-ajuda" style="margin-top:-4px;">Automática: começa à hora de entrada e acaba à hora de saída do turno da Escala. Só funciona com a app aberta: se a abrir já a meio do turno, começa nessa altura.</p>
+          <p class="cfg-ajuda" id="patDefAvisoEsc" style="display:none; color:#b45309; font-weight:700;">⚠️ Falta configurar a Escala (grupo e turnos) nas Definições para a patrulha começar com o turno.</p>
+          <div class="field"><label for="selPatModo">Tipo de patrulha por defeito</label>
+            <select id="selPatModo" onchange="patMudarModoDef(this.value)"><option value="auto">🚓 Auto</option><option value="apeado">🚶 Apeado</option></select></div>
+          <label class="interruptor" style="margin:0;">
+            <span><strong>🗺️ Mostrar o mapa da patrulha no Início</strong><br><small style="color:#475569;">Aparece por baixo dos últimos registos e vai-se atualizando durante a patrulha.</small></span>
+            <input type="checkbox" id="chkPatInicio" checked onchange="patAlternarInicio(this)" />
+          </label>
+        </div>
       </div>
     </div>
 
@@ -9216,7 +9245,7 @@
         { p: 'Lanterna', r: 'Liga a luz da câmara. Onde o telemóvel não deixa (por exemplo no iPhone), usa o ecrã branco no máximo. <b>🆘 SOS</b> pisca · · · — — — · · · a repetir; <b>🟥 Ecrã vermelho</b> para ver no escuro sem encandear. Toque no ecrã para desligar.' },
         { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
         { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. Lê com a <b>melhor voz do telemóvel</b> para a língua (português de Portugal ou inglês), mais grave e pausada e <b>uma palavra de cada vez</b>. Na lista <b>🎙️ Voz</b> pode escolher outra voz do telemóvel, <b>de qualquer das duas línguas</b> (por exemplo, uma voz portuguesa a ler o alfabeto internacional, ou uma voz inglesa a ler o português), ou a <b>voz masculina gravada na app</b> do alfabeto escolhido (funciona sem Internet; também é usada se o telemóvel não tiver nenhuma voz dessa língua). Um segundo toque em «Ler em voz alta» pára. As vozes dependem do telemóvel: nas definições de voz do sistema pode instalar outras, de preferência masculinas.' },
-        { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Toque em <b>▶️ Iniciar patrulha</b> e a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. Todos os pontos ficam na lista <b>Pontos assinalados</b>; tocar num ponto mostra-o no mapa. <b>Pausas:</b> as pausas de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>Importante:</b> mantenha a app aberta; o ecrã não se apaga sozinho. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta. O percurso grava-se sem rede, mas o mapa precisa de Internet. No aspeto Novo, o mapa aparece também no <b>Início</b>, por baixo dos últimos registos (desliga-se em ☰ Mais → Definições → Patrulha e rota). Tudo fica guardado <b>só neste telemóvel</b>.' }
+        { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
@@ -10916,7 +10945,7 @@
     function renderizarTatica() {
       const g = document.getElementById('tatGrid');
       if (!g || g.dataset.feito) return;
-      g.innerHTML = Object.entries(TAT_FERR).map(([k, f]) =>
+      g.innerHTML = Object.entries(TAT_FERR).filter(([k]) => k !== 'patrulha' || patCfgAtiva()).map(([k, f]) =>
         `<button type="button" class="tat-card" onclick="abrirFerrTatica('${k}')"><span class="ic">${f.ic}</span><b>${f.nome}</b><small>${f.desc}</small></button>`).join('');
       g.dataset.feito = '1';
     }
@@ -11961,32 +11990,44 @@
       document.getElementById('cfgEmgNome').value = c.nome; document.getElementById('cfgEmgTel').value = c.tel;
     }
 
-    // ---------- 🚓 Patrulha e rota (v285) ----------
+    // ---------- 🚓 Patrulha e rota (v285, v286) ----------
     // Grava o percurso pelo GPS enquanto a patrulha está ativa (mesmo com a ferramenta fechada ou noutra página da app),
     // com distância, tempo, pontos marcados e pausas de 10 minutos ou mais (carregando em Pausar ou parado no mesmo sítio).
+    // v286: patrulhas anteriores guardadas por data (IndexedDB, encriptadas com o cofre), pesquisa, retomar, auto / apeado,
+    // início e fim automáticos com o turno (Escala), exportar GPX / PDF e backup.
     // Fica guardado só neste telemóvel (não vai para o Firebase). O mapa usa o OpenStreetMap (precisa de Internet);
     // a gravação do percurso funciona sem rede. Uma página aberta no navegador só lê o GPS com o ecrã ligado.
-    const CH_PAT = 'sip_patrulha';
+    const CH_PAT = 'sip_patrulha', CH_PAT_PEND = 'sip_patrulha_pend', CH_PAT_TURNO = 'sip_patrulha_turno', IDB_CHAVE_PATRULHAS = 'patrulhas';
     const PAT_TIPOS = {
-      interesse: { ic: '⭐', nome: 'Interesse', cor: '#f59e0b' },
-      viatura: { ic: '🚗', nome: 'Viatura', cor: '#2563eb' },
-      pessoa: { ic: '👤', nome: 'Pessoa', cor: '#7c3aed' },
-      ocorrencia: { ic: '⚠️', nome: 'Ocorrência', cor: '#dc2626' },
-      outro: { ic: '📍', nome: 'Outro', cor: '#0f766e' }
+      interesse: { ic: '⭐', nome: 'Local de interesse', curto: 'Interesse', cor: '#f59e0b' },
+      visibilidade: { ic: '👮', nome: 'Policiamento de Visibilidade', curto: 'Visibilidade', cor: '#1d4ed8' },
+      verao: { ic: '☀️', nome: 'Verão Seguro', curto: 'Verão Seguro', cor: '#ea580c' },
+      viatura: { ic: '🚗', nome: 'Viatura', curto: 'Viatura', cor: '#2563eb' },
+      pessoa: { ic: '👤', nome: 'Pessoa', curto: 'Pessoa', cor: '#7c3aed' },
+      ocorrencia: { ic: '⚠️', nome: 'Ocorrência', curto: 'Ocorrência', cor: '#dc2626' },
+      outro: { ic: '📍', nome: 'Outro', curto: 'Outro', cor: '#0f766e' }
     };
+    const PAT_MODOS = { auto: { ic: '🚓', nome: 'Auto' }, apeado: { ic: '🚶', nome: 'Apeado' } };
     const PAT_PAUSA_MIN = 10 * 60 * 1000;   // pausas e paragens a partir de 10 minutos ficam registadas
     const PAT_RAIO_PARADO = 30;             // metros: dentro deste raio conta como parado
     const PAT_PASSO = 8;                    // metros entre pontos gravados do percurso
     const PAT_PREC_MAX = 60;                // leituras do GPS piores do que isto são ignoradas
     let pat = null, patWatch = null, patWake = null, patUltFix = null, patTipoSel = 'interesse', patNotaId = null, patGuardarT = 0;
-    const patMapas = {};   // 'ferr' (Área Tática) e 'ini' (Início)
+    let patModoSel = null, patVista = 'atual', patVerObj = null, patArq = null, patFiltro = { q: '', de: '', ate: '', modo: '', tipo: '' };
+    const patMapas = {};   // 'ferr' (Área Tática), 'ver' (patrulha anterior) e 'ini' (Início)
     try { pat = JSON.parse(localStorage.getItem(CH_PAT) || 'null'); } catch (_) { pat = null; }
+
+    // ----- Definições -----
+    function patCfgAtiva() { return !(cfg && cfg.patAtiva === false); }
+    function patCfgAuto() { return !!(cfg && cfg.patInicioTurno); }
+    function patCfgModo() { return cfg && cfg.patModo === 'apeado' ? 'apeado' : 'auto'; }
+    function patMapaInicioLigado() { return patCfgAtiva() && !(cfg && cfg.patMapaInicio === false); }
 
     function patGuardar() { clearTimeout(patGuardarT); patGuardarT = 0; if (pat) gravarLocalSeguro(CH_PAT, JSON.stringify(pat)); else try { localStorage.removeItem(CH_PAT); } catch (_) {} }
     function patGuardarDepois() { if (!patGuardarT) patGuardarT = setTimeout(patGuardar, 8000); }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') { if (patGuardarT) patGuardar(); }
-      else if (pat && pat.estado === 'ativa') { patPedirEcra(); patVerParagem(Date.now()); patAtualizarUi(); }
+      else { if (pat && pat.estado === 'ativa') { patPedirEcra(); patVerParagem(Date.now()); patAtualizarUi(); } setTimeout(patVerTurno, 500); }
     });
 
     function patDistM(a, b) {   // a e b: [lat, lon]
@@ -11994,23 +12035,87 @@
       const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
       return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
     }
-    function patDistancia() {
-      let d = 0; if (!pat) return 0;
-      pat.segs.forEach(s => { for (let i = 1; i < s.length; i++) d += patDistM(s[i - 1], s[i]); });
+    function patDistancia(P) {
+      P = P === undefined ? pat : P; let d = 0; if (!P) return 0;
+      P.segs.forEach(s => { for (let i = 1; i < s.length; i++) d += patDistM(s[i - 1], s[i]); });
       return d;
     }
-    function patTempoMs(agora) {
-      if (!pat) return 0; agora = agora || Date.now();
-      const fim = pat.fim || agora;
-      return Math.max(0, fim - pat.inicio - (pat.pausadoMs || 0) - (pat.pausaIni ? agora - pat.pausaIni : 0));
+    function patTempoMs(P, agora) {
+      P = P === undefined ? pat : P; if (!P) return 0; agora = agora || Date.now();
+      const fim = P.fim || agora;
+      return Math.max(0, fim - P.inicio - (P.pausadoMs || 0) - (P.pausaIni ? agora - P.pausaIni : 0));
     }
     function patFmtKm(m) { return (m / 1000).toFixed(2).replace('.', ',') + ' km'; }
     function patFmtDur(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60; return `${h}:${String(mi).padStart(2, '0')}:${String(se).padStart(2, '0')}`; }
     function patFmtMin(ms) { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
     function patHora(t) { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
     function patData(t) { const d = new Date(t); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
-    function patPausasReg() { return pat ? pat.pausas.filter(p => (p.fim || Date.now()) - p.ini >= PAT_PAUSA_MIN) : []; }
-    function patUltimoPonto() { if (!pat) return null; for (let i = pat.segs.length - 1; i >= 0; i--) { const s = pat.segs[i]; if (s.length) return s[s.length - 1]; } return null; }
+    function patIsoDia(t) { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function patPausasReg(P) { P = P === undefined ? pat : P; return P ? P.pausas.filter(p => (p.fim || Date.now()) - p.ini >= PAT_PAUSA_MIN) : []; }
+    function patUltimoPonto(P) { P = P === undefined ? pat : P; if (!P) return null; for (let i = P.segs.length - 1; i >= 0; i--) { const s = P.segs[i]; if (s.length) return s[s.length - 1]; } return null; }
+    function patModoDe(P) { return PAT_MODOS[(P && P.modo) || 'auto'] || PAT_MODOS.auto; }
+    function patTipo(k) { return PAT_TIPOS[k] || PAT_TIPOS.outro; }
+
+    // ----- Patrulhas anteriores (IndexedDB; encriptadas quando há cofre) -----
+    function patPendentes() { try { const v = JSON.parse(localStorage.getItem(CH_PAT_PEND) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+    async function patCarregarArquivo() {
+      if (cofreAtivo() && !cofreAberto()) return null;
+      if (!patArq) {
+        let lista = [];
+        try {
+          let v = await idbLer(IDB_CHAVE_PATRULHAS);
+          if (eEnvelope(v)) v = cofreAberto() ? await decifrarValor(v) : null;
+          if (Array.isArray(v)) lista = v;
+        } catch (e) { console.warn('Patrulhas', e); }
+        patArq = lista;
+      }
+      const pend = patPendentes();
+      if (pend.length) { pend.forEach(p => patJuntar(p)); if (await patGravarArquivo()) try { localStorage.removeItem(CH_PAT_PEND); } catch (_) {} }
+      return patArq;
+    }
+    async function patGravarArquivo() {
+      if (!patArq || (cofreAtivo() && !cofreAberto())) return false;
+      try { await idbGravar(IDB_CHAVE_PATRULHAS, cofreAberto() ? await cifrarValor(patArq) : patArq); return true; }
+      catch (e) { console.warn('Patrulhas', e); avisarFalhaGravacao(); return false; }
+    }
+    function patJuntar(P) {   // acrescenta ou substitui (pela hora de início)
+      if (!patArq || !P || !P.inicio) return;
+      const c = JSON.parse(JSON.stringify(P)), i = patArq.findIndex(x => x.inicio === c.inicio);
+      if (i >= 0) patArq[i] = c; else patArq.push(c);
+      patArq.sort((a, b) => b.inicio - a.inicio);
+    }
+    // Guarda a patrulha (terminada) na lista das anteriores; com os registos fechados fica à espera
+    async function patArquivar(P) {
+      if (!P || !P.inicio) return;
+      const lista = await patCarregarArquivo();
+      if (lista) { patJuntar(P); if (await patGravarArquivo()) return; }
+      const pend = patPendentes().filter(x => x.inicio !== P.inicio); pend.push(JSON.parse(JSON.stringify(P)));
+      gravarLocalSeguro(CH_PAT_PEND, JSON.stringify(pend));
+    }
+    async function patTirarDoArquivo(inicio) {
+      const pend = patPendentes(); if (pend.some(x => x.inicio === inicio)) gravarLocalSeguro(CH_PAT_PEND, JSON.stringify(pend.filter(x => x.inicio !== inicio)));
+      const lista = await patCarregarArquivo(); if (!lista) return;
+      const n = lista.length; patArq = lista.filter(x => x.inicio !== inicio);
+      if (patArq.length !== n) await patGravarArquivo();
+    }
+    // Para o backup: as anteriores e a atual
+    async function patTodasParaBackup() {
+      const lista = (await patCarregarArquivo()) || [];
+      const m = new Map(lista.map(x => [x.inicio, x]));
+      patPendentes().forEach(x => m.set(x.inicio, x));
+      if (pat) m.set(pat.inicio, pat);
+      return [...m.values()].sort((a, b) => b.inicio - a.inicio);
+    }
+    async function patImportarBackup(lista) {
+      if (!Array.isArray(lista) || !lista.length) return;
+      if (!(await patCarregarArquivo())) return;
+      lista.filter(x => x && x.inicio && Array.isArray(x.segs)).forEach(x => {
+        if (pat && pat.inicio === x.inicio) return;   // a patrulha em curso neste telemóvel fica como está
+        const c = Object.assign({}, x); if (c.estado !== 'terminada') { c.estado = 'terminada'; c.fim = c.fim || patUltimoPonto(c)?.[2] || c.inicio; c.pausaIni = null; }
+        patJuntar(c);
+      });
+      await patGravarArquivo();
+    }
 
     // ----- GPS e ecrã ligado -----
     async function patPedirEcra() {
@@ -12052,20 +12157,49 @@
     }
     setInterval(() => { try { if (pat && pat.estado === 'ativa') { patVerParagem(Date.now()); patAtualizarUi(); } } catch (_) {} }, 1000);
 
+    // ----- Início e fim automáticos com o turno (Escala das Definições) -----
+    // Só funciona com a app aberta: se só abrir a meio do turno, começa nessa altura; se abrir depois do fim, fecha com a hora do fim.
+    function patTurnoAgora() {
+      try { const c = escCfg(); if (!escConfigurada(c)) return null; const st = escEstado(c); return st && st.estado === 'servico' && st.t ? { ini: st.t.ini, fim: st.t.fim } : null; } catch (_) { return null; }
+    }
+    function patVerTurno() {
+      try {
+        if (!patCfgAtiva()) return;
+        const agora = Date.now();
+        // Fim do turno: termina a patrulha que estava ligada a esse turno
+        if (pat && pat.estado !== 'terminada' && pat.turno && agora >= pat.turno.fim) {
+          patTerminar(true, Math.max(pat.turno.fim, pat.inicio), true);
+          mostrarToast(`⏹️ Patrulha terminada automaticamente no fim do turno (${patHora(pat.turno.fim)}).`, 5000);
+          return;
+        }
+        if (!patCfgAuto()) return;
+        const t = patTurnoAgora(); if (!t) return;
+        if (pat && pat.estado !== 'terminada') { if (!pat.turno) { pat.turno = t; patGuardar(); try { localStorage.setItem(CH_PAT_TURNO, String(t.ini)); } catch (_) {} } return; }   // já há uma patrulha: passa a acabar com o turno
+        let feito = ''; try { feito = localStorage.getItem(CH_PAT_TURNO) || ''; } catch (_) {}
+        if (feito === String(t.ini) || (pat && pat.turno && pat.turno.ini === t.ini)) return;   // já houve patrulha neste turno (terminada ou apagada à mão)
+        patIniciar(true, { turno: t, modo: patCfgModo(), automatica: true });
+        mostrarToast(`🚓 Patrulha iniciada automaticamente · turno ${patHora(t.ini)}–${patHora(t.fim)}.`, 5000);
+      } catch (e) { console.warn('Patrulha / turno', e); }
+    }
+    setInterval(() => { if (!document.hidden) patVerTurno(); }, 30000);
+    setTimeout(patVerTurno, 2500);
+
     // ----- Botões -----
-    function patIniciar(forcar) {
+    async function patIniciar(forcar, opc) {
+      opc = opc || {};
       if (!navigator.geolocation) { mostrarToast('Este telemóvel não tem GPS disponível.'); return; }
       if (pat && pat.estado !== 'terminada') return;
-      if (pat && !forcar) {
-        abrirModalConfirmar('Nova patrulha', 'A patrulha anterior (percurso, pontos e pausas) é apagada deste telemóvel. Começar uma nova?', 'Começar', () => patIniciar(true));
-        return;
-      }
+      const anterior = pat;
       const t = Date.now();
-      pat = { v: 1, inicio: t, fim: null, estado: 'ativa', segs: [[]], pontos: [], pausas: [], pausadoMs: 0, pausaIni: null, ancora: null };
+      pat = { v: 2, inicio: t, fim: null, estado: 'ativa', modo: opc.modo || patModoSel || patCfgModo(), segs: [[]], pontos: [], pausas: [], pausadoMs: 0, pausaIni: null, ancora: null };
+      if (opc.turno) pat.turno = opc.turno; else if (patCfgAuto()) { const tu = patTurnoAgora(); if (tu) pat.turno = tu; }
+      if (opc.automatica) pat.automatica = true;
+      if (pat.turno) try { localStorage.setItem(CH_PAT_TURNO, String(pat.turno.ini)); } catch (_) {}
       if (patUltFix && patUltFix.lat != null && t - patUltFix.t < 15000 && patUltFix.acc <= PAT_PREC_MAX) { pat.segs[0].push([patUltFix.lat, patUltFix.lon, t]); pat.ancora = { lat: patUltFix.lat, lon: patUltFix.lon, t }; }
       patGuardar(); patLigarGps(); patPedirEcra();
-      mostrarToast('🚓 Patrulha iniciada. Mantenha a app aberta para gravar o percurso.', 4000);
+      if (!opc.automatica) mostrarToast('🚓 Patrulha iniciada. Mantenha a app aberta para gravar o percurso.', 4000);
       patRedesenharTudo();
+      if (anterior) { await patArquivar(anterior); patRedesenharTudo(); }   // a anterior fica nas Patrulhas anteriores
     }
     function patPausar() {
       if (!pat || pat.estado !== 'ativa') return;
@@ -12079,12 +12213,14 @@
       patRedesenharTudo();
     }
     function patFecharPausa(t) {
-      pat.pausas.filter(x => !x.fim).forEach(x => { x.fim = t; });
+      pat.pausas.filter(x => !x.fim).forEach(x => { x.fim = Math.max(x.ini, t); });
       pat.pausas = pat.pausas.filter(x => x.fim - x.ini >= PAT_PAUSA_MIN);
-      if (pat.pausaIni) { pat.pausadoMs = (pat.pausadoMs || 0) + (t - pat.pausaIni); pat.pausaIni = null; }
+      if (pat.pausaIni) { pat.pausadoMs = (pat.pausadoMs || 0) + Math.max(0, t - pat.pausaIni); pat.pausaIni = null; }
     }
     function patRetomar() {
-      if (!pat || pat.estado !== 'pausada') return;
+      if (!pat) return;
+      if (pat.estado === 'terminada') { patRetomarTerminada(pat); return; }
+      if (pat.estado !== 'pausada') return;
       const t = Date.now();
       patFecharPausa(t);
       pat.estado = 'ativa'; pat.segs.push([]); pat.ancora = null;
@@ -12092,22 +12228,45 @@
       mostrarToast('▶️ Patrulha retomada.');
       patRedesenharTudo();
     }
-    function patTerminar(forcar) {
+    // Reabre uma patrulha terminada (a última ou uma das anteriores): continua o mesmo percurso; o tempo fechada não conta
+    async function patRetomarTerminada(P) {
+      if (!P || P.estado !== 'terminada') return;
+      if (pat && pat.estado !== 'terminada') { mostrarToast('Termine primeiro a patrulha em curso.'); return; }
+      if (pat && pat.inicio !== P.inicio) await patArquivar(pat);
+      const t = Date.now(), c = JSON.parse(JSON.stringify(P));
+      c.pausadoMs = (c.pausadoMs || 0) + Math.max(0, t - c.fim);
+      c.fim = null; c.estado = 'ativa'; c.pausaIni = null; c.ancora = null; c.segs.push([]);
+      if (c.turno && t >= c.turno.fim) delete c.turno;   // retomada depois do turno: termina à mão
+      pat = c; patVista = 'atual'; patVerObj = null;
+      patGuardar(); patLigarGps(); patPedirEcra();
+      mostrarToast('▶️ Patrulha retomada. O tempo em que esteve fechada não conta.', 4000);
+      if (tatAberta === 'patrulha') patMostrarVista('atual'); else patRedesenharTudo();
+    }
+    function patTerminar(forcar, tFim, semAviso) {
       if (!pat || pat.estado === 'terminada') return;
-      if (!forcar) { abrirModalConfirmar('Terminar patrulha', 'O percurso deixa de ser gravado. O resumo, o mapa, os pontos e as pausas ficam guardados até começar outra patrulha ou apagar a rota.', 'Terminar', () => patTerminar(true)); return; }
-      const t = Date.now();
+      if (!forcar) { abrirModalConfirmar('Terminar patrulha', 'O percurso deixa de ser gravado. Fica guardada em «Patrulhas anteriores» e pode retomá-la mais tarde.', 'Terminar', () => patTerminar(true)); return; }
+      const t = Math.min(Date.now(), tFim || Date.now());
+      if (pat.pausaIni && pat.pausaIni > t) pat.pausaIni = t;
       patFecharPausa(t);
-      pat.estado = 'terminada'; pat.fim = t; pat.segs = pat.segs.filter(s => s.length);
+      pat.estado = 'terminada'; pat.fim = Math.max(t, pat.inicio); pat.segs = pat.segs.filter(s => s.length);
       patDesligarGps(); patLargarEcra(); patGuardar();
-      mostrarToast(`⏹️ Patrulha terminada: ${patFmtKm(patDistancia())} em ${patFmtMin(patTempoMs())}.`, 4000);
+      if (!semAviso) mostrarToast(`⏹️ Patrulha terminada: ${patFmtKm(patDistancia())} em ${patFmtMin(patTempoMs())}.`, 4000);
+      patArquivar(pat).then(() => { if (patVista === 'lista') patMostrarVista('lista'); });
       patRedesenharTudo();
     }
     function patApagar(forcar) {
       if (!pat) return;
-      if (!forcar) { abrirModalConfirmar('Apagar rota', 'Apaga deste telemóvel o percurso, os pontos marcados e as pausas desta patrulha. Não dá para desfazer.', '🗑️ Apagar', () => patApagar(true)); return; }
+      if (!forcar) { abrirModalConfirmar('Apagar rota', 'Apaga deste telemóvel o percurso, os pontos marcados e as pausas desta patrulha (também das Patrulhas anteriores). Não dá para desfazer.', '🗑️ Apagar', () => patApagar(true)); return; }
+      const ini = pat.inicio;
       patDesligarGps(); patLargarEcra();
       pat = null; patNotaId = null; patGuardar();
+      patTirarDoArquivo(ini);
       mostrarToast('🗑️ Rota apagada.');
+      patRedesenharTudo();
+    }
+    function patEscolherModo(k) {
+      if (!PAT_MODOS[k]) return;
+      if (pat && pat.estado !== 'terminada') { pat.modo = k; patGuardar(); } else patModoSel = k;
       patRedesenharTudo();
     }
 
@@ -12116,10 +12275,11 @@
     function patMarcar() {
       if (!pat || pat.estado === 'terminada') { mostrarToast('Inicie a patrulha para marcar pontos.'); return; }
       const gravar = (lat, lon) => {
+        if (!pat || pat.estado === 'terminada') return;
         const pt = { id: Date.now(), t: Date.now(), lat: +(+lat).toFixed(6), lon: +(+lon).toFixed(6), tipo: patTipoSel, nota: '', morada: '' };
         pat.pontos.push(pt); patNotaId = pt.id; patGuardar(); patMorada(pt);
         try { if (navigator.vibrate) navigator.vibrate(60); } catch (_) {}
-        mostrarToast(`${PAT_TIPOS[pt.tipo].ic} Ponto marcado às ${patHora(pt.t)}.`);
+        mostrarToast(`${patTipo(pt.tipo).ic} Ponto marcado às ${patHora(pt.t)}.`);
         patRedesenharTudo();
         const m = patMapas.ferr; if (m) { m.seguir = false; m.map.setView([pt.lat, pt.lon], Math.max(m.map.getZoom(), 16)); }
       };
@@ -12142,9 +12302,9 @@
       });
     }
     function patVerNoMapa(lat, lon) {
-      const m = patMapas.ferr; if (!m) return;
+      const m = patMapas[patVista === 'ver' ? 'ver' : 'ferr']; if (!m) return;
       m.seguir = false; m.map.setView([lat, lon], 17);
-      const el = document.getElementById('patMapa'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      m.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     // ----- Moradas (OpenStreetMap; só com Internet e com a pesquisa de moradas ligada) -----
@@ -12162,7 +12322,7 @@
       try {
         const d = await pedidoNominatim(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${o.lat}&lon=${o.lon}&zoom=18&addressdetails=1&accept-language=pt-PT`);
         const txt = d && d.address ? patMoradaTexto(d.address) : '';
-        if (txt) { o.morada = txt; patGuardar(); patRedesenharTudo(); }
+        if (txt) { o.morada = txt; patGuardar(); if (pat && pat.estado === 'terminada') patArquivar(pat); patRedesenharTudo(); }
       } catch (_) {}
     }
     function patMoradasEmFalta() { if (!pat) return; pat.pontos.concat(pat.pausas).filter(o => !o.morada).forEach(o => { o.moradaTent = Math.min(o.moradaTent || 0, 2); patMorada(o); }); }
@@ -12181,6 +12341,7 @@
       });
       return patLeafletProm;
     }
+    // opc.obj: patrulha a mostrar (por defeito a atual)
     async function patCriarMapa(chave, elId, opc) {
       const el = document.getElementById(elId); if (!el) return;
       let L; try { L = await patCarregarLeaflet(); } catch (_) { el.innerHTML = '<div class="pat-sem-mapa">Não foi possível abrir o mapa.</div>'; return; }
@@ -12189,10 +12350,11 @@
       const map = L.map(el, { zoomControl: !opc.mini, attributionControl: true, dragging: !opc.mini, scrollWheelZoom: !opc.mini, doubleClickZoom: !opc.mini, touchZoom: !opc.mini, boxZoom: false, keyboard: false, tap: false });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
       map.attributionControl.setPrefix(false);
-      const m = { map, el, camada: L.layerGroup().addTo(map), eu: null, seguir: true, cor: opc.cor || '#f59e0b', mini: !!opc.mini, chaveDes: '' };
+      const m = { map, el, camada: L.layerGroup().addTo(map), eu: null, seguir: true, cor: opc.cor || '#f59e0b', mini: !!opc.mini, chaveDes: '', obj: opc.obj };
       map.on('dragstart', () => { m.seguir = false; });
       patMapas[chave] = m;
-      const u = patUltimoPonto() || (patUltFix && patUltFix.lat != null ? [patUltFix.lat, patUltFix.lon] : null);
+      const P = m.obj !== undefined ? m.obj : pat;
+      const u = patUltimoPonto(P) || (!opc.obj && patUltFix && patUltFix.lat != null ? [patUltFix.lat, patUltFix.lon] : null);
       map.setView(u ? [u[0], u[1]] : [39.5, -8.0], u ? 16 : 6);
       patDesenharMapa(chave, true);
       setTimeout(() => { try { map.invalidateSize(); patDesenharMapa(chave, true); } catch (_) {} }, 250);
@@ -12201,113 +12363,269 @@
     function patIconeHtml(ic, cor, peq) { return window.L.divIcon({ className: 'pat-mk-w', html: `<span class="pat-mk${peq ? ' peq' : ''}" style="--c:${cor}">${ic}</span>`, iconSize: peq ? [22, 22] : [30, 30], iconAnchor: peq ? [11, 11] : [15, 15] }); }
     function patDesenharMapa(chave, enquadrar) {
       const m = patMapas[chave], L = window.L; if (!m || !L) return;
-      const n = pat ? pat.segs.reduce((s, x) => s + x.length, 0) : 0;
-      const chaveDes = pat ? [pat.inicio, pat.estado, n, pat.pontos.length, pat.pausas.length, pat.pontos.map(x => x.tipo).join('')].join('|') : '-';
+      const P = m.obj !== undefined ? m.obj : pat, atual = m.obj === undefined;
+      const n = P ? P.segs.reduce((s, x) => s + x.length, 0) : 0;
+      const chaveDes = P ? [P.inicio, P.estado, n, P.pontos.length, P.pausas.length, P.pontos.map(x => x.tipo).join('')].join('|') : '-';
       if (chaveDes !== m.chaveDes || enquadrar) {
         m.chaveDes = chaveDes;
         m.camada.clearLayers();
-        if (pat) {
-          pat.segs.forEach(s => { if (s.length > 1) L.polyline(s.map(x => [x[0], x[1]]), { color: m.cor, weight: m.mini ? 4 : 5, opacity: 0.9 }).addTo(m.camada); });
-          const p0 = pat.segs.find(s => s.length);
+        if (P) {
+          P.segs.forEach(s => { if (s.length > 1) L.polyline(s.map(x => [x[0], x[1]]), { color: m.cor, weight: m.mini ? 4 : 5, opacity: 0.9 }).addTo(m.camada); });
+          const p0 = P.segs.find(s => s.length);
           if (p0) L.marker([p0[0][0], p0[0][1]], { icon: patIconeHtml('🏁', '#15803d', true), interactive: false }).addTo(m.camada);
-          patPausasReg().forEach(pa => {
+          patPausasReg(P).forEach(pa => {
             const mk = L.marker([pa.lat, pa.lon], { icon: patIconeHtml('⏸️', '#475569', true) }).addTo(m.camada);
             if (!m.mini) mk.bindPopup(`<b>⏸️ Pausa ${patHora(pa.ini)}${pa.fim ? ' – ' + patHora(pa.fim) : ' (a decorrer)'}</b><br>${escaparHtml(patFmtMin((pa.fim || Date.now()) - pa.ini))}${pa.morada ? '<br>' + escaparHtml(pa.morada) : ''}`);
           });
-          pat.pontos.forEach(pt => {
-            const tp = PAT_TIPOS[pt.tipo] || PAT_TIPOS.outro;
+          P.pontos.forEach(pt => {
+            const tp = patTipo(pt.tipo);
             const mk = L.marker([pt.lat, pt.lon], { icon: patIconeHtml(tp.ic, tp.cor) }).addTo(m.camada);
             if (!m.mini) mk.bindPopup(`<b>${tp.ic} ${escaparHtml(tp.nome)} · ${patHora(pt.t)}</b><br>${escaparHtml(patData(pt.t))}${pt.morada ? '<br>' + escaparHtml(pt.morada) : ''}${pt.nota ? '<br><i>' + escaparHtml(pt.nota) + '</i>' : ''}`);
           });
         }
       }
-      // Posição atual
-      const f = patUltFix && patUltFix.lat != null && pat && pat.estado !== 'terminada' ? patUltFix : null;
+      // Posição atual (só no mapa da patrulha em curso)
+      const f = atual && patUltFix && patUltFix.lat != null && P && P.estado !== 'terminada' ? patUltFix : null;
       if (f) {
         if (!m.eu) m.eu = L.circleMarker([f.lat, f.lon], { radius: 8, color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1, interactive: false }).addTo(m.map);
         else m.eu.setLatLng([f.lat, f.lon]);
       } else if (m.eu) { m.eu.remove(); m.eu = null; }
-      if (enquadrar && pat) {
-        const pts = [].concat(...pat.segs.map(s => s.map(x => [x[0], x[1]])), pat.pontos.map(x => [x.lat, x.lon]));
+      if (enquadrar && P) {
+        const pts = [].concat(...P.segs.map(s => s.map(x => [x[0], x[1]])), P.pontos.map(x => [x.lat, x.lon]));
         if (f) pts.push([f.lat, f.lon]);
         if (pts.length > 1) m.map.fitBounds(pts, { padding: [24, 24], maxZoom: 17 });
         else if (pts.length === 1) m.map.setView(pts[0], 16);
-      } else if (m.seguir && f && pat && pat.estado === 'ativa') m.map.panTo([f.lat, f.lon], { animate: true });
+      } else if (m.seguir && f && P && P.estado === 'ativa') m.map.panTo([f.lat, f.lon], { animate: true });
     }
-    function patCentrar() {
-      const m = patMapas.ferr; if (!m) return;
+    function patCentrar(chave) {
+      const m = patMapas[chave || 'ferr']; if (!m) return;
       m.seguir = true;
       const f = patUltFix && patUltFix.lat != null ? patUltFix : null;
-      if (pat && pat.estado === 'ativa' && f) m.map.setView([f.lat, f.lon], Math.max(m.map.getZoom(), 16));
-      else patDesenharMapa('ferr', true);
+      if (!chave && pat && pat.estado === 'ativa' && f) m.map.setView([f.lat, f.lon], Math.max(m.map.getZoom(), 16));
+      else patDesenharMapa(chave || 'ferr', true);
     }
 
-    // ----- Ecrã da ferramenta (Área Tática) -----
-    function htmlPatrulha() {
-      return `<div class="tat-gps" id="patEstado"></div>
-        <div class="pat-nums"><div><b id="patDist">0,00 km</b><small>Distância</small></div><div><b id="patTempo">0:00:00</b><small>Tempo</small></div><div><b id="patNPts">0</b><small>Pontos</small></div><div><b id="patNPausas">0</b><small>Pausas</small></div></div>
-        <div class="pat-mapa-w"><div class="pat-mapa" id="patMapa"></div><button type="button" class="pat-centrar" onclick="patCentrar()" title="Centrar no percurso" aria-label="Centrar">🎯</button></div>
-        <div class="tat-bts" id="patBts"></div>
-        <div id="patMarcarBox"></div>
-        <div class="tat-sec" id="patResumoSec" style="display:none"><h4>Resumo da patrulha</h4><div id="patResumo"></div></div>
-        <div class="tat-sec"><h4>📍 Pontos assinalados</h4><div id="patListaPts"></div></div>
-        <div class="tat-sec"><h4>⏸️ Pausas de 10 minutos ou mais</h4><div id="patListaPausas"></div></div>
-        <div class="tat-nota">Mantenha a app aberta durante a patrulha: o ecrã não se apaga sozinho. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta. O mapa precisa de Internet; o percurso grava-se mesmo sem rede. Tudo fica guardado só neste telemóvel.</div>`;
-    }
+    // ----- Ecrã da ferramenta (Área Tática): 'atual', 'lista' (anteriores) e 'ver' (uma anterior) -----
+    function htmlPatrulha() { return '<div id="patVista"></div>'; }
     function iniciarPatrulhaFerr() {
-      patNotaId = null;
-      patRedesenharTudo();
-      patCriarMapa('ferr', 'patMapa', { cor: '#f59e0b' });
+      patNotaId = null; patVista = 'atual'; patVerObj = null;
+      patMostrarVista('atual');
       if (!pat || pat.estado === 'terminada') {   // mostra logo onde está, antes de iniciar
         try { navigator.geolocation.getCurrentPosition(pos => { patUltFix = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy, t: pos.timestamp || Date.now() }; patAtualizarUi(); const m = patMapas.ferr; if (m && !pat) m.map.setView([patUltFix.lat, patUltFix.lon], 16); }, () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }); } catch (_) {}
       }
       patMoradasEmFalta();
-      tatLimpar.push(() => { patDestruirMapa('ferr'); patNotaId = null; });
+      patCarregarArquivo().then(() => patAtualizarBotaoLista());
+      tatLimpar.push(() => { patDestruirMapa('ferr'); patDestruirMapa('ver'); patNotaId = null; patVista = 'atual'; patVerObj = null; });
     }
+    function patMostrarVista(v, obj) {
+      const box = document.getElementById('patVista'); if (!box) return;
+      patDestruirMapa('ferr'); patDestruirMapa('ver');
+      patVista = v; if (v === 'ver') patVerObj = obj || patVerObj;
+      const corpo = document.getElementById('tatCorpo'); if (corpo) corpo.scrollTop = 0;
+      if (v === 'atual') {
+        box.innerHTML = `<div class="tat-gps" id="patEstado"></div>
+          <div class="pat-nums"><div><b id="patDist">0,00 km</b><small>Distância</small></div><div><b id="patTempo">0:00:00</b><small>Tempo</small></div><div><b id="patNPts">0</b><small>Pontos</small></div><div><b id="patNPausas">0</b><small>Pausas</small></div></div>
+          <div class="pat-mapa-w"><div class="pat-mapa" id="patMapa"></div><button type="button" class="pat-centrar" onclick="patCentrar()" title="Centrar no percurso" aria-label="Centrar">🎯</button></div>
+          <div class="pat-modos" id="patModos"></div>
+          <div class="tat-bts" id="patBts"></div>
+          <div id="patMarcarBox"></div>
+          <div class="tat-sec" id="patResumoSec" style="display:none"><h4>Resumo da patrulha</h4><div id="patResumo"></div></div>
+          <div class="tat-sec"><h4>📍 Pontos assinalados</h4><div id="patListaPts"></div></div>
+          <div class="tat-sec"><h4>⏸️ Pausas de 10 minutos ou mais</h4><div id="patListaPausas"></div></div>
+          <button type="button" class="tat-bt pat-bt-lista" id="patBtLista" onclick="patMostrarVista('lista')">📚 Patrulhas anteriores</button>
+          <div class="tat-nota">Mantenha a app aberta durante a patrulha: o ecrã não se apaga sozinho. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta. O mapa precisa de Internet; o percurso grava-se mesmo sem rede. Tudo fica guardado só neste telemóvel.</div>`;
+        patRedesenharFerr();
+        patCriarMapa('ferr', 'patMapa', { cor: '#f59e0b' });
+        patAtualizarBotaoLista();
+      } else if (v === 'lista') {
+        box.innerHTML = `<button type="button" class="tat-bt pat-voltar" onclick="patMostrarVista('atual')">‹ Voltar à patrulha</button>
+          <h3 class="pat-tit">📚 Patrulhas anteriores</h3>
+          <input type="search" id="patQ" class="tat-in" placeholder="🔍 Procurar: rua, nota, tipo de ponto…" value="${escaparHtml(patFiltro.q)}" oninput="patFiltro.q=this.value; patDesenharLista()" />
+          <div class="pat-filtros">
+            <label>De<input type="date" id="patDe" value="${escaparHtml(patFiltro.de)}" onchange="patFiltro.de=this.value; patDesenharLista()" /></label>
+            <label>Até<input type="date" id="patAte" value="${escaparHtml(patFiltro.ate)}" onchange="patFiltro.ate=this.value; patDesenharLista()" /></label>
+            <label>Tipo de patrulha<select id="patFModo" onchange="patFiltro.modo=this.value; patDesenharLista()"><option value="">Todas</option>${Object.entries(PAT_MODOS).map(([k, m]) => `<option value="${k}"${patFiltro.modo === k ? ' selected' : ''}>${m.ic} ${m.nome}</option>`).join('')}</select></label>
+            <label>Com pontos de<select id="patFTipo" onchange="patFiltro.tipo=this.value; patDesenharLista()"><option value="">Qualquer tipo</option>${Object.entries(PAT_TIPOS).map(([k, t]) => `<option value="${k}"${patFiltro.tipo === k ? ' selected' : ''}>${t.ic} ${t.nome}</option>`).join('')}</select></label>
+          </div>
+          <button type="button" class="pat-limpar-f" onclick="patFiltro={q:'',de:'',ate:'',modo:'',tipo:''}; patMostrarVista('lista')">Limpar filtros</button>
+          <div id="patLista"><div class="pat-vazio">A carregar…</div></div>`;
+        patDesenharLista();
+      } else if (v === 'ver' && patVerObj) {
+        const P = patVerObj, ps = patPausasReg(P), tot = ps.reduce((s, p) => s + ((p.fim || Date.now()) - p.ini), 0), md = patModoDe(P);
+        const eAtual = pat && pat.inicio === P.inicio && pat.estado !== 'terminada';
+        box.innerHTML = `<button type="button" class="tat-bt pat-voltar" onclick="patMostrarVista('lista')">‹ Voltar à lista</button>
+          <h3 class="pat-tit">${md.ic} Patrulha ${escaparHtml(md.nome.toLowerCase())} · ${patData(P.inicio)}</h3>
+          ${patResumoHtml(P)}
+          <div class="pat-mapa-w"><div class="pat-mapa" id="patMapaVer"></div><button type="button" class="pat-centrar" onclick="patCentrar('ver')" title="Ver o percurso todo" aria-label="Centrar">🎯</button></div>
+          <div class="tat-bts">${eAtual ? `<button type="button" class="tat-bt verde" onclick="patMostrarVista('atual')">▶️ É a patrulha em curso</button>` : `<button type="button" class="tat-bt verde" onclick="patRetomarAnterior(${P.inicio})">▶️ Retomar esta patrulha</button>`}</div>
+          <div class="tat-bts"><button type="button" class="tat-bt" onclick="patExportarGpx(${P.inicio})">🗺️ Exportar GPX</button><button type="button" class="tat-bt" onclick="patExportarPdf(${P.inicio})">📄 Exportar PDF</button></div>
+          ${eAtual ? '' : `<div class="tat-bts"><button type="button" class="tat-bt pat-bt-peq" onclick="patApagarAnterior(${P.inicio})">🗑️ Apagar esta patrulha</button></div>`}
+          <div class="tat-sec"><h4>📍 Pontos assinalados</h4>${P.pontos.length ? P.pontos.map(pt => patItemPontoHtml(pt, false)).join('') : '<div class="pat-vazio">Sem pontos marcados.</div>'}</div>
+          <div class="tat-sec"><h4>⏸️ Pausas de 10 minutos ou mais</h4>${patListaPausasHtml(P)}</div>
+          <div class="tat-nota">GPX: abre no Google Earth e em apps de mapas (percurso, pontos e pausas). PDF: resumo com a lista de pontos e pausas.</div>`;
+        patCriarMapa('ver', 'patMapaVer', { cor: '#f59e0b', obj: P });
+      }
+    }
+    function patAtualizarBotaoLista() {
+      const b = document.getElementById('patBtLista'); if (!b) return;
+      const n = patArq ? patArq.filter(x => !pat || x.inicio !== pat.inicio || pat.estado === 'terminada').length : null;
+      b.textContent = `📚 Patrulhas anteriores${n ? ` (${n})` : ''}`;
+    }
+    function patSemAcentos(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+    function patTextoPesquisa(P) {
+      const md = patModoDe(P);
+      return patSemAcentos([md.nome, md.nome === 'Auto' ? 'automovel carro viatura' : 'apeado a pe', patData(P.inicio), patIsoDia(P.inicio),
+        ...P.pontos.map(x => [patTipo(x.tipo).nome, x.morada, x.nota].join(' ')), ...P.pausas.map(x => x.morada)].join(' '));
+    }
+    async function patDesenharLista() {
+      const box = document.getElementById('patLista'); if (!box) return;
+      const lista = await patCarregarArquivo();
+      if (!lista) { box.innerHTML = '<div class="pat-vazio">Abra os registos (impressão digital ou palavra-passe) para ver as patrulhas anteriores.</div>'; return; }
+      const f = patFiltro, palavras = patSemAcentos(f.q).split(/\s+/).filter(Boolean);
+      const todas = lista.slice();
+      if (pat && pat.estado !== 'terminada' && !todas.some(x => x.inicio === pat.inicio)) todas.unshift(pat);
+      const res = todas.filter(P => {
+        const dia = patIsoDia(P.inicio);
+        if (f.de && dia < f.de) return false;
+        if (f.ate && dia > f.ate) return false;
+        if (f.modo && (P.modo || 'auto') !== f.modo) return false;
+        if (f.tipo && !P.pontos.some(x => x.tipo === f.tipo)) return false;
+        if (palavras.length) { const t = patTextoPesquisa(P); if (!palavras.every(w => t.includes(w))) return false; }
+        return true;
+      }).sort((a, b) => b.inicio - a.inicio);
+      if (!todas.length) { box.innerHTML = '<div class="pat-vazio">Ainda não há patrulhas guardadas. Cada patrulha terminada fica aqui, por data.</div>'; return; }
+      if (!res.length) { box.innerHTML = '<div class="pat-vazio">Nenhuma patrulha encontrada com estes filtros.</div>'; return; }
+      let html = `<div class="pat-n-res">${res.length} patrulha${res.length > 1 ? 's' : ''}</div>`, dia = '';
+      res.forEach(P => {
+        const d = patData(P.inicio);
+        if (d !== dia) { dia = d; html += `<div class="pat-dia">${escaparHtml(d)}</div>`; }
+        const md = patModoDe(P), emCurso = pat && pat.inicio === P.inicio && pat.estado !== 'terminada';
+        const tipos = [...new Set(P.pontos.map(x => patTipo(x.tipo).ic))].join(' ');
+        html += `<button type="button" class="pat-linha" onclick="patVerAnterior(${P.inicio})"><span class="ic">${md.ic}</span><span class="tx"><b>${patHora(P.inicio)} – ${P.fim ? patHora(P.fim) : 'em curso'} · ${escaparHtml(md.nome)}${emCurso ? ' · 🟢' : ''}</b><small>${patFmtKm(patDistancia(P))} · ${patFmtMin(patTempoMs(P))} · ${P.pontos.length} ${P.pontos.length === 1 ? 'ponto' : 'pontos'} · ${patPausasReg(P).length} pausa(s)${tipos ? ' · ' + tipos : ''}</small></span><span class="vai">›</span></button>`;
+      });
+      box.innerHTML = html;
+    }
+    async function patObterPorInicio(inicio) {
+      if (pat && pat.inicio === inicio) return pat;
+      const lista = await patCarregarArquivo(); return lista ? lista.find(x => x.inicio === inicio) || null : null;
+    }
+    async function patVerAnterior(inicio) { const P = await patObterPorInicio(inicio); if (P) patMostrarVista('ver', P); }
+    async function patRetomarAnterior(inicio) {
+      const P = await patObterPorInicio(inicio); if (!P) return;
+      if (pat && pat.estado !== 'terminada') { mostrarToast('Termine primeiro a patrulha em curso.'); return; }
+      abrirModalConfirmar('Retomar patrulha', `Continuar a patrulha de ${patData(P.inicio)} (${patHora(P.inicio)})? O percurso, os pontos e as pausas continuam; o tempo em que esteve fechada não conta.`, '▶️ Retomar', () => patRetomarTerminada(P));
+    }
+    function patApagarAnterior(inicio) {
+      abrirModalConfirmar('Apagar patrulha', `Apagar deste telemóvel a patrulha de ${patData(inicio)} (${patHora(inicio)})? Não dá para desfazer.`, '🗑️ Apagar', async () => {
+        if (pat && pat.inicio === inicio) { pat = null; patGuardar(); }
+        await patTirarDoArquivo(inicio);
+        mostrarToast('🗑️ Patrulha apagada.');
+        patMostrarVista('lista'); patRenderInicio();
+      });
+    }
+
+    // ----- Exportar -----
+    function patNomeFich(P, ext) { const d = new Date(P.inicio); return `sip_patrulha_${patIsoDia(P.inicio)}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.${ext}`; }
+    function patXml(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function patGpx(P) {
+      const md = patModoDe(P), iso = t => new Date(t).toISOString();
+      let x = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SIP" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${patXml(`Patrulha ${md.nome.toLowerCase()} ${patData(P.inicio)} ${patHora(P.inicio)}`)}</name><time>${iso(P.inicio)}</time></metadata>\n`;
+      P.pontos.forEach(pt => { const tp = patTipo(pt.tipo); x += `<wpt lat="${pt.lat}" lon="${pt.lon}"><time>${iso(pt.t)}</time><name>${patXml(`${tp.nome} ${patHora(pt.t)}`)}</name><desc>${patXml([pt.morada, pt.nota].filter(Boolean).join(' · '))}</desc><type>${patXml(tp.nome)}</type></wpt>\n`; });
+      patPausasReg(P).forEach(pa => { x += `<wpt lat="${pa.lat}" lon="${pa.lon}"><time>${iso(pa.ini)}</time><name>${patXml(`Pausa ${patHora(pa.ini)}–${pa.fim ? patHora(pa.fim) : ''}`)}</name><desc>${patXml([patFmtMin((pa.fim || Date.now()) - pa.ini), pa.morada].filter(Boolean).join(' · '))}</desc><type>Pausa</type></wpt>\n`; });
+      x += `<trk><name>${patXml(`Percurso ${patData(P.inicio)}`)}</name><type>${patXml(md.nome)}</type>\n`;
+      P.segs.filter(s => s.length).forEach(s => { x += '<trkseg>\n' + s.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"><time>${iso(p[2])}</time></trkpt>`).join('\n') + '\n</trkseg>\n'; });
+      return x + '</trk>\n</gpx>\n';
+    }
+    async function patExportarGpx(inicio) {
+      const P = await patObterPorInicio(inicio); if (!P) return;
+      try { await entregarFicheiroGerado(new Blob([patGpx(P)], { type: 'application/gpx+xml' }), patNomeFich(P, 'gpx'), 'application/gpx+xml', 'Patrulha', 'share'); }
+      catch (e) { mostrarToast('Não foi possível exportar.'); }
+    }
+    async function patExportarPdf(inicio) {
+      const P = await patObterPorInicio(inicio); if (!P) return;
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('PDF');
+        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }), md = patModoDe(P);
+        // O tipo de letra do PDF não tem emojis: só texto
+        const limpa = t => String(t || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim();
+        let y = 18;
+        const linha = (txt, tam, neg, cor) => {
+          doc.setFont('helvetica', neg ? 'bold' : 'normal'); doc.setFontSize(tam || 10); doc.setTextColor(cor || '#0f172a');
+          doc.splitTextToSize(limpa(txt), 180).forEach(l => { if (y > 282) { doc.addPage(); y = 18; } doc.text(l, 15, y); y += (tam || 10) * 0.45 + 1.2; });
+        };
+        linha(`Patrulha ${md.nome.toLowerCase()} - ${patData(P.inicio)}`, 16, true);
+        y += 2;
+        const ps = patPausasReg(P), tot = ps.reduce((s, p) => s + ((p.fim || Date.now()) - p.ini), 0);
+        [[`Início`, `${patData(P.inicio)} ${patHora(P.inicio)}`], ['Fim', P.fim ? `${patData(P.fim)} ${patHora(P.fim)}` : 'em curso'], ['Tipo', md.nome], ['Distância', patFmtKm(patDistancia(P))], ['Tempo de patrulha', patFmtMin(patTempoMs(P))], ['Pontos marcados', String(P.pontos.length)], ['Pausas (10 min ou mais)', ps.length ? `${ps.length} (total ${patFmtMin(tot)})` : '0']]
+          .forEach(([a, b]) => linha(`${a}: ${b}`, 11));
+        y += 4; linha('Pontos assinalados', 13, true);
+        if (!P.pontos.length) linha('Sem pontos marcados.');
+        P.pontos.forEach((pt, i) => { const tp = patTipo(pt.tipo); y += 1; linha(`${i + 1}. ${tp.nome} - ${patData(pt.t)} ${patHora(pt.t)}`, 10.5, true); linha(pt.morada || `${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)}`, 10, false, '#334155'); if (pt.nota) linha('Nota: ' + pt.nota, 10, false, '#334155'); });
+        y += 4; linha('Pausas de 10 minutos ou mais', 13, true);
+        if (!ps.length) linha('Sem pausas de 10 minutos ou mais.');
+        ps.forEach((pa, i) => { y += 1; linha(`${i + 1}. ${patHora(pa.ini)} - ${pa.fim ? patHora(pa.fim) : 'agora'} (${patFmtMin((pa.fim || Date.now()) - pa.ini)})`, 10.5, true); linha(pa.morada || `${(+pa.lat).toFixed(5)}, ${(+pa.lon).toFixed(5)}`, 10, false, '#334155'); });
+        y += 6; linha(`Gerado pela SIP em ${patData(Date.now())} ${patHora(Date.now())}.`, 8.5, false, '#64748b');
+        await entregarFicheiroGerado(doc.output('blob'), patNomeFich(P, 'pdf'), 'application/pdf', 'Patrulha', 'share');
+      } catch (e) { console.warn(e); mostrarToast('Não foi possível gerar o PDF.'); }
+    }
+
     // Partes que só mudam com ações (botões, listas)
+    function patItemPontoHtml(pt, editavel) {
+      const tp = patTipo(pt.tipo);
+      return `<div class="pat-item"><span class="pat-mk" style="--c:${tp.cor}">${tp.ic}</span><div class="tx" role="button" tabindex="0" onclick="patVerNoMapa(${pt.lat}, ${pt.lon})"><b>${escaparHtml(tp.nome)} · ${patHora(pt.t)}</b><small>${escaparHtml(patData(pt.t))} · ${pt.morada ? escaparHtml(pt.morada) : `${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)}`}</small>${pt.nota ? `<small class="nt">${escaparHtml(pt.nota)}</small>` : ''}</div>`
+        + (editavel ? `<button type="button" class="pat-mini" onclick="patEditarNota(${pt.id})" aria-label="Nota">✏️</button><button type="button" class="pat-mini" onclick="patApagarPonto(${pt.id})" aria-label="Apagar">🗑️</button>` : '') + `</div>`;
+    }
     function patRedesenharFerr() {
       const bts = document.getElementById('patBts'); if (!bts) return;
       const e = pat ? pat.estado : null;
+      const mds = document.getElementById('patModos');
+      if (mds) {
+        const atual = e && e !== 'terminada' ? (pat.modo || 'auto') : (patModoSel || patCfgModo());
+        mds.innerHTML = Object.entries(PAT_MODOS).map(([k, m]) => `<button type="button" class="${k === atual ? 'sel' : ''}" onclick="patEscolherModo('${k}')">${m.ic} ${m.nome}</button>`).join('');
+      }
       bts.innerHTML = !e || e === 'terminada'
-        ? `<button type="button" class="tat-bt verde" onclick="patIniciar()">▶️ ${e ? 'Nova patrulha' : 'Iniciar patrulha'}</button>${e ? `<button type="button" class="tat-bt verm" onclick="patApagar()">🗑️ Apagar rota</button>` : ''}`
+        ? `<button type="button" class="tat-bt verde" onclick="patIniciar()">▶️ ${e ? 'Nova patrulha' : 'Iniciar patrulha'}</button>${e ? `<button type="button" class="tat-bt" onclick="patRetomar()">↩️ Retomar</button><button type="button" class="tat-bt pat-bt-peq" onclick="patApagar()">🗑️ Apagar rota</button>` : ''}`
         : (e === 'ativa' ? `<button type="button" class="tat-bt" onclick="patPausar()">⏸️ Pausar</button>` : `<button type="button" class="tat-bt verde" onclick="patRetomar()">▶️ Retomar</button>`)
           + `<button type="button" class="tat-bt verm" onclick="patTerminar()">⏹️ Terminar patrulha</button><button type="button" class="tat-bt pat-bt-peq" onclick="patApagar()">🗑️ Apagar rota</button>`;
       const mb = document.getElementById('patMarcarBox');
       if (mb) {
         if (e && e !== 'terminada') {
           const ntPt = patNotaId && pat.pontos.find(x => x.id === patNotaId);
-          mb.innerHTML = `<div class="pat-tipos" id="patTipos">${Object.entries(PAT_TIPOS).map(([k, t]) => `<button type="button" data-k="${k}" class="${k === patTipoSel ? 'sel' : ''}" style="--c:${t.cor}" onclick="patEscolherTipo('${k}')"><span>${t.ic}</span>${t.nome}</button>`).join('')}</div>
+          mb.innerHTML = `<div class="pat-tipos" id="patTipos">${Object.entries(PAT_TIPOS).map(([k, t]) => `<button type="button" data-k="${k}" class="${k === patTipoSel ? 'sel' : ''}" style="--c:${t.cor}" onclick="patEscolherTipo('${k}')" title="${escaparHtml(t.nome)}"><span>${t.ic}</span>${t.curto}</button>`).join('')}</div>
             <button type="button" class="tat-bt ativo pat-marcar" onclick="patMarcar()">📍 Marcar ponto aqui</button>`
-            + (ntPt ? `<div class="pat-nota-box"><label for="patNotaIn">${PAT_TIPOS[ntPt.tipo].ic} Nota para o ponto das ${patHora(ntPt.t)} (opcional)</label><input type="text" id="patNotaIn" class="tat-in" maxlength="300" value="${escaparHtml(ntPt.nota || '')}" placeholder="Ex: viatura suspeita, matrícula…" onkeydown="if(event.key==='Enter'){event.preventDefault();patGravarNota();}" /><div class="tat-bts"><button type="button" class="tat-bt verde" onclick="patGravarNota()">💾 Gravar nota</button><button type="button" class="tat-bt" onclick="patNotaId=null;patRedesenharTudo()">Sem nota</button></div></div>` : '');
+            + (ntPt ? `<div class="pat-nota-box"><label for="patNotaIn">${patTipo(ntPt.tipo).ic} Nota para o ponto das ${patHora(ntPt.t)} (opcional)</label><input type="text" id="patNotaIn" class="tat-in" maxlength="300" value="${escaparHtml(ntPt.nota || '')}" placeholder="Ex: viatura suspeita, matrícula…" onkeydown="if(event.key==='Enter'){event.preventDefault();patGravarNota();}" /><div class="tat-bts"><button type="button" class="tat-bt verde" onclick="patGravarNota()">💾 Gravar nota</button><button type="button" class="tat-bt" onclick="patNotaId=null;patRedesenharTudo()">Sem nota</button></div></div>` : '');
         } else mb.innerHTML = '';
       }
-      // Pontos
       const lp = document.getElementById('patListaPts');
-      if (lp) lp.innerHTML = pat && pat.pontos.length ? pat.pontos.slice().reverse().map(pt => {
-        const tp = PAT_TIPOS[pt.tipo] || PAT_TIPOS.outro;
-        return `<div class="pat-item"><span class="pat-mk" style="--c:${tp.cor}">${tp.ic}</span><div class="tx" role="button" tabindex="0" onclick="patVerNoMapa(${pt.lat}, ${pt.lon})"><b>${escaparHtml(tp.nome)} · ${patHora(pt.t)}</b><small>${escaparHtml(patData(pt.t))} · ${pt.morada ? escaparHtml(pt.morada) : `${pt.lat.toFixed(5)}, ${pt.lon.toFixed(5)}`}</small>${pt.nota ? `<small class="nt">${escaparHtml(pt.nota)}</small>` : ''}</div><button type="button" class="pat-mini" onclick="patEditarNota(${pt.id})" aria-label="Nota">✏️</button><button type="button" class="pat-mini" onclick="patApagarPonto(${pt.id})" aria-label="Apagar">🗑️</button></div>`;
-      }).join('') : '<div class="pat-vazio">Ainda não marcou pontos. Durante a patrulha, escolha o tipo e toque em «📍 Marcar ponto aqui».</div>';
+      if (lp) lp.innerHTML = pat && pat.pontos.length ? pat.pontos.slice().reverse().map(pt => patItemPontoHtml(pt, pat.estado !== 'terminada')).join('')
+        : '<div class="pat-vazio">Ainda não marcou pontos. Durante a patrulha, escolha o tipo e toque em «📍 Marcar ponto aqui».</div>';
+      patAtualizarBotaoLista();
       patAtualizarFerr();
     }
-    function patListaPausasHtml() {
-      const ps = patPausasReg();
+    function patListaPausasHtml(P) {
+      const ps = patPausasReg(P);
       if (!ps.length) return '<div class="pat-vazio">Sem pausas de 10 minutos ou mais.</div>';
       const tot = ps.reduce((s, p) => s + ((p.fim || Date.now()) - p.ini), 0);
       return `<div class="pat-pausas-tot">Efetuou ${ps.length} pausa${ps.length > 1 ? 's' : ''} (total ${patFmtMin(tot)})</div>` + ps.map((p, i) =>
         `<div class="pat-item"><span class="pat-mk peq" style="--c:#475569">${i + 1}</span><div class="tx" role="button" tabindex="0" onclick="patVerNoMapa(${p.lat}, ${p.lon})"><b>${patHora(p.ini)} – ${p.fim ? patHora(p.fim) : 'agora'} (${patFmtMin((p.fim || Date.now()) - p.ini)})</b><small>${p.morada ? escaparHtml(p.morada) : `${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}`}${p.auto && !p.manual ? ' · parado no local' : ''}</small></div></div>`).join('');
     }
+    function patResumoHtml(P) {
+      const ps = patPausasReg(P), tot = ps.reduce((s, p) => s + ((p.fim || Date.now()) - p.ini), 0), md = patModoDe(P);
+      return `<div class="pat-resumo"><div><span>Início</span><b>${patData(P.inicio)} ${patHora(P.inicio)}</b></div><div><span>Fim</span><b>${P.fim ? `${patData(P.fim)} ${patHora(P.fim)}` : 'em curso'}</b></div><div><span>Distância</span><b>${patFmtKm(patDistancia(P))}</b></div><div><span>Tempo de patrulha</span><b>${patFmtMin(patTempoMs(P))}</b></div><div><span>Tipo</span><b>${md.ic} ${md.nome}</b></div><div><span>Pontos marcados</span><b>${P.pontos.length}</b></div><div class="lg"><span>Pausas (10 min ou mais)</span><b>${ps.length}${ps.length ? ' · ' + patFmtMin(tot) : ''}</b></div></div>`;
+    }
     // Partes que mudam a cada segundo (números, estado do GPS)
     function patAtualizarFerr() {
       const est = document.getElementById('patEstado'); if (!est) return;
-      const e = pat ? pat.estado : null, f = patUltFix;
+      const e = pat ? pat.estado : null, f = patUltFix, md = patModoDe(pat);
+      const tu = pat && pat.turno && e !== 'terminada' ? ` · termina com o turno às ${patHora(pat.turno.fim)}` : '';
       let cls = 'tat-gps', txt;
-      if (!e) txt = '<b>Patrulha por iniciar.</b> Toque em «▶️ Iniciar patrulha» para começar a desenhar o percurso.';
-      else if (e === 'pausada') { cls += ' aviso'; txt = `<b>⏸️ Em pausa desde as ${patHora(pat.pausaIni)}</b> (${patFmtMin(Date.now() - pat.pausaIni)}). O percurso não está a ser gravado.`; }
-      else if (e === 'terminada') { cls += ' ok'; txt = `<b>⏹️ Patrulha terminada</b> · ${patData(pat.inicio)}, ${patHora(pat.inicio)} – ${patHora(pat.fim)}`; }
+      if (!e) txt = `<b>Patrulha por iniciar.</b> Escolha 🚓 Auto ou 🚶 Apeado e toque em «▶️ Iniciar patrulha».${patCfgAuto() ? ' Com o turno, começa sozinha (Definições → Patrulha e rota).' : ''}`;
+      else if (e === 'pausada') { cls += ' aviso'; txt = `<b>⏸️ Em pausa desde as ${patHora(pat.pausaIni)}</b> (${patFmtMin(Date.now() - pat.pausaIni)}). O percurso não está a ser gravado.${tu}`; }
+      else if (e === 'terminada') { cls += ' ok'; txt = `<b>⏹️ Patrulha terminada</b> · ${md.ic} ${md.nome} · ${patData(pat.inicio)}, ${patHora(pat.inicio)} – ${patHora(pat.fim)}`; }
       else if (f && f.erro && !(f.lat != null && Date.now() - f.t < 20000)) { cls += ' erro'; txt = `<b>🔴 A gravar, mas ${f.erro === 'sem permissão' ? 'a app não tem permissão para usar a localização' : 'sem sinal do GPS'}.</b> ${f.erro === 'sem permissão' ? 'Autorize a localização nas definições do telemóvel.' : 'Ao ar livre o sinal volta.'}`; }
-      else if (!f || f.lat == null) { cls += ' aviso'; txt = '<b>🟠 A gravar · à espera do GPS…</b>'; }
-      else { cls += f.acc > PAT_PREC_MAX ? ' aviso' : ' ok'; txt = `<b>🟢 A gravar desde as ${patHora(pat.inicio)}</b> · GPS ±${Math.round(f.acc)} m${f.acc > PAT_PREC_MAX ? ' (fraco, à espera de melhor sinal)' : ''}`; }
-      est.className = cls; est.innerHTML = txt;
+      else if (!f || f.lat == null) { cls += ' aviso'; txt = `<b>🟠 A gravar · à espera do GPS…</b>${tu}`; }
+      else { cls += f.acc > PAT_PREC_MAX ? ' aviso' : ' ok'; txt = `<b>🟢 ${md.ic} A gravar desde as ${patHora(pat.inicio)}</b> · GPS ±${Math.round(f.acc)} m${f.acc > PAT_PREC_MAX ? ' (fraco, à espera de melhor sinal)' : ''}${tu}`; }
+      if (est.className !== cls) est.className = cls; if (est.dataset.h !== txt) { est.innerHTML = txt; est.dataset.h = txt; }
       const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
       set('patDist', patFmtKm(patDistancia())); set('patTempo', patFmtDur(patTempoMs()));
       set('patNPts', String(pat ? pat.pontos.length : 0)); set('patNPausas', String(patPausasReg().length));
@@ -12315,33 +12633,26 @@
       const rs = document.getElementById('patResumoSec');
       if (rs) {
         rs.style.display = e === 'terminada' ? '' : 'none';
-        if (e === 'terminada') {
-          const r = document.getElementById('patResumo'), ps = patPausasReg(), tot = ps.reduce((s, p) => s + (p.fim - p.ini), 0);
-          const h = `<div class="pat-resumo"><div><span>Início</span><b>${patData(pat.inicio)} ${patHora(pat.inicio)}</b></div><div><span>Fim</span><b>${patData(pat.fim)} ${patHora(pat.fim)}</b></div><div><span>Distância</span><b>${patFmtKm(patDistancia())}</b></div><div><span>Tempo de patrulha</span><b>${patFmtMin(patTempoMs())}</b></div><div><span>Pontos marcados</span><b>${pat.pontos.length}</b></div><div><span>Pausas (10 min ou mais)</span><b>${ps.length}${ps.length ? ' · ' + patFmtMin(tot) : ''}</b></div></div>`;
-          if (r.dataset.h !== h) { r.innerHTML = h; r.dataset.h = h; }
-        }
+        if (e === 'terminada') { const r = document.getElementById('patResumo'), h = patResumoHtml(pat); if (r.dataset.h !== h) { r.innerHTML = h; r.dataset.h = h; } }
       }
     }
 
     // ----- Início (aspeto Novo): mapa por baixo dos últimos registos -----
-    function patMapaInicioLigado() { return !(cfg && cfg.patMapaInicio === false); }
     function patRenderInicio() {
       const box = document.getElementById('iniPatrulha'); if (!box) return;
-      if (!patMapaInicioLigado() || typeof abaAtual !== 'function' || abaAtual() !== 'inicio') {
-        if (!patMapaInicioLigado()) { patDestruirMapa('ini'); box.innerHTML = ''; box.dataset.est = ''; }
-        return;
-      }
+      if (!patMapaInicioLigado()) { patDestruirMapa('ini'); box.innerHTML = ''; box.dataset.est = ''; return; }
+      if (typeof abaAtual !== 'function' || abaAtual() !== 'inicio') return;
       const est = pat ? pat.estado + '|' + pat.inicio : 'nada';
       if (box.dataset.est !== est) {
         patDestruirMapa('ini');
         box.dataset.est = est;
         if (!pat) {
-          box.innerHTML = `<div class="ini-sec"><span>Patrulha e rota</span></div><button type="button" class="ini-pat-vazia" onclick="abrirPatrulha()"><span class="ic">🚓</span><span><b>Iniciar patrulha</b><small>Percurso no mapa, distância, tempo e pontos marcados</small></span><span class="vai">›</span></button>`;
+          box.innerHTML = `<div class="ini-sec"><span>Patrulha e rota</span></div><button type="button" class="ini-pat-vazia" onclick="abrirPatrulha()"><span class="ic">🚓</span><span><b>Iniciar patrulha</b><small>${patCfgAuto() ? 'Começa sozinha com o turno · ' : ''}Percurso no mapa, distância, tempo e pontos</small></span><span class="vai">›</span></button>`;
           return;
         }
         const tit = { ativa: '🟢 Patrulha em curso', pausada: '⏸️ Patrulha em pausa', terminada: '⏹️ Última patrulha' }[pat.estado];
         box.innerHTML = `<div class="ini-sec"><span>Patrulha e rota</span><button type="button" onclick="abrirPatrulha()">Abrir ›</button></div>
-          <div class="ini-pat" role="button" tabindex="0" onclick="abrirPatrulha()"><div class="ini-pat-cab"><b>${tit}</b><span id="iniPatNums"></span></div><div class="ini-pat-mapa" id="iniPatMapa"></div></div>`;
+          <div class="ini-pat" role="button" tabindex="0" onclick="abrirPatrulha()"><div class="ini-pat-cab"><b>${tit} · ${patModoDe(pat).ic}</b><span id="iniPatNums"></span></div><div class="ini-pat-mapa" id="iniPatMapa"></div></div>`;
         patCriarMapa('ini', 'iniPatMapa', { mini: true, cor: '#2563eb' });
       } else { const m = patMapas.ini; if (m) { try { m.map.invalidateSize(); } catch (_) {} } }
       patAtualizarInicio();
@@ -12354,12 +12665,32 @@
     function abrirPatrulha() { abrirFerrTatica('patrulha'); }
 
     // Definições (aspeto Novo)
-    function patPreencherDef() { const c = document.getElementById('chkPatInicio'); if (c) c.checked = patMapaInicioLigado(); }
+    function patPreencherDef() {
+      const v = (id, val, prop) => { const el = document.getElementById(id); if (el) el[prop || 'value'] = val; };
+      v('chkPatAtiva', patCfgAtiva(), 'checked'); v('chkPatInicio', !(cfg && cfg.patMapaInicio === false), 'checked');
+      v('selPatComeco', patCfgAuto() ? 'turno' : 'manual'); v('selPatModo', patCfgModo());
+      const det = document.getElementById('patDefDet'); if (det) det.style.display = patCfgAtiva() ? '' : 'none';
+      const av = document.getElementById('patDefAvisoEsc');
+      if (av) { let ok = false; try { ok = escConfigurada(escCfg()); } catch (_) {} av.style.display = patCfgAuto() && !ok ? '' : 'none'; }
+    }
+    function patAlternarAtiva(chk) {
+      if (!chk.checked && pat && pat.estado !== 'terminada') { chk.checked = true; mostrarToast('Termine primeiro a patrulha em curso.'); return; }
+      cfg.patAtiva = !!chk.checked; salvarCfg();
+      mostrarToast(chk.checked ? 'Patrulha e rota ativa.' : 'Patrulha e rota desligada: sai da Área Tática e do Início.');
+      const g = document.getElementById('tatGrid'); if (g) delete g.dataset.feito;
+      patPreencherDef(); patRenderInicio();
+    }
     function patAlternarInicio(chk) {
       cfg.patMapaInicio = !!chk.checked; salvarCfg();
       mostrarToast(chk.checked ? 'O mapa da patrulha aparece no Início.' : 'O mapa da patrulha deixa de aparecer no Início.');
       patRenderInicio();
     }
+    function patMudarComeco(v) {
+      cfg.patInicioTurno = v === 'turno'; salvarCfg(); patPreencherDef();
+      mostrarToast(v === 'turno' ? 'A patrulha começa e acaba com o turno (com a app aberta).' : 'A patrulha começa e acaba à mão.');
+      if (v === 'turno') patVerTurno();
+    }
+    function patMudarModoDef(v) { cfg.patModo = v === 'apeado' ? 'apeado' : 'auto'; salvarCfg(); patModoSel = null; }
 
     function patRedesenharTudo() {
       patRedesenharFerr();
@@ -12371,7 +12702,7 @@
       patAtualizarFerr();
       patAtualizarInicio();
       const agora = Date.now();
-      if (agora - patUltDesenho > 1500) { patUltDesenho = agora; Object.keys(patMapas).forEach(k => patDesenharMapa(k, false)); }
+      if (agora - patUltDesenho > 1500) { patUltDesenho = agora; Object.keys(patMapas).forEach(k => { if (k !== 'ver') patDesenharMapa(k, false); }); }
     }
     // Se a app foi fechada a meio de uma patrulha, ao abrir continua a gravar
     if (pat && pat.estado === 'ativa') { try { patLigarGps(); patPedirEcra(); } catch (_) {} }
@@ -28340,6 +28671,7 @@
         folhasSuporte: Array.isArray(folhas) ? folhas : [],
         estatutosVitima: Array.isArray(estatutos) ? estatutos : []
       };
+      try { dados.patrulhas = await patTodasParaBackup(); } catch (_) {}
       // Registos protegidos: o backup também fica protegido (abre com a palavra-passe, mesmo noutro telemóvel)
       let conteudo = dados, protegido = false;
       if (cofreAtivo()) {
@@ -28417,7 +28749,8 @@
             `O backup contém ${obj.registos.length} registo(s)` +
               (Array.isArray(obj.notas) ? `, ${obj.notas.length} nota(s)` : '') +
               (Array.isArray(obj.folhasSuporte) ? `, ${obj.folhasSuporte.length} folha(s) de suporte` : '') +
-              (Array.isArray(obj.estatutosVitima) ? ` e ${obj.estatutosVitima.length} estatuto(s) de vítima` : '') +
+              (Array.isArray(obj.estatutosVitima) ? `, ${obj.estatutosVitima.length} estatuto(s) de vítima` : '') +
+              (Array.isArray(obj.patrulhas) && obj.patrulhas.length ? ` e ${obj.patrulhas.length} patrulha(s)` : '') +
               `. Deseja restaurar estes dados?`,
             'Restaurar Backup',
             async () => {
@@ -28428,6 +28761,7 @@
               if (Array.isArray(obj.notas)) { notas = obj.notas; await gravarNotas(); }
               if (Array.isArray(obj.folhasSuporte)) { folhas = obj.folhasSuporte; await gravarFolhas(); }
               if (Array.isArray(obj.estatutosVitima)) { estatutos = obj.estatutosVitima; await gravarEstatutos(); }
+              if (Array.isArray(obj.patrulhas)) { try { await patImportarBackup(obj.patrulhas); } catch (e) { console.warn('Patrulhas', e); } }
               try { renderizarFerramentas(); renderizarNotasLista(); } catch (_) {}
               if (obj.cfg) {
                 cfg = obj.cfg;
@@ -30505,7 +30839,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 285;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 286;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

@@ -1,5 +1,6 @@
 // Patrulha e rota (Área Tática): iniciar, percurso com GPS simulado, distância, pontos marcados com morada,
-// pausas de 10 minutos ou mais (botão e parado no local), terminar, apagar, mapa no Início e opção nas Definições.
+// pausas de 10 minutos ou mais (botão e parado no local), terminar, apagar, mapa no Início e opções nas Definições;
+// patrulhas anteriores (lista, pesquisa, filtros), retomar, auto / apeado, início e fim com o turno, GPX e backup.
 // Uso: node testes/patrulha.js   → tem de acabar em "PATRULHA: sem erros"
 // Dados inventados; o mapa e as moradas do OpenStreetMap são simulados (sem Internet).
 const { chromium, devices } = require('playwright');
@@ -95,9 +96,78 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await p.reload(); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => JSON.stringify(pat)) === antes, 'patrulha não ficou guardada depois de recarregar');
 
-  // Apagar rota
-  await p.evaluate(() => { document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); patApagar(true); });
-  ok(await p.evaluate(() => pat === null && !localStorage.getItem('sip_patrulha')), 'rota não foi apagada');
+  await p.evaluate(async () => { document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); await desbloquearBio(); });
+  await p.waitForTimeout(600);
+
+  // Patrulhas anteriores: a terminada já está guardada; pesquisa e filtros
+  await p.evaluate(() => { abrirAba('tatica'); abrirFerrTatica('patrulha'); }); await p.waitForTimeout(800);
+  await p.evaluate(() => patMostrarVista('lista')); await p.waitForTimeout(600);
+  ok(await p.locator('#patLista .pat-linha').count() === 1, 'lista de anteriores: ' + await p.locator('#patLista .pat-linha').count());
+  await p.fill('#patQ', 'inventada'); await p.waitForTimeout(300);
+  ok(await p.locator('#patLista .pat-linha').count() === 1, 'pesquisa "inventada" não encontrou');
+  await p.fill('#patQ', 'rua que nao existe'); await p.waitForTimeout(300);
+  ok(await p.locator('#patLista .pat-linha').count() === 0, 'pesquisa sem resultados encontrou');
+  await p.fill('#patQ', ''); await p.selectOption('#patFModo', 'apeado'); await p.waitForTimeout(300);
+  ok(await p.locator('#patLista .pat-linha').count() === 0, 'filtro apeado devia dar 0');
+  await p.click('.pat-limpar-f'); await p.waitForTimeout(300);
+
+  // Nova patrulha apeada com ponto "Verão Seguro" → a anterior fica guardada
+  await p.evaluate(() => patMostrarVista('atual')); await p.waitForTimeout(400);
+  await p.click('#patModos button:nth-child(2)');
+  await p.click('#patBts .tat-bt.verde'); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => pat.estado === 'ativa' && pat.modo === 'apeado'), 'nova patrulha apeada não iniciou');
+  ok(await p.locator('#patTipos button').count() === 7, 'não há 7 tipos de ponto');
+  ok(/Visibilidade/.test(await p.textContent('#patTipos')) && /Verão Seguro/.test(await p.textContent('#patTipos')), 'faltam Visibilidade / Verão Seguro');
+  await ctx.setGeolocation({ latitude: 38.7200, longitude: -9.1400, accuracy: 8 }); await p.waitForTimeout(500);
+  await p.click('#patTipos button[data-k="verao"]'); await p.click('.pat-marcar'); await p.waitForTimeout(1500);
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_apeado.png') });
+  await p.evaluate(() => patTerminar(true)); await p.waitForTimeout(600);
+  await p.evaluate(() => patMostrarVista('lista')); await p.waitForTimeout(600);
+  ok(await p.locator('#patLista .pat-linha').count() === 2, 'devia haver 2 patrulhas anteriores');
+  await p.selectOption('#patFTipo', 'verao'); await p.waitForTimeout(300);
+  ok(await p.locator('#patLista .pat-linha').count() === 1, 'filtro Verão Seguro devia dar 1');
+  await p.selectOption('#patFTipo', ''); await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_lista.png') });
+
+  // Ver a primeira e retomá-la
+  const primeira = await p.evaluate(() => patArq[patArq.length - 1].inicio);
+  await p.evaluate((i) => patVerAnterior(i), primeira); await p.waitForTimeout(1200);
+  ok(await p.locator('#patMapaVer.leaflet-container').count() === 1, 'mapa da patrulha anterior não abriu');
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_ver.png') });
+  const gpx = await p.evaluate((i) => patGpx(patArq.find(x => x.inicio === i)), primeira);
+  ok(gpx.includes('<trkseg>') && gpx.includes('Viatura') && gpx.includes('Rua Inventada'), 'GPX incompleto');
+  for (const [fn, ext] of [['patExportarPdf', 'pdf'], ['patExportarGpx', 'gpx']]) {
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.evaluate(([f, i]) => window[f](i), [fn, primeira])]);
+    ok(dl && dl.suggestedFilename().endsWith('.' + ext), 'exportar ' + ext + ' não descarregou');
+  }
+  const tAntes = await p.evaluate((i) => patTempoMs(patArq.find(x => x.inicio === i)), primeira);
+  await p.evaluate((i) => patRetomarAnterior(i), primeira); await p.waitForTimeout(200); await p.click('#btnConfirmarAcao'); await p.waitForTimeout(600);
+  ok(await p.evaluate((i) => pat.inicio === i && pat.estado === 'ativa', primeira), 'não retomou a patrulha anterior');
+  ok(Math.abs(await p.evaluate(() => patTempoMs()) - tAntes) < 5000, 'o tempo fechada contou na patrulha retomada');
+  await p.evaluate(() => patTerminar(true)); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => patArq.length === 2), 'retomar duplicou a patrulha: ' + await p.evaluate(() => patArq.length));
+  ok(await p.evaluate(async () => (await patTodasParaBackup()).length === 2), 'backup sem as 2 patrulhas');
+
+  // Início e fim automáticos com o turno (turno simulado)
+  await p.evaluate(() => { cfg.patInicioTurno = true; const a = Date.now(); window.patTurnoAgora = () => ({ ini: a - 60000, fim: a + 3600000 }); patVerTurno(); });
+  await p.waitForTimeout(600);
+  ok(await p.evaluate(() => pat.estado === 'ativa' && pat.automatica && !!pat.turno), 'não começou com o turno');
+  await p.evaluate(() => { pat.turno.fim = Date.now() - 1000; patVerTurno(); }); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => pat.estado === 'terminada'), 'não terminou no fim do turno');
+  await p.evaluate(() => patVerTurno()); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => pat.estado === 'terminada'), 'voltou a começar no mesmo turno');
+  await p.evaluate(() => { patApagar(true); patVerTurno(); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => pat === null), 'depois de apagar voltou a começar no mesmo turno');
+  await p.evaluate(() => { cfg.patInicioTurno = false; });
+
+  // Desligar a patrulha nas Definições → sai da Área Tática
+  await p.evaluate(() => { fecharFerrTatica(); const c = document.getElementById('chkPatAtiva'); c.checked = false; patAlternarAtiva(c); abrirAba('tatica'); }); await p.waitForTimeout(300);
+  ok(await p.locator('#tatGrid .tat-card').count() === 5, 'patrulha desligada continua na Área Tática');
+  await p.evaluate(() => { const c = document.getElementById('chkPatAtiva'); c.checked = true; patAlternarAtiva(c); });
+
+  // Apagar uma patrulha anterior
+  await p.evaluate(async () => { const P = patArq[0]; patApagarAnterior(P.inicio); }); await p.waitForTimeout(200); await p.click('#btnConfirmarAcao'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => patArq.length === 1), 'patrulha anterior não foi apagada');
 
   if (erros.length) falhas.push('erros na página: ' + erros.join(' | '));
   await b.close();
