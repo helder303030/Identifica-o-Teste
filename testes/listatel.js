@@ -65,8 +65,9 @@ fs.writeFileSync(F1, FICH1); fs.writeFileSync(F2, FICH2);
       fbDb = { doc, batch: () => { const ops = []; return { set: (d, v) => ops.push(() => { __docs[d.k] = JSON.parse(JSON.stringify(v)); }), update: (d, v) => ops.push(() => { __docs[d.k] = { ...(__docs[d.k] || {}), ...v }; }), delete: d => ops.push(() => { delete __docs[d.k]; }), commit: async () => ops.forEach(f => f()) }; } };
       acessoAtual = { ...(acessoAtual || {}), admin: true, nome: 'Admin Teste' };
     });
-    // Contactos úteis sem lista: aviso
-    await p.evaluate(() => { abrirAba('ferramentas'); abaContactos('psp'); });
+    // Contactos úteis sem lista: aviso (COMETLIS abre por defeito)
+    await p.evaluate(() => { abrirAba('ferramentas'); });
+    ok(await p.evaluate(() => document.querySelector('.ct-aba.ativo').dataset.ct === 'psp' && getComputedStyle(document.getElementById('ctPainel_psp')).display !== 'none' && getComputedStyle(document.getElementById('ctPainel_cpcj')).display === 'none'), tag + ': COMETLIS não abre por defeito');
     ok(/ainda não está neste telemóvel/.test(await p.textContent('#ctPspRes')), tag + ': falta o aviso sem lista');
     // Painel: carregar o primeiro Excel
     await p.evaluate(() => { document.getElementById('modalAdmin').classList.add('open'); mudarAbaAdmin('listatel'); });
@@ -104,6 +105,18 @@ fs.writeFileSync(F1, FICH1); fs.writeFileSync(F2, FICH2);
     await p.evaluate(() => document.querySelectorAll('#ctPspRes details').forEach(d => d.open = true));
     ok(/99ª Esqª Exemplo/.test(await p.textContent('#ctPspRes')), tag + ': ver por divisão');
     await p.screenshot({ path: path.join(SAIDA, tag.toLowerCase() + '-divisao.png'), fullPage: false });
+    // Excel que falha: mensagem com o que fazer, sem mexer na lista
+    await p.evaluate(() => { document.getElementById('modalAdmin').classList.add('open'); mudarAbaAdmin('listatel'); });
+    await p.waitForSelector('#ltFicheiro', { state: 'attached' });
+    await p.setInputFiles('#ltFicheiro', { name: 'estragado.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from('isto nao e um excel') }); await p.waitForTimeout(400);
+    ok(/Não foi possível usar este ficheiro/.test(await p.textContent('#ltPrevia')) && /O que fazer/.test(await p.textContent('#ltPrevia')), tag + ': mensagem de ficheiro estragado');
+    await p.setInputFiles('#ltFicheiro', { name: 'outro.xlsx', mimeType: 'application/octet-stream', buffer: xlsx([['Folha', [['sem', 'tabela']]]]) }); await p.waitForTimeout(400);
+    ok(/Não foram encontrados contactos/.test(await p.textContent('#ltPrevia')) && /anexe o ficheiro Excel/.test(await p.textContent('#ltPrevia')), tag + ': mensagem de formato mudado');
+    await p.setInputFiles('#ltFicheiro', { name: 'pequeno.xlsx', mimeType: 'application/octet-stream', buffer: xlsx([['Div A', div2]]) }); await p.waitForTimeout(400);
+    ok(/Usar mesmo assim/.test(await p.textContent('#ltPrevia')), tag + ': aviso de lista muito mais pequena');
+    await p.screenshot({ path: path.join(SAIDA, tag.toLowerCase() + '-falha.png') });
+    ok(await p.evaluate(() => __docs['listaTelefonica/atual'].total === 9), tag + ': a lista atual não mudou com ficheiros maus');
+    await p.evaluate(() => document.getElementById('modalAdmin').classList.remove('open'));
     // Lista retirada pelo administrador
     await p.evaluate(async () => { await listaTelSincronizar(undefined); });
     ok(await p.evaluate(() => !listaTelLocal() && !localStorage.getItem('sip_lista_tel')), tag + ': lista retirada');

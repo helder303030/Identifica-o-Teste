@@ -4564,22 +4564,22 @@
       </div>
       <div class="collapse-body">
         <div class="ct-abas" role="tablist">
-          <button type="button" class="ct-aba" data-ct="psp" onclick="abaContactos('psp')">🚓 COMETLIS</button>
-          <button type="button" class="ct-aba ativo" data-ct="cpcj" onclick="abaContactos('cpcj')">👶 CPCJ</button>
+          <button type="button" class="ct-aba ativo" data-ct="psp" onclick="abaContactos('psp')">🚓 COMETLIS</button>
+          <button type="button" class="ct-aba" data-ct="cpcj" onclick="abaContactos('cpcj')">👶 CPCJ</button>
           <button type="button" class="ct-aba" data-ct="act" onclick="abaContactos('act')">🏗️ ACT</button>
           <button type="button" class="ct-aba" data-ct="hosp" onclick="abaContactos('hosp')">🏥 Hospitais</button>
           <button type="button" class="ct-aba" data-ct="uteis" onclick="abaContactos('uteis')">☎️ Úteis</button>
           <button type="button" class="ct-aba" data-ct="meus" onclick="abaContactos('meus')">⭐ Os meus</button>
         </div>
 
-        <div class="ct-painel" id="ctPainel_psp" style="display:none;">
+        <div class="ct-painel" id="ctPainel_psp">
           <input type="search" id="ctPspProcura" autocomplete="off" placeholder="🔎 Serviço, esquadra, posto ou extensão" oninput="procurarListaTel()" style="margin-bottom:8px;" />
           <select id="ctPspDivisao" onchange="mostrarDivisaoListaTel()"></select>
           <div id="ctPspRes" style="margin-top:10px;"></div>
           <div class="admin-sub" id="ctPspInfo" style="margin-top:8px;"></div>
         </div>
 
-        <div class="ct-painel" id="ctPainel_cpcj">
+        <div class="ct-painel" id="ctPainel_cpcj" style="display:none;">
           <div class="grid-2" style="gap:8px; margin-bottom:8px;">
             <button type="button" class="btn btn-accent btn-sm" onclick="cpcjDaMorada()">🏠 Da morada do registo</button>
             <button type="button" class="btn btn-accent btn-sm" onclick="cpcjPertoDeMim()">📍 Mais perto de mim</button>
@@ -9327,7 +9327,7 @@
         { p: 'Gerir campos e caixas', r: 'Mostrar / esconder campos, mudar o nome e repor o original. Título, Qualidade e Nome não se podem esconder.' },
         { p: 'Arquivo', r: '☰ Mais → 🗄️ Arquivo: emails, ordens, escalas e legislação por pastas e datas, com pesquisa. Pode criar, mudar o nome e apagar pastas (só vazias). Fica só neste telemóvel, protegido.' },
         { p: 'Contactos úteis', r: '☰ Mais → Contactos úteis: COMETLIS, CPCJ, ACT, Hospitais, Úteis e os seus contactos. "Da morada do registo" e "Mais perto de mim".' },
-        { p: 'Lista telefónica do COMETLIS', r: '☰ Mais → Contactos úteis → <b>🚓 COMETLIS</b>. Escreva o que procura (ex.: «piquete», «20ª esquadra», «Sintra EIC» ou uma extensão) ou escolha uma divisão para ver os serviços. Toque na <b>extensão</b> para a copiar e no botão verde <b>📞</b> para ligar para o número externo. A lista fica guardada no telemóvel (funciona sem internet) e é atualizada pelo administrador: a versão nova chega sozinha da próxima vez que abrir a app com internet.' }
+        { p: 'Lista telefónica do COMETLIS', r: '☰ Mais → Contactos úteis → <b>🚓 COMETLIS</b>. É o separador que abre primeiro. Escreva o que procura (ex.: «piquete», «20ª esquadra», «Sintra EIC» ou uma extensão) ou escolha uma divisão para ver os serviços. Toque na <b>extensão</b> para a copiar e no botão verde <b>📞</b> para ligar para o número externo. A lista fica guardada no telemóvel (funciona sem internet) e é atualizada pelo administrador: a versão nova chega sozinha da próxima vez que abrir a app com internet.' }
       ] },
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Contas (criar, bloquear, apagar dados de um telemóvel), regras da aplicação e serviços externos.' },
@@ -16909,7 +16909,7 @@
         mostrarMeusContactos(); mostrarToast('Contacto apagado.');
       });
     }
-    document.addEventListener('DOMContentLoaded', () => { try { prepararCpcj(); } catch (_) {} });
+    document.addEventListener('DOMContentLoaded', () => { try { prepararCpcj(); } catch (_) {} try { prepararListaTel(); } catch (_) {} });
     // O aviso CPCJ do registo atualiza-se quando muda a morada de residência
     document.addEventListener('change', ev => { if (ev.target && /^mor(Distrito|Concelho)/.test(ev.target.id || '')) { try { atualizarAvisoCPCJ(); } catch (_) {} } }, true);
 
@@ -31279,7 +31279,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 291;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 292;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -34831,6 +34831,22 @@
 
     // ---- Painel de Administração: separador 📇 Lista tel. ----
     let listaTelNova = null;
+    // Mensagem quando o Excel não é aceite: diz o que se passou e o que fazer. Nada é alterado na lista atual.
+    function avisoFalhaListaTel(motivo, formato) {
+      return `<div class="ct-aviso" style="background:#fee2e2; border-color:#fca5a5; color:#7f1d1d;">
+        <b>⚠️ Não foi possível usar este ficheiro.</b><br>${escaparHtml(motivo)}<br>
+        <b>A lista que os utilizadores já têm não foi alterada.</b></div>
+        <div class="admin-item" style="background:#f8fafc;">
+          <div class="admin-nome">O que fazer</div>
+          <div class="admin-sub" style="margin-top:4px;">
+            ${formato ? `<b>1.</b> Confirme que é o ficheiro certo (a lista telefónica do COMETLIS) e que cada folha tem as colunas: <i>Área/Posto de trabalho · Extensão · Número externo</i>, com a linha de cabeçalho a dizer «Extensão».<br>
+            <b>2.</b> Se o Excel mudou de formato (colunas diferentes, outra ordem ou folhas novas), é preciso <b>ajustar a leitura na app</b>. Abra uma sessão nova do Claude Code neste projeto e escreva:<br>` : `<b>1.</b> Guarde o ficheiro como <b>.xlsx</b> no Excel (Ficheiro → Guardar como → Livro do Excel) e carregue-o outra vez.<br>
+            <b>2.</b> Se continuar a falhar, abra uma sessão nova do Claude Code neste projeto e escreva:<br>`}
+            <div style="background:#fff; border:1px dashed #94a3b8; border-radius:8px; padding:8px; margin:6px 0; user-select:all;">«Lê o CLAUDE.md e o PENDENTES.md. Trabalha no ramo <b>claude/index-code-changes-k8cjg3</b>. A lista telefónica do COMETLIS não carrega no Painel (${escaparHtml(motivo.slice(0, 120))}). Segue o ficheiro Excel em anexo: ajusta a leitura da lista (interpretarListaTel no index.html).»</div>
+            e <b>anexe o ficheiro Excel</b> à mensagem. Entretanto, os utilizadores continuam a ver a lista antiga.
+          </div>
+        </div>`;
+    }
     async function renderAdminListaTel() {
       adminCarregar();
       let atual = null, anterior = null;
@@ -34868,7 +34884,7 @@
         </div>` : ''}`;
       listaTelAtualAdmin = atual;
     }
-    let listaTelAtualAdmin = null;
+    let listaTelAtualAdmin = null, listaTelForcar = null, listaTelForcarNome = '';
     async function adminLerListaTel(inp) {
       const f = inp.files && inp.files[0], box = el('ltPrevia');
       inp.value = '';
@@ -34879,12 +34895,20 @@
       try {
         if (!/\.xlsx$/i.test(f.name)) throw new Error('Escolha um ficheiro Excel com a terminação .xlsx (os .xls antigos não servem: abra no Excel e guarde como .xlsx).');
         r = interpretarListaTel(await lerFolhasXlsx(await f.arrayBuffer()));
-      } catch (e) { box.innerHTML = `<div class="ct-aviso">${escaparHtml(e.message || 'Não foi possível ler o ficheiro.')}</div>`; return; }
-      if (!r.total) { box.innerHTML = '<div class="ct-aviso">Não foram encontrados contactos neste ficheiro. A app procura em cada folha a linha com «Extensão» e, por baixo, o posto de trabalho (coluna B), a extensão (C) e o número externo (D). Se o formato do Excel mudou, é preciso ajustar a leitura na app.</div>'; return; }
+      } catch (e) { box.innerHTML = avisoFalhaListaTel(e.message || 'Não foi possível ler o ficheiro.', false); return; }
+      if (!r.total) { box.innerHTML = avisoFalhaListaTel('Não foram encontrados contactos. A app procura em cada folha a linha com «Extensão» e, por baixo, o posto de trabalho (coluna B), a extensão (C) e o número externo (D).', true); return; }
       const tamanho = JSON.stringify(r.divs).length;
-      if (tamanho > 900000) { box.innerHTML = '<div class="ct-aviso">A lista é demasiado grande para guardar (mais de 900 KB).</div>'; return; }
+      if (tamanho > 900000) { box.innerHTML = avisoFalhaListaTel('A lista é demasiado grande para guardar (mais de 900 KB).', true); return; }
+      // Aviso se houver poucos contactos em relação à lista atual (sinal de que o formato mudou)
+      const antes = listaTelAtualAdmin && listaTelAtualAdmin.total;
+      if (antes && r.total < antes * 0.6) { box.innerHTML = avisoFalhaListaTel(`O ficheiro só tem ${r.total} contactos e a lista atual tem ${antes}. Pode ser o ficheiro errado ou o formato ter mudado.`, true) + `<button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="adminLerListaTelForcar()">Usar mesmo assim</button>`; listaTelForcar = r; listaTelForcarNome = f.name; return; }
+      mostrarPreviaListaTel(r, f.name);
+    }
+    function adminLerListaTelForcar() { if (listaTelForcar) mostrarPreviaListaTel(listaTelForcar, listaTelForcarNome); }
+    function mostrarPreviaListaTel(r, nomeFicheiro) {
+      const box = el('ltPrevia');
       const dif = compararListaTel(listaTelAtualAdmin && listaTelAtualAdmin.divs, r.divs);
-      listaTelNova = { divs: r.divs, total: r.total, ficheiro: f.name.slice(0, 120) };
+      listaTelNova = { divs: r.divs, total: r.total, ficheiro: nomeFicheiro.slice(0, 120) };
       const lista = (l, f2) => l.length ? `<details style="margin-top:4px;"><summary class="admin-sub" style="cursor:pointer;">Ver (${l.length})</summary><div class="admin-sub" style="max-height:220px; overflow:auto;">${l.slice(0, 300).map(f2).join('<br>')}${l.length > 300 ? '<br>…' : ''}</div></details>` : '';
       const desc = c => [c.p, c.e ? 'ext. ' + c.e : '', c.n ? ltNum(c.n) : ''].filter(Boolean).join(' · ');
       box.innerHTML = `<div class="admin-item" style="background:#f8fafc;">
