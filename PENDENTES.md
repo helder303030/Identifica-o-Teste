@@ -17,6 +17,9 @@ quando fica feita, passa para "Feito" (com a versão).
 
 ## Combinado (por fazer)
 
+- **Ideia futura: mais administradores.** O servidor já aceita várias contas administradoras; falta um botão no Painel para dar/tirar esse papel. Só o dono pode dar ou tirar, e a conta do dono não pode ser despromovida. O outro administrador fica a poder fazer tudo (contas, telemóveis, ligar/desligar a app, chaves dos serviços).
+- **Ideia futura: contas especiais** (sem ser administrador) com separadores/funções extra, marcados pelo administrador no Painel. Se o separador usar dados do servidor, ajustar também as regras do Firebase. Falta decidir que separadores.
+- **Decidido: o mínimo de dados fora do telemóvel.** Cabeçalho, cores e registos ficam só no telemóvel de cada utilizador (separados por conta); não vão para o servidor.
 - **Relatório em curso sem cifra**: como a patrulha em curso, o relatório do turno em curso fica no telemóvel sem cifra (os terminados ficam encriptados com o cofre).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
 - **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
