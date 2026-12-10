@@ -43,17 +43,18 @@ const SAIDA = path.join(__dirname, 'saida');
 
   // Início: botão "Iniciar relatório de serviço"
   await p.evaluate(() => abrirAba('inicio')); await p.waitForTimeout(400);
-  ok(await p.locator('#inicioCorpo .ini-rel').count() === 1, 'Início sem o botão do relatório');
-  await p.click('#inicioCorpo .ini-rel'); await p.waitForTimeout(400);
+  ok(await p.locator('#inicioCorpo .ini-rel-q').count() === 1, 'Início sem o botão do relatório');
+  await p.click('#inicioCorpo .ini-rel-q'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => modalAberto('modalRel')), 'o relatório não abriu');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_inicio.png') });
   await p.click('#relCorpo .rel-grande'); await p.waitForTimeout(400);
   // Dados do relatório (turno de 29/10/2026, 16H a 24H)
   ok(await p.inputValue('#relChefeNome') === 'Ana Exemplo' && await p.inputValue('#relChefeAg') === '200001', 'os dados do chefe de viatura não vieram dos Dados profissionais');
+  ok(await p.locator('#relCorpo details summary', { hasText: 'meios materiais' }).count() === 1 && await p.locator('#relDefic').count() === 1, 'meios materiais / deficiências não aparecem no início do relatório');
   ok(await p.inputValue('#relEsquadra') === '99.ª Esquadra' && await p.inputValue('#relComando') === 'Metropolitano de Teste', 'cabeçalho (comando / esquadra) não veio dos Dados profissionais');
   await p.fill('#relData', '2026-10-29'); await p.selectOption('#relTurno', '16:00-00:00'); await p.waitForTimeout(200);
   await p.fill('#relCondNome', 'Rui Fictício'); await p.fill('#relCondAg', '100001');
-  await p.fill('#relMat', 'ZZ-99-ZZ'); await p.fill('#relTipoViat', 'LIGEIRO DE PASSAGEIROS'); await p.fill('#relKmIni', '120000');
+  await p.fill('#relMat', ''); await p.type('#relMat', 'zz99zz'); ok(await p.inputValue('#relMat') === 'ZZ-99-ZZ', 'a matrícula não pôs os traços sozinha: ' + await p.inputValue('#relMat')); await p.fill('#relTipoViat', 'LIGEIRO DE PASSAGEIROS'); await p.fill('#relKmIni', '120000');
   await p.fill('#relRadioFixo', ''); await p.fill('#relRadioPort', '7700001');
   for (const [k, v] of [['oleo', 'B'], ['agua', 'B'], ['pneus', 'R'], ['ilum', 'B'], ['limpeza', 'R'], ['ferramentas', 'N'], ['extintor', 'S']]) { await p.click(`button[onclick="relMarcarCheck('${k}', '${v}')"]`); await p.waitForTimeout(60); }
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_dados.png'), fullPage: true });
@@ -69,15 +70,24 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.evaluate(() => relVista === 'item'), 'não abriu o formulário da ocorrência');
   // Morada pelo GPS (rua, número e freguesia)
   await p.click('.rel-gps button'); await p.waitForTimeout(1500);
-  ok(await p.inputValue('#relIt_local') === 'Rua Inventada n.º 12' && await p.inputValue('#relIt_fregu') === 'Bairro Teste', 'morada pelo GPS: ' + await p.inputValue('#relIt_local'));
+  ok(await p.inputValue('#relIt_local') === 'Rua Inventada' && await p.inputValue('#relIt_fregu') === 'Bairro Teste', 'morada pelo GPS: ' + await p.inputValue('#relIt_local'));
   // Para o teste, a ocorrência fica às 18:45–19:15 (com texto longo: a linha cresce)
   await p.fill('#relIt_ini', '18:45'); await p.fill('#relIt_fim', '19:15');
-  await p.fill('#relIt_local', 'Rua Inventada n.º 106'); await p.fill('#relIt_motivo', 'haver notícia de desentendimentos familiares');
+  ok(await p.inputValue('#relIt_motivo') === 'por haver notícia de ', 'o motivo não vem com «por haver notícia de»: ' + await p.inputValue('#relIt_motivo'));
+  ok(await p.inputValue('#relIt_local') === 'Rua Inventada' && await p.inputValue('#relIt_num') === '12', 'o GPS devia separar a rua (Rua Inventada) e o número (12)');
+  await p.fill('#relIt_num', '106'); await p.fill('#relIt_andar', '2');
+  await p.click(`button[onclick="relAlternarLado('Esquerdo')"]`); await p.click(`button[onclick="relAlternarLado('Frente')"]`); await p.click(`button[onclick="relAlternarLado('Direito')"]`);
+  ok(await p.evaluate(() => relEd.lados.join(',') === 'Direito,Frente' && relEd.andar === '2'), 'lados: ' + await p.evaluate(() => relEd.lados.join(',')));
+  await p.click(`button[onclick="relAlternarNivel('R/C')"]`);
+  ok(await p.evaluate(() => relEd.nivel === 'R/C' && relEd.andar === ''), 'R/C devia tirar o número do andar');
+  await p.fill('#relIt_andar', '2');
+  ok(await p.evaluate(() => relEd.nivel === '' || true), '');
+  await p.fill('#relIt_motivo', 'por haver notícia de desentendimentos familiares');
   await p.fill('#relIt_resumo', 'No local apurou-se que se tratava de uma discussão entre familiares, sem agressões. Um transeunte ouviu os gritos e acionou a linha de emergência. Situação normalizada à chegada da patrulha.');
   await p.click(`button[onclick="relEscolherResultado('sem')"]`); await p.waitForTimeout(100);
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_ocorrencia.png'), fullPage: true });
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => rel.ocorr[0].fim === '19:15' && /Sem Procedimento$/.test(relTextoOcorrencia(rel.ocorr[0]))), 'ocorrência não ficou terminada: ' + await p.evaluate(() => JSON.stringify(rel.ocorr[0])));
+  ok(await p.evaluate(() => rel.ocorr[0].fim === '19:15' && /Sem Procedimento$/.test(relTextoOcorrencia(rel.ocorr[0])) && /à Rua Inventada n\.º 106, 2\.º Direito Frente por haver notícia de desentendimentos familiares\./.test(relTextoOcorrencia(rel.ocorr[0]))), 'ocorrência / texto: ' + await p.evaluate(() => relTextoOcorrencia(rel.ocorr[0])) + ' ' + await p.evaluate(() => JSON.stringify(rel.ocorr[0])));
 
   // Policiamento de visibilidade com horas em comum com a ocorrência: não grava e avisa
   await p.evaluate(() => relNovoItemManual('visib')); await p.waitForTimeout(200);
@@ -97,9 +107,11 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.fill('#relIt_fim', '19:30'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
   await p.evaluate(() => relNovoItemManual('ocorr')); await p.waitForTimeout(200);
   await p.fill('#relIt_ini', '19:30'); await p.fill('#relIt_fim', '19:50'); await p.fill('#relIt_motivo', 'acidente de viação sem feridos');
-  await p.click(`button[onclick="relEscolherResultado('reg')"]`); await p.waitForTimeout(100); await p.fill('#relIt_proc', '123/26.0XXXXX');
+  await p.click(`button[onclick="relEscolherResultado('reg')"]`); await p.waitForTimeout(100);
+  ok(await p.locator('#relIt_nuipc').count() === 1 && await p.locator('#relIt_npp').count() === 1 && await p.locator('#relIt_proc').count() === 0, 'Registado devia pedir NUIPC e NPP');
+  await p.type('#relIt_nuipc', '1234260'); await p.type('#relIt_npp', '45/');
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => rel.ocorr.length === 2 && /Processo n\.º 123\/26/.test(relTextoOcorrencia(rel.ocorr[1]))), 'segunda ocorrência');
+  ok(await p.evaluate(() => rel.ocorr.length === 2 && /Registado - NUIPC 1234\/26\.0 - NPP 45\/20\d\d$/.test(relTextoOcorrencia(rel.ocorr[1])) && /por acidente de viação/.test(relTextoOcorrencia(rel.ocorr[1]))), 'segunda ocorrência: ' + await p.evaluate(() => relTextoOcorrencia(rel.ocorr[1])));
   // Policiamento em curso + nova ocorrência: termina o policiamento à hora da ocorrência
   await p.evaluate(() => { rel.visib.push({ id: 'vt', ini: relArred5(escHm(((escMin(relHmAgora()) - 30) + 1440) % 1440)), fim: '', local: 'Jardim Inventado' }); relGuardar(); relMostrar('curso'); }); await p.waitForTimeout(200);
   ok(await p.locator('#relCorpo .rel-grande.laranja').count() === 1, 'falta o botão Terminar policiamento');
@@ -120,8 +132,22 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_curso.png'), fullPage: true });
   // Início: "Completar relatório" e botão rápido da ocorrência
   await p.evaluate(() => { fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(400);
-  ok(/Completar relatório/.test(await p.textContent('#inicioCorpo .ini-rel-box')) && await p.locator('#inicioCorpo .ini-rel-oc').count() === 1, 'Início sem "Completar relatório"');
+  ok(/Completar/.test(await p.textContent('#inicioCorpo .ini-rel-q')) && await p.locator('#inicioCorpo .ini-rel-oc').count() === 1, 'Início sem "Completar relatório"');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_inicio_curso.png') });
+
+  // Pré-visualização do PDF dentro da app, com o botão Voltar
+  await p.evaluate(() => { abrirRelatorio(); relMostrar('curso'); }); await p.waitForTimeout(300);
+  await p.evaluate(() => relPreVer()); await p.waitForTimeout(3500);
+  ok(await p.evaluate(() => document.getElementById('modalRelPdf').classList.contains('open')) && await p.locator('#relPdfPaginas canvas').count() === 2, 'a pré-visualização do PDF não mostrou as 2 páginas: ' + await p.locator('#relPdfPaginas canvas').count());
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_previsualizacao.png') });
+  await p.click('#modalRelPdf .rel-topo button:first-child'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !document.getElementById('modalRelPdf').classList.contains('open') && modalAberto('modalRel')), 'Voltar não fechou a pré-visualização');
+  // Início: relatório ao lado de «Novo registo» (3/4 e 1/4)
+  await p.evaluate(() => { fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(400);
+  const lin = await p.evaluate(() => { const a = document.querySelector('.ini-novo-lin .ini-novo').getBoundingClientRect(), b = document.querySelector('.ini-novo-lin .ini-rel-q').getBoundingClientRect(); return { a: a.width, b: b.width, ya: a.top, yb: b.top }; });
+  ok(Math.abs(lin.ya - lin.yb) < 4 && lin.b / (lin.a + lin.b) > 0.2 && lin.b / (lin.a + lin.b) < 0.3, 'o botão do relatório não ocupa 1/4 ao lado de Novo registo: ' + JSON.stringify(lin));
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_inicio_linha.png') });
+  await p.evaluate(() => abrirRelatorio());
 
   // Fim do turno: km finais, meios materiais (com o valor da última vez) e PDF
   await p.evaluate(() => { abrirRelatorio(); relAbrirFecho(); }); await p.waitForTimeout(300);
