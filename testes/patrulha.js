@@ -162,6 +162,36 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   ok(await p.locator('#patMapaVer.leaflet-container').count() === 1, 'mapa da patrulha anterior não abriu');
   await p.screenshot({ path: path.join(SAIDA, 'patrulha_ver.png') });
   ok(/sem gravação/i.test(await p.textContent('#patVista')), 'a patrulha anterior não mostra os períodos sem gravação');
+  // A que horas passei aqui?
+  const passou = await p.evaluate(() => patHorasAqui(patVerObj, 38.7095, -9.1364, 30).length);
+  ok(passou >= 1, 'a que horas passei: não encontrou a passagem');
+  ok(await p.evaluate(() => patHorasAqui(patVerObj, 38.7095, -9.1500, 30).length === 0), 'a que horas passei: encontrou passagem longe do percurso');
+  await p.evaluate(() => patMapaClique('ver', { lat: 38.7095, lng: -9.1364 })); await p.waitForTimeout(300);
+  ok(/Passou aqui/.test(await p.textContent('#patMapaVer .leaflet-popup-content').catch(() => '')), 'o toque no mapa não mostrou as horas');
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_horas_aqui.png') });
+  // Simular percurso
+  await p.click('#patBtSim'); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => !!patSim && patSim.i >= 0 && document.getElementById('patSimHud').style.display !== 'none'), 'a simulação não arrancou: ' + await p.evaluate(() => JSON.stringify(patSim && { i: patSim.i, rodar: patSim.rodar })));
+  await p.evaluate(() => { patSimPausar(); patSimIr(500); }); await p.waitForTimeout(200);
+  const meio = await p.evaluate(() => ({ st: patSim.st, t0: patSim.t0, t1: patSim.t1, n: patSim.i, hora: document.getElementById('patSimHora').textContent }));
+  ok(meio.st > meio.t0 && meio.st < meio.t1 && /^\d\d:\d\d:\d\d$/.test(meio.hora), 'simulação a meio: ' + JSON.stringify(meio));
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_simular.png') });
+  await p.evaluate(() => patSimIr(1000)); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => patSim.i === patSim.pts.length - 1 && patSim.vistos.size >= 1), 'simulação não chegou ao fim com os pontos');
+  await p.evaluate(() => patSimParar()); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !patSim && !patMapas.ver.sim && document.getElementById('patSimCtl').style.display === 'none'), 'terminar simulação não repôs o mapa');
+  // Percurso inventado realista (10 min, um ponto a cada 5 s para norte): a meio da barra vai a meio do caminho
+  const meioReal = await p.evaluate(async () => {
+    const t0 = Date.now() - 3600000, seg = [];
+    for (let k = 0; k <= 120; k++) seg.push([+(38.70 + k * 0.0001).toFixed(6), -9.13, t0 + k * 5000]);
+    const P = { v: 2, inicio: t0, fim: t0 + 600000, estado: 'terminada', modo: 'apeado', segs: [seg], pontos: [{ id: 1, t: t0 + 300000, lat: 38.706, lon: -9.13, tipo: 'visibilidade', nota: '', morada: '' }], pausas: [], pausadoMs: 0 };
+    patMostrarVista('ver', P); await new Promise(r => setTimeout(r, 900));
+    patSimIniciar(); patSimPausar(); patSimIr(500);
+    const r = { km: document.getElementById('patSimKm').textContent, vistos: patSim.vistos.size, total: patDistancia(P) };
+    patSimIr(499); r.antes = patSim.vistos.size; patSimParar(true); return r;
+  });
+  ok(/^0,6\d km/.test(meioReal.km) && meioReal.vistos === 1 && meioReal.antes === 0, 'simulação realista a meio: ' + JSON.stringify(meioReal));
+  await p.evaluate(() => patVerAnterior(patArq[patArq.length - 1].inicio)); await p.waitForTimeout(800);
   ok(await p.locator('#patMapaVer path[stroke-dasharray]').count() >= 1, 'falta o tracejado no mapa');
   const gpx = await p.evaluate((i) => patGpx(patArq.find(x => x.inicio === i)), primeira);
   ok(gpx.includes('<trkseg>') && gpx.includes('Viatura') && gpx.includes('Rua Inventada'), 'GPX incompleto');
