@@ -9,7 +9,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v279';
+const VERSAO_CACHE = 'sip-cache-v280';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -36,7 +36,50 @@ const FICHEIROS_APP = [
   './modelos/rvd-10.png',
   './vendor/firebase/firebase-app-compat.js',
   './vendor/firebase/firebase-auth-compat.js',
-  './vendor/firebase/firebase-firestore-compat.js'
+  './vendor/firebase/firebase-firestore-compat.js',
+  './audio/en/a.mp3',
+  './audio/en/b.mp3',
+  './audio/en/c.mp3',
+  './audio/en/d.mp3',
+  './audio/en/e.mp3',
+  './audio/en/f.mp3',
+  './audio/en/g.mp3',
+  './audio/en/h.mp3',
+  './audio/en/i.mp3',
+  './audio/en/j.mp3',
+  './audio/en/k.mp3',
+  './audio/en/l.mp3',
+  './audio/en/m.mp3',
+  './audio/en/n.mp3',
+  './audio/en/o.mp3',
+  './audio/en/p.mp3',
+  './audio/en/q.mp3',
+  './audio/en/r.mp3',
+  './audio/en/s.mp3',
+  './audio/en/t.mp3',
+  './audio/en/u.mp3',
+  './audio/en/v.mp3',
+  './audio/en/w.mp3',
+  './audio/en/x.mp3',
+  './audio/en/y.mp3',
+  './audio/en/z.mp3',
+  './audio/en/0.mp3',
+  './audio/en/1.mp3',
+  './audio/en/2.mp3',
+  './audio/en/3.mp3',
+  './audio/en/4.mp3',
+  './audio/en/5.mp3',
+  './audio/en/6.mp3',
+  './audio/en/7.mp3',
+  './audio/en/8.mp3',
+  './audio/en/9.mp3',
+  './audio/en/dash.mp3',
+  './audio/en/slash.mp3',
+  './audio/en/decimal.mp3',
+  './audio/en/comma.mp3',
+  './audio/en/at.mp3',
+  './audio/en/plus.mp3',
+  './audio/en/break.mp3'
 ];
 const LIMITE_REDE_MS = 3500;
 

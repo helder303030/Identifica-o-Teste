@@ -80,6 +80,22 @@ const SAIDA = path.join(__dirname, 'saida');
     ok(solPt === 'Aveiro – Coimbra – Hífen – Nove – (Espaço) – Barra – Évora', 'soletrador português: ' + solPt);
     ok(await p.locator('#solTabela .tat-tabela > div').count() === 36, 'tabela do alfabeto incompleta');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_soletrador.png`) });
+    // Gravações em inglês: cada letra, número e sinal tem o seu ficheiro e a app monta a sequência certa
+    await p.evaluate(() => solEscolher('int'));
+    await p.fill('#solTexto', 'Ax9 -/');
+    const fich = await p.evaluate(() => solItens(document.getElementById('solTexto').value).map(solFicheiroInt));
+    ok(JSON.stringify(fich) === JSON.stringify(['a', 'x', '9', 'break', 'dash', 'slash']), 'ficheiros de áudio: ' + fich.join(','));
+    const faltam = await p.evaluate(async () => { const f = [...'abcdefghijklmnopqrstuvwxyz0123456789'].concat(['dash', 'slash', 'decimal', 'comma', 'at', 'plus', 'break']); const m = []; for (const n of f) { const r = await fetch(`audio/en/${n}.mp3`); if (!r.ok) m.push(n); } return m; });
+    ok(!faltam.length, 'faltam gravações: ' + faltam.join(','));
+    await p.evaluate(() => solFalar()); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => /audio\/en\/a\.mp3$/.test((solAudio && solAudio.src) || '')), 'a leitura em inglês não tocou a gravação');
+    await p.evaluate(() => solFalar());
+    ok(await p.evaluate(() => !solAtivo), 'segundo toque não parou a leitura');
+    // Português: a lista de vozes só mostra pt-PT e a masculina fica à frente
+    await p.evaluate(() => solEscolher('pt'));
+    const ordem = await p.evaluate(() => { const fake = [{ name: 'Joana', lang: 'pt-PT', localService: true, voiceURI: 'j' }, { name: 'Maria', lang: 'pt-BR', localService: true, voiceURI: 'm' }, { name: 'Microsoft Duarte', lang: 'pt-PT', localService: true, voiceURI: 'd' }];
+      const orig = speechSynthesis.getVoices; speechSynthesis.getVoices = () => fake; const r = solVozesPt().map(v => v.voiceURI); speechSynthesis.getVoices = orig; return r; });
+    ok(JSON.stringify(ordem) === JSON.stringify(['d', 'j']), 'ordem das vozes pt-PT: ' + ordem.join(','));
     await p.evaluate(() => { solEscolher('int'); fecharFerrTatica(); });
 
     if (erros.length) falhas.push(`${nome}: erros na página: ${erros.join(' | ')}`);

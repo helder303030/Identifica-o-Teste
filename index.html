@@ -2547,6 +2547,9 @@
     .tat-sol-out .ch span { display: block; font-size: 0.95rem; font-weight: 700; color: #f8fafc; }
     .tat-sol-out .ch small { display: block; font-size: 0.7rem; color: #94a3b8; }
     .tat-sol-out .esp { flex-basis: 100%; height: 2px; }
+    .tat-voz { margin-top: 14px; }
+    .tat-voz label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; }
+    .tat-voz select { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
     .tat-tabela { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; font-size: 0.92rem; }
     .tat-tabela div { background: #111a2e; border-radius: 10px; padding: 7px 10px; }
     .tat-tabela b { color: #f59e0b; display: inline-block; min-width: 1.4em; }
@@ -9127,7 +9130,7 @@
         { p: 'Bússola', r: 'Graus, ponto cardeal (N, NE, E…) e milésimos (NATO 6400). <b>📌 Fixar rumo</b> guarda a direção e a app diz para que lado virar, com o rumo inverso. Segure o telemóvel deitado. Se os graus parecerem errados, afaste-se de metais e carros e mova o telemóvel em forma de 8. No iPhone toque em <b>Ativar bússola</b> e autorize o sensor.' },
         { p: 'Lanterna', r: 'Liga a luz da câmara. Onde o telemóvel não deixa (por exemplo no iPhone), usa o ecrã branco no máximo. <b>🆘 SOS</b> pisca · · · — — — · · · a repetir; <b>🟥 Ecrã vermelho</b> para ver no escuro sem encandear. Toque no ecrã para desligar.' },
         { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
-        { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base.' }
+        { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. <b>Internacional:</b> voz masculina gravada dentro da app (funciona sem Internet). <b>Português:</b> usa a voz de português de Portugal do telemóvel, mais grave e pausada; pode escolher outra voz na lista. Se o telemóvel não tiver voz de português de Portugal, instale uma nas definições de voz do sistema.' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
@@ -11189,19 +11192,22 @@
       return `<div class="tat-bts" style="margin-top:0;"><button type="button" class="tat-bt" id="solInt" onclick="solEscolher('int')">🌐 Internacional</button><button type="button" class="tat-bt" id="solPt" onclick="solEscolher('pt')">🇵🇹 Português</button></div>
         <input type="text" class="tat-sol-in" id="solTexto" style="margin-top:12px;" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Escreva (ex.: matrícula, nome)" oninput="solDesenhar()">
         <div class="tat-sol-out" id="solSaida"></div>
-        <div class="tat-bts"><button type="button" class="tat-bt verde" onclick="solFalar()">🔊 Ler em voz alta</button><button type="button" class="tat-bt" onclick="solCopiar()">📋 Copiar</button><button type="button" class="tat-bt" onclick="solLimpar()">Limpar</button></div>
+        <div class="tat-voz" id="solVozCx" style="display:none;"><label for="solVoz">🎙️ Voz do telemóvel (português)</label><select id="solVoz" onchange="solGuardarVoz(this.value)"></select></div>
+        <div class="tat-bts"><button type="button" class="tat-bt verde" id="solFalarBt" onclick="solFalar()">🔊 Ler em voz alta</button><button type="button" class="tat-bt" onclick="solCopiar()">📋 Copiar</button><button type="button" class="tat-bt" onclick="solLimpar()">Limpar</button></div>
         <div class="tat-sec"><button type="button" class="tat-bt" style="width:100%;" id="solVerTab" onclick="solAlternarTabela()">📖 Ver alfabeto completo</button><div id="solTabela" style="margin-top:10px;"></div></div>`;
     }
     function iniciarSoletrador() {
       solEscolher(solAlfa, true);
-      tatLimpar.push(() => { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) {} });
+      tatLimpar.push(solPararVoz);
+      try { if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', solPreencherVozes); tatLimpar.push(() => speechSynthesis.removeEventListener('voiceschanged', solPreencherVozes)); } catch (_) {}
     }
     function solEscolher(a, inicio) {
       solAlfa = a === 'pt' ? 'pt' : 'int';
       try { localStorage.setItem('sip_tat_alfabeto', solAlfa); } catch (_) {}
       document.getElementById('solInt').classList.toggle('ativo', solAlfa === 'int');
       document.getElementById('solPt').classList.toggle('ativo', solAlfa === 'pt');
-      solDesenhar(); solDesenharTabela();
+      solPararVoz();
+      solDesenhar(); solDesenharTabela(); solPreencherVozes();
       if (!inicio) mostrarToast(`Alfabeto ${TAT_ALFA[solAlfa].nome}`);
     }
     // Devolve [{c, p, diz}] para cada carácter do texto (acentos e Ç contam como a letra base)
@@ -11234,16 +11240,93 @@
       await copiarTextoSimples(t); mostrarToast('📋 Copiado.');
     }
     function solLimpar() { const i = document.getElementById('solTexto'); if (i) { i.value = ''; i.focus(); } solDesenhar(); }
+    // ----- Leitura em voz alta -----
+    // Inglês: gravações da voz masculina guardadas na app (audio/en/*.mp3), funcionam sem Internet.
+    // Português: voz do telemóvel, com a melhor voz masculina de português de Portugal que existir, tom grave e fala pausada.
+    let solAudio = null, solFila = [], solTocar = 0, solAtivo = false;
+    function solPararVoz() {
+      solTocar++; solFila = []; solAtivo = false;
+      try { if (solAudio) { solAudio.pause(); solAudio.removeAttribute('src'); solAudio.load(); } } catch (_) {}
+      try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) {}
+      const b = document.getElementById('solFalarBt'); if (b) b.textContent = '🔊 Ler em voz alta';
+    }
+    function solFicheiroInt(x) {
+      if (x.esp) return 'break';
+      if (/^[A-Z]$/.test(x.c)) return x.c.toLowerCase();
+      if (/^[0-9]$/.test(x.c)) return x.c;
+      return ({ '-': 'dash', '/': 'slash', '.': 'decimal', ',': 'comma', '@': 'at', '+': 'plus' })[x.c] || '';
+    }
     function solFalar() {
       const it = solItens((document.getElementById('solTexto') || {}).value);
       if (!it.length) { mostrarToast('Escreva primeiro o texto.'); return; }
+      const aFalar = solAtivo;
+      solPararVoz();
+      if (aFalar) return;   // segundo toque: pára
+      if (solAlfa === 'int') solFalarGravado(it); else solFalarTelemovel(it);
+    }
+    function solFalarGravado(it) {
+      const ficheiros = it.map(solFicheiroInt).filter(Boolean);
+      if (!ficheiros.length) return;
+      const minha = ++solTocar;
+      solFila = ficheiros.slice(); solAtivo = true;
+      if (!solAudio) solAudio = new Audio();
+      const bt = document.getElementById('solFalarBt'); if (bt) bt.textContent = '⏹️ Parar';
+      const seguinte = () => {
+        if (minha !== solTocar) return;
+        const f = solFila.shift();
+        if (!f) { solFila = []; solAtivo = false; const b = document.getElementById('solFalarBt'); if (b) b.textContent = '🔊 Ler em voz alta'; return; }
+        solAudio.src = `audio/en/${f}.mp3`;
+        solAudio.onended = seguinte;
+        solAudio.onerror = () => { if (minha !== solTocar) return; solPararVoz(); mostrarToast('Não foi possível tocar as gravações. A usar a voz do telemóvel.'); solFalarTelemovel(it); };
+        const pr = solAudio.play(); if (pr && pr.catch) pr.catch(() => { if (minha === solTocar) { solPararVoz(); mostrarToast('Toque outra vez em «Ler em voz alta».'); } });
+      };
+      seguinte();
+    }
+    // Pontuação para escolher a voz portuguesa: pt-PT (nunca Brasil), vozes sem rede, nomes masculinos e vozes "naturais"
+    const SOL_NOMES_F = /(joana|c[aá]tia|helena|fernanda|raquel|luciana|maria|ines|inês|female|feminin|francisca|vit[oó]ria|camila|giovanna|leticia|let[ií]cia)/i;
+    const SOL_NOMES_M = /(duarte|diogo|jo[aã]o|ricardo|male\b|masculin|felipe|antonio|ant[oó]nio|daniel|miguel|pedro|rui|tiago)/i;
+    function solVozesPt() {
+      let v = []; try { v = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (_) {}
+      return v.filter(x => /^pt[-_]pt$/i.test(x.lang || '')).sort((a, b) => solPontosVoz(b) - solPontosVoz(a));
+    }
+    function solPontosVoz(v) {
+      const n = v.name || '';
+      let pts = 0;
+      if (SOL_NOMES_M.test(n)) pts += 8;
+      if (SOL_NOMES_F.test(n)) pts -= 8;
+      if (v.localService) pts += 3;
+      if (/natural|neural|enhanced|premium|online/i.test(n)) pts += 2;
+      return pts;
+    }
+    function solVozEscolhidaPt() {
+      const lista = solVozesPt(); if (!lista.length) return null;
+      let guardada = ''; try { guardada = localStorage.getItem('sip_tat_voz_pt') || ''; } catch (_) {}
+      return lista.find(v => v.voiceURI === guardada) || lista[0];
+    }
+    function solGuardarVoz(uri) { try { if (uri) localStorage.setItem('sip_tat_voz_pt', uri); else localStorage.removeItem('sip_tat_voz_pt'); } catch (_) {} }
+    function solPreencherVozes() {
+      const cx = document.getElementById('solVozCx'), sel = document.getElementById('solVoz'); if (!cx || !sel) return;
+      cx.style.display = solAlfa === 'pt' ? '' : 'none';
+      const lista = solVozesPt();
+      let guardada = ''; try { guardada = localStorage.getItem('sip_tat_voz_pt') || ''; } catch (_) {}
+      sel.innerHTML = `<option value="">Automática (a melhor masculina)</option>` + lista.map(v => `<option value="${escaparHtml(v.voiceURI)}"${v.voiceURI === guardada ? ' selected' : ''}>${escaparHtml(v.name)}${v.localService ? '' : ' (precisa de rede)'}</option>`).join('');
+      if (!lista.length && solAlfa === 'pt') sel.innerHTML = `<option value="">Este telemóvel não tem voz de português de Portugal instalada</option>`;
+    }
+    function solFalarTelemovel(it) {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { mostrarToast('Este telemóvel não tem leitura em voz alta.'); return; }
       const A = TAT_ALFA[solAlfa];
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(it.map(x => x.esp ? A.espaco : (solAlfa === 'int' && x.p === 'Nine' ? 'Niner' : x.p)).join(', '));
-      u.lang = A.voz; u.rate = 0.85;
-      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.replace('_', '-').toLowerCase().startsWith(A.voz.toLowerCase()));
-      if (v) u.voice = v;
+      const texto = it.map(x => x.esp ? A.espaco : (solAlfa === 'int' && x.p === 'Nine' ? 'Niner' : x.p)).join(', ');
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = A.voz;
+      if (solAlfa === 'pt') {
+        const sel = (document.getElementById('solVoz') || {}).value;
+        const v = (sel && solVozesPt().find(x => x.voiceURI === sel)) || solVozEscolhidaPt();
+        if (v) u.voice = v; else mostrarToast('Sem voz de português de Portugal neste telemóvel: pode instalar uma nas definições de voz do sistema.', 4500);
+        u.pitch = 0.75; u.rate = 0.82;   // mais grave e pausado, ao estilo rádio
+      } else { u.rate = 0.85; }
+      const minha = ++solTocar; solAtivo = true;
+      u.onend = u.onerror = () => { if (minha !== solTocar) return; solAtivo = false; const b = document.getElementById('solFalarBt'); if (b) b.textContent = '🔊 Ler em voz alta'; };
+      const b = document.getElementById('solFalarBt'); if (b) b.textContent = '⏹️ Parar';
       speechSynthesis.speak(u);
     }
     function solAlternarTabela() {
@@ -29388,7 +29471,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 279;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 280;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
