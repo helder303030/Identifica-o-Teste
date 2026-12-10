@@ -16,6 +16,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
+- **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
+- **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
 - **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
 - **Escala "Personalizada"** — tipo de escala à medida (ciclo e horários escolhidos pelo utilizador), além de 8 h, 12 h e segunda a sexta. Ficou como opcional.
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
@@ -48,6 +50,12 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Patrulha: locais fixos (em todos os mapas, aviso ao passar, «passou por X de N») e partilhar o resumo por mensagem — v290.
+- Patrulha: simular percurso (pela ordem das horas, 10×/60×/300×, barra) e «a que horas passei aqui?» (tocar no mapa) — v289.
+- Patrulha: intervalos sem gravação (tracejado no mapa, fora da distância, no resumo e no PDF, aviso ao voltar à SIP) — v288.
+- Patrulha: modo bolso (ecrã preto com toques bloqueados, sai com 2 s de toque ou voltar), pergunta ao iniciar, botão na patrulha e no Início — v287.
+- Patrulha e rota: patrulhas anteriores por data com pesquisa e filtros, retomar, auto / apeado, início e fim automáticos com o turno, exportar GPX / PDF, backup, tipos «Policiamento de Visibilidade» e «Verão Seguro», opções nas Definições — v286.
+- Patrulha e rota (1.ª fase): percurso em tempo real no mapa, distância, tempo, pausar / terminar / apagar, marcar pontos com tipo, nota e morada, pausas de 10 min ou mais registadas, mapa no Início com opção nas Definições — v285.
 - Área Tática: Datum 73 e Datum Lisboa, converter coordenadas escritas com rumo e distância, diagnóstico do GPS sem posição — v283.
 - Soletrador: voz do telemóvel melhorada por defeito e vozes das duas línguas em cada alfabeto — v284.
 - Área Tática (2.ª entrega): coordenadas em 7 formatos sem Internet, SMS de socorro, Ligar 112, SOS luz e som, contacto de emergência — v282.
