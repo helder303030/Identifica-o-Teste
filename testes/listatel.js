@@ -117,6 +117,16 @@ fs.writeFileSync(F1, FICH1); fs.writeFileSync(F2, FICH2);
     await p.screenshot({ path: path.join(SAIDA, tag.toLowerCase() + '-falha.png') });
     ok(await p.evaluate(() => __docs['listaTelefonica/atual'].total === 9), tag + ': a lista atual não mudou com ficheiros maus');
     await p.evaluate(() => document.getElementById('modalAdmin').classList.remove('open'));
+    // Retirar a lista (com e sem apagar a anterior)
+    await p.evaluate(() => { window.firebase = { firestore: { FieldValue: { delete: () => null } } }; window.confirm = () => true; abrirAba('ferramentas'); document.getElementById('modalAdmin').classList.add('open'); mudarAbaAdmin('listatel'); });
+    await p.waitForSelector('text=Retirar e apagar também a anterior'); await p.waitForTimeout(300);
+    await p.screenshot({ path: path.join(SAIDA, tag.toLowerCase() + '-retirar.png') });
+    await p.evaluate(() => adminApagarListaTel(false)); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => !__docs['listaTelefonica/atual'] && !!__docs['listaTelefonica/anterior'] && !listaTelLocal()), tag + ': retirar mantém a anterior');
+    await p.waitForSelector('text=Retirar e apagar também a anterior');
+    await p.evaluate(() => adminApagarListaTel(true)); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => !__docs['listaTelefonica/atual'] && !__docs['listaTelefonica/anterior']), tag + ': apagar tudo apaga também a anterior');
+    await p.evaluate(() => document.getElementById('modalAdmin').classList.remove('open'));
     // Lista retirada pelo administrador
     await p.evaluate(async () => { await listaTelSincronizar(undefined); });
     ok(await p.evaluate(() => !listaTelLocal() && !localStorage.getItem('sip_lista_tel')), tag + ': lista retirada');
