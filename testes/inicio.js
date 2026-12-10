@@ -1,0 +1,40 @@
+const { chromium, devices } = require('playwright');
+(async () => { const hora = process.argv[2] || '2026-12-07T22:30:00'; const meu = Number(process.argv[3] || 1); const cor = process.argv[4] || 'azul'; const tag = process.argv[5] || 'a';
+ const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['Pixel 5'], serviceWorkers:'block' }); const p = await ctx.newPage();
+ await p.clock.setFixedTime(new Date(hora));
+ const erros=[]; p.on('pageerror', e => erros.push(e.message)); await require('./sessao.js')(p);
+ await p.addInitScript(([meu, cor]) => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_dp_ini_adiar', String(Date.now())); localStorage.setItem('sip_aspeto','novo'); localStorage.setItem('sip_cor_app', cor);
+   localStorage.setItem('sip_escala_v1', JSON.stringify({ tipo: '8h', nomes: 'letras', ref: '2026-12-07', meu, grupos: [{pos:1},{pos:5},{pos:7},{pos:9},{pos:3}], trocas: {} })); }, [meu, cor]);
+ await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1000);
+ const r = await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); fecharAvisoCentral();
+  const dorme = ms => new Promise(r => setTimeout(r, ms)); const h = obterDataHojeISO(); const t0 = Date.now();
+  const P = o => ({ tipoRegisto: 'civil', tipoInterveniente:'pessoa', grupoOcorrenciaId: 'g', tituloOcorrencia: 'Violência Doméstica', dataISO: h, dataPT: formatarDataPT(h), horaPT:'21:10', contactos: [], ...o });
+  registos.unshift(P({ id: t0 - 3600e3, nome: 'ANA EXEMPLO', qualidade: 'Vítima' }), P({ id: t0 - 3500e3, nome: 'RUI INVENTADO', qualidade: 'Suspeito', horaPT: '21:20' }), P({ id: t0 - 9e6, grupoOcorrenciaId: null, nome: 'ZÉ SOZINHO', qualidade: 'Testemunha', tituloOcorrencia: 'Furto', horaPT: '20:00' })); persistirRegistos();
+  await gravarItemRasc({ id: 'rA', tipo: 'registo', quando: t0 - 1200e3, dados: { nome: 'JOÃO FICTÍCIO', qualidade: 'Testemunha', tituloOcorrencia: 'Ofensas' } });
+  await gravarItemRasc({ id: 'rB', tipo: 'registo', quando: t0 - 600e3, dados: { nome: 'CARLA INVENTADA', qualidade: 'Lesado', tituloOcorrencia: 'Dano' } });
+  await gravarItemRasc({ id: 'rC', tipo: 'ficha', quando: t0 - 300e3, form: { tipo: 'rvd', quem: 'MARTA EXEMPLO' } });
+  abrirAba('inicio'); await renderizarInicio(); await dorme(200);
+  const o = {}; o.hero = document.querySelector('.ini-hero').innerText.replace(/\s+/g,' '); o.pc = document.querySelector('.ini-pc2')?.innerText.replace(/\s+/g,' ');
+  return o; });
+ console.log(JSON.stringify(r, null, 1), erros);
+ await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + `v268_${tag}.png`), fullPage: true });
+ if (tag === 'a') {
+  await p.evaluate(async () => { inicioAbrirPA('rB'); await new Promise(r=>setTimeout(r,300)); }); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v268_aberto.png'), fullPage: true });
+  await p.evaluate(async () => { inicioModoSel(); inicioMarcarPA('rA'); inicioMarcarPA('rC'); await new Promise(r=>setTimeout(r,300)); }); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v268_sel.png'), fullPage: true });
+  const n = await p.evaluate(async () => { inicioEliminarMarcados(); await new Promise(r=>setTimeout(r,100)); executarConfirmacao(); await new Promise(r=>setTimeout(r,800)); await renderizarInicio(); return rascParaCompletar().map(x=>x.id).join(','); }); console.log('restam', n);
+  await p.evaluate(async () => { abrirCores('topo'); corEscolher(5); }); await p.waitForTimeout(200);
+  // deslizar com o dedo
+  await p.evaluate(() => { const b = document.getElementById('corPrevBox'); const T = x => ({ changedTouches: [{ clientX: x, clientY: 100 }] }); corToque(T(300)); corToqueFim(T(100)); });
+  console.log('depois de deslizar:', await p.evaluate(() => document.getElementById('corPrevNome').textContent));
+  await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v269_topo.png') });
+  await p.evaluate(() => { corV = 70; usarCor(); abrirCores('fundo'); corEscolher(2); corV = 30; corPintarPrev(); }); await p.waitForTimeout(200); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v269_fundo.png') });
+  await p.evaluate(() => { usarCor(); }); await p.waitForTimeout(300); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v269_inicio.png'), fullPage: true });
+  await p.evaluate(async () => { abrirEscala(); }); await p.waitForTimeout(200); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v269_escala.png'), fullPage: true });
+  const ge = await p.evaluate(async () => { escVerGrupo(1); escEdit = -1; renderEscala(); document.getElementById('escElNome').value = 'Rui Exemplo'; document.getElementById('escElPosto').value = 'PSP|Agente Principal'; document.getElementById('escElMat').value = '123456'; document.getElementById('escElTel').value = '912 345 678'; escGuardarElemento();
+    escEdit = -1; renderEscala(); document.getElementById('escElNome').value = 'Ana Inventada'; document.getElementById('escElPosto').value = 'GNR|Cabo'; document.getElementById('escElTel').value = '961111111'; escGuardarElemento();
+    return document.getElementById('escalaVerCorpo').innerText.replace(/\s+/g,' ').slice(0,300); }); console.log(ge);
+  await p.waitForTimeout(200); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v269_grupo.png') });
+  const rt = await p.evaluate(async () => { const txt = await textoQrDoPacote(escPacote()); localStorage.removeItem('sip_escala_v1'); escFechar('modalEscala'); await tratarTextoQr(txt); await new Promise(r=>setTimeout(r,100)); const t = document.getElementById('confirmarTexto').textContent; executarConfirmacao(); const c = escCfg(); return [txt.length, t, c.tipo, c.grupos[1].el.length].join(' | '); }); console.log('partilha', rt);
+  await p.evaluate(async () => { const c = escCfg(); c.meu = 1; escGravar(c); abrirContactos(); }); await p.waitForTimeout(200); await p.screenshot({ path: require('path').join(__dirname, 'saida', '' + 'v269_contactos.png') });
+ }
+ console.log('erros', erros); await b.close(); })();
