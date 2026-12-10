@@ -31,7 +31,6 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
 ## Ideias para discutir
-- Separador **Fichas**: um cartão «Relatórios de serviço» com «Fazer relatório de raiz» e a lista de todos os relatórios (ver, editar, PDF), como as outras fichas (sugestão do dono, a discutir). Juntar: facilitar a edição de um relatório já terminado (hoje já se abre em «Relatórios anteriores»; ver se fica claro o botão de editar).
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
 - **Dica do dia** no Início.
@@ -54,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Relatório de serviço no separador Fichas (cartão «Relatório Carro Patrulha», lista com pesquisa e editar), tipo de viatura por defeito, títulos no motivo, botão com a altura certa — v298.
 - Relatório de serviço, afinações: sugestões clicáveis ao escrever, botão dividido ao lado de «Novo registo», NPP com o ano, legendas — v297.
 - Relatório de serviço (Boletim de Serviço e Manutenção 1.º Escalão): começar no Início ou na Área Tática, condutor / viatura / km / rádios / lista de verificação (sugestões da última vez), ocorrências com um toque (hora de 5 em 5 min, GPS, terminar), policiamento de visibilidade sem horas em comum com as ocorrências, outras situações, abastecimento, lavagem, «Recebi a viatura» (apeado → auto), fim do turno com km, meios materiais e deficiências, PDF igual ao modelo com o nome do grupo data-hora (ex.: 100816DEZ26), páginas de continuação, relatórios anteriores e gestão de condutores / viaturas / rádios — v295; afinações (matrícula com traços, local com andar e lado, NUIPC / NPP, ver o PDF com «Voltar», meios materiais no início, botão ao lado de «Novo registo») — v296.
 - Lista telefónica do COMETLIS: o administrador carrega o Excel no Painel (resumo do que muda, voltar à anterior, mensagem com o que fazer quando o Excel falha), os telemóveis atualizam sozinhos e pesquisam em Contactos úteis → 🚓 COMETLIS (abre por defeito), também sem internet — v291 / v292 / v293 / v294 (Ajuda e guia do administrador atualizados; «Retirar e apagar também a anterior»).

@@ -54,7 +54,7 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.inputValue('#relEsquadra') === '99.ª Esquadra' && await p.inputValue('#relComando') === 'Metropolitano de Teste', 'cabeçalho (comando / esquadra) não veio dos Dados profissionais');
   await p.fill('#relData', '2026-10-29'); await p.selectOption('#relTurno', '16:00-00:00'); await p.waitForTimeout(200);
   await p.fill('#relCondNome', 'Rui Fictício'); await p.fill('#relCondAg', '100001');
-  await p.fill('#relMat', ''); await p.type('#relMat', 'zz99zz'); ok(await p.inputValue('#relMat') === 'ZZ-99-ZZ', 'a matrícula não pôs os traços sozinha: ' + await p.inputValue('#relMat')); await p.fill('#relTipoViat', 'LIGEIRO DE PASSAGEIROS'); await p.fill('#relKmIni', '120000');
+  await p.fill('#relMat', ''); await p.type('#relMat', 'zz99zz'); ok(await p.inputValue('#relMat') === 'ZZ-99-ZZ', 'a matrícula não pôs os traços sozinha: ' + await p.inputValue('#relMat')); ok(await p.inputValue('#relTipoViat') === 'LIGEIRO DE PASSAGEIROS', 'o tipo não vem por defeito «Ligeiro de passageiros»'); await p.fill('#relTipoViat', 'LIGEIRO DE PASSAGEIROS'); await p.fill('#relKmIni', '120000');
   await p.fill('#relRadioFixo', ''); await p.fill('#relRadioPort', '7700001');
   for (const [k, v] of [['oleo', 'B'], ['agua', 'B'], ['pneus', 'R'], ['ilum', 'B'], ['limpeza', 'R'], ['ferramentas', 'N'], ['extintor', 'S']]) { await p.click(`button[onclick="relMarcarCheck('${k}', '${v}')"]`); await p.waitForTimeout(60); }
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_dados.png'), fullPage: true });
@@ -158,6 +158,13 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.evaluate(() => relEscolherResultado('reg')); await p.waitForTimeout(200);
   await p.fill('#relIt_npp', '45'); await p.evaluate(() => relLerFormItem());
   ok(await p.evaluate(() => relEd.npp === '45/' + new Date().getFullYear()), 'NPP «45» não ficou com o ano');
+  // Motivo: «por haver notícia de» + título escolhido na caixa ao lado
+  ok(await p.inputValue('#relIt_motivo') === 'por haver notícia de ' && await p.locator('#relIt_titulo option').count() > 20, 'motivo sem o texto por defeito / sem lista de títulos');
+  const tits = await p.locator('#relIt_titulo option').allTextContents();
+  ok(tits[1] === tits[1] && tits.slice(1, -1).join() === (await p.evaluate(() => relTitulosOpc())).join(), 'ordem dos títulos diferente da do Registo');
+  await p.selectOption('#relIt_titulo', 'Furto'); await p.waitForTimeout(100);
+  ok(await p.inputValue('#relIt_motivo') === 'por haver notícia de furto', 'o título não passou para o motivo: ' + await p.inputValue('#relIt_motivo'));
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_motivo.png') });
   await p.evaluate(() => { relEd = null; rel.ocorr = rel.ocorr.filter(x => x.fim); relGuardar(); });
   await p.evaluate(() => abrirRelatorio());
 
@@ -216,6 +223,27 @@ const SAIDA = path.join(__dirname, 'saida');
   // Área Tática: cartão do relatório (os dois aspetos)
   await p.evaluate(() => { fecharRelatorio(); abrirAba('tatica'); }); await p.waitForTimeout(300);
   ok(await p.locator('#tatGrid .tat-card', { hasText: 'Relatório de serviço' }).count() === 1, 'Área Tática sem o relatório');
+
+  // Separador Fichas: cartão «Relatório Carro Patrulha» com a lista, pesquisa e novo relatório
+  await p.evaluate(() => abrirAba('fichas')); await p.waitForTimeout(500);
+  const cart = p.locator('#fichasGrelha .fx-cartao', { hasText: 'Relatório Carro Patrulha' });
+  ok(await cart.count() === 1 && /Chefe de viatura/.test(await cart.textContent()), 'Fichas sem o cartão «Relatório Carro Patrulha / Chefe de viatura»');
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_fichas.png'), fullPage: true });
+  await cart.click(); await p.waitForTimeout(500);
+  ok(await p.locator('#fxNovas button', { hasText: 'Novo relatório carro patrulha' }).count() === 1 && await p.locator('#fxAjuda').count() === 1, 'a lista não tem «Novo relatório carro patrulha» / a informação');
+  ok(await p.locator('#fxLista .fx-item').count() === 2, 'a lista de Fichas devia ter os 2 relatórios: ' + await p.locator('#fxLista .fx-item').count());
+  await p.fill('#fxPesquisa', 'zz-99-zz'); await p.waitForTimeout(200);
+  ok(await p.locator('#fxLista .fx-item').count() === 2, 'a pesquisa pela matrícula não encontrou');
+  await p.fill('#fxPesquisa', 'xyzxyz'); await p.waitForTimeout(200);
+  ok(await p.locator('#fxLista .fx-item').count() === 0, 'a pesquisa devia não encontrar nada');
+  await p.fill('#fxPesquisa', ''); await p.waitForTimeout(200);
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_fichas_lista.png'), fullPage: true });
+  await p.click('#fxLista .fx-item'); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => modalAberto('modalRel') && relVista === 'ver') && await p.locator('#relCorpo button', { hasText: 'Editar condutor, viatura e km' }).count() === 1, 'abrir da lista não mostrou o relatório com «Editar»');
+  await p.evaluate(() => fecharRelatorio());
+  await p.click('#fxNovas button'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => modalAberto('modalRel')), '«Novo relatório carro patrulha» não abriu o relatório');
+  await p.evaluate(() => fecharRelatorio());
 
   if (erros.length) falhas.push('erros na página: ' + erros.join(' | '));
   await b.close();
