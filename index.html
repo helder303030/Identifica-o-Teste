@@ -9332,7 +9332,7 @@
       ] },
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Contas (criar, bloquear, apagar dados de um telemóvel), regras da aplicação, serviços externos e a <b>📇 Lista tel.</b> do COMETLIS.' },
-        { p: 'Lista telefónica do COMETLIS (carregar e atualizar)', r: '<b>Para carregar ou atualizar:</b> Painel de Administração → separador <b>📇 Lista tel.</b> → <b>📂 Carregar Excel (.xlsx)</b>. A app lê todas as folhas (uma por divisão) e mostra o resumo; quando já existe uma lista, mostra também o que mudou (🟢 novos, 🟡 alterados, 🔴 retirados). Confirme em <b>✅ Guardar e enviar a todos</b>. Os utilizadores recebem a lista nova da próxima vez que abrirem a app com internet; depois fica no telemóvel e funciona sem internet.<br><b>Se algo correr mal:</b> «↩️ Voltar à lista anterior» repõe a versão anterior e «🗑️ Retirar a lista» deixa de a mostrar. Se o Excel não for aceite, a app explica porquê e diz o que fazer (a lista dos utilizadores não é alterada). Se o Excel mudou de formato, abra uma sessão nova do Claude Code, anexe o ficheiro e peça para ajustar a leitura da lista.<br><b>Notas:</b> só aceita .xlsx; contactos sem extensão nem número externo ficam de fora; o Excel nunca é guardado no código (o repositório é público), só os contactos ficam no Firebase, visíveis apenas a contas ativas.' },
+        { p: 'Lista telefónica do COMETLIS (carregar e atualizar)', r: '<b>Para carregar ou atualizar:</b> Painel de Administração → separador <b>📇 Lista tel.</b> → <b>📂 Carregar Excel (.xlsx)</b>. A app lê todas as folhas (uma por divisão) e mostra o resumo; quando já existe uma lista, mostra também o que mudou (🟢 novos, 🟡 alterados, 🔴 retirados). Confirme em <b>✅ Guardar e enviar a todos</b>. Os utilizadores recebem a lista nova da próxima vez que abrirem a app com internet; depois fica no telemóvel e funciona sem internet.<br><b>Se algo correr mal:</b> «↩️ Voltar à lista anterior» repõe a versão anterior e «🗑️ Retirar a lista» deixa de a mostrar a todos (os telemóveis apagam a cópia ao abrir a app com internet) e «Retirar e apagar também a anterior» apaga tudo, sem volta atrás. Se o Excel não for aceite, a app explica porquê e diz o que fazer (a lista dos utilizadores não é alterada). Se o Excel mudou de formato, abra uma sessão nova do Claude Code, anexe o ficheiro e peça para ajustar a leitura da lista.<br><b>Notas:</b> só aceita .xlsx; contactos sem extensão nem número externo ficam de fora; o Excel nunca é guardado no código (o repositório é público), só os contactos ficam no Firebase, visíveis apenas a contas ativas.' },
         { p: 'Regras da aplicação', r: 'Campos obrigatórios, bloqueio por inatividade, tempo para reabrir sem pedir nada, apagar registos antigos (por todos ou por conta), modo só preencher (desligado / opcional / obrigatório e tempo máximo) e aspeto da aplicação (os dois / só Clássico / só Novo).' },
         { p: 'Serviços externos e chaves', r: 'Ligar / desligar cada serviço e decidir se os utilizadores podem desligá-los. As chaves ficam no servidor e nunca vão para os telemóveis.' },
         { p: 'Arquivo', r: 'Pode desligar novos documentos no Arquivo. O que cada utilizador já guardou continua sempre disponível (ver, pesquisar, partilhar, exportar, apagar).' },
@@ -31281,7 +31281,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 293;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 294;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -34879,10 +34879,12 @@
           <div class="admin-sub" style="margin-bottom:8px;">${anterior.total || 0} contactos, carregada em ${quando(anterior)}. Se a lista nova tiver algum problema, pode voltar a esta.</div>
           <button type="button" class="btn btn-neutral btn-sm" onclick="adminReporListaTelAnterior()">↩️ Voltar à lista anterior</button>
         </div>` : ''}
-        ${atual ? `<div class="admin-item">
+        ${atual || anterior ? `<div class="admin-item">
           <div class="admin-nome">🗑️ Retirar a lista</div>
-          <div class="admin-sub" style="margin-bottom:8px;">A lista deixa de aparecer e é apagada dos telemóveis na próxima vez que abrirem a app com internet.</div>
-          <button type="button" class="btn btn-neutral btn-sm" onclick="adminApagarListaTel()">🗑️ Retirar a lista</button>
+          <div class="admin-sub" style="margin-bottom:8px;">A lista deixa de aparecer e é apagada dos telemóveis na próxima vez que abrirem a app com internet (quem estiver sem internet só a perde ao ligar-se).</div>
+          ${atual ? `<button type="button" class="btn btn-neutral btn-sm" onclick="adminApagarListaTel(false)">🗑️ Retirar (fica a anterior guardada)</button>` : ''}
+          <div class="admin-sub" style="margin:10px 0 8px;">Para apagar <b>tudo</b>, incluindo a lista anterior guardada no Firebase (já não dá para voltar atrás):</div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="adminApagarListaTel(true)">🗑️ Retirar e apagar também a anterior</button>
         </div>` : ''}`;
       listaTelAtualAdmin = atual;
     }
@@ -34957,16 +34959,19 @@
         renderAdminListaTel();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
     }
-    async function adminApagarListaTel() {
-      if (!confirm('Retirar a lista telefónica? Deixa de aparecer a todos os utilizadores (fica guardada como "anterior").')) return;
+    async function adminApagarListaTel(tudo) {
+      if (!confirm(tudo
+        ? 'Apagar TUDO? A lista telefónica deixa de aparecer a todos os utilizadores e a lista anterior também é apagada do Firebase. Não dá para voltar atrás. Para voltar a ter a lista, tem de carregar o Excel outra vez.'
+        : 'Retirar a lista telefónica? Deixa de aparecer a todos os utilizadores (fica guardada como "anterior").')) return;
       try {
         const lote = fbDb.batch();
-        if (listaTelAtualAdmin) lote.set(fbDb.doc('listaTelefonica/anterior'), listaTelAtualAdmin);
+        if (tudo) lote.delete(fbDb.doc('listaTelefonica/anterior'));
+        else if (listaTelAtualAdmin) lote.set(fbDb.doc('listaTelefonica/anterior'), listaTelAtualAdmin);
         lote.delete(fbDb.doc('listaTelefonica/atual'));
         lote.update(fbDb.doc('config/geral'), { listaTelV: firebase.firestore.FieldValue.delete() });
         await comLimite(lote.commit(), 30000);
         listaTelGuardarLocal(null);
-        mostrarToast('🗑️ Lista retirada.');
+        mostrarToast(tudo ? '🗑️ Lista e cópia anterior apagadas.' : '🗑️ Lista retirada.');
         renderAdminListaTel();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
     }
