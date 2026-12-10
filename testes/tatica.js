@@ -8,7 +8,8 @@ const SAIDA = path.join(__dirname, 'saida');
   const falhas = [];
   for (const novo of [false, true]) {
     const nome = novo ? 'NOVO' : 'CLASSICO';
-    const p = await (await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' })).newPage();
+    const ctx = await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block', geolocation: { latitude: 38.7075, longitude: -9.1364, accuracy: 12 }, permissions: ['geolocation'] });
+    const p = await ctx.newPage();
     const erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text().slice(0, 150)); });
     await require('./sessao.js')(p);
     await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
@@ -20,7 +21,7 @@ const SAIDA = path.join(__dirname, 'saida');
     await p.evaluate(() => abrirMenuMais()); await p.waitForTimeout(200);
     await p.click('#menuMaisTat'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => abaAtual() === 'tatica'), 'menu Mais não abriu a Área Tática');
-    ok(await p.locator('#tatGrid .tat-card').count() === 4, 'não há 4 ferramentas');
+    ok(await p.locator('#tatGrid .tat-card').count() === 5, 'não há 5 ferramentas');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_pagina.png`) });
 
     // Atalho no Início (só no aspeto Novo)
@@ -54,6 +55,61 @@ const SAIDA = path.join(__dirname, 'saida');
     ok(await p.evaluate(() => !!lanSosTimer), 'SOS não arrancou');
     await p.evaluate(() => fecharFerrTatica());
     ok(await p.evaluate(() => !lanSosTimer), 'SOS continuou depois de fechar');
+
+
+    // Coordenadas e socorro (GPS simulado em Lisboa; valores de referência calculados com pyproj, mgrs e openlocationcode)
+    await p.evaluate(() => abrirFerrTatica('coordenadas')); await p.waitForTimeout(1200);
+    const fm = await p.evaluate(() => tatFmts.map(f => f.valor));
+    ok(fm.length === 7, 'coordenadas: ' + fm.length + ' formatos');
+    ok(fm[0] === '38.70750, -9.13640', 'decimal: ' + fm[0]);
+    ok(fm[1] === `38°42'27.0"N 9°08'11.0"W`, 'GMS: ' + fm[1]);
+    ok(fm[2] === `N 38°42.450' W 009°08.184'`, 'GMD: ' + fm[2]);
+    ok(fm[3] === '29S 488140 4284327', 'UTM: ' + fm[3]);
+    ok(fm[4] === '29S MC 88140 84327', 'MGRS: ' + fm[4]);
+    ok(fm[5] === 'M -87269.2  P -106184.7', 'PT-TM06: ' + fm[5]);
+    ok(fm[6] === '8CCGPV57+2C', 'Plus Code: ' + fm[6]);
+    ok(/±12 m/.test(await p.textContent('#coStatus')), 'precisão não aparece');
+    const sms = await p.evaluate(() => coMensagemSms());
+    ok(sms.length <= 160 && /^[\x20-\x7e]+$/.test(sms) && sms.includes('29SMC8814084327') && sms.includes('maps.google.com/?q=38.707500,-9.136400'), 'SMS: ' + sms.length + ' caracteres: ' + sms);
+    // Destinatário: sem ninguém, depois contacto de emergência, depois lista telefónica (simulada)
+    ok(await p.evaluate(() => !tatDestinoAtual()), 'havia destinatário sem ser escolhido');
+    await p.evaluate(() => { tatEditDest = true; coDesenharDest(); });
+    await p.fill('#coNome', 'Central'); await p.fill('#coTel', '910 000 000');
+    await p.evaluate(() => coUsarEscrito(true));
+    ok(await p.evaluate(() => tatDestinoAtual().tel === '910000000' && cfg.contactoEmergencia.nome === 'Central'), 'contacto de emergência não ficou guardado');
+    ok(await p.evaluate(() => coUrlSms(tatDestinoAtual()).startsWith('sms:910000000?body=SOCORRO')), 'ligação sms: ' + await p.evaluate(() => coUrlSms(tatDestinoAtual()).slice(0, 40)));
+    await p.evaluate(() => { navigator.contacts = { select: async () => [{ name: ['Maria Exemplo'], tel: ['+351 931 111 222'] }] }; });
+    await p.evaluate(() => coEscolherLista()); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => tatDestinoAtual().tel === '+351931111222' && tatDestinoAtual().nome === 'Maria Exemplo'), 'lista telefónica não preencheu o destinatário');
+    await p.evaluate(() => { delete navigator.contacts; coUsarEmerg(); });
+    ok(await p.evaluate(() => tatDestinoAtual().tel === '910000000'), 'voltar ao contacto de emergência');
+    ok(await p.locator('#coSocorro a[href="tel:112"]').count() === 1, 'falta o botão Ligar 112');
+    // «Ditar» abre o soletrador com o texto e, ao fechar, volta às coordenadas
+    await p.evaluate(() => coDitar(4)); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => tatAberta === 'soletrador' && document.getElementById('solTexto').value === '29S MC 88140 84327'), 'ditar não abriu o soletrador com o texto');
+    await p.evaluate(() => fecharFerrTatica()); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => tatAberta === 'coordenadas'), 'depois de ditar não voltou às coordenadas');
+    // SOS com som a partir das coordenadas
+    await p.evaluate(() => coSosLuzSom()); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => tatAberta === 'lanterna' && !!lanSosTimer && !!lanOsc), 'SOS luz e som não arrancou');
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_sos.png`) });
+    await p.evaluate(() => fecharFerrTatica(true)); await p.waitForTimeout(100);
+    ok(await p.evaluate(() => !lanSosTimer && !lanOsc), 'SOS não parou ao fechar');
+    await p.evaluate(() => { abrirFerrTatica('coordenadas'); }); await p.waitForTimeout(800);
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_coordenadas.png`), fullPage: false });
+    await p.evaluate(() => { tatEditDest = true; coDesenharDest(); document.getElementById('coSocorro').scrollIntoView(); }); await p.waitForTimeout(200);
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_socorro.png`) });
+    await p.evaluate(() => { fecharFerrTatica(true); tatEditDest = false; });
+
+    // Definições: o cartão do contacto de emergência só existe no aspeto Novo (o Clássico fica igual à v215)
+    await p.evaluate(() => abrirAba('definicoes')); await p.waitForTimeout(400);
+    const visivel = await p.evaluate(() => { const e = document.getElementById('boxCfgEmerg'); return !!e && getComputedStyle(e).display !== 'none'; });
+    ok(visivel === novo, `cartão do contacto de emergência nas Definições: ${visivel}`);
+    if (novo) {
+      ok(await p.evaluate(() => document.getElementById('cfgEmgTel').value === '910000000'), 'Definições não mostram o contacto guardado');
+      await p.evaluate(() => { document.getElementById('cfgEmgNome').value = 'Família'; document.getElementById('cfgEmgTel').value = '96 222 33 44'; gravarSecCfg('boxCfgEmerg', 'ok'); });
+      ok(await p.evaluate(() => cfg.contactoEmergencia.tel === '962223344' && cfg.contactoEmergencia.nome === 'Família'), 'Definições não gravaram o contacto');
+    }
 
     // Relógio, cronómetro e contagem decrescente
     await p.evaluate(() => abrirFerrTatica('relogio')); await p.waitForTimeout(200);
