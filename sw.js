@@ -9,7 +9,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v304';
+const VERSAO_CACHE = 'sip-cache-v308';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const FICHEIROS_APP = [
   './icone-192.png',
   './icone-512.png',
   './icone-tatica.png',
+  './icone-cab.png',
   './vendor/jspdf.umd.min.js',
   './vendor/pdf-lib.min.js',
   './vendor/pdfjs/pdf.min.js',

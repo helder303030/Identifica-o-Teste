@@ -48,11 +48,15 @@ quando fica feita, passa para "Feito" (com a versão).
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
 
 ## Notas importantes
-- **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215 (`node testes/classico.js`). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
+- **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215, exceto o cabeçalho e o ícone, que desde a v307 são iguais aos do aspeto Novo (`node testes/classico.js`, que compara sem o cabeçalho). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
 - **Fichas novas (ex.: CPCJ)**: cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver, ✏️ Editar e 🗑️ Apagar, e entra em "Como fazer para sair já preenchida".
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Cabeçalho mais baixo (100 px), ícone e sigla «SIP» mais pequenos — v308.
+- Cabeçalho novo também no aspeto Clássico (com data e hora; no Novo só a hora), lupa substituída pelo ícone novo em todo o lado, fita um pouco mais abaixo; regra do Clássico passa a excluir o cabeçalho e o ícone — v307.
+- Cabeçalho de ponta a ponta (sem margens) e ícone novo no ecrã de entrada e no separador do navegador — v306.
+- Cabeçalho novo no aspeto Novo (azul-noite com reflexos e impressões digitais, dourado com brilho, fita «1.ª caixa», ícone da impressão digital), 36 cores do muito claro ao muito escuro no cabeçalho e no fundo, e ícone novo da app instalada — v305.
 - Acerto do Comando nas fichas (só os comandos da lista levam «Comando» na RVD; texto escrito à mão fica como estava) e confirmação por comparação de imagens de que RVD, ACT, LTE, Estatuto, Comprovativo e Folha de suporte saem iguais à v301 — v304.
 - Comando da caixa dos Dados profissionais passa a «Comando …» por extenso na ficha RVD-1L (e volta de lá para a caixa) — v303.
 - Boletim por comando: caixa com os comandos da PSP nos Dados profissionais e modelos (brasão) criados pelo administrador no Painel — v302. A confirmar: se o layout do boletim é igual noutros comandos (hoje só muda o brasão); falta publicar as regras do Firestore.

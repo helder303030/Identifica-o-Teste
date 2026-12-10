@@ -20,7 +20,7 @@
 - Manter sempre as funções que já existem (não tirar nada sem o dono pedir).
 
 ## Aspeto da app
-- O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"). Confirmar com `node testes/classico.js`.
+- O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"), **exceto o cabeçalho e o ícone da app em todos os sítios onde aparece** (desde a v307, a pedido do dono: o cabeçalho é o mesmo nos dois aspetos). Confirmar com `node testes/classico.js` (compara sem o cabeçalho).
 - Mudanças de **funcionamento** valem para os dois aspetos; mudanças só de **apresentação** são só para o aspeto Novo (`html.aspeto-novo`, classe `so-novo`).
 - Por defeito a app fica no aspeto **Novo** (regra do administrador `so_novo`; muda-se no Painel de Administração).
 - Os formulários oficiais mantêm o formato oficial.
