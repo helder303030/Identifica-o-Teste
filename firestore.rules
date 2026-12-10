@@ -61,6 +61,15 @@ service cloud.firestore {
       allow write: if admin() && d in ['atual', 'anterior'];
     }
 
+    // Modelos do boletim de serviço por comando (brasão e comandos que o usam), criados pelo administrador.
+    match /relModelos/{d} {
+      allow read: if ativo();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['nome', 'comandos', 'img', 'quando', 'por'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 500000;
+      allow delete: if admin();
+    }
+
     // Contas dos utilizadores (perfil, estado e telemóvel associado)
     match /utilizadores/{uid} {
       allow read: if (autenticado() && request.auth.uid == uid) || admin();

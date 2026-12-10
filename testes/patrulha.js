@@ -241,7 +241,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
 
   // Desligar a patrulha nas Definições → sai da Área Tática
   await p.evaluate(() => { fecharFerrTatica(); const c = document.getElementById('chkPatAtiva'); c.checked = false; patAlternarAtiva(c); abrirAba('tatica'); }); await p.waitForTimeout(300);
-  ok(await p.locator('#tatGrid .tat-card').count() === 5, 'patrulha desligada continua na Área Tática');
+  ok(await p.locator('#tatGrid .tat-card').count() === 6, 'patrulha desligada continua na Área Tática');
   await p.evaluate(() => { const c = document.getElementById('chkPatAtiva'); c.checked = true; patAlternarAtiva(c); });
 
   // Apagar uma patrulha anterior

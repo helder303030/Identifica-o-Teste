@@ -16,6 +16,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
+
+- **Relatório em curso sem cifra**: como a patrulha em curso, o relatório do turno em curso fica no telemóvel sem cifra (os terminados ficam encriptados com o cofre).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
 - **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
 - **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
@@ -51,6 +53,15 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Acerto do Comando nas fichas (só os comandos da lista levam «Comando» na RVD; texto escrito à mão fica como estava) e confirmação por comparação de imagens de que RVD, ACT, LTE, Estatuto, Comprovativo e Folha de suporte saem iguais à v301 — v304.
+- Comando da caixa dos Dados profissionais passa a «Comando …» por extenso na ficha RVD-1L (e volta de lá para a caixa) — v303.
+- Boletim por comando: caixa com os comandos da PSP nos Dados profissionais e modelos (brasão) criados pelo administrador no Painel — v302. A confirmar: se o layout do boletim é igual noutros comandos (hoje só muda o brasão); falta publicar as regras do Firestore.
+- Danos na viatura no relatório (X com R / A / D no desenho e breve descrição, no PDF nas posições certas) — v301.
+- Atalho «Tática» (brasão em imagem fixa) na fila de atalhos do Início, no lugar da faixa escura — v300. Ideia futura: fixar também os outros ícones da fila como imagens, para ficarem iguais em todos os telemóveis.
+- Exemplo no «Breve resumo» do relatório — v299.
+- Relatório de serviço no separador Fichas (cartão «Relatório Carro Patrulha», lista com pesquisa e editar), tipo de viatura por defeito, títulos no motivo, botão com a altura certa — v298.
+- Relatório de serviço, afinações: sugestões clicáveis ao escrever, botão dividido ao lado de «Novo registo», NPP com o ano, legendas — v297.
+- Relatório de serviço (Boletim de Serviço e Manutenção 1.º Escalão): começar no Início ou na Área Tática, condutor / viatura / km / rádios / lista de verificação (sugestões da última vez), ocorrências com um toque (hora de 5 em 5 min, GPS, terminar), policiamento de visibilidade sem horas em comum com as ocorrências, outras situações, abastecimento, lavagem, «Recebi a viatura» (apeado → auto), fim do turno com km, meios materiais e deficiências, PDF igual ao modelo com o nome do grupo data-hora (ex.: 100816DEZ26), páginas de continuação, relatórios anteriores e gestão de condutores / viaturas / rádios — v295; afinações (matrícula com traços, local com andar e lado, NUIPC / NPP, ver o PDF com «Voltar», meios materiais no início, botão ao lado de «Novo registo») — v296.
 - Lista telefónica do COMETLIS: o administrador carrega o Excel no Painel (resumo do que muda, voltar à anterior, mensagem com o que fazer quando o Excel falha), os telemóveis atualizam sozinhos e pesquisam em Contactos úteis → 🚓 COMETLIS (abre por defeito), também sem internet — v291 / v292 / v293 / v294 (Ajuda e guia do administrador atualizados; «Retirar e apagar também a anterior»).
 - Patrulha: locais fixos (em todos os mapas, aviso ao passar, «passou por X de N») e partilhar o resumo por mensagem — v290.
 - Patrulha: simular percurso (pela ordem das horas, 10×/60×/300×, barra) e «a que horas passei aqui?» (tocar no mapa) — v289.
