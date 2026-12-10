@@ -45,6 +45,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
 ## Mais técnico, para mais tarde
+- `testes/relatorio.js` falha a certas horas (passo «policiamento em curso + nova ocorrência»: a janela de confirmação não aparece); já falhava na v304. Rever o teste (usa a hora atual).
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
 
 ## Notas importantes
@@ -53,6 +54,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Dados já guardados num telemóvel ficam da conta que lá aceitou os termos (ou ativou a proteção), e não de quem entra a seguir — v310.
+- Dados pessoais e personalização (cabeçalho, Dados profissionais, cores, escala, preferências…) de cada conta no telemóvel: outra conta no mesmo telemóvel começa vazia e cada um encontra os seus ao voltar — v309.
 - Cabeçalho mais baixo (100 px), ícone e sigla «SIP» mais pequenos — v308.
 - Cabeçalho novo também no aspeto Clássico (com data e hora; no Novo só a hora), lupa substituída pelo ícone novo em todo o lado, fita um pouco mais abaixo; regra do Clássico passa a excluir o cabeçalho e o ícone — v307.
 - Cabeçalho de ponta a ponta (sem margens) e ícone novo no ecrã de entrada e no separador do navegador — v306.
