@@ -2596,6 +2596,17 @@
     .pat-linha b { display: block; font-size: 0.95rem; } .pat-linha small { display: block; font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
     .pat-linha .vai { color: #64748b; font-size: 1.3rem; }
     .pat-resumo .lg { grid-column: 1 / -1; }
+    .tat-bt.pat-bt-bolso { flex: 0 0 100%; background: #000000; border-color: #475569; }
+    .pat-bolso { position: fixed; inset: 0; z-index: 99990; background: #000000; display: none; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .pat-bolso.on { display: flex; }
+    .pat-bolso-txt { text-align: center; color: #1f2937; font-size: 0.9rem; line-height: 1.6; transition: color 0.4s; pointer-events: none; }
+    .pat-bolso-txt b { display: block; font-variant-numeric: tabular-nums; }
+    .pat-bolso-txt span { display: block; font-size: 0.8rem; }
+    .pat-bolso.dica .pat-bolso-txt { color: #94a3b8; }
+    .pat-bolso.carregar .pat-bolso-txt { color: #f59e0b; }
+    html.modo-noturno .pat-bolso { filter: invert(1) hue-rotate(180deg); }
+    .ini-pat-acoes { display: inline-flex; gap: 12px; align-items: baseline; }
+    .ini-sec button.ini-pat-bolso { color: #0f172a; }
     .pat-tipos button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #111a2e; color: #cbd5e1; border: 2px solid #1e293b; border-radius: 12px; padding: 6px 2px; font: inherit; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
     .pat-tipos button span { font-size: 1.35rem; line-height: 1.1; }
     .pat-tipos button.sel { border-color: var(--c); background: #1e293b; color: #f8fafc; }
@@ -4505,6 +4516,20 @@
     <div class="tat-caixa">
       <div class="tat-topo"><span id="tatTitulo"></span><button type="button" class="tat-fechar" onclick="fecharFerrTatica()">✕ Fechar</button></div>
       <div class="tat-corpo" id="tatCorpo"></div>
+    </div>
+  </div>
+  <!-- Modo bolso da patrulha: ecrã preto, toques bloqueados, o GPS continua a gravar -->
+  <div id="patBolso" class="pat-bolso" aria-hidden="true">
+    <div class="pat-bolso-txt"><b id="patBolsoNums"></b><span id="patBolsoDica">Para sair, carregue 2 segundos no ecrã</span></div>
+  </div>
+  <div id="modalPatBolso" class="modal-bg" style="z-index:7600;">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0;">🌑 Vai guardar o telemóvel?</h3>
+      <p style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.45; color:#1e293b;">O <b>modo bolso</b> põe o ecrã preto e bloqueia os toques, sem parar o GPS: o percurso continua a ser gravado. Para sair, carregue <b>2 segundos</b> no ecrã (ou use o botão voltar do telemóvel). Não bloqueie o telemóvel nem mude de app.</p>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="document.getElementById('modalPatBolso').classList.remove('open')">Agora não</button>
+        <button type="button" class="btn btn-primary" id="btnPatBolsoSim" onclick="document.getElementById('modalPatBolso').classList.remove('open'); patBolsoEntrar()">🌑 Modo bolso</button>
+      </div>
     </div>
   </div>
 
@@ -9245,7 +9270,7 @@
         { p: 'Lanterna', r: 'Liga a luz da câmara. Onde o telemóvel não deixa (por exemplo no iPhone), usa o ecrã branco no máximo. <b>🆘 SOS</b> pisca · · · — — — · · · a repetir; <b>🟥 Ecrã vermelho</b> para ver no escuro sem encandear. Toque no ecrã para desligar.' },
         { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
         { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. Lê com a <b>melhor voz do telemóvel</b> para a língua (português de Portugal ou inglês), mais grave e pausada e <b>uma palavra de cada vez</b>. Na lista <b>🎙️ Voz</b> pode escolher outra voz do telemóvel, <b>de qualquer das duas línguas</b> (por exemplo, uma voz portuguesa a ler o alfabeto internacional, ou uma voz inglesa a ler o português), ou a <b>voz masculina gravada na app</b> do alfabeto escolhido (funciona sem Internet; também é usada se o telemóvel não tiver nenhuma voz dessa língua). Um segundo toque em «Ler em voz alta» pára. As vozes dependem do telemóvel: nas definições de voz do sistema pode instalar outras, de preferência masculinas.' },
-        { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' }
+        { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>🌑 Modo bolso:</b> com a patrulha a gravar (botão na patrulha ou no Início, e a app pergunta ao iniciar) o ecrã fica preto e os toques ficam bloqueados, sem parar o GPS; para sair, carregue 2 segundos no ecrã ou use o botão voltar. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Noutra app (redes sociais, mensagens…) a SIP deixa de gravar; com o <b>ecrã dividido</b> (duas apps lado a lado) continua a gravar. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
@@ -10829,6 +10854,7 @@
       return true;   // janela obrigatória (ex.: aceitar termos): fica
     }
     function navRecuar() {
+      if (typeof patBolsoAtivo !== 'undefined' && patBolsoAtivo) { patBolsoSair(); return true; }
       if (navFecharJanela()) return true;
       const aba = abaAtual();
       if (aba === 'fichas' && typeof fichaTipoAberto !== 'undefined' && fichaTipoAberto) { voltarFichasInicio(); return true; }
@@ -12199,6 +12225,7 @@
       patGuardar(); patLigarGps(); patPedirEcra();
       if (!opc.automatica) mostrarToast('🚓 Patrulha iniciada. Mantenha a app aberta para gravar o percurso.', 4000);
       patRedesenharTudo();
+      setTimeout(patPerguntarBolso, 400);
       if (anterior) { await patArquivar(anterior); patRedesenharTudo(); }   // a anterior fica nas Patrulhas anteriores
     }
     function patPausar() {
@@ -12586,7 +12613,9 @@
       bts.innerHTML = !e || e === 'terminada'
         ? `<button type="button" class="tat-bt verde" onclick="patIniciar()">▶️ ${e ? 'Nova patrulha' : 'Iniciar patrulha'}</button>${e ? `<button type="button" class="tat-bt" onclick="patRetomar()">↩️ Retomar</button><button type="button" class="tat-bt pat-bt-peq" onclick="patApagar()">🗑️ Apagar rota</button>` : ''}`
         : (e === 'ativa' ? `<button type="button" class="tat-bt" onclick="patPausar()">⏸️ Pausar</button>` : `<button type="button" class="tat-bt verde" onclick="patRetomar()">▶️ Retomar</button>`)
-          + `<button type="button" class="tat-bt verm" onclick="patTerminar()">⏹️ Terminar patrulha</button><button type="button" class="tat-bt pat-bt-peq" onclick="patApagar()">🗑️ Apagar rota</button>`;
+          + `<button type="button" class="tat-bt verm" onclick="patTerminar()">⏹️ Terminar patrulha</button>`
+          + (e === 'ativa' ? `<button type="button" class="tat-bt pat-bt-bolso" onclick="patBolsoEntrar()">🌑 Modo bolso</button>` : '')
+          + `<button type="button" class="tat-bt pat-bt-peq" onclick="patApagar()">🗑️ Apagar rota</button>`;
       const mb = document.getElementById('patMarcarBox');
       if (mb) {
         if (e && e !== 'terminada') {
@@ -12651,7 +12680,7 @@
           return;
         }
         const tit = { ativa: '🟢 Patrulha em curso', pausada: '⏸️ Patrulha em pausa', terminada: '⏹️ Última patrulha' }[pat.estado];
-        box.innerHTML = `<div class="ini-sec"><span>Patrulha e rota</span><button type="button" onclick="abrirPatrulha()">Abrir ›</button></div>
+        box.innerHTML = `<div class="ini-sec"><span>Patrulha e rota</span><span class="ini-pat-acoes">${pat.estado === 'ativa' ? `<button type="button" class="ini-pat-bolso" onclick="patBolsoEntrar()" title="Modo bolso" aria-label="Modo bolso">🌑 Bolso</button>` : ''}<button type="button" onclick="abrirPatrulha()">Abrir ›</button></span></div>
           <div class="ini-pat" role="button" tabindex="0" onclick="abrirPatrulha()"><div class="ini-pat-cab"><b>${tit} · ${patModoDe(pat).ic}</b><span id="iniPatNums"></span></div><div class="ini-pat-mapa" id="iniPatMapa"></div></div>`;
         patCriarMapa('ini', 'iniPatMapa', { mini: true, cor: '#2563eb' });
       } else { const m = patMapas.ini; if (m) { try { m.map.invalidateSize(); } catch (_) {} } }
@@ -12692,7 +12721,50 @@
     }
     function patMudarModoDef(v) { cfg.patModo = v === 'apeado' ? 'apeado' : 'auto'; salvarCfg(); patModoSel = null; }
 
+    // ----- Modo bolso: ecrã preto por cima de tudo, com a app aberta (o GPS continua); sai com 2 s de toque ou com voltar -----
+    let patBolsoAtivo = false, patBolsoToque = 0, patBolsoDicaT = 0;
+    function patPerguntarBolso() {
+      if (!pat || pat.estado !== 'ativa' || patBolsoAtivo) return;
+      document.getElementById('modalPatBolso').classList.add('open');
+    }
+    function patBolsoEntrar() {
+      if (!pat || pat.estado !== 'ativa') { mostrarToast('O modo bolso só funciona com a patrulha a gravar.'); return; }
+      const el = document.getElementById('patBolso'); if (!el) return;
+      patBolsoAtivo = true; el.classList.add('on'); el.classList.remove('carregar');
+      document.getElementById('patBolsoDica').textContent = 'Para sair, carregue 2 segundos no ecrã';
+      el.classList.add('dica'); clearTimeout(patBolsoDicaT); patBolsoDicaT = setTimeout(() => el.classList.remove('dica'), 5000);
+      try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
+      try { const d = document.documentElement; if (d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (_) {}
+      patPedirEcra(); patAtualizarBolso();
+    }
+    function patBolsoSair() {
+      const el = document.getElementById('patBolso'); if (!el || !patBolsoAtivo) return;
+      patBolsoAtivo = false; clearTimeout(patBolsoToque); patBolsoToque = 0; el.classList.remove('on', 'carregar', 'dica');
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (_) {}
+      try { if (navigator.vibrate) navigator.vibrate([30, 60, 30]); } catch (_) {}
+      patRedesenharTudo();
+    }
+    function patAtualizarBolso() {
+      if (!patBolsoAtivo) return;
+      if (!pat || pat.estado !== 'ativa') { patBolsoSair(); return; }   // ex.: terminou com o fim do turno
+      const n = document.getElementById('patBolsoNums'), v = `A gravar · ${patFmtKm(patDistancia())} · ${patFmtMin(patTempoMs())}`;
+      if (n && n.textContent !== v) n.textContent = v;
+    }
+    (function ligarBolso() {
+      const el = document.getElementById('patBolso'); if (!el) return;
+      const parar = () => { clearTimeout(patBolsoToque); patBolsoToque = 0; el.classList.remove('carregar'); };
+      el.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); if (!patBolsoAtivo) return;
+        parar(); el.classList.add('carregar', 'dica'); document.getElementById('patBolsoDica').textContent = 'Continue a carregar…';
+        clearTimeout(patBolsoDicaT); patBolsoDicaT = setTimeout(() => { el.classList.remove('dica'); document.getElementById('patBolsoDica').textContent = 'Para sair, carregue 2 segundos no ecrã'; }, 3500);
+        patBolsoToque = setTimeout(() => { patBolsoToque = 0; patBolsoSair(); }, 2000);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, parar));
+      ['touchstart', 'touchmove', 'contextmenu', 'click', 'dblclick', 'wheel'].forEach(t => el.addEventListener(t, ev => { if (ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }, { passive: false }));
+    })();
+
     function patRedesenharTudo() {
+      patAtualizarBolso();
       patRedesenharFerr();
       patRenderInicio();
       Object.keys(patMapas).forEach(k => patDesenharMapa(k, false));
@@ -12700,6 +12772,7 @@
     let patUltDesenho = 0;
     function patAtualizarUi() {
       patAtualizarFerr();
+      patAtualizarBolso();
       patAtualizarInicio();
       const agora = Date.now();
       if (agora - patUltDesenho > 1500) { patUltDesenho = agora; Object.keys(patMapas).forEach(k => { if (k !== 'ver') patDesenharMapa(k, false); }); }
@@ -30839,7 +30912,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 286;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 287;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

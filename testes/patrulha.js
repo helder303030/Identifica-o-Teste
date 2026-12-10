@@ -30,6 +30,20 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   ok(await p.locator('#patMapa .leaflet-container, #patMapa.leaflet-container').count() === 1, 'o mapa não abriu');
   await p.click('#patBts .tat-bt.verde'); await p.waitForTimeout(800);
   ok(await p.evaluate(() => pat && pat.estado === 'ativa'), 'patrulha não iniciou');
+  // Pergunta do modo bolso ao iniciar
+  ok(await p.evaluate(() => document.getElementById('modalPatBolso').classList.contains('open')), 'não perguntou pelo modo bolso');
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_pergunta_bolso.png') });
+  await p.click('#btnPatBolsoSim'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => patBolsoAtivo && document.getElementById('patBolso').classList.contains('on')), 'modo bolso não abriu');
+  await p.screenshot({ path: path.join(SAIDA, 'patrulha_bolso.png') });
+  await p.mouse.click(200, 400); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => patBolsoAtivo), 'um toque curto saiu do modo bolso');
+  await ctx.setGeolocation({ latitude: 38.7075, longitude: -9.1364, accuracy: 8 }); await p.waitForTimeout(300);
+  await p.mouse.move(200, 400); await p.mouse.down(); await p.waitForTimeout(2300); await p.mouse.up(); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !patBolsoAtivo), 'carregar 2 s não saiu do modo bolso');
+  await p.evaluate(() => patBolsoEntrar()); await p.evaluate(() => navRecuar()); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !patBolsoAtivo && document.getElementById('modalTatica').classList.contains('open')), 'voltar não saiu só do modo bolso');
+  ok(await p.locator('#patBts .pat-bt-bolso').count() === 1, 'falta o botão Modo bolso');
 
   // Percurso: andar ~5 x 111 m para norte
   for (let i = 1; i <= 5; i++) { await ctx.setGeolocation({ latitude: 38.7075 + i * 0.001, longitude: -9.1364, accuracy: 8 }); await p.waitForTimeout(500); }
@@ -77,6 +91,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await p.evaluate(() => abrirAba('inicio')); await p.waitForTimeout(1500);
   ok(await p.locator('#iniPatMapa.leaflet-container').count() === 1, 'mapa não aparece no Início');
   ok(/km/.test(await p.textContent('#iniPatNums')), 'números no Início: ' + await p.textContent('#iniPatNums'));
+  ok(await p.locator('#iniPatrulha .ini-pat-bolso').count() === 1, 'falta o botão Bolso no Início');
   await p.evaluate(() => document.getElementById('iniPatrulha').scrollIntoView()); await p.waitForTimeout(300);
   await p.screenshot({ path: path.join(SAIDA, 'patrulha_inicio.png') });
   // Definições: desligar o mapa no Início
@@ -115,6 +130,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await p.evaluate(() => patMostrarVista('atual')); await p.waitForTimeout(400);
   await p.click('#patModos button:nth-child(2)');
   await p.click('#patBts .tat-bt.verde'); await p.waitForTimeout(800);
+  await p.click('#modalPatBolso .btn-neutral'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => pat.estado === 'ativa' && pat.modo === 'apeado'), 'nova patrulha apeada não iniciou');
   ok(await p.locator('#patTipos button').count() === 7, 'não há 7 tipos de ponto');
   ok(/Visibilidade/.test(await p.textContent('#patTipos')) && /Verão Seguro/.test(await p.textContent('#patTipos')), 'faltam Visibilidade / Verão Seguro');
@@ -152,7 +168,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR
   await p.evaluate(() => { cfg.patInicioTurno = true; const a = Date.now(); window.patTurnoAgora = () => ({ ini: a - 60000, fim: a + 3600000 }); patVerTurno(); });
   await p.waitForTimeout(600);
   ok(await p.evaluate(() => pat.estado === 'ativa' && pat.automatica && !!pat.turno), 'não começou com o turno');
-  await p.evaluate(() => { pat.turno.fim = Date.now() - 1000; patVerTurno(); }); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.getElementById('modalPatBolso').classList.contains('open')), 'não perguntou pelo modo bolso no início automático');
+  await p.evaluate(() => document.getElementById('modalPatBolso').classList.remove('open'));
+  await p.evaluate(() => patBolsoEntrar()); await p.evaluate(() => { pat.turno.fim = Date.now() - 1000; patVerTurno(); }); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => !patBolsoAtivo), 'modo bolso não saiu quando o turno acabou');
   ok(await p.evaluate(() => pat.estado === 'terminada'), 'não terminou no fim do turno');
   await p.evaluate(() => patVerTurno()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => pat.estado === 'terminada'), 'voltou a começar no mesmo turno');

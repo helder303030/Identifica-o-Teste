@@ -18,7 +18,8 @@ quando fica feita, passa para "Feito" (com a versão).
 ## Combinado (por fazer)
 - **Patrulha e rota — 2.ª fase**: "a que horas passei aqui?" (tocar numa rua do mapa), simular rota pela ordem das horas (1×, 5×, 20×), locais fixos que aparecem em todas as patrulhas com "passou por 4 de 6" (E), partilhar o resumo por mensagem (C).
 - **Patrulha e rota — a pensar**: a patrulha em curso fica no telemóvel sem cifra (as anteriores já ficam encriptadas com o cofre).
-- **Patrulha com o ecrã bloqueado** (à espera da decisão do dono): numa página aberta no navegador não é possível. Opções: (a) "modo bolso" — ecrã preto com a app aberta, toques bloqueados, gasta pouca bateria; (b) app Android instalada à parte (APK grátis, sem Play Store), com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
+- **Patrulha com o ecrã bloqueado**: numa página aberta no navegador não é possível (feito o modo bolso, v287). Fica a opção de uma app Android à parte (APK grátis, sem Play Store) com GPS em segundo plano — trabalho grande; no iPhone obrigaria a conta paga da Apple.
+- **Patrulha — intervalos sem gravação** (sugestão à espera do dono): quando o utilizador sai da SIP (outra app, ecrã bloqueado), marcar o troço em falta tracejado e cinzento no mapa, avisar ao voltar («Esteve 12 min fora da SIP…»), mostrar «Períodos sem gravação» no resumo e no PDF e não contar (ou contar à parte) a distância desses saltos.
 - **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
 - **Escala "Personalizada"** — tipo de escala à medida (ciclo e horários escolhidos pelo utilizador), além de 8 h, 12 h e segunda a sexta. Ficou como opcional.
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
@@ -51,6 +52,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Patrulha: modo bolso (ecrã preto com toques bloqueados, sai com 2 s de toque ou voltar), pergunta ao iniciar, botão na patrulha e no Início — v287.
 - Patrulha e rota: patrulhas anteriores por data com pesquisa e filtros, retomar, auto / apeado, início e fim automáticos com o turno, exportar GPX / PDF, backup, tipos «Policiamento de Visibilidade» e «Verão Seguro», opções nas Definições — v286.
 - Patrulha e rota (1.ª fase): percurso em tempo real no mapa, distância, tempo, pausar / terminar / apagar, marcar pontos com tipo, nota e morada, pausas de 10 min ou mais registadas, mapa no Início com opção nas Definições — v285.
 - Área Tática: Datum 73 e Datum Lisboa, converter coordenadas escritas com rumo e distância, diagnóstico do GPS sem posição — v283.
