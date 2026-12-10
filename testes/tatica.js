@@ -60,17 +60,51 @@ const SAIDA = path.join(__dirname, 'saida');
     // Coordenadas e socorro (GPS simulado em Lisboa; valores de referência calculados com pyproj, mgrs e openlocationcode)
     await p.evaluate(() => abrirFerrTatica('coordenadas')); await p.waitForTimeout(1200);
     const fm = await p.evaluate(() => tatFmts.map(f => f.valor));
-    ok(fm.length === 7, 'coordenadas: ' + fm.length + ' formatos');
+    ok(fm.length === 9, 'coordenadas: ' + fm.length + ' formatos');
     ok(fm[0] === '38.70750, -9.13640', 'decimal: ' + fm[0]);
     ok(fm[1] === `38°42'27.0"N 9°08'11.0"W`, 'GMS: ' + fm[1]);
     ok(fm[2] === `N 38°42.450' W 009°08.184'`, 'GMD: ' + fm[2]);
     ok(fm[3] === '29S 488140 4284327', 'UTM: ' + fm[3]);
     ok(fm[4] === '29S MC 88140 84327', 'MGRS: ' + fm[4]);
     ok(fm[5] === 'M -87269.2  P -106184.7', 'PT-TM06: ' + fm[5]);
-    ok(fm[6] === '8CCGPV57+2C', 'Plus Code: ' + fm[6]);
+    ok(fm[6] === 'M -87271.6  P -106183.6', 'Datum 73: ' + fm[6]);
+    ok(fm[7] === 'M 112728.6  P 193814.5', 'Datum Lisboa: ' + fm[7]);
+    ok(fm[8] === '8CCGPV57+2C', 'Plus Code: ' + fm[8]);
     ok(/±12 m/.test(await p.textContent('#coStatus')), 'precisão não aparece');
     const sms = await p.evaluate(() => coMensagemSms());
     ok(sms.length <= 160 && /^[\x20-\x7e]+$/.test(sms) && sms.includes('29SMC8814084327') && sms.includes('maps.google.com/?q=38.707500,-9.136400'), 'SMS: ' + sms.length + ' caracteres: ' + sms);
+    // Converter coordenadas escritas: mesmas coordenadas escritas de várias formas dão o mesmo ponto
+    const formas = ['38.7075 -9.1364', '38,7075 -9,1364', `38°42'27"N 9°08'11"W`, `N 38°42.450' W 009°08.184'`, '29S 488140 4284327', '29S MC 88140 84327', '8CCGPV57+2C'];
+    for (const f of formas) {
+      await p.fill('#coEntrada', f); await p.press('#coEntrada', 'Enter'); await p.waitForTimeout(80);
+      const q = await p.evaluate(() => { const r = coPosicaoConv(); return r && [r.lat, r.lon]; });
+      ok(q && Math.abs(q[0] - 38.7075) < 0.0002 && Math.abs(q[1] + 9.1364) < 0.0002, `converter «${f}»: ${q}`);
+    }
+    await p.fill('#coEntrada', 'M -87271.6 P -106183.6'); await p.press('#coEntrada', 'Enter'); await p.waitForTimeout(80);
+    await p.evaluate(() => coSistemaMP('datum73'));
+    ok(await p.evaluate(() => { const r = coPosicaoConv(); return Math.abs(r.lat - 38.7075) < 0.0001 && Math.abs(r.lon + 9.1364) < 0.0001; }), 'M e P em Datum 73 não deu Lisboa');
+    await p.evaluate(() => coSistemaMP('pttm06'));
+    ok(await p.evaluate(() => Math.abs(coPosicaoConv().lat - 38.7075) < 0.001), 'M e P em PT-TM06 (3 m de diferença) deveria ficar perto');
+    // Rumo e distância a partir da posição simulada (Lisboa), para um ponto 1,67 km a norte
+    await p.fill('#coEntrada', '38.7225 -9.1364'); await p.press('#coEntrada', 'Enter'); await p.waitForTimeout(80);
+    const dr = await p.textContent('#coConv');
+    ok(/A 1,67 km · rumo 000°/.test(dr), 'rumo e distância: ' + dr.slice(0, 160));
+    await p.evaluate(() => coFixarRumoConv()); await p.waitForTimeout(250);
+    ok(await p.evaluate(() => tatAberta === 'bussola' && busRumo === 0), 'não fixou o rumo na bússola');
+    await p.evaluate(() => fecharFerrTatica()); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => tatAberta === 'coordenadas' && !!tatConv && !!tatConv.lat), 'depois da bússola não voltou às coordenadas com a conversão');
+    await p.fill('#coEntrada', 'isto não é uma coordenada'); await p.press('#coEntrada', 'Enter'); await p.waitForTimeout(80);
+    ok(/Não reconheci/.test(await p.textContent('#coConv')), 'erro de formato não aparece');
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_converter.png`) });
+    await p.fill('#coEntrada', '29S MC 88140 84327'); await p.press('#coEntrada', 'Enter'); await p.waitForTimeout(80);
+    await p.evaluate(() => { document.getElementById('coConverter').scrollIntoView(); }); await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_converter_ok.png`) });
+    await p.evaluate(() => { tatConv = null; });
+    // GPS sem sinal: mostra o tempo e as dicas (modo de voo, interior)
+    await p.evaluate(() => { tatPos = null; coInicio = Date.now() - 20000; coErro = 2; coStatusSemPosicao(); });
+    const sem = await p.textContent('#coStatus');
+    ok(/modo de voo/i.test(sem) && /há 20 s/.test(sem) && /Dentro de casa/.test(sem), 'diagnóstico sem GPS: ' + sem.slice(0, 120));
+
     // Destinatário: sem ninguém, depois contacto de emergência, depois lista telefónica (simulada)
     ok(await p.evaluate(() => !tatDestinoAtual()), 'havia destinatário sem ser escolhido');
     await p.evaluate(() => { tatEditDest = true; coDesenharDest(); });

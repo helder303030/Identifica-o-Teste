@@ -16,7 +16,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
 ## Combinado (por fazer)
-- **Área Tática — ideias extra** (só se o dono quiser): Datum 73 / Hayford-Gauss (Carta Militar), converter coordenadas escritas à mão para os outros formatos, contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
+- **Área Tática — ideia extra** (só se o dono quiser): contacto de emergência também nas Definições do aspeto Clássico (obriga a atualizar a comparação com a v215).
 - **Escala "Personalizada"** — tipo de escala à medida (ciclo e horários escolhidos pelo utilizador), além de 8 h, 12 h e segunda a sexta. Ficou como opcional.
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
 - **Notas longas que abrem e fecham** (expandir / recolher).
@@ -48,6 +48,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Área Tática: Datum 73 e Datum Lisboa, converter coordenadas escritas com rumo e distância, diagnóstico do GPS sem posição — v283.
 - Área Tática (2.ª entrega): coordenadas em 7 formatos sem Internet, SMS de socorro, Ligar 112, SOS luz e som, contacto de emergência — v282.
 - Soletrador com voz masculina gravada (inglês e português) — v280 / v281.
 - Área Tática (1.ª entrega): bússola, lanterna com SOS, relógio / cronómetro / contagem decrescente, soletrador internacional e português — v278.
