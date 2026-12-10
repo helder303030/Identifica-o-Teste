@@ -31,7 +31,6 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
 ## Ideias para discutir
-- Mudar o botão da **Área Tática** de sítio no Início (o dono não gosta onde está); opções apresentadas, à espera da escolha.
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
 - **Dica do dia** no Início.
@@ -54,6 +53,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Atalho «Tática» (brasão em imagem fixa) na fila de atalhos do Início, no lugar da faixa escura — v300. Ideia futura: fixar também os outros ícones da fila como imagens, para ficarem iguais em todos os telemóveis.
 - Exemplo no «Breve resumo» do relatório — v299.
 - Relatório de serviço no separador Fichas (cartão «Relatório Carro Patrulha», lista com pesquisa e editar), tipo de viatura por defeito, títulos no motivo, botão com a altura certa — v298.
 - Relatório de serviço, afinações: sugestões clicáveis ao escrever, botão dividido ao lado de «Novo registo», NPP com o ano, legendas — v297.

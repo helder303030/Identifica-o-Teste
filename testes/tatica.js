@@ -27,8 +27,8 @@ const SAIDA = path.join(__dirname, 'saida');
     // Atalho no Início (só no aspeto Novo)
     if (novo) {
       await p.evaluate(() => abrirAba('inicio')); await p.waitForTimeout(400);
-      ok(await p.locator('#inicioCorpo .ini-tat').count() === 1, 'falta o atalho no Início');
-      await p.click('#inicioCorpo .ini-tat'); await p.waitForTimeout(300);
+      ok(await p.locator('#inicioCorpo .ini-ics button[onclick*="tatica"]').count() === 1, 'falta o atalho no Início');
+      await p.click('#inicioCorpo .ini-ics button[onclick*="tatica"]'); await p.waitForTimeout(300);
       ok(await p.evaluate(() => abaAtual() === 'tatica'), 'atalho do Início não abriu a Área Tática');
     }
 
