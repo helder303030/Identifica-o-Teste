@@ -6,6 +6,7 @@
 - Falar com o dono do projeto em **português de Portugal**, em linguagem simples (não é técnico).
 
 ## Como trabalhar
+- **Ao começar cada sessão, ler o `PENDENTES.md`** (caderno de ideias e notas). Sempre que se discutir uma ideia que fique para depois, acrescentá-la lá; quando ficar feita, passá-la para "Feito" com a versão.
 - Quando o dono fizer uma **pergunta** ou uma **sugestão**: dar opinião e **não alterar o código sem ordem** ("discutimos antes de alterar").
 - Trabalhar e publicar só no ramo de testes `claude/index-code-changes-k8cjg3` (publica sozinho na app de testes). A app oficial (`main`) só muda quando o dono fizer o merge. **Não criar pull requests** sem ele pedir.
 - Em **cada atualização**:
