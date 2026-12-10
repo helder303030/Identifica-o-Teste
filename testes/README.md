@@ -19,3 +19,4 @@ Correr a partir da pasta do projeto:
 | `node testes/relatorio.js` | Relatório de serviço (boletim do turno): iniciar com condutor / viatura / lista de verificação, ocorrências com a hora arredondada aos 5 minutos, GPS, policiamento de visibilidade sem horas em comum com as ocorrências, outras situações, abastecimento e lavagem, fim do turno e PDF (nome e páginas de continuação), patrulha apeada que recebe a viatura, sugestões da última vez, relatórios anteriores e backup. Os PDF ficam em `testes/saida/`. Tem de acabar em `RELATÓRIO: sem erros`. |
 
 Depois de cada atualização correr pelo menos `classico.js`, `erros.js` e `fichas.js`.
+- `node testes/boletim-modelos.js`: caixa dos comandos, modelos do boletim no Painel (Firebase simulado) e brasão certo no PDF. Tem de acabar em «MODELOS: sem erros».

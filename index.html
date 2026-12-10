@@ -3075,7 +3075,7 @@
     .admin-topo { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; position: sticky; top: 0; background: #fff; z-index: 2; }
     .admin-topo h3 { margin: 0; color: #1e3a8a; font-size: 1.05rem; }
     .admin-abas { display: flex; gap: 4px; padding: 0 12px 8px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 46px; background: #fff; z-index: 2; }
-    .admin-aba { flex: 1; padding: 8px 4px; border: none; border-radius: 8px; background: #f1f5f9; font-weight: 700; font-size: 0.8rem; color: #334155; cursor: pointer; }
+    .admin-aba { flex: 1; padding: 8px 2px; border: none; border-radius: 8px; background: #f1f5f9; font-weight: 700; font-size: 0.72rem; color: #334155; cursor: pointer; }
     .admin-aba.ativa { background: #1e3a8a; color: #fff; }
     .admin-corpo { padding: 12px 14px 16px; }
     .admin-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #fff; }
@@ -4919,8 +4919,9 @@
           <input type="text" id="dpSubunidade" autocomplete="off" placeholder="Ex: 00ª Esquadra - Abcde" oninput="guardarDadosProf()" />
         </div>
         <div class="field">
-          <label for="dpComando">Comando</label>
-          <input type="text" id="dpComando" autocomplete="off" placeholder="Ex: Metropolitano de Lisboa" oninput="guardarDadosProf()" />
+          <label for="dpComandoSel">Comando</label>
+          <select id="dpComandoSel" onchange="dpComandoEscolher()"></select>
+          <input type="text" id="dpComando" autocomplete="off" placeholder="Ex: Metropolitano de Lisboa" oninput="guardarDadosProf()" style="display:none; margin-top:6px;" />
         </div>
         <div class="field">
           <label for="dpDivisao">Destacamento / Divisão</label>
@@ -5381,6 +5382,7 @@
         <button type="button" class="admin-aba" data-aba="sugestoes" onclick="mudarAbaAdmin('sugestoes')">💬 Sugestões <span id="adminBadgeSug"></span></button>
         <button type="button" class="admin-aba" data-aba="app" onclick="mudarAbaAdmin('app')">⚙️ Aplicação</button>
         <button type="button" class="admin-aba" data-aba="listatel" onclick="mudarAbaAdmin('listatel')">📇 Lista tel.</button>
+        <button type="button" class="admin-aba" data-aba="relmod" onclick="mudarAbaAdmin('relmod')">📋 Boletim</button>
       </div>
       <div class="admin-corpo" id="adminCorpo"></div>
     </div>
@@ -9391,7 +9393,7 @@
         { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
         { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. Lê com a <b>melhor voz do telemóvel</b> para a língua (português de Portugal ou inglês), mais grave e pausada e <b>uma palavra de cada vez</b>. Na lista <b>🎙️ Voz</b> pode escolher outra voz do telemóvel, <b>de qualquer das duas línguas</b> (por exemplo, uma voz portuguesa a ler o alfabeto internacional, ou uma voz inglesa a ler o português), ou a <b>voz masculina gravada na app</b> do alfabeto escolhido (funciona sem Internet; também é usada se o telemóvel não tiver nenhuma voz dessa língua). Um segundo toque em «Ler em voz alta» pára. As vozes dependem do telemóvel: nas definições de voz do sistema pode instalar outras, de preferência masculinas.' },
         { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>🎬 Simular percurso:</b> numa patrulha terminada ou anterior, o marcador parte do 🏁 e refaz o trajeto pela ordem das horas, com a hora a que passou em cada sítio; os pontos e as pausas aparecem quando lá chega, nas paragens o relógio salta para a frente; tem pausar, velocidade (10×, 60×, 300×) e uma barra para ir a qualquer momento. <b>🕒 A que horas passei aqui?</b> Toque numa rua do mapa e aparecem as horas a que passou lá. <b>📌 Locais fixos:</b> sítios que interessam em todas as patrulhas (escola, local com problemas…). Crie-os em «📌 Locais fixos» (onde está) ou tocando no mapa → «Guardar como local fixo». Aparecem sempre no mapa, a app avisa quando passa por eles e o resumo diz «passou por 4 de 6» com as horas. <b>📤 Partilhar resumo:</b> envia por mensagem (WhatsApp, SMS, e-mail…) um texto com horas, distância, pontos, pausas e locais fixos. <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>🌑 Modo bolso:</b> com a patrulha a gravar (botão na patrulha ou no Início, e a app pergunta ao iniciar) o ecrã fica preto e os toques ficam bloqueados, sem parar o GPS; para sair, carregue 2 segundos no ecrã ou use o botão voltar. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Noutra app (redes sociais, mensagens…) a SIP deixa de gravar; com o <b>ecrã dividido</b> (duas apps lado a lado) continua a gravar. <b>⚠️ Períodos sem gravação:</b> quando a SIP fica sem posição (outra app, ecrã bloqueado ou sem sinal), esse troço aparece <b>tracejado a cinzento</b> no mapa, não conta para a distância e fica listado no resumo e no PDF; ao voltar à SIP aparece um aviso. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' },
-        { p: 'Relatório de serviço (boletim do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço), em <b>🎯 Área Tática → 📋 Relatório de serviço</b> ou no separador <b>Fichas → Relatório Carro Patrulha</b> (aí vê todos os relatórios gravados, com pesquisa, e pode abrir, editar ou apagar qualquer um). Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (preenchidos igual ao último relatório) as <b>deficiências</b> da viatura e os <b>danos</b> (escolha R, A ou D e toque no desenho do carro ou da mota onde há dano; toque num X para o tirar; sai em branco se não houver). O botão <b>📋 Relatório</b> fica à esquerda de «Novo registo» no Início; com o relatório em curso fica dividido: em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência». Ao escrever o nome ou a matrícula aparecem sugestões para tocar. No NPP, «45» ou «45/» passa a «45/ano atual». No <b>Motivo</b> da ocorrência, a caixa ao lado tem os títulos de ocorrência (mais usados primeiro): escolha um e fica «por haver notícia de …», ou escreva à mão. O tipo de viatura vem «Ligeiro de passageiros». <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação e os km vêm como da última vez. <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de»; o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim. O texto que sai no boletim é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Não pode ter horas em comum com as ocorrências</b>: a app não deixa gravar, explica porquê e pergunta se quer alterar o horário do policiamento. Se tocar em Nova ocorrência durante um policiamento, a app termina-o à hora da ocorrência. <b>📝 Outra situação</b> (sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no boletim a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha); aí pode rever os meios materiais e as deficiências. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
+        { p: 'Relatório de serviço (boletim do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço), em <b>🎯 Área Tática → 📋 Relatório de serviço</b> ou no separador <b>Fichas → Relatório Carro Patrulha</b> (aí vê todos os relatórios gravados, com pesquisa, e pode abrir, editar ou apagar qualquer um). Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (preenchidos igual ao último relatório) as <b>deficiências</b> da viatura e os <b>danos</b> (escolha R, A ou D e toque no desenho do carro ou da mota onde há dano; toque num X para o tirar; sai em branco se não houver). O botão <b>📋 Relatório</b> fica à esquerda de «Novo registo» no Início; com o relatório em curso fica dividido: em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência». Ao escrever o nome ou a matrícula aparecem sugestões para tocar. No NPP, «45» ou «45/» passa a «45/ano atual». O <b>Comando</b> escolhe-se numa caixa nos <b>Dados profissionais</b> (metropolitanos, regionais e distritais) e o boletim sai com o brasão desse comando, se o administrador tiver criado o modelo (Painel → 📋 Boletim); sem modelo sai sem o brasão do comando. No <b>Motivo</b> da ocorrência, a caixa ao lado tem os títulos de ocorrência (mais usados primeiro): escolha um e fica «por haver notícia de …», ou escreva à mão. O tipo de viatura vem «Ligeiro de passageiros». <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação e os km vêm como da última vez. <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de»; o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim. O texto que sai no boletim é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Não pode ter horas em comum com as ocorrências</b>: a app não deixa gravar, explica porquê e pergunta se quer alterar o horário do policiamento. Se tocar em Nova ocorrência durante um policiamento, a app termina-o à hora da ocorrência. <b>📝 Outra situação</b> (sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no boletim a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha); aí pode rever os meios materiais e as deficiências. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
@@ -9702,11 +9704,35 @@
     }
 
     // ---------- dados profissionais (para documentos) ----------
+    // Comandos da PSP (escolha na caixa de seleção; «Outro» deixa escrever). O texto é o que sai a seguir a «COMANDO» no boletim.
+    const PSP_COMANDOS = [
+      ['Comandos Metropolitanos', ['Metropolitano de Lisboa', 'Metropolitano do Porto']],
+      ['Comandos Regionais', ['Regional dos Açores', 'Regional da Madeira']],
+      ['Comandos Distritais', ['Distrital de Aveiro', 'Distrital de Beja', 'Distrital de Braga', 'Distrital de Bragança', 'Distrital de Castelo Branco', 'Distrital de Coimbra', 'Distrital de Évora', 'Distrital de Faro', 'Distrital da Guarda', 'Distrital de Leiria', 'Distrital de Portalegre', 'Distrital de Santarém', 'Distrital de Setúbal', 'Distrital de Viana do Castelo', 'Distrital de Vila Real', 'Distrital de Viseu']]
+    ];
+    const pspTodosComandos = () => PSP_COMANDOS.reduce((a, [, l]) => a.concat(l), []);
+    function dpPopularComandos() {
+      const sel = document.getElementById('dpComandoSel'); if (!sel || sel.options.length) return;
+      sel.innerHTML = '<option value="">— Escolher o comando —</option>' + PSP_COMANDOS.map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option value="${c}">${c}</option>`).join('')}</optgroup>`).join('') + '<option value="__outro">Outro (escrever)</option>';
+    }
+    function dpMostrarComando(valor) {
+      dpPopularComandos();
+      const sel = document.getElementById('dpComandoSel'), inp = document.getElementById('dpComando'); if (!sel || !inp) return;
+      const v = String(valor || '').trim(), conhecido = pspTodosComandos().includes(v);
+      sel.value = !v ? '' : conhecido ? v : '__outro';
+      inp.style.display = sel.value === '__outro' ? '' : 'none';
+    }
+    function dpComandoEscolher() {
+      const sel = document.getElementById('dpComandoSel'), inp = document.getElementById('dpComando'); if (!sel || !inp) return;
+      if (sel.value === '__outro') { inp.style.display = ''; inp.focus(); }
+      else { inp.value = sel.value; inp.style.display = 'none'; }
+      guardarDadosProf();
+    }
     function sincronizarDadosProf() {
       const d = cfg.dadosProf || {};
       const v = (id, x) => { const e = document.getElementById(id); if (e && document.activeElement !== e) e.value = x || ''; };
       v('dpNome', d.nome); v('dpMatricula', d.matricula); v('dpNuipcLetras', d.nuipcLetras);
-      v('dpSubunidade', d.subunidade); v('dpTelefone', d.telefone); v('dpComando', d.comando); v('dpDivisao', d.divisao);
+      v('dpSubunidade', d.subunidade); v('dpTelefone', d.telefone); v('dpComando', d.comando); dpMostrarComando(d.comando); v('dpDivisao', d.divisao);
       const sp = cfg.rvdSuperior || {}; v('cfgRvdSupMat', sp.matricula); v('cfgRvdSupCat', sp.categoria);
       v('dpInstituicao', d.instituicao); preencherPostosDp(d.posto || ''); mostrarLetrasNuipcDp();
       atualizarPlaceholdersProc();
@@ -31402,7 +31428,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 301;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 302;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32100,6 +32126,7 @@
         atualizarExt();
         atualizarMarcasObrig();
         listaTelSincronizar(cfgRemota.listaTelV);
+        relModelosSincronizar(cfgRemota.relModV);
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -33107,9 +33134,36 @@
         await entregarFicheiroGerado(blob, relNomeFicheiro(R), 'application/pdf', 'Relatório de serviço', 'share');
       } catch (e) { console.warn('Relatório PDF', e); mostrarToast('Não foi possível gerar o PDF.'); }
     }
+    // Modelos do boletim por comando (brasão): o administrador cria-os no Painel (Firestore relModelos); cada telemóvel guarda uma cópia.
+    // Sem modelo para o comando, o boletim sai sem o brasão do comando (só o da PSP). Lisboa tem o brasão incorporado na app.
+    const IDB_REL_MOD = 'relModelos';
+    let relModCache = null, relModABuscar = false;
+    async function relModelosLocal() {
+      if (relModCache === null) { try { const v = await idbLer(IDB_REL_MOD); relModCache = v && Array.isArray(v.lista) ? v : { v: 0, lista: [] }; } catch (_) { relModCache = { v: 0, lista: [] }; } }
+      return relModCache;
+    }
+    async function relModelosSincronizar(v) {
+      const loc = await relModelosLocal();
+      if (!v) { if (loc.lista.length) { relModCache = { v: 0, lista: [] }; try { await idbGravar(IDB_REL_MOD, relModCache); } catch (_) {} } return; }
+      if (loc.v === v || relModABuscar || !fbDb) return;
+      relModABuscar = true;
+      try {
+        const q = await comLimite(fbDb.collection('relModelos').get({ source: 'server' }), 20000), lista = [];
+        q.forEach(d => { const x = d.data(); lista.push({ id: d.id, nome: x.nome || '', comandos: Array.isArray(x.comandos) ? x.comandos : [], img: x.img || '' }); });
+        relModCache = { v, lista }; await idbGravar(IDB_REL_MOD, relModCache);
+      } catch (e) { console.warn('Modelos do relatório não atualizados', e); }
+      finally { relModABuscar = false; }
+    }
+    const relNormCmd = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^\s*comando\s+/, '').replace(/[^a-z0-9]/g, '');
+    async function relBrasaoPara(comando) {
+      const c = relNormCmd(comando); if (!c) return null;
+      const m = ((await relModelosLocal()).lista || []).find(x => x.img && (x.comandos || []).some(k => relNormCmd(k) === c));
+      if (m) return { url: m.img };
+      return c === relNormCmd('Metropolitano de Lisboa') ? { url: 'modelos/brasao-lisboa.png' } : null;
+    }
     // O tipo de letra do PDF só tem letras latinas: tira emojis e outros símbolos
     const relPdfTxt = t => String(t == null ? '' : t).normalize('NFC').replace(/[\u2028\u2029]/g, ' ').replace(/[^\n\x20-\x7E\xA0-\xFF–—‘’“”…€]/g, '');
-    async function relMontarPdf(R, modeloBytes) {
+    async function relMontarPdf(R, modeloBytes, brasaoForcado) {
       const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
       relPadrao(R);
       const modelo = await PDFDocument.load(modeloBytes);
@@ -33157,6 +33211,16 @@
       const d = escData(R.data);
 
       // ===== Página 1: cabeçalho =====
+      // Brasão do comando (canto superior esquerdo), do modelo associado ao comando; sem modelo fica em branco
+      try {
+        const br = brasaoForcado !== undefined ? brasaoForcado : await relBrasaoPara(R.comando);
+        if (br && br.url) {
+          const bb = new Uint8Array(await (await fetch(br.url)).arrayBuffer());
+          const img = bb[0] === 0x89 && bb[1] === 0x50 ? await doc.embedPng(bb) : await doc.embedJpg(bb);
+          const bx = 25.15, by = 16.25, bw = 93.27, bh = 101.69, sc = Math.min(bw / img.width, bh / img.height), iw = img.width * sc, ih = img.height * sc;
+          p1.drawImage(img, { x: bx + (bw - iw) / 2, y: H - (by + bh) + (bh - ih) / 2, width: iw, height: ih });
+        }
+      } catch (e) { console.warn('Brasão do comando', e); }
       const cab = [['COMANDO ', F.b, 11.52], [R.comando || '', F.r, 11.52, true], [' - ', F.r, 11.52], ['Divisão: ', F.r, 12], [R.divisao || '', F.r, 12], [' Esquadra: ', F.r, 12], [R.esquadra || '', F.r, 12]];
       let wc = cab.reduce((s, [t, f, z]) => s + larg(t, f, z), 0), esc = wc > 520 ? 520 / wc : 1;
       let xc = 332.95 - wc * esc / 2;
@@ -34902,6 +34966,7 @@
       if (aba === 'contas') renderAdminContas();
       else if (aba === 'sugestoes') renderAdminSugestoes();
       else if (aba === 'listatel') renderAdminListaTel();
+      else if (aba === 'relmod') renderAdminRelMod();
       else renderAdminApp();
     }
     function adminCarregar() { el('adminCorpo').innerHTML = '<div class="acesso-girar"></div>'; }
@@ -36062,6 +36127,112 @@
             e <b>anexe o ficheiro Excel</b> à mensagem. Entretanto, os utilizadores continuam a ver a lista antiga.
           </div>
         </div>`;
+    }
+    // ----- Boletim de serviço: modelos por comando (brasão) -----
+    let relModAdmin = { lista: [], ed: null };
+    async function renderAdminRelMod() {
+      adminCarregar();
+      try {
+        const q = await comLimite(fbDb.collection('relModelos').get({ source: 'server' }), 20000), lista = [];
+        q.forEach(d => { const x = d.data(); lista.push({ id: d.id, nome: x.nome || '', comandos: Array.isArray(x.comandos) ? x.comandos : [], img: x.img || '' }); });
+        relModAdmin.lista = lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+      } catch (e) { adminErro(e); return; }
+      if (abaAdmin !== 'relmod') return;
+      relModAdminDesenhar();
+    }
+    function relModAdminDesenhar() {
+      const ed = relModAdmin.ed, L = relModAdmin.lista;
+      if (ed) {
+        const usados = {}; L.filter(m => m.id !== ed.id).forEach(m => m.comandos.forEach(c => { usados[c] = m.nome; }));
+        el('adminCorpo').innerHTML = `<div class="admin-item">
+          <div class="admin-nome">${ed.id ? '✏️ Alterar modelo' : '➕ Novo modelo'}</div>
+          <label class="esc-rot">Nome do modelo</label><input id="rmNome" autocomplete="off" value="${escaparHtml(ed.nome)}" placeholder="Ex: Comandos distritais do Norte">
+          <label class="esc-rot">Brasão do comando <small style="font-weight:400;">(imagem PNG ou JPG; fica no canto superior esquerdo do boletim)</small></label>
+          <div style="display:flex; align-items:center; gap:10px;"><img id="rmImg" src="${ed.img ? escaparHtml(ed.img) : ''}" style="width:72px;height:78px;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;background:#fff;${ed.img ? '' : 'visibility:hidden;'}" alt="">
+            <label class="btn btn-neutral btn-sm" style="cursor:pointer;">📂 Escolher imagem<input type="file" accept="image/png,image/jpeg" style="display:none;" onchange="adminRelModImagem(this)"></label></div>
+          <label class="esc-rot">Comandos que usam este modelo</label>
+          ${PSP_COMANDOS.map(([g, l]) => `<div class="rel-sec">${g}</div>` + l.map(c => `<label style="display:flex;gap:8px;align-items:center;padding:3px 0;${usados[c] ? 'opacity:.55;' : ''}"><input type="checkbox" class="rmCmd" value="${escaparHtml(c)}" ${ed.comandos.includes(c) ? 'checked' : ''} ${usados[c] ? 'disabled' : ''}> <span>${escaparHtml(c)}${usados[c] ? ` <small>(já no modelo «${escaparHtml(usados[c])}»)</small>` : ''}</span></label>`).join('')).join('')}
+          <div class="admin-sub" style="margin-top:6px;">Sem modelo para o comando do utilizador, o boletim sai sem o brasão do comando.</div>
+          <div class="grid-2" style="margin-top:10px;"><button type="button" class="btn btn-neutral btn-sm" onclick="adminRelModPrever()">👁️ Pré-visualizar</button><button type="button" class="btn btn-primary btn-sm" onclick="adminRelModGuardar()">💾 Guardar e enviar a todos</button></div>
+          <button type="button" class="btn btn-neutral btn-sm" style="margin-top:8px;" onclick="relModAdmin.ed = null; relModAdminDesenhar();">Cancelar</button></div>`;
+        return;
+      }
+      el('adminCorpo').innerHTML = `<div class="admin-item">
+          <div class="admin-nome">📋 Modelos do boletim de serviço</div>
+          <div class="admin-sub" style="margin:4px 0 8px;">Cada modelo tem o <b>brasão do comando</b> e os comandos que o usam. Quando o utilizador gera o relatório, a app põe o brasão do comando que escolheu nos Dados profissionais. O resto do boletim é igual para todos. O comando <b>Metropolitano de Lisboa</b> já vem incorporado na app; crie um modelo só se quiser trocar o seu brasão.</div>
+          <button type="button" class="btn btn-primary" onclick="adminRelModAbrir('')">➕ Novo modelo</button></div>
+        ${L.length ? L.map(m => `<div class="admin-item"><div style="display:flex; gap:10px; align-items:center;"><img src="${escaparHtml(m.img)}" style="width:48px;height:52px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;background:#fff;" alt="">
+          <div style="min-width:0;flex:1;"><div class="admin-nome">${escaparHtml(m.nome)}</div><div class="admin-sub">${m.comandos.length ? m.comandos.map(escaparHtml).join(' · ') : 'Nenhum comando'}</div></div></div>
+          <div class="grid-2" style="margin-top:8px;"><button type="button" class="btn btn-neutral btn-sm" onclick="adminRelModAbrir('${m.id}')">✏️ Alterar</button><button type="button" class="btn btn-neutral btn-sm" style="color:#b91c1c;" onclick="adminRelModApagar('${m.id}')">🗑️ Apagar</button></div></div>`).join('') : '<div class="ct-aviso">Ainda não há modelos. Todos os comandos, exceto Lisboa, saem sem o brasão do comando.</div>'}`;
+    }
+    function adminRelModAbrir(id) {
+      const m = relModAdmin.lista.find(x => x.id === id);
+      relModAdmin.ed = m ? { id: m.id, nome: m.nome, comandos: m.comandos.slice(), img: m.img } : { id: '', nome: '', comandos: [], img: '' };
+      relModAdminDesenhar();
+    }
+    function relModLerForm() {
+      const ed = relModAdmin.ed; if (!ed) return;
+      const n = document.getElementById('rmNome'); if (n) ed.nome = n.value.trim();
+      const cs = Array.from(document.querySelectorAll('.rmCmd')); if (cs.length) ed.comandos = cs.filter(c => c.checked).map(c => c.value);
+    }
+    // A imagem é reduzida (no máximo 320 px) para ficar leve e enviar-se a todos os telemóveis
+    function adminRelModImagem(inp) {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      relModLerForm();
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        let out = '';
+        for (const max of [320, 240, 180]) {
+          const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/png'); if (out.length < 200000) break;
+        }
+        URL.revokeObjectURL(url);
+        if (out.length >= 400000) { mostrarToast('A imagem é demasiado pesada. Escolha outra, mais simples.'); return; }
+        relModAdmin.ed.img = out; const i = document.getElementById('rmImg'); if (i) { i.src = out; i.style.visibility = 'visible'; }
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); mostrarToast('Não foi possível ler a imagem.'); };
+      im.src = url;
+    }
+    async function adminRelModPrever() {
+      relModLerForm(); const ed = relModAdmin.ed; if (!ed) return;
+      if (!ed.img) { mostrarToast('Escolha primeiro o brasão.'); return; }
+      try {
+        mostrarToast('📄 A preparar a pré-visualização…', 2000);
+        await relCarregarPdfLib();
+        if (!relModeloBytes) { const r = await fetch('modelos/boletim.pdf'); if (!r.ok) throw new Error('modelo'); relModeloBytes = await r.arrayBuffer(); }
+        const hoje = obterDataHojeISO();
+        const R = { id: 1, estado: 'curso', modo: 'auto', data: hoje, tIni: '08:00', tFim: '16:00', comando: ed.comandos[0] || 'Metropolitano de Lisboa', divisao: '1.ª Divisão', esquadra: '1.ª Esquadra',
+          condutor: { nome: 'Nome Exemplo', ag: '000001' }, chefe: { nome: 'Chefe Exemplo', ag: '000002' }, matricula: 'AA00AA', tipoViat: 'LIGEIRO DE PASSAGEIROS', kmIni: '1000', kmFim: '1029', radioFixo: '', radioPortatil: '0000000',
+          check: {}, mat: {}, ocorr: [{ id: 'a', ini: '09:00', fim: '09:30', origem: 'CCCO', local: 'Rua Exemplo', num: '1', motivo: 'por haver notícia de exemplo', resumo: 'Exemplo de ocorrência.', resultado: 'sem' }], visib: [], outras: [], abast: [] };
+        const bytes = await relMontarPdf(R, relModeloBytes, { url: ed.img });
+        await relMostrarPreVer(new Blob([bytes], { type: 'application/pdf' }), 'Pré-visualização');
+      } catch (e) { console.warn('Pré-visualização do modelo', e); mostrarToast('Não foi possível gerar a pré-visualização.'); }
+    }
+    async function adminRelModGuardar() {
+      relModLerForm(); const ed = relModAdmin.ed; if (!ed) return;
+      if (!ed.nome) { mostrarToast('Escreva o nome do modelo.'); return; }
+      if (!ed.img) { mostrarToast('Escolha o brasão.'); return; }
+      if (!ed.comandos.length) { mostrarToast('Marque pelo menos um comando.'); return; }
+      try {
+        const v = Date.now(), id = ed.id || 'm' + v.toString(36), lote = fbDb.batch();
+        lote.set(fbDb.doc('relModelos/' + id), { nome: ed.nome, comandos: ed.comandos, img: ed.img, quando: v, por: (acessoAtual && acessoAtual.nome) || '' });
+        lote.update(fbDb.doc('config/geral'), { relModV: v });
+        await comLimite(lote.commit(), 30000);
+        relModAdmin.ed = null; mostrarToast('Modelo guardado e enviado.');
+        relModelosSincronizar(v); renderAdminRelMod();
+      } catch (e) { console.warn('Modelo não guardado', e); mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível guardar.'); }
+    }
+    function adminRelModApagar(id) {
+      const m = relModAdmin.lista.find(x => x.id === id); if (!m) return;
+      abrirModalConfirmar('Apagar modelo', `O modelo «${m.nome}» deixa de existir e os seus comandos passam a sair sem o brasão do comando.`, '🗑️ Apagar', async () => {
+        try {
+          const v = Date.now(), lote = fbDb.batch();
+          lote.delete(fbDb.doc('relModelos/' + id)); lote.update(fbDb.doc('config/geral'), { relModV: v });
+          await comLimite(lote.commit(), 30000); relModelosSincronizar(v); mostrarToast('Modelo apagado.'); renderAdminRelMod();
+        } catch (e) { console.warn(e); mostrarToast('Não foi possível apagar.'); }
+      });
     }
     async function renderAdminListaTel() {
       adminCarregar();
