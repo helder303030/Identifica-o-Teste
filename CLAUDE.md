@@ -25,6 +25,8 @@
 - Nos textos (Termos, Aviso, Ajuda, mensagens) **não usar**: «instituição», «no exercício de funções», «força» ou «serviço de segurança», «da sua» (a construção «da responsabilidade do utilizador» é a preferida; «é da responsabilidade» também pode usar-se). Preferir: «regras e deveres funcionais aplicáveis», «a lei, as regras e os deveres funcionais», «entidade pública ou privada», «procedimentos oficiais em vigor».
 - Termos legais (RGPD, leis) e temas da atividade (segredo de justiça, autos, prevenção criminal) podem manter-se, porque não nomeiam nenhuma entidade.
 - Na dúvida, perguntar ao dono antes de escrever.
+- **Exceção — matéria de trânsito** (a pedido do dono): nos textos sobre trânsito e contraordenações rodoviárias (ex.: calculadora de procedimentos) podem usar-se os nomes das entidades (ex.: PSP, GNR, SCOR, ANSR, IMT, ASF). No resto da app mantém-se a regra acima.
+- **Procedimentos legais (trânsito)**: um erro muda o procedimento. Cruzar sempre todos os documentos do dono e o texto atual da lei (Diário da República); o que não bater certo fica «a confirmar» e mostra-se ao dono lado a lado. Nada entra na app sem a confirmação do dono.
 
 ## Aspeto da app
 - O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"), **exceto o cabeçalho e o ícone da app em todos os sítios onde aparece** (desde a v307, a pedido do dono: o cabeçalho é o mesmo nos dois aspetos). **Exceção (v343, a pedido do dono):** o «Tema SIP» também se aplica ao Clássico, só quando o utilizador o liga (a linha «✨ Tema SIP» aparece nas Definições dos dois aspetos). Com o tema desligado, o Clássico fica igual à v215. Confirmar com `node testes/classico.js` (compara sem o cabeçalho).
