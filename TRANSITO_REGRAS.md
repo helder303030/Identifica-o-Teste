@@ -34,7 +34,9 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - Se apresentar defesa, o depósito fica como garantia e é devolvido se não houver condenação. Se não apresentar defesa, o depósito passa automaticamente a pagamento (n.os 3 e 7).
 - **Formas de pagamento** [Orientação]: Multibanco/TPA, numerário ou cheque nacional à ordem do IGCP.
   - Não se aceitam cheques de contas estrangeiras (Instrução Técnica ANSR 1/2008).
-  - A PSP não é obrigada a aceitar mais de 50 moedas (OP 2995/2008).
+  - Ninguém é obrigado a aceitar mais de **50 moedas** num único pagamento, salvo o Estado nas caixas do Tesouro, o Banco de Portugal e os bancos (DL 246/2007, art.º 7.º n.º 2; Regulamento CE 974/98, art.º 11.º; OP 2995/2008) [Lei, citada no ecrã; texto ainda não confirmado no Diário da República].
+  - **Cheque nacional:** tem de ser **cruzado** e passado à ordem do **IGCP, E.P.E. (Agência de Gestão da Tesouraria e da Dívida Pública)**. No verso: identificação do sacador, número de identificação pessoal do sacador e referência de pagamento (número do ANCO). Não se aceita um cheque com a data de validade pré-impressa já ultrapassada. O cheque deve ser apresentado ao banco em **8 dias** (Lei Uniforme relativa ao Cheque) [Orientação, ecrã; fontes: Banco de Portugal e DL 200/2012].
+  - **Cheque estrangeiro, mesmo em euros: não se aceita.** O depósito do art.º 173.º tem de ser uma garantia efetiva e rápida, e a ANSR não inclui cheques estrangeiros nos meios de pagamento [Orientação, ecrã + Instrução Técnica ANSR 1/2008].
 
 ## 3. Não paga nem deposita → o que se apreende (art.º 173.º n.º 4 CE) [Lei]
 
@@ -266,7 +268,77 @@ Fonte: instruções do IMTT, cópia no site dos Açores. Códigos de identifica�
 - Documentos de estrangeiros (A, D, H, I, R, T, V, X): o ecrã diz «SEF». O SEF foi extinto e passou para a AIMA. **A confirmar** antes de usar.
 - Formato: o tipo e os algarismos escrevem-se em quadrículas separadas, alinhados à esquerda. Exemplos do ecrã: BI 12345678 com dígito de controlo 9; cartão de cidadão 12345678 9 ZZ2.
 
+## 9-F. Outros procedimentos (5.ª entrega de ecrãs, 11-12-2026)
+
+### Acidente de viação e álcool [Lei: CE art.º 153.º, 154.º, 156.º e 157.º, confirmados no Diário da República; o resto, Orientação]
+- **Definições** [Orientação, ecrã]:
+  - ferido grave: precisa de mais de 24 horas de hospital e não morre nos 30 dias seguintes;
+  - ferido leve: não é ferido grave e não morre nos 30 dias seguintes;
+  - peão: inclui quem conduz à mão uma bicicleta, um ciclomotor de duas rodas sem carro atrelado, um carro de criança ou uma cadeira de deficiente.
+- **Teste de álcool:** primeiro um aparelho qualitativo; se der positivo, um teste no aparelho quantitativo, de preferência até 30 minutos depois (Lei 18/2007, art.º 1.º n.º 1 e art.º 2.º n.º 1).
+- **Análise ao sangue, só em três casos:**
+  - contraprova a pedido do examinando (art.º 153.º n.º 3 b));
+  - depois de 3 tentativas sem conseguir soprar o suficiente (Lei 18/2007, art.º 4.º n.º 1);
+  - quando o estado físico não deixa fazer o teste, por doença ou por ferimentos no acidente (Lei 18/2007, art.º 4.º n.º 1).
+- **Acidente, condutores e peões envolvidos:** fazem o teste de álcool no ar expirado, se o estado de saúde o permitir (art.º 156.º n.º 1).
+  - Se não for possível, por exemplo um ferido na boca: o médico do hospital público faz a **colheita de sangue** (art.º 156.º n.º 2). O agente entrega no hospital o Anexo I, a bolsa (kit de recolha) e a notificação do impedimento de conduzir por 12 horas (art.º 154.º n.º 1) [Portaria 902-B/2007, n.º 5; Despacho 4192/2008].
+  - Se recusar a colheita: **exame médico** (art.º 156.º n.º 3), com o Anexo III para o álcool e o Anexo VII para os psicotrópicos.
+  - O comprovativo de entrega da bolsa é preenchido por quem a recebe e fica junto ao processo.
+- **Acidente com mortos ou feridos graves:** exames obrigatórios também a **psicotrópicos** (art.º 157.º n.º 2).
+  - Ileso: rastreio na saliva. Se der negativo, termina o procedimento. Se der positivo: leva-se ao hospital com o Anexo IV e a bolsa, e notifica-se o **impedimento de conduzir por 48 horas** (art.º 157.º n.º 3 b)).
+  - Ferido grave sem poder fazer o teste: o agente entrega no hospital o Anexo I (álcool) e o Anexo IV (psicotrópicos).
+- **Dever do médico** [Orientação, ecrã]:
+  - preenche o Anexo I (o agente só preenche a entidade requisitante e a identificação do condutor ou peão);
+  - entrega o original ao agente, com a vinheta;
+  - entrega o duplicado ao examinado;
+  - mete na bolsa a amostra e o triplicado, e envia a bolsa selada ao Instituto Nacional de Medicina Legal.
+- **Jurisprudência citada:** Acórdão da Relação de Guimarães, processo 70/16.0PTBRG, de 05-06-2017 (sobre a «falta de condições» para o teste). A confirmar.
+
+### Avarias de fácil reparação (art.º 161.º n.º 6 e art.º 114.º n.º 2) [Lei + Orientação]
+- **Avaria ocasional** (imprevisível e justificada), por exemplo:
+  - lâmpada fundida;
+  - pneu com uma picada pequena;
+  - chapa de matrícula pouco legível por água ou lama, ou rachada.
+  - **Procedimento:** apreende-se o DIV, passa-se guia para apresentar o veículo reparado no posto policial em **8 dias**, e a coima fica a **metade** (art.º 161.º n.º 6).
+- **Avaria não ocasional** (culpa do condutor ou do dono), por exemplo:
+  - falta de lâmpadas;
+  - pneus carecas, ou com lesões até à tela;
+  - chapa encoberta, fora de posição, amovível, dobrada, com emblemas, verniz ou película, fora do modelo do ano, sem as medidas ou sem a marca de aprovação (Despacho 20301/2006, Anexo II);
+  - falta de uma das duas chapas.
+  - **Procedimento:** conta como **falta** do componente (art.º 114.º n.º 2). Faz-se o auto, apreende-se o DIV por falta de condições de segurança (art.º 161.º n.º 1 f)) e envia-se o veículo ao IMT para **inspeção extraordinária** (art.º 116.º n.º 2).
+- O Código da Estrada não diz quais avarias são «de fácil reparação»; decide o agente, com o art.º 114.º n.º 2 [ecrã].
+
+### Películas nos vidros [Orientação, ecrã; artigos a confirmar]
+- **Quando são permitidas:** em ligeiros de passageiros (M1) e de mercadorias (N1), se forem homologadas, com marca de homologação legível. A alteração tem de estar averbada no certificado de matrícula, depois de inspeção extraordinária num centro da categoria B.
+  - Não se aplica a veículos das forças de segurança e das autoridades judiciais, à caixa de carga dos N1, nem à célula sanitária das ambulâncias.
+- **Transmissão luminosa:**
+  - para-brisas: ≥ 75%;
+  - vidros laterais à frente do pilar B: ≥ 70%;
+  - atrás do pilar B: no M1 não pode ser opaca; no N1 pode ser totalmente opaca (na caixa de carga a marca de homologação é facultativa).
+- **Homologada, com inspeção, mas sem averbamento no DIV:** infração ao art.º 118.º n.º 10; apreensão do DIV (art.º 161.º n.º 1 b)); guia só para o percurso até ao destino (n.º 4).
+- **Homologada sem inspeção, ou não homologada:** infração ao art.º 114.º n.º 3 e 5; apreensão do **veículo** (art.º 162.º n.º 1 j)) e do DIV (art.º 161.º n.º 1 e)); guia para o percurso até ao destino.
+- **A confirmar:** os números 118.º n.º 10 e 114.º n.º 5 (o n.º 5 do art.º 114.º não aparece no excerto que li).
+
+### Alteração das características do veículo [Orientação, ecrã]
+- **Expediente:** auto de contraordenação, auto de apreensão do veículo e relatório fotográfico.
+- **Responsável:** o dono. Se o condutor é o dono mas o DIV ainda está em nome do anterior, escreve-se isso na descrição ou faz-se auto de declarações.
+- **Apreensão do veículo:**
+  - o condutor fica fiel depositário; o auto é feito em duplicado e uma cópia fica com ele;
+  - mesmo sem o DIV, o veículo é apreendido; o auto indica que o documento não foi apreendido porque o condutor não o trazia, e faz-se o auto por falta de documentos.
+- **Fotografias** (a cores, se possível): frente, traseira, laterais, n.º de quadro, n.º de motor, quilómetros, motor e todas as alterações visíveis. Se o condutor não autorizar, informa-se que as fotos são meio de prova (DL 433/82, art.º 48.º, RGCO) [a confirmar].
+- **Depois da fiscalização:** o veículo fica com o fiel depositário, que deve pedir a inspeção extraordinária e levar consigo o documento que a marca.
+- **Exceção:** motociclos, ciclomotores, quadriciclos e tratores agrícolas não são apreendidos por isto, porque estão isentos de inspeção. **Nos Açores a inspeção é obrigatória.** Isto está de acordo com a Lei 25/2025, que acabou com a inspeção dos motociclos.
+
+### Táxi sem alvará [Orientação, ecrã]
+- O infrator é notificado para depositar o mínimo da coima logo ou em **48 horas** (mesma lógica do art.º 173.º).
+- Se não paga nem deposita: apreende-se a carta (se a infração é do condutor), o DIV (se é do dono) ou os dois (se é do condutor e dono). Guia de substituição de 6 meses.
+- **Formas de pagamento:** transferência bancária; cheque à ordem do IGCP; numerário (confirmar a aceitação junto da Direção Nacional da PSP ou do Comando-Geral da GNR).
+
 ## 10. Por confirmar
+- **Moedas e cheques:** confirmar o DL 246/2007, art.º 7.º n.º 2, no Diário da República.
+- **Películas:** confirmar o art.º 118.º n.º 10 e o art.º 114.º n.º 5.
+- **Fotografias como prova:** confirmar o DL 433/82, art.º 48.º.
+- **Acórdão da Relação de Guimarães** 70/16.0PTBRG (feridos e teste de álcool).
 - Entrada em vigor do acordo Portugal–Brasil (Decreto n.º 4/2026).
 - Número da gravidade «muito grave» nos códigos (3?).
 - **CQM (DL 126/2009):** texto atual, coimas e prazos (ver 9-D). O texto de 2009 não bate com o ecrã.
