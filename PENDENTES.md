@@ -60,6 +60,7 @@ quando fica feita, passa para "Feito" (com a versão).
 ## Feito
 - Assinatura das Notas no fundo da página e a ocupar a largura toda (PDF e 👁️) — v338.
 - Botão «Relatório de serviço» do Início com a cor da app (degradê, muda nas Definições) — v339.
+- Metade de baixo do botão do relatório em curso com a cor da app (o vermelho de «Terminar ocorrência» mantém-se) — v340.
 - 👁️ do Relatório Carro Patrulha nas Fichas passa a mostrar o PDF (como nas outras fichas) — v337.
 - Ajuste v336: só a metade de cima de «Completar relatório» dourada; risca dos atalhos com brilho.
 - «Completar relatório» dourado quando ativo; atalhos do Início só com a risca dourada fina — v335.
