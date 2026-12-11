@@ -10884,6 +10884,7 @@
       if (pi && pi.classList.contains('active')) return 'inicio';
       return ORDEM_ABAS.find(k => document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1)).classList.contains('active')) || 'registo';
     }
+    let deslizeTrocaEm = 0, deslizeCancelar = () => {};
     (function ligarDeslizarAbas() {
       const nomePainel = (k) => 'panel' + k.charAt(0).toUpperCase() + k.slice(1);
       let g = null;          // gesto em curso
@@ -10920,7 +10921,7 @@
         if (aAnimar || e.touches.length !== 1 || algoAberto() || zonaProibida(e.target)) return;
         const t = e.touches[0];
         // Beira do ecrã reservada ao gesto «voltar» do telemóvel: aqui não se muda de separador
-        if (t.clientX < 25 || t.clientX > window.innerWidth - 25) return;
+        if (t.clientX < 32 || t.clientX > window.innerWidth - 32) return;
         const OA = abasOrdem(), aba = abaAtual();
         g = { x: t.clientX, y: t.clientY, modo: null, dx: 0, amostras: [], OA, i: OA.indexOf(aba), painel: document.getElementById(nomePainel(aba)) };
       }, { passive: true });
@@ -10969,6 +10970,7 @@
         aAnimar = true;
         limpar(painel);
         abrirAbaComMemoria(OA[j]);
+        deslizeTrocaEm = Date.now();
         const novo = document.getElementById(nomePainel(OA[j]));
         const entrada = Math.min(window.innerWidth * 0.3, 140);
         novo.style.willChange = 'transform, opacity';
@@ -10984,6 +10986,8 @@
         }));
       };
       document.addEventListener('touchend', acabar, { passive: true });
+      // Se o «voltar» do telemóvel chegar a meio de um deslize, o deslize é cancelado
+      deslizeCancelar = () => { if (quadro) { cancelAnimationFrame(quadro); quadro = 0; } if (g) { limpar(g.painel); g = null; } };
       document.addEventListener('touchcancel', () => { if (g) limpar(g.painel); g = null; }, { passive: true });
     })();
 
@@ -11140,7 +11144,11 @@
       let ignorar = false;
       window.addEventListener('popstate', () => {
         if (ignorar) { ignorar = false; return; }
-        try { navRecuar(); } catch (e) { console.warn('Voltar', e); }
+        // Gesto «voltar» confundido com um deslize: o deslize é cancelado ou desfeito, e faz-se o voltar pedido
+        const desfazer = Date.now() - deslizeTrocaEm < 700;
+        deslizeTrocaEm = 0;
+        try { deslizeCancelar(); } catch (_) {}
+        try { if (desfazer) navRecuar(); navRecuar(); } catch (e) { console.warn('Voltar', e); }
         // No ecrã inicial não faz nada (não sai da app): para sair, deixa-se a app em segundo plano
         if (!(history.state && history.state.sip === 'app')) {
           ignorar = true;
@@ -31532,7 +31540,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 317;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 318;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
