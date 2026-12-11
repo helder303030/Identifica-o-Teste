@@ -10907,6 +10907,13 @@
         painel.style.transition = '';
         painel.style.transform = '';
         painel.style.opacity = '';
+        painel.style.willChange = '';
+      };
+      // O separador só se move com «transform» (o telemóvel não precisa de redesenhar a página) e uma vez por imagem do ecrã
+      let quadro = 0;
+      const desenhar = () => {
+        quadro = 0;
+        if (g && g.modo === 'h') g.painel.style.transform = `translate3d(${g.dx}px,0,0)`;
       };
       document.addEventListener('touchstart', (e) => {
         g = null;
@@ -10914,7 +10921,8 @@
         const t = e.touches[0];
         // Beira do ecrã reservada ao gesto «voltar» do telemóvel: aqui não se muda de separador
         if (t.clientX < 25 || t.clientX > window.innerWidth - 25) return;
-        g = { x: t.clientX, y: t.clientY, t: Date.now(), modo: null, dx: 0, amostras: [], painel: document.getElementById(nomePainel(abaAtual())) };
+        const OA = abasOrdem(), aba = abaAtual();
+        g = { x: t.clientX, y: t.clientY, modo: null, dx: 0, amostras: [], OA, i: OA.indexOf(aba), painel: document.getElementById(nomePainel(aba)) };
       }, { passive: true });
       document.addEventListener('touchmove', (e) => {
         if (!g) return;
@@ -10922,64 +10930,58 @@
         const t = e.touches[0];
         const dx = t.clientX - g.x, dy = t.clientY - g.y;
         if (!g.modo) {
-          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
           // Decide a direção pelos primeiros milímetros: mais horizontal do que vertical = mudar de separador
           g.modo = Math.abs(dx) > Math.abs(dy) * 0.9 ? 'h' : 'v';
           if (g.modo === 'v') { g = null; return; }
           if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (_) {} }
+          g.painel.style.transition = 'none';
+          g.painel.style.willChange = 'transform';
         }
-        const OA = abasOrdem(), i = OA.indexOf(abaAtual());
-        const semVizinho = (dx < 0 && i === OA.length - 1) || (dx > 0 && i === 0);
+        const semVizinho = (dx < 0 && g.i === g.OA.length - 1) || (dx > 0 && g.i === 0);
         g.dx = semVizinho ? dx * 0.25 : dx;   // resistência nas pontas
-        const agora = Date.now();
+        const agora = performance.now();
         g.amostras.push({ x: dx, t: agora });
-        while (g.amostras.length > 2 && agora - g.amostras[0].t > 120) g.amostras.shift();
-        g.painel.style.transition = 'none';
-        g.painel.style.transform = `translateX(${g.dx}px)`;
-        g.painel.style.opacity = String(Math.max(0.55, 1 - Math.abs(g.dx) / (window.innerWidth * 1.4)));
+        while (g.amostras.length > 2 && agora - g.amostras[0].t > 100) g.amostras.shift();
+        if (!quadro) quadro = requestAnimationFrame(desenhar);
       }, { passive: true });
-      const acabar = (e) => {
+      const acabar = () => {
         if (!g || g.modo !== 'h') { g = null; return; }
-        const { painel, dx, amostras } = g;
+        const { painel, dx, amostras, OA, i } = g;
         g = null;
+        if (quadro) { cancelAnimationFrame(quadro); quadro = 0; }
         // Velocidade nos últimos instantes do gesto (px/ms)
         let vel = 0;
         if (amostras.length >= 2) {
           const a0 = amostras[0], a1 = amostras[amostras.length - 1];
           vel = Math.abs(a1.x - a0.x) / Math.max(a1.t - a0.t, 1);
         }
-        const OA = abasOrdem(), i = OA.indexOf(abaAtual());
         const j = dx < 0 ? i + 1 : i - 1;
         const rapido = vel > 0.3;   // um "piparote" rápido também conta
         const longe = Math.abs(dx) > Math.min(110, window.innerWidth * 0.25);
-        if (j < 0 || j >= OA.length || !(longe || (rapido && Math.abs(dx) > 35))) {
-          painel.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
-          painel.style.transform = '';
-          painel.style.opacity = '';
-          setTimeout(() => limpar(painel), 220);
+        if (j < 0 || j >= OA.length || !(longe || (rapido && Math.abs(dx) > 30))) {
+          painel.style.transition = 'transform 0.18s cubic-bezier(.2,.8,.2,1)';
+          painel.style.transform = 'translate3d(0,0,0)';
+          setTimeout(() => limpar(painel), 200);
           return;
         }
-        // Sai o separador atual para o lado do dedo…
+        // Troca logo ao largar o dedo: o seguinte entra do lado de onde vem o dedo
         aAnimar = true;
-        // Afasta-se só ~1/5 do ecrã (a desvanecer) e o seguinte entra logo
-        const curto = Math.max(Math.abs(dx), window.innerWidth * 0.2);
-        painel.style.transition = 'transform 0.08s linear, opacity 0.08s linear';
-        painel.style.transform = `translateX(${dx < 0 ? -curto : curto}px)`;
-        painel.style.opacity = '0.25';
-        setTimeout(() => {
-          limpar(painel);
-          abrirAbaComMemoria(OA[j]);
-          const novo = document.getElementById(nomePainel(OA[j]));
-          const entrada = window.innerWidth * 0.2;
-          novo.style.transition = 'none';
-          novo.style.transform = `translateX(${dx < 0 ? entrada : -entrada}px)`;
-          novo.style.opacity = '0.25';
-          void novo.offsetWidth;
-          novo.style.transition = 'transform 0.17s cubic-bezier(.2,.8,.2,1), opacity 0.17s ease-out';
-          novo.style.transform = '';
-          novo.style.opacity = '';
-          setTimeout(() => { limpar(novo); aAnimar = false; }, 190);
-        }, 80);
+        limpar(painel);
+        abrirAbaComMemoria(OA[j]);
+        const novo = document.getElementById(nomePainel(OA[j]));
+        const entrada = Math.min(window.innerWidth * 0.3, 140);
+        novo.style.willChange = 'transform, opacity';
+        novo.style.transition = 'none';
+        novo.style.transform = `translate3d(${dx < 0 ? entrada : -entrada}px,0,0)`;
+        novo.style.opacity = '0.4';
+        // Espera que o separador novo esteja pronto e desenhado antes de animar (assim a animação não para a meio)
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          novo.style.transition = 'transform 0.2s cubic-bezier(.2,.8,.2,1), opacity 0.16s ease-out';
+          novo.style.transform = 'translate3d(0,0,0)';
+          novo.style.opacity = '1';
+          setTimeout(() => { limpar(novo); aAnimar = false; }, 220);
+        }));
       };
       document.addEventListener('touchend', acabar, { passive: true });
       document.addEventListener('touchcancel', () => { if (g) limpar(g.painel); g = null; }, { passive: true });
@@ -31530,7 +31532,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 316;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 317;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
