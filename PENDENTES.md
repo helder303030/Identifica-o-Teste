@@ -28,7 +28,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
 - **Notas longas que abrem e fecham** (expandir / recolher).
 - **Ícones de linha no aspeto Novo** (em vez de emojis, onde fizer sentido).
-- **Revisão dos Termos e avisos legais e do Guia de utilização** (lembrar: mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
+- **Revisão dos Termos e avisos legais e do Guia de utilização** — a fazer pelo dono; incluir a troca de «instituição» e «sua responsabilidade» por «responsabilidade do utilizador» (o aviso já foi feito na v322) (lembrar: mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **App Check (Firebase) — adiado (decidido com o dono):** o reCAPTCHA clássico foi descontinuado pelo Google e o App Check passaria a usar o Fraud Defense (até 10 000 avaliações/mês grátis; acima disso, custo se houver faturação, plano Blaze). Ficou para quando houver muitos utilizadores e se justificar o custo. Ao retomar: mudar o fornecedor para o Fraud Defense, registar a app no Firebase, observar e só depois «Impor».
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
@@ -59,6 +59,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Aviso de utilização pessoal sem «instituição» (deveres funcionais, responsabilidade do utilizador) e «(em branco se não houver)» nas deficiências do relatório — v322.
 - Relatório de outro turno com um em curso: «Novo relatório» nas Fichas abre sempre um em branco («Por terminar» até ao Fim do turno), «Em curso» a vermelho na lista, nota «Como fazer» e Ajuda retificadas — v321.
 - Relatório de serviço só nas Fichas (sai da Área Tática); «boletim» passa a «relatório» nos textos, mantendo o nome oficial do formulário — v320.
 - Nas Definições, só fica aberta uma secção de cada vez — v319.
