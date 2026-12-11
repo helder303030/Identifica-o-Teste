@@ -29,7 +29,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Notas longas que abrem e fecham** (expandir / recolher).
 - **Ícones de linha no aspeto Novo** (em vez de emojis, onde fizer sentido).
 - **Revisão dos Termos e avisos legais e do Guia de utilização** (lembrar: mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
-- **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
+- **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase. Código feito na v313 (chave do site no código). Falta o dono: registar a app no Firebase → App Check com a chave secreta, ver nas métricas que os pedidos chegam e só depois «Impor» (Enforce).
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
