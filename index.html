@@ -13677,8 +13677,17 @@
     function toggleCardRecolhivel(id) {
       const el = document.getElementById(id);
       el.classList.toggle('open');
-      // Nas Definições, o botão "voltar" do telemóvel fecha o quadro que se abriu
-      if (el.classList.contains('open') && el.closest('#panelDefinicoes')) navEmpilhar({ tipo: 'card', id });
+      if (el.classList.contains('open') && el.closest('#panelDefinicoes')) {
+        // Nas Definições, só fica uma secção aberta de cada vez: as outras fecham-se
+        document.querySelectorAll('#panelDefinicoes .collapsible-card.open').forEach(c => {
+          if (c !== el && !c.contains(el) && !el.contains(c)) c.classList.remove('open');
+        });
+        // Se a secção aberta ficou fora do ecrã, a página desloca-se até ao cabeçalho dela
+        const r = el.getBoundingClientRect();
+        if (r.top < 60 || r.top > innerHeight - 80) window.scrollTo({ top: Math.max(0, scrollY + r.top - 70) });
+        // O botão «voltar» do telemóvel fecha o quadro que se abriu
+        navEmpilhar({ tipo: 'card', id });
+      }
     }
 
     function definirCardRecolhivel(id, aberto) {
@@ -31540,7 +31549,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 318;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 319;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
