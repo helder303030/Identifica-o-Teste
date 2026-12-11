@@ -58,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Atalho «Painel de Administração» com contorno e sombra dourados — v331.
 - Atalho «Painel de Administração» nas Definições, logo a seguir a «A minha conta» (aspeto Novo, só administradores) — v330.
 - Painel: ao tocar em «Gerir conta» / «Editar» a página deixa de subir ao topo — v329.
 - Contas no Painel arrumadas no aspeto Novo («Editar» e «Gerir conta» com a lista) e mensagem para enviar a alteração de nome / utilizador à pessoa — v328.
