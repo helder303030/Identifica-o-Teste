@@ -41,6 +41,7 @@ quando fica feita, passa para "Feito" (com a versão).
   - **Carta estrangeira (não é contradição):** 90 dias = obrigação de pedir a troca depois de fixar residência, para os títulos das al. d), e) e g) do art.º 125.º (senão coima de €300 a €1500); 2 anos = prazo para trocar sem exame (RHLC art.º 14.º n.º 1 c). Os títulos OCDE/CPLP não têm a obrigação dos 90 dias.
   - **Mudanças posteriores aos documentos do dono:** Lei n.º 25/2025 (em vigor a 13-03-2025) acabou com a inspeção periódica de motociclos e triciclos; Lei n.º 24/2025 (em vigor a 11-04-2025) mudou o estacionamento (art.º 70.º, coima passou para o n.º 5; 71.º; 77.º — confirmar o 77.º); DL n.º 114/2026 (em vigor a 09-06-2026) alterou o RHLC (art.os 2.º, 3.º, 14.º, 15.º, 16.º, 17.º, 24.º, 25.º, 32.º, 33.º, 35.º, 44.º e 63.º).
   - **Ainda por confirmar:** fotocópias autenticadas (não estão no CE: vêm do DL 178-A/2005, do Parecer 544/GAJ/2018 e da OP 2282); lista dos códigos das infrações; margens de erro dos radares.
+  - **Regras gerais do procedimento** (quem é responsável, pagar/depositar, o que se apreende, guias, documentos, notificação, pontos) estão em `TRANSITO_REGRAS.md` — é o guia comum a todas as infrações.
   - Antes de entrar na app: confirmar artigos e valores no texto atual da lei (Diário da República) e validar com o dono, infração a infração.
 
 
