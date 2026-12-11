@@ -176,6 +176,41 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - a regra do arredondamento depois de descontar;
   - um radar móvel parado num tripé conta como fixo (5) ou em movimento (7)? Um acórdão da Relação do Porto aplicou 5 km/h ao modo estacionário.
 
+## 9-C. Casos especiais (3.ª entrega de documentos do dono, 11-12-2026)
+
+- **Códigos das infrações: formato** (Codificação ANSR, Código 92, CE art.º 70.º e 71.º depois da Lei 24/2025):
+  - o código tem a forma `G.92.AAA.NN.SS`: G = gravidade (1 leve, 2 grave; por confirmar: 3 muito grave), 92 = código do diploma, AAA = artigo, NN = número, SS = sequência;
+  - exemplo: `1.92.070.01.01` é o art.º 70.º n.º 1, 1.ª descrição, leve;
+  - o documento só traz os art.os 70.º e 71.º (82 códigos);
+  - confirmado contra o Diário da República: art.º 70.º n.º 5 é €30–150; art.º 71.º n.º 2 a) é €30–150 (pesados de transporte público, tempo excedido ou taxa não paga); art.º 71.º n.º 2 b) é €60–300 (venda ou publicidade, categoria diferente, lugares reservados);
+  - estacionar em lugar reservado a pessoa com deficiência é **grave** (art.º 145.º n.º 1 q): inibição de 1 a 12 meses, ou apreensão do veículo se o infrator não tiver carta ou for empresa;
+  - velocípedes, trotinetas e semelhantes: coima a metade (art.º 96.º).
+- **Triângulo e V16** (Circular 06/DO/2025 e Instrução Técnica ANSR 4/2025) [Orientação]:
+  - **veículos com matrícula portuguesa:** só o triângulo do art.º 88.º; o V16 **não é permitido**;
+  - **veículos com matrícula espanhola:** aceita-se o triângulo **ou** o V16 (ou outro dispositivo imposto pela lei espanhola);
+  - coimas [Lei, art.º 88.º]: falta do triângulo ou do colete, €60–300 por cada equipamento (n.º 6); não usar o triângulo, colocá-lo mal ou não vestir o colete, €120–600 (n.º 7).
+- **Carta do Brasil** (Decreto n.º 4/2026, de 9 de fevereiro, acordo Portugal–Brasil) [Lei]:
+  - **turista** (antes de ter residência): conduz **185 dias** a partir da entrada;
+  - **residente:** conduz sem trocar, se cumprir quatro condições:
+    - ter a idade mínima para a categoria;
+    - não terem passado mais de 15 anos desde a emissão ou a última renovação;
+    - ter menos de 60 anos;
+    - ter a carta válida;
+  - só cartas **válidas e definitivas**; não vale para cartas brasileiras obtidas por troca de outro país;
+  - **carta digital brasileira:** só quando houver verificação digital entre os dois países;
+  - **a confirmar:** o acordo só entra em vigor 30 dias depois da última notificação diplomática. A imprensa diz que o Brasil ainda não tinha ratificado. Até se confirmar, aplica-se o art.º 125.º do CE (CPLP/OCDE), com as mesmas condições de 15 anos e 60 anos.
+- **Tempos de condução e repouso:** houve uma derrogação temporária de 31-01-2026 a 08-02-2026, por causa do mau tempo (Regulamento CE 561/2006, art.º 14.º). **Já não está em vigor.** Na calculadora valem os limites normais.
+- **Animação turística** (DL 108/2009, art.º 26.º n.º 4; Nota informativa do IMT, 2024) [Lei + Orientação]:
+  - no transporte de clientes em veículos até 9 lugares, o motorista tem de trazer o horário de trabalho e um documento com: a empresa, o evento, a data, a hora e o local de partida e de chegada;
+  - **o documento digital é aceite**;
+  - falta do documento: €300–3700 (pessoa singular) ou €500–15 000 (empresa) (art.º 31.º n.º 1 l); o processo é do IMT.
+- **Táxis: dístico do livro de reclamações** (DL 101/2023, art.º 23.º n.º 2; orientações da AMT, 2024) [Lei + Orientação]:
+  - o táxi tem de mostrar as ligações ao livro de reclamações eletrónico, o e-mail da AMT e os meios de resolução de litígios;
+  - o modelo de dístico recomendado tem o NIF do operador;
+  - falta: €5000–15 000 (empresa).
+
 ## 10. Por confirmar
+- Entrada em vigor do acordo Portugal–Brasil (Decreto n.º 4/2026).
+- Número da gravidade «muito grave» nos códigos (3?).
 - Fotocópias autenticadas: confirmar o DL 178-A/2005 no Diário da República.
 - Lista completa dos códigos das infrações (tabela da ANSR / SCoT). O dono só tem uma versão antiga e não encontrou outra gratuita. Fica para mais tarde; não se paga por ela.
