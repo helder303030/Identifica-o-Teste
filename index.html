@@ -9377,7 +9377,7 @@
     // ==================== AJUDA: guia, perguntas frequentes e pesquisa ====================
     // Cada entrada: p = pergunta / título curto; r = resposta (HTML simples). Os temas com admin:true só aparecem ao administrador.
     const AJUDA_FAQ = [
-      { p: 'O botão voltar do telemóvel fecha a app?', r: 'Não. O <b>voltar</b> desfaz o que fez, ao contrário: fecha a janela, a ficha ou o cartão aberto. Numa página principal (<b>Registo, Profissionais, Fichas, Notas, Histórico</b>), o voltar seguinte leva ao <b>Início</b>. No Início não faz nada. Para sair, deixe a app em segundo plano (botão Início do telemóvel). O que escreveu não se perde.' },
+      { p: 'O botão voltar do telemóvel fecha a app?', r: 'Não. O <b>voltar</b> desfaz o que fez, ao contrário: fecha a janela, a ficha ou o cartão aberto e volta ao separador de onde veio. Quando chega ao primeiro separador (o <b>Início</b>), o voltar seguinte não faz nada. Para sair, deixe a app em segundo plano (botão Início do telemóvel). O que escreveu não se perde.' },
       { p: 'Saí da app a meio de um registo. Perdi o que tinha escrito?', r: 'Não, se já tiver o mínimo: <b>título da ocorrência, qualidade e nome</b> (veículo: título e matrícula; animal: título e nome ou chip). Fica em <b>📝 Por acabar</b> (no aspeto Clássico, botão junto ao Título da Ocorrência; no aspeto Novo, lista <b>Para completar</b> no Início). Toque em <b>Continuar</b> para voltar onde parou. Sem esse mínimo não fica guardado e a app avisa. O que fica por acabar é apagado sozinho ao fim de 7 dias.' },
       { p: 'Porque é que não consigo mudar o título, a data, a hora ou o local?', r: 'Numa ocorrência com vários intervenientes, o título, o NUIPC, o NPP, a data, a hora e o local são <b>da ocorrência</b> e iguais para todos (pessoas, empresas, veículos e animais). No Registo aparecem num retângulo 🔒 só para consultar. Para os corrigir, no Histórico (ou em 👁️ Ver ocorrência) toque no <b>✏️ junto ao título da ocorrência</b>: o que mudar passa para todos. Pode ter até 4 locais, cada um com uma breve descrição; o Local 1 é o que vai para os formulários oficiais (pode trocar a ordem). Se mudar o tipo de ocorrência e houver fichas de outro tipo (ex.: RVD-1L ao deixar de ser VD), a app avisa e essas fichas vão para 📋 Fichas.' },
       { p: 'Um interveniente ficou a meio numa ocorrência com outros. O que posso fazer?', r: 'Três caminhos: <b>Continuar</b> e gravar (fica junto aos outros), <b>Eliminar</b>, ou <b>✂️ Desassociar</b> (sai da ocorrência com os dados dela e, sozinho, já pode alterá-los).' },
@@ -11116,8 +11116,6 @@
             return true;
           }
         } else if (e.tipo === 'aba' && e.aba !== aba) {
-          // Numa página principal, o voltar seguinte leva ao ecrã inicial (não repete os separadores por onde deslizou)
-          if (NAV_PAGINAS_PRINCIPAIS.includes(aba)) break;
           navVoltando = true;
           try { abrirAbaComMemoria(e.aba); } finally { navVoltando = false; }
           return true;
@@ -11130,7 +11128,6 @@
       }
       return false;
     }
-    const NAV_PAGINAS_PRINCIPAIS = ['registo', 'profissionais', 'fichas', 'notas', 'historico'];
     (function ligarVoltarTelemovel() {
       if (!window.history || !history.pushState) return;
       // Entradas do histórico: [raiz, app]. O voltar do telemóvel recua para a «raiz»; a app trata o voltar e avança outra vez para «app»
@@ -31533,7 +31530,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 315;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 316;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
