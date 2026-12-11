@@ -59,6 +59,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Relatório de outro turno com um em curso: «Novo relatório» nas Fichas abre sempre um em branco («Por terminar» até ao Fim do turno), «Em curso» a vermelho na lista, nota «Como fazer» e Ajuda retificadas — v321.
 - Relatório de serviço só nas Fichas (sai da Área Tática); «boletim» passa a «relatório» nos textos, mantendo o nome oficial do formulário — v320.
 - Nas Definições, só fica aberta uma secção de cada vez — v319.
 - Voltar sem deslizar por engano: bordas de 32 px e o voltar cancela ou desfaz um deslize que tenha acabado de acontecer — v318.
