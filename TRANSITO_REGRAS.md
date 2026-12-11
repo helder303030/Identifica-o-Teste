@@ -170,7 +170,8 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 | Em aeronave | **10 km/h** | **10 %** |
 
 - Só na primeira verificação, ainda no fabrico, os valores são mais apertados: 3 km/h ou 3 % no fixo, 5 km/h ou 5 % em movimento.
-- **A confirmar com o dono:**
+- **Decisão do dono (11-12-2026):** na calculadora, é o **utilizador que escolhe a margem de erro** (5, 7 ou 10, em km/h ou %, conforme a velocidade). A app mostra a tabela da lei como ajuda e faz a conta: velocidade registada − margem = velocidade considerada.
+- **Ficam por confirmar** (o dono não sabe, não é a área dele):
   - qual coluna se usa na prática;
   - a regra do arredondamento depois de descontar;
   - um radar móvel parado num tripé conta como fixo (5) ou em movimento (7)? Um acórdão da Relação do Porto aplicou 5 km/h ao modo estacionário.
