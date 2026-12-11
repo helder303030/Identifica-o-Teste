@@ -58,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Só o dono e o administrador ⭐ entram em vários telemóveis; os outros administradores ficam presos a um, como as contas normais — v326.
 - Mais administradores: botões no Painel; só o dono e uma conta escolhida por ele dão ou tiram o papel; conta do dono protegida — v325 (falta publicar as regras do Firestore).
 - Termos revistos (pontos 1, 2, 3, 7 e 10) sem referências à instituição nem ao exercício de funções; versão dos Termos mantida em 1.3 — v323.
 - Aviso de utilização pessoal sem «instituição» (deveres funcionais, responsabilidade do utilizador) e «(em branco se não houver)» nas deficiências do relatório — v322.
