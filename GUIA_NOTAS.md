@@ -294,3 +294,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Atalho para o Painel nas Definições (v330):** no aspeto Novo, só para administradores, uma linha «Painel de Administração» logo a seguir a «A minha conta» (com o número de sugestões novas). O botão dentro de «A minha conta» mantém-se. No Clássico não muda nada.
 - **Atalho do Painel a dourado (v331):** a linha «Painel de Administração» nas Definições (aspeto Novo) tem contorno e sombra dourados, como o cabeçalho.
 - **Painel de Administração em dourado (v332):** o atalho nas Definições passa para cima de «A minha conta», com o fundo todo dourado e reflexos; o botão «🛡️ Painel de Administração» dentro de «A minha conta» leva o mesmo dourado (só aspeto Novo).
+- **Casinha do Início dourada (v333):** o ícone de Início da barra de baixo tem fundo dourado (só aspeto Novo). O menu ☰ e o botão Novo registo ficam como estavam.
