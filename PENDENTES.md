@@ -57,6 +57,9 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Deslize entre separadores mais fluido (move só com transform, troca logo ao largar o dedo) — v317.
+- Voltar segue os separadores por onde passou e só no fim vai ao Início — v316.
+- Bordas do ecrã (25 px) reservadas ao gesto voltar: o deslize entre separadores não começa aí — v315.
 - Botão voltar: reforço para o Chrome não sair da app no Início (avança para a entrada que já existe em vez de criar nova) — v314.
 - Botão voltar do telemóvel já não sai da app: desfaz o que está por cima, páginas principais levam ao Início, no Início não faz nada — v313.
 - Ajuda e guia do administrador em dia: cores e cabeçalho por conta, onde ficam os dados, libertar telemóvel, separadores do Painel, telemóvel perdido, sugestões e boletim — v312.
