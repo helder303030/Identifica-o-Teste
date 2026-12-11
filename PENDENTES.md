@@ -29,7 +29,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Notas longas que abrem e fecham** (expandir / recolher).
 - **Ícones de linha no aspeto Novo** (em vez de emojis, onde fizer sentido).
 - **Revisão dos Termos e avisos legais e do Guia de utilização** (lembrar: mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
-- **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
+- **App Check (Firebase) — adiado (decidido com o dono):** o reCAPTCHA clássico foi descontinuado pelo Google e o App Check passaria a usar o Fraud Defense (até 10 000 avaliações/mês grátis; acima disso, custo se houver faturação, plano Blaze). Ficou para quando houver muitos utilizadores e se justificar o custo. Ao retomar: mudar o fornecedor para o Fraud Defense, registar a app no Firebase, observar e só depois «Impor».
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
