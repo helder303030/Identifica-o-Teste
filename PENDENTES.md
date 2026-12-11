@@ -62,6 +62,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - Botão «Relatório de serviço» do Início com a cor da app (degradê, muda nas Definições) — v339.
 - Metade de baixo do botão do relatório em curso com a cor da app (o vermelho de «Terminar ocorrência» mantém-se) — v340.
 - Um só degradê nas 3 caixas do Início e janela «Cor da app» atualizada — v341.
+- «Tema SIP» (noite e dourado, para todos, em todas as páginas) e «Cor da app» com 36 cores e barra de intensidade — v342.
 - 👁️ do Relatório Carro Patrulha nas Fichas passa a mostrar o PDF (como nas outras fichas) — v337.
 - Ajuste v336: só a metade de cima de «Completar relatório» dourada; risca dos atalhos com brilho.
 - «Completar relatório» dourado quando ativo; atalhos do Início só com a risca dourada fina — v335.
