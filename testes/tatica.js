@@ -21,7 +21,7 @@ const SAIDA = path.join(__dirname, 'saida');
     await p.evaluate(() => abrirMenuMais()); await p.waitForTimeout(200);
     await p.click('#menuMaisTat'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => abaAtual() === 'tatica'), 'menu Mais não abriu a Área Tática');
-    ok(await p.locator('#tatGrid .tat-card').count() === 7, 'não há 7 cartões (6 ferramentas e o relatório)');
+    ok(await p.locator('#tatGrid .tat-card').count() === 6, 'não há 6 cartões (só as ferramentas; o relatório está nas Fichas)');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_pagina.png`) });
 
     // Atalho no Início (só no aspeto Novo)

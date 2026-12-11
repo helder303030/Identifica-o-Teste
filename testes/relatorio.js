@@ -243,7 +243,7 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.evaluate(async () => (await relTodosParaBackup()).length === 2), 'backup dos relatórios');
   // Área Tática: cartão do relatório (os dois aspetos)
   await p.evaluate(() => { fecharRelatorio(); abrirAba('tatica'); }); await p.waitForTimeout(300);
-  ok(await p.locator('#tatGrid .tat-card', { hasText: 'Relatório de serviço' }).count() === 1, 'Área Tática sem o relatório');
+  ok(await p.locator('#tatGrid .tat-card', { hasText: 'Relatório de serviço' }).count() === 0, 'Área Tática sem o relatório (fica nas Fichas)');
 
   // Separador Fichas: cartão «Relatório Carro Patrulha» com a lista, pesquisa e novo relatório
   await p.evaluate(() => abrirAba('fichas')); await p.waitForTimeout(500);

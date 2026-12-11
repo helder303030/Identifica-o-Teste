@@ -59,6 +59,8 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Relatório de serviço só nas Fichas (sai da Área Tática); «boletim» passa a «relatório» nos textos, mantendo o nome oficial do formulário — v320.
+- Nas Definições, só fica aberta uma secção de cada vez — v319.
 - Voltar sem deslizar por engano: bordas de 32 px e o voltar cancela ou desfaz um deslize que tenha acabado de acontecer — v318.
 - Deslize entre separadores mais fluido (move só com transform, troca logo ao largar o dedo) — v317.
 - Voltar segue os separadores por onde passou e só no fim vai ao Início — v316.
