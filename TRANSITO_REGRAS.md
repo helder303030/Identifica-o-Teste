@@ -149,6 +149,14 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 - **Ano probatório** (art.º 122.º, 3 anos): a carta **caduca** com crime rodoviário, uma muito grave ou a segunda grave (art.º 130.º n.º 1 c).
 - **Crime e contraordenação pelo mesmo facto:** pune-se como crime, mas aplica-se a sanção acessória da contraordenação (art.º 134.º).
 
+## 9-A. Carta em regime probatório (art.º 122.º, 81.º e 130.º CE) [Lei]
+
+- **Quem está:** carta nova, nos **3 primeiros anos** (n.º 1). Também quem tem carta T, AM, A1 ou B1 e tira outra categoria (n.º 4).
+- **Quem não está:** carta obtida por troca de título equivalente com mais de 3 anos (n.º 3).
+- **Prolongamento:** se houver processo por crime rodoviário, muito grave ou segunda grave, o regime prolonga-se até à decisão (n.º 2).
+- **Álcool:** a partir de **0,2 g/l** já é contraordenação (art.º 81.º n.º 3). Os escalões da coima descem: 0,2 a 0,5 g/l é grave; 0,5 g/l ou mais é muito grave (n.º 7). Estes limites valem também para socorro, serviço urgente, transporte de crianças, táxi, TVDE, pesados e mercadorias perigosas.
+- **Caducidade:** a carta caduca se o titular for condenado por crime ligado à condução, por uma muito grave ou por uma segunda grave (art.º 130.º n.º 1 c). Para voltar a conduzir, tem de fazer exame especial (n.º 4 a).
+
 ## 10. Por confirmar
 - Fotocópias autenticadas: confirmar o DL 178-A/2005 no Diário da República.
 - Lista completa dos códigos das infrações (tabela da ANSR / SCoT).
