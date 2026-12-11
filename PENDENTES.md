@@ -54,6 +54,8 @@ quando fica feita, passa para "Feito" (com a versão).
 ## Notas importantes
 - **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215, exceto o cabeçalho e o ícone, que desde a v307 são iguais aos do aspeto Novo (`node testes/classico.js`, que compara sem o cabeçalho). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
 - **Fichas novas (ex.: CPCJ)**: cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver, ✏️ Editar e 🗑️ Apagar, e entra em "Como fazer para sair já preenchida".
+- **Voltar e deslizar (v313 a v318):** o voltar do telemóvel segue os separadores por onde passou e só no fim vai ao Início; no Início não faz nada (não sai da app). As bordas do ecrã (**32 px** de cada lado) ficam para o gesto voltar; o deslize entre separadores só começa fora delas. Se voltar a deslizar por engano ao fazer voltar, o primeiro ajuste é alargar as bordas (ex.: 36 ou 40 px), no `ligarDeslizarAbas` do index.html.
+- **Ramo da app de testes: sempre `claude/index-code-changes-k8cjg3`** (ver CLAUDE.md). Se uma sessão disser que o ramo não existe, é o clone incompleto, não o ramo.
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito

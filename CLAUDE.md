@@ -11,6 +11,7 @@
 - Quando o dono fizer uma **pergunta** ou uma **sugestão**: dar opinião e **não alterar o código sem ordem** ("discutimos antes de alterar").
 - **Plano curto antes de pedidos médios ou grandes** (funcionalidade nova, várias mudanças juntas, mexer no aspeto de uma página): apresentar primeiro um plano de 5 a 10 linhas (o que vai mudar, onde fica, o que não muda) e só começar depois do "sim" do dono. Pedidos **pequenos e claros** (um texto, uma cor, um tamanho): fazer logo. Na dúvida sobre o tamanho, perguntar. Se o dono escrever **"faz já"**, saltar o plano.
 - Trabalhar e publicar só no ramo de testes `claude/index-code-changes-k8cjg3` (publica sozinho na app de testes). A app oficial (`main`) só muda quando o dono fizer o merge. **Não criar pull requests** sem ele pedir.
+  - **Este é sempre o ramo da app de testes**, mesmo que a sessão abra noutro ramo (ex.: `ccr-…`): no fim de cada atualização, enviar para `claude/index-code-changes-k8cjg3` (`git push origin HEAD:claude/index-code-changes-k8cjg3`). Se o ramo parecer não existir, é o clone que está incompleto: fazer `git fetch --unshallow origin` (o ramo existe sempre no servidor). Antes de enviar, juntar o que já lá estiver (`git merge origin/claude/index-code-changes-k8cjg3`), sem apagar o trabalho do dono.
 - Em **cada atualização**:
   - aumentar `ATUALIZACAO_APP` (index.html) e `sip-cache-vNN` (sw.js), sempre com o mesmo número;
   - acrescentar uma linha no `GUIA_NOTAS.md` (a seguir à da versão anterior);
