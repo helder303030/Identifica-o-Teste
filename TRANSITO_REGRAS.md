@@ -334,6 +334,90 @@ Fonte: instruções do IMTT, cópia no site dos Açores. Códigos de identifica�
 - Se não paga nem deposita: apreende-se a carta (se a infração é do condutor), o DIV (se é do dono) ou os dois (se é do condutor e dono). Guia de substituição de 6 meses.
 - **Formas de pagamento:** transferência bancária; cheque à ordem do IGCP; numerário (confirmar a aceitação junto da Direção Nacional da PSP ou do Comando-Geral da GNR).
 
+## 9-G. Inspeções (6.ª entrega de ecrãs, 11-12-2026)
+
+Fonte: DL 144/2012, de 11 de julho (texto consolidado, com a Lei 25/2025), e CE art.º 116.º, 161.º e 162.º, tudo confirmado no Diário da República.
+**Nota:** os ecrãs escrevem «Dec-Lei 114/2012 de 11JUL». É **gralha**: o diploma certo é o **DL 144/2012**, de 11 de julho. O conteúdo citado bate com o art.º 3.º deste diploma.
+
+### Quem fica obrigado a inspeção extraordinária [Lei: DL 144/2012 art.º 3.º]
+- **Documentos apreendidos** (n.º 4) ao abrigo do CE art.º 161.º n.º 1:
+  - b) características não conferem;
+  - d) acidente grave;
+  - f) circula sem condições de segurança;
+  - g) a inspeção mostra falta de segurança;
+  - j) poluição.
+- **Veículo apreendido** (n.º 5) ao abrigo do CE art.º 162.º n.º 1 a), b), c), g) e j).
+- **Caso da alínea j) (poluição)** (n.º 6): só obriga se a apreensão foi por violar o art.º 79.º n.º 1 ou o art.º 80.º n.º 2 e n.º 3 do CE.
+- **Veículos militares e de segurança** com matrícula do IMT ficam sujeitos às inspeções (n.º 7).
+- **Veículos de interesse histórico** não fazem inspeções, salvo para atribuição de nova matrícula (n.º 1).
+- **Para que serve a inspeção extraordinária** (art.º 4.º n.º 2): confirmar a segurança depois de alteração de características, acidente ou outras causas. É o caso do quadro, direção, suspensão ou travagem gravemente afetados, sem o veículo poder andar pelos próprios meios.
+- **Validade e prova:**
+  - a aprovação vale **90 dias** (art.º 5.º n.º 5);
+  - prova-se com certificado (art.º 9.º n.º 5);
+  - o certificado entrega-se no IMT para levantar os documentos apreendidos (art.º 9.º n.º 6).
+- **Na periodicidade:** a inspeção extraordinária não muda a periodicidade, salvo se feita nos 3 meses antes da data-limite (art.º 7.º n.º 4).
+
+### Coimas [Lei: DL 144/2012 art.º 14.º n.º 2; CE art.º 116.º n.º 3]
+- **Sem inspeção periódica**, extraordinária ou para nova matrícula:
+  - coima de €250 a €1250;
+  - motociclo, triciclo ou quadriciclo: €120 a €600 (art.º 14.º n.º 2 a).
+- **Falta à inspeção extraordinária determinada pelo CE art.º 116.º:**
+  - mesmos valores (art.º 14.º n.º 2 c);
+  - o CE art.º 116.º n.º 3 dá €250 a €1250.
+- **Sem ficha de inspeção** com o condutor: coima do CE art.º 85.º (art.º 14.º n.º 2 d).
+- **Apreensão do veículo:** se não comparecer à inspeção do art.º 116.º n.º 2 sem justificação, o veículo é apreendido (CE art.º 162.º n.º 1 g).
+
+### Circular sem a inspeção extraordinária, com o DIV apreendido [Orientação, ecrã; artigos confirmados]
+- **Casos 161.º b), f), g) e j):** auto pelo **CE art.º 116.º n.º 2** (pune o n.º 3).
+- **Caso 161.º d) (acidente):** auto pelo **DL 144/2012 art.º 4.º n.º 2** (pune o art.º 14.º n.º 2 a).
+- **Mais, em todos os casos:**
+  - ao condutor, o **CE art.º 161.º n.º 8** (€300 a €1500), porque conduz com o DIV apreendido;
+  - **apreensão do veículo** pelo CE art.º 162.º n.º 1 g).
+  - A confirmar: se a apreensão do veículo cabe também na alínea d), por transitar com o DIV apreendido sem guia.
+
+### Veículo em consequência de acidente [Lei + Orientação]
+- **Quando:** quadro, suspensão, direção ou travagem gravemente afetados e o veículo sem andar pelos próprios meios. Nesse caso apreende-se o DIV (CE art.º 161.º n.º 1 d).
+- **Guia:** passa-se para os percursos das reparações e para a ida à inspeção (CE art.º 161.º n.º 5).
+- **Expediente:** enviar ao **IMT da área do titular** (Orientação, ecrã).
+
+### Periodicidade das inspeções no Continente [Lei: anexo I com a redação da Lei 25/2025]
+A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 3 meses antes (art.º 7.º).
+
+| Veículo | Periodicidade |
+|---|---|
+| Ligeiro de passageiros (M1) | 4 anos, depois de 2 em 2 até aos 8, depois anual |
+| Ligeiro de mercadorias (N1) | 2 anos, depois anual |
+| Restantes ligeiros | 2 anos, depois anual |
+| Táxi, ambulância, transporte escolar, instrução | 1 ano, anual até aos 7, semestral a partir do 8.º |
+| Pesado de passageiros (M2/M3) | 1 ano, anual até aos 7, semestral a partir do 8.º |
+| Pesado de mercadorias (N2/N3) | 1 ano, depois anual |
+| Reboque 750–3500 kg (O2) | 2 anos, depois anual |
+| Reboque > 3500 kg (O3/O4) | 1 ano, depois anual |
+| Bombeiros, circo e feira (> 3500 kg) | 1 ano, depois anual |
+
+- **Motociclos, triciclos e quadriciclos: deixaram de ter inspeção periódica** (Lei 25/2025, em vigor desde 13-03-2025, revogou os pontos 10 a 12 do anexo I).
+  - Os ecrãs ainda os incluem na inspeção extraordinária. **A confirmar** se continuam sujeitos quando o DIV ou o veículo é apreendido. O art.º 3.º n.º 4 e n.º 5 não os exclui, mas o art.º 2.º só abrange os veículos do anexo I.
+  - O art.º 14.º ainda tem a coima própria para motociclos.
+- **TVDE** (1 ano, depois anual, pela Lei 45/2018): **a confirmar**. O anexo I não tem linha própria para TVDE.
+- **Veículos de competição** (anual, segundo o ecrã): **a confirmar**. Não aparecem no anexo I.
+
+### Regiões Autónomas [Orientação, ecrã; a confirmar]
+- **Madeira:** segundo o ecrã, igual ao Continente.
+- **Açores:** segundo o ecrã, M1 e N1 aos 4 anos e depois de 2 em 2; restantes ligeiros também 4/2.
+- Ambos dependem de legislação regional que não foi verificada. Fica **a confirmar**.
+
+### Veículos históricos [Orientação, ecrã; a confirmar]
+- **Isenção:** estão isentos de inspeção periódica (Lei: DL 144/2012 art.º 3.º n.º 1).
+- **Definição no ecrã:** matriculados antes de 1-1-1960 e/ou com mais de 30 anos, certificados por entidade reconhecida (Deliberação 104/2026). **A confirmar** a definição exata e a deliberação.
+
+### Matrícula estrangeira [Orientação, ecrã; a confirmar]
+- **Inspeção feita noutro país da UE:** o documento é reconhecido em Portugal (Lei: DL 144/2012 art.º 9.º n.º 4).
+- **Mais de 185 dias por ano em Portugal** (ecrã): deve fazer a inspeção portuguesa. **A confirmar** a base legal. Os 185 dias costumam vir das regras de residência e de legalização do veículo, não do DL 144/2012.
+
+### Matérias perigosas [Orientação, ecrã; a confirmar]
+- **Base:** DL 41-A/2010, com categorias de risco I, II e III.
+- **A confirmar:** o texto atual e as coimas, antes de entrar na app.
+
 ## 10. Por confirmar
 - **Moedas e cheques:** confirmar o DL 246/2007, art.º 7.º n.º 2, no Diário da República.
 - **Películas:** confirmar o art.º 118.º n.º 10 e o art.º 114.º n.º 5.
@@ -349,3 +433,10 @@ Fonte: instruções do IMTT, cópia no site dos Açores. Códigos de identifica�
 - **Prazo de 30 dias na guia do DIV contrafeito:** confirmar.
 - **SEF → AIMA** nos códigos de documento do ANCO.
 - Lista completa dos códigos das infrações (tabela da ANSR / SCoT). O dono só tem uma versão antiga e não encontrou outra gratuita. O portal da ANSR ainda não foi aberto com sucesso.
+- **«Dec-Lei 114/2012»** nos ecrãs: é gralha de DL 144/2012 (confirmado pelo conteúdo).
+- **Motociclos e inspeção extraordinária** depois da Lei 25/2025 (ver 9-G).
+- **TVDE e veículos de competição:** periodicidade (fora do anexo I).
+- **Açores e Madeira:** periodicidade pela legislação regional.
+- **Veículos históricos:** definição e Deliberação 104/2026.
+- **Matrícula estrangeira, regra dos 185 dias:** base legal.
+- **Matérias perigosas (DL 41-A/2010):** texto atual e coimas.
