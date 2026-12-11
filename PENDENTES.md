@@ -17,7 +17,6 @@ quando fica feita, passa para "Feito" (com a versão).
 
 ## Combinado (por fazer)
 
-- **Ideia futura: mais administradores.** O servidor já aceita várias contas administradoras; falta um botão no Painel para dar/tirar esse papel. Só o dono pode dar ou tirar, e a conta do dono não pode ser despromovida. O outro administrador fica a poder fazer tudo (contas, telemóveis, ligar/desligar a app, chaves dos serviços).
 - **Ideia futura: contas especiais** (sem ser administrador) com separadores/funções extra, marcados pelo administrador no Painel. Se o separador usar dados do servidor, ajustar também as regras do Firebase. Falta decidir que separadores.
 - **Decidido: o mínimo de dados fora do telemóvel.** Cabeçalho, cores e registos ficam só no telemóvel de cada utilizador (separados por conta); não vão para o servidor.
 - **Relatório em curso sem cifra**: como a patrulha em curso, o relatório do turno em curso fica no telemóvel sem cifra (os terminados ficam encriptados com o cofre).
@@ -59,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Mais administradores: botões no Painel; só o dono e uma conta escolhida por ele dão ou tiram o papel; conta do dono protegida — v325 (falta publicar as regras do Firestore).
 - Termos revistos (pontos 1, 2, 3, 7 e 10) sem referências à instituição nem ao exercício de funções; versão dos Termos mantida em 1.3 — v323.
 - Aviso de utilização pessoal sem «instituição» (deveres funcionais, responsabilidade do utilizador) e «(em branco se não houver)» nas deficiências do relatório — v322.
 - Relatório de outro turno com um em curso: «Novo relatório» nas Fichas abre sempre um em branco («Por terminar» até ao Fim do turno), «Em curso» a vermelho na lista, nota «Como fazer» e Ajuda retificadas — v321.

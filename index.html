@@ -9490,6 +9490,7 @@
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Tem cinco separadores: <b>👥 Contas</b> (criar e gerir as contas), <b>💬 Sugestões</b> (pedidos de ajuda, sugestões e problemas enviados pelos utilizadores), <b>⚙️ Aplicação</b> (regras, serviços externos, ligar / desligar a app), <b>📇 Lista tel.</b> (lista telefónica do COMETLIS) e <b>📋 Relatório</b> (modelos do relatório de serviço por comando).' },
         { p: 'Contas: o que posso fazer em cada uma', r: '<b>➕ Nova conta:</b> nome e utilizador; a app cria uma palavra-passe provisória para entregar ao utilizador, que a muda na primeira entrada. Em cada conta: <b>⛔ Bloquear / ✅ Desbloquear</b> (bloqueada, não consegue entrar), <b>📱 Libertar telemóvel</b> (ver abaixo), <b>🔑 Repor palavra-passe</b> (cria uma provisória nova; o utilizador e o telemóvel mantêm-se e, se a app estiver aberta, a sessão dele termina), <b>📵 Telemóvel perdido / roubado</b> (ver abaixo) e <b>🗑️ Remover</b> (a conta deixa de funcionar; os registos que estão no telemóvel dele não são apagados e o mesmo utilizador pode voltar a ser usado numa conta nova). Antes de repor a palavra-passe ou libertar o telemóvel, convém confirmar (por exemplo, por chamada) que é mesmo a pessoa.' },
+        { p: 'Mais administradores', r: 'Em cada conta normal há o botão <b>🛡️ Tornar administrador</b> (com confirmação); nos administradores, <b>Retirar administrador</b>. Pode haver vários administradores, mas <b>só o dono (a conta que criou a app) e mais uma conta escolhida por ele</b> podem dar ou tirar esse papel: o dono usa <b>⭐ Pode dar o papel de administrador</b> num administrador (e <b>Retirar «pode dar o papel»</b> para o tirar). A conta do dono não pode ser retirada. Os outros administradores fazem tudo o resto no Painel.' },
         { p: 'Uma conta, um telemóvel: libertar o telemóvel', r: 'Cada conta fica <b>associada ao primeiro telemóvel onde entra</b>. Se entrar noutro, aparece «Conta associada a outro telemóvel» e fica registada a tentativa. Quando um utilizador troca de telemóvel (ou precisa de entrar noutro), use <b>📱 Libertar telemóvel</b> na conta dele: fica associada ao próximo telemóvel onde entrar. Se depois voltar ao antigo, é preciso libertar outra vez. Libertar <b>não apaga nada</b> em nenhum telemóvel. A regra é «cada conta num só telemóvel», não «cada telemóvel com uma só conta»: várias contas podem usar o mesmo telemóvel. A <b>conta do administrador</b> não fica presa: ao entrar noutro telemóvel passa sozinha a estar associada a esse (não haveria ninguém para a libertar).' },
         { p: 'Várias contas no mesmo telemóvel: os dados de cada uma', r: 'Cada conta tem os seus dados <b>só no telemóvel</b>, guardados à parte das outras contas: registos, áudios, notas, fichas, patrulhas, relatórios e Arquivo (fechados com a palavra-passe dessa conta), e também o cabeçalho e a foto, os Dados profissionais, as cores, o aspeto e as definições. Quando entra outra conta, a app guarda os da anterior e abre os da nova (vazios na primeira vez); quando a primeira volta a entrar, encontra tudo como deixou. Nada disto vai para o servidor e <b>o administrador não vê os dados nem os registos de ninguém</b>. Ficam do telemóvel, iguais para todas as contas, só as regras e listas do administrador (lista telefónica, modelos do relatório). Num telemóvel usado antes desta regra pode aparecer «Registos de outra conta»: o utilizador escolhe <b>Guardar à parte e continuar</b> (o mais seguro) ou <b>Apagar</b> (só se o telemóvel mudou de dono de vez).' },
         { p: 'Telemóvel perdido ou roubado', r: 'Na conta do utilizador, toque em <b>📵 Telemóvel perdido / roubado</b>: a conta fica bloqueada e, assim que esse telemóvel se ligar à internet com a app, <b>todos os dados da app nesse telemóvel são apagados</b> (de todas as contas que lá estiverem) e aparece «Dados apagados». A confirmação chega ao Painel. Mesmo antes disso, os registos estão encriptados e só abrem com a palavra-passe. Se o telemóvel aparecer antes de se ligar, use <b>↩️ Cancelar (o telemóvel apareceu)</b>. Para o utilizador continuar noutro telemóvel: desbloqueie a conta, liberte o telemóvel e ele importa o seu backup.' },
@@ -31552,7 +31553,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 324;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 325;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32290,6 +32291,7 @@
         utilizador: p.utilizador || utilizadorDeEmail(user.email),
         nome: p.nome || '',
         admin: p.admin === true,
+        promotor: p.admin === true && p.promotor === true,
         verificadoEm: Date.now(),
         diasOffline: Number(cfgRemota.diasOffline) || DIAS_OFFLINE_PADRAO,
         trocarPasse: p.trocarPasse === true,
@@ -35237,6 +35239,9 @@
           .sort((a, b) => (b.admin ? 1 : 0) - (a.admin ? 1 : 0) || String(a.nome).localeCompare(String(b.nome), 'pt'));
         const tentativas = qt.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => ((b.quando && b.quando.toMillis()) || 0) - ((a.quando && a.quando.toMillis()) || 0));
+        const euDono = cfgContas.adminUid === acessoAtual.uid;
+        const euPromotor = euDono || acessoAtual.promotor === true;
+        const temPromotor = contas.some(x => x.promotor === true && x.admin === true);
         const ativas = contas.filter(c => c.ativo && c.dispositivo).length;
         const pendentes = contas.filter(c => c.ativo && !c.dispositivo).length;
         const bloqueadas = contas.filter(c => !c.ativo).length;
@@ -35282,7 +35287,7 @@
         html += contas.map(c => {
           const eu = c.id === acessoAtual.uid;
           const estado = !c.ativo ? '<span class="admin-estado bloq">Bloqueada</span>'
-            : c.admin ? '<span class="admin-estado adm">Administrador</span>'
+            : c.admin ? `<span class="admin-estado adm">Administrador${c.id === cfgContas.adminUid ? ' (dono)' : c.promotor ? ' ⭐' : ''}</span>`
             : c.dispositivo ? '<span class="admin-estado ok">Ativa</span>'
             : '<span class="admin-estado pendente">Por ativar</span>';
           return `<div class="admin-item admin-conta" data-procura="${escaparHtml(normalizarProcura((c.nome || '') + ' ' + (c.utilizador || '')))}">
@@ -35306,6 +35311,10 @@
                 : `<button type="button" class="btn btn-success" onclick="alterarConta('${c.id}', {ativo:true}, 'Conta desbloqueada.')">✅ Desbloquear</button>`}
               ${c.dispositivo ? `<button type="button" class="btn btn-accent" onclick="pedirLibertar('${c.id}')">📱 Libertar telemóvel</button>` : ''}
               ${c.admin ? '' : `<button type="button" class="btn btn-primary" onclick="pedirReporPasse('${c.id}')">🔑 Repor palavra-passe</button>`}
+              ${euPromotor && c.ativo && !c.admin ? `<button type="button" class="btn btn-accent" onclick="pedirPromover('${c.id}')">🛡️ Tornar administrador</button>` : ''}
+              ${c.admin && c.id !== cfgContas.adminUid && (euDono || (euPromotor && !c.promotor)) ? `<button type="button" class="btn btn-neutral" onclick="pedirDespromover('${c.id}')">Retirar administrador</button>` : ''}
+              ${euDono && c.admin && c.id !== cfgContas.adminUid && !c.promotor && !temPromotor ? `<button type="button" class="btn btn-accent" onclick="pedirPromotor('${c.id}')">⭐ Pode dar o papel de administrador</button>` : ''}
+              ${euDono && c.admin && c.promotor ? `<button type="button" class="btn btn-neutral" onclick="pedirTirarPromotor('${c.id}')">Retirar «pode dar o papel»</button>` : ''}
               ${c.dispositivo && !perdidosContas[c.dispositivo] ? `<button type="button" class="btn btn-danger" onclick="pedirPerdido('${c.id}')">📵 Telemóvel perdido / roubado</button>` : ''}
               <button type="button" class="btn btn-danger" onclick="pedirRemoverConta('${c.id}')">🗑️ Remover</button>
             </div>`}
@@ -35668,6 +35677,26 @@
         mostrarToast(msg);
         renderAdminContas();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível alterar.'); }
+    }
+    function pedirPromover(id) {
+      abrirModalConfirmar('Tornar administrador',
+        `A conta de ${nomeConta(id)} passa a administrador: pode criar e bloquear contas, libertar telemóveis, ligar e desligar a aplicação e ver as chaves dos serviços. Só avance se confiar totalmente nesta pessoa.`,
+        'Tornar administrador', () => alterarConta(id, { admin: true }, 'Conta promovida a administrador.'));
+    }
+    function pedirDespromover(id) {
+      abrirModalConfirmar('Retirar administrador',
+        `A conta de ${nomeConta(id)} deixa de ser administrador e volta a ser uma conta normal.`,
+        'Retirar', () => alterarConta(id, { admin: false, promotor: false }, 'Já não é administrador.'));
+    }
+    function pedirPromotor(id) {
+      abrirModalConfirmar('Pode dar o papel de administrador',
+        `Só você e uma outra conta podem tornar outras pessoas administradoras. A conta de ${nomeConta(id)} passa a poder fazê-lo também.`,
+        'Confirmar', () => alterarConta(id, { promotor: true }, 'Esta conta já pode dar o papel de administrador.'));
+    }
+    function pedirTirarPromotor(id) {
+      abrirModalConfirmar('Retirar «pode dar o papel»',
+        `A conta de ${nomeConta(id)} continua administrador, mas deixa de poder tornar outras pessoas administradoras.`,
+        'Retirar', () => alterarConta(id, { promotor: false }, 'Já não pode dar o papel de administrador.'));
     }
     function pedirLibertar(id) {
       abrirModalConfirmar('Libertar telemóvel',
