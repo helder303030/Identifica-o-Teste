@@ -295,3 +295,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Atalho do Painel a dourado (v331):** a linha «Painel de Administração» nas Definições (aspeto Novo) tem contorno e sombra dourados, como o cabeçalho.
 - **Painel de Administração em dourado (v332):** o atalho nas Definições passa para cima de «A minha conta», com o fundo todo dourado e reflexos; o botão «🛡️ Painel de Administração» dentro de «A minha conta» leva o mesmo dourado (só aspeto Novo).
 - **Casinha do Início dourada (v333):** o ícone de Início da barra de baixo tem fundo dourado (só aspeto Novo). O menu ☰ e o botão Novo registo ficam como estavam.
+- **Anel dourado nos atalhos do Início (v334):** linha dourada fina à volta de cada ícone da fila (Fichas, Apontar, Fotos, Receber, Contactos, Tática). Tamanho e espaço iguais (só aspeto Novo).

@@ -58,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Linha dourada fina à volta de cada atalho do Início (tamanho e espaço iguais) — v334.
 - Casinha do Início na barra de baixo dourada (aspeto Novo) — v333. Menu ☰ e moldura do Novo registo: ficaram como estavam.
 - Painel de Administração em dourado (atalho nas Definições, acima de «A minha conta», e botão em «A minha conta») — v332.
 - Atalho «Painel de Administração» com contorno e sombra dourados — v331.
