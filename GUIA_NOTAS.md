@@ -297,3 +297,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **Casinha do Início dourada (v333):** o ícone de Início da barra de baixo tem fundo dourado (só aspeto Novo). O menu ☰ e o botão Novo registo ficam como estavam.
 - **Anel dourado nos atalhos do Início (v334):** linha dourada fina à volta de cada ícone da fila (Fichas, Apontar, Fotos, Receber, Contactos, Tática). Tamanho e espaço iguais (só aspeto Novo).
 - **Dourado no relatório e risca dos atalhos (v335):** «Completar relatório» em dourado quando está ativo (aspeto Novo; «Terminar ocorrência» continua a vermelho). Os atalhos do Início ficam só com a risca dourada fina, sem margem amarela.
+- **Ajuste do dourado (v336):** só a metade de cima de «Completar relatório» fica dourada quando está ativo; «Nova ocorrência» continua azul. Os atalhos do Início têm a risca dourada fina com brilho.
