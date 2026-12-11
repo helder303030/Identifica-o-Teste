@@ -33,7 +33,6 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
-- **Botão voltar — reforço (só se for preciso):** se, depois da v313, a app ainda sair sem querer, repor a «barreira» do histórico a cada toque no ecrã (o Chrome ignora entradas criadas sem toque).
 
 ## Ideias para discutir
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
@@ -58,6 +57,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Botão voltar: reforço para o Chrome não sair da app no Início (avança para a entrada que já existe em vez de criar nova) — v314.
 - Botão voltar do telemóvel já não sai da app: desfaz o que está por cima, páginas principais levam ao Início, no Início não faz nada — v313.
 - Ajuda e guia do administrador em dia: cores e cabeçalho por conta, onde ficam os dados, libertar telemóvel, separadores do Painel, telemóvel perdido, sugestões e boletim — v312.
 - Teste do relatório (`testes/relatorio.js`) deixou de depender da hora real: confirma que a app recusa horas sobrepostas e testa o resto a uma hora livre (só o teste; a app não mudou) — depois da v311.

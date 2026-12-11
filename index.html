@@ -11131,14 +11131,24 @@
     const NAV_PAGINAS_PRINCIPAIS = ['registo', 'profissionais', 'fichas', 'notas', 'historico'];
     (function ligarVoltarTelemovel() {
       if (!window.history || !history.pushState) return;
+      // Entradas do histórico: [raiz, app]. O voltar do telemóvel recua para a «raiz»; a app trata o voltar e avança outra vez para «app»
+      // (em vez de criar uma entrada nova, que o Chrome ignora quando não houve toque no ecrã).
       const guarda = () => { try { history.pushState({ sip: 'app' }, ''); } catch (_) {} };
       try { history.replaceState({ sip: 'raiz' }, ''); } catch (_) {}
       guarda();
+      let ignorar = false;
       window.addEventListener('popstate', () => {
-        let tratou = false;
-        try { tratou = navRecuar(); } catch (e) { console.warn('Voltar', e); tratou = true; }
-        // No ecrã inicial o voltar não faz nada (não sai da app): para sair, deixa-se a app em segundo plano
-        guarda();
+        if (ignorar) { ignorar = false; return; }
+        try { navRecuar(); } catch (e) { console.warn('Voltar', e); }
+        // No ecrã inicial não faz nada (não sai da app): para sair, deixa-se a app em segundo plano
+        if (!(history.state && history.state.sip === 'app')) {
+          ignorar = true;
+          try { history.forward(); } catch (_) { ignorar = false; }
+          setTimeout(() => {
+            ignorar = false;
+            if (!(history.state && history.state.sip === 'app')) guarda();   // se não houve entrada à frente, cria-a
+          }, 400);
+        }
       });
     })();
     function abrirAbaComMemoria(aba) {
@@ -31521,7 +31531,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 313;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 314;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
