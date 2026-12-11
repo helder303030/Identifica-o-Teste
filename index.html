@@ -203,6 +203,8 @@
     html.aspeto-novo .ini-novo { background: linear-gradient(135deg, var(--tm2), var(--tm3)); box-shadow: 0 8px 20px color-mix(in srgb, var(--tm2) 35%, transparent); }
     html.aspeto-novo .ini-rel-q:not(.em) { background: linear-gradient(135deg, var(--tm2), var(--tm3)); box-shadow: 0 8px 20px color-mix(in srgb, var(--tm2) 35%, transparent); } /* v339: Relatório de serviço com a cor da app */
     html.aspeto-novo .ini-rel-oc:not(.fim) { background: linear-gradient(135deg, var(--tm2), var(--tm3)); } /* v340: metade de baixo com a cor da app */
+    /* v341: um só degradê espalhado pela saudação, Relatório de serviço e Novo registo (posição calculada em degradePartilhado) */
+    html.aspeto-novo .dg { background: linear-gradient(135deg, var(--tm1), var(--tm2) 55%, var(--tm3)) var(--dg-x, 0px) var(--dg-y, 0px) / var(--dg-w, 100%) var(--dg-h, 100%) no-repeat !important; }
     html.aspeto-novo .ini-sec button { color: var(--tm-acc); }
     html.aspeto-novo #btnTabInicio { --cor: var(--tm-acc); --clara: var(--tm-clara); }
     html.aspeto-novo.fundo-pers { --bg: var(--fundo-app); }
@@ -359,6 +361,9 @@
     .cor-prev { border: 1px solid #e2e8f0; border-radius: 18px; padding: 10px; background: #f1f5f9; margin: 4px 0 12px; }
     .cor-prev .ini-hero { margin: 0 0 8px; padding: 12px; }
     .cor-prev .ini-novo { padding: 12px; font-size: 1rem; margin: 0 0 8px; }
+    .cor-prev .ini-novo-lin { margin: 0 0 8px; } .cor-prev .ini-novo-lin .ini-novo { padding: 12px 8px; margin: 0; } .cor-prev .ini-rel-q { font-size: 0.72rem; padding: 6px 4px; } .cor-prev .ini-rel-q .ic { font-size: 1.1rem; }
+    .cor-prev .ini-ics { margin: 0 0 8px; } .cor-prev .ini-ics button { font-size: 0.58rem; gap: 4px; padding: 2px 0; cursor: default; } .cor-prev .ini-ics .qd { width: 38px; height: 38px; border-radius: 12px; font-size: 1.15rem; } .cor-prev .ini-ics .qd img { width: 32px; height: 32px; }
+    .cor-prev .cp-nav .on.ouro i { width: 30px; height: 14px; background: linear-gradient(135deg, #8a6420 0%, #f7e3a1 18%, #c9973a 34%, #fff4c8 50%, #b8862e 66%, #f1d58a 82%, #7d5a1c 100%); box-shadow: 0 2px 6px rgba(201,151,58,0.55); }
     .cor-prev .cp-nav { display: flex; justify-content: space-around; background: #fff; border-radius: 12px; padding: 6px; font-size: 0.7rem; color: #64748b; font-weight: 600; }
     .cor-prev .cp-nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .cor-prev .cp-nav i { display: block; width: 34px; height: 8px; border-radius: 999px; background: #e2e8f0; }
@@ -4848,7 +4853,7 @@
         <select id="selAbrirEm" onchange="alterarAbrirEm(this.value)" style="width:auto; max-width:45%;"><option value="inicio">Início</option><option value="registo">Registo</option></select>
       </div>
       <div class="interruptor so-novo" id="linhaCorApp" style="margin:12px 0 0;">
-        <span><strong>🎨 Cor da app</strong><br><small style="color:#475569;">Cor da caixa do turno, do botão Novo registo e do separador Início. As cores ficam guardadas neste telemóvel.</small></span>
+        <span><strong>🎨 Cor da app</strong><br><small style="color:#475569;">Cor da caixa do turno, dos botões Relatório de serviço e Novo registo e do separador Início. As cores ficam guardadas neste telemóvel.</small></span>
         <button type="button" class="btn btn-neutral" id="btnCorApp" onclick="abrirCorApp()" style="width:auto; max-width:45%; padding:8px 12px; display:flex; align-items:center; gap:8px;"><span id="corAppBola" class="cor-bola" style="width:22px; height:22px; border-width:2px;"></span><span id="corAppNome">Azul</span></button>
       </div>
       <div class="interruptor so-novo" id="linhaCorTopo" style="margin:12px 0 0;">
@@ -31593,7 +31598,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 340;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 341;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -33765,7 +33770,7 @@
       { id: 'pedra', n: 'Pedra', h: 30, s: 10 }, { id: 'cinza', n: 'Cinzento', h: 215, s: 18 }, { id: 'ardosia', n: 'Ardósia', h: 215, s: 30 }, { id: 'grafite', n: 'Grafite', h: 220, s: 8 }
     ];
     const COR_ALVOS = {
-      app: { tit: '🎨 Cor da app', ch: 'sip_cor_app', txt: 'Cor da caixa do turno, do botão Novo registo e do separador Início.' },
+      app: { tit: '🎨 Cor da app', ch: 'sip_cor_app', txt: 'Cor da caixa do turno, dos botões Relatório de serviço e Novo registo e do separador Início.' },
       topo: { tit: '🖌️ Cor do cabeçalho', ch: 'sip_cor_topo', orig: 'linear-gradient(160deg, #040d22, #0e2658 40%, #0a1f4a 65%, #030a1c)', lMax: 92, lMin: 6, vDef: 78, txt: 'Cor da caixa de cima, onde está o nome da aplicação (SIP).' },
       fundo: { tit: '🖼️ Cor de fundo', ch: 'sip_cor_fundo', orig: '#f1f5f9', lMax: 98, lMin: 10, vDef: 7, txt: 'Cor de fundo de todas as páginas e separadores.' }
     };
@@ -33835,10 +33840,31 @@
           <div class="ini-hero"><div class="h-ola">${saud}</div><div class="h-data">${escaparHtml(dataBonita(new Date()))}</div>
             <div class="h-est"><span class="bola"></span>EM SERVIÇO</div><div class="h-turno">Turno 16:00 – 00:00<small>Faltam 3h 42min (exemplo)</small></div><div class="h-barra"><i style="width:55%"></i></div>
             <div class="h-stats"><div><b>4</b><small>no turno</small></div><div><b>2</b><small>ocorrências</small></div><div><b>0</b><small>por tratar</small></div></div></div>
-          <div class="ini-novo"><svg><use href="#ic-mais-sinal"/></svg><span>Novo registo</span></div>
+          <div class="ini-novo-lin"><div class="ini-rel-q"><span class="ic">📋</span><span>Relatório<small>de serviço</small></span></div><div class="ini-novo"><svg><use href="#ic-mais-sinal"/></svg><span>Novo registo</span></div></div>
+          <div class="ini-ics">${[['📋', '#ccfbf1', 'Fichas'], ['📝', '#fef3c7', 'Apontar'], ['📷', '#dcfce7', 'Fotos'], ['📥', '#e0e7ff', 'Receber'], ['📞', '#fce7f3', 'Contactos'], ['<img src="icone-tatica.png" alt="">', '#e2e8f0', 'Tática']].map(([ic, f, t]) => `<button type="button" tabindex="-1"><span class="qd" style="background:${f}">${ic}</span>${t}</button>`).join('')}</div>
           <div class="cp-card"><i></i><i></i><i style="width:60%"></i></div>
-          <div class="cp-nav"><span class="on"><i></i>Início</span><span><i></i>Registo</span><span><i></i>Fichas</span><span><i></i>Histórico</span><span><i></i>Mais</span></div>
+          <div class="cp-nav"><span class="on ouro"><i></i>Início</span><span><i></i>Registo</span><span><i></i>Fichas</span><span><i></i>Histórico</span><span><i></i>Mais</span></div>
         </div>`;
+      degradePartilhado(box);
+    }
+    // v341: a saudação, o «Relatório de serviço» e o «Novo registo» partilham um só degradê (como uma pintura vista por 3 janelas)
+    const degradeVistos = new WeakSet();
+    function degradePartilhado(raiz) {
+      if (!raiz) return;
+      const pintar = () => {
+        const hero = raiz.querySelector('.ini-hero'), lin = raiz.querySelector('.ini-novo-lin');
+        if (!hero || !lin) return;
+        const r = [hero.getBoundingClientRect(), lin.getBoundingClientRect()];
+        if (!r[0].width || !r[1].width) return;
+        const L = Math.min(r[0].left, r[1].left), T = Math.min(r[0].top, r[1].top), W = Math.max(r[0].right, r[1].right) - L, H = Math.max(r[0].bottom, r[1].bottom) - T;
+        raiz.querySelectorAll('.ini-hero, .ini-rel-q:not(.em), .ini-rel-oc:not(.fim), .ini-novo-lin .ini-novo').forEach(e => {
+          const q = e.getBoundingClientRect(); e.classList.add('dg');
+          e.style.setProperty('--dg-x', (L - q.left) + 'px'); e.style.setProperty('--dg-y', (T - q.top) + 'px');
+          e.style.setProperty('--dg-w', W + 'px'); e.style.setProperty('--dg-h', H + 'px');
+        });
+      };
+      pintar();
+      if (!degradeVistos.has(raiz) && typeof ResizeObserver === 'function') { degradeVistos.add(raiz); new ResizeObserver(() => pintar()).observe(raiz); }
     }
     function corPassar(d) { const n = corLista().length; corEscolher(((corIdx + d) % n + n) % n); }
     let corToqueX = null, corToqueY = null;
@@ -34447,7 +34473,7 @@
       }
       const atl = (ic, fundo, txt, acao) => `<button type="button" onclick="${acao}"><span class="qd" style="background:${fundo}">${ic}</span>${txt}</button>`;
       html += `<div class="ini-ics">${atl('📋', '#ccfbf1', 'Fichas', "abrirAbaComMemoria('fichas')")}${atl('📝', '#fef3c7', 'Apontar', 'novaNota()')}${atl('📷', '#dcfce7', 'Fotos', 'novaFolha()')}${atl('📥', '#e0e7ff', 'Receber', 'abrirReceberColega()')}${atl('📞', '#fce7f3', 'Contactos', 'abrirContactos()')}<button type="button" onclick="abrirAbaComMemoria('tatica')" aria-label="Área Tática"><span class="qd" style="background:#e2e8f0"><img src="icone-tatica.png" alt=""></span>Tática</button></div>`;
-      if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por completar e os últimos registos.</div>'; try { patRenderInicio(); } catch (_) {} return; }
+      if (fechado) { box.innerHTML = html + '<div class="ini-vazio">Abra os registos para ver o que está por completar e os últimos registos.</div>'; try { patRenderInicio(); } catch (_) {} try { degradePartilhado(box); } catch (_) {} return; }
       // Últimos registos (2)
       const ult = (registos || []).filter(x => x && x.tipoRegisto !== 'profissional').slice().sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 2);
       html += `<div class="ini-sec"><span>Últimos registos</span>${ult.length ? `<button type="button" onclick="abrirAbaComMemoria('historico')">Ver todos ›</button>` : ''}</div>`
@@ -34455,6 +34481,7 @@
           : '<div class="ini-lista"><div class="ini-vazio">Ainda não há registos. Toque em "Novo registo" para começar.</div></div>');
       box.innerHTML = html;
       try { patRenderInicio(); } catch (_) {}
+      try { degradePartilhado(box); } catch (_) {}
     }
     // A caixa do turno vai-se atualizando (de minuto a minuto) com a página Início aberta
     setInterval(() => { try { if (!document.hidden && abaAtual() === 'inicio' && !document.querySelector('.modal-bg.open')) renderizarInicio(); } catch (_) {} }, 60000);
