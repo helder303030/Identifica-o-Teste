@@ -55,7 +55,7 @@ fs.writeFileSync(F1, FICH1); fs.writeFileSync(F2, FICH2);
     const p = await (await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' })).newPage();
     p.on('pageerror', e => falhas.push(tag + ' pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') falhas.push(tag + ' console: ' + m.text().slice(0, 150)); });
     await sessao(p);
-    await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
     await p.evaluate(async () => {
       await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); fecharAvisoCentral();

@@ -3,7 +3,7 @@ const NOVO = process.argv[2] === 'novo';
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['Pixel 5'], viewport:{width:393,height:820}, serviceWorkers:'block', acceptDownloads: true }); const p = await ctx.newPage();
  const erros=[]; p.on('pageerror', e => erros.push('PAGE: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/TUNNEL/.test(m.text())) erros.push('console: ' + m.text().slice(0,160)); });
  await require('./sessao.js')(p);
- await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_dp_ini_adiar', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto','novo'); }, NOVO);
+ await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_dp_ini_adiar', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto','novo'); }, NOVO);
  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
  const ids = await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); fecharAvisoCentral();
   window.dorme = ms => new Promise(r => setTimeout(r, ms));

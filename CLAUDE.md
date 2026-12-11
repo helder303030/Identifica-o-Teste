@@ -31,7 +31,7 @@
 - Nunca pedir chaves ou palavras-passe no chat e nunca as escrever no código.
 - Prints, exemplos e testes sempre com **dados inventados**.
 - Não mexer nos fluxos do SICAE / Racius.
-- Mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`.
+- Mudanças nos Termos: **não se sobe `TERMOS_VERSAO` sozinho.** Quando houver alteração aos Termos, lembrar o dono e perguntar se quer subir a versão. A versão só sobe quando o dono disser (ele decide, porque subir faz todos voltarem a aceitar). Enquanto não houver utilizadores, a versão pode ser reposta (atualmente 1.0).
 
 ## Outros
 - Não gastar dinheiro: usar só serviços gratuitos.

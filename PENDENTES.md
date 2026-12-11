@@ -28,7 +28,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
 - **Notas longas que abrem e fecham** (expandir / recolher).
 - **Ícones de linha no aspeto Novo** (em vez de emojis, onde fizer sentido).
-- **Termos: textos revistos e aplicados na v323** (pontos 1 a 10 acertados). Ainda por rever: pontos 11 e 12 e o Guia de utilização. `TERMOS_VERSAO` não foi subida (sem utilizadores); quando houver utilizadores, subir sempre que os Termos mudarem.
+- **Termos: textos revistos e aplicados na v323** (pontos 1 a 10 acertados). Ainda por rever: pontos 11 e 12 e o Guia de utilização. `TERMOS_VERSAO` está em 1.0 (sem utilizadores); só sobe quando o dono disser (ver CLAUDE.md).
 - **App Check (Firebase) — adiado (decidido com o dono):** o reCAPTCHA clássico foi descontinuado pelo Google e o App Check passaria a usar o Fraud Defense (até 10 000 avaliações/mês grátis; acima disso, custo se houver faturação, plano Blaze). Ficou para quando houver muitos utilizadores e se justificar o custo. Ao retomar: mudar o fornecedor para o Fraud Defense, registar a app no Firebase, observar e só depois «Impor».
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).

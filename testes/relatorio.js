@@ -17,7 +17,7 @@ const SAIDA = path.join(__dirname, 'saida');
   await require('./sessao.js')(p);
   await p.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ address: { road: 'Rua Inventada', house_number: '12', suburb: 'Bairro Teste', city: 'Lisboa' } }) }));
   await p.addInitScript(() => {
-    localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_aspeto', 'novo');
+    localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_aspeto', 'novo');
     localStorage.setItem('sip_dp_ini_adiar', String(Date.now()));
   });
   await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);

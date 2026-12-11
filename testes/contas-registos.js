@@ -95,7 +95,7 @@ const gravar = (p, r) => p.evaluate(async r => { registos.unshift(r); await pers
   console.log('— 5) Sem dono definido: manda o cofre');
   { const { p, ctx, chaves, entrar } = await telemovel(b, 'ana');
     await p.evaluate(async () => { await criarCofre('AnaPasse1'); }); await gravar(p, reg(6, 'ANA DONA'));
-    await p.evaluate(() => { localStorage.removeItem('sip_perfil_dono'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3', utilizador: 'xavier' })); });
+    await p.evaluate(() => { localStorage.removeItem('sip_perfil_dono'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0', utilizador: 'xavier' })); });
     await entrar('bruno');
     const k = await chaves();
     ver(k.includes('perfil|ana|idb|registos') && !k.some(x => x.startsWith('perfil|xavier')), 'os dados ficaram na gaveta da dona do cofre (ana)');
