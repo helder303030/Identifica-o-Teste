@@ -10912,6 +10912,8 @@
         g = null;
         if (aAnimar || e.touches.length !== 1 || algoAberto() || zonaProibida(e.target)) return;
         const t = e.touches[0];
+        // Beira do ecrã reservada ao gesto «voltar» do telemóvel: aqui não se muda de separador
+        if (t.clientX < 25 || t.clientX > window.innerWidth - 25) return;
         g = { x: t.clientX, y: t.clientY, t: Date.now(), modo: null, dx: 0, amostras: [], painel: document.getElementById(nomePainel(abaAtual())) };
       }, { passive: true });
       document.addEventListener('touchmove', (e) => {
@@ -31531,7 +31533,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 314;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 315;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
