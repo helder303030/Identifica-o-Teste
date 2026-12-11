@@ -31567,7 +31567,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 328;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 329;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -35239,8 +35239,21 @@
       el('adminCorpo').innerHTML = `<div class="admin-vazio">${erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível carregar. ' + escaparHtml((e && e.message) || '')}</div>`;
     }
 
+    // Posição de deslocamento do painel (a área que rola)
+    function areaRolagem(elemento) {
+      let e = elemento && elemento.parentElement;
+      while (e) {
+        const st = getComputedStyle(e);
+        if (/(auto|scroll)/.test(st.overflowY) && e.scrollHeight > e.clientHeight) return e;
+        e = e.parentElement;
+      }
+      return null;
+    }
     async function renderAdminContas() {
-      adminCarregar();
+      // Ao mudar só um botão de uma conta, a lista antiga fica no ecrã e a posição mantém-se
+      const area = areaRolagem(el('adminCorpo'));
+      const posicao = area ? area.scrollTop : 0;
+      if (!el('adminCorpo').querySelector('.admin-conta')) adminCarregar();
       try {
         const [qu, qt, qTrad, qCfg] = await Promise.all([
           comLimite(fbDb.collection('utilizadores').get(), 15000),
@@ -35365,6 +35378,7 @@
         html += '<div class="admin-vazio" id="adminSemResultados" style="display:none;">Nenhuma conta encontrada.</div>';
         el('adminCorpo').innerHTML = html;
         if (pesquisaContas) filtrarContas(pesquisaContas);
+        if (area) area.scrollTop = posicao;
         el('adminCorpo').dataset.contas = JSON.stringify(contas.map(c => ({ id: c.id, nome: c.nome, utilizador: c.utilizador })));
       } catch (e) {
         adminErro(e);
@@ -35748,11 +35762,16 @@
       }
       return `<div class="so-novo">
         <div class="gerir-linha">
-          ${podeEditar ? `<button type="button" class="btn btn-primary" onclick="menuContaId=null; editarContaId='${c.id}'; renderAdminContas();">✏️ Editar</button>` : ''}
+          ${podeEditar ? `<button type="button" class="btn btn-primary" onclick="menuContaId=null; editarContaId='${c.id}'; renderAdminContas().then(mostrarFormEdicao);">✏️ Editar</button>` : ''}
           <button type="button" class="btn btn-neutral" onclick="menuContaId=${aberto ? 'null' : `'${c.id}'`}; renderAdminContas();">⚙️ Gerir conta ${aberto ? '▴' : '▾'}</button>
         </div>
         ${aberto ? `<div class="conta-menu">${acoes}<div class="conta-sep">REGRAS DESTA CONTA</div>${regras}${cuidado ? `<div class="conta-sep perigo">CUIDADO</div>${cuidado}` : ''}</div>` : ''}
       </div>`;
+    }
+    // Ao abrir «Editar», mostra o formulário (sem o perder de vista)
+    function mostrarFormEdicao() {
+      const campo = document.getElementById('ecNome');
+      if (campo) campo.closest('.admin-item').scrollIntoView({ block: 'center' });
     }
     function pedirPromover(id) {
       abrirModalConfirmar('Tornar administrador',

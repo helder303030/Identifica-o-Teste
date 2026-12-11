@@ -58,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Painel: ao tocar em «Gerir conta» / «Editar» a página deixa de subir ao topo — v329.
 - Contas no Painel arrumadas no aspeto Novo («Editar» e «Gerir conta» com a lista) e mensagem para enviar a alteração de nome / utilizador à pessoa — v328.
 - Editar nome e utilizador de uma conta no Painel (o utilizador antigo deixa de servir mas fica livre para voltar) — v327.
 - Só o dono e o administrador ⭐ entram em vários telemóveis; os outros administradores ficam presos a um, como as contas normais — v326.
