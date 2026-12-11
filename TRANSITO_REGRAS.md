@@ -20,6 +20,7 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 
 - Se o titular provar uso abusivo do veículo, o responsável passa a ser o condutor (n.º 4).
 - Quem empresta o veículo a pessoa sem carta, alcoolizada ou drogada também responde (n.º 7 e).
+- **Aluguer sem condutor (rent-a-car)** [Orientação, ecrã de documentos]: se o locador não entregar ao locatário a cópia do contrato, os documentos do veículo, o seguro e a ficha de inspeção, a responsabilidade pelas infrações por não exibição desses documentos passa para o locador.
 
 ## 2. Pagar ou depositar no ato (art.º 172.º e 173.º CE)
 
@@ -92,11 +93,24 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - se não apresentar em 5 dias: coima de €60 a €300, pune o **n.º 8**.
 - **Documentos digitais e apreensão:** regista-se a apreensão e o condutor entrega os físicos em **5 dias** (n.º 6 b). Se não entregar, pune o n.º 8.
 - **Documentos físicos que não traz** [Orientação, Circular 174/DTSR/2021]: auto **logo**, por falta de portabilidade (n.os 1 a 3 + n.º 7). O aviso de apresentação só se passa nos dois casos digitais acima.
+- **Aviso de apresentação, passo a passo** [Lei, art.º 85.º n.os 5, 6 b) e 8; ecrã do aviso]:
+  - o aviso serve só para duas situações: (1) verificar depois os documentos do id.gov ou o seguro na ASF, quando não foi possível no local; (2) entregar por apreensão os documentos registados por meios eletrónicos;
+  - documentos a apresentar: título de condução, cartão de cidadão, certificado de matrícula e certificado de seguro (carta verde);
+  - prazo: **5 dias**, à autoridade indicada no aviso, ou por e-mail com o documento retirado da aplicação;
+  - se entregar **no prazo**: não há infração (n.º 5);
+  - se **não** entregar: auto de notícia, coima de **€60 a €300** (n.º 8). O ecrã fala só em €60, que é o mínimo do auto; a lei tem o intervalo completo;
+  - se entregar **fora do prazo** e o condutor não tiver pago nem depositado: mantém-se a apreensão, passa-se guia de substituição de 6 meses (art.º 173.º n.º 6) e faz-se auto de €60 (art.º 173.º n.º 5 c/ art.º 85.º n.º 6 b) e n.º 8) [Lei + ecrã];
+  - no aviso emitido por apreensão, escreve-se: «Para garantia de cumprimento do auto n.º xxxx» [ecrã; art.º 85.º n.º 6 b)];
+  - **condutor que não traz os documentos e não se consegue verificar** (título, ID, matrícula ou seguro): auto de notícia de **€60** (n.º 7) e aviso de 5 dias, como acima [ecrã].
+- **Carta revogada** [A confirmar]: o ecrã diz que quem anda com uma carta revogada se considera **sem título de condução** (art.º 2.º n.º 3 do DL 138/2012). Não confirmei este diploma.
 - **Depois se descobre que o seguro ou a inspeção não existem** [Orientação]: levanta-se um novo auto pela inexistência (art.º 150.º ou DL 144/2012) e comunica-se ao primeiro processo. A ANSR arquiva o auto por falta do documento.
 - **Seguro** [Orientação, Circular 2/DO/2022]: confirma-se **no portal da ASF**. A SEGURNET é só indicativa e **não serve** para autuar nem apreender.
-- **Fotocópias autenticadas** [Orientação, Parecer 544/GAJ/2018 e OP 2282/2006; DUA: DL 178-A/2005 art.º 7.º — *a confirmar*]:
-  - **não** substituem a carta, o cartão de cidadão nem o DUA (o DUA só em aluguer sem condutor);
-  - podem substituir os outros documentos.
+- **Fotocópias autenticadas** [Orientação, ecrã «Fotocópias de documentos» e «Documentos que o condutor deve ser portador»]:
+  - **Veículo comum — não podem ser fotocópia:** título de condução, documento de identificação, certificado de matrícula e ficha de inspeção.
+  - **Veículo comum — podem ser fotocópia autenticada:** livrete e título de registo de propriedade (Acórdão do STJ 4/96, de 20-04). Certificado de seguro: pode ser cópia, mas uma cópia em folha branca não permite confirmar a originalidade.
+  - **Aluguer sem condutor:** o DIV pode ser cópia autenticada pela ARAC, com holograma da INCM; a ficha de inspeção também pode ser cópia.
+  - **A confirmar:** o ecrã marca a ficha de inspeção com asterisco («pode ser cópia»), mas na lista do veículo comum a ficha não pode ser fotocópia. Os dois ecrãs não batem certo; ver ponto 10.
+  - Antes, o guia dizia que o DUA não podia ser fotocópia. Isso estava errado para o livrete e o título de registo.
 
 ## 6. Apreensões (art.º 161.º e 162.º CE) [Lei]
 
@@ -112,6 +126,11 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - **fiel depositário:** pode ser nomeado o titular do DUA nos casos das alíneas c) a j) (n.º 5); não pode conduzir, vender nem ceder o veículo;
   - circula com o veículo apreendido **e é o fiel depositário**: **crime de desobediência**, com detenção [Orientação, OP 6257/2002; CP art.º 348.º];
   - circula com o veículo apreendido e **não é o fiel depositário**: auto ao condutor (art.º 161.º n.º 8) e auto de notícia ao fiel depositário [Orientação].
+
+- **Suspeita de contrafação ou viciação do DIV** (art.º 161.º n.º 1 a) e n.os 3 e 8) [Lei + ecrã]:
+  - apreende-se o **documento de identificação do veículo** (DIV), não o veículo;
+  - passa-se guia de substituição, com o prazo que o ecrã indica como **30 dias** [a confirmar; a lei remete o prazo para o procedimento];
+  - expediente: auto de apreensão do DIV + guia, enviado à **Conservatória do Registo Automóvel** da área de residência do titular.
 
 ## 7. Condutor não identificado (art.º 171.º CE) [Lei]
 
@@ -209,8 +228,52 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - o modelo de dístico recomendado tem o NIF do operador;
   - falta: €5000–15 000 (empresa).
 
+## 9-D. Avisos de apresentação noutros setores (ecrãs da aplicação, 11-12-2026) [Orientação, a confirmar]
+
+Estes avisos vêm da aplicação de fiscalização, não do Código da Estrada. Os artigos citados ainda não foram confirmados no Diário da República.
+
+| Documento em falta | Prazo para apresentar | Se apresentar a tempo | Se não apresentar |
+|---|---|---|---|
+| **Licença do táxi** (DL 101/2023, art.º 36.º n.º 1) | 8 dias | auto de **€100** (n.º 3) | auto de **€250 a €3740** (n.º 2 c/ art.º 35.º n.º 1 h) |
+| **CMT ou CMT provisório** (táxi; Lei 6/2013, art.º 22.º) | 8 dias úteis | auto de **€50** | auto de **€625** (art.º 21.º) |
+| **Transporte de mercadorias** (DL 257/2007, art.º 32.º) | 8 dias | auto de **€50** | auto com as coimas de cada caso |
+| **Boletim de inscrição em competição** ou outro documento da prova (DL 180/2014, art.º 18.º n.º 1 d) | 8 dias | auto de **€30** | auto de **€60** |
+
+- **Táxi, dístico do livro de reclamações:** ver ponto 9-C.
+- **Transporte de mercadorias, documentos:** cópia certificada da licença comunitária; licença do veículo (o ecrã diz «IMTT», que hoje é o IMT); autorização para transportes internacionais ou de cabotagem, para transportadores não residentes fora da UE; certificado de motorista nacional de país terceiro.
+- **Competição desportiva, documentos:** boletim de inscrição válido, entre 48 horas antes e 48 horas depois da prova; certificado do seguro de responsabilidade civil; certificado de aprovação; certificado de matrícula; documento de identificação do condutor; licença desportiva; passaporte técnico atualizado; certificado de inspeção; título de condução.
+- **Veículo em competição, deslocação para a prova ou para a inspeção:** além dos documentos normais do DIV, leva-se o boletim e o passaporte técnico (DL 180/2014, art.º 17.º n.º 3). Veículos históricos: o certificado de inspeção pode substituir a ficha.
+
+### CQM — conflito, por resolver
+
+O ecrã (aplicação de fiscalização, versão atual) diz:
+- falta do CQM: auto de **€500** (DL 126/2009, art.º 27.º n.º 1 a));
+- pagamento voluntário ou depósito do mínimo (art.º 29.º n.º 1);
+- apreensão dos documentos do veículo **e do veículo** até ao pagamento ou depósito (art.º 29.º n.º 3 e 5);
+- guia de substituição válida **até ao primeiro dia útil** depois da infração (art.º 29.º n.º 4);
+- se disser que tem o CQM: aviso de 5 dias; se apresentar, o auto de €500 é anulado e faz-se outro de **€50**.
+
+O texto original do DL 126/2009 (versão de 2009, obtido no Diário da República) diz:
+- art.º 27.º n.º 1: coima de **€1000 a €3000**, ou **€50 a €150** se o motorista apresentar o documento em 2 dias;
+- art.º 29.º n.º 4: guias de substituição com validade **até 90 dias**, renováveis.
+
+**Os dois não batem certo.** O texto de 2009 foi alterado, mas não consegui o texto consolidado atual. Fica por confirmar. Não se usa nada disto na calculadora até o dono confirmar.
+
+## 9-E. Códigos de documento do ANCO (ecrã do manual de preenchimento) [Orientação]
+
+Fonte: instruções do IMTT, cópia no site dos Açores. Códigos de identificação civil:
+- **Q** = cartão de cidadão; **B** = BI do arquivo civil (indicar o dígito de controlo); **P** = BI da PSP; **G** = BI da GNR; **U** = BI da Guarda Fiscal; **M** = BI da Marinha; **E** = BI do Exército; **F** = BI da Força Aérea; **S** = passaporte; **C** = corpo diplomático; **J** = certificado de registo de cidadão da UE.
+- Documentos de estrangeiros (A, D, H, I, R, T, V, X): o ecrã diz «SEF». O SEF foi extinto e passou para a AIMA. **A confirmar** antes de usar.
+- Formato: o tipo e os algarismos escrevem-se em quadrículas separadas, alinhados à esquerda. Exemplos do ecrã: BI 12345678 com dígito de controlo 9; cartão de cidadão 12345678 9 ZZ2.
+
 ## 10. Por confirmar
 - Entrada em vigor do acordo Portugal–Brasil (Decreto n.º 4/2026).
 - Número da gravidade «muito grave» nos códigos (3?).
-- Fotocópias autenticadas: confirmar o DL 178-A/2005 no Diário da República.
-- Lista completa dos códigos das infrações (tabela da ANSR / SCoT). O dono só tem uma versão antiga e não encontrou outra gratuita. Fica para mais tarde; não se paga por ela.
+- **CQM (DL 126/2009):** texto atual, coimas e prazos (ver 9-D). O texto de 2009 não bate com o ecrã.
+- **Táxi (DL 101/2023 e Lei 6/2013):** confirmar os artigos 21.º, 22.º e 36.º, e se a Lei 6/2013 ainda está em vigor.
+- **Carta revogada (DL 138/2012, art.º 2.º n.º 3):** confirmar.
+- **Fotocópias da ficha de inspeção:** os dois ecrãs não batem certo (ver ponto de fotocópias, secção 5).
+- **Fotocópias autenticadas (Acórdão do STJ 4/96):** confirmar no Diário da República.
+- **Prazo de 30 dias na guia do DIV contrafeito:** confirmar.
+- **SEF → AIMA** nos códigos de documento do ANCO.
+- Lista completa dos códigos das infrações (tabela da ANSR / SCoT). O dono só tem uma versão antiga e não encontrou outra gratuita. O portal da ANSR ainda não foi aberto com sucesso.
