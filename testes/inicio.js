@@ -3,7 +3,7 @@ const { chromium, devices } = require('playwright');
  const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['Pixel 5'], serviceWorkers:'block' }); const p = await ctx.newPage();
  await p.clock.setFixedTime(new Date(hora));
  const erros=[]; p.on('pageerror', e => erros.push(e.message)); await require('./sessao.js')(p);
- await p.addInitScript(([meu, cor]) => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_dp_ini_adiar', String(Date.now())); localStorage.setItem('sip_aspeto','novo'); localStorage.setItem('sip_cor_app', cor);
+ await p.addInitScript(([meu, cor]) => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_dp_ini_adiar', String(Date.now())); localStorage.setItem('sip_aspeto','novo'); localStorage.setItem('sip_cor_app', cor);
    localStorage.setItem('sip_escala_v1', JSON.stringify({ tipo: '8h', nomes: 'letras', ref: '2026-12-07', meu, grupos: [{pos:1},{pos:5},{pos:7},{pos:9},{pos:3}], trocas: {} })); }, [meu, cor]);
  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1000);
  const r = await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); fecharAvisoCentral();

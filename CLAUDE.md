@@ -11,6 +11,7 @@
 - Quando o dono fizer uma **pergunta** ou uma **sugestão**: dar opinião e **não alterar o código sem ordem** ("discutimos antes de alterar").
 - **Plano curto antes de pedidos médios ou grandes** (funcionalidade nova, várias mudanças juntas, mexer no aspeto de uma página): apresentar primeiro um plano de 5 a 10 linhas (o que vai mudar, onde fica, o que não muda) e só começar depois do "sim" do dono. Pedidos **pequenos e claros** (um texto, uma cor, um tamanho): fazer logo. Na dúvida sobre o tamanho, perguntar. Se o dono escrever **"faz já"**, saltar o plano.
 - Trabalhar e publicar só no ramo de testes `claude/index-code-changes-k8cjg3` (publica sozinho na app de testes). A app oficial (`main`) só muda quando o dono fizer o merge. **Não criar pull requests** sem ele pedir.
+  - **Este é sempre o ramo da app de testes**, mesmo que a sessão abra noutro ramo (ex.: `ccr-…`): no fim de cada atualização, enviar para `claude/index-code-changes-k8cjg3` (`git push origin HEAD:claude/index-code-changes-k8cjg3`). Se o ramo parecer não existir, é o clone que está incompleto: fazer `git fetch --unshallow origin` (o ramo existe sempre no servidor). Antes de enviar, juntar o que já lá estiver (`git merge origin/claude/index-code-changes-k8cjg3`), sem apagar o trabalho do dono.
 - Em **cada atualização**:
   - aumentar `ATUALIZACAO_APP` (index.html) e `sip-cache-vNN` (sw.js), sempre com o mesmo número;
   - acrescentar uma linha no `GUIA_NOTAS.md` (a seguir à da versão anterior);
@@ -18,6 +19,12 @@
   - correr os testes (ver `testes/README.md`): pelo menos `node testes/classico.js`, `node testes/erros.js` e `node testes/fichas.js`.
 - Não deixar ficheiros soltos no projeto (prints, rascunhos de testes); os prints dos testes ficam em `testes/saida/`.
 - Manter sempre as funções que já existem (não tirar nada sem o dono pedir).
+
+## Linguagem: sem associação a instituições
+- A app **não se associa a nenhuma entidade oficial**, de forma direta ou explícita. O contexto deve perceber-se pelo assunto, sem o dizer.
+- Nos textos (Termos, Aviso, Ajuda, mensagens) **não usar**: «instituição», «no exercício de funções», «força» ou «serviço de segurança», «da sua» (a construção «da responsabilidade do utilizador» é a preferida; «é da responsabilidade» também pode usar-se). Preferir: «regras e deveres funcionais aplicáveis», «a lei, as regras e os deveres funcionais», «entidade pública ou privada», «procedimentos oficiais em vigor».
+- Termos legais (RGPD, leis) e temas da atividade (segredo de justiça, autos, prevenção criminal) podem manter-se, porque não nomeiam nenhuma entidade.
+- Na dúvida, perguntar ao dono antes de escrever.
 
 ## Aspeto da app
 - O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"), **exceto o cabeçalho e o ícone da app em todos os sítios onde aparece** (desde a v307, a pedido do dono: o cabeçalho é o mesmo nos dois aspetos). Confirmar com `node testes/classico.js` (compara sem o cabeçalho).
@@ -30,7 +37,7 @@
 - Nunca pedir chaves ou palavras-passe no chat e nunca as escrever no código.
 - Prints, exemplos e testes sempre com **dados inventados**.
 - Não mexer nos fluxos do SICAE / Racius.
-- Mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`.
+- Mudanças nos Termos: **não se sobe `TERMOS_VERSAO` sozinho.** Quando houver alteração aos Termos, lembrar o dono e perguntar se quer subir a versão. A versão só sobe quando o dono disser (ele decide, porque subir faz todos voltarem a aceitar). Enquanto não houver utilizadores, a versão pode ser reposta (atualmente 1.0).
 
 ## Outros
 - Não gastar dinheiro: usar só serviços gratuitos.

@@ -28,10 +28,11 @@ quando fica feita, passa para "Feito" (com a versão).
 - **"Limpar Registo" também no aspeto Clássico** (hoje o nome novo só aparece no Novo) — só se o dono confirmar, por causa da regra do Clássico igual à v215.
 - **Notas longas que abrem e fecham** (expandir / recolher).
 - **Ícones de linha no aspeto Novo** (em vez de emojis, onde fizer sentido).
-- **Revisão dos Termos e avisos legais e do Guia de utilização** (lembrar: mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
-- **App Check (Firebase)** — só a própria app pode usar a ligação ao Firebase.
+- **Termos: textos revistos e aplicados na v323** (pontos 1 a 10 acertados). Ainda por rever: pontos 11 e 12 e o Guia de utilização. `TERMOS_VERSAO` está em 1.0 (sem utilizadores); só sobe quando o dono disser (ver CLAUDE.md).
+- **App Check (Firebase) — adiado (decidido com o dono):** o reCAPTCHA clássico foi descontinuado pelo Google e o App Check passaria a usar o Fraud Defense (até 10 000 avaliações/mês grátis; acima disso, custo se houver faturação, plano Blaze). Ficou para quando houver muitos utilizadores e se justificar o custo. Ao retomar: mudar o fornecedor para o Fraud Defense, registar a app no Firebase, observar e só depois «Impor».
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
+
 
 ## Ideias para discutir
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
@@ -53,9 +54,22 @@ quando fica feita, passa para "Feito" (com a versão).
 ## Notas importantes
 - **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215, exceto o cabeçalho e o ícone, que desde a v307 são iguais aos do aspeto Novo (`node testes/classico.js`, que compara sem o cabeçalho). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
 - **Fichas novas (ex.: CPCJ)**: cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver, ✏️ Editar e 🗑️ Apagar, e entra em "Como fazer para sair já preenchida".
+- **Voltar e deslizar (v313 a v318):** o voltar do telemóvel segue os separadores por onde passou e só no fim vai ao Início; no Início não faz nada (não sai da app). As bordas do ecrã (**32 px** de cada lado) ficam para o gesto voltar; o deslize entre separadores só começa fora delas. Se voltar a deslizar por engano ao fazer voltar, o primeiro ajuste é alargar as bordas (ex.: 36 ou 40 px), no `ligarDeslizarAbas` do index.html.
+- **Ramo da app de testes: sempre `claude/index-code-changes-k8cjg3`** (ver CLAUDE.md). Se uma sessão disser que o ramo não existe, é o clone incompleto, não o ramo.
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Termos revistos (pontos 1, 2, 3, 7 e 10) sem referências à instituição nem ao exercício de funções; versão dos Termos mantida em 1.3 — v323.
+- Aviso de utilização pessoal sem «instituição» (deveres funcionais, responsabilidade do utilizador) e «(em branco se não houver)» nas deficiências do relatório — v322.
+- Relatório de outro turno com um em curso: «Novo relatório» nas Fichas abre sempre um em branco («Por terminar» até ao Fim do turno), «Em curso» a vermelho na lista, nota «Como fazer» e Ajuda retificadas — v321.
+- Relatório de serviço só nas Fichas (sai da Área Tática); «boletim» passa a «relatório» nos textos, mantendo o nome oficial do formulário — v320.
+- Nas Definições, só fica aberta uma secção de cada vez — v319.
+- Voltar sem deslizar por engano: bordas de 32 px e o voltar cancela ou desfaz um deslize que tenha acabado de acontecer — v318.
+- Deslize entre separadores mais fluido (move só com transform, troca logo ao largar o dedo) — v317.
+- Voltar segue os separadores por onde passou e só no fim vai ao Início — v316.
+- Bordas do ecrã (25 px) reservadas ao gesto voltar: o deslize entre separadores não começa aí — v315.
+- Botão voltar: reforço para o Chrome não sair da app no Início (avança para a entrada que já existe em vez de criar nova) — v314.
+- Botão voltar do telemóvel já não sai da app: desfaz o que está por cima, páginas principais levam ao Início, no Início não faz nada — v313.
 - Ajuda e guia do administrador em dia: cores e cabeçalho por conta, onde ficam os dados, libertar telemóvel, separadores do Painel, telemóvel perdido, sugestões e boletim — v312.
 - Teste do relatório (`testes/relatorio.js`) deixou de depender da hora real: confirma que a app recusa horas sobrepostas e testa o resto a uma hora livre (só o teste; a app não mudou) — depois da v311.
 - Registos de cada conta no mesmo telemóvel: cada conta vê só os seus (registos, notas, fichas, patrulhas, relatórios, Arquivo), ninguém tem de apagar os do outro, «Guardar à parte» para telemóveis antigos, falha dos registos sem cifra fechada — v311.

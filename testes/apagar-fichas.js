@@ -1,7 +1,7 @@
 const { chromium, devices } = require('playwright');
 (async () => { const asp = process.argv[2] || 'novo'; const b = await chromium.launch(); const p = await (await b.newContext({ ...devices['Pixel 5'], serviceWorkers:'block' })).newPage();
  const erros=[]; p.on('pageerror', e => erros.push(e.message)); await require('./sessao.js')(p);
- await p.addInitScript(a => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_aspeto', a); }, asp);
+ await p.addInitScript(a => { localStorage.setItem('sip_aviso_uso_ok','1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); localStorage.setItem('sip_aspeto', a); }, asp);
  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1000);
  const o = await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open')); fecharAvisoCentral();
   const dorme = ms => new Promise(r => setTimeout(r, ms)); const h = obterDataHojeISO(); const o = {};

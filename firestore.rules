@@ -126,7 +126,9 @@ service cloud.firestore {
     match /tentativas/{id} {
       allow create: if autenticado()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'utilizador', 'dispositivoInfo', 'quando']);
+        && request.resource.data.keys().hasOnly(['uid', 'utilizador', 'dispositivoInfo', 'quando'])
+        && request.resource.data.utilizador is string && request.resource.data.utilizador.size() <= 100
+        && request.resource.data.dispositivoInfo is string && request.resource.data.dispositivoInfo.size() <= 300;
       allow read, delete: if admin();
       allow update: if false;
     }

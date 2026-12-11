@@ -12,7 +12,7 @@ const SAIDA = path.join(__dirname, 'saida');
     const p = await ctx.newPage();
     const erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text().slice(0, 150)); });
     await require('./sessao.js')(p);
-    await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.3' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
     await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); fecharAvisoCentral(); });
     const ok = (cond, txt) => { if (!cond) falhas.push(`${nome}: ${txt}`); };
@@ -21,7 +21,7 @@ const SAIDA = path.join(__dirname, 'saida');
     await p.evaluate(() => abrirMenuMais()); await p.waitForTimeout(200);
     await p.click('#menuMaisTat'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => abaAtual() === 'tatica'), 'menu Mais não abriu a Área Tática');
-    ok(await p.locator('#tatGrid .tat-card').count() === 7, 'não há 7 cartões (6 ferramentas e o relatório)');
+    ok(await p.locator('#tatGrid .tat-card').count() === 6, 'não há 6 cartões (só as ferramentas; o relatório está nas Fichas)');
     await p.screenshot({ path: path.join(SAIDA, `tatica_${nome.toLowerCase()}_pagina.png`) });
 
     // Atalho no Início (só no aspeto Novo)
