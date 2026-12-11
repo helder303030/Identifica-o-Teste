@@ -31511,7 +31511,6 @@
     });
   </script>
   <script src="vendor/firebase/firebase-app-compat.js"></script>
-  <script src="vendor/firebase/firebase-app-check-compat.js"></script>
   <script src="vendor/firebase/firebase-auth-compat.js"></script>
   <script src="vendor/firebase/firebase-firestore-compat.js"></script>
   <script>
@@ -31521,7 +31520,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 313;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 312;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -31599,7 +31598,6 @@
       let secundaria = firebase.apps.find(a => a.name === 'criarContas');
       if (!secundaria) {
         secundaria = firebase.initializeApp(FIREBASE_CONFIG, 'criarContas');
-        ativarAppCheck(secundaria);
         if (usarEmulador()) secundaria.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
       }
       const authSec = secundaria.auth();
@@ -31680,17 +31678,6 @@
       return (Date.now() - loc.verificadoEm) < dias * 86400000;
     }
     function el(id) { return document.getElementById(id); }
-    // App Check (v313): o Firebase passa a poder confirmar que o pedido vem mesmo da SIP.
-    // A chave do site é pública (não é segredo); a chave secreta fica só na consola do Firebase.
-    // Se falhar (sem rede, bloqueio, etc.) a app continua a funcionar: só deixa de enviar a prova.
-    const APPCHECK_CHAVE_SITIO = '6LcBwEQuAAAAAIEswelU-A_35BNZZYVUjnneA-AD';
-    function ativarAppCheck(app) {
-      try {
-        if (usarEmulador() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
-        if (!firebase.appCheck) return;
-        firebase.appCheck(app).activate(APPCHECK_CHAVE_SITIO, true);
-      } catch (_) {}
-    }
     // Só para testes no próprio computador (nunca no endereço publicado)
     function usarEmulador() {
       return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emulador');
@@ -32109,7 +32096,7 @@
         ecraBloqueado('⚠️', 'Não foi possível abrir', 'Falta um componente da aplicação. Ligue-se à internet e volte a abrir a aplicação.', { tentar: false, sair: false });
         return;
       }
-      if (!firebase.apps.length) { ativarAppCheck(firebase.initializeApp(FIREBASE_CONFIG)); }
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       fbAuth = firebase.auth();
       fbDb = firebase.firestore();
       if (usarEmulador()) {
