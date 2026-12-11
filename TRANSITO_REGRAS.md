@@ -157,7 +157,24 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 - **Álcool:** a partir de **0,2 g/l** já é contraordenação (art.º 81.º n.º 3). Os escalões da coima descem: 0,2 a 0,5 g/l é grave; 0,5 g/l ou mais é muito grave (n.º 7). Estes limites valem também para socorro, serviço urgente, transporte de crianças, táxi, TVDE, pesados e mercadorias perigosas.
 - **Caducidade:** a carta caduca se o titular for condenado por crime ligado à condução, por uma muito grave ou por uma segunda grave (art.º 130.º n.º 1 c). Para voltar a conduzir, tem de fazer exame especial (n.º 4 a).
 
+## 9-B. Margens de erro dos radares (Portaria n.º 352/2023, de 14 de novembro, anexo) [Lei]
+
+- A Portaria n.º 352/2023 revogou a Portaria n.º 1542/2007. Confirmado no Diário da República em 11-12-2026.
+- Na estrada vale a coluna **«verificação periódica»**. O aparelho é verificado todos os anos.
+- **Até 100 km/h** desconta-se o valor em km/h. **Acima de 100 km/h** desconta-se a percentagem.
+
+| Tipo de cinemómetro | Até 100 km/h | Acima de 100 km/h |
+|---|---|---|
+| Radar fixo, lidar fixo, sensores estáticos, perseguição, vídeo por secção, tratamento de imagem | **5 km/h** | **5 %** |
+| Radar em movimento, lidar em movimento | **7 km/h** | **7 %** |
+| Em aeronave | **10 km/h** | **10 %** |
+
+- Só na primeira verificação, ainda no fabrico, os valores são mais apertados: 3 km/h ou 3 % no fixo, 5 km/h ou 5 % em movimento.
+- **A confirmar com o dono:**
+  - qual coluna se usa na prática;
+  - a regra do arredondamento depois de descontar;
+  - um radar móvel parado num tripé conta como fixo (5) ou em movimento (7)? Um acórdão da Relação do Porto aplicou 5 km/h ao modo estacionário.
+
 ## 10. Por confirmar
 - Fotocópias autenticadas: confirmar o DL 178-A/2005 no Diário da República.
-- Lista completa dos códigos das infrações (tabela da ANSR / SCoT).
-- Margens de erro dos radares.
+- Lista completa dos códigos das infrações (tabela da ANSR / SCoT). O dono só tem uma versão antiga e não encontrou outra gratuita. Fica para mais tarde; não se paga por ela.
