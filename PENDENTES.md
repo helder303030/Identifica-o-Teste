@@ -34,6 +34,7 @@ quando fica feita, passa para "Feito" (com a versão).
 
 
 ## Ideias para discutir
+- **Tema SIP no aspeto Clássico** (ensaio mostrado na v342): seria uma exceção à regra «Clássico igual à v215», só quando o utilizador ligar o tema; os cartões do Clássico perderiam as cores de cada secção (azul, amarelo…). Aguarda decisão do dono.
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
 - **Dica do dia** no Início.
