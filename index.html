@@ -3157,6 +3157,18 @@
     .admin-credenciais code { font-size: 0.95rem; background: #fff; padding: 1px 6px; border-radius: 4px; }
     .admin-vazio { text-align: center; color: #64748b; font-size: 0.85rem; padding: 18px 6px; }
     .admin-aviso { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; margin-bottom: 10px; }
+    /* Contas no Painel (só Novo): «Editar» e «Gerir conta» com a lista das ações */
+    .gerir-linha { display: flex; gap: 8px; margin-top: 10px; }
+    .gerir-linha .btn { flex: 1; width: auto; padding: 9px 6px; font-size: 0.82rem; }
+    .conta-menu { margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
+    .conta-op { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #eef2f7; background: none; text-align: left; font: inherit; font-size: 0.86rem; color: #0f172a; font-weight: 700; cursor: pointer; }
+    .conta-op:last-child { border-bottom: none; }
+    .conta-op:active { background: #f1f5f9; }
+    .conta-op small { display: block; font-weight: 400; color: #64748b; font-size: 0.72rem; }
+    .conta-op .ic { font-size: 1.1rem; width: 22px; text-align: center; flex: none; }
+    .conta-op.perigo { color: #b91c1c; }
+    .conta-sep { padding: 5px 12px; background: #f1f5f9; color: #334155; font-size: 0.68rem; font-weight: 800; letter-spacing: .04em; }
+    .conta-sep.perigo { background: #fef2f2; color: #991b1b; }
     .admin-contador { display: flex; gap: 8px; margin-bottom: 10px; }
     .admin-contador div { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; text-align: center; font-size: 0.72rem; color: #475569; }
     .admin-contador b { display: block; font-size: 1.1rem; color: #0f172a; }
@@ -9490,7 +9502,8 @@
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Tem cinco separadores: <b>👥 Contas</b> (criar e gerir as contas), <b>💬 Sugestões</b> (pedidos de ajuda, sugestões e problemas enviados pelos utilizadores), <b>⚙️ Aplicação</b> (regras, serviços externos, ligar / desligar a app), <b>📇 Lista tel.</b> (lista telefónica do COMETLIS) e <b>📋 Relatório</b> (modelos do relatório de serviço por comando).' },
         { p: 'Contas: o que posso fazer em cada uma', r: '<b>➕ Nova conta:</b> nome e utilizador; a app cria uma palavra-passe provisória para entregar ao utilizador, que a muda na primeira entrada. Em cada conta: <b>⛔ Bloquear / ✅ Desbloquear</b> (bloqueada, não consegue entrar), <b>📱 Libertar telemóvel</b> (ver abaixo), <b>🔑 Repor palavra-passe</b> (cria uma provisória nova; o utilizador e o telemóvel mantêm-se e, se a app estiver aberta, a sessão dele termina), <b>📵 Telemóvel perdido / roubado</b> (ver abaixo) e <b>🗑️ Remover</b> (a conta deixa de funcionar; os registos que estão no telemóvel dele não são apagados e o mesmo utilizador pode voltar a ser usado numa conta nova). Antes de repor a palavra-passe ou libertar o telemóvel, convém confirmar (por exemplo, por chamada) que é mesmo a pessoa.' },
-        { p: 'Mudar o nome ou o utilizador de uma conta', r: 'Na conta, toque em <b>✏️ Editar nome / utilizador</b>. O <b>nome</b> só muda o que aparece no Painel. Se mudar o <b>utilizador</b>, a pessoa passa a entrar com o novo e <b>a mesma palavra-passe</b>; o antigo deixa de servir para entrar, mas fica livre: pode voltar a pô-lo na mesma conta (volta a funcionar) ou usá-lo noutra. Não deixa usar um utilizador que já pertença a outra conta. O telemóvel associado e os registos no telemóvel não mudam. As contas de administrador só podem ser editadas pelo dono, pelo administrador ⭐ ou pelo próprio.' },
+        { p: 'Mudar o nome ou o utilizador de uma conta', r: 'Na conta, toque em <b>✏️ Editar nome / utilizador</b>. O <b>nome</b> só muda o que aparece no Painel. Se mudar o <b>utilizador</b>, a pessoa passa a entrar com o novo e <b>a mesma palavra-passe</b>; o antigo deixa de servir para entrar, mas fica livre: pode voltar a pô-lo na mesma conta (volta a funcionar) ou usá-lo noutra. Não deixa usar um utilizador que já pertença a outra conta. O telemóvel associado e os registos no telemóvel não mudam. Depois de guardar aparece a caixa <b>✅ Conta alterada</b> com <b>📋 Copiar mensagem</b> e <b>📤 Partilhar</b>, para enviar a alteração à pessoa (o que mudou e o que era antes; a palavra-passe não vai na mensagem). As contas de administrador só podem ser editadas pelo dono, pelo administrador ⭐ ou pelo próprio.' },
+        { p: 'Aspeto Novo: Editar e Gerir conta', r: 'No aspeto Novo, cada conta mostra só <b>✏️ Editar</b> e <b>⚙️ Gerir conta</b>. Ao tocar em «Gerir conta» abre a lista: ações (repor palavra-passe, libertar telemóvel, tornar ou retirar administrador), <b>Regras desta conta</b> (limite da tradução, registos antigos, bloqueio por inatividade) e, a vermelho, <b>Cuidado</b> (bloquear, telemóvel perdido / roubado, remover conta). No aspeto Clássico ficam os botões de sempre.' },
         { p: 'Mais administradores', r: 'Em cada conta normal há o botão <b>🛡️ Tornar administrador</b> (com confirmação); nos administradores, <b>Retirar administrador</b>. Pode haver vários administradores, mas <b>só o dono (a conta que criou a app) e mais uma conta escolhida por ele</b> podem dar ou tirar esse papel: o dono usa <b>⭐ Pode dar o papel de administrador</b> num administrador (e <b>Retirar «pode dar o papel»</b> para o tirar). A conta do dono não pode ser retirada. Os outros administradores fazem tudo o resto no Painel, mas ficam presos a um telemóvel (o dono e o administrador ⭐ podem entrar em vários).' },
         { p: 'Uma conta, um telemóvel: libertar o telemóvel', r: 'Cada conta fica <b>associada ao primeiro telemóvel onde entra</b>. Se entrar noutro, aparece «Conta associada a outro telemóvel» e fica registada a tentativa. Quando um utilizador troca de telemóvel (ou precisa de entrar noutro), use <b>📱 Libertar telemóvel</b> na conta dele: fica associada ao próximo telemóvel onde entrar. Se depois voltar ao antigo, é preciso libertar outra vez. Libertar <b>não apaga nada</b> em nenhum telemóvel. A regra é «cada conta num só telemóvel», não «cada telemóvel com uma só conta»: várias contas podem usar o mesmo telemóvel. A <b>conta do dono</b> e a do <b>administrador ⭐ que pode dar o papel de administrador</b> não ficam presas: ao entrar noutro telemóvel passam sozinhas a estar associadas a esse. Os <b>outros administradores</b> ficam presos a um telemóvel como as contas normais (liberta-se com 📱 Libertar telemóvel).' },
         { p: 'Várias contas no mesmo telemóvel: os dados de cada uma', r: 'Cada conta tem os seus dados <b>só no telemóvel</b>, guardados à parte das outras contas: registos, áudios, notas, fichas, patrulhas, relatórios e Arquivo (fechados com a palavra-passe dessa conta), e também o cabeçalho e a foto, os Dados profissionais, as cores, o aspeto e as definições. Quando entra outra conta, a app guarda os da anterior e abre os da nova (vazios na primeira vez); quando a primeira volta a entrar, encontra tudo como deixou. Nada disto vai para o servidor e <b>o administrador não vê os dados nem os registos de ninguém</b>. Ficam do telemóvel, iguais para todas as contas, só as regras e listas do administrador (lista telefónica, modelos do relatório). Num telemóvel usado antes desta regra pode aparecer «Registos de outra conta»: o utilizador escolhe <b>Guardar à parte e continuar</b> (o mais seguro) ou <b>Apagar</b> (só se o telemóvel mudou de dono de vez).' },
@@ -31554,7 +31567,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 327;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 328;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -35198,6 +35211,7 @@
     let credenciaisCriadas = null;
     let mostrarFormConta = false;
     let editarContaId = null;
+    let menuContaId = null;
 
     function abrirAdmin() {
       if (!acessoAtual || !acessoAtual.admin) return;
@@ -35252,7 +35266,17 @@
         let html = '';
         if (credenciaisCriadas) {
           const c = credenciaisCriadas;
-          html += `<div class="admin-credenciais">
+          if (c.editada) html += `<div class="admin-credenciais">
+            <strong>✅ Conta alterada: ${escaparHtml(c.nome)}</strong><br>
+            ${c.mudouNome ? `Nome: <code>${escaparHtml(c.nome)}</code> (antes: ${escaparHtml(c.nomeAntigo)})<br>` : ''}
+            ${c.mudouUtil ? `Utilizador: <code>${escaparHtml(c.utilizador)}</code> (antes: ${escaparHtml(c.antigo)})<br>A palavra-passe continua a mesma.` : ''}
+            <div class="admin-sub" style="margin:6px 0;">${c.mudouUtil ? 'Envie esta alteração ao utilizador: a partir de agora tem de entrar com o utilizador novo.' : 'Pode enviar esta alteração ao utilizador.'}</div>
+            <div class="admin-acoes">
+              <button type="button" class="btn btn-primary" onclick="copiarCredenciais()">📋 Copiar mensagem</button>
+              <button type="button" class="btn btn-success" onclick="partilharCredenciaisLink()">📤 Partilhar</button>
+              <button type="button" class="btn btn-neutral" onclick="credenciaisCriadas=null; renderAdminContas();">Fechar</button>
+            </div></div>`;
+          else html += `<div class="admin-credenciais">
             <strong>✅ ${c.reposta ? 'Palavra-passe reposta para' : 'Conta criada para'} ${escaparHtml(c.nome)}</strong><br>
             Utilizador: <code>${escaparHtml(c.utilizador)}</code><br>
             Palavra-passe provisória: <code>${escaparHtml(c.passe)}</code>
@@ -35321,8 +35345,9 @@
                 <button type="button" class="btn btn-success" id="btnGuardarConta" onclick="guardarEdicaoConta('${c.id}')">Guardar</button>
                 <button type="button" class="btn btn-neutral" onclick="editarContaId=null; renderAdminContas();">Cancelar</button>
               </div></div>`
-            : (!c.admin || euPromotor || eu) ? `<div class="admin-acoes"><button type="button" class="btn btn-primary" onclick="editarContaId='${c.id}'; renderAdminContas();">✏️ Editar nome / utilizador</button></div>` : ''}
-            ${eu ? '' : `<div class="admin-acoes">
+            : `${(!c.admin || euPromotor || eu) ? `<div class="admin-acoes so-cla"><button type="button" class="btn btn-primary" onclick="editarContaId='${c.id}'; renderAdminContas();">✏️ Editar nome / utilizador</button></div>` : ''}
+              ${htmlMenuConta(c, { eu, euDono, euPromotor, temPromotor, donoUid: cfgContas.adminUid, cfg: cfgContas })}`}
+            ${eu ? '' : `<div class="admin-acoes so-cla">
               ${c.ativo
                 ? `<button type="button" class="btn btn-warning" onclick="alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')">⛔ Bloquear</button>`
                 : `<button type="button" class="btn btn-success" onclick="alterarConta('${c.id}', {ativo:true}, 'Conta desbloqueada.')">✅ Desbloquear</button>`}
@@ -35423,7 +35448,7 @@
             <button type="button" class="btn btn-neutral" onclick="bloqueioEdicao=''; renderAdminContas();">Cancelar</button>
           </div></div>`;
       } else {
-        html += `<div class="admin-acoes"><button type="button" class="btn btn-neutral" onclick="bloqueioEdicao='${c.id}'; renderAdminContas();">⏱️ Mudar bloqueio por inatividade</button></div>`;
+        html += `<div class="admin-acoes so-cla"><button type="button" class="btn btn-neutral" onclick="bloqueioEdicao='${c.id}'; renderAdminContas();">⏱️ Mudar bloqueio por inatividade</button></div>`;
       }
       return html;
     }
@@ -35452,7 +35477,7 @@
             <button type="button" class="btn btn-neutral" onclick="apagarEdicao=''; renderAdminContas();">Cancelar</button>
           </div></div>`;
       } else {
-        html += `<div class="admin-acoes"><button type="button" class="btn btn-neutral" onclick="apagarEdicao='${c.id}'; renderAdminContas();">🗑️ Mudar regra dos registos antigos</button></div>`;
+        html += `<div class="admin-acoes so-cla"><button type="button" class="btn btn-neutral" onclick="apagarEdicao='${c.id}'; renderAdminContas();">🗑️ Mudar regra dos registos antigos</button></div>`;
       }
       return html;
     }
@@ -35486,7 +35511,7 @@
             <button type="button" class="btn btn-neutral" onclick="limiteTradEdicao=''; renderAdminContas();">Cancelar</button>
           </div></div>`;
       } else {
-        html += `<div class="admin-acoes"><button type="button" class="btn btn-neutral" onclick="limiteTradEdicao='${c.id}'; renderAdminContas();">🌐 Mudar limite da tradução</button></div>`;
+        html += `<div class="admin-acoes so-cla"><button type="button" class="btn btn-neutral" onclick="limiteTradEdicao='${c.id}'; renderAdminContas();">🌐 Mudar limite da tradução</button></div>`;
       }
       return html;
     }
@@ -35601,6 +35626,7 @@
     function textoCredenciais() {
       const c = credenciaisCriadas;
       const endereco = enderecoApp();
+      if (c.editada) return `SIP — Alteração da conta\n\n${c.mudouNome ? `Nome: ${c.nome} (antes: ${c.nomeAntigo})\n` : ''}${c.mudouUtil ? `Utilizador: ${c.utilizador} (antes: ${c.antigo})\nA palavra-passe continua a mesma. A partir de agora entre com o utilizador novo.\n` : ''}\nEndereço: ${endereco}`;
       if (c.reposta) return `SIP — Nova palavra-passe\n\nEndereço: ${endereco}\nUtilizador: ${c.utilizador}\nPalavra-passe provisória: ${c.passe}\n\nAo entrar vai ser pedido para escolher uma palavra-passe nova. Os seus registos continuam no telemóvel.`;
       return `SIP — Acesso à aplicação\n\nEndereço: ${endereco}\nUtilizador: ${c.utilizador}\nPalavra-passe provisória: ${c.passe}\n\nNa primeira entrada vai ser pedido para escolher uma palavra-passe nova. A conta fica associada ao telemóvel onde entrar primeiro.`;
     }
@@ -35695,6 +35721,39 @@
         renderAdminContas();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível alterar.'); }
     }
+    // Aspeto Novo: em cada conta só «✏️ Editar» e «⚙️ Gerir conta»; ao tocar abre a lista das ações
+    function htmlMenuConta(c, x) {
+      const podeEditar = !c.admin || x.euPromotor || x.eu;
+      const aberto = menuContaId === c.id;
+      const op = (ic, titulo, sub, acao, perigo) => `<button type="button" class="conta-op${perigo ? ' perigo' : ''}" onclick="menuContaId=null; ${acao}"><span class="ic">${ic}</span><div>${titulo}<small>${sub}</small></div></button>`;
+      const reabrir = v => `${v}='${c.id}'; renderAdminContas();`;
+      let acoes = '';
+      if (!x.eu) {
+        if (!c.ativo) acoes += op('✅', 'Desbloquear', 'Volta a conseguir entrar', `alterarConta('${c.id}', {ativo:true}, 'Conta desbloqueada.')`);
+        if (!c.admin) acoes += op('🔑', 'Repor palavra-passe', 'Cria uma provisória nova', `pedirReporPasse('${c.id}')`);
+        if (c.dispositivo) acoes += op('📱', 'Libertar telemóvel', 'Pode entrar noutro telemóvel', `pedirLibertar('${c.id}')`);
+        if (x.euPromotor && c.ativo && !c.admin) acoes += op('🛡️', 'Tornar administrador', 'Passa a gerir a app', `pedirPromover('${c.id}')`);
+        if (x.euDono && c.admin && c.id !== x.donoUid && !c.promotor && !x.temPromotor) acoes += op('⭐', 'Pode dar o papel de administrador', 'Só o dono e mais uma conta o podem fazer', `pedirPromotor('${c.id}')`);
+        if (x.euDono && c.admin && c.promotor) acoes += op('⭐', 'Retirar «pode dar o papel»', 'Continua administrador', `pedirTirarPromotor('${c.id}')`);
+        if (c.admin && c.id !== x.donoUid && (x.euDono || (x.euPromotor && !c.promotor))) acoes += op('🛡️', 'Retirar administrador', 'Volta a ser uma conta normal', `pedirDespromover('${c.id}')`);
+      }
+      const regras = op('🌐', 'Limite da tradução', 'Hoje: ' + (typeof c.limiteTrad === 'number' ? 'limite próprio' : 'limite padrão'), reabrir('limiteTradEdicao'))
+        + op('🗑️', 'Registos antigos', 'Hoje: ' + (typeof c.apagarDias === 'number' ? 'regra própria' : 'regra geral'), reabrir('apagarEdicao'))
+        + op('⏱️', 'Bloqueio por inatividade', 'Hoje: ' + (typeof c.bloqueioMin === 'number' ? 'regra própria' : 'regra geral'), reabrir('bloqueioEdicao'));
+      let cuidado = '';
+      if (!x.eu) {
+        if (c.ativo) cuidado += op('⛔', 'Bloquear', 'Deixa de conseguir entrar', `alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')`, true);
+        if (c.dispositivo && !perdidosContas[c.dispositivo]) cuidado += op('📵', 'Telemóvel perdido / roubado', 'Apaga os dados nesse telemóvel', `pedirPerdido('${c.id}')`, true);
+        cuidado += op('🗑️', 'Remover conta', 'A conta deixa de existir', `pedirRemoverConta('${c.id}')`, true);
+      }
+      return `<div class="so-novo">
+        <div class="gerir-linha">
+          ${podeEditar ? `<button type="button" class="btn btn-primary" onclick="menuContaId=null; editarContaId='${c.id}'; renderAdminContas();">✏️ Editar</button>` : ''}
+          <button type="button" class="btn btn-neutral" onclick="menuContaId=${aberto ? 'null' : `'${c.id}'`}; renderAdminContas();">⚙️ Gerir conta ${aberto ? '▴' : '▾'}</button>
+        </div>
+        ${aberto ? `<div class="conta-menu">${acoes}<div class="conta-sep">REGRAS DESTA CONTA</div>${regras}${cuidado ? `<div class="conta-sep perigo">CUIDADO</div>${cuidado}` : ''}</div>` : ''}
+      </div>`;
+    }
     function pedirPromover(id) {
       abrirModalConfirmar('Tornar administrador',
         `A conta de ${nomeConta(id)} passa a administrador: pode criar e bloquear contas, libertar telemóveis, ligar e desligar a aplicação e ver as chaves dos serviços. Só avance se confiar totalmente nesta pessoa.`,
@@ -35751,8 +35810,12 @@
         lote.update(fbDb.doc('utilizadores/' + id), { nome, utilizador: u });
         await lote.commit();
         editarContaId = null;
-        mostrarToast(u !== antigo ? `Guardado. A partir de agora entra com o utilizador "${u}" (a palavra-passe é a mesma).` : 'Nome guardado.');
-        renderAdminContas();
+        credenciaisCriadas = { editada: true, nome, nomeAntigo: c.nome || '', utilizador: u, antigo, mudouNome: nome !== (c.nome || ''), mudouUtil: u !== antigo };
+        mostrarFormConta = false;
+        mostrarToast('Alterações guardadas.');
+        await renderAdminContas();
+        const caixa = document.querySelector('#adminCorpo .admin-credenciais');
+        if (caixa) caixa.scrollIntoView({ block: 'center' });
       } catch (e) {
         console.warn('Erro ao editar conta', e);
         erro(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível guardar.');

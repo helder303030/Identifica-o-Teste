@@ -45,6 +45,10 @@ const sessao = require('./sessao.js');
   ver(d['utilizadores/ana'].nome === 'Ana Nova Inventada' && d['utilizadores/ana'].utilizador === 'ana.nova', 'nome e utilizador guardados na conta');
   ver(d['nomes/ana.nova'] && d['nomes/ana.nova'].email === 'ana.teste@' + D, 'o utilizador novo entra com o mesmo endereço (mesma palavra-passe)');
   ver(d['nomes/ana.teste'] && d['nomes/ana.teste'].email === 'ana.teste+desligado@' + D, 'o utilizador antigo ficou desligado');
+  const msg = await p.evaluate(() => ({ caixa: (document.querySelector('#adminCorpo .admin-credenciais') || {}).textContent || '', texto: credenciaisCriadas ? textoCredenciais() : '' }));
+  ver(/Conta alterada/.test(msg.caixa) && /Copiar mensagem/.test(msg.caixa) && /Partilhar/.test(msg.caixa), 'depois de editar aparece a caixa para enviar a alteração');
+  ver(/Utilizador: ana\.nova \(antes: ana\.teste\)/.test(msg.texto) && /palavra-passe continua a mesma/.test(msg.texto) && /Nome: Ana Nova Inventada \(antes: Ana Inventada\)/.test(msg.texto), 'a mensagem leva o nome e o utilizador novos e antigos');
+  await p.screenshot({ path: path.join(sessao.SAIDA, 'v328_alteracao_enviar.png') });
   // Voltar ao antigo
   await editar('ana', 'Ana Nova Inventada', 'ana.teste');
   d = await docs();
@@ -59,6 +63,24 @@ const sessao = require('./sessao.js');
   await editar('rui', 'Rui Mudado', 'rui.teste');
   d = await docs();
   ver(d['utilizadores/rui'].nome === 'Rui Mudado' && d['nomes/rui.teste'].email === 'rui.teste@' + D, 'mudar só o nome não mexe no utilizador');
+  // Aspeto Novo: só «Editar» e «Gerir conta»; a lista abre ao tocar
+  await p.evaluate(() => { credenciaisCriadas = null; menuContaId = null; return renderAdminContas(); });
+  const cartaoAna = p.locator('#adminCorpo .admin-conta', { hasText: 'Ana Nova' });
+  const visiveis = async () => cartaoAna.locator('button:visible').allTextContents();
+  let bt = await visiveis();
+  ver(bt.length === 2 && /Editar/.test(bt[0]) && /Gerir conta/.test(bt[1]), 'aspeto Novo: a conta mostra só «Editar» e «Gerir conta» (' + bt.length + ')');
+  await cartaoAna.locator('.gerir-linha button', { hasText: 'Gerir conta' }).click(); await p.waitForTimeout(300);
+  bt = (await visiveis()).join(' | ');
+  ver(/Repor palavra-passe/.test(bt) && /Tornar administrador/.test(bt) && /Limite da tradução/.test(bt) && /Bloquear/.test(bt) && /Remover conta/.test(bt), 'a lista «Gerir conta» tem as ações, as regras e o «Cuidado»');
+  await cartaoAna.screenshot({ path: path.join(sessao.SAIDA, 'v328_gerir_conta.png') });
+  await cartaoAna.locator('.conta-op', { hasText: 'Limite da tradução' }).click(); await p.waitForTimeout(300);
+  ver(await p.isVisible('#limTrad_ana'), 'tocar numa regra abre o campo para a mudar');
+  await p.evaluate(() => { limiteTradEdicao = ''; return renderAdminContas(); });
+  // Aspeto Clássico: os botões de sempre
+  await p.evaluate(() => { document.documentElement.classList.remove('aspeto-novo'); });
+  bt = (await visiveis()).join(' | ');
+  ver(/Bloquear/.test(bt) && /Mudar limite da tradução/.test(bt) && /Editar nome/.test(bt) && !/Gerir conta/.test(bt), 'aspeto Clássico: ficam os botões de sempre');
+  await p.evaluate(() => { document.documentElement.classList.add('aspeto-novo'); });
   // Administrador sem ⭐: não vê «Editar» noutras contas de administrador
   await p.evaluate(() => { acessoAtual = { ...acessoAtual, uid: 'adm2', promotor: false }; editarContaId = null; return renderAdminContas(); });
   const vistos = await botoesEditar();

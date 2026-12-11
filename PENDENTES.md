@@ -34,7 +34,6 @@ quando fica feita, passa para "Feito" (com a versão).
 
 
 ## Ideias para discutir
-- **Botões das contas no Painel arrumados** (proposta com print, à espera do «sim» do dono): em cada conta só «✏️ Editar» e «⚙️ Gerir conta ▾»; ao tocar abre a lista: ações (repor palavra-passe, libertar telemóvel, tornar administrador), «Regras desta conta» (tradução, registos antigos, bloqueio por inatividade) e «Cuidado» a vermelho (bloquear, telemóvel perdido, remover).
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
 - **Dica do dia** no Início.
@@ -59,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Contas no Painel arrumadas no aspeto Novo («Editar» e «Gerir conta» com a lista) e mensagem para enviar a alteração de nome / utilizador à pessoa — v328.
 - Editar nome e utilizador de uma conta no Painel (o utilizador antigo deixa de servir mas fica livre para voltar) — v327.
 - Só o dono e o administrador ⭐ entram em vários telemóveis; os outros administradores ficam presos a um, como as contas normais — v326.
 - Mais administradores: botões no Painel; só o dono e uma conta escolhida por ele dão ou tiram o papel; conta do dono protegida — v325 (regras do Firestore publicadas pela publicação automática).
