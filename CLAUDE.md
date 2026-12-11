@@ -27,7 +27,7 @@
 - Na dúvida, perguntar ao dono antes de escrever.
 
 ## Aspeto da app
-- O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"), **exceto o cabeçalho e o ícone da app em todos os sítios onde aparece** (desde a v307, a pedido do dono: o cabeçalho é o mesmo nos dois aspetos). Confirmar com `node testes/classico.js` (compara sem o cabeçalho).
+- O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"), **exceto o cabeçalho e o ícone da app em todos os sítios onde aparece** (desde a v307, a pedido do dono: o cabeçalho é o mesmo nos dois aspetos). **Exceção (v343, a pedido do dono):** o «Tema SIP» também se aplica ao Clássico, só quando o utilizador o liga (a linha «✨ Tema SIP» aparece nas Definições dos dois aspetos). Com o tema desligado, o Clássico fica igual à v215. Confirmar com `node testes/classico.js` (compara sem o cabeçalho).
 - Mudanças de **funcionamento** valem para os dois aspetos; mudanças só de **apresentação** são só para o aspeto Novo (`html.aspeto-novo`, classe `so-novo`).
 - Por defeito a app fica no aspeto **Novo** (regra do administrador `so_novo`; muda-se no Painel de Administração).
 - Os formulários oficiais mantêm o formato oficial.
