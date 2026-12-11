@@ -59,7 +59,7 @@ quando fica feita, passa para "Feito" (com a versão).
 
 ## Feito
 - Só o dono e o administrador ⭐ entram em vários telemóveis; os outros administradores ficam presos a um, como as contas normais — v326.
-- Mais administradores: botões no Painel; só o dono e uma conta escolhida por ele dão ou tiram o papel; conta do dono protegida — v325 (falta publicar as regras do Firestore).
+- Mais administradores: botões no Painel; só o dono e uma conta escolhida por ele dão ou tiram o papel; conta do dono protegida — v325 (regras do Firestore publicadas pela publicação automática).
 - Termos revistos (pontos 1, 2, 3, 7 e 10) sem referências à instituição nem ao exercício de funções; versão dos Termos mantida em 1.3 — v323.
 - Aviso de utilização pessoal sem «instituição» (deveres funcionais, responsabilidade do utilizador) e «(em branco se não houver)» nas deficiências do relatório — v322.
 - Relatório de outro turno com um em curso: «Novo relatório» nas Fichas abre sempre um em branco («Por terminar» até ao Fim do turno), «Em curso» a vermelho na lista, nota «Como fazer» e Ajuda retificadas — v321.
