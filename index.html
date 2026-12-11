@@ -1022,12 +1022,12 @@
     .fp-zona { position: relative; }
     .ver-corpo { background: #e2e8f0; border-radius: 10px; padding: 10px; }
     .ver-folha .fp-rotulo { color: #475569; }
-    .ver-nota { min-height: 0; }
+    .ver-nota { min-height: auto; aspect-ratio: 210 / 297; display: flex; flex-direction: column; }   /* v338: proporção de folha A4, para a assinatura ficar no fundo */
     .ver-nota-topo { border-bottom: 1px solid #cbd5e1; margin-bottom: 10px; padding-bottom: 6px; }
     .ver-nota-topo h2 { margin: 0 0 2px; font-size: 1.2em; }
     .ver-nota .nota-fig { cursor: default; }
     .ver-doc { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: 0 1px 6px rgba(15,23,42,0.18); padding: 18px 16px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.4; }
-    .ver-doc-ass { display: block; max-width: 60%; max-height: 120px; margin: 16px 0 0 auto; }
+    .ver-doc-ass { display: block; width: 100%; max-width: 100%; margin: auto 0 0; padding-top: 16px; }   /* v338: no fundo, largura toda */
     .ver-doc-cab { display: block; max-width: 100%; max-height: 110px; margin: 0 auto 12px; }
     .ver-doc-titulo { font-size: 1.15em; margin: 0 0 10px; }
     .ver-doc-campo { margin-bottom: 3px; }
@@ -19760,12 +19760,12 @@
       if (assNota) {
         try {
           const ai = await imagemDe(assNota);
-          let w = 70, h = w * ai.naturalHeight / ai.naturalWidth;
-          if (h > 40) { h = 40; w = h * ai.naturalWidth / ai.naturalHeight; }
-          y += 6;
-          if (y + h > BAIXO) novaPag();
-          doc.addImage(assNota, 'JPEG', M + LARG - w, y, w, h);
-          y += h;
+          // Assinatura no fundo da última página, a ocupar a largura toda (v338)
+          let w = LARG, h = w * ai.naturalHeight / ai.naturalWidth;
+          if (h > 90) { h = 90; w = h * ai.naturalWidth / ai.naturalHeight; }
+          if (y + 6 > BAIXO - h) novaPag();
+          doc.addImage(assNota, 'JPEG', M + (LARG - w) / 2, BAIXO - h, w, h);
+          y = BAIXO;
         } catch (_) {}
       }
       return docExistente ? doc : doc.output('blob');
@@ -31591,7 +31591,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 337;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 338;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

@@ -58,6 +58,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Assinatura das Notas no fundo da página e a ocupar a largura toda (PDF e 👁️) — v338.
 - 👁️ do Relatório Carro Patrulha nas Fichas passa a mostrar o PDF (como nas outras fichas) — v337.
 - Ajuste v336: só a metade de cima de «Completar relatório» dourada; risca dos atalhos com brilho.
 - «Completar relatório» dourado quando ativo; atalhos do Início só com a risca dourada fina — v335.
