@@ -27,6 +27,23 @@ service cloud.firestore {
     function caminhoConfig() {
       return /databases/$(database)/documents/config/geral;
     }
+    // O dono é a conta que criou a aplicação (config/geral.adminUid).
+    function dono() {
+      return autenticado() && get(caminhoConfig()).data.adminUid == request.auth.uid;
+    }
+    // Só o dono e um administrador por ele escolhido («promotor») dão ou tiram o papel de administrador.
+    function podePromover() {
+      return admin() && (dono() || perfil().get('promotor', false) == true);
+    }
+    // Alteração do papel (admin / promotor) numa conta existente
+    function papeisPermitidos(uid) {
+      return uid != get(caminhoConfig()).data.adminUid
+        && (request.resource.data.get('promotor', false) != true || request.resource.data.get('admin', false) == true)
+        && (dono()
+            || (podePromover()
+                && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['promotor'])
+                && resource.data.get('promotor', false) != true));
+    }
 
     // Indica (publicamente) se a aplicação já tem administrador. Não contém dados pessoais.
     match /config/publica {
@@ -74,7 +91,9 @@ service cloud.firestore {
     match /utilizadores/{uid} {
       allow read: if (autenticado() && request.auth.uid == uid) || admin();
 
-      allow create: if admin()
+      allow create: if (admin()
+            && request.resource.data.get('promotor', false) != true
+            && (request.resource.data.get('admin', false) != true || podePromover()))
         || (autenticado() && request.auth.uid == uid
             && !exists(caminhoConfig())
             && getAfter(caminhoConfig()).data.adminUid == request.auth.uid
@@ -82,7 +101,13 @@ service cloud.firestore {
 
       // O próprio utilizador só pode: associar o telemóvel (se ainda não tiver nenhum),
       // registar o último acesso e confirmar que já trocou a palavra-passe.
-      allow update: if admin()
+      allow update: if (admin()
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'promotor'])
+                || papeisPermitidos(uid))
+            // Nome / utilizador de um administrador: só o dono, o administrador ⭐ ou o próprio
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['nome', 'utilizador'])
+                || resource.data.get('admin', false) != true
+                || podePromover() || request.auth.uid == uid))
         || (autenticado() && request.auth.uid == uid
             && resource.data.ativo == true
             && request.resource.data.diff(resource.data).affectedKeys()

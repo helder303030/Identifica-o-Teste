@@ -22,3 +22,4 @@ Depois de cada atualização correr pelo menos `classico.js`, `erros.js` e `fich
 - `node testes/boletim-modelos.js`: caixa dos comandos, modelos do boletim no Painel (Firebase simulado) e brasão certo no PDF. Tem de acabar em «MODELOS: sem erros».
 - `node testes/contas.js`: duas contas inventadas no mesmo telemóvel; cada uma só vê o seu cabeçalho, Dados profissionais, cores, escala e preferências. Tem de acabar em «CONTAS: sem erros».
 - `node testes/contas-registos.js`: registos de cada conta no mesmo telemóvel (6 cenários: com e sem palavra-passe, «Guardar à parte», «Apagar», sem dono definido, gavetas antigas). Tem de acabar em «REGISTOS POR CONTA: sem erros».
+- `node testes/contas-editar.js`: Painel → Contas, editar nome e utilizador (Firebase simulado): o antigo fica desligado, voltar ao antigo, utilizador já usado, quem vê o botão. Tem de acabar em «EDITAR CONTAS: sem erros».
