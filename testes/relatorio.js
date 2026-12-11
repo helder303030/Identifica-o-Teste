@@ -262,6 +262,13 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.click('#fxLista .fx-item'); await p.waitForTimeout(800);
   ok(await p.evaluate(() => modalAberto('modalRel') && relVista === 'ver') && await p.locator('#relCorpo button', { hasText: 'Editar condutor, viatura e km' }).count() === 1, 'abrir da lista não mostrou o relatório com «Editar»');
   await p.evaluate(() => fecharRelatorio());
+  // 👁️ na lista: mostra o PDF do relatório (como nas outras fichas), sem abrir o relatório para editar
+  await p.click('#fxLista .fx-item .fx-acoes button[title="Ver"]');
+  await p.waitForFunction(() => document.querySelectorAll('#relPdfPaginas canvas').length > 0, null, { timeout: 20000 }).catch(() => {});
+  ok(await p.evaluate(() => modalAberto('modalRelPdf') && document.querySelectorAll('#relPdfPaginas canvas').length >= 1 && !modalAberto('modalRel')), 'o 👁️ da lista não mostrou o PDF do relatório');
+  await p.waitForTimeout(3500);
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_fichas_ver.png') });
+  await p.evaluate(() => relFecharPreVer()); await p.waitForTimeout(200);
   await p.click('#fxNovas button'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => modalAberto('modalRel')), '«Novo relatório carro patrulha» não abriu o relatório');
   await p.evaluate(() => fecharRelatorio());

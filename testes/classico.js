@@ -24,7 +24,9 @@ async function capturar(raiz, pref, tv) {
   await b.close(); return [f1, f2];
 }
 (async () => {
-  const a = await capturar(V215, 'classico_v215', '1.2'), b = await capturar(RAIZ, 'classico_atual', '1.3');
+  // A versão dos Termos aceite tem de ser a da app (senão aparece a janela dos Termos por cima e o print muda)
+  const termosAtual = (fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8').match(/const TERMOS_VERSAO = '([^']+)'/) || [])[1] || '1.0';
+  const a = await capturar(V215, 'classico_v215', '1.2'), b = await capturar(RAIZ, 'classico_atual', termosAtual);
   const iguais = ['Definições', 'Registo'].map((n, i) => [n, fs.readFileSync(a[i]).equals(fs.readFileSync(b[i]))]);
   iguais.forEach(([n, ok]) => console.log(`${ok ? 'IGUAL    ' : 'DIFERENTE'} ${n}`));
   console.log(iguais.every(x => x[1]) ? 'CLASSICO IGUAL À v215 (sem o cabeçalho)' : 'ATENÇÃO: o Clássico mudou (ver os prints em testes/saida/)');

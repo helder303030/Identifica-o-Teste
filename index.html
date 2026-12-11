@@ -13564,14 +13564,14 @@
       const proc = R => R.ocorr.map(o => [o.nuipc, o.npp, o.local, o.motivo, o.resumo].join(' ')).join(' ');
       const comum = R => ({ procura: [relDataTxt(R), relTurnoTxt(R), R.matricula, relMatBonita(R.matricula), R.condutor && R.condutor.nome, proc(R)].join(' '),
         nome: `${relDataTxt(R)} · ${relTurnoTxt(R)}`, sub: [R.modo === 'apeado' && !R.entrega ? '🚶 Apeado' : '🚓 ' + (relMatBonita(R.matricula) || 'sem matrícula'), R.condutor && R.condutor.nome ? 'condutor ' + R.condutor.nome : '', R.ocorr.length + (R.ocorr.length === 1 ? ' ocorrência' : ' ocorrências')].filter(Boolean).join(' · ') });
-      if (rel) { relPadrao(rel); itens.push(Object.assign(comum(rel), { quando: rel.id, pill: ['Em curso', 'verm'], acabar: true, sem: false, abrir: () => abrirRelatorio(),
+      if (rel) { relPadrao(rel); itens.push(Object.assign(comum(rel), { quando: rel.id, pill: ['Em curso', 'verm'], acabar: true, sem: false, abrir: () => abrirRelatorio(), ver: () => relGerarPdf(rel, true),
         apagar: () => fxApagarConfirmar('Apagar relatório', 'O relatório em curso é apagado (com as ocorrências registadas). Não é possível desfazer.', async () => { rel = null; relGuardar(); relAtualizarInicio(); }) })); }
       let l = []; try { l = (await relCarregarArquivo()) || []; } catch (_) {}
       l.concat(relPendentes().filter(p => !l.some(x => x.id === p.id))).forEach(R => {
         relPadrao(R);
         const abrir = async () => { abrirRelatorio(true); relVeioDasFichas = true; await relAbrirAnterior(R.id); };
         const porTerminar = R.estado === 'aberto';
-        itens.push(Object.assign(comum(R), { quando: R.terminadoEm || R.id, pill: porTerminar ? ['Por terminar', 'amar'] : ['Terminado', 'verde'], acabar: porTerminar, sem: false, abrir, ver: abrir,
+        itens.push(Object.assign(comum(R), { quando: R.terminadoEm || R.id, pill: porTerminar ? ['Por terminar', 'amar'] : ['Terminado', 'verde'], acabar: porTerminar, sem: false, abrir, linha: abrir, ver: () => relGerarPdf(R, true),
           apagar: () => fxApagarConfirmar('Apagar relatório', 'O relatório sai da lista deste telemóvel. Não é possível desfazer.', async () => { await relTirarDoArquivo(R.id); }) }));
       });
       return itens.sort((a, b) => (b.quando || 0) - (a.quando || 0));
@@ -13696,7 +13696,7 @@
         const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         if (iso !== dia) { dia = iso; html += `<div class="fx-dia">${iso === hoje ? 'Hoje' : iso === ontemISO ? 'Ontem' : formatarDataPT(iso)}</div>`; }
         const i = fichasItensAtuais.indexOf(x);
-        const acao = x.ver && !x.acabar ? 'ver' : 'abrir';
+        const acao = x.linha ? 'linha' : x.ver && !x.acabar ? 'ver' : 'abrir';   // relatório: a linha abre o relatório; o 👁️ mostra o PDF
         html += `<div class="fx-item" onclick="fichasItensAtuais[${i}].${acao}()"><div style="min-width:0;flex:1;"><b>${escaparHtml(x.nome)}</b><small>${d.toTimeString().slice(0, 5)}${x.sub ? ' · ' + escaparHtml(x.sub) : ''}</small></div><span class="fx-pill ${x.pill[1]}">${escaparHtml(x.pill[0])}</span>`
           + `<span class="fx-acoes">${x.ver ? `<button type="button" title="Ver" onclick="event.stopPropagation(); fichasItensAtuais[${i}].ver()">👁️</button>` : ''}<button type="button" title="Editar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].abrir()">✏️</button>${x.apagar ? `<button type="button" class="fx-apagar" title="Apagar" aria-label="Apagar" onclick="event.stopPropagation(); fichasItensAtuais[${i}].apagar()">🗑️</button>` : ''}</span></div>`;
       });
@@ -31591,7 +31591,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 336;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 337;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
