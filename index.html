@@ -80,8 +80,14 @@
     html.aspeto-novo .nav-btn.active { background: transparent; color: #1e3a8a; font-weight: 700; }
     html.aspeto-novo .nav-btn.active .nav-svg { background: #e0e7ff; }
     html.aspeto-novo .card { border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.05); }
-    /* Atalho do Painel de Administração nas Definições: contorno e sombra dourados */
-    html.aspeto-novo #boxAtalhoAdmin { border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--ouro-metal) border-box; box-shadow: 0 3px 12px rgba(201,151,58,0.45), 0 0 0 1px rgba(201,151,58,0.15); }
+    /* Painel de Administração em dourado (v332): o atalho das Definições e o botão em «A minha conta» (só Novo) */
+    html.aspeto-novo #boxAtalhoAdmin { border: 1px solid #b8862e; background: linear-gradient(115deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.1) 52%, rgba(255,255,255,.5) 58%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #8a6420 0%, #f7e3a1 18%, #c9973a 34%, #fff4c8 50%, #b8862e 66%, #f1d58a 82%, #7d5a1c 100%); box-shadow: 0 3px 12px rgba(201,151,58,0.55), inset 0 1px 0 rgba(255,255,255,0.6); }
+    html.aspeto-novo #boxAtalhoAdmin .def-t, html.aspeto-novo #boxAtalhoAdmin .card-title { color: #3b2a06; }
+    html.aspeto-novo #boxAtalhoAdmin .def-t small { color: #5c4312; }
+    html.aspeto-novo #boxAtalhoAdmin .collapse-arrow { color: #3b2a06; }
+    html.aspeto-novo #boxAtalhoAdmin .def-ic { background: rgba(255,255,255,0.55); color: #5c3d07; }
+    html.aspeto-novo .conta-botoes .btn.btn-ouro { position: relative !important; overflow: hidden; background: linear-gradient(115deg, rgba(255,255,255,0) 34%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.1) 52%, rgba(255,255,255,.5) 58%, rgba(255,255,255,0) 70%), linear-gradient(135deg, #8a6420 0%, #f7e3a1 18%, #c9973a 34%, #fff4c8 50%, #b8862e 66%, #f1d58a 82%, #7d5a1c 100%) !important; color: #3b2a06 !important; border: 1px solid #b8862e !important; text-shadow: 0 1px 0 rgba(255,255,255,0.5); box-shadow: 0 3px 10px rgba(201,151,58,0.5) !important; }
+    html.aspeto-novo .conta-botoes .btn.btn-ouro::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.45) 45%, transparent 60%); pointer-events: none; }
     html.aspeto-novo .card-title { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 700; }
     html.aspeto-novo .conta-botoes .btn { background: var(--card) !important; color: #1e3a8a !important; border: 1px solid #c7d2fe !important; box-shadow: none !important; }
     html.aspeto-novo .conta-botoes .btn.btn-danger { color: #b91c1c !important; border-color: #fecaca !important; }
@@ -4791,6 +4797,14 @@
   <div id="panelDefinicoes" class="panel">
     <!-- A MINHA CONTA -->
     <div class="so-novo def-grupo">Conta</div>
+    <!-- Atalho para o Painel de Administração (só Novo, só administradores; o botão dentro de «A minha conta» mantém-se) -->
+    <div class="card collapsible-card so-novo" id="boxAtalhoAdmin" style="display:none;">
+      <div class="collapse-header" onclick="abrirAdmin()">
+        <span class="def-ic" style="--cor:#1e3a8a;--clara:#dbeafe"><svg><use href="#ic-admin"/></svg></span><div class="card-title" style="margin:0;"><span class="def-t">Painel de Administração<small>Contas, sugestões e regras</small></span> <span id="contaBadgeAdmin2"></span></div>
+        <span class="collapse-arrow">▸</span>
+      </div>
+    </div>
+
     <div class="card collapsible-card" id="boxConta">
       <div class="collapse-header" onclick="toggleCardRecolhivel('boxConta')">
         <span class="so-novo def-ic" style="--cor:#1e3a8a;--clara:#e0e7ff"><svg><use href="#ic-conta"/></svg></span><div class="card-title" style="margin:0;"><span class="so-cla">👤 A minha conta</span><span class="so-novo def-t">A minha conta<small>Sessão, aspeto e preferências</small></span> <span id="contaBadgeTopo"></span></div>
@@ -4872,7 +4886,7 @@
       <div class="aviso-perdido-conta">📵 <b>Se perder o telemóvel</b> (ou for roubado), avise logo o administrador: ele bloqueia a conta e apaga os dados da app nesse telemóvel. Pode avisar a partir de qualquer telemóvel, abrindo <b>sip-registos.web.app</b> → «Esqueci-me da palavra-passe / não consigo entrar». Guarde o backup também fora do telemóvel (Drive ou email) para o poder recuperar.</div>
       <div class="conta-botoes">
         <button type="button" class="btn btn-neutral" onclick="abrirContactoAdmin()">🆘 Contactar o administrador</button>
-        <button type="button" class="btn btn-admin" id="btnAbrirAdmin" style="display:none;" onclick="abrirAdmin()">🛡️ Painel de Administração <span id="contaBadgeAdmin"></span></button>
+        <button type="button" class="btn btn-admin btn-ouro" id="btnAbrirAdmin" style="display:none;" onclick="abrirAdmin()">🛡️ Painel de Administração <span id="contaBadgeAdmin"></span></button>
         <div class="grid-2">
           <button type="button" class="btn btn-primary" onclick="abrirSugestao()">💬 Enviar sugestão</button>
           <button type="button" class="btn btn-accent" onclick="abrirMinhasSugestoes()">📨 As minhas <span id="contaBadgeRespostas"></span></button>
@@ -4883,14 +4897,6 @@
         </div>
         <button type="button" class="btn btn-teal" onclick="mostrarNovidades(true)">🎉 Novidades desta versão</button>
       </div>
-      </div>
-    </div>
-
-    <!-- Atalho para o Painel de Administração (só Novo, só administradores; o botão dentro de «A minha conta» mantém-se) -->
-    <div class="card collapsible-card so-novo" id="boxAtalhoAdmin" style="display:none;">
-      <div class="collapse-header" onclick="abrirAdmin()">
-        <span class="def-ic" style="--cor:#1e3a8a;--clara:#dbeafe"><svg><use href="#ic-admin"/></svg></span><div class="card-title" style="margin:0;"><span class="def-t">Painel de Administração<small>Contas, sugestões e regras</small></span> <span id="contaBadgeAdmin2"></span></div>
-        <span class="collapse-arrow">▸</span>
       </div>
     </div>
 
@@ -31578,7 +31584,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 331;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 332;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
