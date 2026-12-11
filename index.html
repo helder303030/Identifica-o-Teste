@@ -9490,6 +9490,7 @@
       { ic: '🛡️', titulo: 'Administrador', admin: true, itens: [
         { p: 'Painel do administrador', r: '☰ Mais → Definições → Administrador. Tem cinco separadores: <b>👥 Contas</b> (criar e gerir as contas), <b>💬 Sugestões</b> (pedidos de ajuda, sugestões e problemas enviados pelos utilizadores), <b>⚙️ Aplicação</b> (regras, serviços externos, ligar / desligar a app), <b>📇 Lista tel.</b> (lista telefónica do COMETLIS) e <b>📋 Relatório</b> (modelos do relatório de serviço por comando).' },
         { p: 'Contas: o que posso fazer em cada uma', r: '<b>➕ Nova conta:</b> nome e utilizador; a app cria uma palavra-passe provisória para entregar ao utilizador, que a muda na primeira entrada. Em cada conta: <b>⛔ Bloquear / ✅ Desbloquear</b> (bloqueada, não consegue entrar), <b>📱 Libertar telemóvel</b> (ver abaixo), <b>🔑 Repor palavra-passe</b> (cria uma provisória nova; o utilizador e o telemóvel mantêm-se e, se a app estiver aberta, a sessão dele termina), <b>📵 Telemóvel perdido / roubado</b> (ver abaixo) e <b>🗑️ Remover</b> (a conta deixa de funcionar; os registos que estão no telemóvel dele não são apagados e o mesmo utilizador pode voltar a ser usado numa conta nova). Antes de repor a palavra-passe ou libertar o telemóvel, convém confirmar (por exemplo, por chamada) que é mesmo a pessoa.' },
+        { p: 'Mudar o nome ou o utilizador de uma conta', r: 'Na conta, toque em <b>✏️ Editar nome / utilizador</b>. O <b>nome</b> só muda o que aparece no Painel. Se mudar o <b>utilizador</b>, a pessoa passa a entrar com o novo e <b>a mesma palavra-passe</b>; o antigo deixa de servir para entrar, mas fica livre: pode voltar a pô-lo na mesma conta (volta a funcionar) ou usá-lo noutra. Não deixa usar um utilizador que já pertença a outra conta. O telemóvel associado e os registos no telemóvel não mudam. As contas de administrador só podem ser editadas pelo dono, pelo administrador ⭐ ou pelo próprio.' },
         { p: 'Mais administradores', r: 'Em cada conta normal há o botão <b>🛡️ Tornar administrador</b> (com confirmação); nos administradores, <b>Retirar administrador</b>. Pode haver vários administradores, mas <b>só o dono (a conta que criou a app) e mais uma conta escolhida por ele</b> podem dar ou tirar esse papel: o dono usa <b>⭐ Pode dar o papel de administrador</b> num administrador (e <b>Retirar «pode dar o papel»</b> para o tirar). A conta do dono não pode ser retirada. Os outros administradores fazem tudo o resto no Painel, mas ficam presos a um telemóvel (o dono e o administrador ⭐ podem entrar em vários).' },
         { p: 'Uma conta, um telemóvel: libertar o telemóvel', r: 'Cada conta fica <b>associada ao primeiro telemóvel onde entra</b>. Se entrar noutro, aparece «Conta associada a outro telemóvel» e fica registada a tentativa. Quando um utilizador troca de telemóvel (ou precisa de entrar noutro), use <b>📱 Libertar telemóvel</b> na conta dele: fica associada ao próximo telemóvel onde entrar. Se depois voltar ao antigo, é preciso libertar outra vez. Libertar <b>não apaga nada</b> em nenhum telemóvel. A regra é «cada conta num só telemóvel», não «cada telemóvel com uma só conta»: várias contas podem usar o mesmo telemóvel. A <b>conta do dono</b> e a do <b>administrador ⭐ que pode dar o papel de administrador</b> não ficam presas: ao entrar noutro telemóvel passam sozinhas a estar associadas a esse. Os <b>outros administradores</b> ficam presos a um telemóvel como as contas normais (liberta-se com 📱 Libertar telemóvel).' },
         { p: 'Várias contas no mesmo telemóvel: os dados de cada uma', r: 'Cada conta tem os seus dados <b>só no telemóvel</b>, guardados à parte das outras contas: registos, áudios, notas, fichas, patrulhas, relatórios e Arquivo (fechados com a palavra-passe dessa conta), e também o cabeçalho e a foto, os Dados profissionais, as cores, o aspeto e as definições. Quando entra outra conta, a app guarda os da anterior e abre os da nova (vazios na primeira vez); quando a primeira volta a entrar, encontra tudo como deixou. Nada disto vai para o servidor e <b>o administrador não vê os dados nem os registos de ninguém</b>. Ficam do telemóvel, iguais para todas as contas, só as regras e listas do administrador (lista telefónica, modelos do relatório). Num telemóvel usado antes desta regra pode aparecer «Registos de outra conta»: o utilizador escolhe <b>Guardar à parte e continuar</b> (o mais seguro) ou <b>Apagar</b> (só se o telemóvel mudou de dono de vez).' },
@@ -31553,7 +31554,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 326;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 327;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -35196,6 +35197,7 @@
     let abaAdmin = 'contas';
     let credenciaisCriadas = null;
     let mostrarFormConta = false;
+    let editarContaId = null;
 
     function abrirAdmin() {
       if (!acessoAtual || !acessoAtual.admin) return;
@@ -35307,6 +35309,19 @@
             ${htmlApagarConta(c, cfgContas)}
             ${htmlBloqueioConta(c, cfgContas)}
             ${htmlPerdidoConta(c, perdidosContas)}
+            ${editarContaId === c.id ? `<div class="admin-item" style="border-color:#1d4ed8; margin:8px 0 0;">
+              <div class="admin-nome" style="margin-bottom:8px;">✏️ Editar conta</div>
+              <div class="acesso-erro" id="ecErro"></div>
+              <div class="field"><label for="ecNome">Nome da pessoa</label>
+                <input type="text" id="ecNome" value="${escaparHtml(c.nome || '')}" /></div>
+              <div class="field"><label for="ecUtilizador">Utilizador (para entrar)</label>
+                <input type="text" id="ecUtilizador" value="${escaparHtml(c.utilizador || '')}" autocapitalize="none" spellcheck="false" />
+                <div class="admin-sub" style="margin-top:4px;">Se mudar o utilizador, a pessoa passa a entrar com o novo e a mesma palavra-passe; o antigo deixa de servir.</div></div>
+              <div class="admin-acoes">
+                <button type="button" class="btn btn-success" id="btnGuardarConta" onclick="guardarEdicaoConta('${c.id}')">Guardar</button>
+                <button type="button" class="btn btn-neutral" onclick="editarContaId=null; renderAdminContas();">Cancelar</button>
+              </div></div>`
+            : (!c.admin || euPromotor || eu) ? `<div class="admin-acoes"><button type="button" class="btn btn-primary" onclick="editarContaId='${c.id}'; renderAdminContas();">✏️ Editar nome / utilizador</button></div>` : ''}
             ${eu ? '' : `<div class="admin-acoes">
               ${c.ativo
                 ? `<button type="button" class="btn btn-warning" onclick="alterarConta('${c.id}', {ativo:false}, 'Conta bloqueada.')">⛔ Bloquear</button>`
@@ -35699,6 +35714,50 @@
       abrirModalConfirmar('Retirar «pode dar o papel»',
         `A conta de ${nomeConta(id)} continua administrador, mas deixa de poder tornar outras pessoas administradoras.`,
         'Retirar', () => alterarConta(id, { promotor: false }, 'Já não pode dar o papel de administrador.'));
+    }
+    async function guardarEdicaoConta(id) {
+      const erro = (m) => { const e = el('ecErro'); e.textContent = m; e.classList.toggle('ver', !!m); };
+      const nome = el('ecNome').value.trim();
+      const u = normalizarUtilizador(el('ecUtilizador').value);
+      if (!nome) { erro('Escreva o nome da pessoa.'); return; }
+      if (!utilizadorValido(u)) { erro('Utilizador inválido: 3 a 30 caracteres, só letras, números, ponto, hífen ou _.'); return; }
+      const btn = el('btnGuardarConta');
+      btn.disabled = true; btn.textContent = 'A guardar…';
+      erro('');
+      try {
+        const snap = await comLimite(fbDb.doc('utilizadores/' + id).get(), 15000);
+        if (!snap.exists) { erro('Esta conta já não existe.'); btn.disabled = false; btn.textContent = 'Guardar'; return; }
+        const c = snap.data();
+        const antigo = c.utilizador || '';
+        if (nome === (c.nome || '') && u === antigo) { editarContaId = null; renderAdminContas(); return; }
+        const lote = fbDb.batch();
+        if (u !== antigo) {
+          // O utilizador novo não pode estar a ser usado por outra conta
+          const existentes = await comLimite(fbDb.collection('utilizadores').where('utilizador', '==', u).get(), 15000);
+          if (existentes.docs.some(d => d.id !== id)) {
+            erro(`Já existe uma conta com o utilizador "${u}".`);
+            btn.disabled = false; btn.textContent = 'Guardar';
+            return;
+          }
+          // Endereço de entrada atual desta conta (não muda: só muda o nome com que se entra)
+          let email = '';
+          try { const n = await comLimite(fbDb.doc('nomes/' + antigo).get(), 15000); email = n.exists ? (n.data().email || '') : ''; } catch (_) {}
+          if (!email || /\+desligado@/.test(email)) email = emailDeUtilizador(antigo, Number(c.geracao) || 0);
+          lote.set(fbDb.doc('nomes/' + u), { email });
+          // O antigo fica desligado (aponta para um endereço que não existe), para não continuar a servir para entrar.
+          // Fica livre: pode voltar a ser usado por esta ou por outra conta.
+          if (antigo) lote.set(fbDb.doc('nomes/' + antigo), { email: `${antigo}+desligado@${DOMINIO_CONTAS}` });
+        }
+        lote.update(fbDb.doc('utilizadores/' + id), { nome, utilizador: u });
+        await lote.commit();
+        editarContaId = null;
+        mostrarToast(u !== antigo ? `Guardado. A partir de agora entra com o utilizador "${u}" (a palavra-passe é a mesma).` : 'Nome guardado.');
+        renderAdminContas();
+      } catch (e) {
+        console.warn('Erro ao editar conta', e);
+        erro(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível guardar.');
+        btn.disabled = false; btn.textContent = 'Guardar';
+      }
     }
     function pedirLibertar(id) {
       abrirModalConfirmar('Libertar telemóvel',

@@ -103,7 +103,11 @@ service cloud.firestore {
       // registar o último acesso e confirmar que já trocou a palavra-passe.
       allow update: if (admin()
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'promotor'])
-                || papeisPermitidos(uid)))
+                || papeisPermitidos(uid))
+            // Nome / utilizador de um administrador: só o dono, o administrador ⭐ ou o próprio
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['nome', 'utilizador'])
+                || resource.data.get('admin', false) != true
+                || podePromover() || request.auth.uid == uid))
         || (autenticado() && request.auth.uid == uid
             && resource.data.ativo == true
             && request.resource.data.diff(resource.data).affectedKeys()
