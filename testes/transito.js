@@ -173,6 +173,10 @@ const CASOS = [
   ['carta na aplicação → aviso para entregar (garantia de cumprimento); auto de apreensão e guia só na entrega', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'app' },
     x => !tem(x.F, /apreensão da carta|^Guia/) && !tem(x.F, /^Na entrega/) && tem(x.depois, /^Se vier entregar a carta sem ter prestado o depósito nem pago: nessa altura, auto de apreensão e guia de substituição de 6 meses/) && !/A carta fica apreendida/.test(x.info) && /o documento fica apreendido e recebe uma guia/.test(x.info)
       && tem(x.F, /^Aviso de apresentação.*Para garantia de cumprimento.*85\.º n\.º 6 b\) e n\.º 8/) && x.AV.some(a => a.tipo === 'apre')],
+  ['aviso para apreensão (carta na aplicação) + aviso para confirmação (DIV sem verificação) → 2 avisos separados, cada um com quantos documentos leva', { ...L, dono: 'nao', infs: ['telemovel', 'documentos'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'app', docs: ['dua'], dsit_dua: 'app_falhou' },
+    x => x.F.filter(f => /^Aviso de apresentação/.test(f)).length === 2 && tem(x.F, /^Aviso de apresentação de documentos para APREENSÃO.*aviso 1 de 2.*1 documento.*carta de condução/) && tem(x.F, /^Aviso de apresentação de documentos para CONFIRMAÇÃO.*aviso 2 de 2.*documento do veículo/) && /Recebe 2 avisos de apresentação/.test(x.info)],
+  ['2 documentos para confirmação → um só aviso, a dizer que leva 2 documentos', { ...L, infs: ['documentos'], docs: ['dua', 'id'], dsit_dua: 'app_falhou', dsit_id: 'app_falhou' },
+    x => x.F.filter(f => /^Aviso de apresentação/.test(f)).length === 1 && tem(x.F, /^Aviso de apresentação de documentos para CONFIRMAÇÃO: 5 dias — 2 documentos.*Um só aviso com 2 documentos/) && /confirmação \(2 documentos\)/.test(x.info)],
   ['tem carta mas não a traz e não presta o depósito → auto do art.º 85.º + aviso para apreensão; guia só na entrega', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
     x => !x.perg.includes('apfis_carta') && co(x).length === 1 && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.depois, /^Se vier entregar a carta.*173\.º n\.º 5/) && !tem(x.F, /^Na entrega/) && tem(x.F, /^Aviso de apresentação.*carta de condução/i) && /entregar a carta de condução/.test(x.info)],
   ['traz guia de 6 meses válida e não presta o depósito → apreende-se a guia e passa-se nova de 6 meses, com referência a todos os autos', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'guia6' },
@@ -414,6 +418,42 @@ const CASOS = [
     ok(await p.locator('#trPesq').count() === 1 && await p.locator('#trPesq').inputValue() === 'stop', 'o voltar do telemóvel não voltou à lista da consulta');
     await p.click('#trRes .tr-op:has-text("STOP")'); await p.click('#trRaiz button:has-text("Calcular o procedimento")'); await p.waitForTimeout(60);
     ok(await p.evaluate(() => trEstado().passo === 'veic' && trEstado().R.infs.includes('sinais')), '«Calcular o procedimento» não começou a calculadora com a infração');
+
+    // 💬 Perguntas e respostas por frase (transito_qa.js) e 📖 artigos da lei (transito_lei.js), carregados ao abrir a consulta
+    await p.evaluate(() => trConsulta());
+    await p.waitForFunction(() => window.TR_QA && window.TR_LEI, null, { timeout: 8000 });
+    ok(await p.evaluate(() => window.TR_QA.QA.length) >= 150, 'há poucas perguntas e respostas');
+    const perg = await p.evaluate(() => [
+      trPerguntar('o que faço se o condutor não tem seguro')[0], trPerguntar('quanto tempo dura a inibição de conduzir')[0],
+      trPerguntar('qual é o código da entidade autuante da madeira')[0], trPerguntar('carro estacionado em cima do passeio')[0],
+      trPerguntar('o condutor recusou soprar no balão')[0], trPerguntar('carta brasileira pode conduzir?')[0], trPerguntar('o carro não tem inspeção')[0]]);
+    ok(/sem seguro/.test(perg[0]) && /inibição de conduzir/.test(perg[1]) && /entidade autuante/.test(perg[2]) && /passeio/.test(perg[3]) && /teste de álcool/.test(perg[4]) && /brasileira/.test(perg[5]) && /sem inspeção/.test(perg[6]),
+      'a pesquisa por frase não encontra a resposta certa: ' + perg.join(' | '));
+    const leis = await p.evaluate(() => [trProcurarLei('art.º 85.º')[0], trProcurarLei('artigo 26 do RST')[0], trProcurarLei('bloqueamento e remoção')[0]]);
+    ok(/^CE 85\.º/.test(leis[0]) && /^RST 26\.º/.test(leis[1]) && /^CE 164\.º/.test(leis[2]), 'a pesquisa na lei não encontra o artigo: ' + leis.join(' | '));
+    await p.fill('#trPesq', 'o que faço se o condutor não tem seguro'); await p.waitForTimeout(80);
+    txt = await p.locator('#trRes').innerText();
+    ok(/Perguntas e respostas/.test(txt) && /Na lei/.test(txt) && /Infrações \(calculadora\)/.test(txt), 'os resultados não mostram perguntas, infrações e lei');
+    await p.click('#trRes .tr-qop >> nth=0'); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/Circular sem seguro/i.test(txt) && /Fonte:/.test(txt) && /Artigos citados/.test(txt) && /Em revisão/.test(txt) && await p.locator('#trRaiz mark').count() > 0, 'a resposta não mostra a fonte, os artigos citados ou as palavras marcadas: ' + txt.slice(0, 300));
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_pergunta.png`), fullPage: true });
+    await p.click('#trRaiz .tr-qop.lei >> nth=0'); await p.waitForTimeout(60);
+    ok(await p.locator('#trRaiz .tr-art').count() === 1 && /Diário da República/.test(await p.locator('#trRaiz').innerText()), 'o artigo da lei não abre');
+    await p.evaluate(() => trVoltar()); await p.waitForTimeout(40);
+    ok(/Circular sem seguro/i.test(await p.locator('#trRaiz').innerText()), 'voltar do artigo não voltou à resposta');
+    await p.click('#trRaiz button:has-text("Calcular o procedimento")'); await p.waitForTimeout(60);
+    ok(await p.evaluate(() => JSON.stringify(trEstado().R.infs) === '["seguro"]'), '«Calcular o procedimento» da resposta não começou com o seguro');
+    // Temas e «a confirmar» (documento e lei não batem certo)
+    await p.evaluate(() => trConsulta()); await p.waitForTimeout(60);
+    ok(await p.locator('#trRes .tr-tema').count() >= 12, 'não aparecem os temas das perguntas');
+    await p.click('#trRes .tr-tema:has-text("Paragem e estacionamento")'); await p.waitForTimeout(60);
+    ok(await p.locator('#trRaiz .tr-qop').count() >= 15, 'o tema não mostra as perguntas');
+    await p.click('#trRaiz .tr-qop:has-text("parques de estacionamento")'); await p.waitForTimeout(60);
+    ok(await p.locator('#trRaiz .tr-dif').count() === 1, 'a resposta com diferença entre documento e lei não mostra «a confirmar»');
+    await p.evaluate(() => { trVoltar(); trVoltar(); }); await p.waitForTimeout(40);
+    ok(await p.locator('#trPesq').count() === 1, 'voltar do tema não voltou à lista');
+    await p.evaluate(() => trVoltar());
 
     // Grelha dos sinais: desenhos por grupos, marcar sem voltar ao topo
     await p.evaluate(() => { trComecar(); trMarcar('sinais'); trConfirmarMulti(); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });

@@ -114,6 +114,18 @@
   #panelTransito .tr-resp li { font-size: .82rem; color: #475569; }
   #panelTransito .tr-info-inf { margin: 6px 0 4px; font-size: .9rem; color: #0f172a; }
   #panelTransito .tr-pesq { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 4px; font: inherit; font-size: 1.05rem; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 12px; }
+  #panelTransito .tr-qop { position: relative; text-align: left; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 11px 13px; font: inherit; font-size: .95rem; color: #0f172a; cursor: pointer; line-height: 1.3; }
+  #panelTransito .tr-qop small { display: block; color: #64748b; font-size: .76rem; margin-top: 3px; }
+  #panelTransito .tr-qop.lei { background: #f5f3ff; border-color: #ddd6fe; }
+  #panelTransito .tr-qop:active { transform: scale(.99); }
+  #panelTransito .tr-temas { display: flex; flex-wrap: wrap; gap: 6px; }
+  #panelTransito .tr-tema { font: inherit; font-size: .84rem; background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe; border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+  #panelTransito .tr-tema small { color: #64748b; }
+  #panelTransito .tr-resp { font-size: .95rem; line-height: 1.55; }
+  #panelTransito .tr-resp mark, #panelTransito .tr-qop mark { background: #fef08a; color: inherit; border-radius: 3px; padding: 0 1px; }
+  #panelTransito .tr-fonte { font-size: .78rem; color: #475569; margin-top: 8px; }
+  #panelTransito .tr-dif { font-size: .84rem; color: #7c2d12; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 9px 11px; line-height: 1.45; margin: 8px 0; }
+  #panelTransito .tr-art { font-size: .9rem; line-height: 1.55; white-space: pre-wrap; }
   #panelTransito .tr-gcat { font-size: .82rem; font-weight: 800; color: #1e3a8a; margin: 14px 0 6px; }
   #panelTransito .tr-lista-inf { font-size: .84rem; color: #475569; margin: 8px 0 0; line-height: 1.5; }
   `;
@@ -1241,6 +1253,26 @@
   }
 
   // O plano: o que preencher, por ordem, só com o que se aplica a esta ocorrência
+  // Junta os documentos dos avisos por finalidade: { tipo, nome, L: [{ nome, motivos, app, garantia, tambemVerif }] }.
+  // Cada documento entra num só aviso; se for para apreender, vai no aviso de apreensão (a entrega serve também para o verificar).
+  function gruposAviso(aviso) {
+    const chave = (d) => /^documento do veículo/.test(d) ? 'div' : d;
+    const porDoc = [];
+    (aviso || []).forEach(a => {
+      const k = chave(a.doc), tipo = a.tipo || 'verif';
+      let d = porDoc.find(x => x.k === k);
+      if (!d) { d = { k, nome: a.doc, tipos: [], motivos: [], app: false, garantia: false }; porDoc.push(d); }
+      else if (a.doc.length > d.nome.length) d.nome = a.doc;
+      if (!d.tipos.includes(tipo)) d.tipos.push(tipo);
+      if (!d.motivos.includes(a.motivo)) d.motivos.push(a.motivo);
+      if (a.app) d.app = true;
+      if (a.garantia) d.garantia = true;
+    });
+    const G = [{ tipo: 'apre', nome: 'apreensão', L: [] }, { tipo: 'verif', nome: 'confirmação', L: [] }];
+    porDoc.forEach(d => { d.tambemVerif = d.tipos.length > 1; (d.tipos.includes('apre') ? G[0] : G[1]).L.push(d); });
+    return G.filter(g => g.L.length);
+  }
+
   function planear(r) {
     const A = analisar(r);
     const N = necessidades(r);
@@ -1326,27 +1358,26 @@
       }
     }
 
-    // 5) Aviso de apresentação (um só, com todos os documentos)
-    if (aviso.length) {
-      // Um só aviso para todos os documentos (indicação do dono): cada documento aparece uma vez; os motivos vêm agrupados
-      const chave = (d) => /^documento do veículo/.test(d) ? 'div' : d;
-      const docsA = [], porMotivo = [];
-      aviso.forEach(a => {
-        const j = docsA.find(x => x.k === chave(a.doc));
-        if (!j) docsA.push({ k: chave(a.doc), nome: a.doc }); else if (a.doc.length > j.nome.length) j.nome = a.doc;
-        const m = porMotivo.find(x => x.motivo === a.motivo);
-        if (!m) porMotivo.push({ motivo: a.motivo, ks: [chave(a.doc)] }); else if (!m.ks.includes(chave(a.doc))) m.ks.push(chave(a.doc));
-      });
-      const nomeK = (k) => docsA.find(x => x.k === k).nome;
-      const verif = aviso.some(a => a.tipo === 'verif'), apre = aviso.filter(a => a.tipo === 'apre');
-      F.push({ t: 'Aviso de apresentação de documentos: 5 dias (um só aviso)', d: (docsA.length > 1 ? `Um só aviso, com todos os documentos: ${juntar(docsA.map(x => x.nome))}. ` : `Documento: ${docsA[0].nome}. `)
-        + porMotivo.map(m => docsA.length > 1 && porMotivo.length > 1 ? `Para ${m.motivo}: ${juntar(m.ks.map(nomeK))}.` : `Para ${m.motivo}.`).join(' ')
-        + (verif ? ' Para verificar: apresentar os documentos físicos à autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação (art.º 85.º n.º 5). Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 8).' : '')
-        + (apre.length ? ' Para apreensão: entregar os documentos físicos à autoridade indicada no aviso.' : '')
-        + (apre.some(a => a.garantia) ? ' Escrever no aviso: «Para garantia de cumprimento do auto n.º …».' : '')
-        + (apre.some(a => a.app) ? ' Documento da aplicação que não seja entregue em 5 dias: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : '')
-        + (apre.some(a => !a.app) ? ' Documento que não trazia e não entrega em 5 dias: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' + DONO : '') });
-    }
+    // 5) Avisos de apresentação (indicação do dono, v358): um aviso por finalidade.
+    //    Para apreensão e para confirmação são avisos separados; dentro de cada um, diz-se quantos documentos leva.
+    const G = gruposAviso(aviso);
+    G.forEach((g, i) => {
+      const n = g.L.length, apre = g.tipo === 'apre';
+      let d = G.length > 1 ? `São <b>${G.length} avisos separados</b>: um para <b>apreensão</b> e outro para <b>confirmação</b> (não se juntam no mesmo aviso). Este é o aviso ${i + 1}, para <b>${g.nome}</b>. ` : '';
+      d += n > 1 ? `Um só aviso com <b>${n} documentos</b>: ${juntar(g.L.map(x => x.nome))}. ` : `Leva <b>1 documento</b>: ${g.L[0].nome}. `;
+      const mesmos = g.L.every(x => x.motivos.join('|') === g.L[0].motivos.join('|'));
+      d += mesmos ? `Para ${g.L[0].motivos.join('; ')}.` : g.L.map(x => `${maiuscula(x.nome)}: ${x.motivos.join('; ')}.`).join(' ');
+      if (apre) {
+        d += ' Para apreensão: entregar os documentos físicos à autoridade indicada no aviso.';
+        if (g.L.some(x => x.tambemVerif)) d += ' A entrega para apreensão serve também para verificar o documento: não se passa outro aviso para confirmação desse documento.';
+        if (g.L.some(x => x.garantia)) d += ' Escrever no aviso: «Para garantia de cumprimento do auto n.º …».';
+        if (g.L.some(x => x.app)) d += ' Documento da aplicação que não seja entregue em 5 dias: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).';
+        if (g.L.some(x => !x.app)) d += ' Documento que não trazia e não entrega em 5 dias: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' + DONO;
+      } else {
+        d += ' Para confirmação: apresentar os documentos físicos à autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação (art.º 85.º n.º 5). Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 8).';
+      }
+      F.push({ t: `Aviso de apresentação de documentos para ${g.nome.toUpperCase()}: 5 dias` + (G.length > 1 ? ` (aviso ${i + 1} de ${G.length})` : '') + ` — ${n} documento${n > 1 ? 's' : ''}`, d: d + (G.length > 1 || i ? DONO : '') });
+    });
 
     // 6) Dinheiro: no ato é sempre depósito, nunca pagamento da coima (indicação do dono; art.º 173.º n.º 1)
     const D = [];
@@ -1545,14 +1576,16 @@
       const caras = cos.filter(x => x.min >= 204 && x.resp !== 'passageiro');
       if (R.paga !== 'deposita' && caras.length) I.push(`Pode pedir pagamento em <b>prestações</b> ${caras.length === cos.length ? '' : `da coima de ${juntar(caras.map(x => x.curto || x.tit))} `}(mínimo de 2 UC, €204, ou mais): pelo menos €50 por mês, no máximo 12 meses; se falhar uma, vencem todas (art.º 183.º).`);
     }
-    // Avisos de apresentação
-    const verif = AV.filter(a => a.tipo === 'verif'), apre = AV.filter(a => a.tipo === 'apre');
-    const comArtigo = (L) => juntar([...new Set(L.map(a => a.doc))].map(d => (/^(carta|ficha)/.test(d) ? 'a ' : 'o ') + d));
-    if (verif.length) I.push(`<b>Aviso de apresentação:</b> tem <b>5 dias</b> para apresentar ${comArtigo(verif)} (documento físico) na autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação. Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 5 e n.º 8).`);
-    if (apre.length) I.push(`<b>Aviso para apreensão:</b> tem <b>5 dias</b> para entregar ${comArtigo(apre)} na autoridade indicada no aviso${apre.some(a => a.garantia) ? ', a não ser que entretanto preste o depósito ou pague' : ''}.`
+    // Avisos de apresentação (um por finalidade: apreensão e confirmação são avisos separados)
+    const GA = gruposAviso(AV);
+    const comArtigo = (L) => juntar(L.map(x => (/^(carta|ficha)/.test(x.nome) ? 'a ' : 'o ') + x.nome));
+    const quantos = (L) => L.length > 1 ? ` (${L.length} documentos)` : '';
+    if (GA.length > 1) I.push(`Recebe <b>${GA.length} avisos de apresentação</b>, separados: um para apreensão e outro para confirmação.`);
+    GA.filter(g => g.tipo === 'apre').forEach(g => { const apre = g.L; I.push(`<b>Aviso de apresentação para apreensão${quantos(apre)}:</b> tem <b>5 dias</b> para entregar ${comArtigo(apre)} na autoridade indicada no aviso${apre.some(a => a.garantia) ? ', a não ser que entretanto preste o depósito ou pague' : ''}.`
       + (apre.some(a => a.garantia) ? ' Se entregar o documento sem ter prestado o depósito nem pago, o documento fica apreendido e recebe uma guia de substituição.' : '')
       + (apre.some(a => a.app) ? ' Se não entregar o documento da aplicação: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : '')
-      + (apre.some(a => !a.app) ? ' Se não entregar o documento que não trazia: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' : ''));
+      + (apre.some(a => !a.app) ? ' Se não entregar o documento que não trazia: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' : '')); });
+    GA.filter(g => g.tipo === 'verif').forEach(g => I.push(`<b>Aviso de apresentação para confirmação${quantos(g.L)}:</b> tem <b>5 dias</b> para apresentar ${comArtigo(g.L)} (${g.L.length > 1 ? 'documentos físicos' : 'documento físico'}) na autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação. Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 5 e n.º 8).`));
     // Documentos apreendidos: só os que foram apreendidos, com a guia certa
     const nomeDoc = (d) => d === 'carta' ? 'a carta' : 'o documento do veículo';
     const fem = (L) => L.every(x => x.doc === 'carta');
@@ -1755,34 +1788,114 @@
     if (sn && sn.d) return `<button type="button" class="tr-op tr-cons-sinal" onclick="trVer('${e.id}')">${svgSinal(sn.d)}<span>${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></span></button>`;
     return `<button type="button" class="tr-op" onclick="trVer('${e.id}')">${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></button>`;
   }
+  // ---------- 💬 Perguntas e respostas (transito_qa.js) e 📖 artigos da lei (transito_lei.js) ----------
+  // Carregados só quando se abre a consulta (ficam guardados no telemóvel pelo service worker, funcionam sem Internet).
+  const qaEst = { qa: '', lei: '' };            // '' | 'a carregar' | 'ok' | 'erro'
+  function carregarScript(src, pronto, k) {
+    if (pronto()) { qaEst[k] = 'ok'; return; }
+    if (qaEst[k] === 'a carregar' || qaEst[k] === 'ok') return;
+    qaEst[k] = 'a carregar';
+    const el = document.createElement('script'); el.src = src; el.async = true;
+    el.onload = () => { qaEst[k] = pronto() ? 'ok' : 'erro'; aposCarregar(); };
+    el.onerror = () => { qaEst[k] = 'erro'; aposCarregar(); };
+    document.head.appendChild(el);
+  }
+  function carregarQA() { carregarScript('transito_qa.js', () => !!window.TR_QA, 'qa'); carregarScript('transito_lei.js', () => !!window.TR_LEI, 'lei'); }
+  function aposCarregar() {
+    if (!consulta) return;
+    if (!consulta.sel) { const el = document.getElementById('trRes'); if (el) { el.innerHTML = resultadosConsulta(consulta.q); return; } }
+    desenhar();
+  }
+  let IX = null;   // índice das dúvidas rápidas e das infrações, para pesquisar por frase
+  function indiceExtra() {
+    if (!IX && window.TR_QA) IX = window.TR_QA.criarIndice([
+      ...DUVIDAS.map((d, i) => ({ id: 'd' + i, f: [[d.q, 4], [d.chaves, 2], [d.r, 1]] })),
+      ...catalogo().map(e => ({ id: e.id, f: [[e.t, 4], [e.grupo || '', 1], [e.busca, 1]] }))]);
+    return IX;
+  }
+  const INF_DE = { docs: 'documentos', hab: 'habilitacao', psico: 'estupefacientes', agente: 'sinais', cinto: 'cinto', capacete: 'capacete', telemovel: 'telemovel', detetor: 'detetor',
+    sinais: 'sinais', seguro: 'seguro', inspecao: 'inspecao', alcool: 'alcool', velocidade: 'velocidade' };
+  const marcarQ = (html, q) => window.TR_QA && q ? window.TR_QA.marcar(html, q) : html;
+  const nomeLei = (k) => (window.TR_LEI && window.TR_LEI.leis[k] ? window.TR_LEI.leis[k].n : k);
+  const curtaLei = (k) => ({ CE: 'CE', RST: 'RST', RHLC: 'RHLC', SEG: 'Seguro (DL 291/2007)', IPO: 'Inspeções (DL 144/2012)', L25: 'Lei 25/2025', RGCO: 'RGCO', CP: 'Código Penal', DL2: 'DL 2/98', TAXI: 'Táxis (DL 101/2023)', TVDE: 'TVDE (Lei 45/2018)', BR: 'Decreto 4/2026' })[k] || k;
+  function linhaQA(i, q) {
+    const x = window.TR_QA.QA[i];
+    return `<button type="button" class="tr-qop" onclick="trVer('q${i}')">💬 ${marcarQ(esc(x.q), q)}${x.dif ? '<span class="tr-rev">a confirmar</span>' : ''}<small>${esc(window.TR_QA.TEMAS[x.t] || '')}</small></button>`;
+  }
+  function linhaLei(i, q) {
+    const a = window.TR_LEI.arts[i];
+    return `<button type="button" class="tr-qop lei" onclick="trVer('a${i}')">📖 ${esc(curtaLei(a[0]))} · art.º ${esc(a[1].replace(/\.º$/, '.º'))} — ${marcarQ(esc(a[2]), q)}<small>${esc(nomeLei(a[0]))}</small></button>`;
+  }
   function resultadosConsulta(q) {
-    const { D, C } = procurar(q);
-    if (!D.length && !C.length) return '<div class="tr-ajuda">Nada encontrado. Experimente outra palavra (ex.: «stop», «cinto», «mota», «seguro»).</div>';
+    carregarQA();
+    const qa = window.TR_QA, vazio = !normal(q).trim();
     let h = '';
+    if (vazio) {
+      if (qa) {
+        const n = {}; qa.QA.forEach(x => { n[x.t] = (n[x.t] || 0) + 1; });
+        h += `<div class="tr-gcat">💬 Perguntas e respostas, por tema (${qa.QA.length})</div><div class="tr-temas">${Object.keys(qa.TEMAS).filter(k => n[k]).map(k => `<button type="button" class="tr-tema" onclick="trTema('${k}')">${esc(qa.TEMAS[k])} <small>${n[k]}</small></button>`).join('')}</div>`;
+      } else if (qaEst.qa !== 'erro') h += '<div class="tr-ajuda">A carregar as perguntas e respostas…</div>';
+    }
+    let { D, C } = procurar(q);
+    let QA = [], LEI = [];
+    if (!vazio && qa) {
+      QA = qa.procurar(q, 12).map(r => r.id);
+      // Frases: se nem todas as palavras batem certo, as dúvidas e as infrações vêm por relevância
+      const X = indiceExtra().procurar(q, 30);
+      if (!D.length) D = X.filter(r => /^d\d/.test(r.id)).slice(0, 5).map(r => Object.assign({ id: r.id }, DUVIDAS[+r.id.slice(1)]));
+      if (!C.length) { const cat = catalogo(); C = X.filter(r => !/^d\d/.test(r.id)).slice(0, 10).map(r => cat.find(e => e.id === r.id)).filter(Boolean); }
+      if (window.TR_LEI) LEI = qa.procurarLei(q, 6);
+    }
+    if (QA.length) h += `<div class="tr-gcat">💬 Perguntas e respostas</div><div class="tr-ops">${QA.map(i => linhaQA(i, q)).join('')}</div>`;
     if (D.length) h += `<div class="tr-gcat">❓ Dúvidas rápidas</div><div class="tr-ops">${D.map(d => `<button type="button" class="tr-op" onclick="trVer('${d.id}')">${esc(d.q)}${d.ok ? '' : '<span class="tr-rev">em revisão</span>'}</button>`).join('')}</div>`;
     const grupos = [...new Set(C.map(e => e.grupo))];
+    if (!vazio && C.length) h += '<div class="tr-gcat">🔎 Infrações (calculadora)</div>';
     grupos.forEach(g => { h += `<div class="tr-gcat">${esc(g)}</div><div class="tr-ops">${C.filter(e => e.grupo === g).map(linhaCat).join('')}</div>`; });
+    if (LEI.length) h += `<div class="tr-gcat">📖 Na lei</div><div class="tr-ops">${LEI.map(i => linhaLei(i, q)).join('')}</div>`;
+    if (!h || (!vazio && !QA.length && !D.length && !C.length && !LEI.length)) return h + '<div class="tr-ajuda">Nada encontrado. Experimente outra frase ou palavra (ex.: «o condutor não tem seguro», «estacionou no passeio», «art.º 85.º», «mota capacete»).</div>';
     return h;
   }
   function ecraConsulta() {
-    const s = consulta.sel;
+    const s = consulta.sel, q = consulta.q;
+    const voltar = `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
+    const apoio = '<div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>';
+    if (s && s.startsWith('tema:') && window.TR_QA) {
+      const k = s.slice(5), L = window.TR_QA.QA.map((x, i) => i).filter(i => window.TR_QA.QA[i].t === k);
+      return `<div class="card-title" style="margin:0 0 4px 0;">💬 ${esc(window.TR_QA.TEMAS[k] || '')}</div><div class="admin-sub">${L.length} perguntas. Toque numa para ver a resposta.</div><div class="tr-ops">${L.map(i => linhaQA(i, '')).join('')}</div>${voltar}`;
+    }
+    if (s && s[0] === 'q' && window.TR_QA) {
+      const i = +s.slice(1), x = window.TR_QA.QA[i];
+      const cit = window.TR_LEI ? window.TR_QA.citados(x.r, x.f) : [];
+      const inf = x.c && INF_DE[x.c];
+      return `<div class="card-title" style="margin:0 0 4px 0;"><span class="tr-resp">💬 ${marcarQ(esc(x.q), q)}</span></div>
+        <div class="tr-sec"><div class="tr-resp">${marcarQ(x.r, q)}</div><div class="tr-fonte">📚 Fonte: ${esc(x.f || '')}</div></div>
+        ${x.dif ? `<div class="tr-dif">⚠️ <b>A confirmar — documento e lei não batem certo:</b> ${x.dif}</div>` : ''}
+        ${cit.length ? `<div class="tr-gcat">📖 Artigos citados</div><div class="tr-ops">${cit.map(j => linhaLei(j, '')).join('')}</div>` : ''}
+        <div class="tr-aviso">📝 <b>Em revisão:</b> esta resposta ainda não foi confirmada pelo administrador.</div>${apoio}
+        <div class="tr-barra">${inf ? `<button type="button" class="btn btn-primary" onclick="trCalcularInf('${inf}')">▶️ Calcular o procedimento</button>` : x.c ? '<button type="button" class="btn btn-primary" onclick="trComecar()">▶️ Abrir a calculadora</button>' : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
+    }
+    if (s && s[0] === 'a' && window.TR_LEI) {
+      const a = window.TR_LEI.arts[+s.slice(1)], lei = window.TR_LEI.leis[a[0]] || {};
+      return `<div class="card-title" style="margin:0 0 4px 0;">📖 ${esc(curtaLei(a[0]))} — art.º ${esc(a[1])}</div><div class="admin-sub"><b>${esc(a[2])}</b><br>${esc(lei.n || '')} · ${esc(lei.r || '')}</div>
+        <div class="tr-sec"><div class="tr-art">${marcarQ(esc(a[3]), q)}</div></div>
+        <div class="tr-aviso">⚖️ Texto copiado do Diário da República (versão consolidada). Pode não ter as alterações mais recentes; quadros e imagens não aparecem.</div>${voltar}`;
+    }
     if (s && s[0] === 'd') {
       const d = DUVIDAS[+s.slice(1)];
       return `<div class="card-title" style="margin:0 0 4px 0;">❓ ${esc(d.q)}</div><div class="tr-sec"><div style="font-size:.95rem;line-height:1.5;">${d.r}</div></div>${d.ok ? '' : '<div class="tr-aviso">📝 <b>Em revisão:</b> esta resposta ainda não foi confirmada pelo administrador.</div>'}
-        <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
-        <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
+        ${apoio}${voltar}`;
     }
-    if (s) {
+    if (s && !/^(q|a|tema:)/.test(s)) {
       const e = catalogo().find(x => x.id === s);
       const x = Object.assign({}, e.it, { tit: e.t, notas: e.semNotas ? [] : e.it.notas });
       return `<div class="card-title" style="margin:0 0 4px 0;">🔎 Consulta</div>${cartaoInfracao(x)}
-        <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
+        ${apoio}
         <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCalcularDe('${e.id}')">▶️ Calcular o procedimento</button><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
     }
-    return `<div class="card-title" style="margin:0 0 4px 0;">🔎 Consultar infrações e dúvidas</div>
-      <div class="admin-sub">Escreva uma ou mais palavras (ex.: «stop», «criança frente», «mota capacete», «sem seguro»). Funciona sem Internet.</div>
-      <input id="trPesq" class="tr-pesq" type="search" placeholder="🔎 Pesquisar…" value="${esc(consulta.q)}" oninput="trPesquisar(this.value)" autocomplete="off">
-      <div id="trRes">${resultadosConsulta(consulta.q)}</div>
+    return `<div class="card-title" style="margin:0 0 4px 0;">🔎 Perguntas, infrações e lei</div>
+      <div class="admin-sub">Escreva uma pergunta com as suas palavras (ex.: «o que faço se o condutor não tem seguro?», «carro estacionado no passeio», «quanto tempo dura a inibição?», «art.º 85.º») ou escolha um tema. Funciona sem Internet.</div>
+      <input id="trPesq" class="tr-pesq" type="search" placeholder="🔎 Escreva a pergunta…" value="${esc(q)}" oninput="trPesquisar(this.value)" autocomplete="off">
+      <div id="trRes">${resultadosConsulta(q)}</div>
       <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ ${consulta.de === 'calc' ? 'Voltar à pergunta' : 'Voltar'}</button></div>`;
   }
 
@@ -2008,7 +2121,11 @@
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
   window.trConsulta = function () { consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0); };
   window.trPesquisar = function (v) { if (!consulta) return; consulta.q = v; const el = document.getElementById('trRes'); if (el) el.innerHTML = resultadosConsulta(v); };
-  window.trVer = function (id) { if (!consulta) return; consulta.sel = id; desenhar(); };
+  window.trVer = function (id) { if (!consulta) return; (consulta.pilha = consulta.pilha || []).push(consulta.sel); consulta.sel = id; desenhar(); window.scrollTo(0, 0); };
+  window.trTema = function (k) { if (!consulta) return; (consulta.pilha = consulta.pilha || []).push(consulta.sel); consulta.sel = 'tema:' + k; desenhar(); window.scrollTo(0, 0); };
+  window.trCalcularInf = function (v) { consulta = null; inicio = false; R = { infs: [v] }; H = [['infs']]; memoria = {}; marcados = { id: null, v: [] }; desenhar(); window.scrollTo(0, 0); };
+  window.trPerguntar = function (q) { const r = window.TR_QA ? window.TR_QA.procurar(q, 5).map(x => window.TR_QA.QA[x.id].q) : null; return r; };
+  window.trProcurarLei = function (q) { return window.TR_QA && window.TR_LEI ? window.TR_QA.procurarLei(q, 5).map(i => { const a = window.TR_LEI.arts[i]; return a[0] + ' ' + a[1] + ' ' + a[2]; }) : null; };
   window.trCalcularDe = function (id) {
     const e = catalogo().find(x => x.id === id); if (!e) return;
     consulta = null; inicio = false; R = { infs: e.r.infs.slice() }; H = [['infs']]; memoria = {}; marcados = { id: null, v: [] }; desenhar();
@@ -2060,7 +2177,7 @@
       else { if (ecraOco.modo === 'lista') inicio = ecraOco.de !== 'calc'; ecraOco = null; }
       desenhar(); return true;
     }
-    if (consulta) { if (consulta.sel) consulta.sel = null; else { inicio = consulta.de !== 'calc'; consulta = null; } desenhar(); return true; }
+    if (consulta) { if (consulta.sel) consulta.sel = (consulta.pilha || []).pop() || null; else { inicio = consulta.de !== 'calc'; consulta = null; } desenhar(); return true; }
     if (inicio) return false;
     marcados = { id: null, v: [] };
     if (!H.length) { inicio = true; desenhar(); return true; }
@@ -2081,7 +2198,7 @@
   window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois.map(f => semTags(f.t + ' | ' + f.d)), info: semTags(infoInfrator(P)) }; };
   window.trPerguntas = function (r) { return construirPassos(r).map(p => p.id); };
   window.trOpcoes = function (r, id) { const p = construirPassos(r).find(x => x.id === id); return p && p.ops ? p.ops.map(o => o.v) : null; };
-  window.trCatalogo = function () { return catalogo().map(e => ({ id: e.id, t: e.t, tipo: e.it.tipo, min: e.it.min, grav: e.it.grav, violado: e.it.violado, cod: e.it.cod })); };
+  window.trCatalogo = function () { return catalogo().map(e => ({ id: e.id, t: e.t, tipo: e.it.tipo, min: e.it.min, max: e.it.max, grav: e.it.grav, gravTxt: e.it.gravTxt, violado: e.it.violado, punido: e.it.punido, cod: e.it.cod })); };
   window.trProcurar = function (q) { const r = procurar(q); return { D: r.D.map(d => d.q), C: r.C.map(e => e.t) }; };
   window.trDuvidas = function () { return DUVIDAS.map(d => ({ q: d.q, ok: d.ok })); };
   window.trEstado = function () { return { R: JSON.parse(JSON.stringify(R)), H: H.slice(), inicio, passo: (passoAtual() || {}).id || null }; };

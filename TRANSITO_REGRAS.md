@@ -667,3 +667,30 @@ Texto simples, para o agente explicar no ato. Tudo vem das secções anteriores,
 | Peões (C3l, D7b, S18) | não entram (a calculadora é para condutores) | — |
 - **Códigos de infração:** só os que o dono enviou (C1 com exceção, C11b, C12, M3 pisar). Os outros: «A confirmar», à espera das codificações do dono.
 
+
+## v358 — revisão do Código da Estrada e perguntas e respostas (12-12-2026)
+
+**Revisão da calculadora contra o CE consolidado** (Lei 72/2013 / DL 114/94, versão do Diário da República de hoje, igual à usada):
+- as **152 coimas** do catálogo batem certo com o CE e o RST (os 17 avisos do script eram falsos alarmes: sub-números da velocidade e o art.º 4.º n.º 3 via RST);
+- as alíneas de gravidade batem certo com os art.os 145.º e 146.º; nas leves não se encontrou gravidade errada;
+- crimes conferidos: DL 2/98 art.º 3.º; CP art.os 292.º, 348.º n.º 2 e 353.º;
+- motociclos sem inspeção periódica (Lei 25/2025 revogou os pontos 10 a 12 do anexo I) e não entrega depois do aviso pelo art.º 85.º n.º 8: a calculadora está certa.
+
+**Avisos de apresentação (indicação do dono, v358):** apreensão e confirmação são **avisos separados**; dentro de cada um diz-se quantos documentos leva e o motivo de cada um. Um documento que é para apreender e também para verificar vai só no aviso de apreensão (a entrega serve para as duas coisas) — **a confirmar com o dono**. Dois documentos para a mesma finalidade continuam no mesmo aviso — **a confirmar** (o dono pode preferir um aviso por documento).
+
+**Perguntas e respostas (`transito_qa.js`):** ~200, feitas a partir dos documentos do dono e conferidas com a lei. Diferenças **a confirmar** (documento ≠ lei), mostradas na resposta:
+- Resumo LSR: tabela geral de coimas por gravidade (não existe na lei: cada artigo tem a sua coima);
+- art.º 10.º: o documento diz €7500, a lei diz **€750**;
+- «art.º 171.º-A» usado para a admoestação: na lei é o **art.º 51.º do RGCO** (o 171.º-A é a dispensa de procedimento em missão de emergência);
+- C1 (sentido proibido): o documento diz leve, a app diz **grave** (art.º 145.º n.º 1 a);
+- cinto: o documento diz grave num sítio; a lei diz **leve** (art.º 82.º n.º 7);
+- telemóvel citado como «146.º n)»: na lei é o **art.º 145.º n.º 1 n)** (grave);
+- fotocópia autenticada da carta e do documento de identificação: o Módulo 2 e o Resumo LSR dizem o contrário um do outro;
+- ciclomotor sem matrícula: o documento diz €600–3000, a lei diz **€300–1500** (art.º 117.º n.º 8);
+- velocípede irregular: o Módulo 3 diz «Grave», a lei diz leve;
+- inspeção de motociclos acima de 125 cm³ a partir de 2025: ultrapassado pela Lei 25/2025;
+- Módulo 8: coima do art.º 70.º no n.º 4 — com a Lei 24/2025 passou para o **n.º 5** (mesmo valor).
+
+**Novidades tiradas dos documentos (orientações, em revisão):** códigos ANSR dos art.os 70.º e 71.º (Código 92, junho de 2025); V16 só para veículos de matrícula espanhola (Instrução Técnica ANSR 4/2025); guias de substituição separadas por documento; guia válida + nova infração (documentos à guarda da polícia ou da Câmara); autuação indireta desaconselhada no cinto e no telemóvel; derrogação dos tempos de condução (31-01 a 08-02-2026, já terminada); táxi — livro de reclamações (DL 101/2023, art.os 23.º e 35.º); TVDE (Lei 45/2018); animação turística (DL 108/2009, art.º 26.º n.º 4, documento digital aceite pelo IMT).
+
+**Falta:** tabela dos **códigos das entidades autuantes** (ex.: Madeira). Não está nos documentos; o JORAM (joram.madeira.gov.pt) não é acessível daqui. A app responde que ainda não tem a tabela.
