@@ -556,8 +556,14 @@
       add({ id: 'habest5', grupo: GV, p: 'A carta estrangeira está nalguma destas situações?', ops: [
         { v: 'ok', t: 'Nenhuma: é válida e tem a idade mínima' },
         { v: 'idade', t: 'Não tem a idade mínima que a lei portuguesa exige para esta categoria' },
-        { v: 'invalida', t: 'Está caducada, apreendida, suspensa ou cassada (em Portugal ou no país que a emitiu)' }],
+        { v: 'caducada', t: 'Está caducada (passou o prazo de validade)' },
+        { v: 'invalida', t: 'Está apreendida, suspensa ou cassada (em Portugal ou no país que a emitiu)' }],
         ajuda: 'Art.º 125.º n.º 5.' });
+      if (R.habest5 === 'caducada') add({ id: 'habcad', grupo: GV, p: 'Há quanto tempo caducou a carta estrangeira?', ops: [
+        { v: 'menos10', t: 'Há menos de 10 anos, e o condutor tem menos de 60 anos' },
+        { v: 'mais10', t: 'Há 10 anos ou mais' },
+        { v: 'mais60', t: 'Há menos de 10 anos, mas o condutor tem 60 anos ou mais' }],
+        ajuda: 'Acórdão do Supremo Tribunal de Justiça n.º 13/2025 (fixa jurisprudência): carta caducada há menos de 10 anos, condutor com menos de 60 anos → contraordenação (art.º 125.º n.os 5 e 8), não é crime.' });
       if (R.habest === 'outro' || R.habocde === 'nao') add({ id: 'habres', grupo: GV, p: 'O condutor reside em Portugal?', ops: [
         { v: 'nr_ate185', t: 'Não reside, e entrou em Portugal há 185 dias ou menos' },
         { v: 'nr_mais185', t: 'Não reside, e entrou em Portugal há mais de 185 dias' },
@@ -864,12 +870,21 @@
         min: 120, max: 600, grav: 'leve', resp: 'condutor', notas: ['Para voltar a conduzir pode ter de fazer exame especial (art.º 130.º n.º 2 e n.º 4).'] });
     } else if (r.hab === 'revogada') {
       A.docsFalta.push({ doc: 'carta', nota: 'Carta revogada: considera-se que não traz título de condução (RHLC, art.º 2.º n.º 3). É falta de documento, não é condução sem carta.' });
-    } else if (r.hab === 'estrangeira' && r.habest5 === 'invalida') {
-      const motoAuto = automovelOuMoto(r.veic);
-      add({ tipo: 'crime', tit: 'Carta estrangeira caducada, apreendida, suspensa ou cassada (crime de condução sem habilitação legal)', curto: 'condução sem habilitação legal (carta estrangeira sem validade)',
+    } else if (r.hab === 'estrangeira' && r.habest5 === 'caducada' && r.habcad === 'menos10') {
+      add({ tipo: 'co', tit: 'Carta estrangeira caducada há menos de 10 anos', curto: 'carta estrangeira caducada', violado: 'Art.º 125.º n.º 5', punido: 'Art.º 125.º n.º 8',
+        min: 300, max: 1500, grav: 'leve', resp: 'condutor',
+        notas: ['Não é crime: Acórdão do Supremo Tribunal de Justiça n.º 13/2025 (DR, 1.ª série, n.º 214, 05-11-2025), que fixa jurisprudência: «Quem, com menos de 60 anos de idade, sendo titular de carteira nacional de habilitação de condução emitida pelo Brasil, caducada há menos de 10 anos, conduz veículo automóvel na via pública, em Portugal, incorre na contraordenação prevista e punida pelo artigo 125.º números 5 e 8 do Código da Estrada.»',
+          'O acórdão decide o caso de uma carta do Brasil. Para cartas de outros países aplica-se a mesma regra (o artigo é o mesmo): a confirmar.' + CONF,
+          'Cartas da União Europeia ou do Espaço Económico Europeu: o acórdão refere o art.º 130.º n.º 7 (€120 a €600): a confirmar.' + CONF,
+          'Apreensão do título caducado (no título português aplica-se o art.º 159.º n.º 1 b): a confirmar.' + CONF] });
+    } else if (r.hab === 'estrangeira' && (r.habest5 === 'invalida' || (r.habest5 === 'caducada' && r.habcad && r.habcad !== 'menos10'))) {
+      const motoAuto = automovelOuMoto(r.veic), cad = r.habest5 === 'caducada';
+      add({ tipo: 'crime', tit: cad ? 'Carta estrangeira caducada' + (r.habcad === 'mais10' ? ' há 10 anos ou mais' : ', condutor com 60 anos ou mais') + ' (crime de condução sem habilitação legal)' : 'Carta estrangeira apreendida, suspensa ou cassada (crime de condução sem habilitação legal)', curto: 'condução sem habilitação legal (carta estrangeira sem validade)',
         violado: 'Art.º 125.º n.º 5 e art.º 121.º n.º 1 do Código da Estrada', punido: `DL 2/98, art.º 3.º n.º ${motoAuto ? 2 : 1}`,
         penaTxt: motoAuto ? 'Prisão até 2 anos ou multa até 240 dias (motociclo ou automóvel)' : 'Prisão até 1 ano ou multa até 120 dias',
-        notas: ['O título estrangeiro só permite conduzir se estiver válido e não apreendido, suspenso, caducado ou cassado (art.º 125.º n.º 5). A coima do n.º 8 é só para quem é «titular de licença válida»; por isso, aqui, condução sem habilitação legal: a confirmar.' + CONF, CRIME_NOTA] });
+        notas: [cad && r.habcad === 'mais10' ? 'Acórdão do Supremo Tribunal de Justiça n.º 13/2025: caducada há 10 anos ou mais já não é contraordenação, é crime de condução sem habilitação legal (DL 2/98, art.º 3.º).'
+          : cad ? 'O Acórdão do Supremo Tribunal de Justiça n.º 13/2025 só decide o caso do condutor com menos de 60 anos. Com 60 anos ou mais: condução sem habilitação legal, a confirmar.' + CONF
+          : 'O título estrangeiro só permite conduzir se estiver válido e não apreendido, suspenso, caducado ou cassado (art.º 125.º n.º 5). A coima do n.º 8 é só para quem é «titular de licença válida»; por isso, aqui, condução sem habilitação legal: a confirmar.' + CONF, CRIME_NOTA] });
     } else if (r.hab === 'estrangeira' && r.habest5 === 'idade') {
       add({ tipo: 'co', tit: 'Carta estrangeira sem a idade mínima exigida em Portugal', curto: 'carta estrangeira sem a idade mínima', violado: 'Art.º 125.º n.º 5', punido: 'Art.º 125.º n.º 8',
         min: 300, max: 1500, grav: 'leve', resp: 'condutor', notas: ['Os títulos estrangeiros só permitem conduzir em Portugal com a idade mínima exigida pela lei portuguesa para essa categoria (art.º 125.º n.º 5).'] });
@@ -1263,7 +1278,7 @@
       || (porPagar(N.divMotivos) && (presenca(r, 'dua') || r.apfis_div) === 'guia15');
     if (g15) N.veiculo.push({ motivo: 'já trazia uma guia de substituição de 15 dias, de coimas antigas por pagar', art: '174.º n.º 5 e art.º 162.º n.º 1 l)', fiel: false, dono: true });
     if (N.veiculo.length && !ehVel(r.veic)) N.divMotivos.push('161');   // os velocípedes não têm DIV   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
-    N.semCarta = N.cartaMotivos.length > 0 && (HAB_SEM_CARTA.includes(r.hab) || r.hab === 'nao_precisa' || (r.hab === 'estrangeira' && r.habest5 === 'invalida'));
+    N.semCarta = N.cartaMotivos.length > 0 && (HAB_SEM_CARTA.includes(r.hab) || r.hab === 'nao_precisa' || (r.hab === 'estrangeira' && (r.habest5 === 'invalida' || (r.habest5 === 'caducada' && r.habcad !== 'menos10'))));
     N.estrNR = N.cartaMotivos.length > 0 && residente(r) === false;   // carta estrangeira de quem não reside: não se apreende (indicação do dono)
     N.carta = N.cartaMotivos.length > 0 && !N.semCarta && !N.estrNR;
     N.div = N.divMotivos.length > 0;
@@ -1492,6 +1507,7 @@
     return `<div class="card-title" style="margin:0 0 4px 0;">🚦 Trânsito</div>
       <div class="admin-sub">Calculadora de procedimentos: responde às perguntas e vê o que preencher (autos, apreensões, guias, avisos), os artigos, as coimas e o que dizer ao infrator.</div>
       <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações ainda estão <b>a confirmar</b>.</div>
+      <div class="tr-aviso" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">ℹ️ <b>Só abrange as infrações ao Código da Estrada e ao Regulamento de Sinalização do Trânsito (RST).</b> As infrações de outras leis (por exemplo transportes, mercadorias, táxi e TVDE) não estão incluídas.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e ❓ dúvidas rápidas</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trCodigo()">📖 Código da Estrada (com pesquisa)</button>
@@ -1786,7 +1802,9 @@
     hab('Carta estrangeira: não residente há mais de 185 dias em Portugal', { hab: 'estrangeira', habest: 'outro', habest5: 'ok', habres: 'nr_mais185' });
     hab('Carta estrangeira: residente que não trocou a carta em 90 dias', { hab: 'estrangeira', habest: 'outro', habest5: 'ok', habres: 'res_mais90' });
     hab('Carta estrangeira sem a idade mínima exigida em Portugal', { hab: 'estrangeira', habest: 'ue', habest5: 'idade' });
-    hab('Carta estrangeira caducada, apreendida, suspensa ou cassada', { hab: 'estrangeira', habest: 'ue', habest5: 'invalida' });
+    hab('Carta estrangeira caducada há menos de 10 anos (condutor com menos de 60 anos)', { hab: 'estrangeira', habest: 'ocde', habocde: 'sim', habest5: 'caducada', habcad: 'menos10' });
+    hab('Carta estrangeira caducada há 10 anos ou mais (crime)', { hab: 'estrangeira', habest: 'ocde', habocde: 'sim', habest5: 'caducada', habcad: 'mais10' });
+    hab('Carta estrangeira apreendida, suspensa ou cassada (crime)', { hab: 'estrangeira', habest: 'ue', habest5: 'invalida' });
     // Sinais (RST)
     SINAIS.forEach(s => {
       ent('🛑 Sinais, semáforos e agente (RST)', s.t, { infs: ['sinais'], snl: [s.v], sae: 'outra', sc1exc: 'nao' });
