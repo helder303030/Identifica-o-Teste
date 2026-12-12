@@ -790,3 +790,9 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos: o dono confirmou os prints da app de codificação (12-12-2026); entram na app (constante `CODIGOS` e campo `cod`).
 - **Correção ao v367 (prints do dono):** falta de triângulo ou colete (88.º n.º 1/6) — coima ao **proprietário**; não colocar o triângulo (88.º n.º 2/7) — **grave** (145.º n.º 1 m), muito grave em autoestrada (3.86.088.02.02); colete sem marca de conformidade (88.º n.º 4/7 com a Portaria 311-D/2005) — leve.
 - **A confirmar:** autorização especial apresentada em 8 dias (58.º n.º 5, €60–300): códigos 1.86.058.01.01 e 1.86.058.01.03 vistos nos prints, não usados.
+
+## v369 — Descrição para o auto, rotundas, telemóvel
+
+- Descrições para o auto: escritas a partir do texto da lei, **não copiadas** da aplicação de codificação (pedido do dono). Em revisão até o dono aprovar.
+- Rotundas (art.º 14.º-A): n.º 1 b), c), d) → €60–300 (n.º 3), graves (145.º n.º 1 f, posição de marcha / mudança de via), códigos 2.86.014.05.01 a .04. O n.º 1 a) (entrar sem ceder) não tem coima no n.º 3. **A confirmar:** n.º 2 (pesados, velocípedes: facultar a saída) — gravidade e código.
+- Telemóvel (84.º n.º 1): veículo parado por causa do trânsito (semáforo vermelho, fila) = «durante a marcha» (indicação do dono).

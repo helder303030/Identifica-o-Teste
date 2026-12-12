@@ -107,6 +107,11 @@
   #panelTransito .tr-tab { width: 100%; border-collapse: collapse; font-size: .86rem; }
   #panelTransito .tr-tab td { padding: 5px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
   #panelTransito .tr-tab td:first-child { color: #64748b; width: 42%; }
+  #panelTransito .tr-auto { margin-top: 8px; padding: 8px 10px; border: 1px dashed #94a3b8; border-radius: 8px; background: rgba(148,163,184,.08); }
+  #panelTransito .tr-auto-t { font-size: .8rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  #panelTransito .tr-auto-x { font-size: .9rem; line-height: 1.4; user-select: text; -webkit-user-select: text; }
+  #panelTransito .tr-auto-a { font-size: .74rem; color: #64748b; margin-top: 4px; }
+  #panelTransito .tr-auto-b { margin-top: 6px; padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #0f172a; font-size: .82rem; cursor: pointer; }
   #panelTransito .tr-tab td:last-child { color: #0f172a; font-weight: 600; }
   #panelTransito .tr-tag { display: inline-block; font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; vertical-align: 1px; }
   #panelTransito .tr-tag.ori { background: #e0e7ff; color: #3730a3; }
@@ -171,7 +176,7 @@
     { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
     { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
-    { v: 'manobras', ic: '↩️', t: 'Marcha-atrás, inversão, início e marcha lenta' }
+    { v: 'manobras', ic: '↩️', t: 'Marcha-atrás, inversão, rotundas, início e marcha lenta' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -555,7 +560,7 @@
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
   // Manobras: marcha-atrás (46.º, 47.º), inversão do sentido de marcha (45.º), perigo ou embaraço (35.º), autoestrada (72.º, 75.º), início de marcha (12.º), marcha lenta (26.º)
-  const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['len', '🐢 Marcha lenta']];
+  const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['rot', '⭕ Rotundas'], ['len', '🐢 Marcha lenta']];
   const GV = 'Art.º 145.º n.º 1 f)';
   const MAN = [
     { v: 'm46', grp: 'ma', t: 'Marcha-atrás sem ser como manobra auxiliar ou de recurso (ou não feita lentamente, ou não no menor trajeto possível)', vi: 'Art.º 46.º n.º 1', pu: 'Art.º 46.º n.º 2', min: 30, max: 150, g: 'grave', gt: GV, cod: '2.86.046.01.01' },
@@ -579,6 +584,12 @@
     { v: 'n12i', grp: 'ini', t: 'Início de marcha sem assinalar com antecedência (ou sem as precauções necessárias para evitar acidentes)', vi: 'Art.º 12.º n.º 1', pu: 'Art.º 12.º n.º 2', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.012.01.01' },
     { v: 'n12r', grp: 'ini', t: 'Retoma da marcha sem assinalar com antecedência (ou sem as precauções necessárias para evitar acidentes)', vi: 'Art.º 12.º n.º 1', pu: 'Art.º 12.º n.º 2', min: 60, max: 300, cod: '1.86.012.01.03',
       nota: 'Retomar a marcha (ex.: depois de parar no trânsito) é leve; iniciar a marcha é grave (art.º 145.º n.º 1 f) fala só em «início de marcha»).' + DONO },
+    { v: 'r14b', grp: 'rot', t: 'Rotunda: saiu na primeira saída sem ocupar a via da direita', vi: 'Art.º 14.º-A n.º 1 b)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.01' },
+    { v: 'r14c1', grp: 'rot', t: 'Rotunda: ocupou a via mais à direita antes de passar a saída imediatamente anterior àquela por onde ia sair', vi: 'Art.º 14.º-A n.º 1 c)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.02' },
+    { v: 'r14c2', grp: 'rot', t: 'Rotunda: saiu sem se aproximar progressivamente da via mais à direita (ou sem as devidas precauções)', vi: 'Art.º 14.º-A n.º 1 c)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.03' },
+    { v: 'r14d', grp: 'rot', t: 'Rotunda: não usou a via de trânsito mais conveniente ao seu destino', vi: 'Art.º 14.º-A n.º 1 d)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.04' },
+    { v: 'r14_2', grp: 'rot', t: 'Rotunda: pesado, velocípede ou veículo de tração animal na via da direita, sem facultar a saída aos outros condutores', vi: 'Art.º 14.º-A n.º 2', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV,
+      nota: 'Sem print da codificação: código e gravidade a confirmar.' + CONF },
     { v: 'l26', grp: 'len', t: 'Marcha tão lenta que causou embaraço injustificado aos outros utentes da via', vi: 'Art.º 26.º n.º 1', pu: 'Art.º 26.º n.º 2', min: 60, max: 300, cod: '1.86.026.01.01',
       nota: 'A coima aplica-se «se sanção mais grave não for aplicável por força de outra disposição legal» (art.º 26.º n.º 2).' }
   ];
@@ -595,6 +606,138 @@
     a88_tri: '1.86.088.01.01', a88_col: '1.86.088.01.02', a88_2: '2.86.088.02.01', a88_3: '1.86.088.03.01', a88_4: '1.86.088.04.01', a88_4m: '1.86.088.04.02'
   };
   [ESTAC, PASS, PESOS, ACID].forEach(L => L.forEach(e => { if (CODIGOS[e.v]) e.cod = CODIGOS[e.v]; }));
+
+  // Descrição para o auto (texto próprio, com as palavras da lei). [a / b]: escolher a que se aplica; [__]: preencher.
+  // {pe}: «parado» ou «estacionado» (pergunta epe); {n}: número indicado nas perguntas.
+  const AUTO_TXT = {
+    // Paragem e estacionamento
+    e48_4: 'Dentro de localidade, o veículo encontrava-se {pe} [fora dos locais destinados a esse fim / sem ser junto ao limite direito da faixa de rodagem, paralelamente a este e no sentido da marcha].',
+    e48_5: 'O veículo encontrava-se estacionado [sem deixar os intervalos indispensáveis à saída de outros veículos e à ocupação dos espaços vagos / sem deixar livre o acesso aos prédios / sem terem sido tomadas as precauções indispensáveis para evitar que o veículo se pusesse em movimento].',
+    e49a: 'O veículo encontrava-se {pe} [numa rotunda / numa ponte / num túnel / numa passagem de nível / numa passagem inferior / numa passagem superior / num lugar de visibilidade insuficiente].',
+    e49b: 'O veículo encontrava-se {pe} a menos de 5 metros [do cruzamento / do entroncamento / da rotunda].',
+    e49c: 'O veículo encontrava-se {pe} a menos de [5 metros para a frente / 25 metros para trás / 6 metros para trás, por se tratar de paragem sobre carris] do sinal indicativo da paragem de veículos de transporte coletivo de passageiros.',
+    e49d_nas: 'O veículo encontrava-se {pe} sobre a passagem assinalada para a travessia de peões, impedindo a passagem destes.',
+    e49d_nasl: 'O veículo encontrava-se {pe} sobre a passagem assinalada para a travessia de peões.',
+    e49d_vel: 'O veículo encontrava-se {pe} sobre a passagem assinalada para a travessia de velocípedes.',
+    e49d_antes: 'O veículo encontrava-se {pe} a menos de 5 metros antes da passagem assinalada para a travessia de [peões / velocípedes].',
+    e49e: 'O veículo encontrava-se {pe} a menos de 20 metros antes de [um sinal vertical / um sinal luminoso], encobrindo-o com a sua altura ou a da respetiva carga.',
+    e49f_imp: 'O veículo encontrava-se {pe} [no passeio / em local destinado ao trânsito de peões], impedindo a passagem destes.',
+    e49f_pas: 'O veículo encontrava-se {pe} [no passeio / em local destinado ao trânsito de peões].',
+    e49f_vel: 'O veículo encontrava-se {pe} na pista destinada ao trânsito de velocípedes.',
+    e49f_ilh: 'O veículo encontrava-se {pe} [num ilhéu direcional / na placa central de uma rotunda].',
+    e49g: 'O veículo encontrava-se {pe} na faixa de rodagem, a menos de 3 metros da linha longitudinal contínua.',
+    e49_2a_fx: 'Fora de localidade, o veículo encontrava-se {pe} na faixa de rodagem, a menos de 50 metros [do cruzamento / do entroncamento / da rotunda / da curva / da lomba] de visibilidade reduzida.',
+    e49_2a_bm: 'Fora de localidade, o veículo encontrava-se {pe} fora da faixa de rodagem, a menos de 50 metros [do cruzamento / do entroncamento / da rotunda / da curva / da lomba] de visibilidade reduzida.',
+    e49_2b: 'Fora de localidade, o veículo encontrava-se estacionado na faixa de rodagem, durante o dia.',
+    e49_2bn: 'Fora de localidade, o veículo encontrava-se estacionado na faixa de rodagem, durante a noite.',
+    e49_2c: 'Fora de localidade, o veículo encontrava-se parado na faixa de rodagem, sendo possível fazê-lo fora dela.',
+    eae_bm: 'O veículo encontrava-se {pe} [na autoestrada / na via reservada a automóveis e motociclos], fora da faixa de rodagem e fora dos locais especialmente destinados a esse fim.',
+    eae_fx: 'O veículo encontrava-se {pe} na faixa de rodagem [da autoestrada / da via reservada a automóveis e motociclos].',
+    e50a: 'O veículo encontrava-se estacionado [impedindo o trânsito de veículos / obrigando à utilização da parte da faixa de rodagem destinada ao sentido contrário].',
+    e50b_fila: 'O veículo encontrava-se estacionado em segunda fila.',
+    e50b_ac: 'O veículo encontrava-se estacionado [impedindo o acesso a veículos devidamente estacionados / impedindo a saída de veículos devidamente estacionados / impedindo a ocupação de lugares vagos].',
+    e50c: 'O veículo encontrava-se estacionado no acesso de [pessoas / veículos] a [propriedades / garagens / parques / lugares de estacionamento].',
+    e50d: 'O veículo encontrava-se estacionado a menos de 10 metros de uma passagem de nível.',
+    e50e: 'O veículo encontrava-se estacionado a menos de 5 metros de um posto de abastecimento de combustível.',
+    e50f_def: 'O veículo encontrava-se estacionado em lugar reservado, por sinalização, a veículos de pessoas com deficiência, sem que o mesmo estivesse autorizado a nele estacionar.',
+    e50f_res: 'O veículo encontrava-se estacionado em lugar reservado, por sinalização, a [veículos das forças de segurança / táxis / motociclos / operações de carga e descarga / __], não pertencendo a essa categoria.',
+    e50f_el: 'O veículo encontrava-se estacionado em lugar reservado, por sinalização, a veículos elétricos, não se tratando de veículo elétrico.',
+    e50f_elc: 'O veículo encontrava-se estacionado em lugar reservado, por sinalização, a veículos elétricos em carga, não se encontrando em carregamento.',
+    e50g: 'Encontrava-se estacionado [um veículo agrícola / uma máquina industrial / um reboque não atrelado / um semirreboque não atrelado] fora dos parques de estacionamento destinados a esse fim.',
+    e50h: 'O veículo encontrava-se estacionado em zona de estacionamento de duração limitada, sem cumprir o respetivo regulamento [por não exibir o título de estacionamento / por exceder o período permitido / __].',
+    e50i: 'O veículo encontrava-se estacionado em parque de estacionamento, exibindo informação destinada à sua venda.',
+    e70: 'O condutor, em local de estacionamento assinalado, [transitou / atravessou as linhas de demarcação] para fim diferente do estacionamento.',
+    e71a: 'O veículo, destinado à venda de artigos ou à publicidade, encontrava-se estacionado em parque ou zona de estacionamento.',
+    e71b: 'O automóvel pesado de transporte público de passageiros encontrava-se estacionado fora de serviço, em parque ou zona de estacionamento.',
+    e71c: 'O veículo encontrava-se estacionado em [parque / zona / lugar] de estacionamento afeto a [__], categoria a que não pertence.',
+    e71d: 'O veículo encontrava-se estacionado em parque ou zona de estacionamento [para além do tempo permitido / sem o pagamento da taxa devida].',
+    e78a: 'O veículo encontrava-se estacionado em zona de coexistência, fora dos locais autorizados por sinalização.',
+    e48_6: 'A autocaravana encontrava-se estacionada [em área da Rede Natura 2000 / em área protegida / em área abrangida por plano de ordenamento da orla costeira], fora dos locais expressamente autorizados para o efeito.',
+    e48_7: 'A autocaravana encontrava-se estacionada [com ocupação da via pública para fins de campismo / com despejo de resíduos ou águas fora dos locais próprios / ocupando espaço superior ao perímetro do veículo].',
+    e50A_1: 'A autocaravana encontrava-se em [pernoita / aparcamento] [em área da Rede Natura 2000 / em área protegida / em área abrangida por plano de ordenamento da orla costeira], fora dos locais expressamente autorizados para o efeito.',
+    e50A_2: 'A autocaravana encontrava-se em pernoita no mesmo município por período superior a 48 horas, fora dos locais expressamente autorizados para o efeito.',
+    e164: 'O veículo, que se encontrava bloqueado pelas autoridades, foi desbloqueado sem a intervenção destas.',
+    // Passageiros, portas e carga
+    p53_1: 'O passageiro [entrou no veículo / saiu do veículo / abriu as portas do veículo] sem que este se encontrasse completamente imobilizado.',
+    p53_1c: 'O condutor efetuou [a carga / a descarga] do veículo sem que este se encontrasse completamente imobilizado.',
+    p53_2a: 'Encontrando-se o veículo devidamente estacionado, o passageiro [entrou / saiu] [ocupando a faixa de rodagem / causando perigo ou embaraço para os outros utentes].',
+    p53_2b: 'Não se encontrando o veículo devidamente estacionado, o passageiro [entrou / saiu] [sem o fazer o mais rapidamente possível / causando perigo ou embaraço para os outros utentes].',
+    p53_2c: 'O condutor efetuou [a carga / a descarga] do veículo [sem o fazer o mais rapidamente possível / causando perigo ou embaraço para os outros utentes].',
+    p54_1: 'O passageiro [entrou no veículo / saiu do veículo] pelo lado contrário àquele em que o mesmo se encontrava [parado / estacionado].',
+    p54_3l: 'O condutor transportava {n} pessoa(s) em número superior à lotação do veículo.',
+    p54_3s: 'O condutor transportava {n} pessoa(s) de modo a comprometer [a sua segurança / a segurança da condução].',
+    p54_4: 'O passageiro era transportado fora dos assentos do veículo.',
+    c56_1: 'O condutor efetuou [a carga / a descarga] do veículo sem ser pela retaguarda ou pelo lado junto ao limite da faixa de rodagem junto do qual se encontrava [parado / estacionado].',
+    c56_2: 'O veículo transitava carregado de modo a [constituir perigo ou embaraço para os outros utentes / poder danificar o pavimento / poder danificar instalações, obras de arte ou imóveis marginais].',
+    c56_3a: 'O veículo transitava com a carga disposta de forma a não assegurar o seu equilíbrio.',
+    c56_3b: 'O veículo transitava com a carga disposta de forma a [poder cair sobre a via / oscilar / projetar detritos sobre a via].',
+    c56_3c: 'O veículo transitava com a carga disposta de forma a reduzir a visibilidade do condutor.',
+    c56_3d: 'O veículo transitava com a carga a arrastar pelo pavimento.',
+    c56_3f: 'O veículo transitava com a carga a uma altura superior a 4 metros, contados a partir do solo.',
+    c56_3g: 'O veículo de passageiros transitava com a carga [a encobrir as luzes / a encobrir a sinalização / a encobrir a chapa de matrícula / a exceder os contornos do veículo].',
+    c56_3h: 'O veículo de mercadorias transitava com a carga a exceder [o comprimento / a largura] da respetiva caixa.',
+    c56_3i: 'O veículo transitava com mercadoria a granel acima do bordo superior dos taipais.',
+    c56_3j: 'O veículo transitava com carga indivisível em plataforma aberta, sem cintas de retenção ou outro dispositivo de fixação adequado.',
+    // Pesos e dimensões
+    w57_pb: 'O veículo transitava excedendo em [__] kg o peso bruto máximo permitido.',
+    w57_eixo: 'O veículo transitava excedendo em [__] kg o peso máximo permitido por eixo, [constante do documento de identificação do veículo / fixado em regulamento].',
+    w57_reb: 'O veículo transitava excedendo em [__] kg o peso bruto rebocável, [constante do documento de identificação do veículo / fixado em regulamento].',
+    w57_comp: 'O veículo transitava excedendo em [__] m o comprimento máximo legalmente fixado.',
+    w57_larg: 'O veículo transitava excedendo em [__] m a largura máxima legalmente fixada.',
+    w57_alt: 'O veículo transitava excedendo em [__] m a altura máxima legalmente fixada, incluindo a carga.',
+    w57_atp: 'O veículo, afeto ao transporte de produtos alimentares perecíveis a temperatura controlada, transitava com largura superior a 2,55 m sem certificado ATP válido.',
+    w58_5: 'O veículo transitava com [peso / dimensões] superior(es) ao legalmente fixado, sem que o condutor exibisse a autorização especial de trânsito.',
+    w58_6: 'O veículo transitava sem cumprir [o peso / as dimensões / o percurso] fixado(s) [no regulamento / na autorização especial de trânsito], excedendo-o(s) em [__].',
+    w58_7: 'O veículo transitava sem cumprir as seguintes condições [do regulamento / da autorização especial de trânsito]: [__].',
+    w58_p2: 'O veículo transitava com carga que excedia [à frente / à retaguarda] os pontos extremos do veículo, sem o painel P2.',
+    w58_dados: 'O veículo transitava ao abrigo de autorização ocasional da qual não constavam os dados relativos à responsabilidade do transportador.',
+    // Acidente, triângulo e colete
+    a89_id: 'Interveniente em acidente de viação, o condutor não forneceu aos restantes intervenientes [a sua identificação / a identificação do proprietário do veículo / a identificação da seguradora / o número da apólice de seguro].',
+    a89_doc: 'Interveniente em acidente de viação, o condutor não exibiu aos restantes intervenientes, quando solicitado, os documentos comprovativos [da sua identificação / da identificação do proprietário do veículo / do seguro].',
+    a89_app: 'Interveniente em acidente de viação, o condutor não exibiu aos restantes intervenientes os dados dos documentos constantes da aplicação móvel de que dispunha.',
+    a89_2: 'Interveniente em acidente de viação de que resultaram [mortos / feridos], o condutor abandonou o local antes da chegada da autoridade.',
+    a88_tri: 'O veículo a motor transitava sem estar equipado com o sinal de pré-sinalização de perigo, de modelo aprovado.',
+    a88_col: 'O veículo a motor transitava sem estar equipado com colete retrorrefletor, de modelo aprovado.',
+    a88_2: 'Encontrando-se o veículo imobilizado [na faixa de rodagem / na berma] [ou tendo deixado cair a carga sobre a via], o condutor não utilizou o sinal de pré-sinalização de perigo.',
+    a88_3: 'O condutor colocou o sinal de pré-sinalização de perigo [a menos de 30 metros da retaguarda do veículo ou da carga / de forma a não ser visível a pelo menos 100 metros / sem ser perpendicularmente ao pavimento e ao eixo da faixa de rodagem].',
+    a88_4m: 'Ao proceder [à colocação do sinal de pré-sinalização de perigo / à reparação do veículo / à remoção do veículo ou da carga], utilizava colete retrorrefletor sem a marca de conformidade legalmente prevista.',
+    a88_4: 'Ao proceder [à colocação do sinal de pré-sinalização de perigo / à reparação do veículo / à remoção do veículo ou da carga], não utilizava colete retrorrefletor de modelo aprovado.',
+    // Manobras
+    m46: 'O condutor efetuou a manobra de marcha-atrás [sem ser como manobra auxiliar ou de recurso / sem a efetuar lentamente / sem ser no menor trajeto possível].',
+    m47a: 'O condutor efetuou a manobra de marcha-atrás numa lomba.',
+    m47b: 'O condutor efetuou a manobra de marcha-atrás [numa curva / numa rotunda / num cruzamento / num entroncamento] de visibilidade reduzida.',
+    m47c: 'O condutor efetuou a manobra de marcha-atrás [numa ponte / numa passagem de nível / num túnel].',
+    m47d: 'O condutor efetuou a manobra de marcha-atrás [em local de visibilidade insuficiente / em via que, pela sua largura ou outras características, é inapropriada à realização da manobra].',
+    m47e: 'O condutor efetuou a manobra de marcha-atrás em local com grande intensidade de trânsito.',
+    m35: 'O condutor efetuou a manobra de marcha-atrás em local e de forma que da sua realização resultou [perigo / embaraço] para o trânsito.',
+    m72: 'O condutor efetuou a manobra de marcha-atrás [na autoestrada / no acesso à autoestrada, devidamente sinalizado].',
+    m75: 'O condutor efetuou a manobra de marcha-atrás [na via reservada a automóveis e motociclos / no acesso à via reservada a automóveis e motociclos, devidamente sinalizado].',
+    i45a: 'O condutor efetuou a manobra de inversão do sentido de marcha numa lomba.',
+    i45b: 'O condutor efetuou a manobra de inversão do sentido de marcha [numa curva / num cruzamento / num entroncamento] de visibilidade reduzida.',
+    i45c: 'O condutor efetuou a manobra de inversão do sentido de marcha [numa ponte / numa passagem de nível / num túnel].',
+    i45d: 'O condutor efetuou a manobra de inversão do sentido de marcha [em local de visibilidade insuficiente / em via que, pela sua largura ou outras características, é inapropriada à realização da manobra].',
+    i45e: 'O condutor efetuou a manobra de inversão do sentido de marcha em local com grande intensidade de trânsito.',
+    i35: 'O condutor efetuou a manobra de inversão do sentido de marcha em local e de forma que da sua realização resultou [perigo / embaraço] para o trânsito.',
+    iC12: 'O condutor inverteu o sentido de marcha em local onde tal manobra é proibida pelo sinal C12.',
+    i72: 'O condutor inverteu o sentido de marcha [na autoestrada / no acesso à autoestrada, devidamente sinalizado].',
+    i75: 'O condutor inverteu o sentido de marcha [na via reservada a automóveis e motociclos / no acesso à via reservada a automóveis e motociclos, devidamente sinalizado].',
+    n12i: 'O condutor iniciou a marcha [sem assinalar com a necessária antecedência a sua intenção / sem adotar as precauções necessárias para evitar qualquer acidente].',
+    n12r: 'O condutor retomou a marcha [sem assinalar com a necessária antecedência a sua intenção / sem adotar as precauções necessárias para evitar qualquer acidente].',
+    r14b: 'O condutor, pretendendo sair da rotunda na primeira via de saída, não ocupou a via de trânsito da direita.',
+    r14c1: 'O condutor, pretendendo sair da rotunda por outra que não a primeira via de saída, ocupou a via de trânsito mais à direita antes de passar a via de saída imediatamente anterior àquela por onde pretendia sair.',
+    r14c2: 'O condutor saiu da rotunda [sem se aproximar progressivamente da via de trânsito mais à direita / mudando de via sem tomar as devidas precauções].',
+    r14d: 'O condutor, ao circular na rotunda, não utilizou a via de trânsito mais conveniente ao seu destino.',
+    r14_2: 'O condutor de [automóvel pesado / velocípede / veículo de tração animal], ocupando a via de trânsito mais à direita da rotunda, não facultou a saída aos condutores que circulavam para a via de saída.',
+    l26: 'O condutor transitava em marcha cuja lentidão causava embaraço injustificado aos restantes utentes da via.'
+  };
+  [ESTAC, PASS, PESOS, ACID, MAN].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
+  // Texto final da descrição para o auto
+  function textoAuto(e, r) {
+    if (!e.auto) return '';
+    const pe = r.epe === 'parado' ? 'parado' : r.epe === 'estacionado' ? 'estacionado' : '[parado / estacionado]';
+    const n = e.cont && isFinite(r[e.cont]) ? String(r[e.cont]) : '[__]';
+    return e.auto.replace(/\{pe\}/g, pe).replace(/\{n\} pessoa\(s\)/g, n === '[__]' ? '[__] pessoa(s)' : n + (n === '1' ? ' pessoa' : ' pessoas')).replace(/\{n\}/g, n);
+  }
 
   const VEICULOS = [
     { v: 'ligeiro_pass', t: 'Automóvel ligeiro de passageiros' },
@@ -816,8 +959,12 @@
     // --- Telemóvel ---
     if (tem(R, 'telemovel')) {
       const g = NOME_INF.telemovel;
-      add({ id: 'tmarcha', grupo: g, p: 'Foi durante a marcha do veículo?', ops: [{ v: 'sim', t: 'Sim' }, { v: 'nao', t: 'Não' }] });
-      if (R.tmarcha === 'sim') add({ id: 'tmodo', grupo: g, p: 'Como usava o aparelho?', ops: [
+      add({ id: 'tmarcha', grupo: g, p: 'Foi durante a marcha do veículo?', ops: [
+        { v: 'sim', t: 'Sim, em circulação' },
+        { v: 'transito', t: 'Sim, parado por causa do trânsito', d: 'Ex.: semáforo vermelho, fila, cedência de passagem. Continua a conduzir.' },
+        { v: 'nao', t: 'Não: veículo estacionado ou parado fora do trânsito' }],
+        ajuda: 'Parado num semáforo vermelho ou numa fila, o condutor continua a conduzir: o uso do telemóvel é infração (art.º 84.º n.º 1).' + DONO });
+      if (['sim', 'transito'].includes(R.tmarcha)) add({ id: 'tmodo', grupo: g, p: 'Como usava o aparelho?', ops: [
         { v: 'mao', t: 'Na mão ou a manusear de forma continuada' },
         { v: 'auscultadores', t: 'Com auscultadores' },
         { v: 'auricular', t: 'Com um só auricular, ou em alta voz, sem manusear de forma continuada' },
@@ -841,6 +988,10 @@
     // --- Paragem e estacionamento ---
     if (tem(R, 'estacionamento')) add({ id: 'esit', grupo: NOME_INF.estacionamento, multi: true, gr: GRUPOS_EST, p: 'Onde e como parou ou estacionou? Toque em todas as situações que se aplicam.', ops: ESTAC.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
       ajuda: 'Só as regras do Código da Estrada. As regras de estacionamento dos regulamentos municipais não estão incluídas. Os veículos em jardins ou espaços ajardinados não estão na via pública: aplica-se a postura municipal, não o Código (OP 3801, de 04-03-2008).' + ORI + ' Os sinais de estacionamento (ex.: C15, C16) e as marcas amarelas tratam-se na infração «Sinais (RST)».' });
+    if (tem(R, 'estacionamento') && Array.isArray(R.esit) && ESTAC.some(e => R.esit.includes(e.v) && /\{pe\}/.test(e.auto || ''))) add({ id: 'epe', grupo: NOME_INF.estacionamento, p: 'O veículo estava parado ou estacionado?', ops: [
+      { v: 'estacionado', t: 'Estacionado', d: 'Imobilizado sem ser só pelo tempo de entrar ou sair pessoas ou de carregar ou descarregar coisas (art.º 48.º n.º 2).' },
+      { v: 'parado', t: 'Parado', d: 'Imobilizado só pelo tempo de entrar ou sair pessoas ou de carregar ou descarregar coisas, com o condutor pronto a retomar a marcha (art.º 48.º n.º 1).' }],
+      ajuda: 'Só muda o texto da descrição para o auto. A coima e a gravidade são as mesmas.' });
 
     // --- Passageiros, portas e carga ---
     if (tem(R, 'passageiros')) {
@@ -871,7 +1022,7 @@
 
     // --- Manobras ---
     if (tem(R, 'manobras')) add({ id: 'msit', grupo: NOME_INF.manobras, multi: true, gr: GRUPOS_MAN, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: MAN.map(e => ({ v: e.v, t: manT(e), grp: e.grp })),
-      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
+      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Entrar na rotunda sem ceder a passagem (art.º 14.º-A n.º 1 a) não tem coima neste artigo: veja os sinais de cedência de passagem. Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
 
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
@@ -1329,7 +1480,7 @@
       if (e.rem) notas.push(`O veículo pode ser bloqueado e removido (art.º 164.º ${/^n\.º/.test(e.rem) ? e.rem : 'n.º 1 c) e n.º 2 ' + e.rem}; bloqueamento: n.º 3). Procedimentos, condições e taxas: Portaria n.º 1424/2001. As despesas da remoção são do titular do documento do veículo (n.º 6).`);
       if (!e.quem && aus) notas.push('Condutor ausente: o auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2). Se o titular indicar outra pessoa no prazo da defesa, o processo passa para ela (n.º 3). Se o titular for uma empresa, é notificada para identificar o condutor em 15 dias úteis (n.os 5 e 6).');
       if (!e.g && !e.quem) notas.push('Infração leve de estacionamento: em zonas sob jurisdição municipal, o processamento e as coimas são da câmara municipal (art.º 169.º n.º 7).');
-      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
+      add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
         grav: e.g || 'leve', gravTxt: e.gt, resp: e.quem ? 'condutor' : aus ? 'titular' : 'condutor', notas,
         respTxt: !e.quem && aus ? 'O titular do documento do veículo (condutor não identificado, art.º 171.º n.º 2)' : e.quem ? 'Quem desbloqueou o veículo (art.º 164.º n.º 5)' : undefined,
         info: e.rem ? ['O veículo pode ser bloqueado e removido (art.º 164.º).'] : [] });
@@ -1349,7 +1500,7 @@
       if (e.quem === 'passageiro' && !e.nota) notas.push('Responde o passageiro que o fez.' + DONO);
       if (['p54_3l', 'p54_3s'].includes(e.v)) notas.push('Responde o condutor, um auto por cada pessoa transportada indevidamente.' + DONO);
       if (/^c56/.test(e.v)) notas.push('Quem responde (condutor, ou também quem fez o carregamento ou o transportador): a confirmar.' + CONF);
-      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: e.quem,
+      add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: e.quem,
         nAutos: n > 1 ? n : undefined, cada: e.cada, notas,
         info: e.imob ? ['O veículo fica imobilizado até a situação ser regularizada (art.º 54.º n.º 6).'] : e.imob56 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 56.º n.º 6).'] : [] });
     });
@@ -1363,19 +1514,19 @@
       if (e.nota) notas.push(e.nota);
       if (e.imob58) notas.push('Pode ser determinada a imobilização do veículo, ou a sua deslocação para local apropriado, até a situação ser regularizada (art.º 58.º n.º 8).');
       notas.push((e.quem === 'proprietario' ? 'Responde o proprietário do veículo (pessoa singular ou coletiva).' : 'Responde a pessoa singular ou coletiva que faz o transporte.') + DONO);
-      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: 'titular',
+      add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: 'titular',
         respTxt: e.quem === 'proprietario' ? 'O proprietário do veículo (pessoa singular ou coletiva)' : QUEM_TRANSP, notas,
         info: e.imob58 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 58.º n.º 8).'] : [] });
     });
   }
 
   // Manobras (a opção do sinal C12 usa os dados do sinal, como nos Sinais)
-  function manItem(e) { if (!e.sinal) return e; const sn = SINAIS.find(x => x.v === e.sinal); return Object.assign({}, sn, { v: e.v, grp: e.grp, nota: [sn.nota, e.nota].filter(Boolean).join(' ') }); }
+  function manItem(e) { if (!e.sinal) return e; const sn = SINAIS.find(x => x.v === e.sinal); return Object.assign({}, sn, { v: e.v, grp: e.grp, auto: e.auto, nota: [sn.nota, e.nota].filter(Boolean).join(' ') }); }
   function manT(e) { return manItem(e).t; }
   function anManobras(r, add) {
     if (!Array.isArray(r.msit)) return;
     MAN.filter(e => r.msit.includes(e.v)).map(manItem).forEach(e => {
-      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
+      add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
         grav: e.g || 'leve', gravTxt: e.gt, resp: 'condutor', notas: e.nota ? [e.nota] : [] });
     });
   }
@@ -1396,7 +1547,7 @@
       if (e.equip) notas.push('Uma coima por cada equipamento em falta (art.º 88.º n.º 6).' + (r.veic === 'triquadri' ? ' Triciclos e quadriciclos sem caixa não são obrigados: confirme.' : ''));
       if (['a88_4', 'a88_4m'].includes(e.v) && r.asit.includes('a88_col')) notas.push('Não tinha o colete e não o usou: são dois autos (art.º 88.º n.º 8).');
       if (e.v === 'a89_2') notas.push('A coima aplica-se «se sanção mais grave não for aplicável» (art.º 89.º n.º 4). Se houver crime de omissão de auxílio, se fica também esta contraordenação: a confirmar.' + CONF);
-      add({ tipo: 'co', cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav, gravTxt, notas,
+      add({ tipo: 'co', cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav, gravTxt, notas,
         resp: e.equip ? 'titular' : 'condutor', respTxt: e.equip ? 'O proprietário do veículo' : undefined });
       if (e.v === 'a89_2' && r.aaux !== 'nao') add({ tipo: 'crime', tit: 'Omissão de auxílio (crime)', curto: 'omissão de auxílio',
         violado: 'Código Penal, art.º 200.º n.º 1', punido: r.aaux === 'causou' ? 'Código Penal, art.º 200.º n.º 2' : 'Código Penal, art.º 200.º n.º 1',
@@ -1447,7 +1598,8 @@
     if (r.tmodo === 'ensino') { add({ tipo: 'nada', tit: 'Telemóvel: sem infração (exceção do art.º 84.º n.º 2 b)', notas: ['Aparelhos usados no ensino da condução e no exame, nos termos do regulamento.'] }); return; }
     if (!r.tmodo) return;
     add({ tipo: 'co', tit: r.tmodo === 'auscultadores' ? 'Condução com auscultadores' : 'Uso de telemóvel ou aparelho durante a marcha', curto: r.tmodo === 'auscultadores' ? 'condução com auscultadores' : 'uso de telemóvel durante a marcha',
-      violado: 'Art.º 84.º n.º 1', punido: 'Art.º 84.º n.º 4', min: 250, max: 1250, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 n)', resp: 'condutor', pontosMais: true });
+      violado: 'Art.º 84.º n.º 1', punido: 'Art.º 84.º n.º 4', min: 250, max: 1250, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 n)', resp: 'condutor', pontosMais: true,
+      notas: r.tmarcha === 'transito' ? ['Veículo parado por causa do trânsito (ex.: semáforo vermelho): o condutor continua no exercício da condução, por isso é «durante a marcha do veículo».' + DONO] : [] });
   }
 
   function anCinto(r, add) {
@@ -1883,6 +2035,9 @@
       } else h += linha('Pena', esc(x.penaTxt));
       h += linha('Código da infração', x.cod ? esc(x.cod) + DONO : 'A confirmar' + CONF) + '</table>';
     }
+    if (x.auto) h += `<div class="tr-auto"><div class="tr-auto-t">✍️ Descrição para o auto <span style="font-weight:400;color:#64748b;">(em revisão)</span></div><div class="tr-auto-x">${esc(x.auto)}</div>`
+      + (/\[/.test(x.auto) ? '<div class="tr-auto-a">Entre [ ]: escolha a opção que se aplica e preencha os espaços [__].</div>' : '')
+      + `<button type="button" class="tr-auto-b" onclick="trCopiarAuto(this)">📋 Copiar</button></div>`;
     if (x.notas.length) h += '<ul style="margin-top:6px;">' + x.notas.map(n => `<li>${n}</li>`).join('') + '</ul>';
     if (x.tabelaIPO) h += tabelaIpo();
     return h + '</div>';
@@ -2133,7 +2288,7 @@
     ESTAC.forEach(e => ent('🅿️ Paragem e estacionamento', e.t, { infs: ['estacionamento'], epres: 'sim', esit: [e.v] }));
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
-    MAN.forEach(e => ent('↩️ Marcha-atrás, inversão, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
+    MAN.forEach(e => ent('↩️ Marcha-atrás, inversão, rotundas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });
@@ -2394,6 +2549,7 @@
         if (x.tipo === 'co') L.push(['Coima', `${eur(x.min)} a ${eur(x.max)}`], ['Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${x.gravTxt})` : '') : 'A confirmar'], ['Sanção acessória', x.grav ? x.sancao : 'A confirmar'], ['Pontos', x.grav ? x.pontos : 'A confirmar'], ['Responsável', st(x.respTxt || RESP[x.resp])]);
         else L.push(['Pena', x.penaTxt]);
         L.push(['Código da infração', x.cod || 'A confirmar']);
+        if (x.auto) L.push(['Descrição para o auto', x.auto]);
         L.forEach(([k, v]) => v && bl.push({ t: 'extra', txt: `${k}: ${st(v)}` }));
       }
       (x.notas || []).forEach(n => bl.push({ t: 'extra', txt: '• ' + st(n) }));
@@ -2762,6 +2918,11 @@
     const txt = '🚦 SIP — Trânsito (apoio à decisão)\n\n' + secs;
     const ok = () => { if (typeof mostrarToast === 'function') mostrarToast('Resumo copiado.'); };
     try { navigator.clipboard.writeText(txt).then(ok, () => {}); } catch (_) {}
+  };
+  window.trCopiarAuto = function (b) {
+    const t = b.parentNode.querySelector('.tr-auto-x'); if (!t) return;
+    const ok = () => { if (typeof mostrarToast === 'function') mostrarToast('Descrição copiada.'); };
+    try { navigator.clipboard.writeText(t.innerText.trim()).then(ok, () => {}); } catch (_) {}
   };
   // Para os testes
   const semTags = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
