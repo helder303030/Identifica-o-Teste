@@ -851,7 +851,10 @@
   const ehVel = (v) => ['bicicleta', 'bici_motor', 'trotineta'].includes(v);
   const comMotorVel = (v) => v === 'bici_motor' || v === 'trotineta';
   // Só paragem e estacionamento, com o condutor ausente: o auto é levantado ao titular (art.º 171.º n.º 2)
-  const condAusente = (r) => r.epres === 'ausente' && Array.isArray(r.infs) && r.infs.length > 0 && r.infs.every(v => v === 'estacionamento');
+  // v377: também com seguro e inspeção (verificáveis sem o condutor). Auto indireto ao titular, destacável na viatura, sem depósito nem apreensões (indicação do dono)
+  const AUSOK = ['estacionamento', 'seguro', 'inspecao'];
+  const soAusOk = (r) => Array.isArray(r.infs) && r.infs.length > 0 && r.infs.every(v => AUSOK.includes(v));
+  const condAusente = (r) => r.epres === 'ausente' && soAusOk(r);
   // Infrações que não se aplicam a velocípedes (o capacete tem a sua própria nota)
   const NAO_VEL = {
     cinto: 'Cinto e crianças: não se aplica a velocípedes (o art.º 82.º n.º 1 e o art.º 55.º são para automóveis).',
@@ -921,10 +924,10 @@
     if (!Array.isArray(R.infs)) return S;
     const GV = '🚗 Veículo e condutor';
     // Paragem e estacionamento: o condutor pode não estar presente (o auto é levantado ao titular, art.º 171.º n.º 2)
-    if (tem(R, 'estacionamento')) add({ id: 'epres', grupo: NOME_INF.estacionamento, p: 'O condutor está presente?', ops: [
+    if (tem(R, 'estacionamento') || soAusOk(R)) add({ id: 'epres', grupo: tem(R, 'estacionamento') ? NOME_INF.estacionamento : '🚗 Veículo e condutor', p: 'O condutor está presente?', ops: [
       { v: 'sim', t: 'Sim, o condutor está no local' },
       { v: 'ausente', t: 'Não: o veículo está sozinho e não se sabe quem o conduzia' }],
-      ajuda: 'Se não se puder identificar o condutor, o auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2), que pode depois indicar quem conduzia (n.º 3).' });
+      ajuda: 'Se não se puder identificar o condutor, o auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2), que pode depois indicar quem conduzia (n.º 3). Com o condutor ausente: auto indireto por cada infração e destacável deixado na viatura; não há depósito nem apreensões.' });
     const aus = condAusente(R);
 
     // --- Veículo, uso, carta, dono ---
@@ -1233,7 +1236,11 @@
     }
 
     // --- Seguro ---
-    if (tem(R, 'seguro') && !vel) add({ id: 'sseg', grupo: NOME_INF.seguro, p: 'O seguro:', ops: [
+    if (tem(R, 'seguro') && !vel && aus) add({ id: 'sseg', grupo: NOME_INF.seguro, p: 'O seguro:', ops: [
+      { v: 'nao_existe', t: 'Não existe seguro válido (confirmado no portal da ASF)' },
+      { v: 'nao_local', t: 'O condutor não se encontra no local', d: 'Não é possível pedir o certificado de seguro. Confirme no portal da ASF.' }],
+      ajuda: 'Com o condutor ausente não se pede o certificado: confirma-se no portal da ASF. A SEGURNET é só indicativa e não serve para autuar (Circular 2/DO/2022).' });
+    else if (tem(R, 'seguro') && !vel) add({ id: 'sseg', grupo: NOME_INF.seguro, p: 'O seguro:', ops: [
       { v: 'nao_existe', t: 'Não existe seguro válido (confirmado no portal da ASF)' },
       { v: 'nao_traz', t: 'Não traz o certificado de seguro', d: 'Nem em papel, nem num formato eletrónico que consiga mostrar. Mesmo que se confirme que o seguro existe, é auto de €60.' },
       { v: 'eletronico_falhou', t: 'Mostra o certificado na aplicação (id.gov) ou em formato eletrónico, mas não foi possível verificar na ASF', d: 'Só por falha da aplicação ou do sistema, nunca por falta de bateria ou de Internet.' },
@@ -1245,7 +1252,7 @@
       const g = NOME_INF.inspecao;
       add({ id: 'isit', grupo: g, p: 'A inspeção:', ops: [
         { v: 'fora_prazo', t: 'A inspeção periódica está fora do prazo' },
-        { v: 'sem_ficha', t: 'Está em dia, mas o condutor não traz a ficha de inspeção' },
+        ...(aus ? [] : [{ v: 'sem_ficha', t: 'Está em dia, mas o condutor não traz a ficha de inspeção' }]),
         { v: 'reinsp', t: 'Reprovou na inspeção e não foi à reinspeção no prazo que lhe foi fixado', d: 'Ex.: 30 ou 15 dias para corrigir as anomalias.' },
         { v: 'extra', t: 'Não foi à inspeção extraordinária que lhe foi determinada (art.º 116.º n.º 2)' }] });
       if (R.isit === 'extra') add({ id: 'iextra_just', grupo: g, p: 'A falta à inspeção extraordinária está devidamente justificada?', ops: [{ v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim' }],
@@ -1449,6 +1456,13 @@
     if (tem(r, 'manobras')) anManobras(r, add);
     if (tem(r, 'agricola')) anAgricola(r, add, A);
     if (tem(r, 'moto')) anMoto(r, add);
+
+    // Condutor ausente (auto indireto): responde o titular; não há depósito nem apreensões no local (indicação do dono, v377)
+    if (condAusente(r)) {
+      A.itens.forEach(x => { if (x.tipo === 'co' && x.resp !== 'titular' && !/desbloque/i.test(x.respTxt || '')) { x.resp = 'titular'; x.respTxt = 'O titular do documento do veículo (condutor não identificado, art.º 171.º n.º 2)'; } });
+      if (A.veiculo.length) A.itens.forEach(x => { if (x.tipo === 'co' && /150\.º|116\.º/.test(x.violado || '')) x.notas = (x.notas || []).concat(['Condutor ausente: não se apreende o veículo nem o documento no local; levanta-se só o auto indireto.']); });
+      A.veiculo = []; A.docsFalta = []; A.aviso = [];
+    }
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1929,6 +1943,7 @@
       A.veiculo.push({ motivo: 'circulação sem seguro', art: '162.º n.º 1 f)', fiel: true });
       return;
     }
+    if (r.sseg === 'nao_local') { add({ tipo: 'nada', tit: 'Seguro: o condutor não se encontra no local', notas: ['Não se pode pedir o certificado de seguro. Confirmar no portal da ASF: se não existir seguro válido, escolher «Não existe seguro válido» (auto indireto ao titular, art.º 150.º).'] }); return; }
     if (r.sseg === 'nao_traz') A.docsFalta.push({ doc: 'seguro' });
     else if (r.sseg === 'eletronico_falhou') {
       A.aviso.push({ doc: 'seguro', motivo: 'comprovar que o seguro é válido (art.º 85.º n.º 5; DL 291/2007, art.º 29.º n.º 12)', tipo: 'verif' });
@@ -2121,9 +2136,13 @@
     // 1) Autos de notícia
     cos.forEach(x => {
       const n = x.nAutos || 1;
-      F.push({ t: `Auto de notícia por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
+      F.push({ t: `Auto de notícia${condAusente(r) ? ' indireto' : ''} por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
         d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}` : ''}.` });
     });
+    if (condAusente(r) && cos.length) {
+      F.push({ t: 'Destacável deixado na viatura', d: 'Um auto indireto por cada infração, levantado ao titular do documento do veículo (art.º 171.º n.º 2). Deixa-se o destacável na viatura. Não há depósito nem apreensões no local.' });
+      if (cos.some(x => (x.info || []).some(i => /removido/.test(i)))) F.push({ t: 'Remoção do veículo (reboque), se for necessário', d: 'Aciona-se o reboque e a viatura é removida (art.º 164.º; Portaria n.º 1424/2001).' });
+    }
     // Crime: um só «Auto de notícia por detenção pelo crime de: …» (a pedido do dono, v376); a constituição de arguido, o TIR e a notificação para tribunal fazem parte dele
     if (crimes.length) {
       const nomes = crimes.map(x => x.curto || x.tit);

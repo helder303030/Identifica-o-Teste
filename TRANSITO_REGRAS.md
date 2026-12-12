@@ -831,3 +831,8 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 ## v376 — nome do auto de crime e fontes
 - Crime: um só «Auto de notícia por detenção pelo crime de: …» (vários crimes na mesma lista). Inclui o auto de constituição de arguido (CPP art.º 58.º e 61.º), o TIR e a notificação para comparecer em tribunal. Não há «Auto de detenção» à parte (indicação do dono).
 - Os textos mostrados não indicam a origem da informação (Resumo LSR, módulos de formação, etiquetas «Orientação»/«Indicação do dono»). Só se citam diplomas e documentos oficiais. As constantes ORI e DONO ficaram vazias.
+
+## v377 — condutor ausente (indicação do dono)
+- «O condutor está presente?» aparece se houver estacionamento ou se todas as infrações forem verificáveis sem o condutor (estacionamento, seguro, inspeção).
+- Ausente: auto de notícia indireto por cada infração, ao titular do documento do veículo (art.º 171.º n.º 2); destacável deixado na viatura; remoção (reboque) se for necessário (art.º 164.º). Sem depósito, sem apreensões (nem o veículo sem seguro: opção «a» do dono), sem perguntas da carta, do dono e das sanções antigas.
+- Seguro com condutor ausente: opções «Não existe seguro válido (ASF)» e «O condutor não se encontra no local» (sem auto; confirmar na ASF). Inspeção: sem a opção «não traz a ficha».

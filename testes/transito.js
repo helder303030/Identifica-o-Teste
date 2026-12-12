@@ -336,6 +336,13 @@ const CASOS = [
   ['estacionamento, condutor ausente, passeio impedindo peões → €60–300, leve, titular; sem perguntas da carta, do dono, do depósito nem das sanções antigas', { infs: ['estacionamento'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e49f_imp'] },
     x => co(x).length === 1 && co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].grav === 'leve' && co(x)[0].resp === 'titular' && /49\.º n\.º 3/.test(co(x)[0].punido)
       && !x.perg.includes('hab') && !x.perg.includes('dono') && !x.perg.includes('paga') && !x.perg.includes('antigas') && tem(co(x)[0].notas, /171\.º n\.º 2/) && tem(co(x)[0].notas, /164\.º n\.º 1 c\) e n\.º 2 d\)/)],
+  ['ausente: estacionamento + sem seguro → sem carta, dono nem depósito; autos indiretos ao titular, destacável, sem apreensão', { infs: ['estacionamento', 'seguro'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e49f_imp'], sseg: 'nao_existe' },
+    x => !x.perg.includes('hab') && !x.perg.includes('dono') && !x.perg.includes('paga') && !x.perg.includes('antigas') && co(x).length === 2 && co(x).every(i => i.resp === 'titular')
+      && tem(x.F, /^Auto de notícia indireto/) && tem(x.F, /^Destacável deixado na viatura/) && !x.F.some(f => /apreensão do veículo/.test(f)) && x.ops.sseg.includes('nao_local') && !x.ops.sseg.includes('nao_traz')],
+  ['ausente: só seguro → pergunta se o condutor está presente; «não se encontra no local» → sem auto', { infs: ['seguro'], veic: 'ligeiro_pass', epres: 'ausente', sseg: 'nao_local' },
+    x => x.perg.includes('epres') && !x.perg.includes('hab') && co(x).length === 0 && x.it.some(i => i.tipo === 'nada')],
+  ['presente: seguro continua igual (apreensão do veículo)', { ...L, infs: ['seguro'], epres: 'sim', sseg: 'nao_existe', paga: 'deposita', antigas: ['nenhuma'] },
+    x => x.F.some(f => /apreensão do veículo/.test(f))],
   ['estacionamento, condutor presente: passadeira → grave (145.º o); deficientes → grave (145.º q); depósito ao condutor', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e49d_nas', 'e50f_def'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).length === 2 && co(x).every(i => i.grav === 'grave' && i.resp === 'condutor' && i.min === 60) && /145\.º n\.º 1 o\)/.test(co(x)[0].gravTxt) && /145\.º n\.º 1 q\)/.test(co(x)[1].gravTxt) && x.perg.includes('paga')],
   ['fora da localidade, de noite na faixa → €250–1250, muito grave (146.º b); autoestrada na berma → €120–600, grave (145.º g)', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e49_2bn', 'eae_bm'], paga: 'deposita', antigas: ['nenhuma'] },
