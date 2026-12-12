@@ -1182,6 +1182,12 @@
             { v: 'adulto', t: 'O passageiro adulto' },
             { v: 'menor', t: 'O passageiro menor ou inimputável' }],
             ajuda: 'Capacete de modelo oficialmente aprovado, devidamente ajustado e apertado (art.º 82.º n.º 3).' });
+          const kq = Array.isArray(R.kquem) ? R.kquem : [];
+          if (R.veic === 'triquadri' && kq.length) add({ id: 'ktq', grupo: g, p: 'É triciclo ou quadriciclo?', ops: [{ v: 'triciclo', t: 'Triciclo' }, { v: 'quadriciclo', t: 'Quadriciclo' }], ajuda: 'Cada um tem o seu código.' });
+          const modos = [{ v: 'sem', t: 'Não usava capacete' }, { v: 'incorreto', t: 'Usava o capacete de forma incorreta' }, { v: 'ajuste', t: 'Usava o capacete, mas não estava devidamente ajustado e apertado' }];
+          if (kq.includes('condutor')) add({ id: 'kmc', grupo: g, p: 'O condutor:', ops: modos });
+          if (kq.includes('adulto')) add({ id: 'kma', grupo: g, p: 'O passageiro adulto:', ops: modos });
+          if (kq.includes('menor')) add({ id: 'kmi', grupo: g, p: 'O passageiro sem capacete era:', ops: [{ v: 'menor', t: 'Menor' }, { v: 'inimputavel', t: 'Inimputável' }], ajuda: 'Têm códigos diferentes. Em ambos responde o condutor (infração grave).' });
         }
       }
     }
@@ -1198,6 +1204,14 @@
         ajuda: 'Cada passageiro adulto responde pela sua infração (art.º 135.º n.º 1): um auto por cada um.' });
       if (contem(R, 'cquem', 'menor')) add({ id: 'cmen', grupo: g, p: 'Passageiros menores', campos: [{ k: 'cmenn', rot: 'Quantos passageiros menores (ou inimputáveis) sem cinto?', min: 1, max: 60 }],
         ajuda: 'Responde o condutor por cada um (art.º 135.º n.º 7 d).' });
+      const cmodos = [{ v: 'sem', t: 'Não usava o cinto de segurança' }, { v: 'inc', t: 'Usava o cinto de forma incorreta' },
+        { v: 'dsem', t: 'Não usava outro dispositivo de segurança', d: 'Outro dispositivo de segurança com que o veículo esteja equipado por lei.' }, { v: 'dinc', t: 'Usava outro dispositivo de segurança de forma incorreta' }];
+      if (contem(R, 'cquem', 'condutor')) add({ id: 'ccm', grupo: g, p: 'O condutor:', ops: cmodos });
+      if (contem(R, 'cquem', 'adulto')) add({ id: 'cam', grupo: g, p: 'O(s) passageiro(s) adulto(s):', ops: cmodos, ajuda: 'Se estiverem em situações diferentes, faça um cálculo para cada situação.' });
+      if (contem(R, 'cquem', 'menor')) {
+        add({ id: 'cmm', grupo: g, p: 'O(s) passageiro(s) menor(es) ou inimputável(eis):', ops: cmodos, ajuda: 'Sem cinto ou sem dispositivo: grave. Uso incorreto: leve. Em ambos responde o condutor.' });
+        add({ id: 'cmi', grupo: g, p: 'O(s) passageiro(s) era(m):', ops: [{ v: 'menor', t: 'Menor(es)' }, { v: 'inimputavel', t: 'Inimputável(eis)' }], ajuda: 'Têm códigos diferentes.' });
+      }
       if (contem(R, 'cquem', 'crianca')) {
         add({ id: 'cprob', grupo: g, p: 'Qual é a situação da(s) criança(s)?', ops: [
           { v: 'sem_sistema', t: 'Sem sistema de retenção (cadeirinha) homologado e adequado ao tamanho e peso' },
@@ -1790,11 +1804,31 @@
     if (r.kexc === 'sim') { add({ tipo: 'nada', tit: 'Capacete: sem infração (exceção do art.º 82.º n.º 4)', notas: ['Veículo com caixa rígida, ou com estrutura de proteção rígida e cintos de segurança.'] }); return; }
     const Q = Array.isArray(r.kquem) ? r.kquem : [];
     const base = { tipo: 'co', violado: 'Art.º 82.º n.º 3', punido: 'Art.º 82.º n.º 7', min: 120, max: 600 };
-    if (Q.includes('condutor')) add(Object.assign({}, base, { tit: 'Condutor sem capacete (ou mal ajustado ou desapertado)', curto: 'condutor sem capacete', grav: 'leve', resp: 'condutor' }));
-    if (Q.includes('adulto')) add(Object.assign({}, base, { tit: 'Passageiro adulto sem capacete', curto: 'passageiro adulto sem capacete', grav: 'leve', resp: 'passageiro', nAutos: 1, cada: 'passageiro',
-      notas: ['O passageiro adulto responde pela sua infração (art.º 135.º n.º 1).'] }));
-    if (Q.includes('menor')) add(Object.assign({}, base, { tit: 'Passageiro menor ou inimputável sem capacete', curto: 'passageiro menor sem capacete', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false,
-      notas: ['Responde o condutor (art.º 135.º n.º 7 d).'] }));
+    // Códigos 1.90.082.03.NN (prints do dono): blocos de 8 por veículo; os não vistos nos prints ficam «a confirmar»
+    const tipoV = r.veic === 'triquadri' ? r.ktq : r.veic;
+    if (r.veic === 'triquadri' && Q.length && !tipoV) return;
+    const bloco = { ciclomotor: 0, motociclo: 8, triciclo: 16, quadriciclo: 24 }[tipoV];
+    const nomeV = { ciclomotor: 'ciclomotor', motociclo: 'motociclo', triciclo: 'triciclo', quadriciclo: 'quadriciclo' }[tipoV];
+    // Todos os 32 códigos conferidos nos prints do dono (v374)
+    const codK = (g, off) => g + '.90.082.03.' + String(bloco + off).padStart(2, '0');
+    const OFF = { sem: 1, incorreto: 2, ajuste: 3 };
+    const TXT = { sem: 'sem capacete', incorreto: 'com uso incorreto do capacete', ajuste: 'com o capacete não ajustado ou desapertado' };
+    const AUTO = (quem, m) => m === 'sem' ? `O ${quem} ${nomeV} não fazia uso de capacete de modelo oficialmente aprovado.`
+      : m === 'incorreto' ? `O ${quem} ${nomeV} fazia uso incorreto do capacete de modelo oficialmente aprovado, [__].`
+      : `O ${quem} ${nomeV} fazia uso de capacete de modelo oficialmente aprovado sem que o mesmo se encontrasse devidamente ajustado e apertado.`;
+    if (Q.includes('condutor')) {
+      const m = r.kmc || 'sem';
+      add(Object.assign({}, base, { tit: 'Condutor ' + TXT[m], curto: 'condutor ' + TXT[m], grav: 'leve', resp: 'condutor', cod: codK(1, OFF[m]), auto: AUTO('condutor do', m) }));
+    }
+    if (Q.includes('adulto')) {
+      const m = r.kma || 'sem';
+      add(Object.assign({}, base, { tit: 'Passageiro adulto ' + TXT[m], curto: 'passageiro adulto ' + TXT[m], grav: 'leve', resp: 'passageiro', nAutos: 1, cada: 'passageiro', cod: codK(1, OFF[m] + 3), auto: AUTO('passageiro transportado no', m),
+        notas: ['O passageiro adulto responde pela sua infração (art.º 135.º n.º 1).'] }));
+    }
+    if (Q.includes('menor')) { const ini = r.kmi === 'inimputavel'; const qm = ini ? 'inimputável' : 'menor';
+      add(Object.assign({}, base, { tit: 'Passageiro ' + qm + ' sem capacete', curto: 'passageiro ' + qm + ' sem capacete', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false,
+      cod: codK(2, ini ? 8 : 7), auto: `O condutor do ${nomeV} transportava passageiro ${qm} sem que este fizesse uso de capacete de modelo oficialmente aprovado.`,
+      notas: ['Responde o condutor (art.º 135.º n.º 7 d).'] })); }
   }
 
   // Veículo sem os cintos com que foi aprovado (art.º 114.º n.º 5 e n.º 6)
@@ -1819,18 +1853,30 @@
 
   function anCinto(r, add) {
     const Q = Array.isArray(r.cquem) ? r.cquem : [];
-    if (Q.includes('condutor')) add({ tipo: 'co', tit: 'Condutor sem cinto de segurança', curto: 'condutor sem cinto', violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600, grav: 'leve', resp: 'condutor' });
+    // Códigos 1.90.082.01.NN (prints do dono): +8 quando é «outro dispositivo de segurança» em vez do cinto
+    const disp = m => m === 'dsem' || m === 'dinc', incor = m => m === 'inc' || m === 'dinc';
+    const codC = (g, n, m) => { const k = n + (disp(m) ? 8 : 0); const c = g + '.90.082.01.' + String(k).padStart(2, '0'); return [15, 16].includes(k) ? c + ' (a confirmar: sem print deste código)' : c; };
+    const oQue = m => disp(m) ? 'dispositivo de segurança [__] com que o veículo está equipado' : 'cinto de segurança';
+    const txt = m => ({ sem: 'sem cinto de segurança', inc: 'com uso incorreto do cinto', dsem: 'sem dispositivo de segurança', dinc: 'com uso incorreto de dispositivo de segurança' }[m]);
+    const autoUso = (quem, m) => incor(m) ? `${quem} fazia uso incorreto do ${oQue(m)}, [__].` : `${quem} não fazia uso do ${oQue(m)}.`;
+    const bC = { tipo: 'co', violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600 };
+    if (Q.includes('condutor')) { const m = r.ccm || 'sem';
+      add(Object.assign({}, bC, { tit: 'Condutor ' + txt(m), curto: 'condutor ' + txt(m), grav: 'leve', resp: 'condutor', cod: codC(1, incor(m) ? 2 : 1, m), auto: autoUso('O condutor do veículo a motor', m) })); }
     if (Q.includes('adulto')) {
-      const n = Math.max(1, Math.round(r.cadn || 1));
-      add({ tipo: 'co', tit: n > 1 ? `${n} passageiros adultos sem cinto de segurança` : 'Passageiro adulto sem cinto de segurança', curto: n > 1 ? 'passageiros adultos sem cinto' : 'passageiro adulto sem cinto',
-        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600, grav: 'leve', resp: 'passageiro', nAutos: n, cada: 'passageiro',
-        notas: ['Responde o próprio passageiro (art.º 135.º n.º 1): um auto por cada passageiro, em nome dele.'] });
+      const n = Math.max(1, Math.round(r.cadn || 1)), m = r.cam || 'sem';
+      add(Object.assign({}, bC, { tit: (n > 1 ? `${n} passageiros adultos ` : 'Passageiro adulto ') + txt(m), curto: (n > 1 ? 'passageiros adultos ' : 'passageiro adulto ') + txt(m),
+        grav: 'leve', resp: 'passageiro', nAutos: n, cada: 'passageiro', cod: codC(1, incor(m) ? 4 : 3, m), auto: autoUso('O passageiro transportado no veículo a motor', m),
+        notas: ['Responde o próprio passageiro (art.º 135.º n.º 1): um auto por cada passageiro, em nome dele.'] }));
     }
     if (Q.includes('menor')) {
-      const n = Math.max(1, Math.round(r.cmenn || 1));
-      add({ tipo: 'co', tit: n > 1 ? `${n} passageiros menores (ou inimputáveis) sem cinto de segurança` : 'Passageiro menor (ou inimputável) sem cinto de segurança', curto: n > 1 ? 'passageiros menores sem cinto' : 'passageiro menor sem cinto',
-        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false, nAutos: n, cada: 'passageiro menor',
-        notas: ['Responde o condutor que permitiu (art.º 135.º n.º 7 d).'].concat(n > 1 ? ['Um auto por cada passageiro menor.' + DONO] : []) });
+      const n = Math.max(1, Math.round(r.cmenn || 1)), m = r.cmm || 'sem', ini = r.cmi === 'inimputavel', qm = ini ? 'inimputável' : 'menor', qms = ini ? 'inimputáveis' : 'menores';
+      const gr = !incor(m);
+      add(Object.assign({}, bC, { tit: (n > 1 ? `${n} passageiros ${qms} ` : `Passageiro ${qm} `) + txt(m), curto: (n > 1 ? `passageiros ${qms} ` : `passageiro ${qm} `) + txt(m),
+        grav: gr ? 'grave' : 'leve', gravTxt: gr ? 'Art.º 145.º n.º 1 p)' : undefined, resp: 'condutor', pontosMais: false, nAutos: n, cada: 'passageiro ' + qm,
+        cod: codC(gr ? 2 : 1, (incor(m) ? 7 : 5) + (ini ? 1 : 0), m),
+        auto: incor(m) ? `O condutor do veículo a motor transportava passageiro ${qm} que fazia uso incorreto do ${oQue(m)}, [__].` : `O condutor do veículo a motor transportava passageiro ${qm} sem que este fizesse uso do ${oQue(m)}.`,
+        notas: ['Responde o condutor que permitiu (art.º 135.º n.º 7 d).'].concat(n > 1 ? ['Um auto por cada passageiro ' + qm + '.' + DONO] : [],
+          gr ? ['Pontos: −2 (art.º 148.º n.º 1 a). A aplicação de codificação indica 3 pontos para o menor ou inimputável sem cinto, mas o art.º 148.º só dá 3 pontos ao álcool, telemóvel, velocidade em zona de coexistência e ultrapassagem junto a passadeiras.'] : ['Uso incorreto: leve na codificação (o art.º 145.º n.º 1 p) fala só em «sem que estes façam uso»).' + ORI]) }));
     }
     if (!Q.includes('crianca')) return;
     const n = Math.max(1, Math.round(r.cnumn || 1));
@@ -2475,6 +2521,11 @@
     ent('🪢 Cinto, crianças e capacete', 'Condutor sem cinto de segurança', { infs: ['cinto'], cquem: ['condutor'] });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem cinto de segurança', { infs: ['cinto'], cquem: ['adulto'], cadn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro menor ou inimputável sem cinto', { infs: ['cinto'], cquem: ['menor'], cmenn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Condutor com uso incorreto do cinto', { infs: ['cinto'], cquem: ['condutor'], ccm: 'inc' });
+    ent('🪢 Cinto, crianças e capacete', 'Condutor sem outro dispositivo de segurança', { infs: ['cinto'], cquem: ['condutor'], ccm: 'dsem' });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto com uso incorreto do cinto', { infs: ['cinto'], cquem: ['adulto'], cadn: 1, cam: 'inc' });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro menor com uso incorreto do cinto', { infs: ['cinto'], cquem: ['menor'], cmenn: 1, cmm: 'inc' });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro inimputável sem cinto', { infs: ['cinto'], cquem: ['menor'], cmenn: 1, cmi: 'inimputavel' });
     ent('🪢 Cinto, crianças e capacete', 'Criança sem sistema de retenção (cadeirinha)', { infs: ['cinto'], cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Criança com menos de 3 anos no banco da frente, cadeirinha virada para a frente', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'f3fr', cnumn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Criança com menos de 3 anos no banco da frente, virada para trás com o airbag ativado', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'f3air', cnumn: 1 });
@@ -2486,6 +2537,11 @@
     ent('🪢 Cinto, crianças e capacete', 'Condutor sem capacete (motociclo, ciclomotor, triciclo, quadriciclo)', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['condutor'] });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['adulto'] });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro menor sem capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['menor'] });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro inimputável sem capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['menor'], kmi: 'inimputavel' });
+    ent('🪢 Cinto, crianças e capacete', 'Condutor com uso incorreto do capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['condutor'], kmc: 'incorreto' });
+    ent('🪢 Cinto, crianças e capacete', 'Condutor com o capacete não ajustado ou desapertado', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['condutor'], kmc: 'ajuste' });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto com uso incorreto do capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['adulto'], kma: 'incorreto' });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto com o capacete não ajustado ou desapertado', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['adulto'], kma: 'ajuste' });
     ent('🪢 Cinto, crianças e capacete', 'Veículo sem os cintos de segurança instalados', { infs: ['cintos_inst'] });
     // Seguro, inspeção e documentos
     ent('🛡️ Seguro, inspeção e documentos', 'Sem seguro (automóvel ou motociclo)', { infs: ['seguro'], sseg: 'nao_existe' });
