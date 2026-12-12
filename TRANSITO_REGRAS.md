@@ -735,3 +735,22 @@ Fontes: Diário da República, Supremo Tribunal de Justiça (dgsi.pt), PGD Lisbo
 - **Dístico TVDE com QR:** previsto na Lei 59/2026, mas a portaria do modelo ainda não saiu.
 - **185 dias (matrícula estrangeira):** vêm da lei fiscal (ISV), não da lei das inspeções.
 - **Lista completa dos códigos:** não está publicada no site da ANSR.
+
+## v364 — Paragem e estacionamento (12-12-2026)
+Fontes: Módulo 8 do dono (Paragem e estacionamento) e o texto atual do Código da Estrada que está na app (`codigo_estrada.js`).
+
+**Diferenças entre o Módulo 8 e a lei atual (usou-se a lei atual):**
+| Assunto | Módulo 8 | Lei atual |
+|---|---|---|
+| Coima das regras do art.º 48.º (n.os 4 e 5) | art.º 48.º n.º 6 | art.º 48.º n.º 8 (o n.º 6 é agora a proibição das autocaravanas em Rede Natura, POOC e paisagem protegida, coima no n.º 9) |
+| Lugares reservados nos parques | art.º 70.º n.º 3 | art.º 70.º n.º 4 (o n.º 3 novo é a reserva de 5 % para motociclos) |
+| Autocaravanas | não tem | art.º 48.º n.os 6 e 7 e art.º 50.º-A (pernoita e aparcamento) |
+
+**A confirmar (com o dono):**
+- A menos de 5 m **antes** da passadeira: a lei dá €60–300 e grave (145.º n.º 1 o) só a quem está **nas** passagens; a calculadora nova dá €30–150, leve. O sinal M11 dos «Sinais (RST)» continua a dar €60–300, grave, para os dois casos. Qual fica?
+- Autocaravana em Rede Natura / POOC: art.º 48.º n.º 6 (€60–300) ou art.º 50.º-A n.º 1 (€120–600, pernoita ou aparcamento)? Agravamento de 50 % do art.º 50.º-A n.º 9.
+- Lugar de carregamento: veículo elétrico que não está a carregar.
+- Remoção só por ocupar lugares vagos (50.º n.º 1 b) — o 164.º n.º 2 l) fala só de impedir o acesso ou a saída.
+- Desbloquear o veículo (164.º n.º 5): se há também crime.
+- Condutor ausente: forma de notificar o titular (ficou «segundo os procedimentos oficiais em vigor»).
+- Códigos das infrações (codificação ANSR) de todas as situações novas.

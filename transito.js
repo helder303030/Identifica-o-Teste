@@ -166,7 +166,69 @@
     { v: 'seguro', ic: '🛡️', t: 'Seguro' },
     { v: 'inspecao', ic: '🔧', t: 'Inspeção' },
     { v: 'documentos', ic: '🪪', t: 'Documentos em falta' },
-    { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' }
+    { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' },
+    { v: 'estacionamento', ic: '🅿️', t: 'Paragem e estacionamento' }
+  ];
+  // Paragem e estacionamento (Código da Estrada, texto atual). vi: violado; pu: pune; g: gravidade; gt: artigo da gravidade; rem: alínea do art.º 164.º que permite a remoção
+  const GRUPOS_EST = [['geral', '📏 Regras gerais (art.º 48.º)'], ['p49', '⛔ Proibido parar ou estacionar (art.º 49.º n.º 1)'], ['fora', '🌳 Fora das localidades (art.º 49.º n.º 2)'],
+    ['ae', '🛣️ Autoestrada ou via equiparada (art.º 72.º)'], ['e50', '🚫 Proibido estacionar (art.º 50.º)'], ['parque', '🅿️ Parques e zonas de estacionamento (art.os 70.º e 71.º)'],
+    ['coex', '🚸 Zona de coexistência (art.º 78.º-A)'], ['auto', '🚐 Autocaravanas (art.os 48.º e 50.º-A)'], ['bloq', '🔒 Bloqueamento']];
+  const ESTAC = [
+    { v: 'e48_4', grp: 'geral', t: 'Dentro da localidade: parou ou estacionou fora dos locais destinados, ou não junto ao limite direito, paralelo e no sentido da marcha', vi: 'Art.º 48.º n.º 4', pu: 'Art.º 48.º n.º 8', min: 30, max: 150 },
+    { v: 'e48_5', grp: 'geral', t: 'Estacionou sem deixar os intervalos para os outros saírem ou para o acesso aos prédios, ou sem as precauções para o veículo não se mover', vi: 'Art.º 48.º n.º 5', pu: 'Art.º 48.º n.º 8', min: 30, max: 150 },
+    { v: 'e49a', grp: 'p49', t: 'Em rotunda, ponte, túnel, passagem de nível, passagem inferior ou superior, ou lugar de visibilidade insuficiente', vi: 'Art.º 49.º n.º 1 a)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
+    { v: 'e49b', grp: 'p49', t: 'A menos de 5 m de um cruzamento, entroncamento ou rotunda', vi: 'Art.º 49.º n.º 1 b)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
+    { v: 'e49c', grp: 'p49', t: 'Junto à paragem de transporte coletivo (menos de 5 m para a frente e 25 m para trás; 6 m para trás se for sobre carris)', vi: 'Art.º 49.º n.º 1 c)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, rem: 'b)',
+      nota: 'Se no local só houver o sinal C16 (paragem e estacionamento proibidos) com painel adicional (ex.: «exceto…»), a infração é ao sinal C16, que não está sujeita a remoção nem a bloqueamento (OP 4603, de 01-06-2006).' + ORI },
+    { v: 'e49d_nas', grp: 'p49', t: 'Na passagem assinalada para peões ou velocípedes (passadeira)', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 o)', rem: 'c)' },
+    { v: 'e49d_antes', grp: 'p49', t: 'A menos de 5 m antes da passagem para peões ou velocípedes (sem estar em cima dela)', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150,
+      nota: 'A coima mais alta (€60 a €300) e a gravidade (grave, art.º 145.º n.º 1 o) são só para quem está «nas» passagens. A menos de 5 m antes: €30 a €150, leve. A confirmar.' + CONF },
+    { v: 'e49e', grp: 'p49', t: 'A menos de 20 m antes de um sinal vertical ou luminoso, tapando-o com a altura do veículo ou da carga', vi: 'Art.º 49.º n.º 1 e)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
+    { v: 'e49f_imp', grp: 'p49', t: 'No passeio (ou noutro local de peões), impedindo a passagem de peões', vi: 'Art.º 49.º n.º 1 f)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, rem: 'd)' },
+    { v: 'e49f_pas', grp: 'p49', t: 'No passeio (ou noutro local de peões), sem impedir a passagem de peões', vi: 'Art.º 49.º n.º 1 f)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, rem: 'd)' },
+    { v: 'e49f_vel', grp: 'p49', t: 'Na pista de velocípedes (ciclovia)', vi: 'Art.º 49.º n.º 1 f)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, rem: 'd)' },
+    { v: 'e49f_ilh', grp: 'p49', t: 'Num ilhéu direcional ou na placa central de uma rotunda', vi: 'Art.º 49.º n.º 1 f)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
+    { v: 'e49g', grp: 'p49', t: 'Na faixa com linha contínua, a menos de 3 m dela', vi: 'Art.º 49.º n.º 1 g)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
+    { v: 'e49_2a_fx', grp: 'fora', t: 'Na faixa de rodagem, a menos de 50 m de cruzamento, entroncamento, rotunda, curva ou lomba de visibilidade reduzida', vi: 'Art.º 49.º n.º 2 a)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300, g: 'mg', gt: 'Art.º 146.º a)' },
+    { v: 'e49_2a_bm', grp: 'fora', t: 'Fora da faixa (ex.: na berma), a menos de 50 m de cruzamento, entroncamento, rotunda, curva ou lomba de visibilidade reduzida', vi: 'Art.º 49.º n.º 2 a)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300 },
+    { v: 'e49_2b', grp: 'fora', t: 'Estacionou na faixa de rodagem, de dia', vi: 'Art.º 49.º n.º 2 b)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300 },
+    { v: 'e49_2bn', grp: 'fora', t: 'Estacionou na faixa de rodagem, de noite', vi: 'Art.º 49.º n.º 2 b)', pu: 'Art.º 49.º n.º 4', min: 250, max: 1250, g: 'mg', gt: 'Art.º 146.º b)', rem: 'm)' },
+    { v: 'e49_2c', grp: 'fora', t: 'Parou na faixa de rodagem, quando era possível parar fora dela', vi: 'Art.º 49.º n.º 2 c) (com o art.º 48.º n.º 3)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300 },
+    { v: 'eae_bm', grp: 'ae', t: 'Parou ou estacionou fora da faixa (ex.: na berma), sem ser nos locais destinados', vi: 'Art.º 72.º n.º 2 b)', pu: 'Art.º 72.º n.º 3', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 g)', rem: 'n.º 1 b)',
+      nota: 'Não se aplica à imobilização forçada por avaria ou acidente, com o veículo sinalizado (art.º 87.º e art.º 164.º n.º 2 m).' },
+    { v: 'eae_fx', grp: 'ae', t: 'Parou ou estacionou na faixa de rodagem', vi: 'Art.º 72.º n.º 2 b)', pu: 'Art.º 72.º n.º 3', min: 250, max: 1250, g: 'mg', gt: 'Art.º 146.º a)', rem: 'n)',
+      nota: 'Não se aplica à imobilização forçada por avaria ou acidente, com o veículo sinalizado (art.º 87.º).' },
+    { v: 'e50a', grp: 'e50', t: 'Impedindo o trânsito de veículos, ou obrigando a usar a parte da faixa do sentido contrário', vi: 'Art.º 50.º n.º 1 a)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150, rem: 'i)' },
+    { v: 'e50b_fila', grp: 'e50', t: 'Em segunda fila', vi: 'Art.º 50.º n.º 1 b)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150, rem: 'j)' },
+    { v: 'e50b_ac', grp: 'e50', t: 'Impedindo o acesso ou a saída de veículos estacionados, ou a ocupação de lugares vagos', vi: 'Art.º 50.º n.º 1 b)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150, rem: 'l)',
+      nota: 'A remoção (art.º 164.º n.º 2 l) é para quando impede o acesso ou a saída de outros veículos; só por ocupar lugares vagos, a confirmar.' + CONF },
+    { v: 'e50c', grp: 'e50', t: 'No acesso de pessoas ou veículos a propriedades, garagens, parques ou lugares de estacionamento', vi: 'Art.º 50.º n.º 1 c)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'f)' },
+    { v: 'e50d', grp: 'e50', t: 'A menos de 10 m de uma passagem de nível', vi: 'Art.º 50.º n.º 1 d)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
+    { v: 'e50e', grp: 'e50', t: 'A menos de 5 m de um posto de abastecimento de combustível', vi: 'Art.º 50.º n.º 1 e)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
+    { v: 'e50f_def', grp: 'e50', t: 'Em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 q)', rem: 'g)',
+      nota: 'O lugar é sempre de uso universal: não pode ser reservado a uma matrícula, e o cartão vale no veículo que transporta a pessoa com deficiência, seja ou não dela (Ofício 166/DTRS/CE/2019; DL 307/2003, art.º 9.º n.º 1).' + ORI },
+    { v: 'e50f_res', grp: 'e50', t: 'Em lugar reservado, por sinalização, a determinados veículos (ex.: polícia, táxis, motociclos, cargas e descargas)', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g) ou h)' },
+    { v: 'e50f_el', grp: 'e50', t: 'Em lugar de carregamento de veículos elétricos, sem ser elétrico ou sem estar a carregar', vi: 'Art.º 50.º n.º 1 f) (DL 93/2025, art.º 20.º n.os 7 e 8)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g)',
+      nota: 'Num parque ou zona de estacionamento, o artigo é o 71.º n.º 1 c), com a mesma coima (DL 93/2025, art.º 20.º n.º 8). Se o veículo é elétrico mas não está a carregar, a confirmar.' + CONF },
+    { v: 'e50g', grp: 'e50', t: 'Veículo agrícola, máquina industrial, reboque ou semirreboque não atrelado, fora dos parques destinados', vi: 'Art.º 50.º n.º 1 g)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
+    { v: 'e50h', grp: 'e50', t: 'Em zona de estacionamento de duração limitada, sem cumprir o regulamento', vi: 'Art.º 50.º n.º 1 h)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
+    { v: 'e50i', grp: 'e50', t: 'Em parque de estacionamento, com informação de venda do veículo (ex.: «vende-se»)', vi: 'Art.º 50.º n.º 1 i)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300 },
+    { v: 'e70', grp: 'parque', t: 'Num local de estacionamento assinalado, transitou ou atravessou as linhas de demarcação para outro fim que não estacionar', vi: 'Art.º 70.º n.º 1', pu: 'Art.º 70.º n.º 5', min: 30, max: 150 },
+    { v: 'e71a', grp: 'parque', t: 'Estacionou veículo destinado à venda de artigos ou a publicidade', vi: 'Art.º 71.º n.º 1 a)', pu: 'Art.º 71.º n.º 2 b)', min: 60, max: 300 },
+    { v: 'e71b', grp: 'parque', t: 'Estacionou automóvel pesado de transporte público, fora de serviço', vi: 'Art.º 71.º n.º 1 b)', pu: 'Art.º 71.º n.º 2 a)', min: 30, max: 150, nota: 'Salvo as exceções dos regulamentos locais.' },
+    { v: 'e71c', grp: 'parque', t: 'Estacionou num parque, zona ou lugar afeto a outra categoria de veículos (ex.: lugar de motociclos)', vi: 'Art.º 71.º n.º 1 c)', pu: 'Art.º 71.º n.º 2 b)', min: 60, max: 300 },
+    { v: 'e71d', grp: 'parque', t: 'Passou do tempo permitido ou não pagou a taxa', vi: 'Art.º 71.º n.º 1 d)', pu: 'Art.º 71.º n.º 2 a)', min: 30, max: 150,
+      nota: 'Pode ser removido se for estacionamento indevido ou abusivo: em zona paga, sem pagar ou mais de 2 horas além do tempo pago; em parque, 5 dias de taxas por pagar (art.º 163.º n.º 1 b) a d) e art.º 164.º n.º 1 a).' },
+    { v: 'e78a', grp: 'coex', t: 'Estacionou numa zona de coexistência, fora dos locais autorizados por sinalização', vi: 'Art.º 78.º-A n.º 1 e)', pu: 'Art.º 78.º-A n.º 3', min: 60, max: 300 },
+    { v: 'e48_6', grp: 'auto', t: 'Autocaravana estacionada na Rede Natura 2000, em paisagem protegida ou na orla costeira (POOC), fora dos locais autorizados', vi: 'Art.º 48.º n.º 6', pu: 'Art.º 48.º n.º 9', min: 60, max: 300,
+      nota: 'Se for pernoita (com ocupantes, das 22:00 às 7:00) ou aparcamento (a ocupar mais do que o perímetro do veículo) nestas áreas, veja a opção do art.º 50.º-A (€120 a €600). Qual dos dois artigos se aplica quando há os dois: a confirmar.' + CONF },
+    { v: 'e48_7', grp: 'auto', t: 'Autocaravana: campismo na via pública, despejo de resíduos ou águas fora dos locais próprios, ou ocupação maior do que o perímetro do veículo', vi: 'Art.º 48.º n.º 7 a), b) ou c)', pu: 'Art.º 48.º n.º 8', min: 30, max: 150 },
+    { v: 'e50A_1', grp: 'auto', t: 'Autocaravana: pernoita ou aparcamento na Rede Natura 2000, em área protegida ou na orla costeira (POOC), fora dos locais autorizados', vi: 'Art.º 50.º-A n.º 1', pu: 'Art.º 50.º-A n.º 4', min: 120, max: 600,
+      nota: 'Pernoita: permanência com ocupantes entre as 22:00 e as 7:00. Aparcamento: ocupar mais espaço do que o perímetro do veículo (art.º 50.º-A n.º 3). O agravamento de 50 % do n.º 9 (registo na plataforma eletrónica) fica a confirmar, porque depende de a plataforma existir.' + CONF },
+    { v: 'e50A_2', grp: 'auto', t: 'Autocaravana: pernoita por mais de 48 horas no mesmo município (onde não há regulamento municipal), fora dos locais autorizados', vi: 'Art.º 50.º-A n.º 2', pu: 'Art.º 50.º-A n.º 4', min: 60, max: 300,
+      nota: 'Só vale onde não houver regulamento municipal para a pernoita; nos locais expressamente autorizados não há limite (art.º 50.º-A n.º 2).' },
+    { v: 'e164', grp: 'bloq', t: 'Desbloqueou o veículo sem ser pelas autoridades', vi: 'Art.º 164.º n.º 5', pu: 'Art.º 164.º n.º 5', min: 300, max: 1500, quem: true,
+      nota: 'Responde quem fez o desbloqueamento (art.º 164.º n.º 5). Pode também haver crime (ex.: dano no bloqueador): a confirmar.' + CONF }
   ];
   // Sinais (RST). vi: infringido; pu: pune; g: gravidade fora de autoestrada; ae: muda em autoestrada ('mg') ou também com mais de uma via em cada sentido ('mg2')
   const SINAIS = [
@@ -433,6 +495,8 @@
   // Velocípedes e veículos equiparados (art.º 112.º): coimas a metade (art.º 96.º), sem carta (art.º 121.º n.º 6), só o documento de identificação (art.º 85.º n.º 3)
   const ehVel = (v) => ['bicicleta', 'bici_motor', 'trotineta'].includes(v);
   const comMotorVel = (v) => v === 'bici_motor' || v === 'trotineta';
+  // Só paragem e estacionamento, com o condutor ausente: o auto é levantado ao titular (art.º 171.º n.º 2)
+  const condAusente = (r) => r.epres === 'ausente' && Array.isArray(r.infs) && r.infs.length > 0 && r.infs.every(v => v === 'estacionamento');
   // Infrações que não se aplicam a velocípedes (o capacete tem a sua própria nota)
   const NAO_VEL = {
     cinto: 'Cinto e crianças: não se aplica a velocípedes (o art.º 82.º n.º 1 e o art.º 55.º são para automóveis).',
@@ -501,9 +565,15 @@
       ajuda: 'Pode marcar várias. Cada infração tem o seu auto e a sua coima, e somam-se. Os documentos em falta dão um só auto, faltem um ou vários.' });
     if (!Array.isArray(R.infs)) return S;
     const GV = '🚗 Veículo e condutor';
+    // Paragem e estacionamento: o condutor pode não estar presente (o auto é levantado ao titular, art.º 171.º n.º 2)
+    if (tem(R, 'estacionamento')) add({ id: 'epres', grupo: NOME_INF.estacionamento, p: 'O condutor está presente?', ops: [
+      { v: 'sim', t: 'Sim, o condutor está no local' },
+      { v: 'ausente', t: 'Não: o veículo está sozinho e não se sabe quem o conduzia' }],
+      ajuda: 'Se não se puder identificar o condutor, o auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2), que pode depois indicar quem conduzia (n.º 3).' });
+    const aus = condAusente(R);
 
     // --- Veículo, uso, carta, dono ---
-    add({ id: 'veic', grupo: GV, p: 'Que veículo conduzia?', ops: VEICULOS,
+    add({ id: 'veic', grupo: GV, p: aus ? 'Que veículo é?' : 'Que veículo conduzia?', ops: VEICULOS,
       ajuda: 'Muda as coimas da velocidade e do seguro, os documentos obrigatórios e as inspeções. Nas bicicletas e trotinetas as coimas são a metade (art.º 96.º).' });
     const vel = ehVel(R.veic);
     if (comMotorVel(R.veic)) add({ id: 'vtec', grupo: GV, p: R.veic === 'trotineta' ? 'A trotineta (ou o autoequilibrado) respeita os limites?' : 'A bicicleta com motor respeita os limites?', ops: R.veic === 'trotineta' ? [
@@ -514,7 +584,8 @@
       ajuda: 'Fora destes limites deixa de ser equiparado a velocípede: coima de €60 a €300, grave, e apreensão imediata do veículo (art.º 112.º n.º 6 a 8).' });
     if (!vel && (tem(R, 'alcool') || tem(R, 'cinto'))) add({ id: 'uso', grupo: GV, p: 'O veículo estava num destes usos?', ops: USOS,
       ajuda: 'No álcool, estes condutores (e os de pesados) têm limites mais baixos (art.º 81.º n.º 3 e n.º 7). No táxi, TVDE, transporte público e de doentes as crianças têm regras próprias (art.º 55.º n.º 5).' });
-    if (vel) add({ id: 'hab', grupo: GV, p: 'O condutor tem carta de condução?', ops: [
+    if (aus) { /* condutor ausente: não se pergunta pela carta nem pelo dono */ }
+    else if (vel) add({ id: 'hab', grupo: GV, p: 'O condutor tem carta de condução?', ops: [
       { v: 'valida', t: 'Sim, tem carta (de qualquer categoria)', d: 'Nas infrações graves e muito graves leva inibição de conduzir e perde pontos.' },
       { v: 'nao_precisa', t: 'Não tem carta', d: 'Não precisa (art.º 121.º n.º 6). Nas graves e muito graves, a inibição é substituída por apreensão do veículo (art.º 147.º n.º 3).' }],
       ajuda: 'Os velocípedes e os equiparados não precisam de carta (art.º 121.º n.º 6). A pergunta serve para a sanção acessória e os pontos.' });
@@ -574,7 +645,7 @@
     if (R.hab === 'valida' && !vel) add({ id: 'prob', grupo: GV, p: 'A carta está em regime probatório?', ops: [
       { v: 'sim', t: 'Sim (carta com menos de 3 anos)' }, { v: 'nao', t: 'Não' }],
       ajuda: 'Regime probatório: os 3 primeiros anos da carta (art.º 122.º). Confirme no título ou no registo de condutores.' });
-    if (!vel) add({ id: 'dono', grupo: GV, p: 'O condutor é o titular do documento do veículo (o dono)?', ops: [
+    if (!vel && !aus) add({ id: 'dono', grupo: GV, p: 'O condutor é o titular do documento do veículo (o dono)?', ops: [
       { v: 'sim', t: 'Sim, o condutor é o dono' }, { v: 'nao', t: 'Não, o dono é outra pessoa ou uma empresa' }],
       ajuda: 'Decide quem responde por cada infração e o que se apreende se não prestar o depósito (art.º 135.º e art.º 173.º n.º 4).' });
 
@@ -649,6 +720,10 @@
         ...(S.some(s => s.ae === 'mg2') ? [{ v: 'vias2', t: 'Noutra via com mais de uma via de trânsito em cada sentido' }] : []),
         { v: 'outra', t: 'Noutra via' }], ajuda: 'Em autoestrada (e, no sentido proibido, também em vias com mais de uma via em cada sentido) passa a muito grave (art.º 146.º g) e h).' });
     }
+
+    // --- Paragem e estacionamento ---
+    if (tem(R, 'estacionamento')) add({ id: 'esit', grupo: NOME_INF.estacionamento, multi: true, gr: GRUPOS_EST, p: 'Onde e como parou ou estacionou? Toque em todas as situações que se aplicam.', ops: ESTAC.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
+      ajuda: 'Só as regras do Código da Estrada. As regras de estacionamento dos regulamentos municipais não estão incluídas. Os veículos em jardins ou espaços ajardinados não estão na via pública: aplica-se a postura municipal, não o Código (OP 3801, de 04-03-2008).' + ORI + ' Os sinais de estacionamento (ex.: C15, C16) e as marcas amarelas tratam-se na infração «Sinais (RST)».' });
 
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
@@ -773,7 +848,7 @@
 
     // --- Sanções antigas (art.º 174.º) ---
     const GA = '🗂️ Sanções antigas';
-    add({ id: 'antigas', grupo: GA, multi: true, exclusiva: 'nenhuma', p: 'O condutor ou o dono têm sanções antigas por cumprir? Marque todas.', ops: [
+    if (!aus) add({ id: 'antigas', grupo: GA, multi: true, exclusiva: 'nenhuma', p: 'O condutor ou o dono têm sanções antigas por cumprir? Marque todas.', ops: [
       { v: 'coimas', t: 'Coimas definitivas por pagar' },
       { v: 'inibicao', t: 'Inibição de conduzir por cumprir' },
       { v: 'veiculo', t: 'Apreensão de veículo por cumprir' },
@@ -925,6 +1000,7 @@
     if (tem(r, 'seguro') && !vel) anSeguro(r, add, A);
     if (tem(r, 'inspecao') && !vel) anInspecao(r, add, A);
     if (tem(r, 'documentos')) anDocumentos(r, add, A);
+    if (tem(r, 'estacionamento')) anEstacionamento(r, add);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1088,6 +1164,23 @@
       if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) { grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)'; }
       add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod: s.cod,
         notas: s.nota ? [s.nota] : [] });
+    });
+  }
+
+  // Paragem e estacionamento (art.os 48.º a 50.º-A, 70.º, 71.º, 72.º, 78.º-A; remoção: art.os 163.º e 164.º)
+  function anEstacionamento(r, add) {
+    if (!r.epres || !Array.isArray(r.esit)) return;
+    const aus = r.epres === 'ausente';
+    ESTAC.filter(e => r.esit.includes(e.v)).forEach(e => {
+      const notas = [];
+      if (e.nota) notas.push(e.nota);
+      if (e.rem) notas.push(`O veículo pode ser bloqueado e removido (art.º 164.º ${/^n\.º/.test(e.rem) ? e.rem : 'n.º 1 c) e n.º 2 ' + e.rem}; bloqueamento: n.º 3). Procedimentos, condições e taxas: Portaria n.º 1424/2001. As despesas da remoção são do titular do documento do veículo (n.º 6).`);
+      if (!e.quem && aus) notas.push('Condutor ausente: o auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2). Se o titular indicar outra pessoa no prazo da defesa, o processo passa para ela (n.º 3). Se o titular for uma empresa, é notificada para identificar o condutor em 15 dias úteis (n.os 5 e 6).');
+      if (!e.g && !e.quem) notas.push('Infração leve de estacionamento: em zonas sob jurisdição municipal, o processamento e as coimas são da câmara municipal (art.º 169.º n.º 7).');
+      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
+        grav: e.g || 'leve', gravTxt: e.gt, resp: e.quem ? 'condutor' : aus ? 'titular' : 'condutor', notas,
+        respTxt: !e.quem && aus ? 'O titular do documento do veículo (condutor não identificado, art.º 171.º n.º 2)' : e.quem ? 'Quem desbloqueou o veículo (art.º 164.º n.º 5)' : undefined,
+        info: e.rem ? ['O veículo pode ser bloqueado e removido (art.º 164.º).'] : [] });
     });
   }
 
@@ -1478,7 +1571,8 @@
     }
     const pass = cos.find(x => x.resp === 'passageiro');
     if (pass) D.push(`${(pass.nAutos || 1) > 1 ? 'Passageiros adultos: cada um pode pagar' : 'Passageiro adulto: pode pagar'} pelo mínimo (${eur(pass.min)}). Não se exige depósito nem há apreensão (Ofício DGV 8811/2005).` + ORI);
-    if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
+    if (N.titularAusente && condAusente(r)) D.push('Condutor ausente: não há depósito nem apreensão no local. O auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2).');
+    else if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
     if (contem(r, 'antigas', 'coimas')) D.push(r.antpaga === 'sim' ? 'Receber o pagamento das coimas antigas (art.º 174.º n.º 1).' : 'Coimas antigas: não pagou (art.º 174.º n.º 2).');
 
     return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois, vel: ehVel(r.veic) };
@@ -1532,7 +1626,8 @@
         + `<div class="tr-erro" id="trErro"></div><div class="tr-sfixo"><button type="button" class="btn btn-primary" id="trSinaisOk" style="width:100%;" onclick="trConfirmarMulti()">Continuar ➜${n ? ` (${n} marcad${n > 1 ? 'os' : 'o'})` : ''}</button></div>`;
     } else if (p.multi) {
       const n = marcados.v.length;
-      corpo = `<div class="${p.grelha ? 'tr-grelha' : 'tr-ops'}">` + p.ops.map(o => botaoOp(o, marcados.v.includes(o.v), `trMarcar('${o.v}')`)).join('') + '</div>'
+      const opsH = (L) => `<div class="${p.grelha ? 'tr-grelha' : 'tr-ops'}">` + L.map(o => botaoOp(o, marcados.v.includes(o.v), `trMarcar('${o.v}')`)).join('') + '</div>';
+      corpo = (p.gr ? p.gr.map(([k, nome]) => `<div class="tr-gcat">${esc(nome)}</div>` + opsH(p.ops.filter(o => o.grp === k))).join('') : opsH(p.ops))
         + `<div class="tr-erro" id="trErro"></div><button type="button" class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="trConfirmarMulti()">Continuar ➜${n ? ` (${n} marcad${n > 1 ? 'as' : 'a'})` : ''}</button>`;
     } else {
       corpo = `<div class="${p.grelha ? 'tr-grelha' : 'tr-ops'}">` + p.ops.map(o => botaoOp(o, null, `trResponder('${p.id}','${o.v}')`)).join('') + '</div>';
@@ -1563,7 +1658,7 @@
           + linha('Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${esc(x.gravTxt)})` : '') : 'A confirmar' + CONF)
           + linha('Sanção acessória', x.grav ? esc(x.sancao) : 'A confirmar' + CONF)
           + linha('Pontos', x.grav ? esc(x.pontos) : 'A confirmar' + CONF)
-          + linha('Responsável', RESP[x.resp]);
+          + linha('Responsável', x.respTxt || RESP[x.resp]);
       } else h += linha('Pena', esc(x.penaTxt));
       h += linha('Código da infração', x.cod ? esc(x.cod) + DONO : 'A confirmar' + CONF) + '</table>';
     }
@@ -1598,11 +1693,12 @@
     h += A.itens.map(cartaoInfracao).join('');
 
     // 3) Passos e avisos, por ordem
-    const S = ['Identificar o condutor e pedir os documentos (art.º 85.º).'];
+    const aus = condAusente(R);
+    const S = [aus ? 'Confirmar que não é possível identificar o condutor (não está no local). Identificar o titular do documento do veículo.' : 'Identificar o condutor e pedir os documentos (art.º 85.º).'];
     A.itens.forEach(x => x.passos.forEach(s => S.push(s)));
     if (cos.length) {
       S.push(`Levantar ${F.filter(f => /^Auto de notícia por contra/.test(f.t)).length > 1 || cos.some(x => x.nAutos > 1) ? 'os autos' : 'o auto'} de notícia: factos, dia, hora, local, circunstâncias, agente e, se possível, uma testemunha (art.º 170.º n.º 1 a).`);
-      S.push('Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
+      S.push(aus ? 'Notificar o titular do documento do veículo (art.º 176.º), segundo os procedimentos oficiais em vigor.' : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
     }
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
@@ -1646,6 +1742,7 @@
       else if (x.grav === 'grave' || x.grav === 'mg') L.push(`Contraordenação <b>${x.grav === 'grave' ? 'grave' : 'muito grave'}</b>: ${x.sancao.charAt(0).toLowerCase() + x.sancao.slice(1)}; ${x.pontos.charAt(0).toLowerCase() + x.pontos.slice(1)}. Mesmo que pague, o processo continua para decidir a inibição (art.º 172.º n.º 4). Na defesa pode pedir ${x.grav === 'grave' ? 'a suspensão da inibição' : 'a atenuação especial da inibição'} (art.º 175.º n.º 2).`);
       else L.push('Gravidade a confirmar.' + CONF);
       if (x.resp === 'passageiro') L.push(`O auto é em nome ${n > 1 ? 'de cada passageiro' : 'do passageiro'}: paga${n > 1 ? ' cada um' : ''} pelo mínimo em 15 dias úteis (art.º 172.º); não há depósito nem apreensão (Ofício DGV 8811/2005).` + ORI);
+      else if (x.resp === 'titular' && condAusente(R)) L.push('Responde o titular do documento do veículo, porque não foi possível identificar o condutor (art.º 171.º n.º 2). No prazo da defesa pode indicar quem conduzia (n.º 3).');
       else if (x.resp === 'titular') L.push(R.dono === 'sim' ? 'Responde o titular do documento do veículo, que é o próprio condutor (art.º 135.º n.º 3 b).' : 'Responde o dono do veículo: é notificado ao dono (pode ser na pessoa do condutor, art.º 176.º n.º 10). Não se exige depósito ao condutor.');
       (x.info || []).forEach(s => L.push(s));
       if (R.prob === 'sim' && (x.grav === 'grave' || x.grav === 'mg')) L.push(`Carta em regime probatório: ${x.grav === 'mg' ? 'a condenação por esta infração' : 'uma segunda condenação por infração grave'} faz a carta caducar (art.º 130.º n.º 1 c).`);
@@ -1811,6 +1908,8 @@
       if (s.ae) ent('🛑 Sinais, semáforos e agente (RST)', s.t + ' — em autoestrada ou via equiparada', { infs: ['sinais'], snl: [s.v], sae: 'ae', sc1exc: 'nao' });
     });
     ent('🛑 Sinais, semáforos e agente (RST)', 'Sentido proibido com painel adicional «exceto…» (sinal C1)', { infs: ['sinais'], snl: ['C1'], sc1exc: 'sim' });
+    // Paragem e estacionamento
+    ESTAC.forEach(e => ent('🅿️ Paragem e estacionamento', e.t, { infs: ['estacionamento'], epres: 'sim', esit: [e.v] }));
     return E;
   }
   let CAT = null;
@@ -2065,7 +2164,7 @@
       bl.push({ t: 'pergunta', txt: (x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 ') + st(x.tit) });
       if (x.tipo === 'co' || x.tipo === 'crime') {
         const L = [['Artigo violado', doCE(x.violado)], ['Artigo que pune', doCE(x.punido)]];
-        if (x.tipo === 'co') L.push(['Coima', `${eur(x.min)} a ${eur(x.max)}`], ['Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${x.gravTxt})` : '') : 'A confirmar'], ['Sanção acessória', x.grav ? x.sancao : 'A confirmar'], ['Pontos', x.grav ? x.pontos : 'A confirmar'], ['Responsável', st(RESP[x.resp])]);
+        if (x.tipo === 'co') L.push(['Coima', `${eur(x.min)} a ${eur(x.max)}`], ['Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${x.gravTxt})` : '') : 'A confirmar'], ['Sanção acessória', x.grav ? x.sancao : 'A confirmar'], ['Pontos', x.grav ? x.pontos : 'A confirmar'], ['Responsável', st(x.respTxt || RESP[x.resp])]);
         else L.push(['Pena', x.penaTxt]);
         L.push(['Código da infração', x.cod || 'A confirmar']);
         L.forEach(([k, v]) => v && bl.push({ t: 'extra', txt: `${k}: ${st(v)}` }));

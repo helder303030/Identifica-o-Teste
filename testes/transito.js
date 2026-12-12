@@ -312,7 +312,19 @@ const CASOS = [
   ['sentido obrigatório (D1) → grave a confirmar; em autoestrada → muito grave', { ...L, infs: ['sinais'], snl: ['D1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'mg' && co(x)[0].min === 60],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
-    x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)]
+    x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)],
+  // --- v364: paragem e estacionamento ---
+  ['estacionamento, condutor ausente, passeio impedindo peões → €60–300, leve, titular; sem perguntas da carta, do dono, do depósito nem das sanções antigas', { infs: ['estacionamento'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e49f_imp'] },
+    x => co(x).length === 1 && co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].grav === 'leve' && co(x)[0].resp === 'titular' && /49\.º n\.º 3/.test(co(x)[0].punido)
+      && !x.perg.includes('hab') && !x.perg.includes('dono') && !x.perg.includes('paga') && !x.perg.includes('antigas') && tem(co(x)[0].notas, /171\.º n\.º 2/) && tem(co(x)[0].notas, /164\.º n\.º 1 c\) e n\.º 2 d\)/)],
+  ['estacionamento, condutor presente: passadeira → grave (145.º o); deficientes → grave (145.º q); depósito ao condutor', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e49d_nas', 'e50f_def'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x).every(i => i.grav === 'grave' && i.resp === 'condutor' && i.min === 60) && /145\.º n\.º 1 o\)/.test(co(x)[0].gravTxt) && /145\.º n\.º 1 q\)/.test(co(x)[1].gravTxt) && x.perg.includes('paga')],
+  ['fora da localidade, de noite na faixa → €250–1250, muito grave (146.º b); autoestrada na berma → €120–600, grave (145.º g)', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e49_2bn', 'eae_bm'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 250 && co(x)[0].grav === 'mg' && /146\.º b\)/.test(co(x)[0].gravTxt) && co(x)[1].min === 120 && co(x)[1].grav === 'grave' && /72\.º n\.º 3/.test(co(x)[1].punido)],
+  ['autocaravana: pernoita em Rede Natura → 50.º-A, €120–600; mais de 48 horas → €60–300', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e50A_1', 'e50A_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && co(x)[0].max === 600 && /50\.º-A n\.º 4/.test(co(x)[0].punido) && co(x)[1].min === 60],
+  ['zona paga sem pagar → 71.º n.º 2 a), €30–150; bicicleta → metade', { infs: ['estacionamento'], veic: 'bicicleta', hab: 'nao_precisa', epres: 'sim', esit: ['e71d'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 15 && /71\.º n\.º 2 a\)/.test(co(x)[0].punido)]
 ];
 
 (async () => {
@@ -420,7 +432,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 13, 'ao voltar ao separador não aparecem as 13 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 14, 'ao voltar ao separador não aparecem as 14 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
