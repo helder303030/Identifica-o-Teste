@@ -118,6 +118,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - 🚦 Trânsito — 📖 Código da Estrada completo com pesquisa (sombreado, ▲▼, contador, ir ao artigo), sem Internet; Painel → 📖 Código para carregar o PDF novo (lê, compara, publica para todos, repor) — v360.
 - 🚦 Trânsito — ao carregar o PDF do Código, aviso dos artigos alterados que a calculadora (🧮) e as perguntas e respostas (💬) usam; lista «Regras da calculadora a rever» guardada no Painel — v361.
 - 🚦 Trânsito — Painel «📖 Código»: «↩️ Voltar ao PDF anterior» e «🗑️ Apagar tudo» (como na lista telefónica); resposta da bicicleta elétrica sem corte corrigida para grave — v362.
+- 🚜 Trânsito — código 1.90.082.06.05 confirmado (v375).
 - 🪖 Trânsito — capacete (32 códigos 1.90.082.03) e cinto/dispositivos de segurança (1.90.082.01) com perguntas e descrição para o auto (v374). A confirmar: 1.90.082.01.15/16 (menor/inimputável com uso incorreto de outro dispositivo; sem print).
 - 🏍️ Trânsito — motociclos e ciclomotores (art.os 90.º a 95.º, 62.º e 63.º) — **v373**
 - 🚜 Trânsito — tratores e máquinas agrícolas (40.º, 72.º, 75.º, 82.º n.º 6, 23.º n.º 4, 59.º, 114.º, 117.º, 118.º, RHLC 62.º) e países na pergunta da carta estrangeira — **v372**

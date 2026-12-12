@@ -1744,7 +1744,7 @@
       if (e.tipoV) {
         const tv = TIPO_AGR[r.gtipo];
         if (!tv) return;
-        cod = '1.90.082.06.0' + (e.v === 'g82_6p' ? tv[1] : tv[2]) + (e.v === 'g82_6c' && r.gtipo === 'magr' ? ' (a confirmar: sem print deste código)' : '');
+        cod = '1.90.082.06.0' + (e.v === 'g82_6p' ? tv[1] : tv[2]);
         auto = auto.replace(/\{tv\}/g, tv[0]);
       }
       if (e.nota) notas.push(e.nota);

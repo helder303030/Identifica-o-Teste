@@ -810,7 +810,7 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 
 - 25 prints do dono, cruzados com o CE (art.os 23.º, 40.º, 50.º, 54.º, 59.º, 72.º, 75.º, 82.º, 88.º, 114.º, 117.º, 118.º, 124.º, 135.º, 145.º, 150.º, 162.º) e o RHLC (art.º 62.º): tudo bate certo.
 - Estrutura contra capotagem (82.º n.º 6): não montada → proprietário (06.01 trator, 06.02 máquina agrícola, 06.03 máquina florestal); baixada ou mal usada → condutor (06.04, 06.05, 06.06). Leitura confirmada pelo dono.
-- **A confirmar:** código 1.90.082.06.05 (máquina agrícola, condutor), deduzido da ordem dos outros (sem print).
+- **Confirmado (v374):** código 1.90.082.06.05 (máquina agrícola, condutor), visto no print do dono.
 - Refletor, avisador em falta, 114.º, matrícula e chapa: responde o proprietário (art.º 135.º n.º 3 b), como nos prints. Confirmado pelo dono.
 - Só carta F: não há infração (art.º 124.º revogado pelo DL 102-B/2020).
 - **A confirmar:** táxi nas crianças com o código 1.90.055.05.01 (o dono não tem a certeza).
