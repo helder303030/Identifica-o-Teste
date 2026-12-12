@@ -4,21 +4,22 @@
  *
  * - index.html: tenta sempre a versão mais recente (rede primeiro, com limite
  *   de tempo); sem rede ou com rede muito lenta, usa a cópia guardada.
- * - transito.js, transito_qa.js (perguntas e respostas) e transito_lei.js (artigos
- *   da lei): também rede primeiro, para nunca ficar uma versão antiga do Trânsito
- *   com um index.html novo.
+ * - transito.js, transito_qa.js (perguntas e respostas), transito_lei.js (artigos
+ *   da lei) e codigo_estrada.js (texto do Código da Estrada): também rede
+ *   primeiro, para nunca ficar uma versão antiga do Trânsito com um index.html novo.
  * - Restantes ficheiros (ícone, manifesto, biblioteca de PDF): cópia guardada
  *   primeiro, atualizada em segundo plano.
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v359';
+const VERSAO_CACHE = 'sip-cache-v360';
 const FICHEIROS_APP = [
   './',
   './index.html',
   './transito.js',
   './transito_qa.js',
   './transito_lei.js',
+  './codigo_estrada.js',
   './manifest.json',
   './images.png',
   './icone-192.png',
@@ -244,7 +245,7 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(paginaRedePrimeiro(pedido));
     return;
   }
-  if (/\/transito(_qa|_lei)?\.js$/.test(url.pathname)) {
+  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?)\.js$/.test(url.pathname)) {
     ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }

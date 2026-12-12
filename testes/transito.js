@@ -458,7 +458,8 @@ const CASOS = [
     ok(/Circular sem seguro/i.test(txt) && /Fonte:/.test(txt) && /Artigos citados/.test(txt) && /Em revisão/.test(txt) && await p.locator('#trRaiz mark').count() > 0, 'a resposta não mostra a fonte, os artigos citados ou as palavras marcadas: ' + txt.slice(0, 300));
     await p.screenshot({ path: path.join(SAIDA, `transito_${n}_pergunta.png`), fullPage: true });
     await p.click('#trRaiz .tr-qop.lei >> nth=0'); await p.waitForTimeout(60);
-    ok(await p.locator('#trRaiz .tr-art').count() === 1 && /Diário da República/.test(await p.locator('#trRaiz').innerText()), 'o artigo da lei não abre');
+    await p.waitForTimeout(250);   // os artigos do Código da Estrada mostram o texto do PDF (carregado à parte)
+    ok(await p.locator('#trRaiz .tr-art').count() === 1 && /Diário da República|Texto do Código da Estrada/.test(await p.locator('#trRaiz').innerText()), 'o artigo da lei não abre');
     await p.evaluate(() => trVoltar()); await p.waitForTimeout(40);
     ok(/Circular sem seguro/i.test(await p.locator('#trRaiz').innerText()), 'voltar do artigo não voltou à resposta');
     await p.click('#trRaiz button:has-text("Calcular o procedimento")'); await p.waitForTimeout(60);

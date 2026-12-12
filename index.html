@@ -5583,6 +5583,7 @@
         <button type="button" class="admin-aba" data-aba="app" onclick="mudarAbaAdmin('app')">⚙️ Aplicação</button>
         <button type="button" class="admin-aba" data-aba="listatel" onclick="mudarAbaAdmin('listatel')">📇 Lista tel.</button>
         <button type="button" class="admin-aba" data-aba="relmod" onclick="mudarAbaAdmin('relmod')">📋 Relatório</button>
+        <button type="button" class="admin-aba" data-aba="codigo" onclick="mudarAbaAdmin('codigo')">📖 Código</button>
       </div>
       <div class="admin-corpo" id="adminCorpo"></div>
     </div>
@@ -31730,7 +31731,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 359;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 360;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32432,6 +32433,7 @@
         atualizarMarcasObrig();
         listaTelSincronizar(cfgRemota.listaTelV);
         relModelosSincronizar(cfgRemota.relModV);
+        codigoEstradaSincronizar(cfgRemota.codigoEstradaV);
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -35461,6 +35463,7 @@
       else if (aba === 'sugestoes') renderAdminSugestoes();
       else if (aba === 'listatel') renderAdminListaTel();
       else if (aba === 'relmod') renderAdminRelMod();
+      else if (aba === 'codigo') renderAdminCodigo();
       else renderAdminApp();
     }
     function adminCarregar() { el('adminCorpo').innerHTML = '<div class="acesso-girar"></div>'; }
@@ -37026,6 +37029,159 @@
         listaTelGuardarLocal(null);
         mostrarToast(tudo ? '🗑️ Lista e cópia anterior apagadas.' : '🗑️ Lista retirada.');
         renderAdminListaTel();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
+    }
+
+    // ================= 📖 CÓDIGO DA ESTRADA (texto do leitor do Trânsito) =================
+    // O administrador carrega o PDF da versão consolidada no Painel (separador 📖 Código). A app lê o texto
+    // (codigo_estrada_pdf.js + pdf.js), mostra o que mudou e publica-o no Firebase, dividido em partes
+    // (codigoEstrada/meta + p0, p1…; cada documento do Firebase tem no máximo 1 MB). config/geral.codigoEstradaV
+    // diz qual é a versão: quando muda, cada telemóvel vai buscar o texto novo e guarda-o (funciona sem internet).
+    // Sem texto publicado, o leitor usa o texto incluído na app (codigo_estrada.js).
+    const IDB_CE = 'codigo_estrada', CE_PARTE = 250000, CE_MAX_PARTES = 10;
+    let ceCache, ceABuscar = false;
+    async function ceLocal() {
+      if (ceCache === undefined) { try { const d = await idbLer(IDB_CE); ceCache = d && Array.isArray(d.b) ? d : null; } catch (_) { ceCache = null; } }
+      return ceCache;
+    }
+    window.sipCodigoEstradaPublicado = () => ceLocal();
+    async function ceGuardarLocal(d) {
+      ceCache = d;
+      try { await idbGravar(IDB_CE, d); } catch (e) { console.warn('Código da Estrada não guardado', e); }
+      try { window.dispatchEvent(new Event('sip-codigo-estrada')); } catch (_) {}
+    }
+    async function ceLerDoFirebase() {
+      const m = await comLimite(fbDb.doc('codigoEstrada/meta').get({ source: 'server' }), 20000);
+      if (!m.exists) return null;
+      const meta = m.data(), n = Math.min(+meta.partes || 0, CE_MAX_PARTES);
+      const P = await Promise.all(Array.from({ length: n }, (_, i) => comLimite(fbDb.doc('codigoEstrada/p' + i).get({ source: 'server' }), 30000)));
+      const doc = JSON.parse(P.map(x => (x.exists ? x.data().t || '' : '')).join(''));
+      if (!doc || !Array.isArray(doc.b)) throw new Error('Texto do Código da Estrada incompleto');
+      return Object.assign(doc, { v: meta.v, quando: meta.quando || meta.v, ficheiro: meta.ficheiro || '', publicado: true });
+    }
+    // Chamado ao confirmar a conta (com internet): vai buscar o texto se a versão mudou
+    async function codigoEstradaSincronizar(v) {
+      const loc = await ceLocal();
+      if (!v) { if (loc) await ceGuardarLocal(null); return; }
+      if ((loc && loc.v === v) || ceABuscar || !fbDb) return;
+      ceABuscar = true;
+      try { const d = await ceLerDoFirebase(); if (d) await ceGuardarLocal(d); else if (loc) await ceGuardarLocal(null); }
+      catch (e) { console.warn('Código da Estrada não atualizado', e); }
+      finally { ceABuscar = false; }
+    }
+    function ceCarregarScript(src, pronto) {
+      if (pronto()) return Promise.resolve();
+      return new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => (pronto() ? ok() : erro(new Error(src))); sc.onerror = () => erro(new Error(src)); document.head.appendChild(sc); });
+    }
+    let ceAdmin = { pub: null, novo: null, ficheiro: '' };
+    const ceQuando = t => t ? new Date(t).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    async function renderAdminCodigo() {
+      adminCarregar();
+      let meta = null;
+      try { const m = await comLimite(fbDb.doc('codigoEstrada/meta').get({ source: 'server' }), 20000); meta = m.exists ? m.data() : null; }
+      catch (e) { adminErro(e); return; }
+      try { await ceCarregarScript('codigo_estrada.js', () => !!window.TR_CE); } catch (_) {}
+      if (abaAdmin !== 'codigo') return;
+      ceAdmin.meta = meta;
+      const inc = window.TR_CE;
+      el('adminCorpo').innerHTML = `
+        <div class="admin-item">
+          <div class="admin-nome">📖 Código da Estrada</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Aparece aos utilizadores em 🚦 Trânsito → <b>📖 Código da Estrada</b>, com pesquisa (palavras sombreadas e ▲▼ para passar entre elas). Quando sair uma alteração ao Código, carregue aqui o PDF da versão consolidada (no mesmo formato do PDF já usado: lista das alterações no início e, depois de cada artigo, o quadro «Contém as alterações…»): a app lê o texto, mostra os artigos que mudaram e só publica depois de confirmar. Os telemóveis atualizam sozinhos da próxima vez que abrirem a app com internet.</div>
+          ${meta ? `<div class="conta-linha"><span>Texto em uso</span><span>Carregado pelo administrador</span></div>
+            <div class="conta-linha"><span>Última alteração</span><span>${escaparHtml(meta.ultima || '—')}</span></div>
+            <div class="conta-linha"><span>Artigos</span><span>${meta.nArtigos || '—'}</span></div>
+            <div class="conta-linha"><span>Carregado em</span><span>${ceQuando(meta.quando)}${meta.por ? ' · ' + escaparHtml(meta.por) : ''}</span></div>
+            ${meta.ficheiro ? `<div class="conta-linha"><span>Ficheiro</span><span style="word-break:break-all;">${escaparHtml(meta.ficheiro)}</span></div>` : ''}`
+          : `<div class="conta-linha"><span>Texto em uso</span><span>Incluído na app</span></div>
+            ${inc ? `<div class="conta-linha"><span>Última alteração</span><span>${escaparHtml(inc.ultima || '—')}</span></div><div class="conta-linha"><span>Artigos</span><span>${inc.nArtigos || '—'}</span></div>` : ''}`}
+          <label class="btn btn-primary" style="display:block; text-align:center; margin-top:10px; cursor:pointer;">📂 Carregar PDF do Código da Estrada
+            <input type="file" id="ceFicheiro" accept=".pdf,application/pdf" style="display:none;" onchange="adminLerCodigoPdf(this)" /></label>
+          <div id="cePrevia" style="margin-top:10px;"></div>
+        </div>
+        ${meta ? `<div class="admin-item">
+          <div class="admin-nome">↩️ Repor o texto incluído na app</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Apaga o texto carregado e os utilizadores voltam a ver o texto que vem com a app${inc && inc.ultima ? ' (última alteração: ' + escaparHtml(inc.ultima) + ')' : ''}.</div>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="adminReporCodigo()">↩️ Repor o texto incluído na app</button>
+        </div>` : ''}`;
+    }
+    async function adminLerCodigoPdf(inp) {
+      const f = inp.files && inp.files[0], box = el('cePrevia');
+      inp.value = '';
+      if (!f) return;
+      ceAdmin.novo = null;
+      box.innerHTML = '<div class="admin-sub" id="ceProg">A ler o PDF…</div>';
+      let doc, ver;
+      try {
+        if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') throw new Error('Escolha um ficheiro PDF.');
+        await relCarregarPdfJs();
+        await ceCarregarScript('codigo_estrada_pdf.js', () => !!window.CE_PDF);
+        doc = await window.CE_PDF.ler(window.pdfjsLib, new Uint8Array(await f.arrayBuffer()), (n, t) => { const p = el('ceProg'); if (p) p.textContent = `A ler a página ${n} de ${t}…`; });
+        ver = window.CE_PDF.verificar(doc);
+      } catch (e) { console.warn(e); box.innerHTML = `<div class="ct-aviso">❌ Não foi possível ler o PDF: ${escaparHtml((e && e.message) || '')}</div>`; return; }
+      // Comparar com o texto em uso (o publicado, ou o incluído na app)
+      let atual = null;
+      try { atual = ceAdmin.meta ? await ceLerDoFirebase() : window.TR_CE || null; } catch (_) { atual = window.TR_CE || null; }
+      const dif = window.CE_PDF.diferencas(atual, doc);
+      const json = JSON.stringify(doc);
+      const partes = Math.ceil(json.length / CE_PARTE);
+      if (partes > CE_MAX_PARTES) ver.erros.push('O texto é demasiado grande para guardar.');
+      ceAdmin.novo = ver.erros.length ? null : doc; ceAdmin.ficheiro = f.name.slice(0, 120);
+      const artigo = (d, n) => (window.CE_PDF.artigosDoCodigo(d).find(a => a[1] === n) || null);
+      const txtArt = a => a ? escaparHtml((a[2] ? a[2] + '\n' : '') + a[3].join('\n')) : '—';
+      const linha = (n, tipo) => {
+        const a = artigo(doc, n), b = artigo(atual, n);
+        return `<details style="margin-top:4px;"><summary class="admin-sub" style="cursor:pointer;">${tipo} Art.º ${escaparHtml(n)}${(a || b) && (a || b)[2] ? ' — ' + escaparHtml((a || b)[2]) : ''}</summary>
+          <div class="admin-sub" style="white-space:pre-wrap; max-height:260px; overflow:auto; border-left:3px solid #94a3b8; padding-left:8px;">${b && tipo !== '🟢' ? '<b>Antes:</b>\n' + txtArt(b) + '\n\n' : ''}${a ? '<b>Agora:</b>\n' + txtArt(a) : ''}</div></details>`;
+      };
+      const iguais = !dif.mudados.length && !dif.novos.length && !dif.retirados.length;
+      box.innerHTML = `<div class="admin-item" style="background:#f8fafc;">
+        <div class="admin-nome">PDF lido: ${ver.artigos} artigos do Código</div>
+        <div class="admin-sub">Última alteração indicada no PDF: <b>${escaparHtml(doc.ultima || '—')}</b>${doc.nAlteracoes ? ` (${doc.nAlteracoes} alterações)` : ''}</div>
+        ${ver.erros.map(x => `<div class="ct-aviso" style="margin-top:6px;">❌ ${escaparHtml(x)}</div>`).join('')}
+        ${ver.avisos.length ? `<div class="ct-aviso" style="margin-top:6px;">⚠️ Verifique: ${ver.avisos.slice(0, 12).map(escaparHtml).join(' ')}${ver.avisos.length > 12 ? ' …' : ''}</div>` : ''}
+        ${!ver.erros.length ? `<div style="margin-top:8px;">
+          <div class="admin-sub">Comparado com o texto em uso (${atual && atual.publicado ? 'carregado pelo administrador' : 'incluído na app'}${atual && atual.ultima ? ', última alteração: ' + escaparHtml(atual.ultima) : ''}):</div>
+          <div class="admin-sub">🟡 <b>${dif.mudados.length}</b> artigos alterados · 🟢 <b>${dif.novos.length}</b> novos · 🔴 <b>${dif.retirados.length}</b> que deixaram de existir</div>
+          <div style="max-height:360px; overflow:auto;">${dif.mudados.slice(0, 200).map(n => linha(n, '🟡')).join('')}${dif.novos.map(n => linha(n, '🟢')).join('')}${dif.retirados.map(n => linha(n, '🔴')).join('')}</div>
+          ${iguais ? '<div class="admin-sub" style="margin-top:4px;">O texto dos artigos é igual ao texto em uso.</div>' : ''}
+          <div class="admin-sub" style="margin-top:8px;">⚠️ A calculadora não muda sozinha: se algum artigo alterado for usado nas regras da calculadora (coimas, gravidade, apreensões…), as regras têm de ser revistas.</div>
+        </div>` : ''}
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="ceAdmin.novo=null; el('cePrevia').innerHTML='';">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminPublicarCodigo()"${ceAdmin.novo ? '' : ' disabled'}>✅ Publicar para todos</button>
+        </div></div>`;
+    }
+    async function adminPublicarCodigo() {
+      const doc = ceAdmin.novo; if (!doc) return;
+      try {
+        const v = Date.now(), json = JSON.stringify(doc), n = Math.ceil(json.length / CE_PARTE);
+        const lote = fbDb.batch();
+        for (let i = 0; i < CE_MAX_PARTES; i++) {
+          if (i < n) lote.set(fbDb.doc('codigoEstrada/p' + i), { t: json.slice(i * CE_PARTE, (i + 1) * CE_PARTE) });
+          else lote.delete(fbDb.doc('codigoEstrada/p' + i));
+        }
+        const meta = { v, partes: n, ultima: doc.ultima || '', nArtigos: doc.nArtigos || 0, ficheiro: ceAdmin.ficheiro || '', quando: v, por: (acessoAtual && acessoAtual.nome) || '' };
+        lote.set(fbDb.doc('codigoEstrada/meta'), meta);
+        lote.update(fbDb.doc('config/geral'), { codigoEstradaV: v });
+        await comLimite(lote.commit(), 60000);
+        await ceGuardarLocal(Object.assign({}, doc, { v, quando: v, ficheiro: meta.ficheiro, publicado: true }));
+        ceAdmin.novo = null;
+        mostrarToast('✅ Código da Estrada publicado. Os telemóveis atualizam da próxima vez que abrirem a app com internet.', 4500);
+        renderAdminCodigo();
+      } catch (e) { console.warn(e); mostrarToast(erroDeRede(e) ? 'Sem ligação à internet. Tente de novo.' : 'Não foi possível publicar: ' + ((e && e.message) || ''), 4500); }
+    }
+    async function adminReporCodigo() {
+      if (!confirm('Repor o texto incluído na app? O texto carregado é apagado e os utilizadores voltam a ver o texto que vem com a app.')) return;
+      try {
+        const lote = fbDb.batch();
+        for (let i = 0; i < CE_MAX_PARTES; i++) lote.delete(fbDb.doc('codigoEstrada/p' + i));
+        lote.delete(fbDb.doc('codigoEstrada/meta'));
+        lote.update(fbDb.doc('config/geral'), { codigoEstradaV: firebase.firestore.FieldValue.delete() });
+        await comLimite(lote.commit(), 30000);
+        await ceGuardarLocal(null);
+        mostrarToast('↩️ Voltou ao texto incluído na app.');
+        renderAdminCodigo();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
     }
   </script>

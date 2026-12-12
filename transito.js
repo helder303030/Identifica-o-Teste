@@ -128,6 +128,28 @@
   #panelTransito .tr-art { font-size: .9rem; line-height: 1.55; white-space: pre-wrap; }
   #panelTransito .tr-gcat { font-size: .82rem; font-weight: 800; color: #1e3a8a; margin: 14px 0 6px; }
   #panelTransito .tr-lista-inf { font-size: .84rem; color: #475569; margin: 8px 0 0; line-height: 1.5; }
+  #panelTransito .ce-barra { position: sticky; bottom: 8px; z-index: 3; background: #fff; border: 1px solid #94a3b8; border-radius: 14px; padding: 6px; box-shadow: 0 4px 16px rgba(15,23,42,.18); margin-top: 10px; }
+  html.barra-baixo #panelTransito .ce-barra { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  #panelTransito .ce-barra input { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px; }
+  #panelTransito .ce-nav { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  #panelTransito .ce-nav .ce-n { flex: 1; font-size: .86rem; color: #334155; font-weight: 700; }
+  #panelTransito .ce-nav button { font: inherit; font-size: 1rem; min-width: 44px; padding: 7px 10px; border-radius: 10px; border: 1px solid #94a3b8; background: #f1f5f9; cursor: pointer; }
+  #panelTransito .ce-nav button:disabled { opacity: .4; cursor: default; }
+  #panelTransito .ce-nav .ce-irart { min-width: 0; font-size: .84rem; background: #eef2ff; border-color: #c7d2fe; color: #1e3a8a; }
+  #panelTransito .ce-texto { font-size: .92rem; line-height: 1.55; color: #0f172a; }
+  #panelTransito .ce-texto p { margin: 0 0 6px; }
+  #panelTransito .ce-cab { text-align: center; margin: 18px 0 8px; }
+  #panelTransito .ce-c1 { font-weight: 800; color: #1e3a8a; font-size: .9rem; }
+  #panelTransito .ce-c2 { font-weight: 700; color: #1e3a8a; }
+  #panelTransito .ce-art { margin: 14px 0 4px; scroll-margin-top: 80px; }
+  #panelTransito .ce-an { font-weight: 800; }
+  #panelTransito .ce-at { font-weight: 700; font-style: italic; margin-bottom: 4px; }
+  #panelTransito .ce-hist { font-size: .78rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 5px 9px; margin: 4px 0 8px; }
+  #panelTransito .ce-hist summary { cursor: pointer; }
+  #panelTransito .ce-hist ul { margin: 2px 0 6px; padding-left: 18px; }
+  #panelTransito .ce-pre { font-size: .85rem; color: #334155; }
+  #panelTransito .ce-texto mark { background: #fef08a; color: inherit; border-radius: 3px; padding: 0 1px; }
+  #panelTransito .ce-texto mark.ce-cur { background: #fb923c; color: #000; box-shadow: 0 0 0 2px #ea580c; }
   `;
 
   // ---------- opções das perguntas ----------
@@ -1472,6 +1494,7 @@
       <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações ainda estão <b>a confirmar</b>.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e ❓ dúvidas rápidas</button>
+      <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trCodigo()">📖 Código da Estrada (com pesquisa)</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trOcoAbrir()">🗂️ Ocorrências guardadas</button>
       <div class="tr-lista-inf"><b>Nesta fase</b> (pode juntar várias na mesma ocorrência): ${INFRACOES.map(i => i.ic + ' ' + esc(i.t)).join(' · ')}.</div>`;
   }
@@ -1681,7 +1704,7 @@
     const el = raiz(); if (!el) return;
     instalarCss();
     if (ecraOco) { el.innerHTML = ecraOcorrencias(); return; }
-    if (consulta) { el.innerHTML = ecraConsulta(); return; }
+    if (consulta) { el.innerHTML = ecraConsulta(); if (consulta.sel && consulta.sel.startsWith('codigo')) ceDepois(); return; }
     if (inicio) { el.innerHTML = ecraInicio(); return; }
     const p = passoAtual();
     if (p && p.multi && marcados.id !== p.id) marcados = { id: p.id, v: (Array.isArray(memoria[p.id]) ? memoria[p.id] : []).filter(v => p.ops.some(o => o.v === v)) };
@@ -1893,6 +1916,7 @@
     const qa = window.TR_QA, vazio = !normal(q).trim();
     let h = '';
     if (vazio) {
+      h += `<div class="tr-ops"><button type="button" class="tr-qop lei" onclick="trVer('codigo')">📖 Código da Estrada — texto completo, com pesquisa<small>${esc(origemCE() || 'Toque para abrir')}</small></button></div>`;
       if (qa) {
         const n = {}; qa.QA.forEach(x => { n[x.t] = (n[x.t] || 0) + 1; });
         h += `<div class="tr-gcat">💬 Perguntas e respostas, por tema (${qa.QA.length})</div><div class="tr-temas">${Object.keys(qa.TEMAS).filter(k => n[k]).map(k => `<button type="button" class="tr-tema" onclick="trTema('${k}')">${esc(qa.TEMAS[k])} <small>${n[k]}</small></button>`).join('')}</div>`;
@@ -1936,8 +1960,16 @@
         <div class="tr-aviso">📝 <b>Em revisão:</b> esta resposta ainda não foi confirmada pelo administrador.</div>${apoio}
         <div class="tr-barra">${inf ? `<button type="button" class="btn btn-primary" onclick="trCalcularInf('${inf}')">▶️ Calcular o procedimento</button>` : x.c ? '<button type="button" class="btn btn-primary" onclick="trComecar()">▶️ Abrir a calculadora</button>' : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
     }
+    if (s && s.startsWith('codigo')) return ecraCodigo();
     if (s && s[0] === 'a' && window.TR_LEI) {
       const a = window.TR_LEI.arts[+s.slice(1)], lei = window.TR_LEI.leis[a[0]] || {};
+      // Artigos do Código da Estrada: mostra o texto do PDF (o carregado pelo administrador, ou o incluído na app)
+      const ceA = a[0] === 'CE' ? artigoCE(a[1]) : null;
+      if (a[0] === 'CE') carregarCE();
+      if (ceA) return `<div class="card-title" style="margin:0 0 4px 0;">📖 CE — art.º ${esc(a[1])}</div><div class="admin-sub"><b>${esc(ceA[2] || a[2])}</b><br>${esc(lei.n || 'Código da Estrada')} · ${esc(origemCE())}</div>
+        <div class="tr-sec"><div class="tr-art">${marcarQ(esc(ceA[3].join('\n')), q)}</div></div>
+        <div class="tr-aviso">⚖️ Texto do Código da Estrada (${esc(origemCE())}). Quadros e imagens não aparecem.</div>
+        <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCodigoArt('${esc(a[1])}')">📖 Ver no Código da Estrada</button><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
       return `<div class="card-title" style="margin:0 0 4px 0;">📖 ${esc(curtaLei(a[0]))} — art.º ${esc(a[1])}</div><div class="admin-sub"><b>${esc(a[2])}</b><br>${esc(lei.n || '')} · ${esc(lei.r || '')}</div>
         <div class="tr-sec"><div class="tr-art">${marcarQ(esc(a[3]), q)}</div></div>
         <div class="tr-aviso">⚖️ Texto copiado do Diário da República (versão consolidada). Pode não ter as alterações mais recentes; quadros e imagens não aparecem.</div>${voltar}`;
@@ -2180,6 +2212,133 @@
     return n;
   };
 
+  // ---------- 📖 Código da Estrada: texto completo, com pesquisa (sombreado e ▲▼) ----------
+  // O texto vem do PDF da versão consolidada: o que o administrador carregou no Painel (guardado no telemóvel,
+  // funciona sem Internet) ou, se não houver, o incluído na app (codigo_estrada.js).
+  let CE = null, ceEst = '';                       // ceEst: '' | 'a carregar' | 'ok' | 'erro'
+  const cePesq = { q: '', i: 0, marcas: [], el: null, txt: null, dobra: null };
+  function carregarCE() {
+    if (CE || ceEst === 'a carregar') return;
+    ceEst = 'a carregar';
+    const pub = typeof window.sipCodigoEstradaPublicado === 'function' ? Promise.resolve().then(() => window.sipCodigoEstradaPublicado()).catch(() => null) : Promise.resolve(null);
+    pub.then(d => {
+      if (d && Array.isArray(d.b)) { CE = d; ceEst = 'ok'; aposCE(); return; }
+      if (window.TR_CE) { CE = window.TR_CE; ceEst = 'ok'; aposCE(); return; }
+      const el = document.createElement('script'); el.src = 'codigo_estrada.js'; el.async = true;
+      el.onload = () => { CE = window.TR_CE || null; ceEst = CE ? 'ok' : 'erro'; aposCE(); };
+      el.onerror = () => { ceEst = 'erro'; aposCE(); };
+      document.head.appendChild(el);
+    });
+  }
+  function aposCE() { if (consulta && (!consulta.sel || consulta.sel.startsWith('codigo') || consulta.sel[0] === 'a')) desenhar(); }
+  // O index.html avisa quando chega um texto novo publicado pelo administrador
+  window.addEventListener('sip-codigo-estrada', () => { CE = null; ceEst = ''; cePesq.txt = null; if (consulta) carregarCE(); });
+  function origemCE() {
+    if (!CE) return '';
+    const d = CE.quando ? new Date(CE.quando).toLocaleDateString('pt-PT') : (CE.data ? CE.data.split('-').reverse().join('/') : '');
+    return (CE.ultima ? 'última alteração: ' + CE.ultima : '') + (CE.publicado ? ' · carregado pelo administrador' + (d ? ' em ' + d : '') : ' · texto incluído na app' + (d ? ' (' + d + ')' : ''));
+  }
+  function artigoCE(n) {
+    if (!CE) return null;
+    for (let i = CE.ic + 1; i < CE.b.length; i++) if (CE.b[i][0] === 'a' && CE.b[i][1] === n) return CE.b[i];
+    return null;
+  }
+  const idArt = (n) => 'ceA-' + n.replace(/[^0-9A-Za-z]/g, '_');
+  function htmlCE() {
+    const t = (x, c) => `<div class="ce-t${c ? ' ' + c : ''}">${esc(x)}</div>`;
+    return CE.b.map((b, i) => {
+      const doCod = i > CE.ic;
+      if (b[0] === 'c') return `<div class="ce-cab">${t(b[1][0], 'ce-c1')}${b[1][1] ? t(b[1][1], 'ce-c2') : ''}</div>`;
+      if (b[0] === 'p') return `<div class="ce-pre">${b[1].map(x => `<p class="ce-t">${esc(x)}</p>`).join('')}</div>`;
+      if (b[0] === 'a') return `<div class="ce-art"${doCod ? ` id="${idArt(b[1])}"` : ''}>${t('Artigo ' + b[1], 'ce-an')}${b[2] ? t(b[2], 'ce-at') : ''}${b[3].map(x => `<p class="ce-t">${esc(x)}</p>`).join('')}</div>`;
+      if (b[0] === 'x') {
+        const li = (L) => `<ul>${L.map(x => `<li class="ce-t">${esc(x)}</li>`).join('')}</ul>`;
+        return `<details class="ce-hist"><summary>Alterações e versões anteriores deste artigo</summary>${b[3] ? t(b[3]) : ''}${b[1].length ? '<div>Contém as alterações introduzidas pelos seguintes diplomas:</div>' + li(b[1]) : ''}${b[2].length ? '<div>Versões anteriores deste artigo:</div>' + li(b[2]) : ''}</details>`;
+      }
+      return '';
+    }).join('');
+  }
+  function ecraCodigo() {
+    carregarCE();
+    const voltar = `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+    if (!CE) return `<div class="card-title" style="margin:0 0 4px 0;">📖 Código da Estrada</div><div class="tr-ajuda">${ceEst === 'erro' ? 'Não foi possível abrir o texto do Código da Estrada. Abra a app uma vez com Internet e tente de novo.' : 'A abrir o Código da Estrada…'}</div>${voltar}`;
+    return `<div class="card-title" style="margin:0 0 4px 0;">📖 Código da Estrada</div>
+      <div class="admin-sub">Decreto-Lei n.º 114/94, versão consolidada · ${CE.nArtigos || ''} artigos · ${esc(origemCE())}</div>
+      <div class="admin-sub">Pesquise uma palavra ou frase (sem se preocupar com acentos): fica sombreada no texto e passa de uma para outra com ▲ e ▼. Para ir a um artigo, escreva o número (ex.: «85.º»).</div>
+      <div id="ceTexto" class="ce-texto">${htmlCE()}</div>
+      <div class="tr-aviso">⚖️ Texto tirado do PDF da versão consolidada. Quadros e imagens não aparecem. Confirme sempre com a lei em vigor.</div>
+      <div class="ce-barra">
+        <input id="ceQ" type="search" placeholder="🔎 Pesquisar no Código da Estrada…" value="${esc(cePesq.q)}" oninput="trCePesquisar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();trCeIr(event.shiftKey?-1:1);}" autocomplete="off" enterkeyhint="search">
+        <div class="ce-nav"><span class="ce-n" id="ceN"></span><span id="ceIrArt"></span>
+          <button type="button" id="ceAnt" onclick="trCeIr(-1)" aria-label="Anterior">▲</button><button type="button" id="ceSeg" onclick="trCeIr(1)" aria-label="Seguinte">▼</button></div>
+      </div>${voltar}`;
+  }
+  // Pesquisa sem acentos nem maiúsculas: cada letra dobrada fica na mesma posição do texto original
+  const dobrar = (s) => { let r = ''; for (const c of s) { const d = c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); r += d.length === c.length ? d : c.toLowerCase().length === c.length ? c.toLowerCase() : c; } return r; };
+  function ceDepois() {
+    const box = document.getElementById('ceTexto'); if (!box) return;
+    cePesq.el = [...box.querySelectorAll('.ce-t')];
+    cePesq.txt = cePesq.el.map(e => e.textContent);
+    cePesq.dobra = cePesq.txt.map(dobrar);
+    cePesq.marcas = [];
+    const alvo = consulta.sel.startsWith('codigo:') ? consulta.sel.slice(7) : '';
+    if (cePesq.q) aplicarPesq(false); else atualizarNav();
+    if (alvo) { const a = document.getElementById(idArt(alvo)); if (a) setTimeout(() => a.scrollIntoView({ block: 'start' }), 30); }
+  }
+  function aplicarPesq(saltar) {
+    const E = cePesq.el; if (!E) return;
+    cePesq.marcas.forEach(e => { e.textContent = cePesq.txt[e._ce]; });
+    const usados = [];
+    const q = dobrar(cePesq.q.replace(/\s+/g, ' ').trim());
+    if (q.length >= 2) {
+      E.forEach((e, k) => {
+        const d = cePesq.dobra[k]; let i = d.indexOf(q); if (i < 0) return;
+        const o = cePesq.txt[k]; let h = '', ult = 0;
+        while (i >= 0) { h += esc(o.slice(ult, i)) + '<mark>' + esc(o.slice(i, i + q.length)) + '</mark>'; ult = i + q.length; i = d.indexOf(q, ult); }
+        e.innerHTML = h + esc(o.slice(ult)); e._ce = k; usados.push(e);
+      });
+    }
+    cePesq.marcas = usados;
+    cePesq.todas = [...document.querySelectorAll('#ceTexto mark')];
+    if (cePesq.i >= cePesq.todas.length) cePesq.i = 0;
+    atualizarNav();
+    if (saltar && cePesq.todas.length) irMarca(cePesq.i);
+  }
+  function atualizarNav() {
+    const n = (cePesq.todas || []).length, el = document.getElementById('ceN');
+    const q = cePesq.q.trim();
+    if (el) el.textContent = !q ? 'Escreva para pesquisar' : dobrar(q).length < 2 ? 'Escreva pelo menos 2 letras' : n ? `${cePesq.i + 1} de ${n}` : 'Sem resultados';
+    ['ceAnt', 'ceSeg'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = n < 1; });
+    // «85», «85.º», «art. 85», «artigo 85.º-A» → botão para ir ao artigo
+    const m = q.match(/^(?:art(?:igo|\.)?\.?\s*)?(\d{1,3})\s*(?:\.?\s*º)?\s*(?:-?\s*([a-z]))?$/i), ir = document.getElementById('ceIrArt');
+    if (ir) {
+      const n2 = m ? m[1] + '.º' + (m[2] ? '-' + m[2].toUpperCase() : '') : '';
+      ir.innerHTML = n2 && artigoCE(n2) ? `<button type="button" class="ce-irart" onclick="trCodigoIr('${n2}')">➜ Art.º ${n2}</button>` : '';
+      if (el && ir.innerHTML && !n) el.textContent = 'Ir ao artigo:';
+    }
+  }
+  function irMarca(i) {
+    const T = cePesq.todas || []; if (!T.length) return;
+    T.forEach(m => m.classList.remove('ce-cur'));
+    const m = T[i]; m.classList.add('ce-cur');
+    const det = m.closest('details'); if (det) det.open = true;
+    m.scrollIntoView({ block: 'center' });
+    atualizarNav();
+  }
+  let ceTempo = null;
+  window.trCePesquisar = function (v) { cePesq.q = v; cePesq.i = 0; clearTimeout(ceTempo); ceTempo = setTimeout(() => { ceTempo = null; aplicarPesq(true); }, 250); };
+  window.trCeIr = function (d) {
+    if (ceTempo) { clearTimeout(ceTempo); ceTempo = null; const inp = document.getElementById('ceQ'); if (inp && inp.value !== cePesq.q) { cePesq.q = inp.value; cePesq.i = 0; } aplicarPesq(false); }
+    const n = (cePesq.todas || []).length; if (!n) return;
+    const cur = (cePesq.todas || []).some(m => m.classList.contains('ce-cur'));
+    cePesq.i = cur ? (cePesq.i + d + n) % n : (d > 0 ? cePesq.i : n - 1);
+    irMarca(cePesq.i);
+  };
+  window.trCodigoIr = function (n) { const a = document.getElementById(idArt(n)); if (a) a.scrollIntoView({ block: 'start' }); };
+  window.trCodigo = function () { consulta = { q: '', sel: 'codigo', de: inicio ? 'inicio' : 'calc', pilha: [], soCodigo: true }; desenhar(); window.scrollTo(0, 0); };
+  window.trCodigoArt = function (n) { if (!consulta) return; (consulta.pilha = consulta.pilha || []).push(consulta.sel); consulta.sel = 'codigo:' + n; desenhar(); };
+  window.trCodigoTexto = function () { return CE; };   // para os testes
+
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
   window.trConsulta = function () { consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0); };
   window.trPesquisar = function (v) { if (!consulta) return; consulta.q = v; const el = document.getElementById('trRes'); if (el) el.innerHTML = resultadosConsulta(v); };
@@ -2239,7 +2398,13 @@
       else { if (ecraOco.modo === 'lista') inicio = ecraOco.de !== 'calc'; ecraOco = null; }
       desenhar(); return true;
     }
-    if (consulta) { if (consulta.sel) consulta.sel = (consulta.pilha || []).pop() || null; else { inicio = consulta.de !== 'calc'; consulta = null; } desenhar(); return true; }
+    if (consulta) {
+      if (consulta.sel) {
+        consulta.sel = (consulta.pilha || []).pop() || null;
+        if (!consulta.sel && consulta.soCodigo) { inicio = consulta.de !== 'calc'; consulta = null; }   // aberto direto do início
+      } else { inicio = consulta.de !== 'calc'; consulta = null; }
+      desenhar(); return true;
+    }
     if (inicio) return false;
     marcados = { id: null, v: [] };
     if (!H.length) { inicio = true; desenhar(); return true; }

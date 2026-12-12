@@ -87,6 +87,13 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // Texto do Código da Estrada (lido do PDF carregado pelo administrador), dividido em partes
+    // por causa do limite de 1 MB de cada documento: "meta" (versão, data) e "p0" a "p9" (o texto).
+    match /codigoEstrada/{d} {
+      allow read: if ativo();
+      allow write: if admin() && d.matches('^(meta|p[0-9])$');
+    }
+
     // Contas dos utilizadores (perfil, estado e telemóvel associado)
     match /utilizadores/{uid} {
       allow read: if (autenticado() && request.auth.uid == uid) || admin();
