@@ -406,6 +406,29 @@ const CASOS = [
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();
   }
+
+  // 4) Acesso (em testes): conta sem acesso não vê o Trânsito (menu, separador, deslizar, Ajuda)
+  for (const novo of [false, true]) {
+    const nome = (novo ? 'NOVO' : 'CLASSICO') + ' sem acesso';
+    const ctx = await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' });
+    const p = await ctx.newPage();
+    const ok = (cond, txt) => { if (!cond) falhas.push(`${nome}: ${txt}`); };
+    await require('./sessao.js')(p);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_transito', '0'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
+    await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); fecharAvisoCentral(); });
+    const r = await p.evaluate(() => { abrirMenuMais(); const vis = getComputedStyle(document.getElementById('menuMaisTr')).display !== 'none'; fecharMenuMais(); abrirAba('transito');
+      const ab = document.getElementById('panelTransito').classList.contains('active'); const ord = abasOrdem().includes('transito');
+      abrirAjuda(); const aj = /Trânsito \(calculadora/.test(document.getElementById('ajudaCorpo').innerText); fecharAjuda();
+      localStorage.setItem('sip_transito', '1'); abrirMenuMais(); const vis2 = getComputedStyle(document.getElementById('menuMaisTr')).display !== 'none'; fecharMenuMais();
+      return { vis, ab, ord, aj, vis2 }; });
+    ok(!r.vis, 'o botão do Trânsito aparece a quem não tem acesso');
+    ok(!r.ab, 'o separador do Trânsito abre sem acesso');
+    ok(!r.ord, 'o Trânsito está na ordem do deslizar sem acesso');
+    ok(!r.aj, 'a Ajuda mostra o Trânsito sem acesso');
+    ok(r.vis2, 'com acesso, o botão do Trânsito não aparece');
+    await ctx.close();
+  }
   await b.close();
   if (falhas.length) { console.log('FALHAS:\n- ' + falhas.join('\n- ')); console.log('TRANSITO: COM ERROS'); process.exit(1); }
   console.log(`Casos de regras conferidos: ${CASOS.length}`);

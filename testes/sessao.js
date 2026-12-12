@@ -16,6 +16,6 @@ module.exports = async (p, raizApp) => {
   });
   await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('boxConta'); if (c) c.classList.add('open'); }));
   // Por defeito os testes deixam escolher o aspeto (a app real começa em "Só Novo")
-  await p.addInitScript(() => { try { localStorage.setItem('sip_acesso_v1', JSON.stringify({ uid: 't', utilizador: 'teste', nome: 'Teste', admin: false, verificadoEm: Date.now(), diasOffline: 7 })); localStorage.setItem('sip_versao_vista', '2.0.0'); if (!localStorage.getItem('sip_aspeto_regra')) localStorage.setItem('sip_aspeto_regra', 'escolha_classico'); } catch (_) {} });
+  await p.addInitScript(() => { try { localStorage.setItem('sip_acesso_v1', JSON.stringify({ uid: 't', utilizador: 'teste', nome: 'Teste', admin: false, verificadoEm: Date.now(), diasOffline: 7 })); localStorage.setItem('sip_versao_vista', '2.0.0'); if (!localStorage.getItem('sip_transito')) localStorage.setItem('sip_transito', '1'); if (!localStorage.getItem('sip_aspeto_regra')) localStorage.setItem('sip_aspeto_regra', 'escolha_classico'); } catch (_) {} });
 };
 module.exports.SAIDA = SAIDA;
