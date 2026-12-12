@@ -783,3 +783,10 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Crime de omissão de auxílio (CP 200.º, conferido no texto da lei): não depende de «feridos graves», mas de alguém ficar em perigo de vida ou integridade física sem auxílio prestado nem promovido. N.º 1: prisão até 1 ano ou multa até 120 dias; n.º 2 (foi ele que causou): até 2 anos ou 240 dias; n.º 3: não punível com grave risco próprio ou auxílio não exigível.
 - Art.º 88.º: n.º 1 falta (por equipamento) €60–300; n.os 2 a 4 €120–600; n.º 8 dois autos; 146.º c) autoestrada → muito grave.
 - **A confirmar:** se a coima do 89.º n.º 4 se mantém quando há crime («se sanção mais grave não for aplicável»); colocar mal o triângulo em autoestrada (146.º c); quem responde no 88.º n.º 4 quando foi outra pessoa a colocar o triângulo; códigos ANSR do art.º 88.º.
+
+## v368 — Manobras e códigos
+
+- Marcha-atrás: 46.º (€30–150), 47.º a)–e) (€120–600), 35.º (€120–600) — graves (145.º n.º 1 f); autoestrada 72.º n.º 2 d) e via reservada 75.º — €500–2500, muito graves (146.º h). Inversão: 45.º a)–e) (sem rotundas na lei), 35.º, 72.º n.º 2 c), 75.º, sinal C12. Início de marcha (12.º) grave; retoma leve (o 145.º f fala só em «início de marcha»). Marcha lenta (26.º) leve, «se sanção mais grave não for aplicável».
+- Códigos: o dono confirmou os prints da app de codificação (12-12-2026); entram na app (constante `CODIGOS` e campo `cod`).
+- **Correção ao v367 (prints do dono):** falta de triângulo ou colete (88.º n.º 1/6) — coima ao **proprietário**; não colocar o triângulo (88.º n.º 2/7) — **grave** (145.º n.º 1 m), muito grave em autoestrada (3.86.088.02.02); colete sem marca de conformidade (88.º n.º 4/7 com a Portaria 311-D/2005) — leve.
+- **A confirmar:** autorização especial apresentada em 8 dias (58.º n.º 5, €60–300): códigos 1.86.058.01.01 e 1.86.058.01.03 vistos nos prints, não usados.

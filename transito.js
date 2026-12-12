@@ -170,7 +170,8 @@
     { v: 'estacionamento', ic: '🅿️', t: 'Paragem e estacionamento' },
     { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
-    { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' }
+    { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
+    { v: 'manobras', ic: '↩️', t: 'Marcha-atrás, inversão, início e marcha lenta' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -181,9 +182,10 @@
     { v: 'a89_2', grp: 'ac', t: 'Acidente com mortos ou feridos: saiu do local antes de chegar a autoridade', vi: 'Art.º 89.º n.º 2', pu: 'Art.º 89.º n.º 4', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º q)' },
     { v: 'a88_tri', grp: 'eq', t: 'Não tem o triângulo (sinal de pré-sinalização de perigo)', vi: 'Art.º 88.º n.º 1', pu: 'Art.º 88.º n.º 6', min: 60, max: 300, equip: true },
     { v: 'a88_col', grp: 'eq', t: 'Não tem o colete retrorrefletor', vi: 'Art.º 88.º n.º 1', pu: 'Art.º 88.º n.º 6', min: 60, max: 300, equip: true },
-    { v: 'a88_2', grp: 'eq', t: 'Veículo imobilizado na faixa ou na berma (ou carga caída) e não colocou o triângulo', vi: 'Art.º 88.º n.º 2', pu: 'Art.º 88.º n.º 7', min: 120, max: 600, ae: true },
+    { v: 'a88_2', grp: 'eq', t: 'Veículo imobilizado na faixa ou na berma (ou carga caída) e não colocou o triângulo', vi: 'Art.º 88.º n.º 2', pu: 'Art.º 88.º n.º 7', min: 120, max: 600, ae: true, g: 'grave', gt: 'Art.º 145.º n.º 1 m)' },
     { v: 'a88_3', grp: 'eq', t: 'Colocou o triângulo mal (a menos de 30 m, ou sem se ver a 100 m)', vi: 'Art.º 88.º n.º 3', pu: 'Art.º 88.º n.º 7', min: 120, max: 600,
       nota: 'Em autoestrada, se for o mesmo que não sinalizar o veículo, pode ser muito grave (art.º 146.º c): a confirmar.' + CONF },
+    { v: 'a88_4m', grp: 'eq', t: 'Usou um colete sem a marca de conformidade prevista, ao colocar o triângulo, reparar o veículo ou remover o veículo ou a carga', vi: 'Art.º 88.º n.º 4', pu: 'Art.º 88.º n.º 7 (com o art.º 3.º da Portaria 311-D/2005)', min: 120, max: 600 },
     { v: 'a88_4', grp: 'eq', t: 'Não usou o colete ao colocar o triângulo, reparar o veículo ou remover o veículo ou a carga', vi: 'Art.º 88.º n.º 4', pu: 'Art.º 88.º n.º 7', min: 120, max: 600,
       nota: 'A lei fala em «quem proceder» à colocação, reparação ou remoção: se foi outra pessoa (ex.: um passageiro), quem responde fica a confirmar.' + CONF }
   ];
@@ -552,6 +554,48 @@
   // Situações da habilitação em que não há carta válida para apreender (a carta não se pede na lista de documentos)
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
+  // Manobras: marcha-atrás (46.º, 47.º), inversão do sentido de marcha (45.º), perigo ou embaraço (35.º), autoestrada (72.º, 75.º), início de marcha (12.º), marcha lenta (26.º)
+  const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['len', '🐢 Marcha lenta']];
+  const GV = 'Art.º 145.º n.º 1 f)';
+  const MAN = [
+    { v: 'm46', grp: 'ma', t: 'Marcha-atrás sem ser como manobra auxiliar ou de recurso (ou não feita lentamente, ou não no menor trajeto possível)', vi: 'Art.º 46.º n.º 1', pu: 'Art.º 46.º n.º 2', min: 30, max: 150, g: 'grave', gt: GV, cod: '2.86.046.01.01' },
+    { v: 'm47a', grp: 'ma', t: 'Marcha-atrás numa lomba', vi: 'Art.º 47.º n.º 1 a)', pu: 'Art.º 47.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.047.01.01' },
+    { v: 'm47b', grp: 'ma', t: 'Marcha-atrás numa curva, rotunda, cruzamento ou entroncamento de visibilidade reduzida', vi: 'Art.º 47.º n.º 1 b)', pu: 'Art.º 47.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.047.01.02' },
+    { v: 'm47c', grp: 'ma', t: 'Marcha-atrás numa ponte, passagem de nível ou túnel', vi: 'Art.º 47.º n.º 1 c)', pu: 'Art.º 47.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.047.01.03' },
+    { v: 'm47d', grp: 'ma', t: 'Marcha-atrás com visibilidade insuficiente, ou numa via que pela largura ou outras características não é apropriada', vi: 'Art.º 47.º n.º 1 d)', pu: 'Art.º 47.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.047.01.04' },
+    { v: 'm47e', grp: 'ma', t: 'Marcha-atrás com grande intensidade de trânsito', vi: 'Art.º 47.º n.º 1 e)', pu: 'Art.º 47.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.047.01.05' },
+    { v: 'm35', grp: 'ma', t: 'Marcha-atrás num local ou de forma que causou perigo ou embaraço para o trânsito', vi: 'Art.º 35.º n.º 1', pu: 'Art.º 35.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.035.01.01' },
+    { v: 'm72', grp: 'ma', t: 'Marcha-atrás em autoestrada (ou no seu acesso, devidamente sinalizado)', vi: 'Art.º 72.º n.º 2 d)', pu: 'Art.º 72.º n.º 4', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º h)', cod: '3.86.072.02.11' },
+    { v: 'm75', grp: 'ma', t: 'Marcha-atrás em via reservada a automóveis e motociclos (ou no seu acesso, devidamente sinalizado)', vi: 'Art.º 75.º (com o art.º 72.º n.º 2 d)', pu: 'Art.º 75.º e art.º 72.º n.º 4', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º h)', cod: '3.86.075.01.13' },
+    { v: 'i45a', grp: 'inv', t: 'Inversão do sentido de marcha numa lomba', vi: 'Art.º 45.º n.º 1 a)', pu: 'Art.º 45.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.045.01.01' },
+    { v: 'i45b', grp: 'inv', t: 'Inversão do sentido de marcha numa curva, cruzamento ou entroncamento de visibilidade reduzida', vi: 'Art.º 45.º n.º 1 b)', pu: 'Art.º 45.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.045.01.03' },
+    { v: 'i45c', grp: 'inv', t: 'Inversão do sentido de marcha numa ponte, passagem de nível ou túnel', vi: 'Art.º 45.º n.º 1 c)', pu: 'Art.º 45.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.045.01.05' },
+    { v: 'i45d', grp: 'inv', t: 'Inversão do sentido de marcha com visibilidade insuficiente, ou numa via que pela largura ou outras características não é apropriada', vi: 'Art.º 45.º n.º 1 d)', pu: 'Art.º 45.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.045.01.07' },
+    { v: 'i45e', grp: 'inv', t: 'Inversão do sentido de marcha com grande intensidade de trânsito', vi: 'Art.º 45.º n.º 1 e)', pu: 'Art.º 45.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.045.01.09' },
+    { v: 'i35', grp: 'inv', t: 'Inversão do sentido de marcha num local ou de forma que causou perigo ou embaraço para o trânsito', vi: 'Art.º 35.º n.º 1', pu: 'Art.º 35.º n.º 2', min: 120, max: 600, g: 'grave', gt: GV, cod: '2.86.035.01.01' },
+    { v: 'iC12', grp: 'inv', sinal: 'C12', nota: 'Em autoestrada ou via reservada a automóveis e motociclos, escolha a opção desse local (art.º 72.º ou 75.º).' },
+    { v: 'i72', grp: 'inv', t: 'Inversão do sentido de marcha em autoestrada (ou no seu acesso, devidamente sinalizado)', vi: 'Art.º 72.º n.º 2 c)', pu: 'Art.º 72.º n.º 4', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º h)', cod: '3.86.072.02.10' },
+    { v: 'i75', grp: 'inv', t: 'Inversão do sentido de marcha em via reservada a automóveis e motociclos (ou no seu acesso, devidamente sinalizado)', vi: 'Art.º 75.º (com o art.º 72.º n.º 2 c)', pu: 'Art.º 75.º e art.º 72.º n.º 4', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º h)', cod: '3.86.075.01.12' },
+    { v: 'n12i', grp: 'ini', t: 'Início de marcha sem assinalar com antecedência (ou sem as precauções necessárias para evitar acidentes)', vi: 'Art.º 12.º n.º 1', pu: 'Art.º 12.º n.º 2', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.012.01.01' },
+    { v: 'n12r', grp: 'ini', t: 'Retoma da marcha sem assinalar com antecedência (ou sem as precauções necessárias para evitar acidentes)', vi: 'Art.º 12.º n.º 1', pu: 'Art.º 12.º n.º 2', min: 60, max: 300, cod: '1.86.012.01.03',
+      nota: 'Retomar a marcha (ex.: depois de parar no trânsito) é leve; iniciar a marcha é grave (art.º 145.º n.º 1 f) fala só em «início de marcha»).' + DONO },
+    { v: 'l26', grp: 'len', t: 'Marcha tão lenta que causou embaraço injustificado aos outros utentes da via', vi: 'Art.º 26.º n.º 1', pu: 'Art.º 26.º n.º 2', min: 60, max: 300, cod: '1.86.026.01.01',
+      nota: 'A coima aplica-se «se sanção mais grave não for aplicável por força de outra disposição legal» (art.º 26.º n.º 2).' }
+  ];
+
+  // Códigos das infrações (prints da codificação enviados pelo dono, confirmados por ele a 12-12-2026)
+  const CODIGOS = {
+    e49d_nas: '2.90.049.01.235', e49d_nasl: '2.90.049.01.223', e49d_vel: '2.90.049.01.247', e49d_antes: '1.90.049.01.199 (peões) ou 1.90.049.01.211 (velocípedes)',
+    e50f_el: '1.90.050.01.85', e50f_elc: '1.90.050.01.85', e48_6: '1.91.048.06.05',
+    p53_1: '1.86.053.01.01 (entrada ou saída) ou 1.86.053.01.03 (abertura de portas)', p53_2a: '1.86.053.02.02', p53_2b: '1.86.053.02.01', p54_1: '1.86.054.01.01',
+    p54_3l: '1.86.054.03.01', p54_3s: '1.86.054.03.02', p54_4: '1.86.054.04.01',
+    w57_pb: '1.86.057.01.01', w57_eixo: '1.86.057.01.01', w57_reb: '1.86.057.01.01', w57_comp: '1.86.057.01.02', w57_larg: '1.86.057.01.02', w57_alt: '1.86.057.01.02', w57_atp: '1.86.057.01.02',
+    w58_5: '1.86.058.01.02', w58_6: '1.86.058.02.01', w58_7: '1.86.058.02.02', w58_p2: '1.86.058.02.02', w58_dados: '1.86.058.02.02',
+    a89_id: '1.90.089.01.01', a89_doc: '1.90.089.01.02', a89_app: '1.90.089.01.03', a89_2: '3.90.089.02.01',
+    a88_tri: '1.86.088.01.01', a88_col: '1.86.088.01.02', a88_2: '2.86.088.02.01', a88_3: '1.86.088.03.01', a88_4: '1.86.088.04.01', a88_4m: '1.86.088.04.02'
+  };
+  [ESTAC, PASS, PESOS, ACID].forEach(L => L.forEach(e => { if (CODIGOS[e.v]) e.cod = CODIGOS[e.v]; }));
+
   const VEICULOS = [
     { v: 'ligeiro_pass', t: 'Automóvel ligeiro de passageiros' },
     { v: 'ligeiro_merc', t: 'Automóvel ligeiro de mercadorias' },
@@ -824,6 +868,10 @@
         { v: 'ae', t: 'Em autoestrada ou via equiparada' }, { v: 'outra', t: 'Noutra via' }],
         ajuda: 'Em autoestrada, não usar o triângulo é muito grave (art.º 146.º c).' });
     }
+
+    // --- Manobras ---
+    if (tem(R, 'manobras')) add({ id: 'msit', grupo: NOME_INF.manobras, multi: true, gr: GRUPOS_MAN, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: MAN.map(e => ({ v: e.v, t: manT(e), grp: e.grp })),
+      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
 
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
@@ -1104,6 +1152,7 @@
     if (tem(r, 'passageiros')) anPassageiros(r, add);
     if (tem(r, 'pesos')) anPesos(r, add);
     if (tem(r, 'acidente')) anAcidente(r, add);
+    if (tem(r, 'manobras')) anManobras(r, add);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1280,7 +1329,7 @@
       if (e.rem) notas.push(`O veículo pode ser bloqueado e removido (art.º 164.º ${/^n\.º/.test(e.rem) ? e.rem : 'n.º 1 c) e n.º 2 ' + e.rem}; bloqueamento: n.º 3). Procedimentos, condições e taxas: Portaria n.º 1424/2001. As despesas da remoção são do titular do documento do veículo (n.º 6).`);
       if (!e.quem && aus) notas.push('Condutor ausente: o auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2). Se o titular indicar outra pessoa no prazo da defesa, o processo passa para ela (n.º 3). Se o titular for uma empresa, é notificada para identificar o condutor em 15 dias úteis (n.os 5 e 6).');
       if (!e.g && !e.quem) notas.push('Infração leve de estacionamento: em zonas sob jurisdição municipal, o processamento e as coimas são da câmara municipal (art.º 169.º n.º 7).');
-      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
+      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
         grav: e.g || 'leve', gravTxt: e.gt, resp: e.quem ? 'condutor' : aus ? 'titular' : 'condutor', notas,
         respTxt: !e.quem && aus ? 'O titular do documento do veículo (condutor não identificado, art.º 171.º n.º 2)' : e.quem ? 'Quem desbloqueou o veículo (art.º 164.º n.º 5)' : undefined,
         info: e.rem ? ['O veículo pode ser bloqueado e removido (art.º 164.º).'] : [] });
@@ -1300,7 +1349,7 @@
       if (e.quem === 'passageiro' && !e.nota) notas.push('Responde o passageiro que o fez.' + DONO);
       if (['p54_3l', 'p54_3s'].includes(e.v)) notas.push('Responde o condutor, um auto por cada pessoa transportada indevidamente.' + DONO);
       if (/^c56/.test(e.v)) notas.push('Quem responde (condutor, ou também quem fez o carregamento ou o transportador): a confirmar.' + CONF);
-      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: e.quem,
+      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: e.quem,
         nAutos: n > 1 ? n : undefined, cada: e.cada, notas,
         info: e.imob ? ['O veículo fica imobilizado até a situação ser regularizada (art.º 54.º n.º 6).'] : e.imob56 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 56.º n.º 6).'] : [] });
     });
@@ -1314,9 +1363,20 @@
       if (e.nota) notas.push(e.nota);
       if (e.imob58) notas.push('Pode ser determinada a imobilização do veículo, ou a sua deslocação para local apropriado, até a situação ser regularizada (art.º 58.º n.º 8).');
       notas.push((e.quem === 'proprietario' ? 'Responde o proprietário do veículo (pessoa singular ou coletiva).' : 'Responde a pessoa singular ou coletiva que faz o transporte.') + DONO);
-      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: 'titular',
+      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: 'titular',
         respTxt: e.quem === 'proprietario' ? 'O proprietário do veículo (pessoa singular ou coletiva)' : QUEM_TRANSP, notas,
         info: e.imob58 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 58.º n.º 8).'] : [] });
+    });
+  }
+
+  // Manobras (a opção do sinal C12 usa os dados do sinal, como nos Sinais)
+  function manItem(e) { if (!e.sinal) return e; const sn = SINAIS.find(x => x.v === e.sinal); return Object.assign({}, sn, { v: e.v, grp: e.grp, nota: [sn.nota, e.nota].filter(Boolean).join(' ') }); }
+  function manT(e) { return manItem(e).t; }
+  function anManobras(r, add) {
+    if (!Array.isArray(r.msit)) return;
+    MAN.filter(e => r.msit.includes(e.v)).map(manItem).forEach(e => {
+      add({ tipo: 'co', cod: e.cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
+        grav: e.g || 'leve', gravTxt: e.gt, resp: 'condutor', notas: e.nota ? [e.nota] : [] });
     });
   }
 
@@ -1327,15 +1387,17 @@
     ACID.filter(e => r.asit.includes(e.v)).forEach(e => {
       if (e.v === 'a89_2' && !r.aaux) return;
       if (e.ae && !r.aae) return;
-      if ((e.equip || e.v === 'a88_2' || e.v === 'a88_3') && isento) { add({ tipo: 'nada', tit: e.t + ': não se aplica a este veículo', notas: ['O triângulo e o colete não são obrigatórios nos veículos de duas ou três rodas (art.º 88.º n.º 1).'] }); return; }
+      if ((e.equip || ['a88_2', 'a88_3', 'a88_4', 'a88_4m'].includes(e.v)) && isento) { add({ tipo: 'nada', tit: e.t + ': não se aplica a este veículo', notas: ['O triângulo e o colete não são obrigatórios nos veículos de duas ou três rodas (art.º 88.º n.º 1).'] }); return; }
       const notas = [];
       if (e.nota) notas.push(e.nota);
       let grav = e.g || 'leve', gravTxt = e.gt;
       if (e.ae && r.aae === 'ae') { grav = 'mg'; gravTxt = 'Art.º 146.º c)'; }
+      const cod = e.v === 'a88_2' && r.aae === 'ae' ? '3.86.088.02.02' : e.cod;
       if (e.equip) notas.push('Uma coima por cada equipamento em falta (art.º 88.º n.º 6).' + (r.veic === 'triquadri' ? ' Triciclos e quadriciclos sem caixa não são obrigados: confirme.' : ''));
-      if (e.v === 'a88_4' && r.asit.includes('a88_col')) notas.push('Não tinha o colete e não o usou: são dois autos (art.º 88.º n.º 8).');
+      if (['a88_4', 'a88_4m'].includes(e.v) && r.asit.includes('a88_col')) notas.push('Não tinha o colete e não o usou: são dois autos (art.º 88.º n.º 8).');
       if (e.v === 'a89_2') notas.push('A coima aplica-se «se sanção mais grave não for aplicável» (art.º 89.º n.º 4). Se houver crime de omissão de auxílio, se fica também esta contraordenação: a confirmar.' + CONF);
-      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav, gravTxt, resp: 'condutor', notas });
+      add({ tipo: 'co', cod, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav, gravTxt, notas,
+        resp: e.equip ? 'titular' : 'condutor', respTxt: e.equip ? 'O proprietário do veículo' : undefined });
       if (e.v === 'a89_2' && r.aaux !== 'nao') add({ tipo: 'crime', tit: 'Omissão de auxílio (crime)', curto: 'omissão de auxílio',
         violado: 'Código Penal, art.º 200.º n.º 1', punido: r.aaux === 'causou' ? 'Código Penal, art.º 200.º n.º 2' : 'Código Penal, art.º 200.º n.º 1',
         penaTxt: r.aaux === 'causou' ? 'Prisão até 2 anos ou multa até 240 dias (foi ele que causou a situação)' : 'Prisão até 1 ano ou multa até 120 dias',
@@ -2071,6 +2133,7 @@
     ESTAC.forEach(e => ent('🅿️ Paragem e estacionamento', e.t, { infs: ['estacionamento'], epres: 'sim', esit: [e.v] }));
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
+    MAN.forEach(e => ent('↩️ Marcha-atrás, inversão, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });

@@ -341,9 +341,20 @@ const CASOS = [
   ['saiu do local, socorro já prestado → só contraordenação, sem crime', { ...L, infs: ['acidente'], asit: ['a89_2'], aaux: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).length === 1 && !x.it.some(i => i.tipo === 'crime')],
   ['sem triângulo nem colete → 2 coimas de €60–300; não colocou o triângulo em autoestrada → muito grave (146.º c)', { ...L, infs: ['acidente'], asit: ['a88_tri', 'a88_col', 'a88_2'], aae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x).length === 3 && co(x)[0].min === 60 && co(x)[1].min === 60 && co(x)[2].min === 120 && co(x)[2].grav === 'mg' && /146\.º c\)/.test(co(x)[2].gravTxt)],
+    x => co(x).length === 3 && co(x).filter(i => i.min === 60 && i.resp === 'titular').length === 2 && co(x).some(i => i.min === 120 && i.grav === 'mg' && /146\.º c\)/.test(i.gravTxt) && i.cod === '3.86.088.02.02')],
+  ['não colocou o triângulo fora da autoestrada → grave (145.º m), código 2.86.088.02.01', { ...L, infs: ['acidente'], asit: ['a88_2'], aae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /145\.º n\.º 1 m\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '2.86.088.02.01'],
   ['motociclo sem triângulo → não se aplica', { ...L, infs: ['acidente'], veic: 'motociclo', asit: ['a88_tri'], antigas: ['nenhuma'] },
     x => !co(x).length && x.it[0].tipo === 'nada'],
+  // --- v368: manobras e códigos ---
+  ['marcha-atrás numa lomba → grave €120–600, código 2.86.047.01.01; marcha lenta → leve €60–300', { ...L, infs: ['manobras'], msit: ['m47a', 'l26'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x).some(i => i.grav === 'grave' && i.min === 120 && i.cod === '2.86.047.01.01') && co(x).some(i => i.grav === 'leve' && i.min === 60)],
+  ['inversão em autoestrada → muito grave €500–2500 (146.º h); sinal C12 → grave, código 2.89.024.01.41', { ...L, infs: ['manobras'], msit: ['i72', 'iC12'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).some(i => i.grav === 'mg' && i.min === 500 && /146\.º h\)/.test(i.gravTxt)) && co(x).some(i => i.grav === 'grave' && i.cod === '2.89.024.01.41')],
+  ['início de marcha → grave; retoma → leve', { ...L, infs: ['manobras'], msit: ['n12i', 'n12r'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).some(i => i.grav === 'grave' && i.cod === '2.86.012.01.01') && co(x).some(i => i.grav === 'leve' && i.cod === '1.86.012.01.03')],
+  ['códigos dos prints: acidente e passadeira', { ...L, infs: ['acidente'], asit: ['a89_doc'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '1.90.089.01.02'],
   ['passageiro fora dos assentos e porta aberta em andamento → responde o passageiro; sem depósito ao condutor', { ...L, infs: ['passageiros'], psit: ['p53_1', 'p54_4'], pn_ass: 2, antigas: ['nenhuma'] },
     x => co(x).every(i => i.resp === 'passageiro') && co(x)[0].min === 30 && co(x)[1].nAutos === 2 && !x.perg.includes('paga')],
   ['carga que pode cair → 56.º n.º 6, €120–600', { ...L, infs: ['passageiros'], psit: ['c56_3b'], paga: 'deposita', antigas: ['nenhuma'] },
@@ -457,7 +468,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 17, 'ao voltar ao separador não aparecem as 17 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 18, 'ao voltar ao separador não aparecem as 18 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
