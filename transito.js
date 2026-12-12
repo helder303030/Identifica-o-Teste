@@ -176,7 +176,7 @@
     { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
     { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
-    { v: 'manobras', ic: '↩️', t: 'Marcha-atrás, inversão, rotundas, início e marcha lenta' }
+    { v: 'manobras', ic: '↩️', t: 'Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -560,7 +560,7 @@
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
   // Manobras: marcha-atrás (46.º, 47.º), inversão do sentido de marcha (45.º), perigo ou embaraço (35.º), autoestrada (72.º, 75.º), início de marcha (12.º), marcha lenta (26.º)
-  const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['rot', '⭕ Rotundas'], ['len', '🐢 Marcha lenta']];
+  const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['rot', '⭕ Rotundas'], ['sin', '💡 Sinalização das manobras (piscas)'], ['len', '🐢 Marcha lenta']];
   const GV = 'Art.º 145.º n.º 1 f)';
   const MAN = [
     { v: 'm46', grp: 'ma', t: 'Marcha-atrás sem ser como manobra auxiliar ou de recurso (ou não feita lentamente, ou não no menor trajeto possível)', vi: 'Art.º 46.º n.º 1', pu: 'Art.º 46.º n.º 2', min: 30, max: 150, g: 'grave', gt: GV, cod: '2.86.046.01.01' },
@@ -590,6 +590,9 @@
     { v: 'r14d', grp: 'rot', t: 'Rotunda: não usou a via de trânsito mais conveniente ao seu destino', vi: 'Art.º 14.º-A n.º 1 d)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.04' },
     { v: 'r14_2', grp: 'rot', t: 'Rotunda: pesado, velocípede ou veículo de tração animal na via da direita, sem facultar a saída aos outros condutores', vi: 'Art.º 14.º-A n.º 2', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV,
       nota: 'Sem print da codificação: código e gravidade a confirmar.' + CONF },
+    { v: 's21_1', grp: 'sin', t: 'Não assinalou com antecedência que ia reduzir a velocidade, parar, estacionar, mudar de direção ou de via, iniciar uma ultrapassagem ou inverter o sentido de marcha', vi: 'Art.º 21.º n.º 1', pu: 'Art.º 21.º n.º 3', min: 60, max: 300, cod: '1.86.021.01.01' },
+    { v: 's21_2a', grp: 'sin', t: 'Não manteve o sinal enquanto fazia a manobra (mudança de direção ou de via, ultrapassagem ou inversão)', vi: 'Art.º 21.º n.º 2', pu: 'Art.º 21.º n.º 3', min: 60, max: 300, cod: '1.86.021.02.01' },
+    { v: 's21_2b', grp: 'sin', t: 'Manteve o sinal (pisca) ligado depois de acabar a manobra', vi: 'Art.º 21.º n.º 2', pu: 'Art.º 21.º n.º 3', min: 60, max: 300, cod: '1.86.021.02.02' },
     { v: 'l26', grp: 'len', t: 'Marcha tão lenta que causou embaraço injustificado aos outros utentes da via', vi: 'Art.º 26.º n.º 1', pu: 'Art.º 26.º n.º 2', min: 60, max: 300, cod: '1.86.026.01.01',
       nota: 'A coima aplica-se «se sanção mais grave não for aplicável por força de outra disposição legal» (art.º 26.º n.º 2).' }
   ];
@@ -728,6 +731,9 @@
     r14c2: 'O condutor saiu da rotunda [sem se aproximar progressivamente da via de trânsito mais à direita / mudando de via sem tomar as devidas precauções].',
     r14d: 'O condutor, ao circular na rotunda, não utilizou a via de trânsito mais conveniente ao seu destino.',
     r14_2: 'O condutor de [automóvel pesado / velocípede / veículo de tração animal], ocupando a via de trânsito mais à direita da rotunda, não facultou a saída aos condutores que circulavam para a via de saída.',
+    s21_1: 'O condutor não assinalou com a necessária antecedência a intenção de [reduzir a velocidade / parar / estacionar / mudar de direção / mudar de via de trânsito / iniciar uma ultrapassagem / inverter o sentido de marcha].',
+    s21_2a: 'O condutor não manteve o sinal de [mudança de direção / mudança de via de trânsito / início de ultrapassagem / inversão do sentido de marcha] durante a realização da manobra.',
+    s21_2b: 'O condutor manteve o sinal de [mudança de direção / mudança de via de trânsito / início de ultrapassagem / inversão do sentido de marcha] depois de concluída a manobra.',
     l26: 'O condutor transitava em marcha cuja lentidão causava embaraço injustificado aos restantes utentes da via.'
   };
   [ESTAC, PASS, PESOS, ACID, MAN].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
@@ -2288,7 +2294,7 @@
     ESTAC.forEach(e => ent('🅿️ Paragem e estacionamento', e.t, { infs: ['estacionamento'], epres: 'sim', esit: [e.v] }));
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
-    MAN.forEach(e => ent('↩️ Marcha-atrás, inversão, rotundas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
+    MAN.forEach(e => ent('↩️ Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });

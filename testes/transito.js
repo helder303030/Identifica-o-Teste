@@ -363,6 +363,8 @@ const CASOS = [
     x => co(x).length === 1 && co(x)[0].grav === 'grave' && co(x)[0].min === 250],
   ['rotunda: primeira saída sem ocupar a via da direita → grave €60–300, código 2.86.014.05.01', { ...L, infs: ['manobras'], msit: ['r14b'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'grave' && co(x)[0].min === 60 && co(x)[0].cod === '2.86.014.05.01' && /primeira via de saída/.test(co(x)[0].auto)],
+  ['piscas: manteve o sinal depois da manobra → leve €60–300, código 1.86.021.02.02', { ...L, infs: ['manobras'], msit: ['s21_2b'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && co(x)[0].cod === '1.86.021.02.02'],
   ['passageiro fora dos assentos e porta aberta em andamento → responde o passageiro; sem depósito ao condutor', { ...L, infs: ['passageiros'], psit: ['p53_1', 'p54_4'], pn_ass: 2, antigas: ['nenhuma'] },
     x => co(x).every(i => i.resp === 'passageiro') && co(x)[0].min === 30 && co(x)[1].nAutos === 2 && !x.perg.includes('paga')],
   ['carga que pode cair → 56.º n.º 6, €120–600', { ...L, infs: ['passageiros'], psit: ['c56_3b'], paga: 'deposita', antigas: ['nenhuma'] },

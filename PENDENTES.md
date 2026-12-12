@@ -115,6 +115,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - 🚦 Trânsito — 📖 Código da Estrada completo com pesquisa (sombreado, ▲▼, contador, ir ao artigo), sem Internet; Painel → 📖 Código para carregar o PDF novo (lê, compara, publica para todos, repor) — v360.
 - 🚦 Trânsito — ao carregar o PDF do Código, aviso dos artigos alterados que a calculadora (🧮) e as perguntas e respostas (💬) usam; lista «Regras da calculadora a rever» guardada no Painel — v361.
 - 🚦 Trânsito — Painel «📖 Código»: «↩️ Voltar ao PDF anterior» e «🗑️ Apagar tudo» (como na lista telefónica); resposta da bicicleta elétrica sem corte corrigida para grave — v362.
+- 🚦 Trânsito — piscas (art.º 21.º) na infração das manobras (v370)
 - 🚦 Trânsito — «✍️ Descrição para o auto» (1.ª fase: infrações novas), rotundas (14.º-A), telemóvel parado no semáforo (v369)
 - 🚦 Trânsito — nova infração «↩️ Marcha-atrás, inversão, início e marcha lenta»; códigos dos prints na calculadora; triângulo e colete acertados (proprietário; 88.º n.º 2 grave) (v368)
 - 🚦 Trânsito — nova infração «💥 Acidente, triângulo e colete» (art.º 88.º e 89.º, crime de omissão de auxílio CP 200.º) (v367)

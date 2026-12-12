@@ -796,3 +796,7 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Descrições para o auto: escritas a partir do texto da lei, **não copiadas** da aplicação de codificação (pedido do dono). Em revisão até o dono aprovar.
 - Rotundas (art.º 14.º-A): n.º 1 b), c), d) → €60–300 (n.º 3), graves (145.º n.º 1 f, posição de marcha / mudança de via), códigos 2.86.014.05.01 a .04. O n.º 1 a) (entrar sem ceder) não tem coima no n.º 3. **A confirmar:** n.º 2 (pesados, velocípedes: facultar a saída) — gravidade e código.
 - Telemóvel (84.º n.º 1): veículo parado por causa do trânsito (semáforo vermelho, fila) = «durante a marcha» (indicação do dono).
+
+## v370 — Piscas
+
+- Art.º 21.º n.º 1 e n.º 2 → €60–300 (n.º 3), leves (prints do dono: 1.86.021.01.01, 1.86.021.02.01, 1.86.021.02.02).
