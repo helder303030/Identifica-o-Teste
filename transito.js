@@ -10,11 +10,18 @@
  *
  * Fonte das regras: TRANSITO_REGRAS.md (cada regra confirmada no Diário da República ou marcada
  * como «Orientação» / «a confirmar»). Nada entra aqui sem a confirmação do dono.
- * Regras de procedimento indicadas pelo dono (v345):
+ * Regras de procedimento indicadas pelo dono (v345 e v346):
  *  - uma coima por cada infração (somam-se), exceto os documentos: faltem um ou vários, é um só auto do art.º 85.º;
+ *    no transporte de crianças e passageiros, um auto por cada um;
+ *  - no ato é sempre depósito (art.º 173.º), nunca pagamento da coima; depois das 48 horas já não é depósito;
  *  - cada documento apreendido leva auto de apreensão + guia de substituição (são dois documentos);
- *  - coima antiga por pagar sobrepõe-se: passa-se só a guia de 15 dias seguidos;
- *  - o aviso de apresentação de documentos serve também para o caso do id.gov.
+ *  - coima antiga por pagar sobrepõe-se: passa-se só a guia de 15 dias seguidos; se traz uma guia de 6 meses,
+ *    apreende-se e passa-se a de 15 dias; se já traz uma de 15 dias, o veículo é apreendido;
+ *  - a apreensão do veículo sobrepõe-se: o DIV não leva guia de 6 meses nem de 15 dias;
+ *  - documento que não traz: auto logo (art.º 85.º n.º 7), mesmo que se confirme que existe;
+ *  - aviso de apresentação só em 3 casos: documento na aplicação (id.gov) que não se consegue verificar por falha
+ *    da aplicação ou do sistema; seguro eletrónico que não se consegue verificar; documento a apreender que não
+ *    está presente (está na aplicação ou não o traz): entrega em 5 dias e, na entrega, auto de apreensão + guia.
  */
 (function () {
   'use strict';
@@ -134,10 +141,9 @@
   }
   // Situação de um documento da lista: 'falta' (entra no auto), 'app_ok', 'app_falhou', 'aceite' (cópia aceite), 'conf' (a confirmar); null = falta responder
   function estadoDoc(r, d) {
-    if (d === 'nif') return r.dsit_nif === 'app_ok' || r.dsit_nif === 'app_falhou' ? r.dsit_nif : r.dsit_nif === 'nao_traz' ? 'falta' : null;
     const s = r['dsit_' + d];
     if (s === 'app_ok' || s === 'app_falhou') return s;
-    if (s === 'nao_traz') return 'falta';
+    if (s === 'nao_traz' || s === 'app_sem') return 'falta';
     if (s !== 'foto') return null;
     if (d === 'seguro') return 'aceite';
     if (d === 'dua') { const f = r.dfoto_dua; return !f ? null : (f === 'livrete' || f === 'arac') ? 'aceite' : 'falta'; }
@@ -163,7 +169,7 @@
       { v: 'valida', t: 'Sim, tem carta portuguesa válida para esta categoria', d: 'Mesmo que não a traga consigo.' },
       { v: 'estrangeira', t: 'Tem carta estrangeira' },
       { v: 'outra_cat', t: 'Tem carta, mas de outra categoria' },
-      { v: 'caducada', t: 'Tem carta caducada' },
+      { v: 'caducada', t: 'Tem carta caducada', d: 'A carta é apreendida (apreensão preventiva, art.º 159.º n.º 1 b).' },
       { v: 'revogada', t: 'Traz uma carta revogada', d: 'Ex.: uma carta antiga que foi substituída por outra.' },
       { v: 'sem', t: 'Não tem nenhuma carta' }
     ], ajuda: 'Confirme as equivalências da carta (RHLC, art.º 3.º n.º 4). Ex.: a carta B só dá para motociclo até 125 cm³ e 11 kW (A1) se o condutor tiver mais de 25 anos, ou se também tiver categoria AM ou licença de ciclomotor.' });
@@ -191,7 +197,7 @@
       ajuda: 'Regime probatório: os 3 primeiros anos da carta (art.º 122.º). Confirme no título ou no registo de condutores.' });
     add({ id: 'dono', grupo: GV, p: 'O condutor é o titular do documento do veículo (o dono)?', ops: [
       { v: 'sim', t: 'Sim, o condutor é o dono' }, { v: 'nao', t: 'Não, o dono é outra pessoa ou uma empresa' }],
-      ajuda: 'Decide quem responde por cada infração e o que se apreende se não pagar nem depositar (art.º 135.º e art.º 173.º n.º 4).' });
+      ajuda: 'Decide quem responde por cada infração e o que se apreende se não prestar o depósito (art.º 135.º e art.º 173.º n.º 4).' });
 
     // --- Velocidade ---
     if (tem(R, 'velocidade')) {
@@ -228,6 +234,15 @@
           { v: 'mgl', t: 'mg/l — álcool no ar expirado (TAE)', d: 'A app converte: 1 mg/l = 2,3 g/l (art.º 81.º n.º 4).' }] });
         add({ id: 'aval', grupo: g, p: 'Resultado apurado', campos: [{ k: 'avaln', rot: 'Valor apurado, depois de descontar o erro máximo admissível', min: 0, max: 10, dec: true }],
           ajuda: 'Art.º 170.º n.º 1 b): o auto menciona o valor registado e o valor apurado depois de descontar o erro máximo admissível; prevalece o apurado. Se houve contraprova, vale o resultado da contraprova (art.º 153.º n.º 6).' });
+      }
+      if (R.ateste === 'naopode') {
+        add({ id: 'acolh', grupo: g, p: 'Já há resultado da análise ao sangue ou do exame médico?', ops: [
+          { v: 'aguarda', t: 'Ainda não: aguarda o resultado' },
+          { v: 'sangue', t: 'Sim: análise ao sangue, com a taxa de álcool (g/l)' },
+          { v: 'med_sim', t: 'Sim: o relatório médico considera-o influenciado pelo álcool', d: 'Exame médico, quando a colheita de sangue não foi possível por razões médicas (art.º 153.º n.º 8).' },
+          { v: 'med_nao', t: 'Sim: o relatório médico não o considera influenciado' }],
+          ajuda: 'Se ainda não há resultado, a calculadora mostra só o que fazer agora. Quando o resultado chegar, faça de novo o cálculo.' });
+        if (R.acolh === 'sangue') add({ id: 'aval', grupo: g, p: 'Resultado da análise ao sangue', campos: [{ k: 'avaln', rot: 'Taxa de álcool no sangue (g/l)', min: 0, max: 10, dec: true }] });
       }
     }
 
@@ -272,8 +287,9 @@
     // --- Seguro ---
     if (tem(R, 'seguro')) add({ id: 'sseg', grupo: NOME_INF.seguro, p: 'O seguro:', ops: [
       { v: 'nao_existe', t: 'Não existe seguro válido (confirmado no portal da ASF)' },
-      { v: 'nao_traz', t: 'Existe seguro (confirmado), mas o condutor não traz o certificado' },
-      { v: 'nao_confirmou', t: 'Não traz o certificado e não foi possível confirmar no local' }],
+      { v: 'nao_traz', t: 'Não traz o certificado de seguro', d: 'Nem em papel, nem num formato eletrónico que consiga mostrar. Mesmo que se confirme que o seguro existe, é auto de €60.' },
+      { v: 'eletronico_falhou', t: 'Mostra o certificado na aplicação (id.gov) ou em formato eletrónico, mas não foi possível verificar na ASF', d: 'Só por falha da aplicação ou do sistema, nunca por falta de bateria ou de Internet.' },
+      { v: 'copia', t: 'Mostra uma cópia em papel do certificado' }],
       ajuda: 'Confirma-se no portal da ASF. A SEGURNET é só indicativa e não serve para autuar nem apreender (Circular 2/DO/2022).' });
 
     // --- Inspeção ---
@@ -282,6 +298,7 @@
       add({ id: 'isit', grupo: g, p: 'A inspeção:', ops: [
         { v: 'fora_prazo', t: 'A inspeção periódica está fora do prazo' },
         { v: 'sem_ficha', t: 'Está em dia, mas o condutor não traz a ficha de inspeção' },
+        { v: 'reinsp', t: 'Reprovou na inspeção e não foi à reinspeção no prazo que lhe foi fixado', d: 'Ex.: 30 ou 15 dias para corrigir as anomalias.' },
         { v: 'extra', t: 'Não foi à inspeção extraordinária que lhe foi determinada (art.º 116.º n.º 2)' }] });
       if (R.isit === 'extra') add({ id: 'iextra_just', grupo: g, p: 'A falta à inspeção extraordinária está devidamente justificada?', ops: [{ v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim' }],
         ajuda: 'Sem justificação, o veículo é apreendido (art.º 162.º n.º 1 g).' });
@@ -300,10 +317,11 @@
       if (Array.isArray(R.docs)) {
         const ds = R.docs.filter(d => poss.includes(d));
         ds.forEach(d => {
-          const ops = [{ v: 'nao_traz', t: 'Não traz o documento', d: d === 'carta' ? 'Uma guia de substituição caducada conta como não trazer a carta.' : '' }];
+          const ops = [{ v: 'nao_traz', t: 'Não traz o documento', d: 'Mesmo que se consiga confirmar que existe, é auto (€60).' + (d === 'carta' || d === 'dua' ? ' Uma guia de substituição caducada conta como não trazer o documento.' : '') }];
           if (d !== 'nif') ops.push({ v: 'foto', t: 'Traz uma fotocópia' });
-          ops.push({ v: 'app_falhou', t: 'Usa a aplicação (id.gov) e não foi possível verificar os dados no local' },
-            { v: 'app_ok', t: 'Usa a aplicação (id.gov) e os dados foram verificados no local' });
+          ops.push({ v: 'app_sem', t: 'Diz que o tem na aplicação (id.gov), mas não o consegue mostrar', d: 'Ex.: sem bateria ou sem Internet. Conta como não trazer o documento.' },
+            { v: 'app_falhou', t: 'Mostra-o na aplicação (id.gov), mas não foi possível verificar os dados no local', d: 'Só por falha da aplicação ou do sistema.' },
+            { v: 'app_ok', t: 'Mostra-o na aplicação (id.gov) e os dados foram verificados no local' });
           add({ id: 'dsit_' + d, grupo: g, p: `${DOCS[d].t}: qual é a situação?`, ops });
           if (R['dsit_' + d] === 'foto' && (d === 'dua' || d === 'ficha')) add({ id: 'dfoto_' + d, grupo: g, p: 'Que fotocópia?', ops: d === 'dua' ? [
             { v: 'livrete', t: 'Fotocópia autenticada do livrete ou do título de registo de propriedade (modelo antigo)' },
@@ -312,20 +330,14 @@
             { v: 'simples', t: 'Fotocópia simples (não autenticada)' }] : [
             { v: 'arac', t: 'Veículo de aluguer sem condutor' }, { v: 'comum', t: 'Outro veículo' }] });
         });
-        const emFalta = ds.filter(d => estadoDoc(R, d) === 'falta');
-        if (emFalta.length && ds.every(d => estadoDoc(R, d))) add({ id: 'dverif', grupo: g, p: `Foi possível confirmar no local que ${emFalta.length > 1 ? 'esses documentos existem e são válidos' : 'esse documento existe e é válido'}?`, ops: [
-          { v: 'sim', t: 'Sim', d: 'Ex.: carta no registo de condutores, matrícula no registo automóvel.' },
-          { v: 'nao', t: 'Não' }],
-          ajuda: `Em falta: ${esc(juntar(emFalta.map(d => DOCS[d].curto)))}. Se não for possível confirmar, passa-se também aviso de apresentação de 5 dias.` });
       }
     }
 
-    // --- Pagamento das coimas de agora ---
-    if (exigiveis(analisar(R), R).length) add({ id: 'paga', grupo: '💶 Pagamento', p: 'O infrator paga ou deposita agora?', ops: [
-      { v: 'paga', t: 'Paga já, pelo mínimo das coimas' },
-      { v: 'deposita', t: 'Deposita já o valor mínimo das coimas' },
-      { v: 'nao', t: 'Não paga nem deposita agora' }],
-      ajudaFn: r => { const A = analisar(r); const n = exigiveis(A, r).length; return `Valor mínimo a pagar ou depositar: <b>${eur(depositoTotal(A, r))}</b>${n > 1 ? ` (soma dos mínimos dos ${n} autos)` : ''}.`; } });
+    // --- Depósito (garantia de cumprimento, art.º 173.º): no ato é sempre depósito, nunca pagamento ---
+    if (exigiveis(analisar(R), R).length) add({ id: 'paga', grupo: '💶 Depósito', p: 'O infrator presta o depósito agora?', ops: [
+      { v: 'deposita', t: 'Sim, presta o depósito do valor mínimo' },
+      { v: 'nao', t: 'Não presta o depósito agora' }],
+      ajudaFn: r => { const A = analisar(r); const n = exigiveis(A, r).reduce((s, x) => s + (x.nAutos || 1), 0); return `Valor do depósito: <b>${eur(depositoTotal(A, r))}</b>${n > 1 ? ` (soma dos mínimos dos ${n} autos)` : ''}. No ato não se recebe pagamento da coima: é sempre depósito do valor mínimo (art.º 173.º n.º 1).` + DONO; } });
 
     // --- Sanções antigas (art.º 174.º) ---
     const GA = '🗂️ Sanções antigas';
@@ -342,18 +354,17 @@
         ajuda: 'O condutor deve pagar de imediato (art.º 174.º n.º 1). Se não pagar, apreendem-se os documentos com guia de 15 dias seguidos (art.º 174.º n.º 2 e n.º 3).' });
     }
 
-    // --- Onde estão os documentos a apreender (decide se há auto de apreensão, guia ou aviso) ---
+    // --- Onde estão a carta e o DIV a apreender (decide se há auto de apreensão e guia, ou aviso para entregar) ---
     const N = necessidades(R);
     const GP = '📥 Apreensão';
-    if (N.carta && presenca(R, 'carta') === null) add({ id: 'apfis_carta', grupo: GP, p: 'A carta de condução, que vai ser apreendida:', ops: [
-      { v: 'fisico', t: 'Está aqui, em papel (cartão)' },
+    const opsPres = (papel) => [
+      { v: 'fisico', t: papel },
       { v: 'app', t: 'Está só na aplicação (id.gov)' },
-      { v: 'guia', t: 'Traz uma guia de substituição válida, de outra apreensão' },
-      { v: 'ausente', t: 'Não a traz' }] });
-    if (N.div && presenca(R, 'dua') === null) add({ id: 'apfis_div', grupo: GP, p: 'O documento do veículo (DIV), que vai ser apreendido:', ops: [
-      { v: 'fisico', t: 'Está aqui, em papel' },
-      { v: 'app', t: 'Está só na aplicação (id.gov)' },
-      { v: 'ausente', t: 'Não o traz' }] });
+      { v: 'guia6', t: 'Traz uma guia de substituição de 6 meses, válida', d: 'De outra apreensão, por falta de depósito (art.º 173.º).' },
+      { v: 'guia15', t: 'Traz uma guia de substituição de 15 dias, válida', d: 'De outra apreensão, por coimas antigas (art.º 174.º).' }];
+    const semDoc = (o) => `Se não ${o} traz de todo (nem em papel, nem na aplicação, nem uma guia válida), é falta de documento: volte à 1.ª pergunta e marque também «🪪 Documentos em falta». Uma guia caducada conta como não trazer.`;
+    if (N.carta && presenca(R, 'carta') === null) add({ id: 'apfis_carta', grupo: GP, p: 'A carta de condução, que vai ser apreendida:', ops: opsPres('Está aqui, em papel (cartão)'), ajuda: semDoc('a') });
+    if (N.div && presenca(R, 'dua') === null) add({ id: 'apfis_div', grupo: GP, p: 'O documento do veículo (DIV), que vai ser apreendido:', ops: opsPres('Está aqui, em papel'), ajuda: semDoc('o') });
     return S;
   }
 
@@ -416,9 +427,9 @@
       const notas = [];
       if (ds.length > 1) notas.push('Um só auto e uma só coima, mesmo faltando vários documentos.' + DONO);
       A.docsFalta.forEach(x => { if (x.nota) notas.push(x.nota); });
-      notas.push('Documento físico que não traz: auto logo, por falta de portabilidade (art.º 85.º n.º 1 a 3 e n.º 7).' + ORI);
+      notas.push('Documento físico que não traz: auto logo, sendo ou não possível verificar que existe (art.º 85.º n.º 1 a 3 e n.º 7). Não se passa aviso.' + DONO);
       if (ds.includes('seguro')) notas.push('O seguro em falta é sempre o art.º 85.º n.º 1 c), seja qual for o veículo.');
-      if (A.aviso.some(a => a.doc === 'seguro' || a.doc === 'ficha')) notas.push('Se depois se verificar que o seguro ou a inspeção não existem: novo auto pela inexistência (art.º 150.º ou DL 144/2012), comunicado ao primeiro processo.' + ORI);
+      if (ds.includes('seguro') || ds.includes('ficha')) notas.push('Se depois se verificar que o seguro ou a inspeção não existem: novo auto pela inexistência (art.º 150.º ou DL 144/2012), comunicado ao primeiro processo.' + ORI);
       add({ tipo: 'co', tit: `Falta de documentos: ${lista}`, curto: `falta de documentos (${lista})`,
         violado: `Art.º 85.º ${juntar(ds.map(d => DOCS[d].al))}`, punido: 'Art.º 85.º n.º 7' + (ds.includes('ficha') ? ' (DL 144/2012, art.º 14.º n.º 2 d)' : ''),
         min: 60, max: 300, grav: 'leve', resp: 'condutor', notas });
@@ -476,8 +487,15 @@
         penaTxt: 'Crime de desobediência. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 c)', notas: [crimeNota] });
       return;
     }
-    if (r.ateste === 'naopode') {
-      A.impedimento = true; A.colheita = true;
+    if (r.ateste === 'naopode') A.impedimento = true, A.colheita = true;
+    if (r.ateste === 'naopode' && r.acolh === 'med_sim') {
+      add({ tipo: 'co', tit: 'Condução sob influência de álcool: considerado influenciado em relatório médico', curto: 'condução sob influência de álcool (relatório médico)', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
+        punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º j)', resp: 'condutor', pontosMais: true,
+        notas: ['Sem taxa quantificada, vale o relatório médico (art.º 81.º n.º 2 e n.º 3, e n.º 6 b).'] });
+      return;
+    }
+    if (r.ateste === 'naopode' && r.acolh === 'med_nao') { add({ tipo: 'nada', tit: 'Álcool: sem contraordenação (o relatório médico não o considera influenciado)', notas: [] }); return; }
+    if (r.ateste === 'naopode' && r.acolh !== 'sangue') {
       add({ tipo: 'aviso', tit: 'Álcool: não foi possível o teste no ar expirado',
         passos: ['Álcool: colheita de sangue para análise ou, se não for possível por razões médicas, exame médico em estabelecimento oficial de saúde (art.º 153.º n.º 8).',
           'Entregar no hospital o Anexo I e a bolsa (kit de recolha); o comprovativo de entrega fica no processo.' + ORI],
@@ -486,24 +504,25 @@
     }
     let tas = r.avaln;
     if (!isFinite(tas)) return;
-    const conv = r.aunid === 'mgl';
+    const fez = r.ateste === 'fez';   // teste no ar expirado; senão, análise ao sangue
+    const conv = fez && r.aunid === 'mgl';
     if (conv) tas = tas * 2.3;
-    const conta = conv ? `${dec(r.avaln, 2)} mg/l × 2,3 = <b>${dec(tas, 2)} g/l</b> (art.º 81.º n.º 4).` : `TAS apurada: <b>${dec(tas, 2)} g/l</b>.`;
+    const conta = conv ? `${dec(r.avaln, 2)} mg/l × 2,3 = <b>${dec(tas, 2)} g/l</b> (art.º 81.º n.º 4).` : `TAS ${fez ? 'apurada' : 'da análise ao sangue'}: <b>${dec(tas, 2)} g/l</b>.`;
     const [l1, l2] = esp ? [0.2, 0.5] : [0.5, 0.8];
     const quem = esp ? 'Condutor com limites mais baixos (probatório, profissional ou pesado): art.º 81.º n.º 3 e n.º 7.' : 'Limites gerais (art.º 81.º n.º 2 e n.º 6).';
     if (tas < l1 - 1e-9) { add({ tipo: 'nada', tit: `Álcool: sem contraordenação (abaixo de ${dec(l1, 1)} g/l)`, notas: [conta, quem] }); return; }
-    A.impedimento = true; A.notifAlcool = true;
+    A.impedimento = true; A.notifAlcool = fez;
     if (tas >= 1.2 - 1e-9) {
       add({ tipo: 'crime', tit: 'Condução em estado de embriaguez (crime): 1,2 g/l ou mais', curto: 'condução em estado de embriaguez', violado: 'Art.º 81.º n.º 1 do Código da Estrada', punido: 'Código Penal, art.º 292.º n.º 1',
         penaTxt: 'Prisão até 1 ano ou multa até 120 dias. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 a). Subtração de 6 pontos com a condenação (art.º 148.º n.º 2).',
-        passos: passosPos, notas: [conta, crimeNota] });
+        passos: fez ? passosPos : [], notas: [conta, crimeNota] });
       return;
     }
     const mg = tas >= l2 - 1e-9;
     add({ tipo: 'co', tit: `Condução sob influência de álcool: ${dec(tas, 2)} g/l`, curto: 'condução sob influência de álcool', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
       punido: `Art.º 81.º n.º 6 ${mg ? 'b)' : 'a)'}${esp ? ' (limites do n.º 7)' : ''}`, min: mg ? 500 : 250, max: mg ? 2500 : 1250,
       grav: mg ? 'mg' : 'grave', gravTxt: mg ? 'Art.º 146.º j)' : 'Art.º 145.º n.º 1 l)', resp: 'condutor', pontosMais: true,
-      passos: passosPos.concat(['No auto do álcool, escrever o valor registado e o valor apurado depois de descontar o erro máximo admissível (art.º 170.º n.º 1 b).']),
+      passos: fez ? passosPos.concat(['No auto do álcool, escrever o valor registado e o valor apurado depois de descontar o erro máximo admissível (art.º 170.º n.º 1 b).']) : [],
       notas: [conta, quem] });
   }
 
@@ -522,31 +541,36 @@
     if (Q.includes('adulto')) {
       const n = Math.max(1, Math.round(r.cadn || 1));
       add({ tipo: 'co', tit: n > 1 ? `${n} passageiros adultos sem cinto de segurança` : 'Passageiro adulto sem cinto de segurança', curto: n > 1 ? 'passageiros adultos sem cinto' : 'passageiro adulto sem cinto',
-        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'leve', resp: 'passageiro', nAutos: n,
+        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'leve', resp: 'passageiro', nAutos: n, cada: 'passageiro',
         notas: ['Responde o próprio passageiro (art.º 135.º n.º 1): um auto por cada passageiro, em nome dele.'] });
     }
     if (Q.includes('menor')) {
       const n = Math.max(1, Math.round(r.cmenn || 1));
       add({ tipo: 'co', tit: n > 1 ? `${n} passageiros menores (ou inimputáveis) sem cinto de segurança` : 'Passageiro menor (ou inimputável) sem cinto de segurança', curto: n > 1 ? 'passageiros menores sem cinto' : 'passageiro menor sem cinto',
-        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false, nAutos: n,
-        notas: ['Responde o condutor que permitiu (art.º 135.º n.º 7 d).'].concat(n > 1 ? ['Um auto por cada passageiro menor.' + CONF] : []) });
+        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false, nAutos: n, cada: 'passageiro menor',
+        notas: ['Responde o condutor que permitiu (art.º 135.º n.º 7 d).'].concat(n > 1 ? ['Um auto por cada passageiro menor.' + DONO] : []) });
     }
     if (!Q.includes('crianca')) return;
     const n = Math.max(1, Math.round(r.cnumn || 1));
     const n5 = ['taxi', 'tvde', 'publico', 'doentes'].includes(r.uso);
-    const base = { min: 120, max: 600, porCada: n, resp: 'condutor', punido: 'Art.º 55.º n.º 6', curto: 'transporte de crianças', notas: ['Responde o condutor (art.º 135.º n.º 7 d).'] };
+    const base = { min: 120, max: 600, nAutos: n, cada: 'criança', resp: 'condutor', punido: 'Art.º 55.º n.º 6', curto: n > 1 ? 'transporte de crianças' : 'transporte de criança',
+      notas: ['Responde o condutor (art.º 135.º n.º 7 d).', 'A coima é por cada criança (art.º 55.º n.º 6): um auto por cada criança.' + DONO] };
+    const notaLeve = 'Leve: não está nas listas das graves nem das muito graves (art.º 145.º e 146.º); o Resumo LSR também a dá como leve.' + ORI;
+    const comLeve = (o) => Object.assign({}, base, o, { grav: 'leve', notas: base.notas.concat([notaLeve]) });
     if (n5) {
-      if (r.cprob === 'frente') add(Object.assign({}, base, { tipo: 'co', tit: 'Criança no banco da frente, em transporte público, táxi, TVDE ou de doentes', violado: 'Art.º 55.º n.º 5', grav: null }));
+      if (r.cprob === 'frente') add(Object.assign({}, base, { tipo: 'co', tit: 'Criança no banco da frente, em transporte público, táxi, TVDE ou de doentes', violado: 'Art.º 55.º n.º 5', grav: null,
+        notas: base.notas.concat(['Gravidade a confirmar: o Resumo LSR dá-a como grave (art.º 145.º n.º 1 p); a alínea p) fala de não usar os acessórios de segurança, e aqui o problema é o lugar.' + CONF]) }));
       else add({ tipo: 'nada', tit: 'Crianças: sem infração (exceção do art.º 55.º n.º 5)', notas: ['Nestes veículos as crianças podem ser transportadas sem cumprir os n.os 1 a 4, desde que não vão nos bancos da frente.'] });
       return;
     }
-    if (r.cprob === 'sem_sistema') { add(Object.assign({}, base, { tipo: 'co', tit: 'Criança sem sistema de retenção homologado e adequado', violado: 'Art.º 55.º n.º 1', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', pontosMais: false })); return; }
+    if (r.cprob === 'sem_sistema') { add(Object.assign({}, base, { tipo: 'co', tit: n > 1 ? `${n} crianças sem sistema de retenção homologado e adequado` : 'Criança sem sistema de retenção homologado e adequado', violado: 'Art.º 55.º n.º 1', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', pontosMais: false,
+      notas: base.notas.concat(['Exceção: criança com deficiência grave, em assento prescrito por médico da especialidade (art.º 55.º n.º 4).']) })); return; }
     if (r.cprob === 'frente') {
       if (r.cfrente === 'a' || r.cfrente === 'b') { add({ tipo: 'nada', tit: `Crianças: sem infração no lugar da frente (exceção do art.º 55.º n.º 2 ${r.cfrente})`, notas: ['Continua obrigatório o sistema de retenção homologado e adequado (art.º 55.º n.º 1).'] }); return; }
-      if (r.cfrente === 'nenhuma') add(Object.assign({}, base, { tipo: 'co', tit: 'Criança no banco da frente, sem exceção aplicável', violado: 'Art.º 55.º n.º 2', grav: null }));
+      if (r.cfrente === 'nenhuma') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças no banco da frente, sem exceção aplicável` : 'Criança no banco da frente, sem exceção aplicável', violado: 'Art.º 55.º n.º 2' }));
       return;
     }
-    if (r.cprob === 'menos3_semcintos') add(Object.assign({}, base, { tipo: 'co', tit: 'Criança com menos de 3 anos em automóvel sem cintos', violado: 'Art.º 55.º n.º 3', grav: null }));
+    if (r.cprob === 'menos3_semcintos') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças com menos de 3 anos em automóvel sem cintos` : 'Criança com menos de 3 anos em automóvel sem cintos', violado: 'Art.º 55.º n.º 3' }));
   }
 
   function anSeguro(r, add, A) {
@@ -556,12 +580,18 @@
         min: am ? 500 : 250, max: am ? 2500 : 1250, grav: 'grave', gravTxt: 'Art.º 145.º n.º 2 a)', resp: 'titular',
         sancao: 'Inibição de conduzir de 1 mês a 1 ano, ou apreensão do veículo pelo mesmo tempo se o responsável não tiver carta ou for uma empresa (art.º 145.º n.º 2 a) e art.º 147.º n.º 2 e n.º 3)',
         pontos: 'Pontos: a confirmar (o responsável é o titular do documento do veículo)',
-        notas: ['Se houve acidente, a apreensão do veículo mantém-se até estarem pagas as indemnizações ou prestada caução no valor mínimo do seguro obrigatório (art.º 162.º n.º 6), salvo se pagas pelo Fundo de Garantia Automóvel (n.º 7).'] });
+        notas: ['Também é sem seguro se o seguro que existe é do dono anterior, depois do dia da venda (o contrato não passa para o novo dono: DL 291/2007, art.º 21.º n.º 1).' + ORI,
+          'Se o condutor tiver de estar coberto por seguro de garagista e o veículo não for dele, não há apreensão do veículo.' + ORI,
+          'Se houve acidente, a apreensão do veículo mantém-se até estarem pagas as indemnizações ou prestada caução no valor mínimo do seguro obrigatório (art.º 162.º n.º 6), salvo se pagas pelo Fundo de Garantia Automóvel (n.º 7).'] });
       A.veiculo.push({ motivo: 'circulação sem seguro', art: '162.º n.º 1 f)', fiel: true });
       return;
     }
     if (r.sseg === 'nao_traz') A.docsFalta.push({ doc: 'seguro' });
-    if (r.sseg === 'nao_confirmou') { A.docsFalta.push({ doc: 'seguro' }); A.aviso.push({ doc: 'seguro', motivo: 'confirmar que o seguro existe' }); }
+    else if (r.sseg === 'eletronico_falhou') {
+      A.aviso.push({ doc: 'seguro', motivo: 'comprovar que o seguro é válido (art.º 85.º n.º 5; DL 291/2007, art.º 29.º n.º 12)', tipo: 'verif' });
+      add({ tipo: 'aviso', tit: 'Seguro: não foi possível verificar no local', notas: ['Não há auto agora: passa-se aviso de apresentação de 5 dias para comprovar que o seguro é válido.' + DONO,
+        'Se não comprovar em 5 dias: auto de €60 a €300 (art.º 85.º n.º 8). Se depois se verificar que não há seguro: auto pelo art.º 150.º.' + ORI] });
+    } else if (r.sseg === 'copia') add({ tipo: 'nada', tit: 'Seguro: cópia do certificado', notas: ['A cópia pode ser aceite. Uma cópia em folha branca não permite confirmar que é original: confirmar no portal da ASF.' + ORI] });
   }
 
   function anInspecao(r, add, A) {
@@ -571,11 +601,17 @@
       return;
     }
     if (r.isit === 'fora_prazo') {
-      add({ tipo: 'co', tit: 'Circulação sem inspeção periódica', curto: 'falta de inspeção periódica', violado: 'DL 144/2012, art.º 7.º (periodicidade do anexo I)', punido: 'DL 144/2012, art.º 14.º n.º 2 a)',
+      add({ tipo: 'co', tit: 'Circulação sem inspeção periódica', curto: 'falta de inspeção periódica', violado: 'DL 144/2012, art.º 7.º n.º 1 (inspeção anual) ou n.º 2 (semestral)', punido: 'DL 144/2012, art.º 14.º n.º 2 a)',
         min: 250, max: 1250, grav: 'leve', resp: 'titular', tabelaIPO: true,
-        notas: ['O processo segue as regras do Código da Estrada (DL 144/2012, art.º 14.º n.º 3).', 'A inspeção pode fazer-se nos 3 meses antes da data-limite (art.º 7.º n.º 3).'] });
+        notas: ['O processo segue as regras do Código da Estrada (DL 144/2012, art.º 14.º n.º 3).', 'A inspeção pode fazer-se nos 3 meses antes da data-limite (art.º 7.º n.º 3).',
+          'Um veículo estacionado na via pública também tem de ter a inspeção em dia (Ofício ANSR 45699/2013).' + ORI] });
     } else if (r.isit === 'sem_ficha') {
       A.docsFalta.push({ doc: 'ficha' });
+    } else if (r.isit === 'reinsp') {
+      add({ tipo: 'co', tit: 'Circulação sem reinspeção no prazo fixado', curto: 'falta de reinspeção', violado: 'DL 144/2012, art.º 7.º n.º 1', punido: 'DL 144/2012, art.º 14.º n.º 2 a)',
+        min: 250, max: 1250, grav: 'leve', resp: 'titular',
+        notas: ['No auto escrever: «… sem ter sido submetido a inspeção para confirmar a correção de anomalias verificadas em anterior inspeção, em que reprovou, no prazo que lhe foi fixado».' + ORI] });
+      A.veiculo.push({ motivo: 'não foi à reinspeção no prazo fixado, depois de reprovar', art: '162.º n.º 1 h)', fiel: true });
     } else if (r.isit === 'extra') {
       add({ tipo: 'co', tit: 'Falta à inspeção extraordinária determinada', curto: 'falta à inspeção extraordinária', violado: 'Art.º 116.º n.º 2', punido: 'Art.º 116.º n.º 3 (e DL 144/2012, art.º 14.º n.º 2 c)',
         min: 250, max: 1250, grav: 'leve', resp: 'titular' });
@@ -590,32 +626,36 @@
     ds.forEach(d => {
       const e = estadoDoc(r, d), nome = maiuscula(DOCS[d].curto);
       if (e === 'app_ok') ok.push(`${nome}: verificado na aplicação no local. A aplicação substitui o documento (art.º 85.º n.º 4 a).`);
-      else if (e === 'app_falhou') A.aviso.push({ doc: d, motivo: 'verificar os dados da aplicação (art.º 85.º n.º 5)' });
+      else if (e === 'app_falhou') A.aviso.push({ doc: d, motivo: 'verificar os dados da aplicação (art.º 85.º n.º 5)', tipo: 'verif' });
       else if (e === 'aceite') ok.push(d === 'dua' && r.dfoto_dua === 'livrete'
-        ? `${nome}: a fotocópia autenticada do livrete é aceite (Acórdão do STJ n.º 4/96), mas pode exigir-se que o original seja mostrado em 8 dias. O acórdão fala do livrete e do Código de 1954; aplicá-lo ao título de registo é orientação.` + ORI
+        ? `${nome}: a fotocópia autenticada do livrete é aceite (Acórdão do STJ n.º 4/96), e a do título de registo de propriedade também (Circular OP 2282/2006). Pode exigir-se que o original seja mostrado em 8 dias.` + ORI
         : d === 'seguro' ? `${nome}: a cópia pode ser aceite. Uma cópia em folha branca não permite confirmar que é original: confirmar no portal da ASF.` + ORI
           : `${nome}: a cópia é aceite (aluguer sem condutor).` + ORI);
       else if (e === 'conf') add({ tipo: 'aviso', tit: 'Fotocópia da ficha de inspeção: a confirmar', notas: ['Os dois ecrãs de orientação não batem certo: um diz que a ficha pode ser cópia, outro diz que não. Confirmar antes de autuar.' + CONF] });
       else if (e === 'falta') {
-        A.docsFalta.push({ doc: d, nota: r['dsit_' + d] === 'foto' ? `${nome}: a fotocópia não substitui este documento. Não podem ser fotocópia: título de condução, documento de identificação e certificado de matrícula (DUA).` + ORI : '' });
-        if (r.dverif === 'nao') A.aviso.push({ doc: d, motivo: 'confirmar que o documento existe' });
+        const s = r['dsit_' + d];
+        A.docsFalta.push({ doc: d, nota: s === 'foto' ? `${nome}: a fotocópia não substitui este documento. Não podem ser fotocópia: título de condução, documento de identificação e certificado de matrícula (DUA).` + ORI
+          : s === 'app_sem' ? `${nome}: diz que o tem na aplicação, mas não o mostra (ex.: sem bateria ou sem Internet). Conta como não trazer: auto logo, sem aviso.` + DONO : '' });
       }
     });
     if (ok.length) add({ tipo: 'nada', tit: 'Documentos sem infração', notas: ok });
   }
 
-  // ---------- pagamento, sanções antigas e apreensões ----------
+  // ---------- depósito, sanções antigas e apreensões ----------
   const coimasDe = (A) => A.itens.filter(x => x.tipo === 'co');
   // Coimas exigíveis agora ao condutor: as dele e, se for o dono, as do dono. Passageiros e dono ausente: não (Instrução Técnica ANSR 2/2008, ponto 4; Ofício DGV 8811/2005)
   const exigiveis = (A, r) => coimasDe(A).filter(x => x.resp === 'condutor' || (x.resp === 'titular' && r.dono === 'sim'));
-  const depositoTotal = (A, r) => exigiveis(A, r).reduce((s, x) => s + x.min * (x.porCada || 1) * (x.nAutos || 1), 0);
+  // No ato é sempre depósito (art.º 173.º n.º 1): soma dos mínimos de todos os autos
+  const depositoTotal = (A, r) => exigiveis(A, r).reduce((s, x) => s + x.min * (x.nAutos || 1), 0);
+  const porPagar = (L) => L.includes('173') || L.includes('174');
 
-  // O que se apreende, e porquê (sem saber ainda se os documentos estão presentes)
+  // O que se apreende, e porquê
   function necessidades(r) {
     const A = analisar(r);
     const cs = exigiveis(A, r);
     const dono = r.dono === 'sim';
     const N = { cartaMotivos: [], divMotivos: [], veiculo: A.veiculo.slice(), s173: null, s174: null, inib: false };
+    if (r.hab === 'caducada') N.cartaMotivos.push('159');   // apreensão preventiva do título caducado (art.º 159.º n.º 1 b)
     if (cs.length && r.paga === 'nao') {
       const doC = cs.some(x => x.resp === 'condutor'), doT = cs.some(x => x.resp === 'titular');
       if (doC) N.cartaMotivos.push('173');
@@ -630,6 +670,10 @@
     }
     if (contem(r, 'antigas', 'inibicao')) { N.cartaMotivos.push('inib'); N.inib = true; }
     if (contem(r, 'antigas', 'veiculo')) N.veiculo.push({ motivo: 'para cumprir a sanção de apreensão do veículo', art: '162.º n.º 1 l) e art.º 174.º n.º 6', fiel: false });
+    // Já traz uma guia de 15 dias (coimas antigas) e volta a não pagar: o veículo é apreendido (indicação do dono)
+    const g15 = (porPagar(N.cartaMotivos) && r.hab !== 'sem' && (presenca(r, 'carta') || r.apfis_carta) === 'guia15')
+      || (porPagar(N.divMotivos) && (presenca(r, 'dua') || r.apfis_div) === 'guia15');
+    if (g15) N.veiculo.push({ motivo: 'já trazia uma guia de substituição de 15 dias, de coimas antigas por pagar', art: '174.º n.º 5 e art.º 162.º n.º 1 l)', fiel: false, dono: true });
     if (N.veiculo.length) N.divMotivos.push('161');   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
     N.semCarta = N.cartaMotivos.length > 0 && r.hab === 'sem';
     N.carta = N.cartaMotivos.length > 0 && !N.semCarta;
@@ -637,15 +681,51 @@
     N.titularAusente = coimasDe(A).some(x => x.resp === 'titular') && !dono;
     return N;
   }
-  // Onde está o documento a apreender: 'fisico' | 'app' | 'guia' | 'ausente' (null = é preciso perguntar)
+  // Onde está o documento a apreender: 'fisico' | 'app' | 'guia6' | 'guia15' | 'ausente' (null = é preciso perguntar)
   function presenca(r, d) {
     if (tem(r, 'documentos') && Array.isArray(r.docs) && r.docs.includes(d) && docsPossiveis(r).includes(d)) {
       const s = r['dsit_' + d];
       if (s === 'app_ok' || s === 'app_falhou') return 'app';
-      if (s === 'nao_traz' || s === 'foto') return 'ausente';
+      if (s === 'nao_traz' || s === 'foto' || s === 'app_sem') return 'ausente';
     }
     if (d === 'carta' && r.hab === 'revogada') return 'ausente';   // traz só a carta revogada: a válida não está presente
     return null;
+  }
+
+  // Apreensão de um documento (carta ou DIV) por falta de depósito, coimas antigas, inibição ou caducidade.
+  // Acrescenta ao plano: auto de apreensão + guia, ou aviso para entregar e, na entrega, auto + guia.
+  function apreenderDoc(o, P) {
+    const { F, extra, AP, aviso } = P;
+    const { doc, nome, artigo, m, motivo, pres } = o;          // doc: 'carta' | 'div'
+    const guia = (m.includes('159') || m.includes('inib')) ? null : m.includes('174') ? '15d' : '6m';
+    const dDoc = doc === 'carta' ? 'da carta' : 'do DIV';
+    const sobre174 = m.includes('173') && m.includes('174') ? ' A coima antiga sobrepõe-se: não se passa a guia de 6 meses.' + DONO : '';
+    const guiaF = (novo) => guia === '15d'
+      ? { t: `Guia de substituição ${dDoc}: 15 dias seguidos`, d: 'Art.º 174.º n.º 3. Não é renovável.' + (novo ? ' Apreende-se a guia de 6 meses que trazia e passa-se a de 15 dias.' + DONO : sobre174) }
+      : novo ? { t: `Nova guia de substituição ${dDoc}: 6 meses, com referência a todos os autos`, d: 'Art.º 173.º n.º 6 (Instrução Técnica ANSR 2/2008 e OP 13520/2007).' + ORI }
+        : { t: `Guia de substituição ${dDoc}: 6 meses`, d: 'A contar da data da infração; renovável até ao fim do processo; só válida em Portugal (art.º 173.º n.º 6).' + (doc === 'carta' ? ' Atenção ao prazo de validade da própria carta.' : '') + ORI };
+    const semGuia = m.includes('159') ? 'Não se passa guia de substituição da carta: a carta caducada não habilita a conduzir (art.º 130.º n.º 5), e a guia do art.º 159.º n.º 2 é só para as alíneas a) e c).' + ORI
+      : 'Não se passa guia de substituição da carta: fica apreendida para cumprir a inibição (art.º 174.º n.º 6).';
+    if (pres === 'fisico') {
+      F.push({ t: `Auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'} ${nome}`, d: motivo + '.' });
+      if (guia) F.push(guiaF(false)); else extra.push(semGuia);
+      AP.push({ doc, guia, pres });
+    } else if (pres === 'guia6') {
+      F.push({ t: `Auto de apreensão da guia de substituição de 6 meses que o condutor traz (${doc === 'carta' ? 'carta' : 'DIV'})`, d: `${motivo}. O documento já estava apreendido noutro processo (art.º 173.º).` + ORI + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
+      if (guia) F.push(guiaF(true)); else extra.push('Apreende-se a guia de 6 meses que trazia e não se passa nova guia: ' + (m.includes('159') ? 'a carta está caducada.' : 'a carta fica para cumprir a inibição.') + CONF);
+      AP.push({ doc, guia, pres });
+    } else if (pres === 'guia15') {
+      F.push({ t: `Auto de apreensão da guia de substituição de 15 dias que o condutor traz (${doc === 'carta' ? 'carta' : 'DIV'})`, d: `${motivo}. Já trazia uma guia de 15 dias, de coimas antigas por pagar: o veículo é apreendido.` + DONO + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
+      extra.push(`Guia de 15 dias ${dDoc}: se se passa nova guia, e qual, fica a confirmar.` + CONF);
+      AP.push({ doc, guia: null, pres });
+    } else if (pres === 'app' || pres === 'ausente') {
+      const cond = porPagar(m) ? (m.includes('173') ? 'prestar o depósito ou pagar' : 'pagar as coimas antigas') : '';
+      aviso.push({ doc: doc === 'carta' ? 'carta de condução' : 'documento do veículo (DIV) e título de registo', motivo: 'entregar o documento físico, para ser apreendido' + (cond ? `, a não ser que entretanto vá ${cond}` : ''), tipo: 'apre', app: pres === 'app', garantia: porPagar(m) });
+      F.push({ t: `Na entrega ${doc === 'carta' ? 'da carta' : 'do DIV'} (dentro dos 5 dias): auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'}${guia ? ` e guia de substituição de ${guia === '15d' ? '15 dias seguidos' : '6 meses'}` : ''}`,
+        d: `${motivo}. ${pres === 'app' ? 'Está na aplicação (id.gov): não se pode apreender o telemóvel, por isso passa-se aviso para entregar o documento físico (art.º 85.º n.º 6 b).' : (doc === 'carta' ? 'Não a traz: passa-se aviso para a entregar.' : 'Não o traz: passa-se aviso para o entregar.') + DONO}`
+          + (cond ? ` Só se ainda não ${m.includes('173') ? 'tiver prestado o depósito nem pago' : 'tiver pago as coimas antigas'} (art.º 173.º n.º 5).` : '') + (guia ? '' : ' ' + semGuia) });
+      AP.push({ doc, guia, pres, depois: true });
+    }
   }
 
   // O plano: o que preencher, por ordem, só com o que se aplica a esta ocorrência
@@ -658,95 +738,70 @@
     const dep = depositoTotal(A, r);
     const F = [];            // { t: título, d: pormenor }
     const extra = [];        // notas para «Passos e avisos»
-    const AP = [];           // documentos apreendidos: { doc: 'carta'|'div', guia: '6m'|'15d'|'destino'|'nova'|null, pres }
-    const aviso = A.aviso.map(a => ({ doc: DOCS[a.doc].curto, motivo: a.motivo }));
-    let garantia = false;
+    const AP = [];           // documentos apreendidos: { doc: 'carta'|'div', guia: '6m'|'15d'|'destino'|null, pres, depois }
+    const aviso = A.aviso.map(a => ({ doc: DOCS[a.doc].curto, motivo: a.motivo, tipo: a.tipo || 'verif' }));
+    const P = { F, extra, AP, aviso };
 
     // 1) Autos de notícia
     cos.forEach(x => {
       const n = x.nAutos || 1;
-      F.push({ t: `Auto de notícia por contraordenação${n > 1 ? ` (× ${n}, um por cada passageiro)` : ''}`,
-        d: `${maiuscula(x.curto || x.tit)} — ${x.violado}; coima de ${eur(x.min)} a ${eur(x.max)}${x.porCada > 1 ? ` por cada criança (× ${x.porCada}). Um auto ou um por cada criança: a confirmar.` + CONF : ''}` });
+      F.push({ t: `Auto de notícia por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
+        d: `${maiuscula(x.curto || x.tit)} — ${x.violado}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}.` });
     });
-    crimes.forEach(x => F.push({ t: 'Auto de notícia por crime', d: `${maiuscula(x.curto || x.tit)} — ${x.punido}. Procedimento do crime: seguir os procedimentos oficiais em vigor (ainda não está na calculadora).` }));
+    crimes.forEach(x => F.push({ t: 'Auto de notícia por crime', d: `${maiuscula(x.curto || x.tit)} — ${x.punido}.` }));
+    if (crimes.length) F.push({ t: 'Auto de detenção (flagrante delito)', d: 'Constituir arguido e ler os direitos e deveres processuais (Código de Processo Penal, art.º 58.º e art.º 61.º). Fora do horário do tribunal: termo de identidade e residência (TIR), libertação e notificação para comparecer no dia designado.' + ORI + ' Seguir os procedimentos oficiais em vigor.' });
     if (A.notifAlcool) F.push({ t: 'Notificação do resultado do teste de álcool', d: 'Resultado, sanções, direito à contraprova e despesas (art.º 153.º n.º 2).' });
-    if (A.colheita) F.push({ t: 'Pedido de colheita de sangue ou de exame médico', d: 'Anexo I e bolsa (kit de recolha), entregues no estabelecimento oficial de saúde (art.º 153.º n.º 8).' + ORI });
+    if (A.colheita) F.push({ t: 'Pedido de colheita de sangue ou de exame médico', d: 'Anexo I e bolsa (kit de recolha), entregues no estabelecimento oficial de saúde (art.º 153.º n.º 8). Se for exame médico: Anexo III.' + ORI });
     if (A.impedimento) F.push({ t: 'Notificação do impedimento de conduzir por 12 horas', d: 'Sob pena de crime de desobediência qualificada (art.º 154.º n.º 1 a 3).' });
 
     // 2) Veículo
     const pDiv = presenca(r, 'dua') || r.apfis_div || null;
+    const pCarta = presenca(r, 'carta') || r.apfis_carta || null;
     if (N.veiculo.length) {
       const fiel = N.veiculo.some(v => v.fiel);
-      F.push({ t: 'Auto de apreensão do veículo', d: `${maiuscula(juntar(N.veiculo.map(v => `${v.motivo} (art.º ${v.art})`)))}. Notificar o titular do documento do veículo, mesmo que não seja o condutor: se não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2 e n.º 3).`
-        + (fiel ? ' O titular pode ser nomeado fiel depositário (art.º 162.º n.º 5).' : '')
-        + (pDiv === 'ausente' ? ' Escrever no auto que o documento do veículo não foi apreendido porque o condutor não o trazia.' + ORI : '') });
+      F.push({ t: 'Auto de apreensão do veículo', d: `${maiuscula(juntar(N.veiculo.map(v => `${v.motivo} (art.º ${v.art})`)))}.${N.veiculo.some(v => v.dono) ? DONO : ''} Notificar o titular do documento do veículo, mesmo que não seja o condutor: se não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2 e n.º 3).`
+        + (fiel ? ' O titular pode ser nomeado fiel depositário (art.º 162.º n.º 5).' : '') });
     }
 
     // 3) Carta de condução
-    const pCarta = presenca(r, 'carta') || r.apfis_carta || null;
     if (N.carta) {
       const m = N.cartaMotivos;
       const porque = [];
+      if (m.includes('159')) porque.push('a carta está caducada: apreensão preventiva (art.º 159.º n.º 1 b)');
       if (m.includes('inib')) porque.push('para cumprir a inibição de conduzir (art.º 174.º n.º 6)');
       if (m.includes('174')) porque.push(`coimas antigas por pagar (art.º 174.º n.º 2 ${N.s174})`);
-      if (m.includes('173')) porque.push(`não pagou nem depositou (art.º 173.º n.º 4 ${N.s173})`);
-      const guia = m.includes('inib') ? null : m.includes('174') ? '15d' : '6m';
-      const motivo = maiuscula(juntar(porque));
-      if (pCarta === 'fisico') F.push({ t: 'Auto de apreensão da carta de condução', d: motivo + '.' });
-      else if (pCarta === 'app') {
-        F.push({ t: 'Auto de apreensão da carta de condução', d: `${motivo}. A carta está na aplicação: regista-se a apreensão por meios eletrónicos e o condutor entrega a carta física em 5 dias (art.º 85.º n.º 6 b).` });
-        aviso.push({ doc: 'carta de condução', motivo: 'entregar a carta física (apreensão)' }); garantia = true;
-      } else if (pCarta === 'guia') {
-        F.push({ t: 'Auto de apreensão da guia de substituição que o condutor traz', d: `${motivo}. A carta já estava apreendida noutro processo.` + ORI });
-      } else {
-        extra.push(`A carta não está presente, por isso não se apreende agora. Apreende-se quando for apresentada, se ainda não tiver ${m.includes('174') ? 'pago' : 'pago nem depositado'} (art.º 173.º n.º 5).` + (aviso.length ? '' : ' Passar aviso de apresentação só para isto: a confirmar.' + CONF));
-        if (aviso.length) aviso.push({ doc: 'carta de condução', motivo: 'apresentar, para ser apreendida se ainda não tiver pago' });
-      }
-      const depois = pCarta === 'app' ? ' Passa-se quando a carta física for entregue.' + CONF : '';
-      if (pCarta !== 'ausente') {
-        if (pCarta === 'guia') {
-          F.push({ t: `Nova guia de substituição da carta: ${guia === '15d' ? '15 dias seguidos' : '6 meses'}, com referência a todos os autos`, d: guia === '15d' ? 'Art.º 174.º n.º 3. Guia nova com coima antiga por pagar: a confirmar.' + CONF : 'Art.º 173.º n.º 6.' + ORI });
-          AP.push({ doc: 'carta', guia: guia || '6m', pres: pCarta });
-        } else if (guia === '15d') {
-          F.push({ t: 'Guia de substituição da carta: 15 dias seguidos', d: 'Art.º 174.º n.º 3.' + (m.includes('173') ? ' A coima antiga sobrepõe-se: não se passa a guia de 6 meses.' + DONO : '') + depois });
-          AP.push({ doc: 'carta', guia, pres: pCarta });
-        } else if (guia === '6m') {
-          F.push({ t: 'Guia de substituição da carta: 6 meses', d: 'Renovável até ao fim do processo e só válida em Portugal (art.º 173.º n.º 6). Atenção ao prazo de validade da própria carta.' + ORI + depois });
-          AP.push({ doc: 'carta', guia, pres: pCarta });
-        } else {
-          extra.push('Inibição por cumprir: a carta fica apreendida para cumprir a sanção. Não se passa guia de substituição (art.º 174.º n.º 6).');
-          AP.push({ doc: 'carta', guia: null, pres: pCarta });
-        }
-      }
+      if (m.includes('173')) porque.push(`não prestou o depósito (art.º 173.º n.º 4 ${N.s173})`);
+      apreenderDoc({ doc: 'carta', nome: 'da carta de condução', m, motivo: maiuscula(juntar(porque)), pres: pCarta }, P);
       if (r.hab === 'estrangeira') extra.push('Carta estrangeira: a apreensão e a guia (só válida em Portugal) ficam a confirmar.' + CONF);
-      if (r.hab === 'revogada') extra.push('Carta revogada: o que fazer ao título revogado fica a confirmar.' + CONF);
+      if (r.hab === 'revogada') extra.push('Carta revogada: o que fazer ao título revogado que traz fica a confirmar.' + CONF);
     }
-    if (N.semCarta) extra.push('O condutor não tem carta: não há título de condução para apreender. Procedimento a confirmar.' + CONF);
+    if (N.semCarta) extra.push('O condutor não tem carta (é crime): não há título de condução para apreender.');
 
     // 4) Documento do veículo (DIV)
     if (N.div) {
       const m = N.divMotivos;
-      const porque = [];
-      if (m.includes('161')) porque.push('o veículo foi apreendido (art.º 161.º n.º 1 e); com o DIV apreendem-se todos os documentos do veículo (n.º 2)');
-      if (m.includes('174')) porque.push(`coimas antigas por pagar (art.º 174.º n.º 2 ${N.s174})`);
-      if (m.includes('173')) porque.push(`não pagou nem depositou (art.º 173.º n.º 4 ${N.s173})`);
-      const guia = m.includes('161') ? 'destino' : m.includes('174') ? '15d' : '6m';
-      const motivo = maiuscula(juntar(porque));
-      const nome = 'Auto de apreensão do documento do veículo (DIV) e do título de registo';
-      if (pDiv === 'fisico') F.push({ t: nome, d: motivo + '. O DUA junta os dois.' });
-      else if (pDiv === 'app') {
-        F.push({ t: nome, d: `${motivo}. O documento está na aplicação: regista-se a apreensão por meios eletrónicos e o condutor entrega o documento físico em 5 dias (art.º 85.º n.º 6 b).` });
-        aviso.push({ doc: 'documento do veículo (DIV)', motivo: 'entregar o documento físico (apreensão)' }); garantia = true;
-      } else if (!m.includes('161')) {
-        extra.push(`O documento do veículo não está presente, por isso não se apreende agora. Apreende-se quando for apresentado, se ainda não tiver pago (art.º 173.º n.º 5).` + (aviso.length ? '' : ' Passar aviso de apresentação só para isto: a confirmar.' + CONF));
-        if (aviso.length) aviso.push({ doc: 'documento do veículo (DIV)', motivo: 'apresentar, para ser apreendido se ainda não tiver pago' });
-      }
-      const depois = pDiv === 'app' ? ' Passa-se quando o documento físico for entregue.' + CONF : '';
-      if (pDiv !== 'ausente') {
-        if (guia === 'destino') F.push({ t: 'Guia de substituição do DIV: só para o percurso até ao local de destino do veículo', d: 'Art.º 161.º n.º 4.' + ((m.includes('173') || m.includes('174')) ? ' O DIV também é apreendido por falta de pagamento: qual das guias se passa fica a confirmar.' + CONF : '') + depois });
-        if (guia === '15d') F.push({ t: 'Guia de substituição do DIV: 15 dias seguidos', d: 'Art.º 174.º n.º 3.' + (m.includes('173') ? ' A coima antiga sobrepõe-se: não se passa a guia de 6 meses.' + DONO : '') + depois });
-        if (guia === '6m') F.push({ t: 'Guia de substituição do DIV: 6 meses', d: 'Renovável até ao fim do processo e só válida em Portugal (art.º 173.º n.º 6).' + ORI + depois });
-        AP.push({ doc: 'div', guia, pres: pDiv });
+      const nome = 'do documento do veículo (DIV) e do título de registo';
+      if (m.includes('161')) {
+        // O veículo é apreendido: a apreensão mais grave sobrepõe-se (indicação do dono)
+        const porque = 'O veículo foi apreendido (art.º 161.º n.º 1 e); com o DIV apreendem-se todos os documentos do veículo (n.º 2)';
+        const sobre = porPagar(m) ? ' Não se passa guia de substituição de 6 meses nem de 15 dias: a apreensão do veículo é a mais grave e sobrepõe-se.' + DONO : '';
+        if (pDiv === 'app') {
+          aviso.push({ doc: 'documento do veículo (DIV) e título de registo', motivo: 'entregar o documento físico, para ser apreendido com o veículo', tipo: 'apre', app: true });
+          F.push({ t: 'Na entrega do DIV (dentro dos 5 dias): auto de apreensão do DIV e do título de registo', d: porque + '. Está na aplicação (id.gov): passa-se aviso para entregar o documento físico (art.º 85.º n.º 6 b).' + sobre });
+          AP.push({ doc: 'div', guia: null, pres: pDiv, depois: true });
+        } else if (pDiv === 'ausente') {
+          extra.push('O condutor não traz o documento do veículo: escrever no auto de apreensão do veículo que o DIV não foi apreendido por não estar presente.' + ORI);
+        } else if (pDiv) {
+          F.push({ t: pDiv === 'fisico' ? 'Auto de apreensão ' + nome : `Auto de apreensão da guia de substituição de ${pDiv === 'guia15' ? '15 dias' : '6 meses'} que o condutor traz (DIV)`,
+            d: porque + '.' + (pDiv === 'fisico' ? ' O DUA junta os dois.' : ' O DIV já estava apreendido noutro processo.' + ORI + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO) + sobre });
+          F.push({ t: 'Guia de substituição do DIV: só para o percurso até ao local de destino do veículo', d: 'Art.º 161.º n.º 4 (OP 4651/2002 e OP 9965/2005).' + ORI });
+          AP.push({ doc: 'div', guia: 'destino', pres: pDiv });
+        }
+      } else {
+        const porque = [];
+        if (m.includes('174')) porque.push(`coimas antigas por pagar (art.º 174.º n.º 2 ${N.s174})`);
+        if (m.includes('173')) porque.push(`não prestou o depósito (art.º 173.º n.º 4 ${N.s173})`);
+        apreenderDoc({ doc: 'div', nome, m, motivo: maiuscula(juntar(porque)) + (pDiv === 'fisico' ? '. O DUA junta os dois' : ''), pres: pDiv }, P);
       }
     }
 
@@ -754,25 +809,28 @@
     if (aviso.length) {
       const L = [];
       aviso.forEach(a => { const j = L.find(x => x.doc === a.doc); if (j) { if (!j.motivos.includes(a.motivo)) j.motivos.push(a.motivo); } else L.push({ doc: a.doc, motivos: [a.motivo] }); });
-      F.push({ t: 'Aviso de apresentação de documentos: 5 dias', d: maiuscula(L.map(x => `${x.doc} (${x.motivos.join('; ')})`).join('; ')) + '. Apresentar à autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação (art.º 85.º n.º 5).'
-        + (garantia ? ' Escrever no aviso: «Para garantia de cumprimento do auto n.º …» (art.º 85.º n.º 6 b).' : '')
-        + ' Se apresentar no prazo, não há infração por isso; se não apresentar em 5 dias, auto de €60 a €300 (art.º 85.º n.º 8).' });
+      const verif = aviso.some(a => a.tipo === 'verif'), apre = aviso.filter(a => a.tipo === 'apre');
+      F.push({ t: 'Aviso de apresentação de documentos: 5 dias', d: maiuscula(L.map(x => `${x.doc} (${x.motivos.join('; ')})`).join('; ')) + '.'
+        + (verif ? ' Para verificar: apresentar os documentos físicos à autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação (art.º 85.º n.º 5). Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 8).' : '')
+        + (apre.length ? ' Para apreensão: entregar os documentos físicos à autoridade indicada no aviso.' : '')
+        + (apre.some(a => a.garantia) ? ' Escrever no aviso: «Para garantia de cumprimento do auto n.º …».' : '')
+        + (apre.some(a => a.app) ? ' Documento da aplicação que não seja entregue em 5 dias: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : '')
+        + (apre.some(a => !a.app) ? ' Documento que não trazia e não entrega: o auto por não entregar fica a confirmar.' + CONF : '') });
     }
 
-    // 6) Dinheiro
+    // 6) Dinheiro: no ato é sempre depósito, nunca pagamento da coima (indicação do dono; art.º 173.º n.º 1)
     const D = [];
     if (ex.length) {
-      const soma = ex.length > 1 || ex.some(x => (x.porCada || 1) * (x.nAutos || 1) > 1) ? ' (soma dos mínimos)' : '';
-      if (r.paga === 'paga') D.push(`Receber o pagamento pelo mínimo: <b>${eur(dep)}</b>${soma} (art.º 172.º).`);
-      else if (r.paga === 'deposita') D.push(`Receber o depósito: <b>${eur(dep)}</b>${soma} (art.º 173.º n.º 1).`);
-      else if (r.paga === 'nao') D.push(`Não pagou nem depositou: <b>${eur(dep)}</b>${soma}.`);
+      const soma = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1) ? ' (soma dos mínimos)' : '';
+      if (r.paga === 'deposita') D.push(`Receber o depósito: <b>${eur(dep)}</b>${soma} (art.º 173.º n.º 1).`);
+      else if (r.paga === 'nao') D.push(`Não prestou o depósito de <b>${eur(dep)}</b>${soma}.`);
     }
     const pass = cos.find(x => x.resp === 'passageiro');
     if (pass) D.push(`${(pass.nAutos || 1) > 1 ? 'Passageiros adultos: cada um pode pagar' : 'Passageiro adulto: pode pagar'} pelo mínimo (${eur(pass.min)}). Não se exige depósito nem há apreensão (Ofício DGV 8811/2005).` + ORI);
     if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
     if (contem(r, 'antigas', 'coimas')) D.push(r.antpaga === 'sim' ? 'Receber o pagamento das coimas antigas (art.º 174.º n.º 1).' : 'Coimas antigas: não pagou (art.º 174.º n.º 2).');
 
-    return { A, N, F, D, extra, AP, dep, ex, pCarta, pDiv };
+    return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv };
   }
 
   // ---------- estado e ecrã ----------
@@ -838,7 +896,7 @@
     if (x.tipo === 'co' || x.tipo === 'crime') {
       h += '<table class="tr-tab">' + linha('Artigo violado', esc(x.violado)) + linha('Artigo que pune', esc(x.punido));
       if (x.tipo === 'co') {
-        h += linha('Coima', `${eur(x.min)} a ${eur(x.max)}${x.porCada > 1 ? ` por cada criança (× ${x.porCada} = ${eur(x.min * x.porCada)} a ${eur(x.max * x.porCada)})` : x.porCada ? ' por cada criança' : ''}${x.nAutos > 1 ? ` cada (${x.nAutos} autos)` : ''}`)
+        h += linha('Coima', `${eur(x.min)} a ${eur(x.max)}${x.nAutos > 1 ? ` cada (${x.nAutos} autos, um por cada ${x.cada || 'passageiro'})` : ''}`)
           + linha('Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${esc(x.gravTxt)})` : '') : 'A confirmar' + CONF)
           + linha('Sanção acessória', x.grav ? esc(x.sancao) : 'A confirmar' + CONF)
           + linha('Pontos', x.grav ? esc(x.pontos) : 'A confirmar' + CONF)
@@ -905,40 +963,52 @@
 
   // O que dizer ao infrator: só o que se aplica a esta ocorrência
   function infoInfrator(P) {
-    const { A, N, AP, dep, ex } = P;
+    const { A, N, AP, AV, dep, ex } = P;
     const cos = coimasDe(A);
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
-    const varias = ex.length > 1;
+    const varias = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1);
     const I = [];
     if (ex.length) {
-      if (R.paga === 'paga') I.push(`Pagou pelo mínimo (${eur(dep)}).` + (temSancao ? ' Por haver infração grave ou muito grave, o processo continua para decidir a sanção acessória (art.º 172.º n.º 4).' : ' Por ser leve, o pagamento arquiva o processo (art.º 172.º n.º 4).'));
-      else if (R.paga === 'deposita') I.push(`Depositou ${eur(dep)}. Se apresentar defesa, o depósito fica como garantia e é devolvido se não for condenado; se não apresentar defesa, passa a pagamento (art.º 173.º n.º 3 e n.º 7).`);
-      else I.push(`Pode pagar <b>pelo mínimo</b> (${eur(dep)}${varias ? ', a soma dos mínimos' : ''}) no prazo de <b>15 dias úteis</b> a contar da notificação (art.º 172.º). Ainda pode depositar esse valor no prazo máximo de <b>48 horas</b> (art.º 173.º n.º 1).`);
-      if (R.paga !== 'paga') I.push('Formas de pagamento: Multibanco ou terminal de pagamento; dinheiro (ninguém é obrigado a aceitar mais de 50 moedas, DL 246/2007, art.º 7.º n.º 2); cheque nacional cruzado à ordem do IGCP, com os dados no verso. Cheques estrangeiros não se aceitam.' + ORI);
+      if (R.paga === 'deposita') I.push(`Prestou o depósito de ${eur(dep)}. Se apresentar defesa e a decisão lhe for favorável, o depósito é devolvido (art.º 173.º n.º 3). Se não apresentar defesa no prazo, o depósito passa a pagamento da coima pelo mínimo (n.º 7)`
+        + (temSancao ? '; por haver infração grave ou muito grave, o processo continua para decidir a sanção acessória (art.º 172.º n.º 4).' : '.'));
+      else {
+        I.push(`Ainda pode prestar o depósito de <b>${eur(dep)}</b>${varias ? ' (a soma dos mínimos)' : ''} no prazo máximo de <b>48 horas</b> (art.º 173.º n.º 1). Esse depósito é devolvido se a decisão lhe for favorável (n.º 3).`
+          + (AP.length ? ' Com o depósito, os documentos apreendidos são devolvidos (n.º 6).' : ''));
+        I.push('Depois das 48 horas já não é depósito: pode pagar a coima <b>pelo mínimo</b>, sem agravantes, no prazo de <b>15 dias úteis</b> a contar da notificação (art.º 172.º n.º 2). Esse pagamento não é devolvido, mesmo que a decisão lhe seja favorável.' + DONO);
+        I.push('Formas de pagamento: Multibanco ou terminal de pagamento; dinheiro (ninguém é obrigado a aceitar mais de 50 moedas, DL 246/2007, art.º 7.º n.º 2); cheque nacional cruzado à ordem do IGCP, com os dados no verso. Cheques estrangeiros não se aceitam.' + ORI);
+      }
     }
     if (cos.some(x => x.resp === 'passageiro')) I.push('Passageiros adultos: cada um pode pagar pelo mínimo no prazo de 15 dias úteis (art.º 172.º). Não se exige depósito nem há apreensão (Ofício DGV 8811/2005).' + ORI);
     if (N.titularAusente) I.push('As infrações do dono do veículo são notificadas ao dono (pode ser na pessoa do condutor, art.º 176.º n.º 10).');
     if (cos.length) {
       I.push('No prazo de <b>15 dias úteis</b> pode apresentar <b>defesa</b> por escrito, com até 3 testemunhas' + (cos.some(x => x.grav === 'grave' || x.grav === 'mg') ? ', e pedir a suspensão da inibição (grave) ou a atenuação especial (muito grave)' : '') + ' (art.º 175.º n.º 2). Onde: Portal de Contraordenações da ANSR, carta ao Presidente da ANSR, ou presencialmente na SCOR (PSP) ou no GAC (GNR).' + ORI);
-      if (R.paga !== 'paga') I.push('Pode pedir pagamento em <b>prestações</b> se a coima mínima for de 2 UC ou mais: pelo menos €50 por mês, no máximo 12 meses; se falhar uma, vencem todas (art.º 183.º).');
+      if (R.paga !== 'deposita' && cos.some(x => x.min >= 204)) I.push('Pode pedir pagamento em <b>prestações</b> das coimas com mínimo de 2 UC (€204) ou mais: pelo menos €50 por mês, no máximo 12 meses; se falhar uma, vencem todas (art.º 183.º).');
     }
+    // Avisos de apresentação
+    const verif = AV.filter(a => a.tipo === 'verif'), apre = AV.filter(a => a.tipo === 'apre');
+    const comArtigo = (L) => juntar([...new Set(L.map(a => a.doc))].map(d => (/^(carta|ficha)/.test(d) ? 'a ' : 'o ') + d));
+    if (verif.length) I.push(`<b>Aviso de apresentação:</b> tem <b>5 dias</b> para apresentar ${comArtigo(verif)} (documento físico) na autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação. Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 5 e n.º 8).`);
+    if (apre.length) I.push(`<b>Aviso para apreensão:</b> tem <b>5 dias</b> para entregar ${comArtigo(apre)} na autoridade indicada no aviso${apre.some(a => a.garantia) ? ', a não ser que entretanto preste o depósito ou pague' : ''}.`
+      + (apre.some(a => a.app) ? ' Se não entregar o documento da aplicação: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : ''));
     // Documentos apreendidos: só os que foram apreendidos, com a guia certa
     const nomeDoc = (d) => d === 'carta' ? 'a carta' : 'o documento do veículo';
     const fem = (L) => L.every(x => x.doc === 'carta');
     const g6 = AP.filter(x => x.guia === '6m'), g15 = AP.filter(x => x.guia === '15d');
     if (g6.length) {
       const pl = g6.length > 1, o = maiuscula(juntar(g6.map(x => nomeDoc(x.doc)))), a = fem(g6) ? 'a' : 'o';
-      I.push(`<b>${o} ${pl ? 'ficam apreendidos' : 'fica apreendid' + a}</b>. ${pl ? 'As guias de substituição valem' : 'A guia de substituição vale'} 6 meses, ${pl ? 'são renováveis' : 'é renovável'} até ao fim do processo e só ${pl ? 'são válidas' : 'é válida'} em Portugal. ${pl ? 'São devolvidos' : 'É devolvid' + a} se pagar ou depositar (art.º 173.º n.º 6).`);
+      const depois = g6.every(x => x.depois) ? ' (quando entregar)' : '';
+      I.push(`<b>${o} ${pl ? 'ficam apreendidos' : 'fica apreendid' + a}${depois}</b>. ${pl ? 'As guias de substituição valem' : 'A guia de substituição vale'} 6 meses a contar da data da infração, ${pl ? 'são renováveis' : 'é renovável'} até ao fim do processo e só ${pl ? 'são válidas' : 'é válida'} em Portugal. ${pl ? 'São devolvidos' : 'É devolvid' + a} se prestar o depósito ou pagar (art.º 173.º n.º 6).`);
       I.push(`Onde ${pl ? 'levantá-los' : 'levantá-l' + a}: até ao 5.º dia útil, na esquadra ou posto do agente, com o comprovativo de pagamento ou depósito e a guia; no 6.º dia útil ${pl ? 'seguem' : 'segue'} para a SCOR (PSP) ou o GAC (GNR) da área de residência ou da área escolhida; a partir do 8.º dia útil ${pl ? 'levantam-se' : 'levanta-se'} lá, e lá se ${pl ? 'renovam as guias' : 'renova a guia'}.` + ORI);
     }
     if (g15.length) {
       const pl = g15.length > 1, o = maiuscula(juntar(g15.map(x => nomeDoc(x.doc)))), a = fem(g15) ? 'a' : 'o';
-      I.push(`<b>Coimas antigas:</b> tem <b>15 dias seguidos</b> para as pagar. ${o} ${pl ? 'ficam apreendidos' : 'fica apreendid' + a} e ${pl ? 'são devolvidos' : 'é devolvid' + a} se pagar nesse prazo. Se não pagar, o veículo é apreendido (art.º 174.º n.º 3 a 5).`);
+      I.push(`<b>Coimas antigas:</b> tem <b>15 dias seguidos</b> para as pagar. ${o} ${pl ? 'ficam apreendidos' : 'fica apreendid' + a} e ${pl ? 'aguardam' : 'aguarda'} 15 dias na esquadra ou posto; ${pl ? 'são devolvidos' : 'é devolvid' + a} se fizer prova do pagamento nesse prazo, com a guia (art.º 174.º n.º 3 e n.º 4). Se não pagar, ${pl ? 'seguem' : 'segue'} para a SCOR (PSP) ou o GAC (GNR) da área onde foi feita a fiscalização, e o veículo é apreendido: a apreensão só se torna efetiva depois dos 15 dias (n.º 5).` + DONO);
     } else if (contem(R, 'antigas', 'coimas') && R.antpaga === 'nao') {
-      I.push('<b>Coimas antigas:</b> tem de as pagar. Se não pagar, o veículo pode ser apreendido (art.º 174.º n.º 5).');
+      I.push('<b>Coimas antigas:</b> tem 15 dias seguidos para as pagar. Se não pagar nesse prazo, o veículo é apreendido: a apreensão só se torna efetiva depois dos 15 dias (art.º 174.º n.º 3 e n.º 5).' + DONO);
     }
     if (N.inib) I.push('Tem uma inibição de conduzir por cumprir: a carta fica apreendida para a cumprir (art.º 174.º n.º 6).');
-    if (N.veiculo.length) I.push('O veículo fica apreendido. Se o dono não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2). O dono paga as despesas da apreensão (n.º 8).');
+    if (N.cartaMotivos.includes('159') && !N.semCarta) I.push('A carta está caducada: fica apreendida e não pode continuar a conduzir, porque não está habilitado (art.º 130.º n.º 5 e art.º 159.º n.º 1 b).' + ORI);
+    if (N.veiculo.length) I.push('O veículo fica apreendido.' + (AP.some(x => x.guia === 'destino') ? ' A guia do documento do veículo só serve para o levar até ao local de destino (art.º 161.º n.º 4).' : '') + ' Se o dono não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2). O dono paga as despesas da apreensão (n.º 8).');
     if (!I.length) return '';
     return `<div class="tr-sec"><h4>🗣️ Informar o infrator</h4><ul>${I.map(s => `<li>${s}</li>`).join('')}</ul></div>`;
   }
@@ -1019,7 +1089,7 @@
   // Para os testes
   const semTags = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   window.trAnalisar = function (r) { return analisar(r).itens; };
-  window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP }; };
+  window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP, AV: P.AV, info: semTags(infoInfrator(P)) }; };
   window.trPerguntas = function (r) { return construirPassos(r).map(p => p.id); };
   window.trOpcoes = function (r, id) { const p = construirPassos(r).find(x => x.id === id); return p && p.ops ? p.ops.map(o => o.v) : null; };
   window.trEstado = function () { return { R: JSON.parse(JSON.stringify(R)), H: H.slice(), inicio, passo: (passoAtual() || {}).id || null }; };

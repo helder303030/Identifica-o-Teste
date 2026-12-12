@@ -27,6 +27,10 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 - **Pagamento voluntário** [Lei, art.º 172.º]: sempre **pelo mínimo** da coima, no prazo de **15 dias úteis** a contar da notificação.
   - Se só houver coima (infração leve), o pagamento arquiva o processo.
   - Se houver sanção acessória (grave ou muito grave), o processo continua só para decidir a inibição.
+- **No ato é sempre depósito, nunca pagamento da coima** [Indicação do dono, 12-12-2026; Lei, art.º 173.º n.º 1]: ou presta o depósito do valor mínimo (ou da soma dos mínimos), ou não presta. Nas primeiras 48 horas é sempre depósito. O artigo que gere tudo isto é o da **garantia de cumprimento** (art.º 173.º).
+  - Prestou o depósito (no ato ou nas 48 horas), apresentou defesa e a decisão é a seu favor: o dinheiro é **devolvido** (n.º 3).
+  - Passadas as 48 horas já não é depósito: tem sempre os **15 dias úteis** para pagar a coima pelo mínimo, sem agravantes (art.º 172.º n.º 2); mas, mesmo que a decisão lhe seja favorável, esse dinheiro **não é devolvido** [Indicação do dono].
+  - **Lado a lado:** a OP 13520/2007 fala em «pagamento voluntário imediato ou depósito»; o dono diz que no ato é sempre depósito, o que bate com o art.º 173.º n.º 1. A calculadora segue o dono (v346). O Resumo LSR diz que a garantia só se aplica às graves e muito graves (e às leves de não residentes), mas o texto atual do art.º 173.º n.º 1 não distingue: a calculadora segue a lei.
 - **Depósito** [Lei, art.º 173.º]: valor igual ao **mínimo** da coima.
   - Notificação **no ato**: o infrator **deve** depositar de imediato ou no prazo máximo de **48 horas** (n.º 1).
   - Notificação **por carta**: **pode** depositar em 48 horas (n.º 2).
@@ -62,6 +66,31 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 **Se o condutor já traz uma guia de substituição** (art.º 173.º) [Orientação, OP 15245/2008 e OP 8725/2006]:
 - **Guia válida e não paga a nova coima:** apreende-se a guia e passa-se uma nova, de 6 meses, com referência a todos os autos.
 - **Guia caducada:** não se apreende nem se passa nova guia. Trata-se como falta de documento (art.º 85.º).
+
+## 3-A. Fluxogramas do dono (art.º 173.º e 174.º, 12-12-2026) [Indicação do dono — «isto é a base»]
+
+**Art.º 173.º (garantia de cumprimento)** — verificada a infração, faz-se o ANCO:
+- **presta depósito** → termina;
+- **não presta depósito:**
+  - infração do **condutor**: traz **guia(s) válida(s)** → apreensão provisória da guia e nova guia de 6 meses (renovável); traz a **carta** → apreensão provisória da carta e guia de 6 meses (renovável); traz o **DIV** → apreensão provisória do DIV, **se o condutor for o dono**, e guia de 6 meses (renovável);
+  - infração do **proprietário**: se o condutor **não é o dono**, não se aplica a garantia de cumprimento; se é o dono, apreensão provisória do DIV e guia de 6 meses (renovável);
+- os documentos ficam **5 dias úteis** na esquadra: se fizer prova do depósito ou do pagamento, são devolvidos; se não, seguem **no 6.º dia útil, impreterivelmente, para a SCOR**;
+- a **guia apreendida** (e o DIV, se for o caso) é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.
+
+**Art.º 174.º (coimas em atraso)**:
+- **faz pagamento** → termina;
+- **não faz pagamento:**
+  - incumprimento do **condutor**: carta → apreensão provisória e guia de **15 dias (não renovável)**; DIV → apreensão provisória **se for o dono**, e guia de 15 dias (não renovável);
+  - incumprimento do **proprietário**: apreensão provisória do DIV, **seja o condutor o dono ou não**;
+  - os documentos ficam **15 dias** na esquadra: se fizer prova do pagamento, são devolvidos; se não, seguem para a **SCOR**;
+  - **apreensão do veículo**: só se torna efetiva depois dos 15 dias (n.º 5).
+
+**Regras do dono para casos juntos (12-12-2026):**
+- traz **guia de 6 meses** e há coimas antigas por pagar: apreende-se a guia e passa-se a de **15 dias**;
+- já traz **guia de 15 dias**: o **veículo é apreendido**;
+- **veículo apreendido** e, ao mesmo tempo, falta de depósito ou coimas antigas: **a mais grave sobrepõe-se** — o DIV vai com o veículo e não leva guia de 6 meses nem de 15 dias; só a guia para o percurso até ao local de destino (art.º 161.º n.º 4; OP 4651/2002 e OP 9965/2005, nos documentos do seguro e das inspeções);
+- **tem carta mas não a traz**: aviso de apresentação para apreensão (5 dias); só quando entregar a carta se faz o auto de apreensão e se passa a guia. **Não tem carta**: é crime, não há carta para apreender;
+- **um auto por cada criança** (e por cada passageiro menor).
 
 ## 4. Coimas antigas por pagar (art.º 174.º CE) [Lei]
 
@@ -102,7 +131,8 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - se não for possível verificar: **aviso de apresentação**, com **5 dias** para apresentar os documentos físicos ou enviá-los por via eletrónica (n.º 5);
   - se não apresentar em 5 dias: coima de €60 a €300, pune o **n.º 8**.
 - **Documentos digitais e apreensão:** regista-se a apreensão e o condutor entrega os físicos em **5 dias** (n.º 6 b). Se não entregar, pune o n.º 8.
-- **Documentos físicos que não traz** [Orientação, Circular 174/DTSR/2021]: auto **logo**, por falta de portabilidade (n.os 1 a 3 + n.º 7). O aviso de apresentação só se passa nos dois casos digitais acima.
+- **Documentos físicos que não traz** [Orientação, Circular 174/DTSR/2021; Indicação do dono, 12-12-2026]: auto **logo**, sendo ou não possível verificar a existência (n.os 1 a 3 + n.º 7). Também conta como não trazer quem diz que tem o documento na aplicação mas não o consegue mostrar (ex.: sem bateria ou sem Internet).
+- **O aviso de apresentação só se passa em 3 casos** [Indicação do dono, 12-12-2026; Resumo LSR]: (1) documentos mostrados na aplicação (id.gov) que não se conseguem validar **por falha da aplicação ou do sistema** — nunca por falta de bateria ou de Internet; se cumprir em 5 dias, não há auto; se não, auto depois dos 5 dias; (2) documentos a **apreender** (falta de depósito, coimas antigas) que estão na aplicação ou que o condutor não traz: aviso de apresentação **para apreensão**, 5 dias para os entregar numa esquadra, a não ser que entretanto pague; (3) **seguro** mostrado pela aplicação ou por meio eletrónico que não se consegue verificar no local por falha do sistema: aviso para comprovar o seguro válido (DL 291/2007, art.º 29.º n.º 12, com o art.º 85.º n.º 5).
 - **Aviso de apresentação, passo a passo** [Lei, art.º 85.º n.os 5, 6 b) e 8; ecrã do aviso]:
   - o aviso serve só para duas situações: (1) verificar depois os documentos do id.gov ou o seguro na ASF, quando não foi possível no local; (2) entregar por apreensão os documentos registados por meios eletrónicos;
   - documentos a apresentar: título de condução, cartão de cidadão, certificado de matrícula e certificado de seguro (carta verde);
@@ -111,13 +141,13 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - se **não** entregar: auto de notícia, coima de **€60 a €300** (n.º 8). O ecrã fala só em €60, que é o mínimo do auto; a lei tem o intervalo completo;
   - se entregar **fora do prazo** e o condutor não tiver pago nem depositado: mantém-se a apreensão, passa-se guia de substituição de 6 meses (art.º 173.º n.º 6) e faz-se auto de €60 (art.º 173.º n.º 5 c/ art.º 85.º n.º 6 b) e n.º 8) [Lei + ecrã];
   - no aviso emitido por apreensão, escreve-se: «Para garantia de cumprimento do auto n.º xxxx» [ecrã; art.º 85.º n.º 6 b)];
-  - **condutor que não traz os documentos e não se consegue verificar** (título, ID, matrícula ou seguro): auto de notícia de **€60** (n.º 7) e aviso de 5 dias, como acima [ecrã].
+  - **condutor que não traz os documentos físicos, sendo ou não possível verificar a existência** (título, ID, NIF, matrícula, seguro, ficha de inspeção): auto de notícia de **€60** (n.º 7), **sem aviso** [print do dono, 12-12-2026]. **Correção:** antes estava aqui «e aviso de 5 dias», o que estava errado.
 - **Carta revogada** [Lei: RHLC, art.º 2.º n.º 3, **confirmado** em 12-12-2026]: quem traz uma carta revogada considera-se **não portador de título de condução, para efeitos do art.º 85.º**. É falta de documento (€60 a €300), **não** é condução sem carta. **Correção ao ecrã:** o ecrã dizia «sem título de condução», o que podia levar a tratar o caso como crime.
 - **Depois se descobre que o seguro ou a inspeção não existem** [Orientação]: levanta-se um novo auto pela inexistência (art.º 150.º ou DL 144/2012) e comunica-se ao primeiro processo. A ANSR arquiva o auto por falta do documento.
 - **Seguro** [Orientação, Circular 2/DO/2022]: confirma-se **no portal da ASF**. A SEGURNET é só indicativa e **não serve** para autuar nem apreender.
 - **Fotocópias autenticadas** [Orientação, ecrã «Fotocópias de documentos» e «Documentos que o condutor deve ser portador»]:
   - **Veículo comum — não podem ser fotocópia:** título de condução, documento de identificação, certificado de matrícula e ficha de inspeção.
-  - **Veículo comum — podem ser fotocópia autenticada:** livrete e título de registo de propriedade (Acórdão do STJ 4/96, de 20-04).
+  - **Veículo comum — podem ser fotocópia autenticada:** livrete (Acórdão do STJ 4/96) e título de registo de propriedade (Circular OP 2282/2006, no Resumo LSR).
   - **Acórdão do STJ 4/96, confirmado** no Diário da República (12-12-2026). A jurisprudência fixada diz: «O livrete [...] poderá ser substituído pela respectiva fotocópia autenticada, sem prejuízo da obrigatoriedade da sua exibição, se assim for exigido pela autoridade competente, no prazo de oito dias». Atenção a três pontos:
     - o acórdão fala do **livrete** e do Código da Estrada de **1954**; não fala do título de registo;
     - a autoridade pode exigir que o **original** seja mostrado em **8 dias**;
@@ -470,15 +500,32 @@ A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 
 - **Veículos históricos:** definição e Deliberação 104/2026.
 - **Matrícula estrangeira, regra dos 185 dias:** base legal. Atenção: os 185 dias do CE art.º 125.º n.º 3 são para **cartas** estrangeiras, não para veículos.
 - **Matérias perigosas (DL 41-A/2010):** texto atual e coimas.
-- **Calculadora (v345), casos de apreensão por confirmar:**
-  - DIV apreendido com o veículo (guia só até ao destino, art.º 161.º n.º 4) e, ao mesmo tempo, por falta de pagamento (art.º 173.º ou 174.º): qual das guias se passa;
-  - carta ou DIV só na aplicação: a guia de substituição passa-se quando o documento físico é entregue?
-  - carta ou DIV a apreender que o condutor não traz: passa-se aviso de apresentação só para a apreensão (art.º 173.º n.º 5)?
-  - apreensão quando o condutor não tem carta, tem carta estrangeira ou traz uma carta revogada;
-  - guia válida de outra apreensão com coima antiga por pagar: a nova guia é de 15 dias?
-  - crianças: um auto com a coima por cada criança, ou um auto por cada criança; passageiros menores: um auto por cada um.
+- **Calculadora — resolvido pelo dono em 12-12-2026 (v346):** veículo apreendido sobrepõe-se (sem guia de 6 meses nem de 15 dias para o DIV); documento só na aplicação ou que não traz → aviso para apreensão e, na entrega, auto + guia; guia de 6 meses + coimas antigas → guia de 15 dias; guia de 15 dias → veículo apreendido; um auto por cada criança; sem carta → crime, nada a apreender. Ver secção 3-A.
+- **Calculadora (v346), ainda por confirmar:**
+  - carta **estrangeira**: apreensão e guia (só válida em Portugal);
+  - carta **revogada**: o que fazer ao título revogado que traz;
+  - **guia de 15 dias** que o condutor traz: além de apreender o veículo, passa-se nova guia para a carta? Qual? E se só faltar o depósito (art.º 173.º) e não houver coimas antigas marcadas?
+  - **inibição por cumprir** com uma guia de 6 meses: apreende-se a guia sem passar outra?
+  - documento a apreender que o condutor **não traz** (não está na aplicação) e não entrega em 5 dias: que auto se faz (o art.º 85.º n.º 8 fala só do n.º 5 e do n.º 6 b)?
+  - **criança no banco da frente em táxi, TVDE, transporte público ou de doentes** (art.º 55.º n.º 5): o Resumo LSR diz grave (art.º 145.º n.º 1 p); a alínea p) fala de não usar os acessórios, e aqui o problema é o lugar.
+- **Diferenças entre os documentos do dono e a lei (12-12-2026), a calculadora segue a lei:**
+  - cinto e capacete: os slides dizem que pune o art.º 82.º **n.º 7**; no texto atual (DL 102-B/2020) é o **n.º 6**;
+  - telemóvel: um slide diz «GRAVE, art.º 146.º n)»; é grave pelo **art.º 145.º n.º 1 n)** (o 146.º é das muito graves);
+  - seguro em falta: um slide diz art.º 85.º n.º 2 para automóveis; o seguro está no **n.º 1 c)**, para todos os veículos a motor;
+  - inspeções: o Módulo 6 diz que os motociclos acima de 125 cm³ têm inspeção desde 1-1-2025 (DL 139-E/2023); a **Lei 25/2025** revogou essa parte do anexo I;
+  - Resumo LSR: a tabela de coimas gerais (art.º 136.º a 138.º, «leve €60–300, grave €120–600, muito grave €250–2500») não corresponde ao texto atual — o art.º 136.º só define leve, grave e muito grave; as coimas são as de cada artigo;
+  - álcool (procedimento): o documento diz «constituição de arguido — art.º 58.º do CP»; é o **Código de Processo Penal** (art.º 58.º e 61.º).
 
 ---
+
+## 10-A. Outras regras acrescentadas na v346 (12-12-2026)
+
+- **Álcool — relatório médico** [Lei, art.º 81.º n.º 2, n.º 3 e n.º 6 b); art.º 146.º j)]: quando não foi possível o teste no ar expirado nem a análise ao sangue, e o relatório médico o considera influenciado pelo álcool: coima de **€500 a €2500**, **muito grave**. Se houver análise ao sangue, vale a taxa (0,5–0,8 grave; 0,8–1,2 muito grave; 1,2 ou mais crime). Exame médico: Anexo III [Orientação, documento do álcool].
+- **Crimes (álcool ≥ 1,2 g/l, recusa, sem carta)** [Orientação, documento do álcool]: auto de notícia por crime; **auto de detenção**; constituição de arguido e leitura dos direitos e deveres (CPP, art.º 58.º e 61.º); fora do horário do tribunal: TIR, libertação e notificação para comparecer no dia designado.
+- **Carta caducada** [Lei, art.º 159.º n.º 1 b) e n.º 2; art.º 130.º n.º 5]: além da coima (€120–600, art.º 130.º n.º 7), a carta é **apreendida preventivamente**. Não se passa guia (a guia do n.º 2 é só para as alíneas a) e c)): quem tem a carta caducada considera-se não habilitado.
+- **Reinspeção fora do prazo** [Lei, DL 144/2012 art.º 7.º n.º 1 e 14.º n.º 2 a); CE art.º 162.º n.º 1 h); documento das inspeções]: coima de €250 a €1250 (titular), **apreensão do veículo** e do DIV, guia para o percurso até ao destino, às reparações e à inspeção (art.º 161.º n.º 4). No auto: «… sem ter sido submetido a inspeção para confirmar a correção de anomalias verificadas em anterior inspeção, em que reprovou, no prazo que lhe foi fixado».
+- **Crianças** [Lei, art.º 55.º n.º 6 e art.º 136.º n.º 2; Resumo LSR]: €120–600 **por cada criança**, um auto por cada uma [dono]. Sem sistema de retenção (n.º 1): grave (art.º 145.º n.º 1 p). No banco da frente sem exceção (n.º 2) e com menos de 3 anos em automóvel sem cintos (n.º 3): **leve** (não estão no 145.º nem no 146.º; o Resumo LSR também as dá como leves).
+- **Seguro** [Orientação, documento do seguro]: também é «sem seguro» o seguro do dono anterior depois do dia da venda (DL 291/2007, art.º 21.º); veículo de garagista que não é dele: não há apreensão do veículo. Cópia do certificado: pode ser aceite (confirmar na ASF).
 
 ## 11. Triagem da calculadora — ordem das perguntas (proposta, 12-12-2026)
 
