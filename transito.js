@@ -93,6 +93,7 @@
     { v: 'alcool', ic: '🍺', t: 'Álcool' },
     { v: 'estupefacientes', ic: '💊', t: 'Estupefacientes (drogas)' },
     { v: 'telemovel', ic: '📱', t: 'Telemóvel ou auscultadores' },
+    { v: 'sinais', ic: '🛑', t: 'Sinais, semáforos e agente (RST)' },
     { v: 'detetor', ic: '📡', t: 'Detetor de radar' },
     { v: 'cinto', ic: '🪢', t: 'Cinto e crianças' },
     { v: 'capacete', ic: '⛑️', t: 'Capacete' },
@@ -102,6 +103,31 @@
     { v: 'documentos', ic: '🪪', t: 'Documentos em falta' },
     { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' }
   ];
+  // Sinais (RST). vi: infringido; pu: pune; g: gravidade fora de autoestrada; ae: muda em autoestrada ('mg') ou também com mais de uma via em cada sentido ('mg2')
+  const SINAIS = [
+    { v: 'B2', t: 'STOP (sinal B2): não parou', vi: 'Art.º 21.º do RST (sinal B2)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º n)' },
+    { v: 'B1', t: 'Cedência de passagem (sinal B1): não cedeu a passagem', vi: 'Art.º 21.º do RST (sinal B1)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'B5', t: 'Estreitamento (sinal B5): não cedeu a passagem a quem vinha em sentido contrário', vi: 'Art.º 21.º do RST (sinal B5)', pu: 'Art.º 23.º b) do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
+      nota: 'Trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a). Os documentos do dono dão o C1 como leve (grave só em autoestrada).' + CONF },
+    { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'C11', t: 'Proibido virar à direita ou à esquerda (sinal C11a ou C11b)', vi: 'Art.º 24.º do RST (sinal C11a ou C11b)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+      nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
+    { v: 'C12', t: 'Proibida a inversão do sentido de marcha (sinal C12)', vi: 'Art.º 24.º do RST (sinal C12)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'C14', t: 'Proibição de ultrapassar (sinal C14a)', vi: 'Art.º 24.º do RST (sinal C14a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+      nota: 'Não proíbe ultrapassar velocípedes, ciclomotores de duas rodas e motociclos de duas rodas sem carro lateral.' },
+    { v: 'M1s', t: 'Linha contínua a separar os sentidos (M1): passou por cima ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º o)',
+      nota: 'Também a linha mista com o mesmo significado (M3) e as duas linhas contínuas (art.º 60.º n.º 2). Se só pisou a linha, os documentos do dono dão leve; o art.º 146.º o) fala de «transposição ou circulação em desrespeito».' + CONF },
+    { v: 'M1v', t: 'Linha contínua entre vias do mesmo sentido (M1): pisou ou passou', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'S1v', t: 'Semáforo: passou com luz vermelha', vi: 'Art.º 69.º n.º 1 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
+      nota: 'Seta vermelha (sinal S2): art.º 69.º n.º 2 a), mesma coima.' },
+    { v: 'S1a', t: 'Semáforo: entrou com luz amarela, podendo parar em segurança', vi: 'Art.º 69.º n.º 1 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'AGp', t: 'Agente a regular o trânsito: não parou ao sinal de paragem', vi: 'Art.º 103.º a), b) ou c) do RST', pu: 'Art.º 4.º n.º 3 do Código da Estrada (por remissão do art.º 104.º do RST)', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)',
+      nota: 'O art.º 104.º do RST manda aplicar o n.º 2 do art.º 4.º (€120 a €600); o n.º 3 do art.º 4.º e os documentos do dono dão €500 a €2500 para o sinal de paragem, e o art.º 146.º l) dá muito grave.' + CONF },
+    { v: 'AGa', t: 'Agente a regular o trânsito: desrespeitou o gesto para avançar', vi: 'Art.º 4.º n.º 1 do Código da Estrada (art.º 103.º d), e) ou f) do RST)', pu: 'Art.º 4.º n.º 2 do Código da Estrada', min: 120, max: 600, g: 'leve' },
+    { v: 'AGf', t: 'Fiscalização: não parou ao sinal de paragem do agente', vi: 'Art.º 4.º n.º 1 do Código da Estrada', pu: 'Art.º 4.º n.º 3 do Código da Estrada', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)' }
+  ];
+
   // Situações da habilitação em que não há carta válida para apreender (a carta não se pede na lista de documentos)
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
@@ -291,6 +317,18 @@
         { v: 'auscultadores', t: 'Com auscultadores' },
         { v: 'auricular', t: 'Com um só auricular, ou em alta voz, sem manusear de forma continuada' },
         { v: 'ensino', t: 'Aparelho usado no ensino da condução ou no exame' }] });
+    }
+
+    // --- Sinais (RST) ---
+    if (tem(R, 'sinais')) {
+      const g = NOME_INF.sinais;
+      add({ id: 'snl', grupo: g, multi: true, p: 'Que sinal desrespeitou? Marque todos.', ops: SINAIS.map(s => ({ v: s.v, t: s.t })),
+        ajuda: 'No auto vai o artigo do RST (Decreto Regulamentar 22-A/98) quando a regra é do RST (indicação do dono). A gravidade vem dos art.os 145.º e 146.º do Código da Estrada. O sinal de velocidade (C13) trata-se na infração «Velocidade».' });
+      const S = Array.isArray(R.snl) ? SINAIS.filter(s => R.snl.includes(s.v)) : [];
+      if (S.some(s => s.ae)) add({ id: 'sae', grupo: g, p: 'Onde foi?', ops: [
+        { v: 'ae', t: 'Em autoestrada ou via equiparada' },
+        ...(S.some(s => s.ae === 'mg2') ? [{ v: 'vias2', t: 'Noutra via com mais de uma via de trânsito em cada sentido' }] : []),
+        { v: 'outra', t: 'Noutra via' }], ajuda: 'Em autoestrada (e, no sentido proibido, também em vias com mais de uma via em cada sentido) passa a muito grave (art.º 146.º g) e h).' });
     }
 
     // --- Detetor de radar ---
@@ -532,6 +570,7 @@
     // --- infrações escolhidas ---
     if (tem(r, 'velocidade')) anVelocidade(r, add);
     if (tem(r, 'estupefacientes')) anEstupefacientes(r, add, A);
+    if (tem(r, 'sinais')) anSinais(r, add);
     if (tem(r, 'detetor')) anDetetor(r, add);
     if (tem(r, 'capacete')) anCapacete(r, add);
     if (tem(r, 'cintos_inst')) anCintosInst(r, add, A);
@@ -684,6 +723,17 @@
       punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º m)', resp: 'condutor', pontosMais: true, passos, info: [IMP48],
       notas: ['Considerado sob influência em relatório médico ou pericial (art.º 81.º n.º 5).', 'Se o relatório disser que não estava em condições de conduzir com segurança, é crime (Código Penal, art.º 292.º n.º 2).',
         'Os documentos do dono indicam o art.º 146.º j); no texto atual a alínea das substâncias psicotrópicas é a m) (a j) é a do álcool).' + CONF] });
+  }
+
+  // Sinais, semáforos e agentes (RST e art.º 4.º do Código da Estrada)
+  function anSinais(r, add) {
+    const S = Array.isArray(r.snl) ? SINAIS.filter(s => r.snl.includes(s.v)) : [];
+    S.forEach(s => {
+      let grav = s.g, gravTxt = s.gt;
+      if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) { grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)'; }
+      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false,
+        notas: s.nota ? [s.nota] : [] });
+    });
   }
 
   // Detetor de radar (art.º 84.º n.º 3 e n.º 5)
@@ -1103,7 +1153,7 @@
   }
 
   // Escreve «do Código da Estrada» a seguir ao artigo, quando o artigo é do Código (os do DL 2/98 e do Código Penal ficam como estão)
-  const doCE = (s) => !s || /Código|DL |Lei |RHLC/.test(s) || !/^Art\.º/.test(s) ? s : s.replace(/^(Art\.º [^(]*?)(\s*\(|$)/, '$1 do Código da Estrada$2');
+  const doCE = (s) => !s || /Código|DL |Lei |RHLC|RST/.test(s) || !/^Art\.º/.test(s) ? s : s.replace(/^(Art\.º [^(]*?)(\s*\(|$)/, '$1 do Código da Estrada$2');
   function linha(a, b) { return b ? `<tr><td>${a}</td><td>${b}</td></tr>` : ''; }
   const GRAV = { leve: 'Leve', grave: 'Grave', mg: 'Muito grave' };
   const RESP = { condutor: 'O condutor (art.º 135.º n.º 3 a)', titular: 'O titular do documento do veículo (art.º 135.º n.º 3 b)', passageiro: 'O próprio passageiro (art.º 135.º n.º 1)' };

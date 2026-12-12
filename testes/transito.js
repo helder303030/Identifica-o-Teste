@@ -258,6 +258,17 @@ const CASOS = [
     x => x.it[0].tipo === 'nada' && !x.perg.includes('kquem')],
   ['veículo sem cintos instalados → €250, responde o titular, veículo apreendido até inspeção extraordinária', { ...L, infs: ['cintos_inst'], paga: 'deposita', antigas: ['nenhuma'], apfis_div: 'fisico' },
     x => co(x)[0].min === 250 && co(x)[0].resp === 'titular' && tem(x.F, /^Auto de apreensão do veículo.*114\.º n\.º 6/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
+  // --- v351: sinais (RST) ---
+  ['STOP → art.º 21.º e 23.º a) do RST, €120, muito grave (146.º n), −4 pontos; no auto «do RST»', { ...L, infs: ['sinais'], snl: ['B2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && co(x)[0].grav === 'mg' && /146\.º n\)/.test(co(x)[0].gravTxt) && /−4/.test(co(x)[0].pontos) && tem(x.F, /infringido: Art\.º 21\.º do RST \(sinal B2\); pune: Art\.º 23\.º a\) do RST;/) && !tem(x.F, /RST do Código/) && !x.perg.includes('sae')],
+  ['cedência de passagem B1 fora de autoestrada → grave; em autoestrada → muito grave (146.º h)', { ...L, infs: ['sinais'], snl: ['B1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt)],
+  ['sentido proibido em via com 2 vias por sentido → muito grave (146.º g)', { ...L, infs: ['sinais'], snl: ['C1'], sae: 'vias2', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && co(x)[0].min === 60],
+  ['luz vermelha + linha contínua → dois autos, depósito €240, ambos muito graves', { ...L, infs: ['sinais'], snl: ['S1v', 'M1s'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && x.dep === 240 && co(x).every(i => i.grav === 'mg') && co(x).some(i => i.punido === 'Art.º 76.º a) i) do RST')],
+  ['luz amarela → leve €60; não parar ao agente na fiscalização → art.º 4.º n.º 3, €500', { ...L, infs: ['sinais'], snl: ['S1a', 'AGf'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && co(x)[1].min === 500 && /4\.º n\.º 3/.test(co(x)[1].punido)],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)]
 ];
@@ -367,7 +378,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 12, 'ao voltar ao separador não aparecem as 12 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 13, 'ao voltar ao separador não aparecem as 13 infrações');
 
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();
