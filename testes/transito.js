@@ -171,10 +171,10 @@ const CASOS = [
   ['apreensão de veículo por cumprir → auto de apreensão do veículo (174.º n.º 6), DIV até ao destino', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'], paga: 'deposita', antigas: ['veiculo'], apfis_div: 'fisico' },
     x => tem(x.F, /^Auto de apreensão do veículo.*174\.º n\.º 6/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
   ['carta na aplicação → aviso para entregar (garantia de cumprimento); auto de apreensão e guia só na entrega', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'app' },
-    x => !tem(x.F, /apreensão da carta|^Guia/) && !tem(x.F, /^Na entrega/) && tem(x.depois, /^Se entregar a carta sem ter prestado o depósito nem pago: auto de apreensão e guia de substituição de 6 meses/) && !/A carta fica apreendida/.test(x.info) && /o documento fica apreendido e recebe uma guia/.test(x.info)
+    x => !tem(x.F, /apreensão da carta|^Guia/) && !tem(x.F, /^Na entrega/) && tem(x.depois, /^Se vier entregar a carta sem ter prestado o depósito nem pago: nessa altura, auto de apreensão e guia de substituição de 6 meses/) && !/A carta fica apreendida/.test(x.info) && /o documento fica apreendido e recebe uma guia/.test(x.info)
       && tem(x.F, /^Aviso de apresentação.*Para garantia de cumprimento.*85\.º n\.º 6 b\) e n\.º 8/) && x.AV.some(a => a.tipo === 'apre')],
   ['tem carta mas não a traz e não presta o depósito → auto do art.º 85.º + aviso para apreensão; guia só na entrega', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
-    x => !x.perg.includes('apfis_carta') && co(x).length === 1 && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.depois, /^Se entregar a carta.*173\.º n\.º 5/) && !tem(x.F, /^Na entrega/) && tem(x.F, /^Aviso de apresentação.*carta de condução/i) && /entregar a carta de condução/.test(x.info)],
+    x => !x.perg.includes('apfis_carta') && co(x).length === 1 && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.depois, /^Se vier entregar a carta.*173\.º n\.º 5/) && !tem(x.F, /^Na entrega/) && tem(x.F, /^Aviso de apresentação.*carta de condução/i) && /entregar a carta de condução/.test(x.info)],
   ['traz guia de 6 meses válida e não presta o depósito → apreende-se a guia e passa-se nova de 6 meses, com referência a todos os autos', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'guia6' },
     x => tem(x.F, /^Auto de apreensão da guia de substituição de 6 meses.*fica junto deles/) && tem(x.F, /^Nova guia de substituição da carta: 6 meses, com referência a todos os autos/)],
   ['traz guia de 6 meses e tem coimas antigas por pagar → apreende-se a guia e passa-se a de 15 dias', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['coimas'], antquem: 'condutor', antpaga: 'nao', apfis_carta: 'guia6' },
@@ -186,7 +186,7 @@ const CASOS = [
   ['veículo apreendido + telemóvel (o condutor é o dono) e não presta o depósito → carta com guia de 6 meses; DIV só até ao destino', { ...L, infs: ['seguro', 'telemovel'], sseg: 'nao_existe', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
     x => x.dep === 750 && tem(x.F, /^Guia de substituição da carta: 6 meses/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/) && !tem(x.F, /^Guia de substituição do DIV: 6 meses/)],
   ['DIV na aplicação e não presta o depósito (o condutor é o dono) → aviso para entregar o DIV; carta apreendida já', { ...L, infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'app' },
-    x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.depois, /^Se entregar o DIV.*guia de substituição de 6 meses/) && !tem(x.F, /^Na entrega|apreensão do documento do veículo/) && tem(x.F, /^Aviso de apresentação.*documento do veículo/i)],
+    x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.depois, /^Se vier entregar o DIV.*guia de substituição de 6 meses/) && !tem(x.F, /^Na entrega|apreensão do documento do veículo/) && tem(x.F, /^Aviso de apresentação.*documento do veículo/i)],
   ['não entrega em 5 dias a carta que não trazia → auto de falta de documento €60', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Aviso de apresentação.*auto de falta de documento, €60 a €300/) && !tem(x.F, /a confirmar/)],
   ['inibição por cumprir e traz guia de 6 meses → apreende-se a guia, sem passar outra', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['inibicao'], apfis_carta: 'guia6' },
@@ -263,12 +263,14 @@ const CASOS = [
     x => co(x)[0].min === 120 && co(x)[0].grav === 'mg' && /146\.º n\)/.test(co(x)[0].gravTxt) && /−4/.test(co(x)[0].pontos) && tem(x.F, /infringido: Art\.º 21\.º do RST \(sinal B2\); pune: Art\.º 23\.º a\) do RST;/) && !tem(x.F, /RST do Código/) && !x.perg.includes('sae')],
   ['cedência de passagem B1 fora de autoestrada → grave; em autoestrada → muito grave (146.º h)', { ...L, infs: ['sinais'], snl: ['B1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt)],
-  ['sentido proibido em via com 2 vias por sentido → muito grave (146.º g)', { ...L, infs: ['sinais'], snl: ['C1'], sae: 'vias2', paga: 'deposita', antigas: ['nenhuma'] },
+  ['sentido proibido em via com 2 vias por sentido → muito grave (146.º g)', { ...L, infs: ['sinais'], snl: ['C1'], sc1exc: 'nao', sae: 'vias2', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && co(x)[0].min === 60],
   ['luz vermelha + linha contínua → dois autos, depósito €240, ambos muito graves', { ...L, infs: ['sinais'], snl: ['S1v', 'M1t'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).length === 2 && x.dep === 240 && co(x).every(i => i.grav === 'mg') && co(x).some(i => i.punido === 'Art.º 76.º a) i) do RST')],
   ['só pisar a linha mista (M3) → leve, €120, código 1.89.060.01.09; proibido virar à esquerda → grave, código 2.89.024.01.38', { ...L, infs: ['sinais'], snl: ['C11b', 'M3p'], sae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).find(i => /M3/.test(i.violado)).grav === 'leve' && co(x).find(i => /C11b/.test(i.violado)).grav === 'grave' && tem(x.F, /código 1\.89\.060\.01\.09/) && tem(x.F, /código 2\.89\.024\.01\.38/)],
+  ['sentido proibido com painel «exceto…» → leve, código 1.89.024.01.02, sem perguntar a via', { ...L, infs: ['sinais'], snl: ['C1'], sc1exc: 'sim', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.89.024.01.02' && !x.perg.includes('sae')],
   ['luz amarela → leve €60; não parar ao agente na fiscalização → art.º 4.º n.º 3, €500', { ...L, infs: ['sinais'], snl: ['S1a', 'AGf'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && co(x)[1].min === 500 && /4\.º n\.º 3/.test(co(x)[1].punido)],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
@@ -381,6 +383,25 @@ const CASOS = [
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
     ok(await p.locator('#trRaiz .tr-op').count() === 13, 'ao voltar ao separador não aparecem as 13 infrações');
+
+    // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
+    const cat = await p.evaluate(() => trCatalogo());
+    ok(cat.length >= 80 && cat.every(e => e.tipo === 'crime' || (e.min > 0 && e.grav)), 'o catálogo da consulta tem entradas sem coima ou gravidade (' + cat.length + ')');
+    ok(cat.some(e => e.cod === '2.89.024.01.38'), 'o catálogo não mostra o código do C11b');
+    const pr = await p.evaluate(() => [trProcurar('stop'), trProcurar('mota capacete'), trProcurar('drogas'), trProcurar('sem seguro trator')]);
+    ok(pr[0].C.some(s => /STOP/.test(s)) && pr[1].C.some(s => /capacete/i.test(s)) && pr[2].C.some(s => /Estupefacientes/.test(s)) && pr[3].C.length === 1, 'a pesquisa da consulta não encontra o que devia');
+    ok(await p.evaluate(() => trDuvidas().every(d => !d.ok) && trProcurar('').D.length === 0), 'há dúvidas rápidas visíveis sem a confirmação do dono');
+    await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);
+    await p.click('#trRaiz button:has-text("Consultar infrações")'); await p.waitForTimeout(60);
+    await p.fill('#trPesq', 'stop'); await p.waitForTimeout(60);
+    await p.click('#trRes .tr-op:has-text("STOP")'); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/Art\.º 21\.º do RST/.test(txt) && /Muito grave/.test(txt) && /Calcular o procedimento/.test(txt), 'o detalhe da consulta não mostra o STOP');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_consulta.png`), fullPage: true });
+    await p.evaluate(() => navRecuar()); await p.waitForTimeout(60);
+    ok(await p.locator('#trPesq').count() === 1 && await p.locator('#trPesq').inputValue() === 'stop', 'o voltar do telemóvel não voltou à lista da consulta');
+    await p.click('#trRes .tr-op:has-text("STOP")'); await p.click('#trRaiz button:has-text("Calcular o procedimento")'); await p.waitForTimeout(60);
+    ok(await p.evaluate(() => trEstado().passo === 'veic' && trEstado().R.infs.includes('sinais')), '«Calcular o procedimento» não começou a calculadora com a infração');
 
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();

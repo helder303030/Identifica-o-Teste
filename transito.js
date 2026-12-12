@@ -64,6 +64,10 @@
   #panelTransito .tr-sec ul, #panelTransito .tr-sec ol { margin: 0; padding-left: 20px; }
   #panelTransito .tr-sec li { margin: 4px 0; font-size: .88rem; line-height: 1.45; color: #1e293b; }
   #panelTransito .tr-fazer { border: 2px solid #1d4ed8; background: #eff6ff; }
+  #panelTransito .tr-notas { border: 2px dashed #a16207; background: #fefce8; }
+  #panelTransito .tr-notas h4 { color: #713f12; }
+  #panelTransito .tr-notas-aviso { font-size: .82rem; color: #713f12; margin-bottom: 6px; line-height: 1.4; }
+  #panelTransito .tr-notas li small { display: block; color: #57534e; font-size: .8rem; margin-top: 2px; line-height: 1.4; }
   #panelTransito .tr-fazer h4 { color: #1e3a8a; font-size: 1.04rem; }
   #panelTransito .tr-fazer li { font-size: .92rem; margin: 8px 0; }
   #panelTransito .tr-fazer li small { display: block; color: #475569; font-size: .8rem; margin-top: 2px; line-height: 1.4; }
@@ -84,6 +88,8 @@
   #panelTransito .tr-tag.conf { background: #fef3c7; color: #92400e; }
   #panelTransito .tr-resp li { font-size: .82rem; color: #475569; }
   #panelTransito .tr-info-inf { margin: 6px 0 4px; font-size: .9rem; color: #0f172a; }
+  #panelTransito .tr-pesq { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 4px; font: inherit; font-size: 1.05rem; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 12px; }
+  #panelTransito .tr-gcat { font-size: .82rem; font-weight: 800; color: #1e3a8a; margin: 14px 0 6px; }
   #panelTransito .tr-lista-inf { font-size: .84rem; color: #475569; margin: 8px 0 0; line-height: 1.5; }
   `;
 
@@ -109,7 +115,7 @@
     { v: 'B1', t: 'Cedência de passagem (sinal B1): não cedeu a passagem', vi: 'Art.º 21.º do RST (sinal B1)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
     { v: 'B5', t: 'Estreitamento (sinal B5): não cedeu a passagem a quem vinha em sentido contrário', vi: 'Art.º 21.º do RST (sinal B5)', pu: 'Art.º 23.º b) do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
     { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
-      nota: 'Trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a). Os documentos do dono dão o C1 como leve (grave só em autoestrada).' + CONF },
+      nota: 'Trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a): grave.' + DONO + ' Com painel adicional «exceto…» é leve.' },
     { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve' },
     { v: 'C11a', t: 'Proibido virar à direita (sinal C11a)', vi: 'Art.º 24.º do RST (sinal C11a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
@@ -329,7 +335,9 @@
       add({ id: 'snl', grupo: g, multi: true, p: 'Que sinal desrespeitou? Marque todos.', ops: SINAIS.map(s => ({ v: s.v, t: s.t })),
         ajuda: 'No auto vai o artigo do RST (Decreto Regulamentar 22-A/98) quando a regra é do RST (indicação do dono). A gravidade vem dos art.os 145.º e 146.º do Código da Estrada. O sinal de velocidade (C13) trata-se na infração «Velocidade».' });
       const S = Array.isArray(R.snl) ? SINAIS.filter(s => R.snl.includes(s.v)) : [];
-      if (S.some(s => s.ae)) add({ id: 'sae', grupo: g, p: 'Onde foi?', ops: [
+      if (S.some(s => s.v === 'C1')) add({ id: 'sc1exc', grupo: g, p: 'O sinal de sentido proibido (C1) tinha um painel adicional «exceto…»?', ops: [
+        { v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim (ex.: «exceto transportes públicos», «exceto moradores»)', d: 'Quem não está na exceção: leve.' }] });
+      if (S.some(s => s.ae && !(s.v === 'C1' && R.sc1exc === 'sim'))) add({ id: 'sae', grupo: g, p: 'Onde foi?', ops: [
         { v: 'ae', t: 'Em autoestrada ou via equiparada' },
         ...(S.some(s => s.ae === 'mg2') ? [{ v: 'vias2', t: 'Noutra via com mais de uma via de trânsito em cada sentido' }] : []),
         { v: 'outra', t: 'Noutra via' }], ajuda: 'Em autoestrada (e, no sentido proibido, também em vias com mais de uma via em cada sentido) passa a muito grave (art.º 146.º g) e h).' });
@@ -733,6 +741,7 @@
   function anSinais(r, add) {
     const S = Array.isArray(r.snl) ? SINAIS.filter(s => r.snl.includes(s.v)) : [];
     S.forEach(s => {
+      if (s.v === 'C1' && r.sc1exc === 'sim') s = Object.assign({}, s, { t: 'Sentido proibido com painel adicional «exceto…» (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1 com painel adicional)', g: 'leve', gt: null, ae: null, cod: '1.89.024.01.02', nota: 'Com painel adicional de exceção, para quem não está na exceção: leve.' + DONO });
       let grav = s.g, gravTxt = s.gt;
       if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) { grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)'; }
       add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod: s.cod,
@@ -982,7 +991,7 @@
       const cond = porPagar(m) ? (m.includes('173') ? 'prestar o depósito ou pagar' : 'pagar as coimas antigas') : '';
       aviso.push({ doc: doc === 'carta' ? 'carta de condução' : 'documento do veículo (DIV) e título de registo', motivo: 'entregar o documento físico, para ser apreendido' + (cond ? `, a não ser que entretanto vá ${cond}` : ''), tipo: 'apre', app: pres === 'app', garantia: porPagar(m) });
       // No local não se apreende nem se passa guia: só o aviso (indicação do dono). O resto fica numa nota, para quando entregar.
-      depois.push({ t: `Se entregar ${doc === 'carta' ? 'a carta' : 'o DIV'}${cond ? ` sem ${m.includes('173') ? 'ter prestado o depósito nem pago' : 'ter pago as coimas antigas'}` : ''}: auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'}${guia ? ` e guia de substituição de ${guia === '15d' ? '15 dias seguidos' : '6 meses'}` : ''}`,
+      depois.push({ t: `Se vier entregar ${doc === 'carta' ? 'a carta' : 'o DIV'}${cond ? ` sem ${m.includes('173') ? 'ter prestado o depósito nem pago' : 'ter pago as coimas antigas'}` : ''}: nessa altura, auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'}${guia ? ` e guia de substituição de ${guia === '15d' ? '15 dias seguidos' : '6 meses'}` : ''}`,
         d: `${motivo}. ${pres === 'app' ? 'No local está só na aplicação (id.gov): não se apreende o telemóvel nem se passa guia; fica o aviso para entregar o documento físico (art.º 85.º n.º 6 b).' : (doc === 'carta' ? 'No local não a traz: fica o aviso para a entregar.' : 'No local não o traz: fica o aviso para o entregar.') + DONO}`
           + (cond ? ` Se entretanto ${m.includes('173') ? 'prestar o depósito ou pagar' : 'pagar as coimas antigas'}, não se apreende (art.º 173.º n.º 5).` : '') + (guia ? '' : ' ' + semGuia) });
       AP.push({ doc, guia, pres, depois: true });
@@ -1057,7 +1066,7 @@
         const sobre = porPagar(m) ? ' Não se passa guia de substituição de 6 meses nem de 15 dias: a apreensão do veículo é a mais grave e sobrepõe-se.' + DONO : '';
         if (pDiv === 'app') {
           aviso.push({ doc: 'documento do veículo (DIV) e título de registo', motivo: 'entregar o documento físico, para ser apreendido com o veículo', tipo: 'apre', app: true });
-          depois.push({ t: 'Se entregar o DIV: auto de apreensão do DIV e do título de registo', d: porque + '. No local está só na aplicação (id.gov): não se apreende; fica o aviso para entregar o documento físico (art.º 85.º n.º 6 b).' + sobre });
+          depois.push({ t: 'Se vier entregar o DIV: nessa altura, auto de apreensão do DIV e do título de registo', d: porque + '. No local está só na aplicação (id.gov): não se apreende; fica o aviso para entregar o documento físico (art.º 85.º n.º 6 b).' + sobre });
           AP.push({ doc: 'div', guia: null, pres: pDiv, depois: true });
         } else if (pDiv === 'ausente') {
           extra.push('O condutor não traz o documento do veículo: escrever no auto de apreensão do veículo que o DIV não foi apreendido por não estar presente.' + ORI);
@@ -1077,10 +1086,19 @@
 
     // 5) Aviso de apresentação (um só, com todos os documentos)
     if (aviso.length) {
-      const L = [];
-      aviso.forEach(a => { const j = L.find(x => x.doc === a.doc); if (j) { if (!j.motivos.includes(a.motivo)) j.motivos.push(a.motivo); } else L.push({ doc: a.doc, motivos: [a.motivo] }); });
+      // Um só aviso para todos os documentos (indicação do dono): cada documento aparece uma vez; os motivos vêm agrupados
+      const chave = (d) => /^documento do veículo/.test(d) ? 'div' : d;
+      const docsA = [], porMotivo = [];
+      aviso.forEach(a => {
+        const j = docsA.find(x => x.k === chave(a.doc));
+        if (!j) docsA.push({ k: chave(a.doc), nome: a.doc }); else if (a.doc.length > j.nome.length) j.nome = a.doc;
+        const m = porMotivo.find(x => x.motivo === a.motivo);
+        if (!m) porMotivo.push({ motivo: a.motivo, ks: [chave(a.doc)] }); else if (!m.ks.includes(chave(a.doc))) m.ks.push(chave(a.doc));
+      });
+      const nomeK = (k) => docsA.find(x => x.k === k).nome;
       const verif = aviso.some(a => a.tipo === 'verif'), apre = aviso.filter(a => a.tipo === 'apre');
-      F.push({ t: 'Aviso de apresentação de documentos: 5 dias', d: maiuscula(L.map(x => `${x.doc} (${x.motivos.join('; ')})`).join('; ')) + '.'
+      F.push({ t: 'Aviso de apresentação de documentos: 5 dias (um só aviso)', d: (docsA.length > 1 ? `Um só aviso, com todos os documentos: ${juntar(docsA.map(x => x.nome))}. ` : `Documento: ${docsA[0].nome}. `)
+        + porMotivo.map(m => docsA.length > 1 && porMotivo.length > 1 ? `Para ${m.motivo}: ${juntar(m.ks.map(nomeK))}.` : `Para ${m.motivo}.`).join(' ')
         + (verif ? ' Para verificar: apresentar os documentos físicos à autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação (art.º 85.º n.º 5). Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 8).' : '')
         + (apre.length ? ' Para apreensão: entregar os documentos físicos à autoridade indicada no aviso.' : '')
         + (apre.some(a => a.garantia) ? ' Escrever no aviso: «Para garantia de cumprimento do auto n.º …».' : '')
@@ -1127,6 +1145,7 @@
       <div class="admin-sub">Calculadora de procedimentos: responde às perguntas e vê o que preencher (autos, apreensões, guias, avisos), os artigos, as coimas e o que dizer ao infrator.</div>
       <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações ainda estão <b>a confirmar</b>.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
+      <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e dúvidas</button>
       <div class="tr-lista-inf"><b>Nesta fase</b> (pode juntar várias na mesma ocorrência): ${INFRACOES.map(i => i.ic + ' ' + esc(i.t)).join(' · ')}.</div>`;
   }
 
@@ -1216,7 +1235,6 @@
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
     h += `<div class="tr-sec"><h4>🧭 Passos e avisos</h4><ol>${S.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
-    if (P.depois.length) h += `<div class="tr-sec"><h4>🏢 Nota: se vier entregar o documento</h4><div style="font-size:.85rem;margin-bottom:4px;">Não é para fazer no local. Só se vier entregar o documento ao abrigo do aviso.</div><ol>${P.depois.map(f => `<li><b>${esc(f.t)}</b><small>${f.d}</small></li>`).join('')}</ol></div>`;
 
     // 4) Regime probatório
     const AV = [];
@@ -1227,7 +1245,10 @@
     // 5) Informar o infrator
     h += infoInfrator(P);
 
-    // 6) Respostas dadas
+    // 6) Notas: o que só se faz se vier entregar o documento (fora do «O que preencher», para não confundir)
+    if (P.depois.length) h += `<div class="tr-sec tr-notas"><h4>📝 Notas — não é para fazer no local</h4><div class="tr-notas-aviso">No local passa-se só o aviso de apresentação. O que está aqui é só para quando vier entregar o documento ao abrigo do aviso.</div><ul>${P.depois.map(f => `<li>${esc(f.t)}.<small>${f.d}</small></li>`).join('')}</ul></div>`;
+
+    // 7) Respostas dadas
     h += `<div class="tr-sec tr-resp"><h4>📝 As suas respostas</h4><ul>${resumoRespostas().map(s => `<li>${s}</li>`).join('')}</ul></div>`;
     h += `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Alterar a última resposta</button><button type="button" class="btn btn-primary" onclick="trRecomecar()">🔄 Novo cálculo</button></div>
       <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trCopiar()">📋 Copiar resumo</button></div>`;
@@ -1322,6 +1343,7 @@
   function desenhar() {
     const el = raiz(); if (!el) return;
     instalarCss();
+    if (consulta) { el.innerHTML = ecraConsulta(); return; }
     if (inicio) { el.innerHTML = ecraInicio(); return; }
     const p = passoAtual();
     if (p && p.multi && marcados.id !== p.id) marcados = { id: p.id, v: (Array.isArray(memoria[p.id]) ? memoria[p.id] : []).filter(v => p.ops.some(o => o.v === v)) };
@@ -1332,7 +1354,193 @@
   }
   function guardar(keys) { H.push(keys); marcados = { id: null, v: [] }; desenhar(); }
 
+
+  // ---------- 🔎 Consulta: todas as infrações da calculadora + «Dúvidas rápidas» ----------
+  // Cada infração da consulta é calculada pelo mesmo motor da calculadora (analisar), para nunca haver duas versões.
+  const BASE_C = { veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dono: 'sim', uso: 'nenhum', paga: 'deposita', antigas: ['nenhuma'] };
+  function entradasCatalogo() {
+    const E = [];
+    const ent = (grupo, t, r, extra) => E.push(Object.assign({ grupo, t, r: Object.assign({}, BASE_C, r) }, extra || {}));
+    // Velocidade (escalões do art.º 27.º n.º 2)
+    const vel = (veic, vloc, lim, faixas, quem) => faixas.forEach(([exc, txt]) => ent('🏎️ Velocidade', `Velocidade: ${quem}, ${vloc === 'dentro' ? 'dentro da localidade' : 'fora das localidades'}, ${txt} acima do limite`,
+      { infs: ['velocidade'], veic, vloc, vlim: 'via', vcoex: 'nao', vlimite: lim, vreg: lim + exc, vmar: 'outra', vmarn: 0 }, { semNotas: true }));
+    vel('ligeiro_pass', 'dentro', 50, [[10, 'até 20 km/h'], [30, 'mais de 20 e até 40 km/h'], [50, 'mais de 40 e até 60 km/h'], [70, 'mais de 60 km/h']], 'ligeiro ou motociclo');
+    vel('ligeiro_pass', 'fora', 90, [[20, 'até 30 km/h'], [50, 'mais de 30 e até 60 km/h'], [70, 'mais de 60 e até 80 km/h'], [90, 'mais de 80 km/h']], 'ligeiro ou motociclo');
+    vel('pesado_merc', 'dentro', 50, [[5, 'até 10 km/h'], [15, 'mais de 10 e até 20 km/h'], [30, 'mais de 20 e até 40 km/h'], [50, 'mais de 40 km/h']], 'pesado e outros veículos');
+    vel('pesado_merc', 'fora', 80, [[10, 'até 20 km/h'], [30, 'mais de 20 e até 40 km/h'], [50, 'mais de 40 e até 60 km/h'], [70, 'mais de 60 km/h']], 'pesado e outros veículos');
+    // Álcool e estupefacientes
+    const alc = (t, prob, v) => ent('🍺 Álcool', t, { infs: ['alcool'], prob, ateste: 'fez', aunid: 'gl', avaln: v }, { semNotas: true });
+    alc('Álcool: 0,5 g/l a menos de 0,8 g/l (limites gerais)', 'nao', 0.6);
+    alc('Álcool: 0,8 g/l a menos de 1,2 g/l (limites gerais)', 'nao', 1.0);
+    alc('Álcool: 0,2 g/l a menos de 0,5 g/l (regime probatório, profissionais e pesados)', 'sim', 0.3);
+    alc('Álcool: 0,5 g/l a menos de 1,2 g/l (regime probatório, profissionais e pesados)', 'sim', 0.7);
+    alc('Álcool: 1,2 g/l ou mais (crime)', 'nao', 1.3);
+    ent('🍺 Álcool', 'Álcool: recusa dos testes (crime de desobediência)', { infs: ['alcool'], ateste: 'recusou' });
+    ent('🍺 Álcool', 'Álcool: considerado influenciado em relatório médico', { infs: ['alcool'], ateste: 'naopode', acolh: 'med_sim' });
+    ent('💊 Estupefacientes', 'Estupefacientes: sob influência de substâncias psicotrópicas', { infs: ['estupefacientes'], erast: 'positivo', econf: 'positivo' });
+    ent('💊 Estupefacientes', 'Estupefacientes: sem condições de conduzir com segurança (crime)', { infs: ['estupefacientes'], erast: 'positivo', econf: 'sem_seguranca' });
+    ent('💊 Estupefacientes', 'Estupefacientes: recusa dos exames (crime de desobediência)', { infs: ['estupefacientes'], erast: 'recusou' });
+    // Telemóvel e aparelhos
+    ent('📱 Telemóvel e aparelhos', 'Telemóvel na mão ou manuseado durante a marcha', { infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao' });
+    ent('📱 Telemóvel e aparelhos', 'Condução com auscultadores', { infs: ['telemovel'], tmarcha: 'sim', tmodo: 'auscultadores' });
+    ent('📱 Telemóvel e aparelhos', 'Detetor ou perturbador de radar', { infs: ['detetor'], drem: 'sim' });
+    // Cinto, crianças e capacete
+    ent('🪢 Cinto, crianças e capacete', 'Condutor sem cinto de segurança', { infs: ['cinto'], cquem: ['condutor'] });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem cinto de segurança', { infs: ['cinto'], cquem: ['adulto'], cadn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro menor ou inimputável sem cinto', { infs: ['cinto'], cquem: ['menor'], cmenn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança sem sistema de retenção (cadeirinha)', { infs: ['cinto'], cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança no banco da frente (sem exceção)', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'nenhuma', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança com menos de 3 anos em automóvel sem cintos', { infs: ['cinto'], cquem: ['crianca'], cprob: 'menos3_semcintos', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Condutor sem capacete (motociclo, ciclomotor, triciclo, quadriciclo)', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['condutor'] });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['adulto'] });
+    ent('🪢 Cinto, crianças e capacete', 'Passageiro menor sem capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['menor'] });
+    ent('🪢 Cinto, crianças e capacete', 'Veículo sem os cintos de segurança instalados', { infs: ['cintos_inst'] });
+    // Seguro, inspeção e documentos
+    ent('🛡️ Seguro, inspeção e documentos', 'Sem seguro (automóvel ou motociclo)', { infs: ['seguro'], sseg: 'nao_existe' });
+    ent('🛡️ Seguro, inspeção e documentos', 'Sem seguro (outro veículo a motor, ex.: trator)', { infs: ['seguro'], veic: 'trator', sseg: 'nao_existe' });
+    ent('🛡️ Seguro, inspeção e documentos', 'Inspeção periódica fora do prazo', { infs: ['inspecao'], isit: 'fora_prazo' });
+    ent('🛡️ Seguro, inspeção e documentos', 'Reprovou na inspeção e não foi à reinspeção no prazo', { infs: ['inspecao'], isit: 'reinsp' });
+    ent('🛡️ Seguro, inspeção e documentos', 'Não foi à inspeção extraordinária (sem justificação)', { infs: ['inspecao'], isit: 'extra', iextra_just: 'nao' });
+    ent('🛡️ Seguro, inspeção e documentos', 'Falta de documentos (identificação, carta, seguro, NIF, DIV, ficha de inspeção)', { infs: ['documentos'], docs: ['id'], dsit_id: 'nao_traz' });
+    // Habilitação
+    const hab = (t, r) => ent('📜 Carta (habilitação legal)', t, Object.assign({ infs: ['habilitacao'] }, r));
+    hab('Sem carta de condução (crime)', { hab: 'sem' });
+    hab('Só com carta da categoria T, a conduzir outra categoria', { hab: 'outra_cat', habcat: 'T' });
+    hab('Só com carta AM ou A1, a conduzir outra categoria', { hab: 'outra_cat', habcat: 'AM_A1' });
+    hab('Carta B num motociclo, sem as condições da equivalência', { hab: 'outra_cat', habcat: 'B_moto', veic: 'motociclo' });
+    hab('Carta de outra categoria (não habilita este veículo)', { hab: 'outra_cat', habcat: 'outra' });
+    hab('Carta caducada', { hab: 'caducada' });
+    hab('Carta cassada', { hab: 'cassada' });
+    hab('A conduzir durante a inibição de conduzir (decisão da ANSR)', { hab: 'inibido', habinib: 'admin' });
+    hab('A conduzir durante a proibição de conduzir (sentença)', { hab: 'inibido', habinib: 'judicial' });
+    hab('Só com licença de aprendizagem, fora de aula ou exame', { hab: 'aprendizagem', habapr: 'sozinho' });
+    hab('Carta estrangeira: não residente há mais de 185 dias em Portugal', { hab: 'estrangeira', habest: 'outro', habest5: 'ok', habres: 'nr_mais185' });
+    hab('Carta estrangeira: residente que não trocou a carta em 90 dias', { hab: 'estrangeira', habest: 'outro', habest5: 'ok', habres: 'res_mais90' });
+    hab('Carta estrangeira sem a idade mínima exigida em Portugal', { hab: 'estrangeira', habest: 'ue', habest5: 'idade' });
+    hab('Carta estrangeira caducada, apreendida, suspensa ou cassada', { hab: 'estrangeira', habest: 'ue', habest5: 'invalida' });
+    // Sinais (RST)
+    SINAIS.forEach(s => {
+      ent('🛑 Sinais, semáforos e agente (RST)', s.t, { infs: ['sinais'], snl: [s.v], sae: 'outra', sc1exc: 'nao' });
+      if (s.ae) ent('🛑 Sinais, semáforos e agente (RST)', s.t + ' — em autoestrada ou via equiparada', { infs: ['sinais'], snl: [s.v], sae: 'ae', sc1exc: 'nao' });
+    });
+    ent('🛑 Sinais, semáforos e agente (RST)', 'Sentido proibido com painel adicional «exceto…» (sinal C1)', { infs: ['sinais'], snl: ['C1'], sc1exc: 'sim' });
+    return E;
+  }
+  let CAT = null;
+  function catalogo() {
+    if (CAT) return CAT;
+    CAT = entradasCatalogo().map((e, i) => {
+      const it = analisar(e.r).itens.find(x => x.tipo === 'co' || x.tipo === 'crime') || null;
+      const texto = [e.t, e.grupo, it && it.tit, it && it.violado, it && it.punido, it && it.cod].filter(Boolean).join(' ');
+      return Object.assign(e, { id: 'c' + i, it, busca: normal(texto) });
+    }).filter(e => e.it);
+    return CAT;
+  }
+  // «Dúvidas rápidas»: só aparecem as que o dono confirmou (ok: true)
+  const DUVIDAS = [
+    { q: 'Criança no banco da frente: pode?', chaves: 'crianca frente banco cadeirinha', ok: false,
+      r: 'Crianças com menos de 12 anos e menos de 135 cm vão no banco de trás (art.º 55.º n.º 2). Exceções: menos de 3 anos em cadeirinha virada para trás, com o airbag do passageiro desligado; 3 anos ou mais, se o automóvel não tiver banco de trás ou cintos atrás. Coima de €120 a €600 por cada criança (art.º 55.º n.º 6).' },
+    { q: 'Carta B dá para conduzir mota de 125?', chaves: 'carta b mota moto motociclo 125 a1 equivalencia', ok: false,
+      r: 'Só se o condutor tiver mais de 25 anos, ou se também tiver categoria AM ou licença de ciclomotor; e só motociclo até 125 cm³ e 11 kW (RHLC, art.º 3.º n.º 4). Sem isso: coima de €500 a €2500, muito grave (art.º 123.º n.º 3 c) e art.º 146.º p).' },
+    { q: 'Fotocópias de documentos valem?', chaves: 'fotocopia copia documento livrete dua cartao cidadao carta', ok: false,
+      r: 'Do documento de identificação e da carta, não: conta como não trazer (auto de €60 a €300, art.º 85.º n.º 7). Do título de registo ou do livrete (modelo antigo), vale a fotocópia autenticada (Circular OP 2282/2006). Do certificado de matrícula (DUA), não vale. Aluguer sem condutor: vale a cópia autenticada pela ARAC.' },
+    { q: 'Documentos na aplicação (id.gov) valem?', chaves: 'app aplicacao id gov digital telemovel documentos', ok: false,
+      r: 'Sim, se os dados forem verificados no local (art.º 85.º n.º 4 a). Se não for possível verificar por falha da aplicação ou do sistema, passa-se aviso para apresentar em 5 dias (art.º 85.º n.º 5). Sem bateria ou sem Internet conta como não trazer o documento (auto de €60 a €300).' },
+    { q: 'O infrator pode pagar a coima no local?', chaves: 'pagar pagamento local deposito dinheiro', ok: false,
+      r: 'Não. No local só presta o depósito do valor mínimo (art.º 173.º n.º 1). Pode ainda depositar nas 48 horas seguintes. Depois disso, pode pagar a coima pelo mínimo nos 15 dias úteis a contar da notificação (art.º 172.º n.º 2).' },
+    { q: 'E se não prestar o depósito?', chaves: 'deposito nao paga apreensao carta guia', ok: false,
+      r: 'Apreende-se a carta (infração do condutor) e/ou o documento do veículo (infração do dono), com guia de substituição de 6 meses, renovável até ao fim do processo (art.º 173.º n.º 4 e n.º 6). São devolvidos se depositar ou pagar.' },
+    { q: 'Tem coimas antigas por pagar: o que acontece?', chaves: 'coimas antigas divida sancoes pagar 174', ok: false,
+      r: 'Pode pagá-las no ato (art.º 174.º n.º 1). Se não pagar, apreende-se a carta e/ou o DIV, com guia de 15 dias seguidos, não renovável (art.º 174.º n.º 2 e n.º 3). Se não pagar nesse prazo, o veículo é apreendido (n.º 5).' },
+    { q: 'Telemóvel com um só auricular ou em alta voz é proibido?', chaves: 'telemovel auricular alta voz bluetooth mãos livres', ok: false,
+      r: 'Não, se não houver manuseamento continuado (art.º 84.º n.º 2 a). Com o telemóvel na mão, ou com auscultadores: €250 a €1250, grave, menos 3 pontos (art.º 84.º n.º 4, art.º 145.º n.º 1 n).' },
+    { q: 'O GPS é proibido?', chaves: 'gps navegador', ok: false,
+      r: 'Não é proibido usar GPS (OP 7284/09). É proibido o detetor de radar: €500 a €2500 e perda do aparelho (art.º 84.º n.º 3 e n.º 5).' },
+    { q: 'Quais são os limites de álcool?', chaves: 'alcool limite taxa bebado probatorio profissional', ok: false,
+      r: 'Limite geral: 0,5 g/l. Regime probatório, socorro, transporte de crianças, táxi, TVDE, pesados e mercadorias perigosas: 0,2 g/l (art.º 81.º n.º 2 e n.º 3). 1,2 g/l ou mais é crime (Código Penal, art.º 292.º). Ar expirado: mg/l × 2,3 = g/l (art.º 81.º n.º 4).' },
+    { q: 'O condutor pode pedir contraprova do álcool?', chaves: 'contraprova alcool sangue teste', ok: false,
+      r: 'Sim, de imediato: novo teste em aparelho aprovado ou análise ao sangue. A contraprova prevalece e, se der positivo, paga as despesas (art.º 153.º n.º 2 a 6).' },
+    { q: 'Quanto tempo fica sem poder conduzir?', chaves: 'impedimento conduzir horas alcool drogas 12 48', ok: false,
+      r: 'Álcool: 12 horas, a não ser que prove antes que já não está influenciado (art.º 154.º). Estupefacientes: 48 horas depois do rastreio positivo, a não ser que faça novo rastreio negativo (art.º 157.º n.º 3 b). Se conduzir, é crime de desobediência qualificada.' },
+    { q: 'Recusa fazer o teste do álcool ou das drogas?', chaves: 'recusa teste soprar alcool drogas desobediencia', ok: false,
+      r: 'É crime de desobediência (art.º 152.º n.º 3; Código Penal, art.º 348.º), com auto de detenção.' },
+    { q: 'Capacete é obrigatório na trotineta?', chaves: 'capacete trotineta bicicleta velocipede', ok: false,
+      r: 'Não: deixou de ser obrigatório nas trotinetas e velocípedes com motor (o antigo n.º 5 do art.º 82.º foi revogado). É obrigatório em ciclomotores, motociclos, triciclos e quadriciclos (art.º 82.º n.º 3), salvo com caixa rígida (n.º 4).' },
+    { q: 'Passageiro adulto sem cinto: quem paga?', chaves: 'passageiro cinto adulto quem paga', ok: false,
+      r: 'O próprio passageiro (art.º 135.º n.º 1): um auto por cada um, €120 a €600, leve. Pode pagar pelo mínimo; não se exige depósito nem há apreensão (Ofício DGV 8811/2005).' },
+    { q: 'Sem seguro: o que se faz?', chaves: 'seguro sem seguro asf apreensao veiculo', ok: false,
+      r: 'Confirmar no portal da ASF. Automóvel ou motociclo: €500 a €2500; outros veículos a motor: €250 a €1250 (art.º 150.º n.º 2). Grave (art.º 145.º n.º 2 a). Apreensão do veículo (art.º 162.º n.º 1 f).' },
+    { q: 'Inspeção fora do prazo?', chaves: 'inspecao ipo fora prazo ficha', ok: false,
+      r: '€250 a €1250, responde o dono (art.º 116.º n.º 1 d) e n.º 3). Se reprovou e não foi à reinspeção no prazo, o veículo é apreendido (art.º 162.º n.º 1 h).' },
+    { q: 'Carta estrangeira: pode conduzir?', chaves: 'carta estrangeira brasil ue internacional 185 dias', ok: false,
+      r: 'União Europeia: sim. OCDE ou CPLP: se cumprir as condições do art.º 125.º n.º 1 c). Outros países: só nos primeiros 185 dias, se não residir em Portugal. Quem fixa residência tem 90 dias para trocar a carta. Fora disto: €300 a €1500 (art.º 125.º n.º 8).' },
+    { q: 'Carta caducada?', chaves: 'carta caducada validade expirada', ok: false,
+      r: '€120 a €600 (art.º 130.º n.º 7) e apreensão preventiva da carta (art.º 159.º n.º 1 b), sem guia: a carta caducada não habilita a conduzir (art.º 130.º n.º 5).' },
+    { q: 'Sem carta de condução?', chaves: 'sem carta habilitacao crime', ok: false,
+      r: 'É crime (DL 2/98, art.º 3.º): motociclo ou automóvel, prisão até 2 anos ou multa até 240 dias. Também responde quem lhe facultou o veículo (art.º 135.º n.º 7 e).' },
+    { q: 'Que margem de erro se desconta na velocidade?', chaves: 'velocidade margem erro radar desconto', ok: false,
+      r: 'Até 100 km/h desconta-se o valor em km/h; acima de 100 km/h, a percentagem: 5 (radar fixo, perseguição, vídeo), 7 (radar em movimento) ou 10 (aeronave) (Portaria 352/2023). No auto: valor registado e valor apurado (art.º 170.º n.º 1 b).' },
+    { q: 'Pisar ou passar a linha contínua?', chaves: 'linha continua pisar passar traco risco', ok: false,
+      r: 'Linha contínua ou mista a separar os sentidos: só pisar é leve (€120 a €600, art.º 65.º a) do RST); passar para o outro lado é muito grave (art.º 146.º o).' },
+    { q: 'Luz amarela: pode passar?', chaves: 'semaforo amarelo amarela', ok: false,
+      r: 'Só se já estiver muito perto e não puder parar em segurança (art.º 69.º n.º 1 b) do RST). Senão: €60 a €300, leve (art.º 76.º b) do RST).' }
+  ];
+  const SINON = { mota: 'motociclo', moto: 'motociclo', motorizada: 'ciclomotor', carro: 'automovel', droga: 'estupefacientes', drogas: 'estupefacientes', psicotropicas: 'estupefacientes',
+    bebado: 'alcool', alcoolizado: 'alcool', copos: 'alcool', cadeirinha: 'retencao', cadeira: 'retencao', semaforo: 'luz', vermelho: 'vermelha', amarelo: 'amarela', traco: 'linha', risco: 'linha',
+    ipo: 'inspecao', livrete: 'documento', bi: 'identificacao', cc: 'identificacao', telefone: 'telemovel', auriculares: 'auscultadores', excesso: 'velocidade', stop: 'stop', policia: 'agente' };
+  function normal(s) { return String(s || '').replace(/<[^>]+>/g, ' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function procurar(q) {
+    const T = normal(q).split(/[^a-z0-9.]+/).filter(w => w.length > 1);
+    const bate = (txt) => T.every(w => txt.includes(w) || (SINON[w] && txt.includes(SINON[w])));
+    const D = DUVIDAS.map((d, i) => Object.assign({ id: 'd' + i }, d)).filter(d => d.ok && (!T.length || bate(normal(d.q + ' ' + d.r + ' ' + d.chaves))));
+    const C = catalogo().filter(e => !T.length || bate(e.busca));
+    return { D, C };
+  }
+  let consulta = null;   // { q, sel } quando a consulta está aberta
+  function linhaCat(e) {
+    const x = e.it;
+    const g = x.tipo === 'crime' ? 'Crime' : GRAV[x.grav] || '';
+    return `<button type="button" class="tr-op" onclick="trVer('${e.id}')">${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></button>`;
+  }
+  function resultadosConsulta(q) {
+    const { D, C } = procurar(q);
+    if (!D.length && !C.length) return '<div class="tr-ajuda">Nada encontrado. Experimente outra palavra (ex.: «stop», «cinto», «mota», «seguro»).</div>';
+    let h = '';
+    if (D.length) h += `<div class="tr-gcat">❓ Dúvidas rápidas</div><div class="tr-ops">${D.map(d => `<button type="button" class="tr-op" onclick="trVer('${d.id}')">${esc(d.q)}</button>`).join('')}</div>`;
+    const grupos = [...new Set(C.map(e => e.grupo))];
+    grupos.forEach(g => { h += `<div class="tr-gcat">${esc(g)}</div><div class="tr-ops">${C.filter(e => e.grupo === g).map(linhaCat).join('')}</div>`; });
+    return h;
+  }
+  function ecraConsulta() {
+    const s = consulta.sel;
+    if (s && s[0] === 'd') {
+      const d = DUVIDAS[+s.slice(1)];
+      return `<div class="card-title" style="margin:0 0 4px 0;">❓ ${esc(d.q)}</div><div class="tr-sec"><div style="font-size:.95rem;line-height:1.5;">${d.r}</div></div>
+        <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
+        <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
+    }
+    if (s) {
+      const e = catalogo().find(x => x.id === s);
+      const x = Object.assign({}, e.it, { tit: e.t, notas: e.semNotas ? [] : e.it.notas });
+      return `<div class="card-title" style="margin:0 0 4px 0;">🔎 Consulta</div>${cartaoInfracao(x)}
+        <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
+        <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCalcularDe('${e.id}')">▶️ Calcular o procedimento</button><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
+    }
+    return `<div class="card-title" style="margin:0 0 4px 0;">🔎 Consultar infrações e dúvidas</div>
+      <div class="admin-sub">Escreva uma ou mais palavras (ex.: «stop», «criança frente», «mota capacete», «sem seguro»). Funciona sem Internet.</div>
+      <input id="trPesq" class="tr-pesq" type="search" placeholder="🔎 Pesquisar…" value="${esc(consulta.q)}" oninput="trPesquisar(this.value)" autocomplete="off">
+      <div id="trRes">${resultadosConsulta(consulta.q)}</div>
+      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+  }
+
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
+  window.trConsulta = function () { consulta = { q: '', sel: null }; desenhar(); };
+  window.trPesquisar = function (v) { if (!consulta) return; consulta.q = v; const el = document.getElementById('trRes'); if (el) el.innerHTML = resultadosConsulta(v); };
+  window.trVer = function (id) { if (!consulta) return; consulta.sel = id; desenhar(); };
+  window.trCalcularDe = function (id) {
+    const e = catalogo().find(x => x.id === id); if (!e) return;
+    consulta = null; inicio = false; R = { infs: e.r.infs.slice() }; H = [['infs']]; memoria = {}; marcados = { id: null, v: [] }; desenhar();
+  };
   window.trRenderizar = function () { desenhar(); };
   window.trComecar = function () { inicio = false; R = {}; H = []; memoria = {}; marcados = { id: null, v: [] }; desenhar(); };
   window.trRecomecar = window.trComecar;
@@ -1367,6 +1575,7 @@
   };
   // Recua uma pergunta. Devolve false quando já está no início (o voltar do telemóvel segue o caminho normal).
   window.trVoltar = function () {
+    if (consulta) { if (consulta.sel) consulta.sel = null; else { consulta = null; inicio = true; } desenhar(); return true; }
     if (inicio) return false;
     marcados = { id: null, v: [] };
     if (!H.length) { inicio = true; desenhar(); return true; }
@@ -1387,5 +1596,8 @@
   window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois.map(f => semTags(f.t + ' | ' + f.d)), info: semTags(infoInfrator(P)) }; };
   window.trPerguntas = function (r) { return construirPassos(r).map(p => p.id); };
   window.trOpcoes = function (r, id) { const p = construirPassos(r).find(x => x.id === id); return p && p.ops ? p.ops.map(o => o.v) : null; };
+  window.trCatalogo = function () { return catalogo().map(e => ({ id: e.id, t: e.t, tipo: e.it.tipo, min: e.it.min, grav: e.it.grav, violado: e.it.violado, cod: e.it.cod })); };
+  window.trProcurar = function (q) { const r = procurar(q); return { D: r.D.map(d => d.q), C: r.C.map(e => e.t) }; };
+  window.trDuvidas = function () { return DUVIDAS.map(d => ({ q: d.q, ok: d.ok })); };
   window.trEstado = function () { return { R: JSON.parse(JSON.stringify(R)), H: H.slice(), inicio, passo: (passoAtual() || {}).id || null }; };
 })();
