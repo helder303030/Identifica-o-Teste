@@ -9,10 +9,11 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v343';
+const VERSAO_CACHE = 'sip-cache-v344';
 const FICHEIROS_APP = [
   './',
   './index.html',
+  './transito.js',
   './manifest.json',
   './images.png',
   './icone-192.png',
