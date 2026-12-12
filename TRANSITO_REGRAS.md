@@ -440,3 +440,110 @@ A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 
 - **Veículos históricos:** definição e Deliberação 104/2026.
 - **Matrícula estrangeira, regra dos 185 dias:** base legal.
 - **Matérias perigosas (DL 41-A/2010):** texto atual e coimas.
+- **Condução sem carta (DL 2/98, art.º 3.º) e carta caducada (art.º 130.º):** confirmar o texto atual.
+
+---
+
+## 11. Triagem da calculadora — ordem das perguntas (proposta, 12-12-2026)
+
+Cada pergunta só existe porque a resposta muda o procedimento. As perguntas próprias de cada infração só aparecem quando são precisas.
+
+**① O que aconteceu?** Escolhe-se a infração: documentos, seguro, inspeção, álcool, velocidade, telemóvel, cinto ou crianças, acidente, estado do veículo…
+- Daqui saem o artigo violado, o artigo que pune, a coima e a gravidade.
+
+**② O veículo e o condutor**
+- **Tipo de veículo:**
+  - ligeiro de passageiros, ligeiro de mercadorias, pesado, motociclo ou ciclomotor, triciclo ou quadriciclo, trator, velocípede;
+  - uso especial: táxi, TVDE, ambulância, transporte escolar, instrução, mercadorias perigosas.
+  - Esta resposta muda os documentos obrigatórios (art.º 85.º n.º 2 e n.º 3), as velocidades, as inspeções (secção 9-G) e os limites do álcool para profissionais (art.º 81.º).
+- **Está habilitado para este veículo?** (CE art.º 121.º e 123.º; RHLC art.º 3.º) [Lei]
+  - **Velocípede:** não precisa de carta (art.º 121.º n.º 6).
+  - **Tem carta, mas de outra categoria** (art.º 123.º n.º 3):
+    - só categoria T: €120 a €600;
+    - só AM ou A1: €700 a €3500;
+    - outra categoria: €500 a €2500.
+  - **Equivalências que a carta já dá** (RHLC art.º 3.º n.º 4). Exemplo: a carta B dá para A1 (125 cc e 11 kW) só se o condutor tiver **mais de 25 anos**, ou se também tiver **categoria AM ou licença de ciclomotor**. A carta B dá triciclos de mais de 15 kW a partir dos 21 anos.
+  - **Sem nenhuma carta:** é **crime** de condução sem habilitação legal (DL 2/98, art.º 3.º). **A confirmar** no Diário da República.
+  - **Carta caducada ou revogada:** **a confirmar** (art.º 130.º CE e DL 138/2012).
+- **Carta estrangeira** (art.º 125.º) [Lei]:
+  - **UE ou Espaço Económico Europeu:** vale.
+  - **OCDE ou CPLP:** vale se o país tiver convenção ou acordo com Portugal, se a carta tiver **menos de 15 anos** desde a emissão ou a renovação, e se o titular tiver **menos de 60 anos**.
+  - **Convenção de Genebra ou de Viena, reciprocidade, licença internacional com a carta nacional:**
+    - quem não é residente só pode conduzir nos **primeiros 185 dias** depois de entrar em Portugal;
+    - depois de fixar residência, tem **90 dias** para trocar a carta.
+  - Fora destas regras, com licença válida: **€300 a €1500** (n.º 8).
+  - Brasil: ver secção 9-C (Decreto 4/2026).
+- **Carta em regime probatório** (menos de 3 anos)? Muda o álcool (0,2 g/l) e dá o aviso de caducidade (secção 9-A).
+
+**③ Quem é o responsável?** (secções 1 e 7)
+- A infração é do condutor ou do veículo?
+- O condutor é o dono?
+- O dono é uma pessoa ou uma empresa?
+- O veículo é alugado (rent-a-car, ALD ou locação financeira)?
+
+**④ Perguntas próprias da infração.** Exemplos:
+- **Documentos:** não traz os físicos, ou usa o id.gov e não se consegue verificar? (secção 5)
+- **Álcool:** que valor deu? É profissional? (secções 9-A e 9-F)
+- **Avaria de fácil reparação?** (secção 9-F)
+- **Velocidade:** localidade, tipo de via e margem de erro escolhida pelo utilizador (secção 9-B).
+
+**⑤ Paga ou deposita no ato?** (secções 2 e 3)
+- Sim: acaba aqui.
+- Não: apreende-se a carta, o DUA ou ambos, e passam-se as guias.
+
+**⑥ Tem coimas antigas por pagar ou inibição por cumprir?** (secção 4)
+
+**⑦ Resultado.** A calculadora mostra:
+- os passos por ordem;
+- os autos, guias e documentos;
+- os artigos, a coima, a gravidade e os pontos;
+- os avisos;
+- **as informações a dar ao infrator** (secção 12).
+
+## 12. Informações a dar ao infrator (para a calculadora e para a consulta)
+
+Texto simples, para o agente explicar no ato. Tudo vem das secções anteriores, já confirmadas.
+
+**Como e quando pode pagar** [Lei, art.º 172.º e 173.º; Orientação]
+- Pode pagar **pelo valor mínimo** da coima, no prazo de **15 dias úteis** a contar da notificação.
+- Se a notificação foi feita no ato, deve **depositar** o valor mínimo logo, ou no prazo máximo de **48 horas**.
+  - Se apresentar defesa, o depósito fica como garantia e é **devolvido** se não for condenado.
+  - Se não apresentar defesa, o depósito passa a pagamento.
+- **Formas de pagamento:**
+  - Multibanco ou terminal de pagamento;
+  - dinheiro: ninguém é obrigado a aceitar mais de 50 moedas;
+  - **cheque nacional cruzado**, à ordem do IGCP, com os dados no verso;
+  - **cheques estrangeiros não se aceitam.**
+- **Prestações:** pode pedir pagamento em prestações se a coima mínima for de **2 UC ou mais**. As prestações são de pelo menos €50 por mês, no máximo 12 meses. Se falhar uma, vencem todas.
+- **Infração leve:** pagar arquiva o processo. **Grave ou muito grave:** o processo continua para decidir a inibição de conduzir.
+
+**Os direitos do infrator** [Lei, art.º 175.º e 176.º]
+- No prazo de **15 dias úteis** pode:
+  - apresentar **defesa** por escrito, com até **3 testemunhas**;
+  - na **grave**, pedir a **suspensão** da inibição;
+  - na **muito grave**, pedir a **atenuação especial**.
+- **Onde entregar a defesa:** Portal de Contraordenações da ANSR, carta ao Presidente da ANSR, ou presencialmente na SCOR (PSP) ou no GAC (GNR).
+- **Se recusar assinar ou receber:** a notificação considera-se feita na mesma.
+- **Condutor não identificado:** o dono pode identificar o condutor no prazo da defesa. Uma empresa tem **15 dias úteis** para o fazer (secção 7).
+
+**Documentos apreendidos: onde e quando se levantam** [Lei, art.º 173.º; Orientação]
+- **Guias:**
+  - recebe **uma guia por cada documento** apreendido;
+  - cada guia vale **6 meses**, é renovável até ao fim do processo e **só é válida em Portugal**.
+- **Onde levantar os documentos:**
+  - **até ao 5.º dia útil:** na esquadra ou posto do agente, com o comprovativo de pagamento ou depósito e a guia;
+  - **no 6.º dia útil:** os documentos seguem para a SCOR (PSP) ou o GAC (GNR) da área de residência, ou da área que escolher;
+  - **a partir do 8.º dia útil:** levantam-se lá, e lá se renovam as guias.
+- **Coimas antigas** (art.º 174.º): a guia é de **15 dias e não se renova**. Se não pagar nesse prazo, o veículo é apreendido.
+
+**Outros avisos a dar, conforme o caso**
+- **Aviso de apresentação** (art.º 85.º): tem **5 dias** para apresentar os documentos ou enviá-los por e-mail. Se não o fizer, paga **€60 a €300**.
+- **Veículo apreendido** (art.º 162.º):
+  - se não regularizar a situação em **90 dias**, perde o veículo a favor do Estado;
+  - o **fiel depositário** não pode conduzir, vender nem ceder o veículo. Se o conduzir, comete crime de desobediência.
+- **Avaria de fácil reparação** (art.º 161.º n.º 6): tem **8 dias** para mostrar a avaria reparada no posto, e a coima fica reduzida a metade.
+- **Inspeção extraordinária** (secção 9-G):
+  - os documentos levantam-se no IMT com o certificado da inspeção;
+  - a aprovação vale 90 dias;
+  - conduzir com o documento do veículo apreendido custa **€300 a €1500**.
+- **Carta em regime probatório:** uma infração muito grave, ou uma segunda grave, faz a carta **caducar**.
