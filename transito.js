@@ -54,6 +54,20 @@
   #panelTransito .tr-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #panelTransito .tr-grelha .tr-op { min-height: 76px; }
   #panelTransito .tr-op .ic { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+  #panelTransito .tr-sgrupos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  #panelTransito .tr-sgrupos button { font: inherit; font-size: .78rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 99px; padding: 5px 10px; color: #0f172a; cursor: pointer; }
+  #panelTransito .tr-sgrelha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 6px; }
+  #panelTransito .tr-sinal { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 8px 4px 7px; font: inherit; color: #0f172a; cursor: pointer; text-align: center; }
+  #panelTransito .tr-sinal svg { width: 52px; height: 52px; }
+  #panelTransito .tr-sinal b { font-size: .72rem; font-weight: 600; line-height: 1.2; }
+  #panelTransito .tr-sinal small { font-size: .66rem; color: #64748b; }
+  #panelTransito .tr-sinal.sel { background: #dbeafe; border: 2px solid #2563eb; padding: 7px 3px 6px; }
+  #panelTransito .tr-sinal.sel::after { content: '✓'; position: absolute; top: 4px; right: 7px; font-weight: 800; color: #1d4ed8; }
+  #panelTransito .tr-sfixo { position: sticky; bottom: 8px; z-index: 2; padding-top: 6px; }
+  html.barra-baixo #panelTransito .tr-sfixo { bottom: 84px; }
+  #panelTransito .tr-cons-sinal { display: flex; gap: 10px; align-items: center; }
+  #panelTransito .tr-cons-sinal svg { flex: 0 0 auto; width: 40px; height: 40px; }
+  #panelTransito .tr-rev { display: inline-block; font-size: .7rem; font-weight: 700; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
   #panelTransito .tr-campo { display: block; margin: 0 0 10px; font-size: .88rem; color: #334155; }
   #panelTransito .tr-campo input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-size: 1.15rem; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 10px; }
   #panelTransito .tr-erro { color: #b91c1c; font-size: .85rem; margin: 4px 0 8px; min-height: 1em; }
@@ -137,6 +151,223 @@
     { v: 'AGa', t: 'Agente a regular o trânsito: desrespeitou o gesto para avançar', vi: 'Art.º 4.º n.º 1 do Código da Estrada (art.º 103.º d), e) ou f) do RST)', pu: 'Art.º 4.º n.º 2 do Código da Estrada', min: 120, max: 600, g: 'leve' },
     { v: 'AGf', t: 'Fiscalização: não parou ao sinal de paragem do agente', vi: 'Art.º 4.º n.º 1 do Código da Estrada', pu: 'Art.º 4.º n.º 3 do Código da Estrada', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)' }
   ];
+  // v355: os restantes sinais do RST (texto atual do RST no Diário da República: art.os 24.º, 26.º, 27.º, 29.º, 60.º a 65.º, 69.º a 76.º)
+  // e as proibições de estacionamento sinalizadas do Código da Estrada (art.os 49.º e 50.º). O que não está certo fica «a confirmar».
+  const P26 = 'Art.º 26.º n.º 1 do RST', P29 = 'Art.º 29.º n.º 1 do RST';
+  const proib = (v, t, extra) => Object.assign({ v, t, vi: `Art.º 24.º do RST (sinal ${v})`, pu: P26, min: 60, max: 300, g: 'leve' }, extra || {});
+  const obrig = (v, t, extra) => Object.assign({ v, t, vi: `Art.º 27.º do RST (sinal ${v})`, pu: P29, min: 60, max: 300, g: 'leve' }, extra || {});
+  const DIR = { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'Grave por ser desrespeito de sinal relativo à mudança de direção ou à posição de marcha (art.º 145.º n.º 1 f), como no C11.' + CONF };
+  SINAIS.push(
+    proib('C3a', 'Trânsito proibido a automóveis e motociclos com carro (sinal C3a)'),
+    proib('C3b', 'Trânsito proibido a automóveis pesados (sinal C3b)'),
+    proib('C3c', 'Trânsito proibido a automóveis de mercadorias (sinal C3c)'),
+    proib('C3d', 'Trânsito proibido a automóveis de mercadorias de peso total superior ao indicado (sinal C3d)'),
+    proib('C3e', 'Trânsito proibido a motociclos simples (sinal C3e)'),
+    proib('C3f', 'Trânsito proibido a ciclomotores e quadriciclos ligeiros (sinal C3f)'),
+    proib('C3g', 'Trânsito proibido a velocípedes (sinal C3g)'),
+    proib('C3h', 'Trânsito proibido a veículos agrícolas (sinal C3h)'),
+    proib('C3i', 'Trânsito proibido a veículos de tração animal (sinal C3i)'),
+    proib('C3j', 'Trânsito proibido a carros de mão (sinal C3j)'),
+    proib('C3m', 'Trânsito proibido a cavaleiros (sinal C3m)'),
+    proib('C3n', 'Trânsito proibido a veículos com reboque (sinal C3n)'),
+    proib('C3o', 'Trânsito proibido a veículos com reboque de dois ou mais eixos (sinal C3o)'),
+    proib('C3p', 'Trânsito proibido a veículos que transportam mercadorias perigosas (sinal C3p)'),
+    proib('C3q', 'Trânsito proibido a veículos que transportam produtos facilmente inflamáveis ou explosivos (sinal C3q)'),
+    proib('C3r', 'Trânsito proibido a veículos que transportam produtos que podem poluir as águas (sinal C3r)'),
+    proib('C4a', 'Trânsito proibido a automóveis e motociclos (sinal C4a)'),
+    proib('C4b', 'Trânsito proibido a automóveis de mercadorias e a veículos a motor com reboque (sinal C4b)'),
+    proib('C4c', 'Trânsito proibido a automóveis, motociclos e veículos de tração animal (sinal C4c)'),
+    proib('C4d', 'Trânsito proibido a automóveis de mercadorias e a veículos de tração animal (sinal C4d)'),
+    proib('C4e', 'Trânsito proibido a peões, animais e veículos que não sejam automóveis ou motociclos (sinal C4e)', { nota: 'Também ciclomotores, motociclos e triciclos até 50 cm³, quadriciclos, veículos agrícolas e veículos que não atinjam mais de 60 km/h (art.º 24.º do RST).' }),
+    proib('C4f', 'Trânsito proibido a veículos de duas rodas (sinal C4f)'),
+    proib('C5', 'Trânsito proibido a veículos de peso por eixo superior ao indicado (sinal C5)'),
+    proib('C6', 'Trânsito proibido a veículos de peso total superior ao indicado (sinal C6)'),
+    proib('C7', 'Trânsito proibido a veículos de comprimento superior ao indicado (sinal C7)'),
+    proib('C8', 'Trânsito proibido a veículos de largura superior à indicada (sinal C8)'),
+    proib('C9', 'Trânsito proibido a veículos de altura superior à indicada (sinal C9)'),
+    { v: 'C10', t: 'Transitou a menos da distância indicada do veículo da frente (sinal C10)', vi: 'Art.º 24.º do RST (sinal C10) e art.º 18.º n.º 1', pu: 'Art.º 18.º n.º 4', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+      nota: 'Distância entre veículos: o Código da Estrada tem sanção própria (art.º 18.º n.º 4), que se aplica em vez da do RST (art.º 26.º n.º 1 do RST: «se outra sanção não estiver prevista»).' },
+    proib('C14b', 'Ultrapassagem por automóvel pesado, proibida pelo sinal C14b', { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' }),
+    proib('C14c', 'Ultrapassagem por motociclo ou ciclomotor, proibida pelo sinal C14c', { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'O sinal C14c vale para motociclos, ciclomotores, triciclos, quadriciclos e velocípedes.' }),
+    proib('C17', 'Usou sinais sonoros onde são proibidos (sinal C17)'),
+    proib('C18', 'Não parou no posto da alfândega (sinal C18)'),
+    proib('C19', 'Não parou na paragem obrigatória indicada no sinal (portagem ou controlo de acesso, sinal C19)', { nota: 'Gravidade: não é o STOP dos cruzamentos (art.º 146.º n), por isso fica leve.' + CONF }),
+    proib('C15', 'Estacionou onde o estacionamento é proibido (sinal C15)', { min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
+    proib('C16', 'Parou ou estacionou onde a paragem e o estacionamento são proibidos (sinal C16)', { min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
+    { v: 'Pdef', t: 'Parou ou estacionou em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 q)',
+      nota: 'Lugar sinalizado com o símbolo de acessibilidade (DL 307/2003).' },
+    { v: 'Pres', t: 'Estacionou em lugar reservado, por sinalização, a determinados veículos (ex.: polícia, táxis, motociclos, cargas e descargas)', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'leve',
+      nota: 'Lugares de carregamento de veículos elétricos: se há regime próprio, a confirmar.' + CONF },
+    { v: 'Pbus', t: 'Parou ou estacionou junto à paragem de transporte coletivo (a menos de 5 m para a frente e 25 m para trás; 6 m para trás se for elétrico)', vi: 'Art.º 49.º n.º 1 c)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'leve' },
+    obrig('D1', 'Não seguiu o sentido obrigatório (sinais D1a a D1e)', DIR),
+    obrig('D2', 'Não seguiu um dos sentidos obrigatórios possíveis (sinais D2a a D2c)', DIR),
+    obrig('D3', 'Não contornou a placa ou o obstáculo pelo lado indicado (sinais D3a e D3b)', DIR),
+    obrig('D4', 'Rotunda: não circulou no sentido giratório (sinal D4)', { g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2', nota: 'Circular na rotunda ao contrário é trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a).' + CONF }),
+    obrig('D5a', 'Automóvel de mercadorias fora da via obrigatória (sinal D5a)'),
+    obrig('D5b', 'Automóvel pesado fora da via obrigatória (sinal D5b)'),
+    obrig('D5c', 'Motociclo fora da via obrigatória (sinal D5c)'),
+    obrig('D6', 'Circulou na via reservada a transportes públicos (BUS) sem poder (sinal D6)', { min: 120, max: 600, nota: 'Podem usar a via BUS: transporte público regular de passageiros, táxis, veículos em socorro ou serviço urgente assinalando a marcha e veículos em missão de polícia (art.º 27.º do RST). O Código também permite motociclos e triciclos (art.º 77.º n.º 3) e a entrada, na extensão estritamente necessária, para garagens, propriedades e estacionamento (n.º 2).' }),
+    obrig('D6a', 'Circulou na via reservada a veículos com duas ou mais pessoas, só com o condutor (sinal D6a)', { min: 120, max: 600 }),
+    obrig('D8', 'Circulou abaixo da velocidade mínima obrigatória (sinal D8)'),
+    obrig('D9', 'Circulou sem correntes de neve onde são obrigatórias (sinal D9)'),
+    obrig('D10', 'Circulou sem os médios acesos onde são obrigatórios (sinal D10)'),
+    { v: 'M2', t: 'Linha descontínua (M2): circulou sobre a linha ou transpô-la sem ser para fazer uma manobra', vi: 'Art.º 60.º n.º 1 do RST (marca M2)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
+    { v: 'M7', t: 'Corredor BUS delimitado por linha contínua larga (M7): pisou ou transpôs a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M7)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se a linha também separa sentidos de trânsito: €120 a €600 (art.º 65.º a).' },
+    { v: 'M8', t: 'Linha de paragem (M8 ou M8a «STOP»): não parou antes da linha', vi: 'Art.º 61.º do RST (marca M8)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se não parou de todo no STOP do cruzamento, é o sinal B2 (muito grave).' },
+    { v: 'M9', t: 'Linha de cedência de passagem (M9): não parou antes da linha, quando tinha de ceder', vi: 'Art.º 61.º do RST (marca M9)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', nota: 'Se não cedeu a passagem, é o sinal B1.' },
+    { v: 'M11', t: 'Parou ou estacionou na passagem assinalada para peões ou velocípedes (ou a menos de 5 m antes)', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 o)',
+      nota: 'A menos de 5 m antes da passagem, sem estar em cima dela: €30 a €150; a gravidade nesse caso, a confirmar.' + CONF },
+    { v: 'M12', t: 'Linha amarela contínua junto ao limite da faixa ou no passeio (M12): parou ou estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M12)', pu: 'Art.º 65.º do RST', min: 30, max: 150, g: 'leve', nota: 'O art.º 65.º do RST não refere a marca M12: a coima fica a confirmar.' + CONF },
+    { v: 'M13', t: 'Linha amarela descontínua (M13): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M13)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
+    { v: 'M14', t: 'Linha amarela em ziguezague (M14): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M14)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
+    { v: 'M14a', t: 'Lugar de cargas e descargas (M14a): parou ou estacionou sem estar a carregar ou descarregar', vi: 'Art.º 62.º n.º 1 do RST (marca M14a)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
+    { v: 'M15', t: 'Setas de seleção (M15), em via delimitada por linhas contínuas: não seguiu o sentido indicado', vi: 'Art.º 63.º n.º 1 do RST (marca M15)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+      nota: 'Grave por ser desrespeito de regra relativa à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
+    { v: 'M17', t: 'Raias oblíquas delimitadas por linha contínua (M17): entrou na área', vi: 'Art.º 64.º n.º 1 do RST (marca M17)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve',
+      nota: 'O art.º 65.º põe a M17 na alínea b) (€60 a €300) e também na c) (€30 a €150): qual se aplica, a confirmar.' + CONF },
+    { v: 'M17b', t: 'Cruzamento facilmente congestionável (quadrícula amarela, M17b): entrou e ficou parado dentro da área', vi: 'Art.º 64.º n.º 1 do RST (marca M17b)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'S2v', t: 'Semáforo com seta: passou com a seta vermelha (sinal S2)', vi: 'Art.º 69.º n.º 2 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)' },
+    { v: 'S2a', t: 'Semáforo com seta: entrou com a seta amarela, podendo parar em segurança (sinal S2)', vi: 'Art.º 69.º n.º 2 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'S2d', t: 'Semáforo com seta verde (S2 ou S4): não seguiu a direção da seta', vi: 'Art.º 69.º n.º 2 c) e art.º 70.º n.º 1 do RST', pu: 'Art.º 76.º a) ii) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)',
+      nota: 'Grave por ser desrespeito de sinal relativo à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
+    { v: 'S5', t: 'Luz amarela intermitente (S5, S6 ou S7): passou sem especial prudência', vi: 'Art.º 71.º n.º 1 do RST', pu: 'Art.º 76.º b) ii) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'S8', t: 'Luz vermelha intermitente (S8: passagem de nível, ponte móvel, bombeiros ou ambulâncias): não parou', vi: 'Art.º 71.º n.º 2 e n.º 3 do RST', pu: 'Art.º 76.º a) iii) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
+      nota: 'Muito grave por ser luz vermelha de regulação do trânsito (art.º 146.º l).' + CONF },
+    { v: 'S16', t: 'Sinal para transportes coletivos (S16): o autocarro passou com a barra horizontal (passagem proibida)', vi: 'Art.º 73.º n.º 1 b) do RST', pu: 'Art.º 76.º a) iv) do RST', min: 120, max: 600, g: 'leve' }
+  );
+
+  // Grelha dos sinais: grupo, nome curto e desenho de cada um
+  const GRUPOS_SINAIS = [['ced', '🔻 Cedência de passagem'], ['proib', '⛔ Proibição'], ['obr', '🔵 Obrigação'], ['estac', '🅿️ Estacionamento e paragem'], ['marcas', '🛣️ Marcas na estrada'], ['luz', '🚦 Semáforos'], ['agente', '👮 Agente']];
+  const VIS = {
+    B1: ['ced', 'Cedência de passagem', 'ced'], B2: ['ced', 'STOP', 'stop'], B5: ['ced', 'Estreitamento: ceder', 'B5'],
+    C1: ['proib', 'Sentido proibido', 'C1'], C2: ['proib', 'Trânsito proibido', 'C2'], C3a: ['proib', 'Automóveis e motos c/ carro', 'p:car'],
+    C3b: ['proib', 'Pesados', 'p:truck'], C3c: ['proib', 'Mercadorias', 'p:van'], C3d: ['proib', 'Mercadorias > …t', 'p:truck:3,5t'], C3e: ['proib', 'Motociclos', 'p:moto'],
+    C3f: ['proib', 'Ciclomotores', 'p:ciclo'], C3g: ['proib', 'Velocípedes', 'p:bike'], C3h: ['proib', 'Agrícolas', 'p:trator'], C3i: ['proib', 'Tração animal', 'p:e:🐴'],
+    C3j: ['proib', 'Carros de mão', 'p:e:🛒'], C3m: ['proib', 'Cavaleiros', 'p:e:🏇'], C3n: ['proib', 'Com reboque', 'p:reboque'], C3o: ['proib', 'Reboque 2+ eixos', 'p:reboque2'],
+    C3p: ['proib', 'Mercadorias perigosas', 'p:perig'], C3q: ['proib', 'Inflamáveis / explosivos', 'p:e:🔥'], C3r: ['proib', 'Poluentes das águas', 'p:e:💧'],
+    C4a: ['proib', 'Automóveis e motociclos', 'p2:car:moto'], C4b: ['proib', 'Mercadorias e reboques', 'p2:truck:reboque'], C4c: ['proib', 'Autom., motos e tração animal', 'p2:car:e🐴'],
+    C4d: ['proib', 'Mercadorias e tração animal', 'p2:truck:e🐴'], C4e: ['proib', 'Peões, animais e lentos', 'p2:pessoa:bike'], C4f: ['proib', 'Duas rodas', 'p2:bike:moto'],
+    C5: ['proib', 'Peso por eixo', 't:2,4t'], C6: ['proib', 'Peso total', 't:5,5t'], C7: ['proib', 'Comprimento', 't:↔10 m'], C8: ['proib', 'Largura', 't:▸2 m◂'], C9: ['proib', 'Altura', 't:3,5 m'],
+    C10: ['proib', 'Distância mínima', 'C10'], C11a: ['proib', 'Proibido virar à direita', 'C11a'], C11b: ['proib', 'Proibido virar à esquerda', 'C11b'], C12: ['proib', 'Proibido inverter', 'C12'],
+    C14: ['proib', 'Proibido ultrapassar', 'u:car'], C14b: ['proib', 'Pesados: proibido ultrapassar', 'u:truck'], C14c: ['proib', 'Motos: proibido ultrapassar', 'u:moto'],
+    C17: ['proib', 'Sinais sonoros', 'C17'], C18: ['proib', 'Alfândega', 'tb:ALFÂNDEGA'], C19: ['proib', 'Portagem / controlo', 'tb:PORTAGEM'],
+    C15: ['estac', 'Estacionamento proibido', 'C15'], C16: ['estac', 'Paragem e estacionamento proibidos', 'C16'], Pdef: ['estac', 'Lugar de deficientes', 'P:♿'],
+    Pres: ['estac', 'Lugar reservado', 'P:POLÍCIA'], Pbus: ['estac', 'Paragem de autocarro', 'Hbus'], M11: ['estac', 'Na passadeira', 'm:M11'],
+    M12: ['estac', 'Linha amarela contínua', 'm:M12'], M13: ['estac', 'Linha amarela descontínua', 'm:M13'], M14: ['estac', 'Ziguezague', 'm:M14'], M14a: ['estac', 'Cargas e descargas', 'm:M14a'],
+    D1: ['obr', 'Sentido obrigatório', 'o:dir'], D2: ['obr', 'Sentidos possíveis', 'o:d2'], D3: ['obr', 'Contornar a placa', 'o:d3'], D4: ['obr', 'Rotunda', 'o:rot'],
+    D5a: ['obr', 'Via de mercadorias', 'o:truck'], D5b: ['obr', 'Via de pesados', 'o:truck'], D5c: ['obr', 'Via de motociclos', 'o:moto'], D6: ['obr', 'Via BUS', 'o:bus'],
+    D6a: ['obr', 'Via 2+ ocupantes', 'o:t:2+'], D8: ['obr', 'Velocidade mínima', 'o:t:30'], D9: ['obr', 'Correntes de neve', 'o:e:❄️'], D10: ['obr', 'Médios acesos', 'o:farol'],
+    M1t: ['marcas', 'Linha contínua: transpôs', 'm:M1'], M1p: ['marcas', 'Linha contínua: pisou', 'm:M1p'], M3p: ['marcas', 'Linha mista: pisou', 'm:M3'], M1v: ['marcas', 'Contínua entre vias', 'm:M1v'],
+    M2: ['marcas', 'Linha descontínua', 'm:M2'], M7: ['marcas', 'Corredor BUS', 'm:M7'], M8: ['marcas', 'Linha de paragem', 'm:M8'], M9: ['marcas', 'Linha de cedência', 'm:M9'],
+    M15: ['marcas', 'Setas de seleção', 'm:M15'], M17: ['marcas', 'Raias oblíquas', 'm:M17'], M17b: ['marcas', 'Quadrícula amarela', 'm:M17b'],
+    S1v: ['luz', 'Luz vermelha', 'l:v'], S1a: ['luz', 'Luz amarela', 'l:a'], S2v: ['luz', 'Seta vermelha', 'l:sv'], S2a: ['luz', 'Seta amarela', 'l:sa'], S2d: ['luz', 'Direção da seta verde', 'l:sd'],
+    S5: ['luz', 'Amarela intermitente', 'l:i'], S8: ['luz', 'Vermelha intermitente', 'l:vv'], S16: ['luz', 'Sinal BUS', 'l:bus'],
+    AGp: ['agente', 'Não parou ao agente (trânsito)', 'a:p'], AGa: ['agente', 'Gesto para avançar', 'a:a'], AGf: ['agente', 'Não parou na fiscalização', 'a:f']
+  };
+  SINAIS.forEach(s => { const x = VIS[s.v]; if (x) { s.grp = x[0]; s.n = x[1]; s.d = x[2]; } });
+
+  // Desenhos dos sinais (feitos aqui, com o aspeto do RST; sem imagens de fora)
+  const PIC = {
+    car: '<path d="M20 60 L25 47 Q27 41 33 41 L63 41 Q69 41 72 47 L77 54 Q82 55 82 60 L82 64 L18 64 L18 61Z"/><path d="M31 49 L34 45 L47 45 L47 53 L29 53Z M51 45 L62 45 L67 53 L51 53Z" fill="#fff"/><circle cx="32" cy="65" r="6"/><circle cx="68" cy="65" r="6"/>',
+    truck: '<rect x="16" y="34" width="46" height="28"/><path d="M64 42 L74 42 L84 54 L84 62 L64 62Z"/><path d="M67 45 L73 45 L80 53 L67 53Z" fill="#fff"/><circle cx="29" cy="65" r="6"/><circle cx="73" cy="65" r="6"/>',
+    van: '<path d="M18 40 L60 40 L60 62 L18 62Z M62 46 L72 46 L82 56 L82 62 L62 62Z"/><circle cx="30" cy="65" r="6"/><circle cx="71" cy="65" r="6"/>',
+    moto: '<g fill="none" stroke="#000" stroke-width="5"><circle cx="29" cy="63" r="10"/><circle cx="72" cy="63" r="10"/><path d="M29 63 L45 48 L64 48 L72 63 M58 48 L64 38"/></g><circle cx="47" cy="30" r="6"/><path d="M45 36 L40 50 L56 47Z"/>',
+    ciclo: '<g fill="none" stroke="#000" stroke-width="4"><circle cx="30" cy="63" r="10"/><circle cx="70" cy="63" r="10"/><path d="M30 63 L46 50 L62 50 L70 63 M60 50 L64 40 L70 40"/></g><rect x="40" y="52" width="14" height="9"/>',
+    bike: '<g fill="none" stroke="#000" stroke-width="4"><circle cx="29" cy="62" r="12"/><circle cx="71" cy="62" r="12"/><path d="M29 62 L44 44 L62 44 L71 62 M44 44 L52 62 L62 44 M40 38 L48 38 M62 44 L60 36 L67 36"/></g>',
+    pessoa: '<circle cx="50" cy="24" r="8"/><path d="M50 34 L50 58 M50 40 L37 52 M50 40 L63 52 M50 58 L40 78 M50 58 L60 78" stroke="#000" stroke-width="7" stroke-linecap="round" fill="none"/>',
+    trator: '<circle cx="64" cy="60" r="14"/><circle cx="64" cy="60" r="5" fill="#fff"/><circle cx="28" cy="66" r="8"/><path d="M22 58 L22 46 L46 46 L50 34 L64 34 L64 46 L54 46 L50 58Z"/>',
+    reboque: '<rect x="38" y="38" width="42" height="22"/><circle cx="59" cy="64" r="6"/><path d="M38 55 L18 55" stroke="#000" stroke-width="4"/>',
+    reboque2: '<rect x="34" y="38" width="48" height="22"/><circle cx="48" cy="64" r="6"/><circle cx="68" cy="64" r="6"/><path d="M34 55 L16 55" stroke="#000" stroke-width="4"/>',
+    perig: '<rect x="26" y="26" width="48" height="40" fill="#f97316" stroke="#000" stroke-width="3"/><rect x="30" y="66" width="40" height="8"/>',
+    bus: '<rect x="16" y="34" width="68" height="28" rx="4"/><path d="M21 39 H33 V48 H21Z M36 39 H48 V48 H36Z M51 39 H63 V48 H51Z M66 39 H79 V48 H66Z" fill="#fff"/><circle cx="30" cy="64" r="6"/><circle cx="70" cy="64" r="6"/>',
+    farol: '<path d="M54 28 Q80 30 80 50 Q80 70 54 72Z"/><path d="M20 36 L46 32 M20 46 L46 42 M20 56 L46 52 M20 66 L46 62" stroke-width="6" stroke-linecap="round"/>'
+  };
+  const SETA = 'M44 82 L44 40 L30 40 L50 16 L70 40 L56 40 L56 82Z';
+  const VIRA = 'M36 84 L36 50 Q36 38 48 38 L60 38 L60 26 L80 44 L60 62 L60 50 L48 50 L48 84Z';
+  const anel = (cor, fundo) => `<circle cx="50" cy="50" r="44" fill="${fundo || '#fff'}" stroke="${cor || '#d11'}" stroke-width="10"/>`;
+  const risco = '<path d="M20 20 L80 80" stroke="#d11" stroke-width="9"/>';
+  const pic = (k, s, x, y, cor) => {
+    if (!k) return '';
+    const corpo = k.startsWith('e') ? `<text x="50" y="64" font-size="40" text-anchor="middle">${k.replace(/^e:?/, '')}</text>` : (PIC[k] || '');
+    return `<g transform="translate(${x || 0} ${y || 0}) translate(50 50) scale(${s || 0.72}) translate(-50 -50)" fill="${cor || '#000'}" stroke="${cor || '#000'}" stroke-width="0">${corpo.replace(/stroke="#000"/g, `stroke="${cor || '#000'}"`)}</g>`;
+  };
+  const txt = (t, y, tam, cor, peso) => `<text x="50" y="${y}" font-size="${tam}" font-weight="${peso || 800}" fill="${cor || '#000'}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">${t}</text>`;
+  const estrada = (dentro) => `<rect x="8" y="4" width="84" height="92" rx="6" fill="#8b919a"/>${dentro}`;
+  // Código do sinal, como está no RST (só para mostrar)
+  function codSinal(v) {
+    const X = { C14: 'C14a', M1t: 'M1', M1p: 'M1', M1v: 'M1', M3p: 'M3', S1v: 'S1', S1a: 'S1', S2v: 'S2', S2a: 'S2', S2d: 'S2 / S4', S5: 'S5 a S7', D1: 'D1a a D1e', D2: 'D2a a D2c', D3: 'D3a, D3b', M8: 'M8, M8a', M11: 'M11', B2: 'B2', AGp: 'RST 103.º', AGa: 'RST 103.º', AGf: 'CE 4.º', Pdef: 'CE 50.º', Pres: 'CE 50.º', Pbus: 'CE 49.º' };
+    return X[v] || v;
+  }
+  function svgSinal(d) {
+    let c = '';
+    const [k, a, b] = String(d || '').split(':');
+    if (k === 'ced') c = '<path d="M8 14 L92 14 L50 90Z" fill="#fff" stroke="#d11" stroke-width="9" stroke-linejoin="round"/>';
+    else if (k === 'stop') c = '<path d="M33 6 L67 6 L94 33 L94 67 L67 94 L33 94 L6 67 L6 33Z" fill="#d11" stroke="#fff" stroke-width="3"/>' + txt('STOP', 61, 29, '#fff');
+    else if (k === 'B5') c = anel() + `<path d="M33 22 L33 70 L25 70 L37 84 L49 70 L41 70 L41 22Z"/><path d="M59 78 L59 30 L51 30 L63 16 L75 30 L67 30 L67 78Z" fill="#d11"/>`;
+    else if (k === 'C1') c = '<circle cx="50" cy="50" r="46" fill="#d11"/><rect x="18" y="42" width="64" height="16" fill="#fff"/>';
+    else if (k === 'C2') c = anel();
+    else if (k === 'p') c = anel() + pic(a === 'e' ? 'e:' + b : a, 0.86) + (b && a !== 'e' ? txt(b, 82, 15) : '');
+    else if (k === 'p2') c = anel() + pic(a, 0.5, 0, -15) + pic(b, 0.5, 0, 17) + risco;
+    else if (k === 't') c = anel() + txt(a, 60, a.length > 4 ? 22 : 28);
+    else if (k === 'tb') c = anel() + '<rect x="20" y="45" width="60" height="10" rx="5"/>' + txt(a, 38, a.length > 8 ? 10 : 11);
+    else if (k === 'C10') c = anel() + pic('car', 0.3, -24, 8) + pic('car', 0.3, 24, 8) + txt('70 m', 44, 18);
+    else if (k === 'C11a') c = anel() + `<path d="${VIRA}" transform="translate(50 50) scale(.7) translate(-50 -50)"/>` + risco;
+    else if (k === 'C11b') c = anel() + `<path d="${VIRA}" transform="translate(50 50) scale(-.7 .7) translate(-50 -50)"/>` + risco;
+    else if (k === 'C12') c = anel() + '<path d="M62 78 L62 42 Q62 26 48 26 Q34 26 34 42 L34 62 L26 62 L38 76 L50 62 L42 62 L42 42 Q42 34 48 34 Q54 34 54 42 L54 78Z" transform="translate(50 50) scale(-.85 .85) translate(-50 -50)"/>' + risco;
+    else if (k === 'u') c = anel() + pic(a, 0.44, -18, 0, '#d11') + pic('car', 0.44, 18, 0);
+    else if (k === 'C17') c = anel() + '<path d="M22 44 L44 44 L70 30 L70 70 L44 56 L22 56Z"/>' + risco;
+    else if (k === 'C15') c = anel('#d11', '#1d4ed8') + risco;
+    else if (k === 'C16') c = anel('#d11', '#1d4ed8') + risco + '<path d="M80 20 L20 80" stroke="#d11" stroke-width="9"/>';
+    else if (k === 'P') c = '<rect x="12" y="4" width="76" height="62" rx="6" fill="#1d4ed8"/>' + txt('P', 56, 52, '#fff') + '<rect x="18" y="68" width="64" height="28" rx="4" fill="#fff" stroke="#000" stroke-width="2"/>' + txt(a, a.length > 2 ? 87 : 91, a.length > 2 ? 13 : 24);
+    else if (k === 'Hbus') c = '<rect x="12" y="4" width="76" height="92" rx="6" fill="#1d4ed8"/><rect x="22" y="26" width="56" height="48" fill="#fff"/>' + pic('bus', 0.55);
+    else if (k === 'o') {
+      c = anel('#fff', '#1d4ed8').replace('stroke-width="10"', 'stroke-width="4"');
+      if (a === 'dir') c += `<path d="${SETA}" fill="#fff" transform="rotate(90 50 50) translate(50 50) scale(.75) translate(-50 -50)"/>`;
+      else if (a === 'd2') c += `<path d="${SETA}" fill="#fff" transform="translate(-8 0) translate(50 50) scale(.7) translate(-50 -50)"/><path d="${VIRA}" fill="#fff" transform="translate(8 6) translate(50 50) scale(.55) translate(-50 -50)"/>`;
+      else if (a === 'd3') c += `<path d="${SETA}" fill="#fff" transform="rotate(135 50 50) translate(50 50) scale(.75) translate(-50 -50)"/>`;
+      else if (a === 'rot') c += '<g fill="none" stroke="#fff" stroke-width="8"><path d="M50 22 A28 28 0 0 1 76 58"/><path d="M70 72 A28 28 0 0 1 26 64"/><path d="M24 52 A28 28 0 0 1 40 24"/></g><path d="M80 52 L74 66 L64 56Z M24 70 L22 56 L34 62Z M44 16 L42 30 L32 22Z" fill="#fff"/>';
+      else if (a === 't') c += txt(b, 62, b.length > 2 ? 30 : 34, '#fff');
+      else if (a === 'e') c += `<text x="50" y="64" font-size="40" text-anchor="middle">${b}</text>`;
+      else c += pic(a, 0.8, 0, 0, '#fff');
+    }
+    else if (k === 'm') {
+      const L = { M1: '<rect x="47" y="4" width="6" height="92" fill="#fff"/>', M1p: '<rect x="47" y="4" width="6" height="92" fill="#fff"/><rect x="38" y="40" width="24" height="34" rx="6" fill="#facc15" opacity=".9"/>',
+        M3: '<rect x="44" y="4" width="5" height="92" fill="#fff"/><path d="M53 8 V26 M53 40 V58 M53 72 V90" stroke="#fff" stroke-width="5"/>',
+        M1v: '<path d="M30 8 V26 M30 40 V58 M30 72 V90" stroke="#fff" stroke-width="4"/><rect x="62" y="4" width="5" height="92" fill="#fff"/>' + txt('↑', 40, 22, '#fff') + '<text x="80" y="40" font-size="22" fill="#fff" text-anchor="middle">↑</text>',
+        M2: '<path d="M50 8 V26 M50 40 V58 M50 72 V90" stroke="#fff" stroke-width="5"/>',
+        M7: '<rect x="56" y="4" width="9" height="92" fill="#fff"/><text x="78" y="60" font-size="12" font-weight="800" fill="#fff" text-anchor="middle" transform="rotate(-90 78 56)">BUS</text>',
+        M8: '<rect x="8" y="56" width="84" height="7" fill="#fff"/>' + txt('STOP', 46, 18, '#fff'), M9: '<path d="M10 60 H22 M30 60 H42 M50 60 H62 M70 60 H82" stroke="#fff" stroke-width="6"/><path d="M38 30 L62 30 L50 48Z" fill="#fff"/>',
+        M11: '<path d="M24 34 V66 M36 34 V66 M48 34 V66 M60 34 V66 M72 34 V66" stroke="#fff" stroke-width="7"/>',
+        M12: '<rect x="80" y="4" width="5" height="92" fill="#facc15"/>', M13: '<path d="M82 8 V24 M82 36 V52 M82 64 V80" stroke="#facc15" stroke-width="5"/>',
+        M14: '<path d="M82 6 L66 18 L82 30 L66 42 L82 54 L66 66 L82 78 L66 90" stroke="#facc15" stroke-width="4" fill="none"/>', M14a: '<rect x="56" y="18" width="26" height="64" fill="none" stroke="#facc15" stroke-width="4"/><path d="M56 18 L82 82 M82 18 L56 82" stroke="#facc15" stroke-width="3"/>',
+        M15: '<path d="M44 90 L44 46 Q44 36 34 36 L30 36 L30 28 L16 40 L30 52 L30 44 L36 44 L36 90Z" fill="#fff" transform="translate(16 0)"/><rect x="10" y="4" width="4" height="92" fill="#fff"/><rect x="86" y="4" width="4" height="92" fill="#fff"/>',
+        M17: '<path d="M30 6 L50 96 L70 6Z" fill="none" stroke="#fff" stroke-width="4"/><path d="M40 20 L60 34 M38 40 L62 56 M42 62 L58 74" stroke="#fff" stroke-width="5"/>',
+        M17b: '<rect x="24" y="24" width="52" height="52" fill="none" stroke="#facc15" stroke-width="4"/><path d="M24 24 L76 76 M76 24 L24 76 M24 50 L50 24 L76 50 L50 76Z" stroke="#facc15" stroke-width="3" fill="none"/>' };
+      c = estrada(L[a] || '');
+    }
+    else if (k === 'l') {
+      const cx = (cor, y) => `<circle cx="50" cy="${y}" r="11" fill="${cor}"/>`;
+      const apag = ['#3b1212', '#3b2e0d', '#0f2d17'];
+      const caixa = '<rect x="32" y="4" width="36" height="92" rx="8" fill="#111"/>';
+      const seta = (y, cor) => `<path d="M47 ${y + 8} V${y - 2} H42 L50 ${y - 10} L58 ${y - 2} H53 V${y + 8}Z" fill="${cor}"/>`;
+      if (a === 'v') c = caixa + cx('#ef4444', 22) + cx(apag[1], 50) + cx(apag[2], 78);
+      else if (a === 'a') c = caixa + cx(apag[0], 22) + cx('#facc15', 50) + cx(apag[2], 78);
+      else if (a === 'sv') c = caixa + cx('#ef4444', 22) + seta(22, '#111') + cx(apag[1], 50) + cx(apag[2], 78);
+      else if (a === 'sa') c = caixa + cx(apag[0], 22) + cx('#facc15', 50) + seta(50, '#111') + cx(apag[2], 78);
+      else if (a === 'sd') c = caixa + cx(apag[0], 22) + cx(apag[1], 50) + cx('#22c55e', 78) + `<path d="M44 74 H54 V69 L62 78 L54 87 V82 H44Z" fill="#111"/>`;
+      else if (a === 'i') c = '<rect x="30" y="30" width="40" height="40" rx="8" fill="#111"/>' + cx('#facc15', 50) + '<path d="M20 30 L26 36 M80 30 L74 36 M20 70 L26 64 M80 70 L74 64" stroke="#facc15" stroke-width="4"/>';
+      else if (a === 'vv') c = '<rect x="8" y="32" width="84" height="36" rx="8" fill="#111"/><circle cx="30" cy="50" r="12" fill="#ef4444"/><circle cx="70" cy="50" r="12" fill="#ef4444"/>';
+      else if (a === 'bus') c = '<rect x="30" y="30" width="40" height="40" rx="8" fill="#111"/><rect x="38" y="46" width="24" height="7" fill="#fff"/>' + txt('BUS', 90, 14);
+    }
+    else if (k === 'a') {
+      const cor = '#1e293b';
+      const corpo = `<circle cx="50" cy="20" r="8" fill="#fff" stroke="${cor}" stroke-width="3"/><path d="M40 13 H60" stroke="${cor}" stroke-width="4"/><path d="M50 30 V60 M50 60 L42 88 M50 60 L58 88" stroke="${cor}" stroke-width="8" stroke-linecap="round"/>`;
+      if (a === 'p') c = corpo + `<path d="M50 36 L62 10 M50 36 L40 52" stroke="${cor}" stroke-width="7" stroke-linecap="round"/><circle cx="63" cy="8" r="4" fill="#fff" stroke="${cor}" stroke-width="2"/>`;
+      else if (a === 'a') c = corpo + `<path d="M50 36 L22 36 M50 36 L60 52" stroke="${cor}" stroke-width="7" stroke-linecap="round"/><path d="M14 22 Q30 12 40 22" stroke="#16a34a" stroke-width="4" fill="none"/><path d="M40 22 L32 18 L36 28Z" fill="#16a34a"/>`;
+      else c = corpo + `<path d="M50 36 L72 30 M50 36 L40 52" stroke="${cor}" stroke-width="7" stroke-linecap="round"/><path d="M70 14 L84 14 L90 20 L90 34 L84 40 L70 40 L64 34 L64 20Z" fill="#d11"/>` + '<text x="77" y="31" font-size="8" font-weight="800" fill="#fff" text-anchor="middle">STOP</text>';
+    }
+    return `<svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true">${c}</svg>`;
+  }
 
   // Situações da habilitação em que não há carta válida para apreender (a carta não se pede na lista de documentos)
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
@@ -332,8 +563,8 @@
     // --- Sinais (RST) ---
     if (tem(R, 'sinais')) {
       const g = NOME_INF.sinais;
-      add({ id: 'snl', grupo: g, multi: true, p: 'Que sinal desrespeitou? Marque todos.', ops: SINAIS.map(s => ({ v: s.v, t: s.t })),
-        ajuda: 'No auto vai o artigo do RST (Decreto Regulamentar 22-A/98) quando a regra é do RST (indicação do dono). A gravidade vem dos art.os 145.º e 146.º do Código da Estrada. O sinal de velocidade (C13) trata-se na infração «Velocidade».' });
+      add({ id: 'snl', grupo: g, multi: true, sinais: true, p: 'Que sinal ou marca desrespeitou? Toque em todos os que se aplicam.', ops: SINAIS.map(s => ({ v: s.v, t: s.t, n: s.n, grp: s.grp, d: s.d })),
+        ajuda: 'Toque no nome de um grupo para saltar para ele. No auto vai o artigo do RST (Decreto Regulamentar 22-A/98) quando a regra é do RST (indicação do dono). A gravidade vem dos art.os 145.º e 146.º do Código da Estrada. O sinal de velocidade (C13) trata-se na infração «Velocidade». Os sinais de «fim de…» e os de perigo não têm infração própria.' });
       const S = Array.isArray(R.snl) ? SINAIS.filter(s => R.snl.includes(s.v)) : [];
       if (S.some(s => s.v === 'C1')) add({ id: 'sc1exc', grupo: g, p: 'O sinal de sentido proibido (C1) tinha um painel adicional «exceto…»?', ops: [
         { v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim (ex.: «exceto transportes públicos», «exceto moradores»)', d: 'Quem não está na exceção: leve.' }] });
@@ -1145,7 +1376,7 @@
       <div class="admin-sub">Calculadora de procedimentos: responde às perguntas e vê o que preencher (autos, apreensões, guias, avisos), os artigos, as coimas e o que dizer ao infrator.</div>
       <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações ainda estão <b>a confirmar</b>.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
-      <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e dúvidas</button>
+      <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e ❓ dúvidas rápidas</button>
       <div class="tr-lista-inf"><b>Nesta fase</b> (pode juntar várias na mesma ocorrência): ${INFRACOES.map(i => i.ic + ' ' + esc(i.t)).join(' · ')}.</div>`;
   }
 
@@ -1159,6 +1390,11 @@
     if (p.campos) {
       corpo = p.campos.map(c => { const v = isFinite(R[c.k]) ? R[c.k] : memoria[c.k]; return `<label class="tr-campo">${esc(c.rot)}<input type="text" inputmode="decimal" id="trC_${c.k}" value="${isFinite(v) ? String(v).replace('.', ',') : ''}" onkeydown="if(event.key==='Enter')trConfirmarCampos()"></label>`; }).join('')
         + `<div class="tr-erro" id="trErro"></div><button type="button" class="btn btn-primary" style="width:100%;" onclick="trConfirmarCampos()">Continuar ➜</button>`;
+    } else if (p.multi && p.sinais) {
+      const n = marcados.v.length;
+      corpo = `<div class="tr-sgrupos">${GRUPOS_SINAIS.map(([k, nome]) => `<button type="button" onclick="trIrGrupo('${k}')">${esc(nome)}</button>`).join('')}</div>`
+        + GRUPOS_SINAIS.map(([k, nome]) => `<div class="tr-gcat" id="trG_${k}">${esc(nome)}</div><div class="tr-sgrelha">${p.ops.filter(o => o.grp === k).map(o => `<button type="button" class="tr-sinal${marcados.v.includes(o.v) ? ' sel' : ''}" data-v="${o.v}" aria-pressed="${marcados.v.includes(o.v)}" title="${esc(o.t)}" onclick="trMarcar('${o.v}')">${svgSinal(o.d)}<b>${esc(o.n || o.v)}</b><small>${esc(codSinal(o.v))}</small></button>`).join('')}</div>`).join('')
+        + `<div class="tr-erro" id="trErro"></div><div class="tr-sfixo"><button type="button" class="btn btn-primary" id="trSinaisOk" style="width:100%;" onclick="trConfirmarMulti()">Continuar ➜${n ? ` (${n} marcad${n > 1 ? 'os' : 'o'})` : ''}</button></div>`;
     } else if (p.multi) {
       const n = marcados.v.length;
       corpo = `<div class="${p.grelha ? 'tr-grelha' : 'tr-ops'}">` + p.ops.map(o => botaoOp(o, marcados.v.includes(o.v), `trMarcar('${o.v}')`)).join('') + '</div>'
@@ -1172,7 +1408,8 @@
       <div class="tr-perg">${esc(p.p)}</div>
       ${ajuda ? `<div class="tr-ajuda">${ajuda}</div>` : ''}
       ${corpo}
-      <div class="tr-barra">${H.length ? '<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button>' : ''}<button type="button" class="btn btn-neutral" onclick="trRecomecar()">🔄 Recomeçar</button></div>`;
+      <div class="tr-barra">${H.length ? '<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button>' : ''}<button type="button" class="btn btn-neutral" onclick="trRecomecar()">🔄 Recomeçar</button></div>
+      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trConsulta()">🔎 Consultar e ❓ dúvidas</button></div>`;
   }
 
   // Escreve «do Código da Estrada» a seguir ao artigo, quando o artigo é do Código (os do DL 2/98 e do Código Penal ficam como estão)
@@ -1492,7 +1729,7 @@
   function procurar(q) {
     const T = normal(q).split(/[^a-z0-9.]+/).filter(w => w.length > 1);
     const bate = (txt) => T.every(w => txt.includes(w) || (SINON[w] && txt.includes(SINON[w])));
-    const D = DUVIDAS.map((d, i) => Object.assign({ id: 'd' + i }, d)).filter(d => d.ok && (!T.length || bate(normal(d.q + ' ' + d.r + ' ' + d.chaves))));
+    const D = DUVIDAS.map((d, i) => Object.assign({ id: 'd' + i }, d)).filter(d => (!T.length || bate(normal(d.q + ' ' + d.r + ' ' + d.chaves))));
     const C = catalogo().filter(e => !T.length || bate(e.busca));
     return { D, C };
   }
@@ -1500,13 +1737,15 @@
   function linhaCat(e) {
     const x = e.it;
     const g = x.tipo === 'crime' ? 'Crime' : GRAV[x.grav] || '';
+    const sn = e.r.snl && e.r.snl.length === 1 ? SINAIS.find(s => s.v === e.r.snl[0]) : null;
+    if (sn && sn.d) return `<button type="button" class="tr-op tr-cons-sinal" onclick="trVer('${e.id}')">${svgSinal(sn.d)}<span>${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></span></button>`;
     return `<button type="button" class="tr-op" onclick="trVer('${e.id}')">${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></button>`;
   }
   function resultadosConsulta(q) {
     const { D, C } = procurar(q);
     if (!D.length && !C.length) return '<div class="tr-ajuda">Nada encontrado. Experimente outra palavra (ex.: «stop», «cinto», «mota», «seguro»).</div>';
     let h = '';
-    if (D.length) h += `<div class="tr-gcat">❓ Dúvidas rápidas</div><div class="tr-ops">${D.map(d => `<button type="button" class="tr-op" onclick="trVer('${d.id}')">${esc(d.q)}</button>`).join('')}</div>`;
+    if (D.length) h += `<div class="tr-gcat">❓ Dúvidas rápidas</div><div class="tr-ops">${D.map(d => `<button type="button" class="tr-op" onclick="trVer('${d.id}')">${esc(d.q)}${d.ok ? '' : '<span class="tr-rev">em revisão</span>'}</button>`).join('')}</div>`;
     const grupos = [...new Set(C.map(e => e.grupo))];
     grupos.forEach(g => { h += `<div class="tr-gcat">${esc(g)}</div><div class="tr-ops">${C.filter(e => e.grupo === g).map(linhaCat).join('')}</div>`; });
     return h;
@@ -1515,7 +1754,7 @@
     const s = consulta.sel;
     if (s && s[0] === 'd') {
       const d = DUVIDAS[+s.slice(1)];
-      return `<div class="card-title" style="margin:0 0 4px 0;">❓ ${esc(d.q)}</div><div class="tr-sec"><div style="font-size:.95rem;line-height:1.5;">${d.r}</div></div>
+      return `<div class="card-title" style="margin:0 0 4px 0;">❓ ${esc(d.q)}</div><div class="tr-sec"><div style="font-size:.95rem;line-height:1.5;">${d.r}</div></div>${d.ok ? '' : '<div class="tr-aviso">📝 <b>Em revisão:</b> esta resposta ainda não foi confirmada pelo administrador.</div>'}
         <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
         <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
     }
@@ -1530,11 +1769,11 @@
       <div class="admin-sub">Escreva uma ou mais palavras (ex.: «stop», «criança frente», «mota capacete», «sem seguro»). Funciona sem Internet.</div>
       <input id="trPesq" class="tr-pesq" type="search" placeholder="🔎 Pesquisar…" value="${esc(consulta.q)}" oninput="trPesquisar(this.value)" autocomplete="off">
       <div id="trRes">${resultadosConsulta(consulta.q)}</div>
-      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ ${consulta.de === 'calc' ? 'Voltar à pergunta' : 'Voltar'}</button></div>`;
   }
 
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
-  window.trConsulta = function () { consulta = { q: '', sel: null }; desenhar(); };
+  window.trConsulta = function () { consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0); };
   window.trPesquisar = function (v) { if (!consulta) return; consulta.q = v; const el = document.getElementById('trRes'); if (el) el.innerHTML = resultadosConsulta(v); };
   window.trVer = function (id) { if (!consulta) return; consulta.sel = id; desenhar(); };
   window.trCalcularDe = function (id) {
@@ -1554,8 +1793,16 @@
       else if (p.exclusiva && L.includes(p.exclusiva)) L.splice(L.indexOf(p.exclusiva), 1);
       L.push(v);
     }
+    if (p.sinais) {
+      const b = document.querySelector(`#panelTransito .tr-sinal[data-v="${v}"]`), on = L.includes(v);
+      if (b) { b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
+      const ok = document.getElementById('trSinaisOk'), n = L.length;
+      if (ok) ok.textContent = 'Continuar ➜' + (n ? ` (${n} marcad${n > 1 ? 'os' : 'o'})` : '');
+      if (b) return;
+    }
     desenhar();
   };
+  window.trIrGrupo = function (k) { const e = document.getElementById('trG_' + k); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 80); };
   window.trConfirmarMulti = function () {
     const p = passoAtual(); if (!p || !p.multi) return;
     if (!marcados.v.length) { const e = document.getElementById('trErro'); if (e) e.textContent = 'Marque pelo menos uma opção.'; return; }
@@ -1575,7 +1822,7 @@
   };
   // Recua uma pergunta. Devolve false quando já está no início (o voltar do telemóvel segue o caminho normal).
   window.trVoltar = function () {
-    if (consulta) { if (consulta.sel) consulta.sel = null; else { consulta = null; inicio = true; } desenhar(); return true; }
+    if (consulta) { if (consulta.sel) consulta.sel = null; else { inicio = consulta.de !== 'calc'; consulta = null; } desenhar(); return true; }
     if (inicio) return false;
     marcados = { id: null, v: [] };
     if (!H.length) { inicio = true; desenhar(); return true; }

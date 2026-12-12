@@ -647,3 +647,23 @@ Texto simples, para o agente explicar no ato. Tudo vem das secções anteriores,
   - a aprovação vale 90 dias;
   - conduzir com o documento do veículo apreendido custa **€300 a €1500**.
 - **Carta em regime probatório:** uma infração muito grave, ou uma segunda grave, faz a carta **caducar**.
+
+## v355 — restantes sinais do RST (fonte: RST consolidado no Diário da República, art.os 24.º, 26.º, 27.º, 29.º, 60.º a 65.º, 69.º a 76.º; CE art.os 18.º, 49.º, 50.º, 77.º, 145.º, 146.º)
+- **Certo pela lei:** sinais de proibição €60–300 (RST 26.º n.º 1), C15 e C16 €30–150; obrigação €60–300 (RST 29.º n.º 1), D6 e D6a €120–600; marcas pelas alíneas do RST 65.º; semáforos pelo RST 76.º; C10 com a sanção do CE 18.º n.º 4 e grave (145.º n.º 1 f); C14b/C14c grave (145.º f); lugar de deficientes CE 50.º n.º 1 f) e n.º 2, grave (145.º q); passadeira CE 49.º n.º 1 d) e n.º 3, grave (145.º o); paragem de autocarro CE 49.º n.º 1 c), €30–150; S2 seta vermelha e S1 vermelha muito grave (146.º l).
+- **A confirmar com o dono (lado a lado):**
+
+| Sinal | O que está na app | Dúvida |
+|---|---|---|
+| D1, D2, D3 (sentido obrigatório, contornar) | grave (145.º f), muito grave em AE | a lei fala em «mudança de direção» e «posição de marcha»; aplicado como no C11 |
+| D4 rotunda ao contrário | grave (145.º a) | é «sentido oposto»? |
+| M15 setas de seleção | €30–150, grave (145.º f) | coima leve do RST 65.º c) com gravidade grave |
+| S2/S4 direção da seta verde | €120–600, grave (145.º f) | gravidade |
+| S8 vermelha intermitente | €120–600, muito grave (146.º l) | 146.º l) fala em «luz vermelha de regulação do trânsito» |
+| C19 portagem / controlo | €60–300, leve | não é o STOP do 146.º n) |
+| M12 linha amarela contínua | €30–150 | o RST 65.º não refere a M12 |
+| M17 raias oblíquas | €60–300 (65.º b) | o 65.º põe a M17 na b) e na c) |
+| M11 a menos de 5 m da passadeira | €60–300 grave em cima da passadeira | a menos de 5 m: €30–150, gravidade? |
+| Lugares de carregamento elétrico | CE 50.º n.º 1 f) | regime próprio? |
+| Peões (C3l, D7b, S18) | não entram (a calculadora é para condutores) | — |
+- **Códigos de infração:** só os que o dono enviou (C1 com exceção, C11b, C12, M3 pisar). Os outros: «A confirmar», à espera das codificações do dono.
+

@@ -273,6 +273,17 @@ const CASOS = [
     x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.89.024.01.02' && !x.perg.includes('sae')],
   ['luz amarela → leve €60; não parar ao agente na fiscalização → art.º 4.º n.º 3, €500', { ...L, infs: ['sinais'], snl: ['S1a', 'AGf'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && co(x)[1].min === 500 && /4\.º n\.º 3/.test(co(x)[1].punido)],
+  // --- v355: restantes sinais do RST e estacionamento sinalizado ---
+  ['C3b (pesados) → art.º 24.º e 26.º n.º 1 do RST, €60–300, leve', { ...L, infs: ['sinais'], snl: ['C3b'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].grav === 'leve' && /26\.º n\.º 1 do RST/.test(co(x)[0].punido) && /sinal C3b/.test(co(x)[0].violado)],
+  ['C15 estacionamento proibido → €30–150; deficientes → CE 50.º, grave (145.º q)', { ...L, infs: ['sinais'], snl: ['C15', 'Pdef'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 30 && co(x)[1].min === 60 && co(x)[1].grav === 'grave' && /145\.º n\.º 1 q\)/.test(co(x)[1].gravTxt) && /50\.º n\.º 2/.test(co(x)[1].punido)],
+  ['via BUS (D6) → €120–600 (29.º n.º 1 do RST); passadeira (M11) → CE 49.º, grave (145.º o)', { ...L, infs: ['sinais'], snl: ['D6', 'M11'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && /29\.º n\.º 1 do RST/.test(co(x)[0].punido) && co(x)[1].grav === 'grave' && /49\.º n\.º 3/.test(co(x)[1].punido)],
+  ['distância (C10) → sanção do CE (18.º n.º 4), grave; luz vermelha intermitente (S8) → €120, muito grave', { ...L, infs: ['sinais'], snl: ['C10', 'S8'], sae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => /18\.º n\.º 4/.test(co(x)[0].punido) && co(x)[0].grav === 'grave' && co(x)[1].min === 120 && co(x)[1].grav === 'mg'],
+  ['sentido obrigatório (D1) → grave a confirmar; em autoestrada → muito grave', { ...L, infs: ['sinais'], snl: ['D1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && co(x)[0].min === 60],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)]
 ];
@@ -390,7 +401,8 @@ const CASOS = [
     ok(cat.some(e => e.cod === '2.89.024.01.38'), 'o catálogo não mostra o código do C11b');
     const pr = await p.evaluate(() => [trProcurar('stop'), trProcurar('mota capacete'), trProcurar('drogas'), trProcurar('sem seguro trator')]);
     ok(pr[0].C.some(s => /STOP/.test(s)) && pr[1].C.some(s => /capacete/i.test(s)) && pr[2].C.some(s => /Estupefacientes/.test(s)) && pr[3].C.length === 1, 'a pesquisa da consulta não encontra o que devia');
-    ok(await p.evaluate(() => trDuvidas().every(d => !d.ok) && trProcurar('').D.length === 0), 'há dúvidas rápidas visíveis sem a confirmação do dono');
+    ok(await p.evaluate(() => trProcurar('').D.length === trDuvidas().length && trProcurar('crianca frente').D.length >= 1), 'as dúvidas rápidas não aparecem na consulta');
+    ok(await p.evaluate(() => { trConsulta(); const h = document.getElementById('trRes').innerHTML; trVoltar(); return /Dúvidas rápidas/.test(h) && /em revisão/.test(h); }), 'a lista não mostra as dúvidas «em revisão»');
     await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);
     await p.click('#trRaiz button:has-text("Consultar infrações")'); await p.waitForTimeout(60);
     await p.fill('#trPesq', 'stop'); await p.waitForTimeout(60);
@@ -402,6 +414,24 @@ const CASOS = [
     ok(await p.locator('#trPesq').count() === 1 && await p.locator('#trPesq').inputValue() === 'stop', 'o voltar do telemóvel não voltou à lista da consulta');
     await p.click('#trRes .tr-op:has-text("STOP")'); await p.click('#trRaiz button:has-text("Calcular o procedimento")'); await p.waitForTimeout(60);
     ok(await p.evaluate(() => trEstado().passo === 'veic' && trEstado().R.infs.includes('sinais')), '«Calcular o procedimento» não começou a calculadora com a infração');
+
+    // Grelha dos sinais: desenhos por grupos, marcar sem voltar ao topo
+    await p.evaluate(() => { trComecar(); trMarcar('sinais'); trConfirmarMulti(); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });
+    ok(await p.evaluate(() => trEstado().passo) === 'snl', 'não chegou à pergunta dos sinais');
+    ok(await p.locator('#panelTransito .tr-sinal svg').count() >= 80, 'a grelha dos sinais tem poucos sinais desenhados');
+    await p.locator('#panelTransito .tr-sinal[data-v="M11"]').scrollIntoViewIfNeeded();
+    const y0 = await p.evaluate(() => window.scrollY);
+    await p.click('#panelTransito .tr-sinal[data-v="M11"]'); await p.waitForTimeout(60);
+    ok(await p.evaluate(() => document.querySelector('#panelTransito .tr-sinal[data-v="M11"]').classList.contains('sel')), 'tocar no sinal não o marcou');
+    ok(Math.abs(await p.evaluate(() => window.scrollY) - y0) < 5, 'marcar um sinal fez a página saltar');
+    ok(/1 marcado/.test(await p.locator('#trSinaisOk').innerText()), 'o botão Continuar não conta os sinais marcados');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_sinais.png`) });
+    await p.click('#trSinaisOk'); await p.waitForTimeout(60);
+    ok(await p.evaluate(() => JSON.stringify(trEstado().R.snl)) === '["M11"]', 'o sinal marcado não ficou nas respostas');
+    // A consulta a partir de uma pergunta volta à mesma pergunta
+    const antes = await p.evaluate(() => trEstado().passo);
+    await p.evaluate(() => { trConsulta(); trVoltar(); });
+    ok(await p.evaluate(() => trEstado().passo) === antes && await p.locator('#trPesq').count() === 0, 'sair da consulta não voltou à pergunta');
 
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();
