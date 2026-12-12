@@ -720,3 +720,18 @@ Fonte: Código da Estrada (versão da Lei n.º 24/2025, conferida no Diário da 
 | Probatório (ciclista com carta) | não pergunta; limites gerais do álcool | a codificação ANSR não tem códigos de velocípede para o art.º 81.º n.º 3 |
 | Detetor de radar | retira-se e apreende-se (não há DIV) | — |
 
+
+## Pesquisa em fontes oficiais (12-12-2026) — respostas encontradas, à espera da confirmação do dono
+Fontes: Diário da República, Supremo Tribunal de Justiça (dgsi.pt), PGD Lisboa (textos consolidados), ANSR, IMT. **Nada disto mudou ainda a app.** O PDF «Trânsito — dúvidas por esclarecer (atualizado)» foi enviado ao dono (42 dúvidas + 4 restos continuam abertas).
+- **Carta estrangeira caducada (MUDA A APP, se o dono confirmar):** Acórdão do STJ n.º 13/2025 (fixa jurisprudência, DR 1.ª série n.º 214, 05-11-2025): carta do Brasil caducada há **menos de 10 anos**, condutor com menos de 60 anos → **contraordenação** do art.º 125.º n.os 5 e 8 (€300–1500), não crime. Mais de 10 anos → crime (DL 2/98, art.º 3.º). A app hoje diz crime em todos os casos. Por confirmar: outros países e cartas apreendidas, suspensas ou cassadas.
+- **Carta cassada:** continua em aberto. O STJ tem um recurso para fixar jurisprudência (processo 44/25.0GBPBL.C1-A.S1), sem decisão em 02-12-2026. Relação de Coimbra: só contraordenação (art.º 130.º n.º 7); Relação de Évora: crime.
+- **Licença de aprendizagem:** o CE (art.º 125.º n.º 1 j) considera-a título habilitante, o que aponta para contraordenação e não crime. Sem decisão de tribunal encontrada. Continua em aberto.
+- **Lugar de carregamento elétrico:** DL 93/2025, art.º 20.º n.os 7 e 8: veículo não elétrico em lugar reservado a elétrico em carga → Código da Estrada (art.º 50.º n.º 1 f), ou 71.º n.º 1 c) em parques), €60–300. A app já está certa.
+- **Mercadorias:** DL 257/2007, art.º 32.º (texto de 2007): coima do caso; se apresentar em 8 dias, €50–150. **Competição:** DL 180/2014, art.º 18.º n.º 1 d): €60–300, ou €30–150 se apresentar em 8 dias; responde o condutor (n.º 2). Inspeção anual pela entidade desportiva nacional (art.os 12.º e 13.º); circulam 48 h antes e depois da prova (art.º 17.º).
+- **Motociclos:** continuam sujeitos a inspeção extraordinária (DL 144/2012, art.º 3.º n.os 4 e 5); coima própria de **€120–600** (art.º 14.º n.º 2 a) a c), não €250–1250.
+- **Veículos históricos:** DL 144/2012, art.º 3.º-A g): pelo menos 30 anos, modelo já não fabricado, estado original, declaração de entidade reconhecida pelo IMT; sem inspeções periódicas (art.º 3.º n.º 1). O ecrã (antes de 1960) não bate certo com a lei.
+- **Seguro:** os documentos eletrónicos substituem o certificado em papel (DL 291/2007, art.º 29.º n.os 11 e 12). Fotocópia em papel: a lei não diz.
+- **Acordo Portugal–Brasil:** ainda não está em vigor (falta o Brasil; sem aviso no DR).
+- **Dístico TVDE com QR:** previsto na Lei 59/2026, mas a portaria do modelo ainda não saiu.
+- **185 dias (matrícula estrangeira):** vêm da lei fiscal (ISV), não da lei das inspeções.
+- **Lista completa dos códigos:** não está publicada no site da ANSR.
