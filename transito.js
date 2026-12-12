@@ -2136,11 +2136,11 @@
     // 1) Autos de notícia
     cos.forEach(x => {
       const n = x.nAutos || 1;
-      F.push({ t: `Auto de notícia${condAusente(r) ? ' indireto' : ''} por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
+      F.push({ t: `Auto de notícia por contraordenação${condAusente(r) ? ' indireto' : ''}${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
         d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}` : ''}.` });
     });
     if (condAusente(r) && cos.length) {
-      F.push({ t: 'Destacável deixado na viatura', d: 'Um auto indireto por cada infração, levantado ao titular do documento do veículo (art.º 171.º n.º 2). Deixa-se o destacável na viatura. Não há depósito nem apreensões no local.' });
+      F.push({ t: 'Destacável deixado na viatura', d: 'Um auto de notícia por contraordenação indireto por cada infração, levantado ao titular do documento do veículo (art.º 171.º n.º 2). Deixa-se o destacável na viatura. Não há depósito nem apreensões no local.' });
       if (cos.some(x => (x.info || []).some(i => /removido/.test(i)))) F.push({ t: 'Remoção do veículo (reboque), se for necessário', d: 'Aciona-se o reboque e a viatura é removida (art.º 164.º; Portaria n.º 1424/2001).' });
     }
     // Crime: um só «Auto de notícia por detenção pelo crime de: …» (a pedido do dono, v376); a constituição de arguido, o TIR e a notificação para tribunal fazem parte dele

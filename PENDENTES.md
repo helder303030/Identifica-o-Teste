@@ -120,6 +120,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - 🚦 Trânsito — 📖 Código da Estrada completo com pesquisa (sombreado, ▲▼, contador, ir ao artigo), sem Internet; Painel → 📖 Código para carregar o PDF novo (lê, compara, publica para todos, repor) — v360.
 - 🚦 Trânsito — ao carregar o PDF do Código, aviso dos artigos alterados que a calculadora (🧮) e as perguntas e respostas (💬) usam; lista «Regras da calculadora a rever» guardada no Painel — v361.
 - 🚦 Trânsito — Painel «📖 Código»: «↩️ Voltar ao PDF anterior» e «🗑️ Apagar tudo» (como na lista telefónica); resposta da bicicleta elétrica sem corte corrigida para grave — v362.
+- ✏️ Trânsito — nome «Auto de notícia por contraordenação indireto» (v378).
 - 🅿️ Trânsito — condutor ausente também com seguro e inspeção: auto indireto, destacável, reboque se necessário, sem depósito nem apreensões (v377).
 - 🚔 Trânsito — crime: «Auto de notícia por detenção pelo crime de: …» (com arguido, TIR e notificação), sem «Auto de detenção» à parte; tiradas as referências a fontes não oficiais (v376).
 - 🚜 Trânsito — código 1.90.082.06.05 confirmado (v375).

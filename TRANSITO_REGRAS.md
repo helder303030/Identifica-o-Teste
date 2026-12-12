@@ -834,5 +834,5 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 
 ## v377 — condutor ausente (indicação do dono)
 - «O condutor está presente?» aparece se houver estacionamento ou se todas as infrações forem verificáveis sem o condutor (estacionamento, seguro, inspeção).
-- Ausente: auto de notícia indireto por cada infração, ao titular do documento do veículo (art.º 171.º n.º 2); destacável deixado na viatura; remoção (reboque) se for necessário (art.º 164.º). Sem depósito, sem apreensões (nem o veículo sem seguro: opção «a» do dono), sem perguntas da carta, do dono e das sanções antigas.
+- Ausente: «Auto de notícia por contraordenação indireto» por cada infração, ao titular do documento do veículo (art.º 171.º n.º 2); destacável deixado na viatura; remoção (reboque) se for necessário (art.º 164.º). Sem depósito, sem apreensões (nem o veículo sem seguro: opção «a» do dono), sem perguntas da carta, do dono e das sanções antigas.
 - Seguro com condutor ausente: opções «Não existe seguro válido (ASF)» e «O condutor não se encontra no local» (sem auto; confirmar na ASF). Inspeção: sem a opção «não traz a ficha».

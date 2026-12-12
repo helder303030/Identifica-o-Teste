@@ -338,7 +338,7 @@ const CASOS = [
       && !x.perg.includes('hab') && !x.perg.includes('dono') && !x.perg.includes('paga') && !x.perg.includes('antigas') && tem(co(x)[0].notas, /171\.º n\.º 2/) && tem(co(x)[0].notas, /164\.º n\.º 1 c\) e n\.º 2 d\)/)],
   ['ausente: estacionamento + sem seguro → sem carta, dono nem depósito; autos indiretos ao titular, destacável, sem apreensão', { infs: ['estacionamento', 'seguro'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e49f_imp'], sseg: 'nao_existe' },
     x => !x.perg.includes('hab') && !x.perg.includes('dono') && !x.perg.includes('paga') && !x.perg.includes('antigas') && co(x).length === 2 && co(x).every(i => i.resp === 'titular')
-      && tem(x.F, /^Auto de notícia indireto/) && tem(x.F, /^Destacável deixado na viatura/) && !x.F.some(f => /apreensão do veículo/.test(f)) && x.ops.sseg.includes('nao_local') && !x.ops.sseg.includes('nao_traz')],
+      && tem(x.F, /^Auto de notícia por contraordenação indireto/) && tem(x.F, /^Destacável deixado na viatura/) && !x.F.some(f => /apreensão do veículo/.test(f)) && x.ops.sseg.includes('nao_local') && !x.ops.sseg.includes('nao_traz')],
   ['ausente: só seguro → pergunta se o condutor está presente; «não se encontra no local» → sem auto', { infs: ['seguro'], veic: 'ligeiro_pass', epres: 'ausente', sseg: 'nao_local' },
     x => x.perg.includes('epres') && !x.perg.includes('hab') && co(x).length === 0 && x.it.some(i => i.tipo === 'nada')],
   ['presente: seguro continua igual (apreensão do veículo)', { ...L, infs: ['seguro'], epres: 'sim', sseg: 'nao_existe', paga: 'deposita', antigas: ['nenhuma'] },
