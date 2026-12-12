@@ -694,3 +694,29 @@ Texto simples, para o agente explicar no ato. Tudo vem das secções anteriores,
 **Novidades tiradas dos documentos (orientações, em revisão):** códigos ANSR dos art.os 70.º e 71.º (Código 92, junho de 2025); V16 só para veículos de matrícula espanhola (Instrução Técnica ANSR 4/2025); guias de substituição separadas por documento; guia válida + nova infração (documentos à guarda da polícia ou da Câmara); autuação indireta desaconselhada no cinto e no telemóvel; derrogação dos tempos de condução (31-01 a 08-02-2026, já terminada); táxi — livro de reclamações (DL 101/2023, art.os 23.º e 35.º); TVDE (Lei 45/2018); animação turística (DL 108/2009, art.º 26.º n.º 4, documento digital aceite pelo IMT).
 
 **Falta:** tabela dos **códigos das entidades autuantes** (ex.: Madeira). Não está nos documentos; o JORAM (joram.madeira.gov.pt) não é acessível daqui. A app responde que ainda não tem a tabela.
+
+## v359 — bicicletas e trotinetas (12-12-2026)
+Fonte: Código da Estrada (versão da Lei n.º 24/2025, conferida no Diário da República e no site da PGD Lisboa) e a codificação ANSR de 2021 enviada pelo dono.
+
+**Veículos novos na calculadora:** bicicleta; bicicleta com motor (até 1 kW, corta aos 25 km/h ou ao deixar de pedalar, art.º 112.º n.º 2); trotineta com motor, autoequilibrado ou similar (equiparados até 0,25 kW e 25 km/h, art.º 112.º n.º 3 b).
+
+**Regras aplicadas:**
+- Coimas a metade (art.º 96.º), salvo as fixadas especialmente para estes veículos (art.º 112.º n.º 6). No auto: «art.º … e art.º 96.º» (como na codificação ANSR).
+- Não é precisa carta (art.º 121.º n.º 6). Pergunta-se se tem carta só por causa da sanção acessória: com carta → inibição (art.º 147.º n.º 2) e pontos; sem carta → apreensão do veículo pelo mesmo tempo (art.º 147.º n.º 3), sem pontos. A codificação ANSR indica o mesmo («pessoa singular não habilitada: apreensão do veículo»).
+- Documentos: só o documento de identificação (art.º 85.º n.º 3), punido pelo n.º 7.
+- Não se aplicam: cinto e crianças (art.º 82.º n.º 1, 55.º), cintos instalados, seguro, inspeção. O capacete não é obrigatório.
+- Não se pergunta o dono (não há documento do veículo), o uso (táxi, TVDE…) nem o regime probatório.
+- Álcool ≥ 1,2 g/l e estupefacientes sem condições de segurança continuam a ser crime (CP art.º 292.º: «veículo, com ou sem motor»).
+- Trotineta ou autoequilibrado acima de 0,25 kW ou de 25 km/h, e bicicleta com motor acima de 1 kW, sem corte ao deixar de pedalar ou acima de 25 km/h: art.º 112.º n.º 6 (n.º 8 nas bicicletas), €60 a €300, grave (art.º 145.º n.º 2 b), apreensão imediata do veículo (n.º 7). Na codificação ANSR, a frase «apreensão imediata» aparece riscada em algumas entradas, mas a lei manda apreender sempre.
+
+**A confirmar com o dono:**
+| Ponto | O que a app faz | Dúvida |
+|---|---|---|
+| Falta do documento de identificação | €60 a €300 (como a ANSR, código 1.90.085.03.01) | art.º 96.º reduziria a metade (€30 a €150): o n.º 7 não é coima só para velocípedes |
+| Velocidade | escalões de «outros veículos» (art.º 27.º n.º 2 b), a metade | se há limites próprios |
+| Sem carta e não presta depósito | nota: não há carta para apreender | o que se faz (art.º 173.º n.º 4) |
+| Trotineta acima dos limites | auto do 112.º n.º 6 e apreensão; outras coimas sem reduzir, com nota | se passa a valer como veículo a motor (seguro, matrícula, carta) |
+| Apreensão da trotineta | auto de apreensão do veículo | quem se notifica; se vale o prazo de 90 dias do art.º 162.º |
+| Probatório (ciclista com carta) | não pergunta; limites gerais do álcool | a codificação ANSR não tem códigos de velocípede para o art.º 81.º n.º 3 |
+| Detetor de radar | retira-se e apreende-se (não há DIV) | — |
+

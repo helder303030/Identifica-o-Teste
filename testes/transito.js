@@ -14,6 +14,7 @@ const L = { veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dono: 'sim' };
 const co = (x) => x.it.filter(i => i.tipo === 'co');
 const tem = (L, re) => L.some(s => re.test(s));
 const conta = (L, re) => L.filter(s => re.test(s)).length;
+const window_opcoes_docs = (x) => JSON.stringify(x.ops.docs) === '["id"]';
 
 // [descrição, respostas, verificação(x) → true]; x = { it: infrações, F: o que preencher, D: dinheiro, extra, dep, perg: perguntas, AP }
 const CASOS = [
@@ -177,6 +178,24 @@ const CASOS = [
     x => x.F.filter(f => /^Aviso de apresentação/.test(f)).length === 2 && tem(x.F, /^Aviso de apresentação de documentos para APREENSÃO.*aviso 1 de 2.*1 documento.*carta de condução/) && tem(x.F, /^Aviso de apresentação de documentos para CONFIRMAÇÃO.*aviso 2 de 2.*documento do veículo/) && /Recebe 2 avisos de apresentação/.test(x.info)],
   ['2 documentos para confirmação → um só aviso, a dizer que leva 2 documentos', { ...L, infs: ['documentos'], docs: ['dua', 'id'], dsit_dua: 'app_falhou', dsit_id: 'app_falhou' },
     x => x.F.filter(f => /^Aviso de apresentação/.test(f)).length === 1 && tem(x.F, /^Aviso de apresentação de documentos para CONFIRMAÇÃO: 5 dias — 2 documentos.*Um só aviso com 2 documentos/) && /confirmação \(2 documentos\)/.test(x.info)],
+  // --- Bicicletas e trotinetas (art.º 96.º, 112.º, 121.º n.º 6, 85.º n.º 3, 147.º n.º 3) ---
+  ['bicicleta sem carta, telemóvel → €125–625 (metade, art.º 96.º), grave, apreensão do veículo em vez de inibição, sem pontos; não pergunta dono, uso nem probatório', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 1 && x.it[0].min === 125 && x.it[0].max === 625 && x.it[0].grav === 'grave' && /art\.º 96\.º/.test(x.it[0].punido) && /Apreensão do veículo.*147\.º/.test(x.it[0].sancao) && /Não perde pontos/.test(x.it[0].pontos)
+      && !x.perg.includes('dono') && !x.perg.includes('uso') && !x.perg.includes('prob') && !x.perg.includes('vtec') && x.dep === 125],
+  ['trotineta (dentro dos limites) com carta, álcool 1,0 g/l → €250–1250, muito grave, inibição e pontos', { veic: 'trotineta', vtec: 'sim', hab: 'valida', infs: ['alcool'], ateste: 'fez', aunid: 'gl', avaln: 1.0 },
+    x => x.it[0].min === 250 && x.it[0].max === 1250 && x.it[0].grav === 'mg' && /Inibição/.test(x.it[0].sancao) && /−5/.test(x.it[0].pontos)],
+  ['bicicleta, álcool 1,3 g/l → continua a ser crime (CP art.º 292.º)', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['alcool'], ateste: 'fez', aunid: 'gl', avaln: 1.3 },
+    x => x.it[0].tipo === 'crime' && /292/.test(x.it[0].punido)],
+  ['trotineta acima de 0,25 kW / 25 km/h → art.º 112.º n.º 6, €60–300 (sem reduzir), grave 145.º n.º 2 b), apreensão imediata do veículo, sem DIV', { veic: 'trotineta', vtec: 'nao', hab: 'nao_precisa', infs: ['telemovel'], tmarcha: 'nao', paga: 'nao', antigas: ['nenhuma'] },
+    x => co(x).some(i => /112\.º n\.º 6/.test(i.violado) && i.min === 60 && i.max === 300 && i.grav === 'grave' && /145\.º n\.º 2 b\)/.test(i.gravTxt)) && tem(x.F, /^Auto de apreensão do veículo.*112\.º n\.º 7/) && !x.perg.includes('apfis_div') && !x.perg.includes('apfis_carta') && tem(x.extra, /Velocípede sem carta/)],
+  ['bicicleta com motor acima dos limites → art.º 112.º n.º 8 (com o n.º 6)', { veic: 'bici_motor', vtec: 'nao', hab: 'valida', infs: ['telemovel'], tmarcha: 'nao' },
+    x => co(x).some(i => /112\.º n\.º 8/.test(i.violado) && i.min === 60)],
+  ['bicicleta sem documento de identificação → art.º 85.º n.º 3, €60–300 (a confirmar), só se pergunta o documento de identificação', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['documentos'], docs: ['id'], dsit_id: 'nao_traz' },
+    x => co(x).length === 1 && /85\.º n\.º 3/.test(x.it[0].violado) && x.it[0].min === 60 && window_opcoes_docs(x)],
+  ['bicicleta com seguro, cinto e inspeção marcados → «não se aplica», sem autos', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['seguro', 'cinto', 'inspecao', 'cintos_inst'] },
+    x => co(x).length === 0 && x.it.filter(i => i.tipo === 'nada' && /não se aplica a velocípedes/.test(i.tit)).length === 4 && !x.perg.includes('sseg') && !x.perg.includes('cquem') && !x.perg.includes('isit')],
+  ['bicicleta, sentido proibido (C1) → €30–150', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['sinais'], snl: ['C1'], sae: 'outra' },
+    x => x.it[0].min === 30 && x.it[0].max === 150 && x.it[0].grav === 'grave'],
   ['tem carta mas não a traz e não presta o depósito → auto do art.º 85.º + aviso para apreensão; guia só na entrega', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
     x => !x.perg.includes('apfis_carta') && co(x).length === 1 && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.depois, /^Se vier entregar a carta.*173\.º n\.º 5/) && !tem(x.F, /^Na entrega/) && tem(x.F, /^Aviso de apresentação.*carta de condução/i) && /entregar a carta de condução/.test(x.info)],
   ['traz guia de 6 meses válida e não presta o depósito → apreende-se a guia e passa-se nova de 6 meses, com referência a todos os autos', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'guia6' },

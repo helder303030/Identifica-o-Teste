@@ -403,8 +403,21 @@
     { v: 'triquadri', t: 'Triciclo ou quadriciclo' },
     { v: 'pesado_pass', t: 'Automóvel pesado de passageiros' },
     { v: 'pesado_merc', t: 'Automóvel pesado de mercadorias' },
-    { v: 'trator', t: 'Trator agrícola ou florestal' }
+    { v: 'trator', t: 'Trator agrícola ou florestal' },
+    { v: 'bicicleta', t: 'Bicicleta (velocípede sem motor)' },
+    { v: 'bici_motor', t: 'Bicicleta com motor (elétrica)', d: 'Velocípede com motor auxiliar até 1 kW, que corta aos 25 km/h ou quando se deixa de pedalar (art.º 112.º n.º 2).' },
+    { v: 'trotineta', t: 'Trotineta com motor, autoequilibrado ou similar', d: 'Ex.: trotineta elétrica, hoverboard, monociclo elétrico. Equiparados a velocípedes até 0,25 kW e 25 km/h (art.º 112.º n.º 3 b).' }
   ];
+  // Velocípedes e veículos equiparados (art.º 112.º): coimas a metade (art.º 96.º), sem carta (art.º 121.º n.º 6), só o documento de identificação (art.º 85.º n.º 3)
+  const ehVel = (v) => ['bicicleta', 'bici_motor', 'trotineta'].includes(v);
+  const comMotorVel = (v) => v === 'bici_motor' || v === 'trotineta';
+  // Infrações que não se aplicam a velocípedes (o capacete tem a sua própria nota)
+  const NAO_VEL = {
+    cinto: 'Cinto e crianças: não se aplica a velocípedes (o art.º 82.º n.º 1 e o art.º 55.º são para automóveis).',
+    cintos_inst: 'Cintos instalados: não se aplica a velocípedes.',
+    seguro: 'Seguro: os velocípedes (e os equiparados, até 0,25 kW e 25 km/h) não precisam de seguro obrigatório nem de certificado (art.º 85.º n.º 3 só pede o documento de identificação).',
+    inspecao: 'Inspeção: os velocípedes não têm inspeção periódica.'
+  };
   const USOS = [
     { v: 'nenhum', t: 'Nenhum destes (uso normal)' },
     { v: 'socorro', t: 'Veículo de socorro ou de serviço urgente' },
@@ -433,6 +446,7 @@
 
   // Documentos que podem ir na lista «Documentos em falta» (sem repetir o que outra pergunta já trata)
   function docsPossiveis(r) {
+    if (ehVel(r.veic)) return ['id'];   // art.º 85.º n.º 3: só o documento de identificação
     return ORDEM_DOCS.filter(d =>
       !(d === 'seguro' && tem(r, 'seguro')) &&                       // o seguro trata-se na infração «Seguro»
       !(d === 'ficha' && (tem(r, 'inspecao') || semInspecao(r.veic))) && // a ficha trata-se na «Inspeção»; ou o veículo não tem inspeção periódica
@@ -468,10 +482,21 @@
 
     // --- Veículo, uso, carta, dono ---
     add({ id: 'veic', grupo: GV, p: 'Que veículo conduzia?', ops: VEICULOS,
-      ajuda: 'Muda as coimas da velocidade e do seguro, os documentos obrigatórios e as inspeções.' });
-    if (tem(R, 'alcool') || tem(R, 'cinto')) add({ id: 'uso', grupo: GV, p: 'O veículo estava num destes usos?', ops: USOS,
+      ajuda: 'Muda as coimas da velocidade e do seguro, os documentos obrigatórios e as inspeções. Nas bicicletas e trotinetas as coimas são a metade (art.º 96.º).' });
+    const vel = ehVel(R.veic);
+    if (comMotorVel(R.veic)) add({ id: 'vtec', grupo: GV, p: R.veic === 'trotineta' ? 'A trotineta (ou o autoequilibrado) respeita os limites?' : 'A bicicleta com motor respeita os limites?', ops: R.veic === 'trotineta' ? [
+      { v: 'sim', t: 'Sim: motor até 0,25 kW e não passa dos 25 km/h' },
+      { v: 'nao', t: 'Não: motor com mais de 0,25 kW, ou anda a mais de 25 km/h' }] : [
+      { v: 'sim', t: 'Sim: motor até 1 kW, corta aos 25 km/h e quando se deixa de pedalar' },
+      { v: 'nao', t: 'Não: mais de 1 kW, ou não corta ao deixar de pedalar, ou passa dos 25 km/h' }],
+      ajuda: 'Fora destes limites deixa de ser equiparado a velocípede: coima de €60 a €300, grave, e apreensão imediata do veículo (art.º 112.º n.º 6 a 8).' });
+    if (!vel && (tem(R, 'alcool') || tem(R, 'cinto'))) add({ id: 'uso', grupo: GV, p: 'O veículo estava num destes usos?', ops: USOS,
       ajuda: 'No álcool, estes condutores (e os de pesados) têm limites mais baixos (art.º 81.º n.º 3 e n.º 7). No táxi, TVDE, transporte público e de doentes as crianças têm regras próprias (art.º 55.º n.º 5).' });
-    add({ id: 'hab', grupo: GV, p: 'O condutor está habilitado para conduzir este veículo?', ops: [
+    if (vel) add({ id: 'hab', grupo: GV, p: 'O condutor tem carta de condução?', ops: [
+      { v: 'valida', t: 'Sim, tem carta (de qualquer categoria)', d: 'Nas infrações graves e muito graves leva inibição de conduzir e perde pontos.' },
+      { v: 'nao_precisa', t: 'Não tem carta', d: 'Não precisa (art.º 121.º n.º 6). Nas graves e muito graves, a inibição é substituída por apreensão do veículo (art.º 147.º n.º 3).' }],
+      ajuda: 'Os velocípedes e os equiparados não precisam de carta (art.º 121.º n.º 6). A pergunta serve para a sanção acessória e os pontos.' });
+    else add({ id: 'hab', grupo: GV, p: 'O condutor está habilitado para conduzir este veículo?', ops: [
       { v: 'valida', t: 'Sim, tem carta portuguesa válida para esta categoria', d: 'Mesmo que não a traga consigo.' },
       { v: 'estrangeira', t: 'Tem carta estrangeira' },
       { v: 'outra_cat', t: 'Tem carta, mas de outra categoria', d: 'Inclui a carta B num motociclo sem as condições da equivalência.' },
@@ -518,10 +543,10 @@
         { v: 'res_mais90', t: 'Reside há mais de 90 dias e não trocou a carta' }],
         ajuda: 'Art.º 125.º n.º 3: quem não reside pode conduzir nos primeiros 185 dias depois de entrar. N.º 4: depois de fixar residência, tem 90 dias para trocar a carta.' });
     }
-    if (R.hab === 'valida') add({ id: 'prob', grupo: GV, p: 'A carta está em regime probatório?', ops: [
+    if (R.hab === 'valida' && !vel) add({ id: 'prob', grupo: GV, p: 'A carta está em regime probatório?', ops: [
       { v: 'sim', t: 'Sim (carta com menos de 3 anos)' }, { v: 'nao', t: 'Não' }],
       ajuda: 'Regime probatório: os 3 primeiros anos da carta (art.º 122.º). Confirme no título ou no registo de condutores.' });
-    add({ id: 'dono', grupo: GV, p: 'O condutor é o titular do documento do veículo (o dono)?', ops: [
+    if (!vel) add({ id: 'dono', grupo: GV, p: 'O condutor é o titular do documento do veículo (o dono)?', ops: [
       { v: 'sim', t: 'Sim, o condutor é o dono' }, { v: 'nao', t: 'Não, o dono é outra pessoa ou uma empresa' }],
       ajuda: 'Decide quem responde por cada infração e o que se apreende se não prestar o depósito (art.º 135.º e art.º 173.º n.º 4).' });
 
@@ -598,7 +623,7 @@
     }
 
     // --- Detetor de radar ---
-    if (tem(R, 'detetor')) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
+    if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
       { v: 'sim', t: 'Sim, retira-se e apreende-se no local' },
       { v: 'nao', t: 'Não é possível retirá-lo no local' }],
       ajuda: 'Aparelhos, dispositivos ou produtos que revelem a presença ou perturbem os instrumentos de deteção ou registo das infrações (art.º 84.º n.º 3). O GPS não é proibido (OP 7284/09).' });
@@ -636,7 +661,7 @@
     }
 
     // --- Cinto e crianças ---
-    if (tem(R, 'cinto')) {
+    if (tem(R, 'cinto') && !vel) {
       const g = NOME_INF.cinto;
       add({ id: 'cquem', grupo: g, multi: true, p: 'Quem não usava o cinto ou o sistema de segurança? Marque todos.', ops: [
         { v: 'condutor', t: 'O condutor' },
@@ -663,7 +688,7 @@
     }
 
     // --- Seguro ---
-    if (tem(R, 'seguro')) add({ id: 'sseg', grupo: NOME_INF.seguro, p: 'O seguro:', ops: [
+    if (tem(R, 'seguro') && !vel) add({ id: 'sseg', grupo: NOME_INF.seguro, p: 'O seguro:', ops: [
       { v: 'nao_existe', t: 'Não existe seguro válido (confirmado no portal da ASF)' },
       { v: 'nao_traz', t: 'Não traz o certificado de seguro', d: 'Nem em papel, nem num formato eletrónico que consiga mostrar. Mesmo que se confirme que o seguro existe, é auto de €60.' },
       { v: 'eletronico_falhou', t: 'Mostra o certificado na aplicação (id.gov) ou em formato eletrónico, mas não foi possível verificar na ASF', d: 'Só por falha da aplicação ou do sistema, nunca por falta de bateria ou de Internet.' },
@@ -671,7 +696,7 @@
       ajuda: 'Confirma-se no portal da ASF. A SEGURNET é só indicativa e não serve para autuar nem apreender (Circular 2/DO/2022).' });
 
     // --- Inspeção ---
-    if (tem(R, 'inspecao') && !semInspecao(R.veic)) {
+    if (tem(R, 'inspecao') && !semInspecao(R.veic) && !vel) {
       const g = NOME_INF.inspecao;
       add({ id: 'isit', grupo: g, p: 'A inspeção:', ops: [
         { v: 'fora_prazo', t: 'A inspeção periódica está fora do prazo' },
@@ -690,6 +715,7 @@
         ajuda: 'Faltem um ou vários, é um só auto do art.º 85.º.'
           + (tem(R, 'seguro') ? ' O certificado de seguro trata-se na infração «Seguro».' : '')
           + (tem(R, 'inspecao') ? ' A ficha de inspeção trata-se na infração «Inspeção».' : '')
+          + (vel ? ' Nas bicicletas e trotinetas só é obrigatório o documento de identificação (art.º 85.º n.º 3).' : '')
           + (semInspecao(R.veic) ? ' Este veículo não tem inspeção periódica, por isso a ficha não é obrigatória (art.º 85.º n.º 2 c).' : '')
           + (R.hab === 'revogada' ? ' A carta revogada já conta como falta da carta.' : '') });
       if (Array.isArray(R.docs)) {
@@ -753,6 +779,7 @@
     if (grav !== 'grave' && grav !== 'mg') return '';
     const t = grav === 'grave' ? '1 mês a 1 ano' : '2 meses a 2 anos';
     if (r.hab === 'sem') return `Apreensão do veículo de ${t}, em vez de inibição, porque não tem título de condução (art.º 147.º n.º 2 e n.º 3)`;
+    if (r.hab === 'nao_precisa') return `Apreensão do veículo de ${t}, em vez de inibição, porque não tem carta (art.º 147.º n.º 2 e n.º 3)`;
     return `Inibição de conduzir de ${t} (art.º 147.º n.º 2)`;
   }
   function pontos(grav, mais) {   // mais = álcool, telemóvel, coexistência… (art.º 148.º n.º 1)
@@ -830,8 +857,23 @@
         notas: ['O n.º 8 aplica-se a quem é titular de licença válida. Confirme também a idade mínima e se a carta está válida, não apreendida, suspensa, caducada ou cassada (art.º 125.º n.º 5).'] });
     }
 
-    if (tem(r, 'habilitacao') && !A.itens.length && !A.docsFalta.length && r.hab && (r.hab === 'valida' || (r.hab === 'estrangeira' && r.habest5 === 'ok' && !['nr_mais185', 'res_mais90'].includes(r.habres))))
+    if (tem(r, 'habilitacao') && ehVel(r.veic) && r.hab) add({ tipo: 'nada', tit: 'Carta: não é precisa para conduzir velocípedes', notas: ['A condução de velocípedes e de veículos a eles equiparados não precisa de habilitação legal (art.º 121.º n.º 6).'] });
+    else if (tem(r, 'habilitacao') && !A.itens.length && !A.docsFalta.length && r.hab && (r.hab === 'valida' || (r.hab === 'estrangeira' && r.habest5 === 'ok' && !['nr_mais185', 'res_mais90'].includes(r.habres))))
       add({ tipo: 'nada', tit: 'Habilitação: sem infração', notas: ['O condutor está habilitado para conduzir este veículo (art.º 121.º n.º 1).'] });
+
+    // --- velocípedes: limites técnicos (art.º 112.º n.º 6 a 8) e infrações que não se aplicam ---
+    const vel = ehVel(r.veic);
+    if (comMotorVel(r.veic) && r.vtec === 'nao') {
+      const trot = r.veic === 'trotineta';
+      A.veiculo.push({ motivo: trot ? 'trotineta ou autoequilibrado com motor acima de 0,25 kW ou a mais de 25 km/h' : 'bicicleta com motor acima de 1 kW, que não corta ao deixar de pedalar ou a mais de 25 km/h', art: '112.º n.º 7', fiel: false });
+      add({ tipo: 'co', tit: trot ? 'Trotineta (ou autoequilibrado) acima dos limites: mais de 0,25 kW ou mais de 25 km/h' : 'Bicicleta com motor acima dos limites (mais de 1 kW, não corta ao deixar de pedalar, ou mais de 25 km/h)',
+        curto: trot ? 'trotineta acima dos limites técnicos' : 'bicicleta com motor acima dos limites técnicos', violado: trot ? 'Art.º 112.º n.º 6' : 'Art.º 112.º n.º 8 (com o n.º 6)', punido: 'Art.º 112.º n.º 6',
+        min: 60, max: 300, grav: 'grave', gravTxt: 'Art.º 145.º n.º 2 b)', resp: 'condutor', pontosMais: false, semMetade: true,
+        info: ['O veículo é apreendido de imediato (art.º 112.º n.º 7).'],
+        notas: ['O veículo é apreendido de imediato (art.º 112.º n.º 7).',
+          'Fora dos limites deixa de ser equiparado a velocípede. A confirmar: se, além deste auto, se aplicam as regras dos veículos a motor (seguro, matrícula, carta) e se as outras coimas deixam de ser a metade.' + CONF] });
+    }
+    if (vel) Object.keys(NAO_VEL).forEach(k => { if (tem(r, k)) add({ tipo: 'nada', tit: NAO_VEL[k].split(':')[0] + ': não se aplica a velocípedes', notas: [NAO_VEL[k]] }); });
 
     // --- infrações escolhidas ---
     if (tem(r, 'velocidade')) anVelocidade(r, add);
@@ -839,12 +881,12 @@
     if (tem(r, 'sinais')) anSinais(r, add);
     if (tem(r, 'detetor')) anDetetor(r, add);
     if (tem(r, 'capacete')) anCapacete(r, add);
-    if (tem(r, 'cintos_inst')) anCintosInst(r, add, A);
+    if (tem(r, 'cintos_inst') && !vel) anCintosInst(r, add, A);
     if (tem(r, 'alcool')) anAlcool(r, add, A);
     if (tem(r, 'telemovel')) anTelemovel(r, add);
-    if (tem(r, 'cinto')) anCinto(r, add);
-    if (tem(r, 'seguro')) anSeguro(r, add, A);
-    if (tem(r, 'inspecao')) anInspecao(r, add, A);
+    if (tem(r, 'cinto') && !vel) anCinto(r, add);
+    if (tem(r, 'seguro') && !vel) anSeguro(r, add, A);
+    if (tem(r, 'inspecao') && !vel) anInspecao(r, add, A);
     if (tem(r, 'documentos')) anDocumentos(r, add, A);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
@@ -857,22 +899,31 @@
       notas.push('Documento físico que não traz: auto logo, sendo ou não possível verificar que existe (art.º 85.º n.º 1 a 3 e n.º 7). Não se passa aviso.' + DONO);
       if (ds.includes('seguro')) notas.push('O seguro em falta é sempre o art.º 85.º n.º 1 c), seja qual for o veículo.');
       if (ds.includes('seguro') || ds.includes('ficha')) notas.push('Se depois se verificar que o seguro ou a inspeção não existem: novo auto pela inexistência (art.º 150.º ou DL 144/2012), comunicado ao primeiro processo.' + ORI);
+      if (vel) notas.push('Velocípede: coima de €60 a €300, como na codificação da ANSR (código 1.90.085.03.01). A confirmar: se se reduz a metade, €30 a €150 (art.º 96.º), porque o n.º 7 não é uma coima fixada só para velocípedes.' + CONF);
       add({ tipo: 'co', tit: `Falta de documentos: ${lista}`, curto: `falta de documentos (${lista})`,
-        violado: `Art.º 85.º ${juntar(ds.map(d => DOCS[d].al))}`, punido: 'Art.º 85.º n.º 7',
-        min: 60, max: 300, grav: 'leve', resp: 'condutor', notas });
+        violado: vel ? 'Art.º 85.º n.º 3' : `Art.º 85.º ${juntar(ds.map(d => DOCS[d].al))}`, punido: 'Art.º 85.º n.º 7',
+        min: 60, max: 300, grav: 'leve', resp: 'condutor', notas, semMetade: vel });
     }
 
+    // Velocípedes: coimas reduzidas a metade (art.º 96.º), salvo as fixadas especialmente para eles
+    if (vel && r.vtec !== 'nao') A.itens.forEach(x => {
+      if (x.tipo !== 'co' || x.semMetade || !isFinite(x.min)) return;
+      const de = `€${x.min} a €${x.max}`;
+      x.min = x.min / 2; x.max = x.max / 2; x.punido = (x.punido || '') + ' e art.º 96.º';
+      x.notas = (x.notas || []).concat([`Coima reduzida a metade por ser condutor de velocípede (art.º 96.º): €${dec(x.min, x.min % 1 ? 2 : 0)} a €${dec(x.max, x.max % 1 ? 2 : 0)}, em vez de ${de}.`]);
+    });
+    if (vel && r.vtec === 'nao') A.itens.forEach(x => { if (x.tipo === 'co' && !x.semMetade) x.notas = (x.notas || []).concat(['Fora dos limites técnicos: se esta coima também se reduz a metade (art.º 96.º), a confirmar.' + CONF]); });
     A.itens.forEach(x => {
       if (x.tipo === 'co') {
         x.sancao = x.sancao != null ? x.sancao : (x.grav === 'leve' ? 'Só coima (leve, art.º 136.º n.º 2)' : x.grav ? inibicao(x.grav, r) : '');
-        x.pontos = x.pontos != null ? x.pontos : pontos(x.grav, x.pontosMais);
+        x.pontos = x.pontos != null ? x.pontos : (r.hab === 'nao_precisa' && (x.grav === 'grave' || x.grav === 'mg') ? 'Não perde pontos (não tem carta)' : pontos(x.grav, x.pontosMais));
       }
     });
     return A;
   }
 
   function anVelocidade(r, add) {
-    const lm = ligeiroOuMoto(r.veic), dentro = r.vloc === 'dentro';
+    const lm = ligeiroOuMoto(r.veic), dentro = r.vloc === 'dentro', velo = ehVel(r.veic);
     const lim = r.vlimite, reg = r.vreg;
     const m = r.vmar === 'outra' ? r.vmarn : Number(r.vmar);
     if (!isFinite(lim) || !isFinite(reg) || !isFinite(m)) return;
@@ -897,7 +948,7 @@
       violado: r.vlim === 'especial' ? 'Art.º 27.º n.º 3' : 'Art.º 27.º n.º 1 (ou o limite do sinal, que se indica no auto)',
       punido: `Art.º 27.º n.º 2 ${lm ? 'a)' : 'b)'} ${escalao}.º`, min: mi, max: ma, grav, gravTxt, resp: 'condutor', pontosMais: r.vcoex === 'sim',
       notas: [contas, `Escalão para ${lm ? 'automóvel ligeiro ou motociclo' : 'outros veículos'}: ${['até', 'mais de ' + t[0] + ' e até', 'mais de ' + t[1] + ' e até', 'mais de'][escalao - 1]} ${escalao === 4 ? t[2] : t[escalao - 1]} km/h.`,
-        'Arredondamento do valor depois de descontar a margem: a confirmar.'],
+        'Arredondamento do valor depois de descontar a margem: a confirmar.'].concat(velo ? ['Velocípede: usam-se os escalões de «outros veículos» (art.º 27.º n.º 2 b). A confirmar.' + CONF] : []),
       info: [`Valor considerado: ${contas} Vale o valor apurado depois de descontar a margem de erro (art.º 170.º n.º 1 b).`],
       passos: ['No auto da velocidade, escrever o valor registado e o valor apurado depois de descontar a margem de erro (art.º 170.º n.º 1 b).'] });
   }
@@ -1005,6 +1056,7 @@
 
   // Detetor de radar (art.º 84.º n.º 3 e n.º 5)
   function anDetetor(r, add) {
+    if (ehVel(r.veic) && !r.drem) r = Object.assign({}, r, { drem: 'sim' });   // velocípede: não há DIV, retira-se o aparelho
     if (!r.drem) return;
     const fazer = [{ t: 'Auto de apreensão do aparelho (detetor ou perturbador)', d: r.drem === 'sim' ? 'Retirar e apreender de imediato (art.º 84.º n.º 5). Perda do objeto a favor do Estado; destino dos objetos: OP 1427/2004.' + ORI : 'Quando for retirado (art.º 84.º n.º 5).' }];
     if (r.drem === 'nao') fazer.unshift({ t: 'Auto de apreensão do documento do veículo (DIV), até à remoção e apreensão do aparelho', d: 'Art.º 84.º n.º 5; com o DIV apreendem-se os outros documentos do veículo (art.º 161.º n.º 2).' },
@@ -1188,8 +1240,8 @@
     const g15 = (porPagar(N.cartaMotivos) && r.hab !== 'sem' && r.dono === 'sim' && (presenca(r, 'carta') || r.apfis_carta) === 'guia15')
       || (porPagar(N.divMotivos) && (presenca(r, 'dua') || r.apfis_div) === 'guia15');
     if (g15) N.veiculo.push({ motivo: 'já trazia uma guia de substituição de 15 dias, de coimas antigas por pagar', art: '174.º n.º 5 e art.º 162.º n.º 1 l)', fiel: false, dono: true });
-    if (N.veiculo.length) N.divMotivos.push('161');   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
-    N.semCarta = N.cartaMotivos.length > 0 && (HAB_SEM_CARTA.includes(r.hab) || (r.hab === 'estrangeira' && r.habest5 === 'invalida'));
+    if (N.veiculo.length && !ehVel(r.veic)) N.divMotivos.push('161');   // os velocípedes não têm DIV   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
+    N.semCarta = N.cartaMotivos.length > 0 && (HAB_SEM_CARTA.includes(r.hab) || r.hab === 'nao_precisa' || (r.hab === 'estrangeira' && r.habest5 === 'invalida'));
     N.estrNR = N.cartaMotivos.length > 0 && residente(r) === false;   // carta estrangeira de quem não reside: não se apreende (indicação do dono)
     N.carta = N.cartaMotivos.length > 0 && !N.semCarta && !N.estrNR;
     N.div = N.divMotivos.length > 0;
@@ -1306,7 +1358,7 @@
     const pCarta = presenca(r, 'carta') || r.apfis_carta || null;
     if (N.veiculo.length) {
       const fiel = N.veiculo.some(v => v.fiel);
-      F.push({ t: 'Auto de apreensão do veículo', d: `${maiuscula(juntar(N.veiculo.map(v => `${v.motivo} (art.º ${v.art})`)))}.${N.veiculo.some(v => v.dono) ? DONO : ''} Notificar o titular do documento do veículo, mesmo que não seja o condutor: se não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2 e n.º 3).`
+      F.push({ t: 'Auto de apreensão do veículo', d: `${maiuscula(juntar(N.veiculo.map(v => `${v.motivo} (art.º ${v.art})`)))}.${N.veiculo.some(v => v.dono) ? DONO : ''}${ehVel(r.veic) ? ' Velocípede: não há documento do veículo. Quem se notifica, e se se aplica o prazo de 90 dias do art.º 162.º, fica a confirmar.' + CONF : ' Notificar o titular do documento do veículo, mesmo que não seja o condutor: se não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2 e n.º 3).'}`
         + (fiel ? ' O titular pode ser nomeado fiel depositário (art.º 162.º n.º 5).' : '') });
     }
 
@@ -1325,6 +1377,7 @@
     if (N.estrNR) extra.push('Carta estrangeira de quem não reside em Portugal: leva só o auto, a carta não é apreendida.' + DONO);
     if (r.hab === 'revogada') extra.push('Carta revogada que traz: provavelmente é apreendida; a confirmar.' + CONF);
     if (N.semCarta) extra.push(r.hab === 'sem' ? 'O condutor não tem carta (é crime): não há título de condução para apreender.'
+      : r.hab === 'nao_precisa' ? 'Velocípede sem carta: se não prestar o depósito, não há título de condução para apreender (art.º 173.º n.º 4 a). O que fazer nesse caso:' + CONF
       : r.hab === 'inibido' ? 'Está a cumprir a inibição ou a proibição: a carta já devia estar entregue; não há título de condução válido para apreender.' + CONF
       : r.hab === 'cassada' ? 'Carta cassada: não há título de condução válido para apreender pela falta de depósito; se a traz, se se apreende, a confirmar.' + CONF
       : r.hab === 'aprendizagem' ? 'Só tem licença de aprendizagem: não há carta para apreender; se se apreende a licença, a confirmar.' + CONF
@@ -1391,7 +1444,7 @@
     if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
     if (contem(r, 'antigas', 'coimas')) D.push(r.antpaga === 'sim' ? 'Receber o pagamento das coimas antigas (art.º 174.º n.º 1).' : 'Coimas antigas: não pagou (art.º 174.º n.º 2).');
 
-    return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois };
+    return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois, vel: ehVel(r.veic) };
   }
 
   // ---------- estado e ecrã ----------
@@ -1538,7 +1591,7 @@
 
   // O que dizer ao infrator: primeiro, por cada infração, só o que vale para ela; depois, uma só vez, o que é comum
   function infoInfrator(P) {
-    const { A, N, AV, dep, ex } = P;
+    const { A, N, AV, dep, ex } = P, velP = P.vel;
     const AP = P.AP.filter(x => !x.depois);   // apreendidos já no local
     const cos = coimasDe(A);
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
@@ -1605,7 +1658,8 @@
     if (N.inib) I.push('Tem uma inibição de conduzir por cumprir: a carta fica apreendida para a cumprir (art.º 174.º n.º 6).');
     if (N.cartaMotivos.includes('159g') && AP.some(x => x.guia === 'cond')) I.push('A carta fica apreendida (apreensão preventiva). Recebe uma <b>guia de condução</b>, que a substitui pelo tempo indicado na guia e se pode renovar com motivo justificado (art.º 159.º n.º 2).');
     if (N.cartaMotivos.includes('159') && !N.semCarta) I.push('A carta está caducada: fica apreendida e não pode continuar a conduzir, porque não está habilitado (art.º 130.º n.º 5 e art.º 159.º n.º 1 b).' + ORI);
-    if (N.veiculo.length) I.push('O veículo fica apreendido.' + (AP.some(x => x.guia === 'destino') ? ' A guia do documento do veículo só serve para o levar até ao local de destino (art.º 161.º n.º 4).' : '') + ' Se o dono não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2). O dono paga as despesas da apreensão (n.º 8).');
+    if (N.veiculo.length && velP) I.push('O veículo fica apreendido (art.º 112.º n.º 7).');
+    else if (N.veiculo.length) I.push('O veículo fica apreendido.' + (AP.some(x => x.guia === 'destino') ? ' A guia do documento do veículo só serve para o levar até ao local de destino (art.º 161.º n.º 4).' : '') + ' Se o dono não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2). O dono paga as despesas da apreensão (n.º 8).');
     if (!I.length && !B.length) return '';
     return `<div class="tr-sec"><h4>🗣️ Informar o infrator</h4>`
       + B.map(b => `<div class="tr-info-inf"><b>📄 ${b.t}</b><ul>${b.L.map(s => `<li>${s}</li>`).join('')}</ul></div>`).join('')
@@ -1668,6 +1722,14 @@
     ent('📱 Telemóvel e aparelhos', 'Telemóvel na mão ou manuseado durante a marcha', { infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao' });
     ent('📱 Telemóvel e aparelhos', 'Condução com auscultadores', { infs: ['telemovel'], tmarcha: 'sim', tmodo: 'auscultadores' });
     ent('📱 Telemóvel e aparelhos', 'Detetor ou perturbador de radar', { infs: ['detetor'], drem: 'sim' });
+    // Bicicletas e trotinetas (art.º 96.º: coimas a metade)
+    const bici = (t, r) => ent('🚲 Bicicletas e trotinetas', t, Object.assign({ hab: 'nao_precisa', dono: undefined, prob: undefined, uso: undefined }, r));
+    bici('Trotineta ou autoequilibrado acima de 0,25 kW ou de 25 km/h', { infs: [], veic: 'trotineta', vtec: 'nao' });
+    bici('Bicicleta com motor acima de 1 kW, ou que não corta ao deixar de pedalar ou aos 25 km/h', { infs: [], veic: 'bici_motor', vtec: 'nao' });
+    bici('Bicicleta ou trotineta: telemóvel na mão durante a marcha', { infs: ['telemovel'], veic: 'bicicleta', tmarcha: 'sim', tmodo: 'mao' });
+    bici('Bicicleta ou trotineta: álcool de 0,5 g/l a menos de 0,8 g/l', { infs: ['alcool'], veic: 'bicicleta', ateste: 'fez', aunid: 'gl', avaln: 0.6 });
+    bici('Bicicleta ou trotineta: álcool de 0,8 g/l a menos de 1,2 g/l', { infs: ['alcool'], veic: 'bicicleta', ateste: 'fez', aunid: 'gl', avaln: 1.0 });
+    bici('Bicicleta ou trotineta: sem documento de identificação', { infs: ['documentos'], veic: 'bicicleta', docs: ['id'], dsit_id: 'nao_traz' });
     // Cinto, crianças e capacete
     ent('🪢 Cinto, crianças e capacete', 'Condutor sem cinto de segurança', { infs: ['cinto'], cquem: ['condutor'] });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem cinto de segurança', { infs: ['cinto'], cquem: ['adulto'], cadn: 1 });
