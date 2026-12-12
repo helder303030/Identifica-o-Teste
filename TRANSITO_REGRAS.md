@@ -800,3 +800,8 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 ## v370 — Piscas
 
 - Art.º 21.º n.º 1 e n.º 2 → €60–300 (n.º 3), leves (prints do dono: 1.86.021.01.01, 1.86.021.02.01, 1.86.021.02.02).
+
+## v371 — Crianças (art.º 55.º)
+
+- Prints do dono: n.º 1 grave (2.90.055.01.01); n.º 2 leve (02.01 virada para a frente, 02.02 airbag ativado, 02.03 3–12 anos havendo banco de trás com cintos); n.º 3 leve (03.01); n.º 4 grave (04.01 sem assento prescrito, 04.02 assento não prescrito); n.º 5 **leve** (05.01 transporte público/táxi, 05.02 TVDE, 05.03 doentes) — resolve a dúvida da gravidade (o Resumo LSR dava grave).
+- **A confirmar:** táxi com o código 05.01 («transporte público de passageiros»).

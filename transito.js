@@ -1084,12 +1084,16 @@
         add({ id: 'cprob', grupo: g, p: 'Qual é a situação da(s) criança(s)?', ops: [
           { v: 'sem_sistema', t: 'Sem sistema de retenção (cadeirinha) homologado e adequado ao tamanho e peso' },
           { v: 'frente', t: 'No banco da frente' },
-          { v: 'menos3_semcintos', t: 'Com menos de 3 anos, num automóvel sem cintos de segurança' }],
+          { v: 'menos3_semcintos', t: 'Com menos de 3 anos, num automóvel sem cintos de segurança' },
+          { v: 'def_sem', t: 'Criança com deficiência grave: não usa o assento (ou cadeira, ou sistema de retenção) adaptado e prescrito por médico', d: 'Art.º 55.º n.º 4.' },
+          { v: 'def_presc', t: 'Criança com deficiência grave: usa um assento (ou cadeira, ou sistema de retenção) não prescrito por médico da especialidade', d: 'Art.º 55.º n.º 4.' }],
           ajuda: 'Se as crianças estiverem em situações diferentes, faça um cálculo para cada situação.' });
         if (R.cprob === 'frente' && !['taxi', 'tvde', 'publico', 'doentes'].includes(R.uso)) add({ id: 'cfrente', grupo: g, p: 'Aplica-se alguma destas exceções?', ops: [
           { v: 'a', t: 'Menos de 3 anos, cadeirinha virada para trás e airbag frontal do passageiro desligado' },
           { v: 'b', t: '3 anos ou mais, e o automóvel não tem banco de trás, ou não tem cintos no banco de trás' },
-          { v: 'nenhuma', t: 'Nenhuma' }], ajuda: 'Art.º 55.º n.º 2.' });
+          { v: 'f3fr', t: 'Não: menos de 3 anos, com a cadeirinha virada para a frente' },
+          { v: 'f3air', t: 'Não: menos de 3 anos, cadeirinha virada para trás, mas com o airbag frontal do passageiro ativado' },
+          { v: 'f12', t: 'Não: 3 anos ou mais (menos de 12 e menos de 135 cm), e o automóvel tem banco de trás com cintos' }], ajuda: 'Art.º 55.º n.º 2. As crianças com menos de 12 anos e menos de 135 cm vão no banco de trás, salvo estas exceções.' });
         add({ id: 'cnum', grupo: g, p: 'Quantas crianças?', campos: [{ k: 'cnumn', rot: 'Número de crianças nesta situação', min: 1, max: 20 }],
           ajuda: 'A coima do art.º 55.º é por cada criança (n.º 6).' });
       }
@@ -1631,19 +1635,33 @@
     const notaLeve = 'Leve: não está nas listas das graves nem das muito graves (art.º 145.º e 146.º); o Resumo LSR também a dá como leve.' + ORI;
     const comLeve = (o) => Object.assign({}, base, o, { grav: 'leve', notas: base.notas.concat([notaLeve]) });
     if (n5) {
-      if (r.cprob === 'frente') add(Object.assign({}, base, { tipo: 'co', tit: 'Criança no banco da frente, em transporte público, táxi, TVDE ou de doentes', violado: 'Art.º 55.º n.º 5', grav: null,
-        notas: base.notas.concat(['Gravidade a confirmar: o Resumo LSR dá-a como grave (art.º 145.º n.º 1 p); a alínea p) fala de não usar os acessórios de segurança, e aqui o problema é o lugar.' + CONF]) }));
+      const tipoT = r.uso === 'tvde' ? 'ao transporte individual e remunerado de passageiros em veículo descaracterizado a partir de plataforma eletrónica (TVDE)' : r.uso === 'doentes' ? 'ao transporte de doentes' : 'ao transporte público de passageiros';
+      if (r.cprob === 'frente') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças no banco da frente, em transporte público, táxi, TVDE ou de doentes` : 'Criança no banco da frente, em transporte público, táxi, TVDE ou de doentes', violado: 'Art.º 55.º n.º 5',
+        cod: r.uso === 'tvde' ? '1.90.055.05.02' : r.uso === 'doentes' ? '1.90.055.05.03' : '1.90.055.05.01',
+        auto: `O condutor transportava ${n > 1 ? n + ' crianças' : 'uma criança'} com menos de 12 anos de idade e altura inferior a 135 cm no banco da frente de automóvel destinado ${tipoT}.` }));
       else add({ tipo: 'nada', tit: 'Crianças: sem infração (exceção do art.º 55.º n.º 5)', notas: ['Nestes veículos as crianças podem ser transportadas sem cumprir os n.os 1 a 4, desde que não vão nos bancos da frente.'] });
       return;
     }
+    const cr = n > 1 ? n + ' crianças' : 'uma criança';
+    if (r.cprob === 'def_sem' || r.cprob === 'def_presc') { add(Object.assign({}, base, { tipo: 'co', tit: r.cprob === 'def_sem' ? 'Criança com deficiência grave sem o assento adaptado e prescrito por médico' : 'Criança com deficiência grave em assento não prescrito por médico da especialidade',
+      violado: 'Art.º 55.º n.º 4', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', pontosMais: false, cod: r.cprob === 'def_sem' ? '2.90.055.04.01' : '2.90.055.04.02',
+      auto: `O condutor transportava ${cr} com menos de 12 anos de idade e altura inferior a 135 cm, com deficiência que apresenta condições graves de origem [neuromotora / metabólica / degenerativa / congénita / __], em automóvel equipado com cintos de segurança, ` + (r.cprob === 'def_sem' ? 'sem utilizar assento, cadeira ou outro sistema de retenção que tenha em conta as suas necessidades específicas e seja prescrito por médico da especialidade.' : 'utilizando [assento / cadeira / sistema de retenção] não prescrito por médico da especialidade.') })); return; }
     if (r.cprob === 'sem_sistema') { add(Object.assign({}, base, { tipo: 'co', tit: n > 1 ? `${n} crianças sem sistema de retenção homologado e adequado` : 'Criança sem sistema de retenção homologado e adequado', violado: 'Art.º 55.º n.º 1', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', pontosMais: false,
+      cod: '2.90.055.01.01', auto: `O condutor transportava ${cr} com menos de 12 anos de idade e altura inferior a 135 cm, em automóvel equipado com cintos de segurança, sem estar segura por sistema de retenção homologado e adaptado ao seu tamanho e peso.`,
       notas: base.notas.concat(['Exceção: criança com deficiência grave, em assento prescrito por médico da especialidade (art.º 55.º n.º 4).']) })); return; }
     if (r.cprob === 'frente') {
       if (r.cfrente === 'a' || r.cfrente === 'b') { add({ tipo: 'nada', tit: `Crianças: sem infração no lugar da frente (exceção do art.º 55.º n.º 2 ${r.cfrente})`, notas: ['Continua obrigatório o sistema de retenção homologado e adequado (art.º 55.º n.º 1).'] }); return; }
-      if (r.cfrente === 'nenhuma') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças no banco da frente, sem exceção aplicável` : 'Criança no banco da frente, sem exceção aplicável', violado: 'Art.º 55.º n.º 2' }));
+      const FR = {
+        f3fr: ['com menos de 3 anos, cadeirinha virada para a frente', '1.90.055.02.01', `O condutor transportava ${cr} com idade inferior a 3 anos no banco da frente de automóvel equipado com cintos de segurança, em sistema de retenção virado para a frente.`],
+        f3air: ['com menos de 3 anos, virada para trás com o airbag ativado', '1.90.055.02.02', `O condutor transportava ${cr} com idade inferior a 3 anos no banco da frente de automóvel equipado com cintos de segurança, em sistema de retenção virado para a retaguarda, encontrando-se ativada a almofada de ar frontal no lugar do passageiro.`],
+        f12: ['com 3 anos ou mais, havendo banco de trás com cintos', '1.90.055.02.03', `O condutor transportava ${cr} com idade igual ou superior a 3 anos e inferior a 12 anos e altura inferior a 135 cm no banco da frente de automóvel equipado com cintos de segurança no banco da retaguarda.`]
+      }[r.cfrente];
+      if (FR) add(comLeve({ tipo: 'co', tit: (n > 1 ? `${n} crianças no banco da frente` : 'Criança no banco da frente') + ' — ' + FR[0], violado: 'Art.º 55.º n.º 2', cod: FR[1], auto: FR[2] }));
+      else if (r.cfrente === 'nenhuma') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças no banco da frente, sem exceção aplicável` : 'Criança no banco da frente, sem exceção aplicável', violado: 'Art.º 55.º n.º 2' }));
       return;
     }
-    if (r.cprob === 'menos3_semcintos') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças com menos de 3 anos em automóvel sem cintos` : 'Criança com menos de 3 anos em automóvel sem cintos', violado: 'Art.º 55.º n.º 3' }));
+    if (r.cprob === 'menos3_semcintos') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças com menos de 3 anos em automóvel sem cintos` : 'Criança com menos de 3 anos em automóvel sem cintos', violado: 'Art.º 55.º n.º 3',
+      cod: '1.90.055.03.01', auto: `O condutor transportava ${cr} com idade inferior a 3 anos em automóvel não equipado com cintos de segurança.` }));
   }
 
   function anSeguro(r, add, A) {
@@ -2253,7 +2271,12 @@
     ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem cinto de segurança', { infs: ['cinto'], cquem: ['adulto'], cadn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro menor ou inimputável sem cinto', { infs: ['cinto'], cquem: ['menor'], cmenn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Criança sem sistema de retenção (cadeirinha)', { infs: ['cinto'], cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1 });
-    ent('🪢 Cinto, crianças e capacete', 'Criança no banco da frente (sem exceção)', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'nenhuma', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança com menos de 3 anos no banco da frente, cadeirinha virada para a frente', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'f3fr', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança com menos de 3 anos no banco da frente, virada para trás com o airbag ativado', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'f3air', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança (3 a 12 anos, menos de 135 cm) no banco da frente, havendo banco de trás com cintos', { infs: ['cinto'], cquem: ['crianca'], cprob: 'frente', cfrente: 'f12', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança com deficiência grave sem o assento prescrito por médico', { infs: ['cinto'], cquem: ['crianca'], cprob: 'def_sem', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança com deficiência grave em assento não prescrito por médico', { infs: ['cinto'], cquem: ['crianca'], cprob: 'def_presc', cnumn: 1 });
+    ent('🪢 Cinto, crianças e capacete', 'Criança no banco da frente de táxi, transporte público, TVDE ou de doentes', { infs: ['cinto'], uso: 'taxi', cquem: ['crianca'], cprob: 'frente', cnumn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Criança com menos de 3 anos em automóvel sem cintos', { infs: ['cinto'], cquem: ['crianca'], cprob: 'menos3_semcintos', cnumn: 1 });
     ent('🪢 Cinto, crianças e capacete', 'Condutor sem capacete (motociclo, ciclomotor, triciclo, quadriciclo)', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['condutor'] });
     ent('🪢 Cinto, crianças e capacete', 'Passageiro adulto sem capacete', { infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['adulto'] });

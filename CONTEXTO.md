@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 12-12-2026 (app na **v370**).
+Última atualização: 12-12-2026 (app na **v371**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -42,6 +42,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
    - A transcrição não está no projeto (repositório público). Numa conversa nova, pedir ao dono para enviar de novo o PDF da codificação ou o PDF da transcrição.
 2. **Dúvidas para perguntar «a quem de direito»:** enviado ao dono o PDF «Trânsito — dúvidas por esclarecer», com **66 perguntas** (gravidades, crime ou contraordenação, coimas, avisos e guias, bicicletas e trotinetas, outros, documentos de formação desatualizados) e espaço para a resposta. Quando o dono trouxer as respostas: acertar a app, o `TRANSITO_REGRAS.md` e o `PENDENTES.md`.
    - **Pesquisa feita (12-12-2026):** 24 respondidas nas fontes oficiais (ver o fim do `TRANSITO_REGRAS.md`); enviado o PDF «dúvidas por esclarecer (atualizado)» com as 46 que faltam. Feito na v363: carta estrangeira caducada (Acórdão STJ 13/2025). Motociclos: não se altera (decisão do dono). Ainda por decidir: veículo histórico, avisos das mercadorias e competição.
+3. **Feito na v371:** crianças (art.º 55.º) acertadas com os prints do dono.
 3. **Feito na v370:** piscas (art.º 21.º) nas manobras.
 3. **Feito na v369:** «✍️ Descrição para o auto» (texto próprio, na letra da lei, **nunca igual ao da outra aplicação** — pedido do dono) nas infrações novas, constante `AUTO_TXT`; 2.ª fase (infrações antigas) por fazer. Rotundas (14.º-A). Telemóvel parado no semáforo = infração (dono).
 3. **Feito na v368:** infração «↩️ Marcha-atrás, inversão, início e marcha lenta»; **os códigos dos prints da app de codificação entram na app** (o dono disse que estão corretos, 12-12-2026): constante `CODIGOS` no `transito.js`. Triângulo e colete acertados com os prints.
