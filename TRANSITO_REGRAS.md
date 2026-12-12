@@ -746,7 +746,16 @@ Fontes: Módulo 8 do dono (Paragem e estacionamento) e o texto atual do Código 
 | Lugares reservados nos parques | art.º 70.º n.º 3 | art.º 70.º n.º 4 (o n.º 3 novo é a reserva de 5 % para motociclos) |
 | Autocaravanas | não tem | art.º 48.º n.os 6 e 7 e art.º 50.º-A (pernoita e aparcamento) |
 
-**A confirmar (com o dono):**
+**Respostas do dono (12-12-2026, prints da codificação) — FEITO NA v365:**
+- Passadeira: na passagem de peões impedindo a passagem → €60–300 grave (2.90.049.01.235); na passagem de peões sem impedir → €30–150 grave (2.90.049.01.223); na passagem de velocípedes → €30–150 grave (2.90.049.01.247); a menos de 5 m antes → €30–150 leve (peões 1.90.049.01.199, velocípedes 1.90.049.01.211).
+- Lugar elétrico: painel do veículo elétrico → só o não elétrico (1.90.050.01.85); painel «EM CARGA» → também o elétrico que não carrega (1.90.050.01.85), sujeito a bloqueamento e remoção.
+- Autocaravana estacionada em POOC / Rede Natura → art.º 48.º n.º 6, punido pelo n.º 9 (1.91.048.06.05: €60–300). **A confirmar:** 1.91.048.06.02 («similar a autocaravana», Rede Natura) mostra €30–150, mas o n.º 9 diz €60–300.
+- Desbloquear e estragar o bloqueador → crime de dano.
+- Condutor ausente → destacável do auto deixado no veículo; a contraordenação segue para a morada do titular.
+- Os códigos ficam para mudar depois, todos de uma vez (pedido do dono).
+- Por responder: remoção só por ocupar lugares vagos (o dono não sabe).
+
+**A confirmar (com o dono) — lista original da v364:**
 - A menos de 5 m **antes** da passadeira: a lei dá €60–300 e grave (145.º n.º 1 o) só a quem está **nas** passagens; a calculadora nova dá €30–150, leve. O sinal M11 dos «Sinais (RST)» continua a dar €60–300, grave, para os dois casos. Qual fica?
 - Autocaravana em Rede Natura / POOC: art.º 48.º n.º 6 (€60–300) ou art.º 50.º-A n.º 1 (€120–600, pernoita ou aparcamento)? Agravamento de 50 % do art.º 50.º-A n.º 9.
 - Lugar de carregamento: veículo elétrico que não está a carregar.

@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 12-12-2026 (app na **v364**).
+Última atualização: 12-12-2026 (app na **v365**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -42,7 +42,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
    - A transcrição não está no projeto (repositório público). Numa conversa nova, pedir ao dono para enviar de novo o PDF da codificação ou o PDF da transcrição.
 2. **Dúvidas para perguntar «a quem de direito»:** enviado ao dono o PDF «Trânsito — dúvidas por esclarecer», com **66 perguntas** (gravidades, crime ou contraordenação, coimas, avisos e guias, bicicletas e trotinetas, outros, documentos de formação desatualizados) e espaço para a resposta. Quando o dono trouxer as respostas: acertar a app, o `TRANSITO_REGRAS.md` e o `PENDENTES.md`.
    - **Pesquisa feita (12-12-2026):** 24 respondidas nas fontes oficiais (ver o fim do `TRANSITO_REGRAS.md`); enviado o PDF «dúvidas por esclarecer (atualizado)» com as 46 que faltam. Feito na v363: carta estrangeira caducada (Acórdão STJ 13/2025). Motociclos: não se altera (decisão do dono). Ainda por decidir: veículo histórico, avisos das mercadorias e competição.
-3. **Feito na v364:** infração «🅿️ Paragem e estacionamento» na calculadora (plano aprovado pelo dono). Pontos «a confirmar» na secção «v364» do `TRANSITO_REGRAS.md`.
+3. **Feito na v364:** infração «🅿️ Paragem e estacionamento» na calculadora (plano aprovado pelo dono). Pontos «a confirmar» na secção «v364» do `TRANSITO_REGRAS.md`; v365: acertado com as respostas do dono (prints da codificação). Os códigos das infrações ficam para depois, todos de uma vez (pedido do dono).
    **Feito na v362:** resposta da bicicleta elétrica sem corte corrigida para grave; no Painel «📖 Código», «↩️ Voltar ao PDF anterior» e «🗑️ Apagar tudo».
 4. Rever a **Ajuda do trânsito** de uma vez (lista em `PENDENTES.md`).
 5. Outros por confirmar: lista «A confirmar» das secções 10, v355, v358 e v359 do `TRANSITO_REGRAS.md`; tabela dos códigos das entidades autuantes (ex.: Madeira); «Dúvidas rápidas» (passar a `ok: true` as que o dono confirmar); lista completa dos códigos atuais (2025), sem pagar.

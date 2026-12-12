@@ -324,7 +324,14 @@ const CASOS = [
   ['autocaravana: pernoita em Rede Natura → 50.º-A, €120–600; mais de 48 horas → €60–300', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e50A_1', 'e50A_2'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].min === 120 && co(x)[0].max === 600 && /50\.º-A n\.º 4/.test(co(x)[0].punido) && co(x)[1].min === 60],
   ['zona paga sem pagar → 71.º n.º 2 a), €30–150; bicicleta → metade', { infs: ['estacionamento'], veic: 'bicicleta', hab: 'nao_precisa', epres: 'sim', esit: ['e71d'], paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x)[0].min === 15 && /71\.º n\.º 2 a\)/.test(co(x)[0].punido)]
+    x => co(x)[0].min === 15 && /71\.º n\.º 2 a\)/.test(co(x)[0].punido)],
+  // --- v365: respostas do dono (prints da codificação) ---
+  ['passadeira sem impedir peões → €30–150 grave; passagem de velocípedes → €30–150 grave; 5 m antes → leve', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e49d_nasl', 'e49d_vel', 'e49d_antes'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 3 && co(x)[0].min === 30 && co(x)[0].grav === 'grave' && co(x)[1].min === 30 && co(x)[1].grav === 'grave' && co(x)[2].min === 30 && co(x)[2].grav === 'leve'],
+  ['lugar «em carga», elétrico sem carregar → €60–300, 50.º n.º 1 f); desbloquear → €300–1500 com nota do crime de dano', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e50f_elc', 'e164'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && /50\.º n\.º 1 f\)/.test(co(x)[0].violado) && co(x)[1].min === 300 && tem(co(x)[1].notas, /212\.º/)],
+  ['condutor ausente → passo «deixar no veículo o destacável do auto»', { infs: ['estacionamento'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e50b_fila'] },
+    x => co(x)[0].resp === 'titular' && co(x)[0].min === 30]
 ];
 
 (async () => {

@@ -180,9 +180,11 @@
     { v: 'e49b', grp: 'p49', t: 'A menos de 5 m de um cruzamento, entroncamento ou rotunda', vi: 'Art.º 49.º n.º 1 b)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
     { v: 'e49c', grp: 'p49', t: 'Junto à paragem de transporte coletivo (menos de 5 m para a frente e 25 m para trás; 6 m para trás se for sobre carris)', vi: 'Art.º 49.º n.º 1 c)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, rem: 'b)',
       nota: 'Se no local só houver o sinal C16 (paragem e estacionamento proibidos) com painel adicional (ex.: «exceto…»), a infração é ao sinal C16, que não está sujeita a remoção nem a bloqueamento (OP 4603, de 01-06-2006).' + ORI },
-    { v: 'e49d_nas', grp: 'p49', t: 'Na passagem assinalada para peões ou velocípedes (passadeira)', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 o)', rem: 'c)' },
+    { v: 'e49d_nas', grp: 'p49', t: 'Na passagem assinalada para peões (passadeira), impedindo a passagem de peões', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 o)', rem: 'c)' },
+    { v: 'e49d_nasl', grp: 'p49', t: 'Na passagem assinalada para peões (passadeira), sem impedir a passagem de peões', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 o)', rem: 'c)' },
+    { v: 'e49d_vel', grp: 'p49', t: 'Na passagem assinalada para velocípedes', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 o)', rem: 'c)' },
     { v: 'e49d_antes', grp: 'p49', t: 'A menos de 5 m antes da passagem para peões ou velocípedes (sem estar em cima dela)', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150,
-      nota: 'A coima mais alta (€60 a €300) e a gravidade (grave, art.º 145.º n.º 1 o) são só para quem está «nas» passagens. A menos de 5 m antes: €30 a €150, leve. A confirmar.' + CONF },
+      nota: 'Leve: a gravidade (art.º 145.º n.º 1 o) é só para quem está em cima da passagem.' + DONO },
     { v: 'e49e', grp: 'p49', t: 'A menos de 20 m antes de um sinal vertical ou luminoso, tapando-o com a altura do veículo ou da carga', vi: 'Art.º 49.º n.º 1 e)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150 },
     { v: 'e49f_imp', grp: 'p49', t: 'No passeio (ou noutro local de peões), impedindo a passagem de peões', vi: 'Art.º 49.º n.º 1 f)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, rem: 'd)' },
     { v: 'e49f_pas', grp: 'p49', t: 'No passeio (ou noutro local de peões), sem impedir a passagem de peões', vi: 'Art.º 49.º n.º 1 f)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, rem: 'd)' },
@@ -208,8 +210,10 @@
     { v: 'e50f_def', grp: 'e50', t: 'Em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 q)', rem: 'g)',
       nota: 'O lugar é sempre de uso universal: não pode ser reservado a uma matrícula, e o cartão vale no veículo que transporta a pessoa com deficiência, seja ou não dela (Ofício 166/DTRS/CE/2019; DL 307/2003, art.º 9.º n.º 1).' + ORI },
     { v: 'e50f_res', grp: 'e50', t: 'Em lugar reservado, por sinalização, a determinados veículos (ex.: polícia, táxis, motociclos, cargas e descargas)', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g) ou h)' },
-    { v: 'e50f_el', grp: 'e50', t: 'Em lugar de carregamento de veículos elétricos, sem ser elétrico ou sem estar a carregar', vi: 'Art.º 50.º n.º 1 f) (DL 93/2025, art.º 20.º n.os 7 e 8)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g)',
-      nota: 'Num parque ou zona de estacionamento, o artigo é o 71.º n.º 1 c), com a mesma coima (DL 93/2025, art.º 20.º n.º 8). Se o veículo é elétrico mas não está a carregar, a confirmar.' + CONF },
+    { v: 'e50f_el', grp: 'e50', t: 'Em lugar reservado a veículos elétricos (painel com o veículo elétrico, sem «em carga»), sem ser elétrico', vi: 'Art.º 50.º n.º 1 f) (DL 93/2025, art.º 20.º n.os 7 e 8)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g)',
+      nota: 'Sem a indicação «em carga», um veículo elétrico pode estar lá estacionado, mesmo sem carregar.' + DONO + ' Num parque ou zona de estacionamento, o artigo é o 71.º n.º 1 c), com a mesma coima (DL 93/2025, art.º 20.º n.º 8).' },
+    { v: 'e50f_elc', grp: 'e50', t: 'Em lugar de veículos elétricos «em carga» (painel «EM CARGA»), sem estar a carregar, mesmo sendo elétrico', vi: 'Art.º 50.º n.º 1 f) (DL 93/2025, art.º 20.º n.os 7 e 8)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g)',
+      nota: 'Com o painel «EM CARGA», o lugar é só para veículos elétricos enquanto carregam: o elétrico que não está a carregar também leva auto.' + DONO + ' Num parque ou zona de estacionamento, o artigo é o 71.º n.º 1 c), com a mesma coima (DL 93/2025, art.º 20.º n.º 8).' },
     { v: 'e50g', grp: 'e50', t: 'Veículo agrícola, máquina industrial, reboque ou semirreboque não atrelado, fora dos parques destinados', vi: 'Art.º 50.º n.º 1 g)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
     { v: 'e50h', grp: 'e50', t: 'Em zona de estacionamento de duração limitada, sem cumprir o regulamento', vi: 'Art.º 50.º n.º 1 h)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
     { v: 'e50i', grp: 'e50', t: 'Em parque de estacionamento, com informação de venda do veículo (ex.: «vende-se»)', vi: 'Art.º 50.º n.º 1 i)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300 },
@@ -221,14 +225,14 @@
       nota: 'Pode ser removido se for estacionamento indevido ou abusivo: em zona paga, sem pagar ou mais de 2 horas além do tempo pago; em parque, 5 dias de taxas por pagar (art.º 163.º n.º 1 b) a d) e art.º 164.º n.º 1 a).' },
     { v: 'e78a', grp: 'coex', t: 'Estacionou numa zona de coexistência, fora dos locais autorizados por sinalização', vi: 'Art.º 78.º-A n.º 1 e)', pu: 'Art.º 78.º-A n.º 3', min: 60, max: 300 },
     { v: 'e48_6', grp: 'auto', t: 'Autocaravana estacionada na Rede Natura 2000, em paisagem protegida ou na orla costeira (POOC), fora dos locais autorizados', vi: 'Art.º 48.º n.º 6', pu: 'Art.º 48.º n.º 9', min: 60, max: 300,
-      nota: 'Se for pernoita (com ocupantes, das 22:00 às 7:00) ou aparcamento (a ocupar mais do que o perímetro do veículo) nestas áreas, veja a opção do art.º 50.º-A (€120 a €600). Qual dos dois artigos se aplica quando há os dois: a confirmar.' + CONF },
+      nota: 'Estacionamento nestas áreas: art.º 48.º n.º 6.' + DONO + ' Se for pernoita (com ocupantes, das 22:00 às 7:00) ou aparcamento (a ocupar mais do que o perímetro do veículo), veja a opção do art.º 50.º-A (€120 a €600). Numa codificação aparece €30 a €150 para «similar a autocaravana» na Rede Natura; o art.º 48.º n.º 9 diz €60 a €300: a confirmar.' + CONF },
     { v: 'e48_7', grp: 'auto', t: 'Autocaravana: campismo na via pública, despejo de resíduos ou águas fora dos locais próprios, ou ocupação maior do que o perímetro do veículo', vi: 'Art.º 48.º n.º 7 a), b) ou c)', pu: 'Art.º 48.º n.º 8', min: 30, max: 150 },
     { v: 'e50A_1', grp: 'auto', t: 'Autocaravana: pernoita ou aparcamento na Rede Natura 2000, em área protegida ou na orla costeira (POOC), fora dos locais autorizados', vi: 'Art.º 50.º-A n.º 1', pu: 'Art.º 50.º-A n.º 4', min: 120, max: 600,
       nota: 'Pernoita: permanência com ocupantes entre as 22:00 e as 7:00. Aparcamento: ocupar mais espaço do que o perímetro do veículo (art.º 50.º-A n.º 3). O agravamento de 50 % do n.º 9 (registo na plataforma eletrónica) fica a confirmar, porque depende de a plataforma existir.' + CONF },
     { v: 'e50A_2', grp: 'auto', t: 'Autocaravana: pernoita por mais de 48 horas no mesmo município (onde não há regulamento municipal), fora dos locais autorizados', vi: 'Art.º 50.º-A n.º 2', pu: 'Art.º 50.º-A n.º 4', min: 60, max: 300,
       nota: 'Só vale onde não houver regulamento municipal para a pernoita; nos locais expressamente autorizados não há limite (art.º 50.º-A n.º 2).' },
     { v: 'e164', grp: 'bloq', t: 'Desbloqueou o veículo sem ser pelas autoridades', vi: 'Art.º 164.º n.º 5', pu: 'Art.º 164.º n.º 5', min: 300, max: 1500, quem: true,
-      nota: 'Responde quem fez o desbloqueamento (art.º 164.º n.º 5). Pode também haver crime (ex.: dano no bloqueador): a confirmar.' + CONF }
+      nota: 'Responde quem fez o desbloqueamento (art.º 164.º n.º 5). Se estragar o bloqueador, comete também o crime de dano (Código Penal, art.º 212.º).' + DONO }
   ];
   // Sinais (RST). vi: infringido; pu: pune; g: gravidade fora de autoestrada; ae: muda em autoestrada ('mg') ou também com mais de uma via em cada sentido ('mg2')
   const SINAIS = [
@@ -322,8 +326,8 @@
     { v: 'M7', t: 'Corredor BUS delimitado por linha contínua larga (M7): pisou ou transpôs a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M7)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se a linha também separa sentidos de trânsito: €120 a €600 (art.º 65.º a).' },
     { v: 'M8', t: 'Linha de paragem (M8 ou M8a «STOP»): não parou antes da linha', vi: 'Art.º 61.º do RST (marca M8)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se não parou de todo no STOP do cruzamento, é o sinal B2 (muito grave).' },
     { v: 'M9', t: 'Linha de cedência de passagem (M9): não parou antes da linha, quando tinha de ceder', vi: 'Art.º 61.º do RST (marca M9)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', nota: 'Se não cedeu a passagem, é o sinal B1.' },
-    { v: 'M11', t: 'Parou ou estacionou na passagem assinalada para peões ou velocípedes (ou a menos de 5 m antes)', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 o)',
-      nota: 'A menos de 5 m antes da passagem, sem estar em cima dela: €30 a €150; a gravidade nesse caso, a confirmar.' + CONF },
+    { v: 'M11', t: 'Parou ou estacionou na passagem assinalada para peões ou velocípedes, sem impedir a passagem de peões', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 o)',
+      nota: 'Na passagem para peões, impedindo a passagem de peões: €60 a €300, grave. A menos de 5 m antes da passagem: €30 a €150, leve. Estes casos estão separados na infração «🅿️ Paragem e estacionamento».' + DONO },
     { v: 'M12', t: 'Linha amarela contínua junto ao limite da faixa ou no passeio (M12): parou ou estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M12)', pu: 'Art.º 65.º do RST', min: 30, max: 150, g: 'leve', nota: 'O art.º 65.º do RST não refere a marca M12: a coima fica a confirmar.' + CONF },
     { v: 'M13', t: 'Linha amarela descontínua (M13): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M13)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
     { v: 'M14', t: 'Linha amarela em ziguezague (M14): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M14)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
@@ -1694,11 +1698,11 @@
 
     // 3) Passos e avisos, por ordem
     const aus = condAusente(R);
-    const S = [aus ? 'Confirmar que não é possível identificar o condutor (não está no local). Identificar o titular do documento do veículo.' : 'Identificar o condutor e pedir os documentos (art.º 85.º).'];
+    const S = [aus ? 'Confirmar que não é possível identificar o condutor (não está no local).' : 'Identificar o condutor e pedir os documentos (art.º 85.º).'];
     A.itens.forEach(x => x.passos.forEach(s => S.push(s)));
     if (cos.length) {
       S.push(`Levantar ${F.filter(f => /^Auto de notícia por contra/.test(f.t)).length > 1 || cos.some(x => x.nAutos > 1) ? 'os autos' : 'o auto'} de notícia: factos, dia, hora, local, circunstâncias, agente e, se possível, uma testemunha (art.º 170.º n.º 1 a).`);
-      S.push(aus ? 'Notificar o titular do documento do veículo (art.º 176.º), segundo os procedimentos oficiais em vigor.' : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
+      S.push(aus ? 'Deixar no veículo o destacável do auto. A contraordenação é depois enviada para a morada do titular do documento do veículo.' + DONO : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
     }
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
