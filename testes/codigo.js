@@ -30,7 +30,7 @@ function codigoInventado(versao) {
     if (i === 80) L.push('TÍTULO II', 'Do trânsito inventado');
     L.push('', `Artigo ${i}.º`, `Título inventado do artigo ${i}`);
     if (i === 7) L.push('1 - O condutor de um veículo inventado deve parar sempre que a sinalização inventada o indique e só pode', 'retomar a marcha depois de verificar que o pode fazer sem perigo.', '2 - Quem infringir o disposto no número anterior é sancionado com coima de (euro) 60 a (euro) 300.');
-    else L.push(`1 - Texto inventado do artigo ${i}, com a palavra zebra${i}.`, i === 5 && versao === 2 ? '2 - Coima de (euro) 250 a (euro) 1250 (texto alterado).' : `2 - Coima de (euro) 60 a (euro) 300.`);
+    else L.push(`1 - Texto inventado do artigo ${i}, com a palavra zebra${i}.`, (i === 5 || i === 81) && versao === 2 ? '2 - Coima de (euro) 250 a (euro) 1250 (texto alterado).' : `2 - Coima de (euro) 60 a (euro) 300.`);
     L.push('', ['Contém as alterações introduzidas pelos seguintes diplomas:', 'Versões anteriores deste artigo:'], ['- DL n.º 1/2001, de 01 de Janeiro', '- 1ª versão: DL n.º 114/94, de 03 de Maio']);
     if (i === 100 && versao === 2) L.push('', 'Artigo 100.º-A', 'Artigo novo inventado', 'Texto do artigo novo com a palavra girafa.', '', 'Aditado pelo seguinte diploma: Lei n.º 2/2031, de 02 de Fevereiro');
   }
@@ -107,6 +107,10 @@ function codigoInventado(versao) {
     ok(/Texto do Código da Estrada/.test(await p.locator('#trRaiz').innerText()), tag + ': voltar do leitor não voltou ao artigo');
 
     if (novo) {
+      // Artigos do Código usados pela calculadora (lidos do próprio código): os principais e nada do Código Penal / RST
+      const usa = await p.evaluate(async () => { await ceCarregarScript('codigo_estrada_pdf.js', () => !!window.CE_PDF); return CE_PDF.artigosCitados(await (await fetch('transito.js')).text()); });
+      ok(['27.º', '81.º', '82.º', '84.º', '85.º', '121.º', '145.º', '146.º', '147.º', '148.º', '150.º', '173.º', '174.º'].every(n => usa.includes(n)) && !usa.includes('292.º') && !usa.includes('353.º'), 'artigos usados pela calculadora: ' + usa.join(' '));
+      ok(JSON.stringify(await p.evaluate(() => CE_PDF.artigosCitados("a (art.os 60.º a 62.º) e art.º 21.º do RST, Código Penal, art.º 292.º, n.º 5 do artigo 161.º, CE 49.º // art.º 7.º"))) === '["49.º","60.º","61.º","62.º","161.º"]', 'leitura das referências aos artigos');
       // 2) Painel → 📖 Código: PDF que não é o Código → não deixa publicar
       await p.evaluate(() => { document.getElementById('modalAdmin').classList.add('open'); mudarAbaAdmin('codigo'); });
       await p.waitForSelector('#ceFicheiro', { state: 'attached' });
@@ -139,7 +143,9 @@ function codigoInventado(versao) {
       await p.waitForSelector('#ceFicheiro', { state: 'attached' }); await p.waitForTimeout(200);
       await p.setInputFiles('#ceFicheiro', F2); await p.waitForSelector('#cePrevia button:has-text("Publicar para todos")', { timeout: 15000 });
       txt = await p.textContent('#cePrevia');
-      ok(/🟡 1 artigos alterados · 🟢 1 novos · 🔴 0/.test(txt) && /Art\.º 5\.º/.test(txt) && /Art\.º 100\.º-A/.test(txt) && /Lei n\.º 2\/2031/.test(txt), 'comparação com o texto publicado: ' + txt.slice(0, 400));
+      ok(/🟡 2 artigos alterados · 🟢 1 novos · 🔴 0/.test(txt) && /Art\.º 5\.º/.test(txt) && /Art\.º 100\.º-A/.test(txt) && /Lei n\.º 2\/2031/.test(txt), 'comparação com o texto publicado: ' + txt.slice(0, 400));
+      // Aviso: o art.º 81.º (álcool) é usado pela calculadora; o 5.º não (só nas perguntas e respostas)
+      ok(/A calculadora usa um dos artigos alterados: art\.º 81\.º\./.test(txt) && /Art\.º 81\.º — Título inventado do artigo 81 \(🧮 calculadora/.test(txt) && !/Art\.º 5\.º — Título inventado do artigo 5 \(🧮/.test(txt), 'falta o aviso dos artigos usados pela calculadora: ' + txt.slice(0, 600));
       await p.click('#cePrevia summary:has-text("Art.º 5.º")');
       txt = await p.textContent('#cePrevia');
       ok(/Antes:[\s\S]*60 a \(euro\) 300[\s\S]*Agora:[\s\S]*250 a \(euro\) 1250/.test(txt), 'o artigo alterado não mostra antes e agora');
@@ -147,6 +153,7 @@ function codigoInventado(versao) {
       await p.click('#cePrevia button:has-text("Publicar para todos")'); await p.waitForTimeout(600);
       const v2 = await p.evaluate(() => __docs['config/geral'].codigoEstradaV);
       ok(v2 && v2 !== d1.v, 'a versão não mudou ao publicar de novo');
+      ok(JSON.stringify(await p.evaluate(() => __docs['codigoEstrada/meta'].rever)) === '["81.º"]' && /Regras da calculadora a rever[\s\S]*art\.º 81\.º/.test(await p.textContent('#adminCorpo')), 'o Painel não guarda os artigos a rever na calculadora');
 
       // Outro telemóvel (sem o texto guardado): sincroniza quando a versão muda
       await p.evaluate(async () => { await idbGravar('codigo_estrada', null); ceCache = undefined; window.dispatchEvent(new Event('sip-codigo-estrada')); });

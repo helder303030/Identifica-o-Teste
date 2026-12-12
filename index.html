@@ -31731,7 +31731,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 360;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 361;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -37092,7 +37092,8 @@
             <div class="conta-linha"><span>Última alteração</span><span>${escaparHtml(meta.ultima || '—')}</span></div>
             <div class="conta-linha"><span>Artigos</span><span>${meta.nArtigos || '—'}</span></div>
             <div class="conta-linha"><span>Carregado em</span><span>${ceQuando(meta.quando)}${meta.por ? ' · ' + escaparHtml(meta.por) : ''}</span></div>
-            ${meta.ficheiro ? `<div class="conta-linha"><span>Ficheiro</span><span style="word-break:break-all;">${escaparHtml(meta.ficheiro)}</span></div>` : ''}`
+            ${meta.ficheiro ? `<div class="conta-linha"><span>Ficheiro</span><span style="word-break:break-all;">${escaparHtml(meta.ficheiro)}</span></div>` : ''}
+            ${Array.isArray(meta.rever) && meta.rever.length ? `<div class="ct-aviso" style="margin-top:8px; background:#fff7ed; border-color:#fb923c; color:#7c2d12;">⚠️ <b>Regras da calculadora a rever</b> (artigos que mudaram neste PDF e que a calculadora usa): ${meta.rever.map(n => 'art.º ' + escaparHtml(n)).join(', ')}.</div>` : ''}`
           : `<div class="conta-linha"><span>Texto em uso</span><span>Incluído na app</span></div>
             ${inc ? `<div class="conta-linha"><span>Última alteração</span><span>${escaparHtml(inc.ultima || '—')}</span></div><div class="conta-linha"><span>Artigos</span><span>${inc.nArtigos || '—'}</span></div>` : ''}`}
           <label class="btn btn-primary" style="display:block; text-align:center; margin-top:10px; cursor:pointer;">📂 Carregar PDF do Código da Estrada
@@ -37123,6 +37124,12 @@
       let atual = null;
       try { atual = ceAdmin.meta ? await ceLerDoFirebase() : window.TR_CE || null; } catch (_) { atual = window.TR_CE || null; }
       const dif = window.CE_PDF.diferencas(atual, doc);
+      // Artigos alterados ou retirados que a calculadora (transito.js) e as perguntas e respostas (transito_qa.js) usam
+      const citados = async (f) => { try { const r = await fetch(f, { cache: 'no-cache' }); return new Set(r.ok ? window.CE_PDF.artigosCitados(await r.text()) : []); } catch (_) { return null; } };
+      const [usaCalc, usaQA] = await Promise.all([citados('transito.js'), citados('transito_qa.js')]);
+      const tocados = [...dif.mudados, ...dif.retirados];
+      const reverCalc = usaCalc ? tocados.filter(n => usaCalc.has(n)) : null, reverQA = usaQA ? tocados.filter(n => usaQA.has(n)) : null;
+      ceAdmin.rever = reverCalc || [];
       const json = JSON.stringify(doc);
       const partes = Math.ceil(json.length / CE_PARTE);
       if (partes > CE_MAX_PARTES) ver.erros.push('O texto é demasiado grande para guardar.');
@@ -37131,7 +37138,8 @@
       const txtArt = a => a ? escaparHtml((a[2] ? a[2] + '\n' : '') + a[3].join('\n')) : '—';
       const linha = (n, tipo) => {
         const a = artigo(doc, n), b = artigo(atual, n);
-        return `<details style="margin-top:4px;"><summary class="admin-sub" style="cursor:pointer;">${tipo} Art.º ${escaparHtml(n)}${(a || b) && (a || b)[2] ? ' — ' + escaparHtml((a || b)[2]) : ''}</summary>
+        const usos = [reverCalc && reverCalc.includes(n) ? '🧮 calculadora' : '', reverQA && reverQA.includes(n) ? '💬 perguntas' : ''].filter(Boolean).join(' · ');
+        return `<details style="margin-top:4px;"><summary class="admin-sub" style="cursor:pointer;">${tipo} Art.º ${escaparHtml(n)}${(a || b) && (a || b)[2] ? ' — ' + escaparHtml((a || b)[2]) : ''}${usos ? ` <b>(${usos})</b>` : ''}</summary>
           <div class="admin-sub" style="white-space:pre-wrap; max-height:260px; overflow:auto; border-left:3px solid #94a3b8; padding-left:8px;">${b && tipo !== '🟢' ? '<b>Antes:</b>\n' + txtArt(b) + '\n\n' : ''}${a ? '<b>Agora:</b>\n' + txtArt(a) : ''}</div></details>`;
       };
       const iguais = !dif.mudados.length && !dif.novos.length && !dif.retirados.length;
@@ -37145,12 +37153,22 @@
           <div class="admin-sub">🟡 <b>${dif.mudados.length}</b> artigos alterados · 🟢 <b>${dif.novos.length}</b> novos · 🔴 <b>${dif.retirados.length}</b> que deixaram de existir</div>
           <div style="max-height:360px; overflow:auto;">${dif.mudados.slice(0, 200).map(n => linha(n, '🟡')).join('')}${dif.novos.map(n => linha(n, '🟢')).join('')}${dif.retirados.map(n => linha(n, '🔴')).join('')}</div>
           ${iguais ? '<div class="admin-sub" style="margin-top:4px;">O texto dos artigos é igual ao texto em uso.</div>' : ''}
-          <div class="admin-sub" style="margin-top:8px;">⚠️ A calculadora não muda sozinha: se algum artigo alterado for usado nas regras da calculadora (coimas, gravidade, apreensões…), as regras têm de ser revistas.</div>
+          ${ceAvisoRever(reverCalc, reverQA, iguais)}
         </div>` : ''}
         <div class="grid-2" style="margin-top:10px;">
           <button type="button" class="btn btn-neutral btn-sm" onclick="ceAdmin.novo=null; el('cePrevia').innerHTML='';">Cancelar</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="adminPublicarCodigo()"${ceAdmin.novo ? '' : ' disabled'}>✅ Publicar para todos</button>
         </div></div>`;
+    }
+    // Aviso para o administrador: a calculadora não muda sozinha com o PDF
+    function ceAvisoRever(calc, qa, iguais) {
+      if (iguais) return '';
+      const L = a => a.map(n => 'art.º ' + escaparHtml(n)).join(', ');
+      let h = calc === null ? '<div class="ct-aviso" style="margin-top:8px;">⚠️ Não foi possível ver que artigos a calculadora usa (sem internet?). Tente de novo antes de publicar.</div>'
+        : calc.length ? `<div class="ct-aviso" style="margin-top:8px; background:#fff7ed; border-color:#fb923c; color:#7c2d12;">⚠️ <b>A calculadora usa ${calc.length === 1 ? 'um dos artigos alterados' : calc.length + ' dos artigos alterados'}: ${L(calc)}.</b> A calculadora não muda sozinha com o PDF: estas regras (coimas, gravidade, apreensões…) têm de ser revistas no código. Pode publicar o texto na mesma; a lista fica guardada aqui no Painel.</div>`
+        : '<div class="admin-sub" style="margin-top:8px; color:#166534;">✅ <b>Nenhum dos artigos alterados é usado nas regras da calculadora</b>: não é preciso mexer na calculadora.</div>';
+      if (qa && qa.length) h += `<div class="admin-sub" style="margin-top:6px;">💬 As perguntas e respostas também citam: ${L(qa)} (rever as respostas).</div>`;
+      return h;
     }
     async function adminPublicarCodigo() {
       const doc = ceAdmin.novo; if (!doc) return;
@@ -37161,7 +37179,7 @@
           if (i < n) lote.set(fbDb.doc('codigoEstrada/p' + i), { t: json.slice(i * CE_PARTE, (i + 1) * CE_PARTE) });
           else lote.delete(fbDb.doc('codigoEstrada/p' + i));
         }
-        const meta = { v, partes: n, ultima: doc.ultima || '', nArtigos: doc.nArtigos || 0, ficheiro: ceAdmin.ficheiro || '', quando: v, por: (acessoAtual && acessoAtual.nome) || '' };
+        const meta = { v, partes: n, ultima: doc.ultima || '', nArtigos: doc.nArtigos || 0, ficheiro: ceAdmin.ficheiro || '', quando: v, por: (acessoAtual && acessoAtual.nome) || '', rever: (ceAdmin.rever || []).slice(0, 200) };
         lote.set(fbDb.doc('codigoEstrada/meta'), meta);
         lote.update(fbDb.doc('config/geral'), { codigoEstradaV: v });
         await comLimite(lote.commit(), 60000);

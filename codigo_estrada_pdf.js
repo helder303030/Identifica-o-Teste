@@ -161,13 +161,38 @@
     return { mudados: mud, novos, retirados: saiu };
   }
 
+  // Artigos do Código da Estrada citados num texto (ex.: o código da calculadora, transito.js, ou as perguntas e
+  // respostas, transito_qa.js). Serve para avisar o administrador quando muda um artigo que a calculadora usa.
+  // Tira os comentários e as referências a outras leis («do RST», «do RHLC», «Código Penal, art.º…»). Na dúvida
+  // conta o artigo: é melhor avisar a mais do que deixar passar uma regra desatualizada.
+  function artigosCitados(txt) {
+    const out = new Set();
+    txt = String(txt || '').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/[^\n]*/gm, '$1');
+    const N = String.raw`\d+\.º(?:-[A-Z])?`;
+    const re = new RegExp(String.raw`(?:\b[Aa]rt\.?\s?º|\b[Aa]rt\.os|\b[Aa]rtigos?|\bCE)\s+(${N}(?:\s*(?:,|\be\b|\ba\b|\bou\b)\s*${N})*)`, 'g');
+    const OUTRA = /\b(?:do|da|no|na|dos|das)\s+(?:RST|RHLC|RGCO|CP\b|Código Penal|Regulamento|DL\b|Decreto|Lei\b|Portaria|Diretiva|Convenção|Constituição|Código d[eo] Processo|Código Civil|Acordo)/;
+    let m;
+    while ((m = re.exec(txt))) {
+      if (/\b(?:RST|RHLC|RGCO|CP|Código Penal)[\s,(]*$/.test(txt.slice(Math.max(0, m.index - 30), m.index))) continue;
+      const d = txt.slice(re.lastIndex, re.lastIndex + 80).split(/[\n`'"]/)[0].replace(/\b[a-z]{1,2}\)|\b[ivx]+\)/g, '').split(/[;()]/)[0];
+      if (OUTRA.test(d)) continue;
+      const nums = m[1].match(new RegExp(N, 'g')), seps = m[1].split(new RegExp(N)).slice(1, -1).map(x => x.trim());
+      nums.forEach((n, i) => {
+        out.add(n);
+        if (i > 0 && seps[i - 1] === 'a') { const a = parseInt(nums[i - 1]), b = parseInt(n); for (let k = a + 1; k < b && b - a < 40; k++) out.add(k + '.º'); }
+      });
+    }
+    const val = (n) => parseInt(n, 10) * 30 + (/-[A-Z]$/.test(n) ? n.charCodeAt(n.length - 1) - 64 : 0);
+    return [...out].sort((a, b) => val(a) - val(b));
+  }
+
   async function cePdfLer(pdfjsLib, bytes, progresso) {
     const L = await linhasDoPdf(pdfjsLib, bytes, progresso);
     const { B, alteracoes, ic } = organizar(L);
     return resumo(B, alteracoes, ic, { b: B });
   }
 
-  const api = { ler: cePdfLer, verificar, diferencas, artigosDoCodigo };
+  const api = { ler: cePdfLer, verificar, diferencas, artigosDoCodigo, artigosCitados };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
     // Gerar o texto incluído na app (precisa do pdfjs-dist 3.11.174 instalado):
