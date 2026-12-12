@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 12-12-2026 (app na **v372**).
+Última atualização: 12-12-2026 (app na **v373**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -42,6 +42,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
    - A transcrição não está no projeto (repositório público). Numa conversa nova, pedir ao dono para enviar de novo o PDF da codificação ou o PDF da transcrição.
 2. **Dúvidas para perguntar «a quem de direito»:** enviado ao dono o PDF «Trânsito — dúvidas por esclarecer», com **66 perguntas** (gravidades, crime ou contraordenação, coimas, avisos e guias, bicicletas e trotinetas, outros, documentos de formação desatualizados) e espaço para a resposta. Quando o dono trouxer as respostas: acertar a app, o `TRANSITO_REGRAS.md` e o `PENDENTES.md`.
    - **Pesquisa feita (12-12-2026):** 24 respondidas nas fontes oficiais (ver o fim do `TRANSITO_REGRAS.md`); enviado o PDF «dúvidas por esclarecer (atualizado)» com as 46 que faltam. Feito na v363: carta estrangeira caducada (Acórdão STJ 13/2025). Motociclos: não se altera (decisão do dono). Ainda por decidir: veículo histórico, avisos das mercadorias e competição.
+3. **Feito na v373:** nova infração «🏍️ Motociclos e ciclomotores» (20 prints do dono juntos em 12 opções). Dono: «Lei é lei desde que atualizado» — aplica-se o art.º 146.º c) em autoestrada (muito grave), com código a confirmar.
 3. **Feito na v372:** nova infração «🚜 Tratores e máquinas agrícolas» (25 prints do dono; leitura da estrutura contra capotagem confirmada: não montada → proprietário, baixada ou mal usada → condutor); países na pergunta da carta estrangeira (listas OCDE/CPLP a confirmar); táxi nas crianças fica «a confirmar» (dono sem certeza).
 3. **Feito na v371:** crianças (art.º 55.º) acertadas com os prints do dono.
 3. **Feito na v370:** piscas (art.º 21.º) nas manobras.

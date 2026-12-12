@@ -815,3 +815,10 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Só carta F: não há infração (art.º 124.º revogado pelo DL 102-B/2020).
 - **A confirmar:** táxi nas crianças com o código 1.90.055.05.01 (o dono não tem a certeza).
 - Carta estrangeira: listas de países da UE/EEE, OCDE (fora da UE/EEE) e CPLP por baixo das respostas. **A confirmar:** membros atuais da OCDE.
+
+## v373 — Motociclos e ciclomotores
+
+- 20 prints do dono, cruzados com o CE (art.os 62.º, 63.º, 90.º a 95.º, 145.º, 146.º e 161.º): tudo bate certo.
+- Juntos numa só opção, com pergunta para o código: a par (090.01.05 fora de pista / 01.06 em pista com perigo); passageiro < 7 anos (091.01.01 sem caixa / 01.02 caixa só para carga); médios (2.86.093.02.01 / em autoestrada 3.86.093.02.02, 146.º h); 4 piscas (2.86.095.01.01 a 01.04, grave, 145.º n.º 1 m); luz de presença (1.86.095.01.05 imobilizado / 01.06 rebocado); avaria nas luzes (1.86.062.01.01 €60–300 / 01.02 fácil reparação €30–150, 161.º n.º 6).
+- Decisão do dono («lei é lei»): veículo imobilizado em autoestrada sem 4 piscas ou presença → muito grave (art.º 146.º c). **A confirmar:** o código deste caso (não veio na codificação).
+- Avaria nas luzes: a apreensão do documento do veículo (161.º n.º 1 f) aparece em nota e em informação, ainda não entra no quadro das apreensões.

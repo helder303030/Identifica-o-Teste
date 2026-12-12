@@ -381,6 +381,20 @@ const CASOS = [
     x => co(x).length === 1 && co(x)[0].cod === '1.84.062.03.01' && co(x)[0].min === 120 && x.it.some(i => i.tipo === 'nada' && /124\.º/.test(i.notas.join(' ')))],
   ['trator sem seguro → código 2.86.150.01.01, €250–1250', { ...L, veic: 'trator', infs: ['seguro'], sseg: 'nao_existe', antigas: ['nenhuma'] },
     x => co(x)[0].cod === '2.86.150.01.01' && co(x)[0].min === 250],
+  ['mota: cavalinho e a par fora de pista → leves €60–300, códigos 1.86.090.01.04 e 01.05', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o90d', 'o90e'], opista: 'nao', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x).every(i => i.grav === 'leve' && i.min === 60) && co(x).some(i => i.cod === '1.86.090.01.04') && co(x).some(i => i.cod === '1.86.090.01.05')],
+  ['mota: criança com menos de 7 anos, caixa só para carga → 1.86.091.01.02', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o91'], ocaixa: 'carga', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '1.86.091.01.02' && /caixa rígida destinada apenas/.test(co(x)[0].auto) && !/\{cx\}/.test(co(x)[0].auto)],
+  ['mota sem médios: noutra via grave; em autoestrada muito grave (146.º h)', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o93'], oae: 'ae', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && co(x)[0].cod === '3.86.093.02.02' && /146\.º h/.test(co(x)[0].gravTxt)],
+  ['mota sem 4 piscas em travagem súbita → grave 2.86.095.01.02', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o95'], o95s: 'reducao', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && co(x)[0].cod === '2.86.095.01.02' && /63\.º n\.º 2/.test(co(x)[0].violado)],
+  ['mota imobilizada em autoestrada sem 4 piscas → muito grave (146.º c), código a confirmar', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o95'], o95s: 'imob', oae: 'ae', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /a confirmar/.test(co(x)[0].cod) && !/\{/.test(co(x)[0].auto)],
+  ['mota rebocada sem luz de presença → leve 1.86.095.01.06', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o95p'], o95ps: 'reb', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.095.01.06'],
+  ['mota com avaria nas luzes de fácil reparação → €30–150, código 1.86.062.01.02, guia 8 dias', { ...L, veic: 'motociclo', infs: ['moto'], osit: ['o62'], ofacil: 'sim', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 30 && co(x)[0].max === 150 && co(x)[0].cod === '1.86.062.01.02' && tem(co(x)[0].notas, /8 dias/)],
   ['piscas: manteve o sinal depois da manobra → leve €60–300, código 1.86.021.02.02', { ...L, infs: ['manobras'], msit: ['s21_2b'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && co(x)[0].cod === '1.86.021.02.02'],
   ['passageiro fora dos assentos e porta aberta em andamento → responde o passageiro; sem depósito ao condutor', { ...L, infs: ['passageiros'], psit: ['p53_1', 'p54_4'], pn_ass: 2, antigas: ['nenhuma'] },
@@ -496,7 +510,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 19, 'ao voltar ao separador não aparecem as 19 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 20, 'ao voltar ao separador não aparecem as 20 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());

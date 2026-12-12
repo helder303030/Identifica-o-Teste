@@ -177,7 +177,8 @@
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
     { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
     { v: 'manobras', ic: '↩️', t: 'Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta' },
-    { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' }
+    { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' },
+    { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -631,6 +632,26 @@
   ];
   const TIPO_AGR = { trator: ['trator', '1', '4'], magr: ['máquina agrícola', '2', '5'], mflo: ['máquina florestal', '3', '6'] };
 
+  // Motociclos, ciclomotores, triciclos e quadriciclos (art.os 90.º a 95.º, 62.º e 63.º; prints da codificação do dono, 12-12-2026)
+  const GRUPOS_MOTO = [['cond', '🏍️ Condução'], ['pc', '🧍 Passageiros e carga'], ['luz', '💡 Luzes']];
+  const MOTO = [
+    { v: 'o90a', grp: 'cond', t: 'Conduziu com as mãos fora do guiador (sem ser para assinalar uma manobra)', vi: 'Art.º 90.º n.º 1 a)', pu: 'Art.º 90.º n.º 4', min: 60, max: 300, cod: '1.86.090.01.01' },
+    { v: 'o90b', grp: 'cond', t: 'Seguiu com os pés fora dos pedais ou dos apoios', vi: 'Art.º 90.º n.º 1 b)', pu: 'Art.º 90.º n.º 4', min: 60, max: 300, cod: '1.86.090.01.02' },
+    { v: 'o90c', grp: 'cond', t: 'Fez-se rebocar', vi: 'Art.º 90.º n.º 1 c)', pu: 'Art.º 90.º n.º 4', min: 60, max: 300, cod: '1.86.090.01.03' },
+    { v: 'o90d', grp: 'cond', t: 'Levantou a roda da frente ou de trás, no arranque ou em circulação', vi: 'Art.º 90.º n.º 1 d)', pu: 'Art.º 90.º n.º 4', min: 60, max: 300, cod: '1.86.090.01.04' },
+    { v: 'o90e', grp: 'cond', t: 'Seguiu a par com outro motociclo ou ciclomotor', vi: 'Art.º 90.º n.º 1 e)', pu: 'Art.º 90.º n.º 4', min: 60, max: 300 },
+    { v: 'o91', grp: 'pc', t: 'Transportou passageiro com menos de 7 anos', vi: 'Art.º 91.º n.º 1', pu: 'Art.º 91.º n.º 4', min: 60, max: 300,
+      nota: 'Só é permitido em veículo com caixa rígida que não seja destinada apenas ao transporte de carga (art.º 91.º n.º 1).' },
+    { v: 'o92_1', grp: 'pc', t: 'Transportou carga fora do reboque ou da caixa de carga', vi: 'Art.º 92.º n.º 1', pu: 'Art.º 92.º n.º 3', min: 60, max: 300, cod: '1.86.092.01.01' },
+    { v: 'o92_2', grp: 'pc', t: 'Condutor ou passageiro transportava objeto que prejudica a condução, é perigoso ou embaraça o trânsito', vi: 'Art.º 92.º n.º 2', pu: 'Art.º 92.º n.º 3', min: 60, max: 300, cod: '1.86.092.02.01' },
+    { v: 'o93', grp: 'luz', t: 'Circulou sem as luzes de cruzamento (médios) à frente e de presença atrás acesas', vi: 'Art.º 93.º n.º 2', pu: 'Art.º 93.º n.º 4', min: 60, max: 300 },
+    { v: 'o95', grp: 'luz', t: 'Não ligou as luzes avisadoras de perigo (4 piscas), tendo-as o veículo', vi: 'Art.º 95.º e art.º 63.º', pu: 'Art.º 95.º e art.º 63.º n.º 5', min: 60, max: 300 },
+    { v: 'o95p', grp: 'luz', t: 'Não ligou as luzes de presença, quando não era possível usar os 4 piscas (imobilizado ou rebocado)', vi: 'Art.º 95.º e art.º 63.º n.º 4', pu: 'Art.º 95.º e art.º 63.º n.º 5', min: 60, max: 300 },
+    { v: 'o62', grp: 'luz', t: 'Circulou com avaria nas luzes, quando era obrigatório usá-las (de noite ou com pouca visibilidade)', vi: 'Art.º 62.º n.º 1 (com o art.º 94.º n.º 1)', pu: 'Art.º 62.º n.º 4', min: 60, max: 300 }
+  ];
+  const S95 = { perigo: ['o veículo representava um perigo especial para os outros utentes da via', '63.º n.º 1', '01'], reducao: ['reduziu subitamente a velocidade por obstáculo imprevisto ou por condições meteorológicas ou ambientais especiais', '63.º n.º 2', '02'],
+    imob: ['o veículo estava imobilizado por acidente ou avaria, representando perigo para os outros utentes da via', '63.º n.º 3 a)', '03'], reb: ['o veículo estava a ser rebocado', '63.º n.º 3 b)', '04'] };
+
   // Códigos das infrações (prints da codificação enviados pelo dono, confirmados por ele a 12-12-2026)
   const CODIGOS = {
     e49d_nas: '2.90.049.01.235', e49d_nasl: '2.90.049.01.223', e49d_vel: '2.90.049.01.247', e49d_antes: '1.90.049.01.199 (peões) ou 1.90.049.01.211 (velocípedes)',
@@ -790,7 +811,20 @@
     g62_3: 'O condutor conduzia veículo agrícola sendo titular de licença de condução de veículos agrícolas, emitida por câmara municipal, caducada, sem prova de ter requerido a sua troca.',
     g62_7: 'O condutor conduzia veículo agrícola sendo titular de guia de substituição da licença de condução caducada.'
   };
-  [ESTAC, PASS, PESOS, ACID, MAN, AGR].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
+  Object.assign(AUTO_TXT, {
+    o90a: 'O condutor conduzia o [motociclo / ciclomotor / triciclo / quadriciclo] com [a mão / as mãos] fora do guiador, sem que se encontrasse a assinalar qualquer manobra.',
+    o90b: 'O condutor seguia no [motociclo / ciclomotor] com [o pé / os pés] fora dos [pedais / apoios].',
+    o90c: 'O condutor do [motociclo / ciclomotor] fazia-se rebocar, segurando-se a [__].',
+    o90d: 'O condutor do [motociclo / ciclomotor] levantou a roda [da frente / de trás] [no arranque / em circulação].',
+    o91: 'O condutor transportava no [motociclo / ciclomotor / triciclo / quadriciclo], {cx}, um passageiro com idade inferior a 7 anos.',
+    o92_1: 'O condutor transportava carga no [motociclo / ciclomotor / triciclo / quadriciclo] fora de reboque ou de caixa de carga, concretamente [__].',
+    o92_2: 'O [condutor / passageiro] do [motociclo / ciclomotor / triciclo / quadriciclo] transportava [__], objeto suscetível de [prejudicar a condução / constituir perigo para a segurança das pessoas e das coisas / constituir embaraço para o trânsito].',
+    o93: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo]{ae} sem as luzes de cruzamento acesas à frente e de presença acesas à retaguarda, não sendo imposta a utilização de outras luzes.',
+    o95: 'O condutor do [motociclo / ciclomotor / triciclo / quadriciclo], equipado com luzes de mudança de direção, não fez uso das luzes avisadoras de perigo quando {s95}{ae}.',
+    o95p: 'O condutor do [motociclo / ciclomotor / triciclo / quadriciclo] não fez uso das luzes de presença, em condições de funcionamento, quando {s95}{ae}, não sendo possível a utilização das luzes avisadoras de perigo.',
+    o62: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo], [entre o anoitecer e o amanhecer / em condições de visibilidade insuficiente], com avaria [nas luzes de cruzamento / na luz de travagem / em __], sem dispor dos dispositivos mínimos que lhe permitissem circular.'
+  });
+  [ESTAC, PASS, PESOS, ACID, MAN, AGR, MOTO].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
   // Texto final da descrição para o auto
   function textoAuto(e, r) {
     if (!e.auto) return '';
@@ -1096,6 +1130,24 @@
         ajuda: 'A coima é por cada pessoa transportada indevidamente (art.º 54.º n.º 6): um auto por cada uma.' });
     }
 
+    // --- Motociclos e ciclomotores ---
+    if (tem(R, 'moto')) {
+      const g = NOME_INF.moto;
+      add({ id: 'osit', grupo: g, multi: true, gr: GRUPOS_MOTO, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: MOTO.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
+        ajuda: 'Vale para motociclos, ciclomotores, triciclos e quadriciclos. As bicicletas têm regras e coimas próprias. Capacete: infração «⛑️ Capacete».' });
+      if (contem(R, 'osit', 'o90e')) add({ id: 'opista', grupo: g, p: 'Seguiam a par numa pista especial?', ops: [
+        { v: 'nao', t: 'Não, fora de pista especial' }, { v: 'sim', t: 'Sim, em pista especial, mas causando perigo ou embaraço ao trânsito' }],
+        ajuda: 'Em pista especial só é permitido seguir a par se não causarem perigo ou embaraço (art.º 90.º n.º 1 e).' });
+      if (contem(R, 'osit', 'o91')) add({ id: 'ocaixa', grupo: g, p: 'O veículo tinha caixa rígida?', ops: [
+        { v: 'sem', t: 'Não tem caixa rígida' }, { v: 'carga', t: 'Tem caixa rígida, mas destinada apenas ao transporte de carga' }] });
+      if (contem(R, 'osit', 'o95')) add({ id: 'o95s', grupo: g, p: 'Em que situação não ligou os 4 piscas?', ops: Object.keys(S95).map(k => ({ v: k, t: maiuscula(S95[k][0]), d: 'Art.º ' + S95[k][1] }))});
+      if (contem(R, 'osit', 'o95p')) add({ id: 'o95ps', grupo: g, p: 'Em que situação não ligou as luzes de presença?', ops: ['imob', 'reb'].map(k => ({ v: k, t: maiuscula(S95[k][0]) })) });
+      if (contem(R, 'osit', 'o93') || (contem(R, 'osit', 'o95') && R.o95s === 'imob') || (contem(R, 'osit', 'o95p') && R.o95ps === 'imob')) add({ id: 'oae', grupo: g, p: 'Onde foi?', ops: [
+        { v: 'ae', t: 'Em autoestrada ou via equiparada' }, { v: 'outra', t: 'Noutra via' }], ajuda: 'Em autoestrada ou via equiparada passa a muito grave (art.º 146.º c) e h).' });
+      if (contem(R, 'osit', 'o62')) add({ id: 'ofacil', grupo: g, p: 'A avaria é de fácil reparação e o condutor vai apresentar o veículo reparado no posto?', ops: [
+        { v: 'sim', t: 'Sim: guia para apresentar em 8 dias', d: 'Coima reduzida a metade: €30 a €150 (art.º 161.º n.º 6).' }, { v: 'nao', t: 'Não' }] });
+    }
+
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
       { v: 'sim', t: 'Sim, retira-se e apreende-se no local' },
@@ -1381,6 +1433,7 @@
     if (tem(r, 'acidente')) anAcidente(r, add);
     if (tem(r, 'manobras')) anManobras(r, add);
     if (tem(r, 'agricola')) anAgricola(r, add, A);
+    if (tem(r, 'moto')) anMoto(r, add);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1605,6 +1658,63 @@
     MAN.filter(e => r.msit.includes(e.v)).map(manItem).forEach(e => {
       add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
         grav: e.g || 'leve', gravTxt: e.gt, resp: 'condutor', notas: e.nota ? [e.nota] : [] });
+    });
+  }
+
+  // Motociclos e ciclomotores (art.os 90.º a 95.º, 62.º e 63.º)
+  function anMoto(r, add) {
+    if (!Array.isArray(r.osit)) return;
+    const ae = r.oae === 'ae';
+    MOTO.filter(e => r.osit.includes(e.v)).forEach(e => {
+      let cod = e.cod, vi = e.vi, t = e.t, grav = 'leve', gravTxt, min = e.min, max = e.max, auto = e.auto || '';
+      const notas = [], info = [];
+      if (e.nota) notas.push(e.nota);
+      if (e.v === 'o90e') {
+        if (!r.opista) return;
+        cod = r.opista === 'sim' ? '1.86.090.01.06' : '1.86.090.01.05';
+        t += r.opista === 'sim' ? ', em pista especial, causando perigo ou embaraço' : ', fora de pista especial';
+        auto = r.opista === 'sim' ? 'O condutor do [motociclo / ciclomotor] seguia a par com outro veículo em pista especial, causando [perigo / embaraço] para o trânsito.' : 'O condutor do [motociclo / ciclomotor] seguia a par com outro veículo, não transitando em pista especial.';
+      }
+      if (e.v === 'o91') {
+        if (!r.ocaixa) return;
+        cod = r.ocaixa === 'carga' ? '1.86.091.01.02' : '1.86.091.01.01';
+        auto = auto.replace('{cx}', r.ocaixa === 'carga' ? 'provido de caixa rígida destinada apenas ao transporte de carga' : 'não provido de caixa rígida');
+      }
+      if (e.v === 'o93') {
+        if (!r.oae) return;
+        grav = ae ? 'mg' : 'grave'; gravTxt = ae ? 'Art.º 146.º h)' : 'Art.º 145.º n.º 1 j)';
+        cod = ae ? '3.86.093.02.02' : '2.86.093.02.01';
+        auto = auto.replace('{ae}', ae ? ' em [autoestrada / via equiparada a autoestrada]' : '');
+      }
+      if (e.v === 'o95' || e.v === 'o95p') {
+        const k = e.v === 'o95' ? r.o95s : r.o95ps;
+        if (!k || !S95[k]) return;
+        if (k === 'imob' && !r.oae) return;
+        const aeImob = k === 'imob' && ae;
+        vi = 'Art.º 95.º e art.º ' + (e.v === 'o95p' ? '63.º n.º 4 (com o n.º 3 ' + (k === 'imob' ? 'a)' : 'b)') + ')' : S95[k][1]);
+        t += ' — ' + S95[k][0];
+        if (e.v === 'o95') { grav = 'grave'; gravTxt = 'Art.º 145.º n.º 1 m)'; cod = '2.86.095.01.' + S95[k][2]; }
+        else cod = '1.86.095.01.' + (k === 'imob' ? '05' : '06');
+        if (aeImob) {
+          grav = 'mg'; gravTxt = 'Art.º 146.º c)';
+          cod += ' (em autoestrada, muito grave: código a confirmar)';
+          notas.push('Em autoestrada ou via equiparada, a falta de sinalização de veículo imobilizado por avaria ou acidente é muito grave (art.º 146.º c). A codificação enviada não tem código próprio para este caso.' + CONF);
+        }
+        auto = auto.replace('{s95}', S95[k][0]).replace('{ae}', aeImob ? ', em [autoestrada / via equiparada a autoestrada]' : '');
+        if (e.v === 'o95') notas.push('Só se aplica quando o veículo tem luzes de mudança de direção (art.º 95.º).');
+      }
+      if (e.v === 'o62') {
+        if (!r.ofacil) return;
+        const f = r.ofacil === 'sim';
+        cod = f ? '1.86.062.01.02' : '1.86.062.01.01';
+        if (f) { min = 30; max = 150; }
+        notas.push('O documento de identificação do veículo é apreendido (art.º 62.º n.º 4 e art.º 161.º n.º 1 f).');
+        if (f) notas.push('Avaria de fácil reparação: passa-se guia para apresentar o veículo reparado em posto policial, no prazo máximo de 8 dias, e a coima é reduzida a metade (art.º 161.º n.º 6).');
+        notas.push('Pode circular com avaria se tiver pelo menos os mínimos exigidos: médios (ou o médio esquerdo com mínimos), presença e travagem atrás; ou as luzes avisadoras de perigo, só até ao local de paragem mais próximo (art.º 62.º n.º 2, com o art.º 94.º n.º 1). Em autoestrada, a imobilização é imediata fora da faixa (n.º 3).');
+        info.push(f ? 'Apreensão do documento do veículo, com guia para apresentar o veículo reparado em 8 dias (art.º 161.º n.º 6).' : 'Apreensão do documento do veículo (art.º 161.º n.º 1 f).');
+      }
+      add({ tipo: 'co', cod, auto: textoAuto(Object.assign({}, e, { auto }), r), tit: t, curto: t.charAt(0).toLowerCase() + t.slice(1), violado: vi, punido: e.pu, min, max,
+        grav, gravTxt, resp: 'condutor', notas, info });
     });
   }
 
@@ -2413,6 +2523,9 @@
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
     MAN.forEach(e => ent('↩️ Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
+    MOTO.forEach(e => ent('🏍️ Motociclos e ciclomotores', e.t, { infs: ['moto'], osit: [e.v], opista: 'nao', ocaixa: 'sem', o95s: 'perigo', o95ps: 'reb', oae: 'outra', ofacil: 'nao' }));
+    ent('🏍️ Motociclos e ciclomotores', 'Sem médios acesos em autoestrada (muito grave)', { infs: ['moto'], osit: ['o93'], oae: 'ae' });
+    ent('🏍️ Motociclos e ciclomotores', 'Avaria nas luzes de fácil reparação (guia de 8 dias, coima a metade)', { infs: ['moto'], osit: ['o62'], ofacil: 'sim' });
     AGR.forEach(e => ent('🚜 Tratores e máquinas agrícolas', e.t, Object.assign({ infs: ['agricola'], gsit: [e.v] }, e.tipoV ? { gtipo: 'trator' } : {}, e.cont ? { [e.cont]: 1 } : {})));
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
