@@ -139,6 +139,13 @@
       !(d === 'ficha' && (tem(r, 'inspecao') || semInspecao(r.veic))) && // a ficha trata-se na «Inspeção»; ou o veículo não tem inspeção periódica
       !(d === 'carta' && (r.hab === 'sem' || r.hab === 'revogada')));    // sem carta / carta revogada já tratadas na habilitação
   }
+  // Carta estrangeira: reside em Portugal? true / false / null (falta perguntar). Carta portuguesa: true.
+  function residente(r) {
+    if (r.hab !== 'estrangeira') return true;
+    if (/^res_/.test(r.habres || '')) return true;
+    if (/^nr_/.test(r.habres || '')) return false;
+    return r.estres === 'sim' ? true : r.estres === 'nao' ? false : null;
+  }
   // Situação de um documento da lista: 'falta' (entra no auto), 'app_ok', 'app_falhou', 'aceite' (cópia aceite), 'conf' (a confirmar); null = falta responder
   function estadoDoc(r, d) {
     const s = r['dsit_' + d];
@@ -363,7 +370,9 @@
       { v: 'guia6', t: 'Traz uma guia de substituição de 6 meses, válida', d: 'De outra apreensão, por falta de depósito (art.º 173.º).' },
       { v: 'guia15', t: 'Traz uma guia de substituição de 15 dias, válida', d: 'De outra apreensão, por coimas antigas (art.º 174.º).' }];
     const semDoc = (o) => `Se não ${o} traz de todo (nem em papel, nem na aplicação, nem uma guia válida), é falta de documento: volte à 1.ª pergunta e marque também «🪪 Documentos em falta». Uma guia caducada conta como não trazer.`;
-    if (N.carta && presenca(R, 'carta') === null) add({ id: 'apfis_carta', grupo: GP, p: 'A carta de condução, que vai ser apreendida:', ops: opsPres('Está aqui, em papel (cartão)'), ajuda: semDoc('a') });
+    if (N.cartaMotivos.length && R.hab === 'estrangeira' && !R.habres) add({ id: 'estres', grupo: GP, p: 'O condutor (com carta estrangeira) reside em Portugal?', ops: [
+      { v: 'sim', t: 'Sim, reside em Portugal', d: 'A carta é apreendida como a portuguesa.' }, { v: 'nao', t: 'Não reside em Portugal', d: 'Leva só o auto: a carta não é apreendida.' }] });
+    if (N.carta && residente(R) !== null && presenca(R, 'carta') === null) add({ id: 'apfis_carta', grupo: GP, p: 'A carta de condução, que vai ser apreendida:', ops: opsPres('Está aqui, em papel (cartão)'), ajuda: semDoc('a') });
     if (N.div && presenca(R, 'dua') === null) add({ id: 'apfis_div', grupo: GP, p: 'O documento do veículo (DIV), que vai ser apreendido:', ops: opsPres('Está aqui, em papel'), ajuda: semDoc('o') });
     return S;
   }
@@ -676,7 +685,8 @@
     if (g15) N.veiculo.push({ motivo: 'já trazia uma guia de substituição de 15 dias, de coimas antigas por pagar', art: '174.º n.º 5 e art.º 162.º n.º 1 l)', fiel: false, dono: true });
     if (N.veiculo.length) N.divMotivos.push('161');   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
     N.semCarta = N.cartaMotivos.length > 0 && r.hab === 'sem';
-    N.carta = N.cartaMotivos.length > 0 && !N.semCarta;
+    N.estrNR = N.cartaMotivos.length > 0 && residente(r) === false;   // carta estrangeira de quem não reside: não se apreende (indicação do dono)
+    N.carta = N.cartaMotivos.length > 0 && !N.semCarta && !N.estrNR;
     N.div = N.divMotivos.length > 0;
     N.titularAusente = coimasDe(A).some(x => x.resp === 'titular') && !dono;
     return N;
@@ -712,7 +722,7 @@
       AP.push({ doc, guia, pres });
     } else if (pres === 'guia6') {
       F.push({ t: `Auto de apreensão da guia de substituição de 6 meses que o condutor traz (${doc === 'carta' ? 'carta' : 'DIV'})`, d: `${motivo}. O documento já estava apreendido noutro processo (art.º 173.º).` + ORI + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
-      if (guia) F.push(guiaF(true)); else extra.push('Apreende-se a guia de 6 meses que trazia e não se passa nova guia: ' + (m.includes('159') ? 'a carta está caducada.' : 'a carta fica para cumprir a inibição.') + CONF);
+      if (guia) F.push(guiaF(true)); else extra.push('Apreende-se a guia de 6 meses que trazia e não se passa outra: ' + (m.includes('159') ? 'a carta está caducada' : 'tem uma inibição por cumprir') + ', não pode conduzir.' + DONO);
       AP.push({ doc, guia, pres });
     } else if (pres === 'guia15') {
       F.push({ t: `Auto de apreensão da guia de substituição de 15 dias que o condutor traz (${doc === 'carta' ? 'carta' : 'DIV'})`, d: `${motivo}. Já trazia uma guia de 15 dias, de coimas antigas por pagar: o veículo é apreendido.` + DONO + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
@@ -772,9 +782,10 @@
       if (m.includes('174')) porque.push(`coimas antigas por pagar (art.º 174.º n.º 2 ${N.s174})`);
       if (m.includes('173')) porque.push(`não prestou o depósito (art.º 173.º n.º 4 ${N.s173})`);
       apreenderDoc({ doc: 'carta', nome: 'da carta de condução', m, motivo: maiuscula(juntar(porque)), pres: pCarta }, P);
-      if (r.hab === 'estrangeira') extra.push('Carta estrangeira: a apreensão e a guia (só válida em Portugal) ficam a confirmar.' + CONF);
-      if (r.hab === 'revogada') extra.push('Carta revogada: o que fazer ao título revogado que traz fica a confirmar.' + CONF);
+      if (r.hab === 'estrangeira') extra.push('Carta estrangeira de quem reside em Portugal: apreende-se como a portuguesa (a guia só é válida em Portugal).' + DONO);
     }
+    if (N.estrNR) extra.push('Carta estrangeira de quem não reside em Portugal: leva só o auto, a carta não é apreendida.' + DONO);
+    if (r.hab === 'revogada') extra.push('Carta revogada que traz: provavelmente é apreendida; a confirmar.' + CONF);
     if (N.semCarta) extra.push('O condutor não tem carta (é crime): não há título de condução para apreender.');
 
     // 4) Documento do veículo (DIV)
@@ -815,7 +826,7 @@
         + (apre.length ? ' Para apreensão: entregar os documentos físicos à autoridade indicada no aviso.' : '')
         + (apre.some(a => a.garantia) ? ' Escrever no aviso: «Para garantia de cumprimento do auto n.º …».' : '')
         + (apre.some(a => a.app) ? ' Documento da aplicação que não seja entregue em 5 dias: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : '')
-        + (apre.some(a => !a.app) ? ' Documento que não trazia e não entrega: o auto por não entregar fica a confirmar.' + CONF : '') });
+        + (apre.some(a => !a.app) ? ' Documento que não trazia e não entrega em 5 dias: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' + DONO : '') });
     }
 
     // 6) Dinheiro: no ato é sempre depósito, nunca pagamento da coima (indicação do dono; art.º 173.º n.º 1)
@@ -989,7 +1000,8 @@
     const comArtigo = (L) => juntar([...new Set(L.map(a => a.doc))].map(d => (/^(carta|ficha)/.test(d) ? 'a ' : 'o ') + d));
     if (verif.length) I.push(`<b>Aviso de apresentação:</b> tem <b>5 dias</b> para apresentar ${comArtigo(verif)} (documento físico) na autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação. Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 5 e n.º 8).`);
     if (apre.length) I.push(`<b>Aviso para apreensão:</b> tem <b>5 dias</b> para entregar ${comArtigo(apre)} na autoridade indicada no aviso${apre.some(a => a.garantia) ? ', a não ser que entretanto preste o depósito ou pague' : ''}.`
-      + (apre.some(a => a.app) ? ' Se não entregar o documento da aplicação: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : ''));
+      + (apre.some(a => a.app) ? ' Se não entregar o documento da aplicação: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : '')
+      + (apre.some(a => !a.app) ? ' Se não entregar o documento que não trazia: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' : ''));
     // Documentos apreendidos: só os que foram apreendidos, com a guia certa
     const nomeDoc = (d) => d === 'carta' ? 'a carta' : 'o documento do veículo';
     const fem = (L) => L.every(x => x.doc === 'carta');

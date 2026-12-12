@@ -187,6 +187,18 @@ const CASOS = [
     x => x.dep === 750 && tem(x.F, /^Guia de substituição da carta: 6 meses/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/) && !tem(x.F, /^Guia de substituição do DIV: 6 meses/)],
   ['DIV na aplicação e não presta o depósito (o condutor é o dono) → aviso para entregar o DIV; carta apreendida já', { ...L, infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'app' },
     x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.F, /^Na entrega do DIV.*guia de substituição de 6 meses/) && tem(x.F, /^Aviso de apresentação.*documento do veículo/i)],
+  ['não entrega em 5 dias a carta que não trazia → auto de falta de documento €60', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
+    x => tem(x.F, /^Aviso de apresentação.*auto de falta de documento, €60 a €300/) && !tem(x.F, /a confirmar/)],
+  ['inibição por cumprir e traz guia de 6 meses → apreende-se a guia, sem passar outra', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['inibicao'], apfis_carta: 'guia6' },
+    x => tem(x.F, /^Auto de apreensão da guia de substituição de 6 meses/) && !tem(x.F, /^(Nova )?[Gg]uia de substituição da carta/) && tem(x.extra, /não se passa outra/) && !tem(x.extra, /a confirmar/)],
+  ['carta estrangeira (UE), não presta o depósito → pergunta a residência', { ...L, dono: 'nao', hab: 'estrangeira', habest: 'ue', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
+    x => x.perg.includes('estres') && !x.perg.includes('apfis_carta')],
+  ['carta estrangeira, não reside → só o auto, a carta não é apreendida', { ...L, dono: 'nao', hab: 'estrangeira', habest: 'ue', estres: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
+    x => !x.perg.includes('apfis_carta') && !tem(x.F, /carta de condução|Guia/) && tem(x.extra, /não reside.*não é apreendida/)],
+  ['carta estrangeira, reside → apreende-se como a portuguesa', { ...L, dono: 'nao', hab: 'estrangeira', habest: 'ue', estres: 'sim', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico' },
+    x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.F, /^Guia de substituição da carta: 6 meses/)],
+  ['carta estrangeira de não residente (185 dias) → não pergunta de novo a residência, não apreende', { ...L, dono: 'nao', hab: 'estrangeira', habest: 'outro', habres: 'nr_ate185', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
+    x => !x.perg.includes('estres') && !x.perg.includes('apfis_carta')],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)]
 ];

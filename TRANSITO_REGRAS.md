@@ -502,11 +502,9 @@ A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 
 - **Matérias perigosas (DL 41-A/2010):** texto atual e coimas.
 - **Calculadora — resolvido pelo dono em 12-12-2026 (v346):** veículo apreendido sobrepõe-se (sem guia de 6 meses nem de 15 dias para o DIV); documento só na aplicação ou que não traz → aviso para apreensão e, na entrega, auto + guia; guia de 6 meses + coimas antigas → guia de 15 dias; guia de 15 dias → veículo apreendido; um auto por cada criança; sem carta → crime, nada a apreender. Ver secção 3-A.
 - **Calculadora (v346), ainda por confirmar:**
-  - carta **estrangeira**: apreensão e guia (só válida em Portugal);
-  - carta **revogada**: o que fazer ao título revogado que traz;
-  - **guia de 15 dias** que o condutor traz: além de apreender o veículo, passa-se nova guia para a carta? Qual? E se só faltar o depósito (art.º 173.º) e não houver coimas antigas marcadas?
-  - **inibição por cumprir** com uma guia de 6 meses: apreende-se a guia sem passar outra?
-  - documento a apreender que o condutor **não traz** (não está na aplicação) e não entrega em 5 dias: que auto se faz (o art.º 85.º n.º 8 fala só do n.º 5 e do n.º 6 b)?
+  - carta **revogada** que traz: o dono acha que é apreendida, mas não tem a certeza;
+  - **guia de 15 dias** que o condutor traz: o dono diz que depende de a infração ser do proprietário ou do condutor. Proposta à espera do sim: veículo apreendido só se as coimas antigas forem do dono (ou o condutor for o dono), como no fluxograma do 174.º; se forem só do condutor, apreende-se a guia. Atenção: com a guia de 15 dias ainda válida, o prazo do art.º 174.º n.º 5 ainda não acabou.
+- **Respondido pelo dono em 12-12-2026 (v347):** carta **estrangeira** de quem reside em Portugal = como a portuguesa; de quem **não reside** = só o auto, sem apreensão. **Inibição por cumprir** (ou carta caducada) com guia: «se ele não pode conduzir, a guia é apreendida sem passar outra»; quem traz uma guia tem a carta já apreendida. Documento a apreender que **não trazia** e não entrega em 5 dias: **auto de falta de documento, €60** (art.º 85.º n.º 7).
   - **criança no banco da frente em táxi, TVDE, transporte público ou de doentes** (art.º 55.º n.º 5): o Resumo LSR diz grave (art.º 145.º n.º 1 p); a alínea p) fala de não usar os acessórios, e aqui o problema é o lugar.
 - **Diferenças entre os documentos do dono e a lei (12-12-2026), a calculadora segue a lei:**
   - cinto e capacete: os slides dizem que pune o art.º 82.º **n.º 7**; no texto atual (DL 102-B/2020) é o **n.º 6**;
