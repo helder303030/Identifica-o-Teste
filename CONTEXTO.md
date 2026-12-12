@@ -1,0 +1,59 @@
+# Contexto para uma conversa nova (resumo do que já foi falado)
+
+Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
+Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
+Última atualização: 12-12-2026 (app na **v361**).
+
+## 1. Onde está cada coisa
+| Ficheiro | Para que serve |
+|---|---|
+| `CLAUDE.md` | Regras de trabalho (ramo, versões, testes, linguagem, segurança). **Manda sobre tudo.** |
+| `PENDENTES.md` | Caderno de ideias: o que está combinado, por confirmar e feito (com a versão). |
+| `TRANSITO_REGRAS.md` | Tudo o que se apurou sobre o trânsito: regras do procedimento, decisões do dono, pontos «a confirmar» lado a lado. |
+| `GUIA_NOTAS.md` | Uma linha por versão (o que mudou). |
+| `index.html` / `sw.js` | A app (ficheiro único) e a cache. |
+| `transito.js` | Calculadora de procedimentos de trânsito, consulta, sinais, «📖 Código da Estrada». |
+| `transito_qa.js` | «💬 Perguntas e respostas» de trânsito (~200, todas «em revisão»). |
+| `transito_lei.js` | Texto dos artigos da lei usados na consulta (Diário da República). |
+| `codigo_estrada.js` | Texto completo do Código da Estrada incluído na app (gerado do PDF; 199 artigos; Lei n.º 24/2025). |
+| `codigo_estrada_pdf.js` | Lê o PDF do Código (no telemóvel e no computador): texto, verificação, diferenças, artigos usados pela calculadora. |
+| `testes/` | Testes automáticos (ver `testes/README.md`). |
+
+## 2. Regras mais importantes (resumo; o texto completo está no `CLAUDE.md`)
+- Falar com o dono em **português de Portugal**, simples (não é técnico). Na app: «utilizador(es)», nunca «colega(s)».
+- **Pergunta ou sugestão do dono → dar opinião, não mexer no código sem ordem.** Pedido médio/grande → plano curto e esperar pelo «sim» (salvo «faz já»).
+- Publicar só no ramo de testes `claude/index-code-changes-k8cjg3`. Não criar pull requests sem ele pedir.
+- Cada atualização: subir `ATUALIZACAO_APP` e `sip-cache-vNN` (mesmo número), linha no `GUIA_NOTAS.md`, correr os testes.
+- **Trânsito:** um erro muda o procedimento. Cruzar sempre os documentos do dono com o texto atual da lei (Diário da República). O que não bater certo fica **«a confirmar»**, mostra-se ao dono lado a lado, e **nada entra na app sem a confirmação dele**.
+- **Ajuda do trânsito:** o dono pediu para **não mexer na Ajuda** a cada atualização do trânsito. Junta-se a lista em `PENDENTES.md` («Ajuda e notas do trânsito») e revê-se tudo com ele de uma vez.
+- **O repositório é público:** os documentos, PDF e imagens que o dono envia **nunca** se guardam no projeto. Os PDF que se fazem para ele são enviados na conversa, não ficam no projeto.
+- Dados inventados em prints e testes. Não mexer na chave do Firebase, nos fluxos do SICAE/Racius, nem subir `TERMOS_VERSAO` sozinho.
+
+## 3. Trânsito — o que existe na app (v344 a v361)
+- **Calculadora de procedimentos** (separador Trânsito): várias infrações num só caso; no fim diz autos, guias, documentos a apreender, artigo violado e que pune, coima, gravidade, inibição, pontos. Inclui velocidade, álcool, estupefacientes, telemóvel, cinto e crianças, seguro, documentos, inspeção, habilitação, capacete, detetor de radar, cintos instalados, sinais e marcas do RST, **bicicletas e trotinetas (v359)**.
+- **Consulta**, «Dúvidas rápidas» (rascunho, `ok: false`), **Perguntas e respostas** e **Ocorrências guardadas**.
+- **📖 Código da Estrada (v360):** texto completo, igual ao PDF, com pesquisa (sem acentos), sombreado, ▲▼ e «ir ao artigo», sem Internet.
+- **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Repor o texto incluído na app».
+  - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
+- Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
+
+## 4. O que está por fazer / à espera do dono (12-12-2026)
+1. **Teste das codificações:** o dono pergunta «qual é a infração para…», o Claude responde com o código da codificação ANSR de 2021 e o dono confirma. **Os códigos ainda não entraram na app.** A transcrição (resumida) dos 223 códigos foi enviada ao dono em PDF («Codificação de infrações — Código da Estrada», 12 páginas). Divergências marcadas: art.º 50.º-A (autocaravanas), art.º 85.º n.º 5 (pune n.º 8), art.º 85.º n.º 3 em velocípedes, carta T de outro «tipo» (leve), Viena 1949→1968, «apreensão imediata» riscada no 112.º.
+   - A transcrição não está no projeto (repositório público). Numa conversa nova, pedir ao dono para enviar de novo o PDF da codificação ou o PDF da transcrição.
+2. **Dúvidas para perguntar «a quem de direito»:** enviado ao dono o PDF «Trânsito — dúvidas por esclarecer», com **66 perguntas** (gravidades, crime ou contraordenação, coimas, avisos e guias, bicicletas e trotinetas, outros, documentos de formação desatualizados) e espaço para a resposta. Quando o dono trouxer as respostas: acertar a app, o `TRANSITO_REGRAS.md` e o `PENDENTES.md`.
+3. **Erro encontrado nas Perguntas e respostas (por corrigir, à espera do «sim» do dono):** a resposta «Bicicleta elétrica que não corta ao deixar de pedalar» diz **leve**; pela lei (art.º 112.º n.º 6 e n.º 8, art.º 145.º n.º 2 b) e pela codificação ANSR (2.90.112.08.xx) é **grave**. A calculadora já diz grave.
+4. **Proposta em discussão (v361):** no Painel «📖 Código», poder **voltar ao PDF anterior** e **apagar tudo**, como na lista telefónica. Hoje só há «Repor o texto incluído na app». À espera do «sim» do dono.
+5. Rever a **Ajuda do trânsito** de uma vez (lista em `PENDENTES.md`).
+6. Outros por confirmar: lista «A confirmar» das secções 10, v355, v358 e v359 do `TRANSITO_REGRAS.md`; tabela dos códigos das entidades autuantes (ex.: Madeira); «Dúvidas rápidas» (passar a `ok: true` as que o dono confirmar); lista completa dos códigos atuais (2025), sem pagar.
+
+## 5. Como se atualiza o Código da Estrada (para explicar ao dono)
+1. Painel de Administração → «📖 Código» → «📂 Carregar PDF…» (o PDF consolidado, ex.: do site da PGD Lisboa).
+2. A app mostra o que mudou e, se for o caso, «⚠️ Regras da calculadora a rever: art.os …».
+3. «Publicar»: todos os utilizadores passam a ver o texto novo na próxima abertura.
+4. Se houver artigos «a rever», abrir uma conversa com o Claude, dizer quais são e rever as regras da calculadora.
+- Para a app trazer o texto novo de origem (sem o Painel), gera-se o `codigo_estrada.js` a partir do PDF: `node codigo_estrada_pdf.js Codigo.pdf AAAA-MM-DD > codigo_estrada.js` (precisa do `pdfjs-dist@3.11.174` instalado fora do projeto).
+
+## 6. Notas técnicas rápidas
+- Testes habituais: `node testes/classico.js`, `erros.js`, `fichas.js`; no trânsito também `transito.js`, `codigo.js`, `listatel.js`, `tatica.js` (este demora mais de 2 minutos). `testes/boletim-modelos.js` já falhava antes da v360 (não é das mudanças do trânsito).
+- Código da Estrada no Firebase: `codigoEstrada/meta` + `p0`…`p9` (partes de 250 000 caracteres), versão em `config/geral.codigoEstradaV`; no telemóvel fica no IndexedDB (`codigo_estrada`).
+- Envio: trabalhar no ramo da sessão, juntar `origin/claude/index-code-changes-k8cjg3` e enviar com `git push origin HEAD:claude/index-code-changes-k8cjg3`.

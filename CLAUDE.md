@@ -7,7 +7,7 @@
 - Todos os textos da app em **português de Portugal**, nunca do Brasil (ex.: «Repor» e não «Zerar», «ecrã» e não «tela», «telemóvel» e não «celular», «guardar» e não «salvar»).
 
 ## Como trabalhar
-- **Ao começar cada sessão, ler o `PENDENTES.md`** (caderno de ideias e notas). Sempre que se discutir uma ideia que fique para depois, acrescentá-la lá; quando ficar feita, passá-la para "Feito" com a versão.
+- **Ao começar cada sessão, ler o `PENDENTES.md`** (caderno de ideias e notas) **e o `CONTEXTO.md`** (resumo do que já foi falado, decisões e o que falta; atualizá-lo quando houver decisões ou tarefas novas). Sempre que se discutir uma ideia que fique para depois, acrescentá-la lá; quando ficar feita, passá-la para "Feito" com a versão.
 - Quando o dono fizer uma **pergunta** ou uma **sugestão**: dar opinião e **não alterar o código sem ordem** ("discutimos antes de alterar").
 - **Plano curto antes de pedidos médios ou grandes** (funcionalidade nova, várias mudanças juntas, mexer no aspeto de uma página): apresentar primeiro um plano de 5 a 10 linhas (o que vai mudar, onde fica, o que não muda) e só começar depois do "sim" do dono. Pedidos **pequenos e claros** (um texto, uma cor, um tamanho): fazer logo. Na dúvida sobre o tamanho, perguntar. Se o dono escrever **"faz já"**, saltar o plano.
 - Trabalhar e publicar só no ramo de testes `claude/index-code-changes-k8cjg3` (publica sozinho na app de testes). A app oficial (`main`) só muda quando o dono fizer o merge. **Não criar pull requests** sem ele pedir.
