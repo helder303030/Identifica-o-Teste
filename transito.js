@@ -712,7 +712,7 @@
   // Apreensão de um documento (carta ou DIV) por falta de depósito, coimas antigas, inibição ou caducidade.
   // Acrescenta ao plano: auto de apreensão + guia, ou aviso para entregar e, na entrega, auto + guia.
   function apreenderDoc(o, P) {
-    const { F, extra, AP, aviso } = P;
+    const { F, extra, AP, aviso, depois } = P;
     const { doc, nome, m, motivo, pres } = o;          // doc: 'carta' | 'div'
     const guia = (m.includes('159') || m.includes('inib')) ? null : m.includes('174') ? '15d' : '6m';
     const dDoc = doc === 'carta' ? 'da carta' : 'do DIV';
@@ -743,9 +743,10 @@
     } else if (pres === 'app' || pres === 'ausente') {
       const cond = porPagar(m) ? (m.includes('173') ? 'prestar o depósito ou pagar' : 'pagar as coimas antigas') : '';
       aviso.push({ doc: doc === 'carta' ? 'carta de condução' : 'documento do veículo (DIV) e título de registo', motivo: 'entregar o documento físico, para ser apreendido' + (cond ? `, a não ser que entretanto vá ${cond}` : ''), tipo: 'apre', app: pres === 'app', garantia: porPagar(m) });
-      F.push({ t: `Na entrega ${doc === 'carta' ? 'da carta' : 'do DIV'} (dentro dos 5 dias): auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'}${guia ? ` e guia de substituição de ${guia === '15d' ? '15 dias seguidos' : '6 meses'}` : ''}`,
-        d: `${motivo}. ${pres === 'app' ? 'Está na aplicação (id.gov): não se pode apreender o telemóvel, por isso passa-se aviso para entregar o documento físico (art.º 85.º n.º 6 b).' : (doc === 'carta' ? 'Não a traz: passa-se aviso para a entregar.' : 'Não o traz: passa-se aviso para o entregar.') + DONO}`
-          + (cond ? ` Só se ainda não ${m.includes('173') ? 'tiver prestado o depósito nem pago' : 'tiver pago as coimas antigas'} (art.º 173.º n.º 5).` : '') + (guia ? '' : ' ' + semGuia) });
+      // No local não se apreende nem se passa guia: só o aviso (indicação do dono). O resto fica numa nota, para quando entregar.
+      depois.push({ t: `Se entregar ${doc === 'carta' ? 'a carta' : 'o DIV'}${cond ? ` sem ${m.includes('173') ? 'ter prestado o depósito nem pago' : 'ter pago as coimas antigas'}` : ''}: auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'}${guia ? ` e guia de substituição de ${guia === '15d' ? '15 dias seguidos' : '6 meses'}` : ''}`,
+        d: `${motivo}. ${pres === 'app' ? 'No local está só na aplicação (id.gov): não se apreende o telemóvel nem se passa guia; fica o aviso para entregar o documento físico (art.º 85.º n.º 6 b).' : (doc === 'carta' ? 'No local não a traz: fica o aviso para a entregar.' : 'No local não o traz: fica o aviso para o entregar.') + DONO}`
+          + (cond ? ` Se entretanto ${m.includes('173') ? 'prestar o depósito ou pagar' : 'pagar as coimas antigas'}, não se apreende (art.º 173.º n.º 5).` : '') + (guia ? '' : ' ' + semGuia) });
       AP.push({ doc, guia, pres, depois: true });
     }
   }
@@ -762,7 +763,8 @@
     const extra = [];        // notas para «Passos e avisos»
     const AP = [];           // documentos apreendidos: { doc: 'carta'|'div', guia: '6m'|'15d'|'destino'|null, pres, depois }
     const aviso = A.aviso.map(a => ({ doc: DOCS[a.doc].curto, motivo: a.motivo, tipo: a.tipo || 'verif' }));
-    const P = { F, extra, AP, aviso };
+    const depois = [];       // o que se faz só se vier entregar o documento (nota no fim)
+    const P = { F, extra, AP, aviso, depois };
 
     // 1) Autos de notícia
     cos.forEach(x => {
@@ -810,7 +812,7 @@
         const sobre = porPagar(m) ? ' Não se passa guia de substituição de 6 meses nem de 15 dias: a apreensão do veículo é a mais grave e sobrepõe-se.' + DONO : '';
         if (pDiv === 'app') {
           aviso.push({ doc: 'documento do veículo (DIV) e título de registo', motivo: 'entregar o documento físico, para ser apreendido com o veículo', tipo: 'apre', app: true });
-          F.push({ t: 'Na entrega do DIV (dentro dos 5 dias): auto de apreensão do DIV e do título de registo', d: porque + '. Está na aplicação (id.gov): passa-se aviso para entregar o documento físico (art.º 85.º n.º 6 b).' + sobre });
+          depois.push({ t: 'Se entregar o DIV: auto de apreensão do DIV e do título de registo', d: porque + '. No local está só na aplicação (id.gov): não se apreende; fica o aviso para entregar o documento físico (art.º 85.º n.º 6 b).' + sobre });
           AP.push({ doc: 'div', guia: null, pres: pDiv, depois: true });
         } else if (pDiv === 'ausente') {
           extra.push('O condutor não traz o documento do veículo: escrever no auto de apreensão do veículo que o DIV não foi apreendido por não estar presente.' + ORI);
@@ -853,7 +855,7 @@
     if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
     if (contem(r, 'antigas', 'coimas')) D.push(r.antpaga === 'sim' ? 'Receber o pagamento das coimas antigas (art.º 174.º n.º 1).' : 'Coimas antigas: não pagou (art.º 174.º n.º 2).');
 
-    return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv };
+    return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois };
   }
 
   // ---------- estado e ecrã ----------
@@ -969,6 +971,7 @@
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
     h += `<div class="tr-sec"><h4>🧭 Passos e avisos</h4><ol>${S.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
+    if (P.depois.length) h += `<div class="tr-sec"><h4>🏢 Nota: se vier entregar o documento</h4><div style="font-size:.85rem;margin-bottom:4px;">Não é para fazer no local. Só se vier entregar o documento ao abrigo do aviso.</div><ol>${P.depois.map(f => `<li><b>${esc(f.t)}</b><small>${f.d}</small></li>`).join('')}</ol></div>`;
 
     // 4) Regime probatório
     const AV = [];
@@ -988,7 +991,8 @@
 
   // O que dizer ao infrator: primeiro, por cada infração, só o que vale para ela; depois, uma só vez, o que é comum
   function infoInfrator(P) {
-    const { A, N, AP, AV, dep, ex } = P;
+    const { A, N, AV, dep, ex } = P;
+    const AP = P.AP.filter(x => !x.depois);   // apreendidos já no local
     const cos = coimasDe(A);
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
     const varias = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1);
@@ -1029,6 +1033,7 @@
     const comArtigo = (L) => juntar([...new Set(L.map(a => a.doc))].map(d => (/^(carta|ficha)/.test(d) ? 'a ' : 'o ') + d));
     if (verif.length) I.push(`<b>Aviso de apresentação:</b> tem <b>5 dias</b> para apresentar ${comArtigo(verif)} (documento físico) na autoridade indicada no aviso, ou enviar por meios eletrónicos o documento retirado da aplicação. Se cumprir, não há auto; se não, auto de €60 a €300 (art.º 85.º n.º 5 e n.º 8).`);
     if (apre.length) I.push(`<b>Aviso para apreensão:</b> tem <b>5 dias</b> para entregar ${comArtigo(apre)} na autoridade indicada no aviso${apre.some(a => a.garantia) ? ', a não ser que entretanto preste o depósito ou pague' : ''}.`
+      + (apre.some(a => a.garantia) ? ' Se entregar o documento sem ter prestado o depósito nem pago, o documento fica apreendido e recebe uma guia de substituição.' : '')
       + (apre.some(a => a.app) ? ' Se não entregar o documento da aplicação: auto de €60 a €300 (art.º 85.º n.º 6 b) e n.º 8).' : '')
       + (apre.some(a => !a.app) ? ' Se não entregar o documento que não trazia: auto de falta de documento, €60 a €300 (art.º 85.º n.º 7).' : ''));
     // Documentos apreendidos: só os que foram apreendidos, com a guia certa
@@ -1132,7 +1137,7 @@
   // Para os testes
   const semTags = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   window.trAnalisar = function (r) { return analisar(r).itens; };
-  window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP, AV: P.AV, info: semTags(infoInfrator(P)) }; };
+  window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois.map(f => semTags(f.t + ' | ' + f.d)), info: semTags(infoInfrator(P)) }; };
   window.trPerguntas = function (r) { return construirPassos(r).map(p => p.id); };
   window.trOpcoes = function (r, id) { const p = construirPassos(r).find(x => x.id === id); return p && p.ops ? p.ops.map(o => o.v) : null; };
   window.trEstado = function () { return { R: JSON.parse(JSON.stringify(R)), H: H.slice(), inicio, passo: (passoAtual() || {}).id || null }; };

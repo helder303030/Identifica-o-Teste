@@ -171,10 +171,10 @@ const CASOS = [
   ['apreensão de veículo por cumprir → auto de apreensão do veículo (174.º n.º 6), DIV até ao destino', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'], paga: 'deposita', antigas: ['veiculo'], apfis_div: 'fisico' },
     x => tem(x.F, /^Auto de apreensão do veículo.*174\.º n\.º 6/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
   ['carta na aplicação → aviso para entregar (garantia de cumprimento); auto de apreensão e guia só na entrega', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'app' },
-    x => !tem(x.F, /^Auto de apreensão da carta/) && tem(x.F, /^Na entrega da carta \(dentro dos 5 dias\): auto de apreensão e guia de substituição de 6 meses/)
+    x => !tem(x.F, /apreensão da carta|^Guia/) && !tem(x.F, /^Na entrega/) && tem(x.depois, /^Se entregar a carta sem ter prestado o depósito nem pago: auto de apreensão e guia de substituição de 6 meses/) && !/A carta fica apreendida/.test(x.info) && /o documento fica apreendido e recebe uma guia/.test(x.info)
       && tem(x.F, /^Aviso de apresentação.*Para garantia de cumprimento.*85\.º n\.º 6 b\) e n\.º 8/) && x.AV.some(a => a.tipo === 'apre')],
   ['tem carta mas não a traz e não presta o depósito → auto do art.º 85.º + aviso para apreensão; guia só na entrega', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
-    x => !x.perg.includes('apfis_carta') && co(x).length === 1 && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.F, /^Na entrega da carta.*173\.º n\.º 5/) && tem(x.F, /^Aviso de apresentação.*carta de condução/i) && /entregar a carta de condução/.test(x.info)],
+    x => !x.perg.includes('apfis_carta') && co(x).length === 1 && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.depois, /^Se entregar a carta.*173\.º n\.º 5/) && !tem(x.F, /^Na entrega/) && tem(x.F, /^Aviso de apresentação.*carta de condução/i) && /entregar a carta de condução/.test(x.info)],
   ['traz guia de 6 meses válida e não presta o depósito → apreende-se a guia e passa-se nova de 6 meses, com referência a todos os autos', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'guia6' },
     x => tem(x.F, /^Auto de apreensão da guia de substituição de 6 meses.*fica junto deles/) && tem(x.F, /^Nova guia de substituição da carta: 6 meses, com referência a todos os autos/)],
   ['traz guia de 6 meses e tem coimas antigas por pagar → apreende-se a guia e passa-se a de 15 dias', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['coimas'], antquem: 'condutor', antpaga: 'nao', apfis_carta: 'guia6' },
@@ -186,7 +186,7 @@ const CASOS = [
   ['veículo apreendido + telemóvel (o condutor é o dono) e não presta o depósito → carta com guia de 6 meses; DIV só até ao destino', { ...L, infs: ['seguro', 'telemovel'], sseg: 'nao_existe', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
     x => x.dep === 750 && tem(x.F, /^Guia de substituição da carta: 6 meses/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/) && !tem(x.F, /^Guia de substituição do DIV: 6 meses/)],
   ['DIV na aplicação e não presta o depósito (o condutor é o dono) → aviso para entregar o DIV; carta apreendida já', { ...L, infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'app' },
-    x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.F, /^Na entrega do DIV.*guia de substituição de 6 meses/) && tem(x.F, /^Aviso de apresentação.*documento do veículo/i)],
+    x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.depois, /^Se entregar o DIV.*guia de substituição de 6 meses/) && !tem(x.F, /^Na entrega|apreensão do documento do veículo/) && tem(x.F, /^Aviso de apresentação.*documento do veículo/i)],
   ['não entrega em 5 dias a carta que não trazia → auto de falta de documento €60', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Aviso de apresentação.*auto de falta de documento, €60 a €300/) && !tem(x.F, /a confirmar/)],
   ['inibição por cumprir e traz guia de 6 meses → apreende-se a guia, sem passar outra', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['inibicao'], apfis_carta: 'guia6' },
@@ -232,7 +232,7 @@ const CASOS = [
     // 1) Regras e plano (só uma vez)
     if (!novo) {
       for (const [desc, r, f] of CASOS) {
-        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [] } }; }, r);
+        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [] } }; }, r);
         let res; try { res = f(x); } catch (e) { res = false; }
         ok(res, `regra errada: ${desc} → ${JSON.stringify({ it: x.it.map(i => [i.tipo, i.min, i.grav, i.violado]), F: x.F.map(s => s.slice(0, 90)), dep: x.dep })}`);
       }

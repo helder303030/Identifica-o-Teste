@@ -75,6 +75,7 @@ quando fica feita, passa para "Feito" (com a versão).
 ## Feito
 - 🚦 Trânsito — calculadora: carta estrangeira (reside / não reside), guia apreendida sem outra quando não pode conduzir, auto de €60 por não entregar o documento — v347.
 - 🚦 Trânsito — calculadora: artigos sempre do Código da Estrada, «Informar o infrator» por infração, regra da guia de 15 dias confirmada — v348.
+- 🚦 Trânsito — calculadora: documento no id.gov ou que não traz → só o aviso no local; apreensão e guia numa nota no fim — v349.
 - 🚦 Trânsito — calculadora: regras do dono e fluxogramas dos art.os 173.º e 174.º (depósito no ato, aviso só nos 3 casos, guias, veículo apreendido sobrepõe-se, um auto por criança, relatório médico, carta caducada, reinspeção) — v346.
 - 🚦 Trânsito — calculadora: várias infrações, sanções antigas (art.º 174.º) e quadro «📋 O que preencher» — v345.
 - 🚦 Trânsito — calculadora de procedimentos, 1.ª fase (separador em ☰ Mais, ficheiro `transito.js`) — v344.
