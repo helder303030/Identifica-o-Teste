@@ -82,6 +82,7 @@
   #panelTransito .tr-tag.ori { background: #e0e7ff; color: #3730a3; }
   #panelTransito .tr-tag.conf { background: #fef3c7; color: #92400e; }
   #panelTransito .tr-resp li { font-size: .82rem; color: #475569; }
+  #panelTransito .tr-info-inf { margin: 6px 0 4px; font-size: .9rem; color: #0f172a; }
   #panelTransito .tr-lista-inf { font-size: .84rem; color: #475569; margin: 8px 0 0; line-height: 1.5; }
   `;
 
@@ -368,7 +369,7 @@
       { v: 'fisico', t: papel },
       { v: 'app', t: 'Está só na aplicação (id.gov)' },
       { v: 'guia6', t: 'Traz uma guia de substituição de 6 meses, válida', d: 'De outra apreensão, por falta de depósito (art.º 173.º).' },
-      { v: 'guia15', t: 'Traz uma guia de substituição de 15 dias, válida', d: 'De outra apreensão, por coimas antigas (art.º 174.º).' }];
+      { v: 'guia15', t: 'Traz uma guia de substituição de 15 dias, válida', d: 'De outra apreensão, por coimas antigas (art.º 174.º). O veículo só é apreendido se as coimas forem do dono ou se o condutor for o dono.' }];
     const semDoc = (o) => `Se não ${o} traz de todo (nem em papel, nem na aplicação, nem uma guia válida), é falta de documento: volte à 1.ª pergunta e marque também «🪪 Documentos em falta». Uma guia caducada conta como não trazer.`;
     if (N.cartaMotivos.length && R.hab === 'estrangeira' && !R.habres) add({ id: 'estres', grupo: GP, p: 'O condutor (com carta estrangeira) reside em Portugal?', ops: [
       { v: 'sim', t: 'Sim, reside em Portugal', d: 'A carta é apreendida como a portuguesa.' }, { v: 'nao', t: 'Não reside em Portugal', d: 'Leva só o auto: a carta não é apreendida.' }] });
@@ -440,7 +441,7 @@
       if (ds.includes('seguro')) notas.push('O seguro em falta é sempre o art.º 85.º n.º 1 c), seja qual for o veículo.');
       if (ds.includes('seguro') || ds.includes('ficha')) notas.push('Se depois se verificar que o seguro ou a inspeção não existem: novo auto pela inexistência (art.º 150.º ou DL 144/2012), comunicado ao primeiro processo.' + ORI);
       add({ tipo: 'co', tit: `Falta de documentos: ${lista}`, curto: `falta de documentos (${lista})`,
-        violado: `Art.º 85.º ${juntar(ds.map(d => DOCS[d].al))}`, punido: 'Art.º 85.º n.º 7' + (ds.includes('ficha') ? ' (DL 144/2012, art.º 14.º n.º 2 d)' : ''),
+        violado: `Art.º 85.º ${juntar(ds.map(d => DOCS[d].al))}`, punido: 'Art.º 85.º n.º 7',
         min: 60, max: 300, grav: 'leve', resp: 'condutor', notas });
     }
 
@@ -480,6 +481,7 @@
       punido: `Art.º 27.º n.º 2 ${lm ? 'a)' : 'b)'} ${escalao}.º`, min: mi, max: ma, grav, gravTxt, resp: 'condutor', pontosMais: r.vcoex === 'sim',
       notas: [contas, `Escalão para ${lm ? 'automóvel ligeiro ou motociclo' : 'outros veículos'}: ${['até', 'mais de ' + t[0] + ' e até', 'mais de ' + t[1] + ' e até', 'mais de'][escalao - 1]} ${escalao === 4 ? t[2] : t[escalao - 1]} km/h.`,
         'Arredondamento do valor depois de descontar a margem: a confirmar.'],
+      info: [`Valor considerado: ${contas} Vale o valor apurado depois de descontar a margem de erro (art.º 170.º n.º 1 b).`],
       passos: ['No auto da velocidade, escrever o valor registado e o valor apurado depois de descontar a margem de erro (art.º 170.º n.º 1 b).'] });
   }
 
@@ -489,17 +491,20 @@
       'Álcool: notificar por escrito (ou verbalmente, se não for possível) o resultado, as sanções, que pode pedir contraprova de imediato (que prevalece) e que paga as despesas da contraprova se der positivo (art.º 153.º n.º 2).',
       'Contraprova, à escolha do examinando: novo exame em aparelho aprovado, de imediato, ou análise de sangue em estabelecimento oficial de saúde, o mais rapidamente possível (art.º 153.º n.º 3 a 5).'
     ];
-    const crimeNota = 'Procedimento de crime: ainda não está na calculadora. Seguir os procedimentos oficiais em vigor.';
+    const crimeNota = 'Procedimento do crime: auto de detenção (ver «O que preencher») e procedimentos oficiais em vigor.';
+    const IMPED = 'Fica <b>impedido de conduzir durante 12 horas</b>, a não ser que prove antes, por exame pedido por si, que não está influenciado pelo álcool; se conduzir, comete crime de desobediência qualificada (art.º 154.º).';
+    const CONTRA = 'Pode pedir <b>de imediato a contraprova</b>: novo teste em aparelho aprovado ou análise ao sangue. O resultado da contraprova prevalece e, se der positivo, paga as despesas (art.º 153.º n.º 2 a 6).';
     if (r.ateste === 'recusou') {
       A.impedimento = true;
       add({ tipo: 'crime', tit: 'Recusa dos testes de álcool: crime de desobediência', curto: 'recusa dos testes de álcool (desobediência)', violado: 'Art.º 152.º n.º 1 a) do Código da Estrada', punido: 'Art.º 152.º n.º 3 do Código da Estrada (Código Penal, art.º 348.º)',
-        penaTxt: 'Crime de desobediência. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 c)', notas: [crimeNota] });
+        penaTxt: 'Crime de desobediência. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 c)', info: [IMPED], notas: [crimeNota] });
       return;
     }
     if (r.ateste === 'naopode') A.impedimento = true, A.colheita = true;
     if (r.ateste === 'naopode' && r.acolh === 'med_sim') {
       add({ tipo: 'co', tit: 'Condução sob influência de álcool: considerado influenciado em relatório médico', curto: 'condução sob influência de álcool (relatório médico)', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
         punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º j)', resp: 'condutor', pontosMais: true,
+        info: ['Não foi possível medir a taxa: vale o relatório médico, que o considera influenciado pelo álcool (art.º 81.º n.º 6 b).', IMPED],
         notas: ['Sem taxa quantificada, vale o relatório médico (art.º 81.º n.º 2 e n.º 3, e n.º 6 b).'] });
       return;
     }
@@ -524,7 +529,7 @@
     if (tas >= 1.2 - 1e-9) {
       add({ tipo: 'crime', tit: 'Condução em estado de embriaguez (crime): 1,2 g/l ou mais', curto: 'condução em estado de embriaguez', violado: 'Art.º 81.º n.º 1 do Código da Estrada', punido: 'Código Penal, art.º 292.º n.º 1',
         penaTxt: 'Prisão até 1 ano ou multa até 120 dias. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 a). Subtração de 6 pontos com a condenação (art.º 148.º n.º 2).',
-        passos: fez ? passosPos : [], notas: [conta, crimeNota] });
+        info: [`Resultado: ${conta}`].concat(fez ? [CONTRA] : [], [IMPED]), passos: fez ? passosPos : [], notas: [conta, crimeNota] });
       return;
     }
     const mg = tas >= l2 - 1e-9;
@@ -532,6 +537,7 @@
       punido: `Art.º 81.º n.º 6 ${mg ? 'b)' : 'a)'}${esp ? ' (limites do n.º 7)' : ''}`, min: mg ? 500 : 250, max: mg ? 2500 : 1250,
       grav: mg ? 'mg' : 'grave', gravTxt: mg ? 'Art.º 146.º j)' : 'Art.º 145.º n.º 1 l)', resp: 'condutor', pontosMais: true,
       passos: fez ? passosPos.concat(['No auto do álcool, escrever o valor registado e o valor apurado depois de descontar o erro máximo admissível (art.º 170.º n.º 1 b).']) : [],
+      info: [`Resultado: ${conta}`].concat(fez ? [CONTRA] : [], [IMPED]),
       notas: [conta, quem] });
   }
 
@@ -610,19 +616,19 @@
       return;
     }
     if (r.isit === 'fora_prazo') {
-      add({ tipo: 'co', tit: 'Circulação sem inspeção periódica', curto: 'falta de inspeção periódica', violado: 'DL 144/2012, art.º 7.º n.º 1 (inspeção anual) ou n.º 2 (semestral)', punido: 'DL 144/2012, art.º 14.º n.º 2 a)',
+      add({ tipo: 'co', tit: 'Circulação sem inspeção periódica', curto: 'falta de inspeção periódica', violado: 'Art.º 116.º n.º 1 d)', punido: 'Art.º 116.º n.º 3',
         min: 250, max: 1250, grav: 'leve', resp: 'titular', tabelaIPO: true,
-        notas: ['O processo segue as regras do Código da Estrada (DL 144/2012, art.º 14.º n.º 3).', 'A inspeção pode fazer-se nos 3 meses antes da data-limite (art.º 7.º n.º 3).',
+        notas: ['No DL 144/2012 a mesma falta está no art.º 7.º (periodicidade) e é punida pelo art.º 14.º n.º 2 a), com a mesma coima. No auto usa-se o Código da Estrada.' + DONO, 'A inspeção pode fazer-se nos 3 meses antes da data-limite (art.º 7.º n.º 3).',
           'Um veículo estacionado na via pública também tem de ter a inspeção em dia (Ofício ANSR 45699/2013).' + ORI] });
     } else if (r.isit === 'sem_ficha') {
       A.docsFalta.push({ doc: 'ficha' });
     } else if (r.isit === 'reinsp') {
-      add({ tipo: 'co', tit: 'Circulação sem reinspeção no prazo fixado', curto: 'falta de reinspeção', violado: 'DL 144/2012, art.º 7.º n.º 1', punido: 'DL 144/2012, art.º 14.º n.º 2 a)',
+      add({ tipo: 'co', tit: 'Circulação sem reinspeção no prazo fixado', curto: 'falta de reinspeção', violado: 'Art.º 116.º n.º 1 d)', punido: 'Art.º 116.º n.º 3',
         min: 250, max: 1250, grav: 'leve', resp: 'titular',
         notas: ['No auto escrever: «… sem ter sido submetido a inspeção para confirmar a correção de anomalias verificadas em anterior inspeção, em que reprovou, no prazo que lhe foi fixado».' + ORI] });
       A.veiculo.push({ motivo: 'não foi à reinspeção no prazo fixado, depois de reprovar', art: '162.º n.º 1 h)', fiel: true });
     } else if (r.isit === 'extra') {
-      add({ tipo: 'co', tit: 'Falta à inspeção extraordinária determinada', curto: 'falta à inspeção extraordinária', violado: 'Art.º 116.º n.º 2', punido: 'Art.º 116.º n.º 3 (e DL 144/2012, art.º 14.º n.º 2 c)',
+      add({ tipo: 'co', tit: 'Falta à inspeção extraordinária determinada', curto: 'falta à inspeção extraordinária', violado: 'Art.º 116.º n.º 2', punido: 'Art.º 116.º n.º 3',
         min: 250, max: 1250, grav: 'leve', resp: 'titular' });
       if (r.iextra_just !== 'sim') A.veiculo.push({ motivo: 'falta injustificada à inspeção extraordinária', art: '162.º n.º 1 g)', fiel: true });
     }
@@ -680,7 +686,8 @@
     if (contem(r, 'antigas', 'inibicao')) { N.cartaMotivos.push('inib'); N.inib = true; }
     if (contem(r, 'antigas', 'veiculo')) N.veiculo.push({ motivo: 'para cumprir a sanção de apreensão do veículo', art: '162.º n.º 1 l) e art.º 174.º n.º 6', fiel: false });
     // Já traz uma guia de 15 dias (coimas antigas) e volta a não pagar: o veículo é apreendido (indicação do dono)
-    const g15 = (porPagar(N.cartaMotivos) && r.hab !== 'sem' && (presenca(r, 'carta') || r.apfis_carta) === 'guia15')
+    // Só se as coimas antigas forem do dono (guia do DIV) ou se o condutor for o dono (indicação do dono, 12-12-2026)
+    const g15 = (porPagar(N.cartaMotivos) && r.hab !== 'sem' && r.dono === 'sim' && (presenca(r, 'carta') || r.apfis_carta) === 'guia15')
       || (porPagar(N.divMotivos) && (presenca(r, 'dua') || r.apfis_div) === 'guia15');
     if (g15) N.veiculo.push({ motivo: 'já trazia uma guia de substituição de 15 dias, de coimas antigas por pagar', art: '174.º n.º 5 e art.º 162.º n.º 1 l)', fiel: false, dono: true });
     if (N.veiculo.length) N.divMotivos.push('161');   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
@@ -706,7 +713,7 @@
   // Acrescenta ao plano: auto de apreensão + guia, ou aviso para entregar e, na entrega, auto + guia.
   function apreenderDoc(o, P) {
     const { F, extra, AP, aviso } = P;
-    const { doc, nome, artigo, m, motivo, pres } = o;          // doc: 'carta' | 'div'
+    const { doc, nome, m, motivo, pres } = o;          // doc: 'carta' | 'div'
     const guia = (m.includes('159') || m.includes('inib')) ? null : m.includes('174') ? '15d' : '6m';
     const dDoc = doc === 'carta' ? 'da carta' : 'do DIV';
     const sobre174 = m.includes('173') && m.includes('174') ? ' A coima antiga sobrepõe-se: não se passa a guia de 6 meses.' + DONO : '';
@@ -723,6 +730,11 @@
     } else if (pres === 'guia6') {
       F.push({ t: `Auto de apreensão da guia de substituição de 6 meses que o condutor traz (${doc === 'carta' ? 'carta' : 'DIV'})`, d: `${motivo}. O documento já estava apreendido noutro processo (art.º 173.º).` + ORI + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
       if (guia) F.push(guiaF(true)); else extra.push('Apreende-se a guia de 6 meses que trazia e não se passa outra: ' + (m.includes('159') ? 'a carta está caducada' : 'tem uma inibição por cumprir') + ', não pode conduzir.' + DONO);
+      AP.push({ doc, guia, pres });
+    } else if (pres === 'guia15' && o.semVeiculo) {
+      // guia de 15 dias da carta, coimas só do condutor, que não é o dono: o carro fica; apreende-se a guia e passa-se outra
+      F.push({ t: 'Auto de apreensão da guia de substituição de 15 dias que o condutor traz (carta)', d: `${motivo}. As coimas antigas são só do condutor e o veículo é de outra pessoa: o veículo não é apreendido.` + DONO + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
+      if (guia) F.push(guiaF(false)); else extra.push('Apreende-se a guia de 15 dias que trazia e não se passa outra: não pode conduzir.' + DONO);
       AP.push({ doc, guia, pres });
     } else if (pres === 'guia15') {
       F.push({ t: `Auto de apreensão da guia de substituição de 15 dias que o condutor traz (${doc === 'carta' ? 'carta' : 'DIV'})`, d: `${motivo}. Já trazia uma guia de 15 dias, de coimas antigas por pagar: o veículo é apreendido.` + DONO + ' A guia apreendida é sempre enviada para o local onde estão os documentos apreendidos e fica junto deles.' + DONO });
@@ -756,9 +768,9 @@
     cos.forEach(x => {
       const n = x.nAutos || 1;
       F.push({ t: `Auto de notícia por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
-        d: `${maiuscula(x.curto || x.tit)} — ${x.violado}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}.` });
+        d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}.` });
     });
-    crimes.forEach(x => F.push({ t: 'Auto de notícia por crime', d: `${maiuscula(x.curto || x.tit)} — ${x.punido}.` }));
+    crimes.forEach(x => F.push({ t: 'Auto de notícia por crime', d: `${maiuscula(x.curto || x.tit)} — infringido: ${x.violado}; pune: ${x.punido}. A pena dos crimes não está no Código da Estrada.` }));
     if (crimes.length) F.push({ t: 'Auto de detenção (flagrante delito)', d: 'Constituir arguido e ler os direitos e deveres processuais (Código de Processo Penal, art.º 58.º e art.º 61.º). Fora do horário do tribunal: termo de identidade e residência (TIR), libertação e notificação para comparecer no dia designado.' + ORI + ' Seguir os procedimentos oficiais em vigor.' });
     if (A.notifAlcool) F.push({ t: 'Notificação do resultado do teste de álcool', d: 'Resultado, sanções, direito à contraprova e despesas (art.º 153.º n.º 2).' });
     if (A.colheita) F.push({ t: 'Pedido de colheita de sangue ou de exame médico', d: 'Anexo I e bolsa (kit de recolha), entregues no estabelecimento oficial de saúde (art.º 153.º n.º 8). Se for exame médico: Anexo III.' + ORI });
@@ -781,7 +793,7 @@
       if (m.includes('inib')) porque.push('para cumprir a inibição de conduzir (art.º 174.º n.º 6)');
       if (m.includes('174')) porque.push(`coimas antigas por pagar (art.º 174.º n.º 2 ${N.s174})`);
       if (m.includes('173')) porque.push(`não prestou o depósito (art.º 173.º n.º 4 ${N.s173})`);
-      apreenderDoc({ doc: 'carta', nome: 'da carta de condução', m, motivo: maiuscula(juntar(porque)), pres: pCarta }, P);
+      apreenderDoc({ doc: 'carta', nome: 'da carta de condução', m, motivo: maiuscula(juntar(porque)), pres: pCarta, semVeiculo: r.dono !== 'sim' }, P);
       if (r.hab === 'estrangeira') extra.push('Carta estrangeira de quem reside em Portugal: apreende-se como a portuguesa (a guia só é válida em Portugal).' + DONO);
     }
     if (N.estrNR) extra.push('Carta estrangeira de quem não reside em Portugal: leva só o auto, a carta não é apreendida.' + DONO);
@@ -897,6 +909,8 @@
       <div class="tr-barra">${H.length ? '<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button>' : ''}<button type="button" class="btn btn-neutral" onclick="trRecomecar()">🔄 Recomeçar</button></div>`;
   }
 
+  // Escreve «do Código da Estrada» a seguir ao artigo, quando o artigo é do Código (os do DL 2/98 e do Código Penal ficam como estão)
+  const doCE = (s) => !s || /Código|DL |Lei |RHLC/.test(s) || !/^Art\.º/.test(s) ? s : s.replace(/^(Art\.º [^(]*?)(\s*\(|$)/, '$1 do Código da Estrada$2');
   function linha(a, b) { return b ? `<tr><td>${a}</td><td>${b}</td></tr>` : ''; }
   const GRAV = { leve: 'Leve', grave: 'Grave', mg: 'Muito grave' };
   const RESP = { condutor: 'O condutor (art.º 135.º n.º 3 a)', titular: 'O titular do documento do veículo (art.º 135.º n.º 3 b)', passageiro: 'O próprio passageiro (art.º 135.º n.º 1)' };
@@ -905,7 +919,7 @@
     const cls = x.tipo === 'co' ? (x.grav || 'aviso') : x.tipo;
     let h = `<div class="tr-sec tr-inf ${cls}"><h4>${x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 '}${esc(x.tit)}</h4>`;
     if (x.tipo === 'co' || x.tipo === 'crime') {
-      h += '<table class="tr-tab">' + linha('Artigo violado', esc(x.violado)) + linha('Artigo que pune', esc(x.punido));
+      h += '<table class="tr-tab">' + linha('Artigo violado', esc(doCE(x.violado))) + linha('Artigo que pune', esc(doCE(x.punido)));
       if (x.tipo === 'co') {
         h += linha('Coima', `${eur(x.min)} a ${eur(x.max)}${x.nAutos > 1 ? ` cada (${x.nAutos} autos, um por cada ${x.cada || 'passageiro'})` : ''}`)
           + linha('Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${esc(x.gravTxt)})` : '') : 'A confirmar' + CONF)
@@ -972,16 +986,32 @@
     return h;
   }
 
-  // O que dizer ao infrator: só o que se aplica a esta ocorrência
+  // O que dizer ao infrator: primeiro, por cada infração, só o que vale para ela; depois, uma só vez, o que é comum
   function infoInfrator(P) {
     const { A, N, AP, AV, dep, ex } = P;
     const cos = coimasDe(A);
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
     const varias = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1);
+    // 1) Por cada infração
+    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'crime').map(x => {
+      const L = [];
+      if (x.tipo === 'crime') { L.push(`É crime: ${x.penaTxt}.`); (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
+      const n = x.nAutos || 1;
+      L.push(`Coima de <b>${eur(x.min)} a ${eur(x.max)}</b>${n > 1 ? ` por cada auto (${n} autos, um por cada ${x.cada || 'passageiro'})` : ''}. Mínimo: <b>${eur(x.min * n)}</b>${n > 1 ? ' ao todo' : ''}.`);
+      if (x.grav === 'leve') L.push('Contraordenação <b>leve</b>: só coima, sem inibição de conduzir nem perda de pontos. Se pagar pelo mínimo, o processo é arquivado (art.º 172.º n.º 4).');
+      else if (x.grav === 'grave' || x.grav === 'mg') L.push(`Contraordenação <b>${x.grav === 'grave' ? 'grave' : 'muito grave'}</b>: ${x.sancao.charAt(0).toLowerCase() + x.sancao.slice(1)}; ${x.pontos.charAt(0).toLowerCase() + x.pontos.slice(1)}. Mesmo que pague, o processo continua para decidir a inibição (art.º 172.º n.º 4). Na defesa pode pedir ${x.grav === 'grave' ? 'a suspensão da inibição' : 'a atenuação especial da inibição'} (art.º 175.º n.º 2).`);
+      else L.push('Gravidade a confirmar.' + CONF);
+      if (x.resp === 'passageiro') L.push(`O auto é em nome ${n > 1 ? 'de cada passageiro' : 'do passageiro'}: paga${n > 1 ? ' cada um' : ''} pelo mínimo em 15 dias úteis (art.º 172.º); não há depósito nem apreensão (Ofício DGV 8811/2005).` + ORI);
+      else if (x.resp === 'titular') L.push(R.dono === 'sim' ? 'Responde o titular do documento do veículo, que é o próprio condutor (art.º 135.º n.º 3 b).' : 'Responde o dono do veículo: é notificado ao dono (pode ser na pessoa do condutor, art.º 176.º n.º 10). Não se exige depósito ao condutor.');
+      (x.info || []).forEach(s => L.push(s));
+      if (R.prob === 'sim' && (x.grav === 'grave' || x.grav === 'mg')) L.push(`Carta em regime probatório: ${x.grav === 'mg' ? 'a condenação por esta infração' : 'uma segunda condenação por infração grave'} faz a carta caducar (art.º 130.º n.º 1 c).`);
+      return { t: maiuscula(x.curto || x.tit), L };
+    });
+    // 2) O que é comum
     const I = [];
     if (ex.length) {
-      if (R.paga === 'deposita') I.push(`Prestou o depósito de ${eur(dep)}. Se apresentar defesa e a decisão lhe for favorável, o depósito é devolvido (art.º 173.º n.º 3). Se não apresentar defesa no prazo, o depósito passa a pagamento da coima pelo mínimo (n.º 7)`
-        + (temSancao ? '; por haver infração grave ou muito grave, o processo continua para decidir a sanção acessória (art.º 172.º n.º 4).' : '.'));
+      if (R.paga === 'deposita') I.push(`Prestou o depósito de ${eur(dep)}${varias ? ' (a soma dos mínimos)' : ''}. Se apresentar defesa e a decisão lhe for favorável, o depósito é devolvido (art.º 173.º n.º 3). Se não apresentar defesa no prazo, o depósito passa a pagamento da coima pelo mínimo (n.º 7)`
+        + (temSancao ? ', e o processo continua só para decidir a inibição (art.º 172.º n.º 4).' : '.'));
       else {
         I.push(`Ainda pode prestar o depósito de <b>${eur(dep)}</b>${varias ? ' (a soma dos mínimos)' : ''} no prazo máximo de <b>48 horas</b> (art.º 173.º n.º 1). Esse depósito é devolvido se a decisão lhe for favorável (n.º 3).`
           + (AP.length ? ' Com o depósito, os documentos apreendidos são devolvidos (n.º 6).' : ''));
@@ -989,11 +1019,10 @@
         I.push('Formas de pagamento: Multibanco ou terminal de pagamento; dinheiro (ninguém é obrigado a aceitar mais de 50 moedas, DL 246/2007, art.º 7.º n.º 2); cheque nacional cruzado à ordem do IGCP, com os dados no verso. Cheques estrangeiros não se aceitam.' + ORI);
       }
     }
-    if (cos.some(x => x.resp === 'passageiro')) I.push('Passageiros adultos: cada um pode pagar pelo mínimo no prazo de 15 dias úteis (art.º 172.º). Não se exige depósito nem há apreensão (Ofício DGV 8811/2005).' + ORI);
-    if (N.titularAusente) I.push('As infrações do dono do veículo são notificadas ao dono (pode ser na pessoa do condutor, art.º 176.º n.º 10).');
     if (cos.length) {
-      I.push('No prazo de <b>15 dias úteis</b> pode apresentar <b>defesa</b> por escrito, com até 3 testemunhas' + (cos.some(x => x.grav === 'grave' || x.grav === 'mg') ? ', e pedir a suspensão da inibição (grave) ou a atenuação especial (muito grave)' : '') + ' (art.º 175.º n.º 2). Onde: Portal de Contraordenações da ANSR, carta ao Presidente da ANSR, ou presencialmente na SCOR (PSP) ou no GAC (GNR).' + ORI);
-      if (R.paga !== 'deposita' && cos.some(x => x.min >= 204)) I.push('Pode pedir pagamento em <b>prestações</b> das coimas com mínimo de 2 UC (€204) ou mais: pelo menos €50 por mês, no máximo 12 meses; se falhar uma, vencem todas (art.º 183.º).');
+      I.push('No prazo de <b>15 dias úteis</b> pode apresentar <b>defesa</b> por escrito, com até 3 testemunhas (art.º 175.º n.º 2). Onde: Portal de Contraordenações da ANSR, carta ao Presidente da ANSR, ou presencialmente na SCOR (PSP) ou no GAC (GNR).' + ORI);
+      const caras = cos.filter(x => x.min >= 204 && x.resp !== 'passageiro');
+      if (R.paga !== 'deposita' && caras.length) I.push(`Pode pedir pagamento em <b>prestações</b> ${caras.length === cos.length ? '' : `da coima de ${juntar(caras.map(x => x.curto || x.tit))} `}(mínimo de 2 UC, €204, ou mais): pelo menos €50 por mês, no máximo 12 meses; se falhar uma, vencem todas (art.º 183.º).`);
     }
     // Avisos de apresentação
     const verif = AV.filter(a => a.tipo === 'verif'), apre = AV.filter(a => a.tipo === 'apre');
@@ -1021,8 +1050,10 @@
     if (N.inib) I.push('Tem uma inibição de conduzir por cumprir: a carta fica apreendida para a cumprir (art.º 174.º n.º 6).');
     if (N.cartaMotivos.includes('159') && !N.semCarta) I.push('A carta está caducada: fica apreendida e não pode continuar a conduzir, porque não está habilitado (art.º 130.º n.º 5 e art.º 159.º n.º 1 b).' + ORI);
     if (N.veiculo.length) I.push('O veículo fica apreendido.' + (AP.some(x => x.guia === 'destino') ? ' A guia do documento do veículo só serve para o levar até ao local de destino (art.º 161.º n.º 4).' : '') + ' Se o dono não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2). O dono paga as despesas da apreensão (n.º 8).');
-    if (!I.length) return '';
-    return `<div class="tr-sec"><h4>🗣️ Informar o infrator</h4><ul>${I.map(s => `<li>${s}</li>`).join('')}</ul></div>`;
+    if (!I.length && !B.length) return '';
+    return `<div class="tr-sec"><h4>🗣️ Informar o infrator</h4>`
+      + B.map(b => `<div class="tr-info-inf"><b>📄 ${b.t}</b><ul>${b.L.map(s => `<li>${s}</li>`).join('')}</ul></div>`).join('')
+      + (I.length ? `${B.length ? '<div class="tr-info-inf"><b>📌 Em geral</b></div>' : ''}<ul>${I.map(s => `<li>${s}</li>`).join('')}</ul>` : '') + '</div>';
   }
 
   function resumoRespostas() {

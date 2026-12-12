@@ -117,7 +117,7 @@ const CASOS = [
   ['com a infração Seguro, o certificado não aparece na lista de documentos', { ...L, infs: ['seguro', 'documentos'] }, x => !x.ops.docs.includes('seguro') && x.ops.docs.includes('carta')],
 
   // --- Inspeção (DL 144/2012) ---
-  ['ligeiro sem inspeção → €250–1250, titular', { ...L, infs: ['inspecao'], isit: 'fora_prazo' }, x => x.it[0].min === 250 && x.it[0].resp === 'titular' && /14\.º n\.º 2 a\)/.test(x.it[0].punido)],
+  ['ligeiro sem inspeção → €250–1250, titular', { ...L, infs: ['inspecao'], isit: 'fora_prazo' }, x => x.it[0].min === 250 && x.it[0].resp === 'titular' && /^Art\.º 116\.º n\.º 1 d\)$/.test(x.it[0].violado) && /^Art\.º 116\.º n\.º 3$/.test(x.it[0].punido) && tem(x.F, /infringido: Art\.º 116\.º n\.º 1 d\) do Código da Estrada; pune: Art\.º 116\.º n\.º 3 do Código da Estrada/)],
   ['não foi à reinspeção no prazo → €250–1250 + apreensão do veículo (162.º h) + DIV até ao destino', { ...L, infs: ['inspecao'], dono: 'nao', isit: 'reinsp', paga: 'nao', antigas: ['nenhuma'], apfis_div: 'fisico' },
     x => x.it[0].min === 250 && tem(x.F, /^Auto de apreensão do veículo.*162\.º n\.º 1 h\)/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
   ['motociclo → já não tem inspeção periódica (Lei 25/2025)', { ...L, infs: ['inspecao'], veic: 'motociclo' }, x => x.it[0].tipo === 'nada'],
@@ -199,6 +199,18 @@ const CASOS = [
     x => tem(x.F, /^Auto de apreensão da carta/) && tem(x.F, /^Guia de substituição da carta: 6 meses/)],
   ['carta estrangeira de não residente (185 dias) → não pergunta de novo a residência, não apreende', { ...L, dono: 'nao', hab: 'estrangeira', habest: 'outro', habres: 'nr_ate185', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => !x.perg.includes('estres') && !x.perg.includes('apfis_carta')],
+  ['guia de 15 dias da carta, coimas só do condutor, que não é o dono → o carro fica; apreende-se a guia e passa-se outra de 15 dias', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['coimas'], antquem: 'condutor', antpaga: 'nao', apfis_carta: 'guia15' },
+    x => !tem(x.F, /apreensão do veículo/) && tem(x.F, /^Auto de apreensão da guia de substituição de 15 dias.*não é apreendido/) && tem(x.F, /^Guia de substituição da carta: 15 dias seguidos/) && !x.perg.includes('apfis_div')],
+  ['guia de 15 dias do DIV (coimas do dono, que não conduz) → veículo apreendido', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['coimas'], antquem: 'dono', antpaga: 'nao', apfis_div: 'guia15' },
+    x => tem(x.F, /^Auto de apreensão do veículo/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
+  ['os artigos dos autos aparecem como do Código da Estrada (infringido e pune)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5', paga: 'deposita', antigas: ['nenhuma'] },
+    x => tem(x.F, /infringido: Art\.º 27\.º n\.º 1 do Código da Estrada \(ou o limite do sinal.*pune: Art\.º 27\.º n\.º 2 a\) 2\.º do Código da Estrada/)],
+  ['nenhum auto de contraordenação usa artigos de fora do Código da Estrada', { ...L, infs: ['inspecao', 'documentos', 'cinto'], uso: 'nenhum', isit: 'reinsp', docs: ['id'], dsit_id: 'nao_traz', cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1, paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).every(i => /^Art\.º/.test(i.violado) && /^Art\.º/.test(i.punido) && !/DL /.test(i.violado + i.punido))],
+  ['informar o infrator: um bloco por infração (álcool grave: inibição, pontos, contraprova, impedimento; documentos: leve, arquivado)', { ...L, infs: ['alcool', 'documentos'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.6, docs: ['id'], dsit_id: 'nao_traz', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
+    x => /condução sob influência de álcool.*grave.*inibição de conduzir de 1 mês a 1 ano.*3 pontos.*contraprova.*12 horas/i.test(x.info) && /Falta de documentos.*leve.*arquivado/.test(x.info) && /Em geral.*48 horas/.test(x.info)],
+  ['informar o infrator: passageiro adulto → em nome do passageiro, sem depósito', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['adulto'], cadn: 1 },
+    x => /em nome do passageiro/.test(x.info) && !/48 horas/.test(x.info)],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)]
 ];
