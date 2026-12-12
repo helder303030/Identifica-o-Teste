@@ -111,13 +111,17 @@
     { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
       nota: 'Trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a). Os documentos do dono dão o C1 como leve (grave só em autoestrada).' + CONF },
     { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'C11', t: 'Proibido virar à direita ou à esquerda (sinal C11a ou C11b)', vi: 'Art.º 24.º do RST (sinal C11a ou C11b)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
-      nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
-    { v: 'C12', t: 'Proibida a inversão do sentido de marcha (sinal C12)', vi: 'Art.º 24.º do RST (sinal C12)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'C11a', t: 'Proibido virar à direita (sinal C11a)', vi: 'Art.º 24.º do RST (sinal C11a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+      nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
+    { v: 'C11b', t: 'Proibido virar à esquerda (sinal C11b)', vi: 'Art.º 24.º do RST (sinal C11b)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', cod: '2.89.024.01.38',
+      nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
+    { v: 'C12', t: 'Proibida a inversão do sentido de marcha (sinal C12)', vi: 'Art.º 24.º do RST (sinal C12)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', cod: '2.89.024.01.41', nota: 'Grave.' + DONO },
     { v: 'C14', t: 'Proibição de ultrapassar (sinal C14a)', vi: 'Art.º 24.º do RST (sinal C14a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Não proíbe ultrapassar velocípedes, ciclomotores de duas rodas e motociclos de duas rodas sem carro lateral.' },
-    { v: 'M1s', t: 'Linha contínua a separar os sentidos (M1): passou por cima ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º o)',
-      nota: 'Também a linha mista com o mesmo significado (M3) e as duas linhas contínuas (art.º 60.º n.º 2). Se só pisou a linha, os documentos do dono dão leve; o art.º 146.º o) fala de «transposição ou circulação em desrespeito».' + CONF },
+    { v: 'M1t', t: 'Linha contínua a separar os sentidos (M1): passou para o outro lado ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º o)',
+      nota: 'Também a linha mista com o mesmo significado (M3) e as duas linhas contínuas (art.º 60.º n.º 2).' },
+    { v: 'M1p', t: 'Linha contínua a separar os sentidos (M1): só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', nota: 'Só pisar é leve.' + DONO },
+    { v: 'M3p', t: 'Linha mista a separar os sentidos (M3), com a contínua do lado do condutor: só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M3)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.060.01.09', nota: 'Só pisar é leve.' + DONO },
     { v: 'M1v', t: 'Linha contínua entre vias do mesmo sentido (M1): pisou ou passou', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
     { v: 'S1v', t: 'Semáforo: passou com luz vermelha', vi: 'Art.º 69.º n.º 1 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
       nota: 'Seta vermelha (sinal S2): art.º 69.º n.º 2 a), mesma coima.' },
@@ -731,7 +735,7 @@
     S.forEach(s => {
       let grav = s.g, gravTxt = s.gt;
       if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) { grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)'; }
-      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false,
+      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod: s.cod,
         notas: s.nota ? [s.nota] : [] });
     });
   }
@@ -1004,7 +1008,7 @@
     cos.forEach(x => {
       const n = x.nAutos || 1;
       F.push({ t: `Auto de notícia por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
-        d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}.` });
+        d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}` : ''}.` });
     });
     crimes.forEach(x => F.push({ t: 'Auto de notícia por crime', d: `${maiuscula(x.curto || x.tit)} — infringido: ${x.violado}; pune: ${x.punido}. A pena dos crimes não está no Código da Estrada.` }));
     if (crimes.length) F.push({ t: 'Auto de detenção (flagrante delito)', d: 'Constituir arguido e ler os direitos e deveres processuais (Código de Processo Penal, art.º 58.º e art.º 61.º). Fora do horário do tribunal: termo de identidade e residência (TIR), libertação e notificação para comparecer no dia designado.' + ORI + ' Seguir os procedimentos oficiais em vigor.' });
@@ -1170,7 +1174,7 @@
           + linha('Pontos', x.grav ? esc(x.pontos) : 'A confirmar' + CONF)
           + linha('Responsável', RESP[x.resp]);
       } else h += linha('Pena', esc(x.penaTxt));
-      h += linha('Código da infração', 'A confirmar' + CONF) + '</table>';
+      h += linha('Código da infração', x.cod ? esc(x.cod) + DONO : 'A confirmar' + CONF) + '</table>';
     }
     if (x.notas.length) h += '<ul style="margin-top:6px;">' + x.notas.map(n => `<li>${n}</li>`).join('') + '</ul>';
     if (x.tabelaIPO) h += tabelaIpo();

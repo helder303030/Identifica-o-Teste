@@ -83,6 +83,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - 🚦 Trânsito — calculadora: documento no id.gov ou que não traz → só o aviso no local; apreensão e guia numa nota no fim — v349.
 - 🚦 Trânsito — calculadora: «Carta (habilitação legal)» como infração, todas as situações da habilitação, estupefacientes, detetor de radar, capacete, veículo sem cintos instalados; cinto corrigido para o art.º 82.º n.º 7 — v350.
 - 🚦 Trânsito — calculadora: sinais do RST (STOP, cedências, proibições, linha contínua, semáforos, agente) — v351.
+- 🚦 Trânsito — calculadora: linha contínua (pisar leve / passar muito grave), C11 e C12 graves, primeiros códigos das infrações — v352.
 - 🚦 Trânsito — calculadora: regras do dono e fluxogramas dos art.os 173.º e 174.º (depósito no ato, aviso só nos 3 casos, guias, veículo apreendido sobrepõe-se, um auto por criança, relatório médico, carta caducada, reinspeção) — v346.
 - 🚦 Trânsito — calculadora: várias infrações, sanções antigas (art.º 174.º) e quadro «📋 O que preencher» — v345.
 - 🚦 Trânsito — calculadora de procedimentos, 1.ª fase (separador em ☰ Mais, ficheiro `transito.js`) — v344.
