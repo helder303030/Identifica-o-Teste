@@ -4,12 +4,14 @@
  *
  * - index.html: tenta sempre a versão mais recente (rede primeiro, com limite
  *   de tempo); sem rede ou com rede muito lenta, usa a cópia guardada.
+ * - transito.js (e transito_qa.js): também rede primeiro, para nunca ficar
+ *   uma versão antiga do Trânsito com um index.html novo.
  * - Restantes ficheiros (ícone, manifesto, biblioteca de PDF): cópia guardada
  *   primeiro, atualizada em segundo plano.
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v356';
+const VERSAO_CACHE = 'sip-cache-v357';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -140,7 +142,7 @@ const LIMITE_REDE_MS = 3500;
 self.addEventListener('install', (ev) => {
   ev.waitUntil(
     caches.open(VERSAO_CACHE)
-      .then((cache) => cache.addAll(FICHEIROS_APP))
+      .then((cache) => cache.addAll(FICHEIROS_APP.map((f) => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -154,6 +156,26 @@ self.addEventListener('activate', (ev) => {
       .then(() => self.clients.claim())
   );
 });
+
+// Trânsito: rede primeiro (com limite de tempo); sem rede, a cópia guardada
+async function ficheiroRedePrimeiro(pedido) {
+  const cache = await caches.open(VERSAO_CACHE);
+  const chave = './' + new URL(pedido.url).pathname.split('/').pop();
+  const redePromessa = fetch(pedido, { cache: 'no-cache' }).then((resp) => {
+    if (resp && resp.ok) cache.put(chave, resp.clone());
+    return resp;
+  });
+  try {
+    return await Promise.race([
+      redePromessa,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), LIMITE_REDE_MS))
+    ]);
+  } catch (_) {
+    const guardada = await cache.match(chave);
+    if (guardada) return guardada;
+    return redePromessa;
+  }
+}
 
 async function paginaRedePrimeiro(pedido) {
   const cache = await caches.open(VERSAO_CACHE);
@@ -217,6 +239,10 @@ self.addEventListener('fetch', (ev) => {
 
   if (pedido.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
     ev.respondWith(paginaRedePrimeiro(pedido));
+    return;
+  }
+  if (/\/transito(_qa)?\.js$/.test(url.pathname)) {
+    ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }
   ev.respondWith(cachePrimeiro(pedido));

@@ -90,6 +90,7 @@ quando fica feita, passa para "Feito" (com a versão).
 - 🚦 Trânsito — calculadora: linha contínua (pisar leve / passar muito grave), C11 e C12 graves, primeiros códigos das infrações — v352.
 - 🚦 Trânsito — consulta de infrações com pesquisa (mesmos dados da calculadora); C1 grave, com painel «exceto…» leve; aviso único com os documentos agrupados; quadro «Notas» para o que só se faz na entrega — v353.
 - 🚦 Trânsito só para as contas escolhidas pelo administrador, com opção «Ligado para todos» — v354.
+- Correção: o Trânsito ficava na versão antiga no telemóvel (sinais do RST não apareciam) — v357.
 - 🚦 Trânsito — ocorrências guardadas (lista com pesquisa, 👁️ ver, editar, apagar, partilhar, PDF, enviar a outro utilizador, associar a uma ocorrência do Histórico; condutor opcional; agente dos dados profissionais) — v356.
 - 🚦 Trânsito — sinais do RST desenhados, por grupos (≈90); consulta a partir de qualquer pergunta; dúvidas rápidas visíveis «em revisão» — v355.
 - 🚦 Trânsito — calculadora: regras do dono e fluxogramas dos art.os 173.º e 174.º (depósito no ato, aviso só nos 3 casos, guias, veículo apreendido sobrepõe-se, um auto por criança, relatório médico, carta caducada, reinspeção) — v346.
