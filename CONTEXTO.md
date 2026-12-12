@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 12-12-2026 (app na **v375**).
+Última atualização: 12-12-2026 (app na **v376**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -42,6 +42,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
    - A transcrição não está no projeto (repositório público). Numa conversa nova, pedir ao dono para enviar de novo o PDF da codificação ou o PDF da transcrição.
 2. **Dúvidas para perguntar «a quem de direito»:** enviado ao dono o PDF «Trânsito — dúvidas por esclarecer», com **66 perguntas** (gravidades, crime ou contraordenação, coimas, avisos e guias, bicicletas e trotinetas, outros, documentos de formação desatualizados) e espaço para a resposta. Quando o dono trouxer as respostas: acertar a app, o `TRANSITO_REGRAS.md` e o `PENDENTES.md`.
    - **Pesquisa feita (12-12-2026):** 24 respondidas nas fontes oficiais (ver o fim do `TRANSITO_REGRAS.md`); enviado o PDF «dúvidas por esclarecer (atualizado)» com as 46 que faltam. Feito na v363: carta estrangeira caducada (Acórdão STJ 13/2025). Motociclos: não se altera (decisão do dono). Ainda por decidir: veículo histórico, avisos das mercadorias e competição.
+3. **Feito na v376 (decisões do dono):** em caso de crime, o nome do auto é «Auto de notícia por detenção pelo crime de: …» e inclui a constituição de arguido, o TIR e a notificação para tribunal — **não** há «Auto de detenção» à parte. **Não se diz de onde veio a informação** (nada de «Resumo LSR», módulos, «Orientação», «Indicação do dono»); só se podem citar diplomas e documentos oficiais. As divergências «a confirmar» dizem só «há orientações que…».
 3. **Feito na v375:** confirmado pelo print o código 1.90.082.06.05 (máquina agrícola, condutor).
 3. **Feito na v374:** capacete (todos os 32 códigos dos prints) e cinto/dispositivos de segurança (códigos 1.90.082.01.01 a 14) com perguntas novas e descrição para o auto. Divergência mostrada ao dono: a codificação dá 3 pontos ao menor sem cinto; o art.º 148.º dá 2 (a app segue a lei).
 3. **Feito na v373:** nova infração «🏍️ Motociclos e ciclomotores» (20 prints do dono juntos em 12 opções). Dono: «Lei é lei desde que atualizado» — aplica-se o art.º 146.º c) em autoestrada (muito grave), com código a confirmar.

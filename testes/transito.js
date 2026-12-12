@@ -49,14 +49,14 @@ const CASOS = [
   ['álcool 0,8 g/l → muito grave €500–2500, −5', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.8 },
     x => x.it[0].grav === 'mg' && x.it[0].min === 500 && /−5/.test(x.it[0].pontos)],
   ['álcool 1,2 g/l → crime (CP 292.º), auto de notícia por crime', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 1.2 },
-    x => x.it[0].tipo === 'crime' && /292/.test(x.it[0].punido) && tem(x.F, /^Auto de notícia por crime/)],
+    x => x.it[0].tipo === 'crime' && /292/.test(x.it[0].punido) && tem(x.F, /^Auto de notícia por detenção pelo crime de/)],
   ['probatório 0,2 g/l → grave', { ...L, infs: ['alcool'], uso: 'nenhum', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.2 }, x => x.it[0].grav === 'grave'],
   ['probatório 0,19 g/l → sem contraordenação', { ...L, infs: ['alcool'], uso: 'nenhum', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.19 }, x => x.it[0].tipo === 'nada'],
   ['probatório 0,5 g/l → muito grave', { ...L, infs: ['alcool'], uso: 'nenhum', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.5 }, x => x.it[0].grav === 'mg'],
   ['pesado (profissional) 0,3 g/l → grave', { ...L, infs: ['alcool'], veic: 'pesado_merc', uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.3 }, x => x.it[0].grav === 'grave'],
   ['táxi 0,3 g/l → grave', { ...L, infs: ['alcool'], uso: 'taxi', ateste: 'fez', aunid: 'gl', avaln: 0.3 }, x => x.it[0].grav === 'grave'],
   ['TAE 0,35 mg/l × 2,3 = 0,805 g/l → muito grave', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'mgl', avaln: 0.35 }, x => x.it[0].grav === 'mg'],
-  ['recusa → crime de desobediência, auto de detenção e impedimento', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'recusou' }, x => x.it[0].tipo === 'crime' && /152\.º n\.º 3/.test(x.it[0].punido) && tem(x.F, /impedimento/) && tem(x.F, /^Auto de detenção/)],
+  ['recusa → crime de desobediência, auto de notícia por detenção e impedimento', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'recusou' }, x => x.it[0].tipo === 'crime' && /152\.º n\.º 3/.test(x.it[0].punido) && tem(x.F, /impedimento/) && tem(x.F, /^Auto de notícia por detenção pelo crime de.*/) && tem(x.F, /TIR/)],
   ['não pôde soprar, aguarda resultado → só colheita e impedimento, sem auto', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'naopode', acolh: 'aguarda' },
     x => !co(x).length && tem(x.F, /^Pedido de colheita/) && tem(x.F, /impedimento/) && !x.perg.includes('paga')],
   ['não pôde soprar, relatório médico: influenciado → muito grave €500–2500 (81.º n.º 6 b)', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'naopode', acolh: 'med_sim' },
@@ -248,7 +248,7 @@ const CASOS = [
   ['cinto: pune o art.º 82.º n.º 7 (texto atual)', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].punido === 'Art.º 82.º n.º 7'],
   ['só «Carta», sem nenhuma carta → crime, sem pedir documentos em falta', { ...L, infs: ['habilitacao'], hab: 'sem', paga: 'nao', antigas: ['nenhuma'] },
-    x => x.it.length === 1 && x.it[0].tipo === 'crime' && !x.perg.includes('docs') && tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/)],
+    x => x.it.length === 1 && x.it[0].tipo === 'crime' && !x.perg.includes('docs') && tem(x.F, /^Auto de notícia por detenção pelo crime de/) && !tem(x.F, /^Auto de detenção/) && tem(x.F, /TIR/)],
   ['só «Carta», carta válida → sem infração', { ...L, infs: ['habilitacao'] },
     x => x.it.length === 1 && x.it[0].tipo === 'nada' && !x.F.length],
   ['inibido por decisão da ANSR → crime de desobediência qualificada (138.º n.º 3; CP 348.º n.º 2)', { ...L, infs: ['habilitacao'], hab: 'inibido', habinib: 'admin', paga: 'nao', antigas: ['nenhuma'] },
@@ -280,7 +280,7 @@ const CASOS = [
   ['estupefacientes: confirmado → 81.º n.º 6 b), €500, muito grave 146.º m), −5 pontos', { ...L, infs: ['estupefacientes'], erast: 'positivo', econf: 'positivo', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].min === 500 && co(x)[0].grav === 'mg' && /146\.º m\)/.test(co(x)[0].gravTxt) && /−5/.test(co(x)[0].pontos)],
   ['estupefacientes: sem condições de conduzir com segurança → crime (CP 292.º n.º 2)', { ...L, infs: ['estupefacientes'], erast: 'positivo', econf: 'sem_seguranca' },
-    x => x.it[0].tipo === 'crime' && /292\.º n\.º 2/.test(x.it[0].punido) && tem(x.F, /^Auto de detenção/)],
+    x => x.it[0].tipo === 'crime' && /292\.º n\.º 2/.test(x.it[0].punido) && tem(x.F, /^Auto de notícia por detenção pelo crime de.*/) && tem(x.F, /TIR/)],
   ['estupefacientes: recusa → crime de desobediência; negativo → nada', { ...L, infs: ['estupefacientes'], erast: 'recusou' },
     x => x.it[0].tipo === 'crime' && /152\.º n\.º 3/.test(x.it[0].punido)],
   ['detetor de radar retirado no local → €500, auto de apreensão do aparelho', { ...L, infs: ['detetor'], drem: 'sim', paga: 'deposita', antigas: ['nenhuma'] },
@@ -330,8 +330,8 @@ const CASOS = [
     x => /18\.º n\.º 4/.test(co(x)[0].punido) && co(x)[0].grav === 'grave' && co(x)[1].min === 120 && co(x)[1].grav === 'mg'],
   ['sentido obrigatório (D1) → grave a confirmar; em autoestrada → muito grave', { ...L, infs: ['sinais'], snl: ['D1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'mg' && co(x)[0].min === 60],
-  ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
-    x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)],
+  ['crime (sem carta) → auto de notícia por detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
+    x => tem(x.F, /^Auto de notícia por detenção pelo crime de/) && !tem(x.F, /^Auto de detenção/) && tem(x.F, /TIR/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)],
   // --- v364: paragem e estacionamento ---
   ['estacionamento, condutor ausente, passeio impedindo peões → €60–300, leve, titular; sem perguntas da carta, do dono, do depósito nem das sanções antigas', { infs: ['estacionamento'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e49f_imp'] },
     x => co(x).length === 1 && co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].grav === 'leve' && co(x)[0].resp === 'titular' && /49\.º n\.º 3/.test(co(x)[0].punido)
@@ -564,7 +564,7 @@ const CASOS = [
     ok(/Perguntas e respostas/.test(txt) && /Na lei/.test(txt) && /Infrações \(calculadora\)/.test(txt), 'os resultados não mostram perguntas, infrações e lei');
     await p.click('#trRes .tr-qop >> nth=0'); await p.waitForTimeout(60);
     txt = await p.locator('#trRaiz').innerText();
-    ok(/Circular sem seguro/i.test(txt) && /Fonte:/.test(txt) && /Artigos citados/.test(txt) && /Em revisão/.test(txt) && await p.locator('#trRaiz mark').count() > 0, 'a resposta não mostra a fonte, os artigos citados ou as palavras marcadas: ' + txt.slice(0, 300));
+    ok(/Circular sem seguro/i.test(txt) && /Referência:/.test(txt) && /Artigos citados/.test(txt) && /Em revisão/.test(txt) && await p.locator('#trRaiz mark').count() > 0, 'a resposta não mostra a fonte, os artigos citados ou as palavras marcadas: ' + txt.slice(0, 300));
     await p.screenshot({ path: path.join(SAIDA, `transito_${n}_pergunta.png`), fullPage: true });
     await p.click('#trRaiz .tr-qop.lei >> nth=0'); await p.waitForTimeout(60);
     await p.waitForTimeout(250);   // os artigos do Código da Estrada mostram o texto do PDF (carregado à parte)

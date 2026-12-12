@@ -33,8 +33,9 @@
   const dec = (n, c) => Number(n).toLocaleString('pt-PT', { minimumFractionDigits: c, maximumFractionDigits: c });
   const juntar = (L) => L.length <= 1 ? (L[0] || '') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1];
   const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const ORI = ' <span class="tr-tag ori">Orientação</span>';
-  const DONO = ' <span class="tr-tag ori">Indicação do dono</span>';
+  // v376 (a pedido do dono): não se mostra de onde veio cada informação (só se citam diplomas oficiais no próprio texto)
+  const ORI = '';
+  const DONO = '';
   const CONF = ' <span class="tr-tag conf">a confirmar</span>';
   const CRIME_NOTA = 'Procedimento do crime: auto de detenção (ver «O que preencher») e procedimentos oficiais em vigor.';
 
@@ -336,7 +337,7 @@
       nota: 'Seta vermelha (sinal S2): art.º 69.º n.º 2 a), mesma coima.' },
     { v: 'S1a', t: 'Semáforo: entrou com luz amarela, podendo parar em segurança', vi: 'Art.º 69.º n.º 1 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
     { v: 'AGp', t: 'Agente a regular o trânsito: não parou ao sinal de paragem', vi: 'Art.º 103.º a), b) ou c) do RST', pu: 'Art.º 4.º n.º 3 do Código da Estrada (por remissão do art.º 104.º do RST)', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)',
-      nota: 'O art.º 104.º do RST manda aplicar o n.º 2 do art.º 4.º (€120 a €600); o n.º 3 do art.º 4.º e os documentos do dono dão €500 a €2500 para o sinal de paragem, e o art.º 146.º l) dá muito grave.' + CONF },
+      nota: 'O art.º 104.º do RST manda aplicar o n.º 2 do art.º 4.º (€120 a €600); o n.º 3 do art.º 4.º e as orientações dão €500 a €2500 para o sinal de paragem, e o art.º 146.º l) dá muito grave.' + CONF },
     { v: 'AGa', t: 'Agente a regular o trânsito: desrespeitou o gesto para avançar', vi: 'Art.º 4.º n.º 1 do Código da Estrada (art.º 103.º d), e) ou f) do RST)', pu: 'Art.º 4.º n.º 2 do Código da Estrada', min: 120, max: 600, g: 'leve' },
     { v: 'AGf', t: 'Fiscalização: não parou ao sinal de paragem do agente', vi: 'Art.º 4.º n.º 1 do Código da Estrada', pu: 'Art.º 4.º n.º 3 do Código da Estrada', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)' }
   ];
@@ -1070,7 +1071,7 @@
     if (tem(R, 'sinais')) {
       const g = NOME_INF.sinais;
       add({ id: 'snl', grupo: g, multi: true, sinais: true, p: 'Que sinal ou marca desrespeitou? Toque em todos os que se aplicam.', ops: SINAIS.map(s => ({ v: s.v, t: s.t, n: s.n, grp: s.grp, d: s.d })),
-        ajuda: 'Toque no nome de um grupo para saltar para ele. No auto vai o artigo do RST (Decreto Regulamentar 22-A/98) quando a regra é do RST (indicação do dono). A gravidade vem dos art.os 145.º e 146.º do Código da Estrada. O sinal de velocidade (C13) trata-se na infração «Velocidade». Os sinais de «fim de…» e os de perigo não têm infração própria.' });
+        ajuda: 'Toque no nome de um grupo para saltar para ele. No auto vai o artigo do RST (Decreto Regulamentar 22-A/98) quando a regra é do RST. A gravidade vem dos art.os 145.º e 146.º do Código da Estrada. O sinal de velocidade (C13) trata-se na infração «Velocidade». Os sinais de «fim de…» e os de perigo não têm infração própria.' });
       const S = Array.isArray(R.snl) ? SINAIS.filter(s => R.snl.includes(s.v)) : [];
       if (S.some(s => s.v === 'C1')) add({ id: 'sc1exc', grupo: g, p: 'O sinal de sentido proibido (C1) tinha um painel adicional «exceto…»?', ops: [
         { v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim (ex.: «exceto transportes públicos», «exceto moradores»)', d: 'Quem não está na exceção: leve.' }] });
@@ -1593,13 +1594,13 @@
       add({ tipo: 'crime', tit: 'Condução sob influência de estupefacientes, sem condições de conduzir com segurança (crime)', curto: 'condução sob influência de estupefacientes ou substâncias psicotrópicas',
         violado: 'Art.º 81.º n.º 1 do Código da Estrada', punido: 'Código Penal, art.º 292.º n.º 2',
         penaTxt: 'Prisão até 1 ano ou multa até 120 dias. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 a). Subtração de 6 pontos com a condenação (art.º 148.º n.º 2).',
-        passos, info: [IMP48], notas: ['É crime quando não está em condições de conduzir com segurança por estar sob influência das substâncias (Código Penal, art.º 292.º n.º 2). Os documentos do dono tratam todo o relatório positivo como crime: a confirmar.' + CONF, CRIME_NOTA] });
+        passos, info: [IMP48], notas: ['É crime quando não está em condições de conduzir com segurança por estar sob influência das substâncias (Código Penal, art.º 292.º n.º 2). Há orientações que tratam todo o relatório positivo como crime: a confirmar.' + CONF, CRIME_NOTA] });
       return;
     }
     add({ tipo: 'co', tit: 'Condução sob influência de substâncias psicotrópicas', curto: 'condução sob influência de substâncias psicotrópicas', violado: 'Art.º 81.º n.º 1 (com o n.º 5)',
       punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º m)', resp: 'condutor', pontosMais: true, passos, info: [IMP48],
       notas: ['Considerado sob influência em relatório médico ou pericial (art.º 81.º n.º 5).', 'Se o relatório disser que não estava em condições de conduzir com segurança, é crime (Código Penal, art.º 292.º n.º 2).',
-        'Os documentos do dono indicam o art.º 146.º j); no texto atual a alínea das substâncias psicotrópicas é a m) (a j) é a do álcool).' + CONF] });
+        'Há orientações que indicam o art.º 146.º j); no texto atual a alínea das substâncias psicotrópicas é a m) (a j) é a do álcool).' + CONF] });
   }
 
   // Sinais, semáforos e agentes (RST e art.º 4.º do Código da Estrada)
@@ -1838,7 +1839,7 @@
       min: 250, max: 1250, grav: 'leve', resp: 'titular',
       info: ['O veículo fica apreendido até ser aprovado numa inspeção extraordinária (art.º 114.º n.º 6 e art.º 116.º n.º 2).'],
       notas: ['Um sistema que não funciona conta como falta (art.º 114.º n.º 2), salvo avaria ocasional e imprevisível devidamente justificada.',
-        'Também art.º 5.º do DL 170-A/2014 (documentos do dono). Responde o titular do documento do veículo, porque respeita às condições de admissão do veículo ao trânsito (art.º 135.º n.º 3 b): a confirmar.' + CONF] });
+        'Também art.º 5.º do DL 170-A/2014. Responde o titular do documento do veículo, porque respeita às condições de admissão do veículo ao trânsito (art.º 135.º n.º 3 b): a confirmar.' + CONF] });
   }
 
   function anTelemovel(r, add) {
@@ -1876,14 +1877,14 @@
         cod: codC(gr ? 2 : 1, (incor(m) ? 7 : 5) + (ini ? 1 : 0), m),
         auto: incor(m) ? `O condutor do veículo a motor transportava passageiro ${qm} que fazia uso incorreto do ${oQue(m)}, [__].` : `O condutor do veículo a motor transportava passageiro ${qm} sem que este fizesse uso do ${oQue(m)}.`,
         notas: ['Responde o condutor que permitiu (art.º 135.º n.º 7 d).'].concat(n > 1 ? ['Um auto por cada passageiro ' + qm + '.' + DONO] : [],
-          gr ? ['Pontos: −2 (art.º 148.º n.º 1 a). A aplicação de codificação indica 3 pontos para o menor ou inimputável sem cinto, mas o art.º 148.º só dá 3 pontos ao álcool, telemóvel, velocidade em zona de coexistência e ultrapassagem junto a passadeiras.'] : ['Uso incorreto: leve na codificação (o art.º 145.º n.º 1 p) fala só em «sem que estes façam uso»).' + ORI]) }));
+          gr ? ['Pontos: −2 (art.º 148.º n.º 1 a). O art.º 148.º só dá 3 pontos ao álcool, telemóvel, velocidade em zona de coexistência e ultrapassagem junto a passadeiras.'] : ['Uso incorreto: leve (o art.º 145.º n.º 1 p) fala só em «sem que estes façam uso»).']) }));
     }
     if (!Q.includes('crianca')) return;
     const n = Math.max(1, Math.round(r.cnumn || 1));
     const n5 = ['taxi', 'tvde', 'publico', 'doentes'].includes(r.uso);
     const base = { min: 120, max: 600, nAutos: n, cada: 'criança', resp: 'condutor', punido: 'Art.º 55.º n.º 6', curto: n > 1 ? 'transporte de crianças' : 'transporte de criança',
       notas: ['Responde o condutor (art.º 135.º n.º 7 d).', 'A coima é por cada criança (art.º 55.º n.º 6): um auto por cada criança.' + DONO] };
-    const notaLeve = 'Leve: não está nas listas das graves nem das muito graves (art.º 145.º e 146.º); o Resumo LSR também a dá como leve.' + ORI;
+    const notaLeve = 'Leve: não está nas listas das graves nem das muito graves (art.º 145.º e 146.º).';
     const comLeve = (o, x) => Object.assign({}, base, o, { grav: 'leve', notas: base.notas.concat([notaLeve], x && x.notaExtra ? [x.notaExtra] : []) });
     if (n5) {
       const tipoT = r.uso === 'tvde' ? 'ao transporte individual e remunerado de passageiros em veículo descaracterizado a partir de plataforma eletrónica (TVDE)' : r.uso === 'doentes' ? 'ao transporte de doentes' : 'ao transporte público de passageiros';
@@ -1973,7 +1974,7 @@
         ? `${nome}: a fotocópia autenticada do livrete é aceite (Acórdão do STJ n.º 4/96), e a do título de registo de propriedade também (Circular OP 2282/2006). Pode exigir-se que o original seja mostrado em 8 dias.` + ORI
         : d === 'seguro' ? `${nome}: a cópia pode ser aceite. Uma cópia em folha branca não permite confirmar que é original: confirmar no portal da ASF.` + ORI
           : `${nome}: a cópia é aceite (aluguer sem condutor).` + ORI);
-      else if (e === 'conf') add({ tipo: 'aviso', tit: 'Fotocópia da ficha de inspeção: a confirmar', notas: ['Os dois ecrãs de orientação não batem certo: um diz que a ficha pode ser cópia, outro diz que não. Confirmar antes de autuar.' + CONF] });
+      else if (e === 'conf') add({ tipo: 'aviso', tit: 'Fotocópia da ficha de inspeção: a confirmar', notas: ['As orientações não coincidem: umas admitem que a ficha seja cópia, outras não. Confirmar antes de autuar.' + CONF] });
       else if (e === 'falta') {
         const s = r['dsit_' + d];
         A.docsFalta.push({ doc: d, nota: s === 'foto' ? `${nome}: a fotocópia não substitui este documento. Não podem ser fotocópia: título de condução, documento de identificação e certificado de matrícula (DUA).` + ORI
@@ -2047,7 +2048,7 @@
     const dDoc = doc === 'carta' ? 'da carta' : 'do DIV';
     const sobre174 = m.includes('173') && m.includes('174') ? ' A coima antiga sobrepõe-se: não se passa a guia de 6 meses.' + DONO : '';
     const guiaF = (novo) => guia === 'cond'
-      ? { t: 'Guia de condução (em vez da carta): válida pelo tempo julgado necessário', d: 'Art.º 159.º n.º 2, renovável quando houver motivo justificado. Os documentos do dono indicam 30 dias.' + CONF + (m.includes('173') || m.includes('174') ? ' Com a carta apreendida também por falta de depósito ou coimas antigas: que guia se passa, a confirmar.' + CONF : '') }
+      ? { t: 'Guia de condução (em vez da carta): válida pelo tempo julgado necessário', d: 'Art.º 159.º n.º 2, renovável quando houver motivo justificado. Há orientações que indicam 30 dias.' + CONF + (m.includes('173') || m.includes('174') ? ' Com a carta apreendida também por falta de depósito ou coimas antigas: que guia se passa, a confirmar.' + CONF : '') }
       : guia === '15d'
       ? { t: `Guia de substituição ${dDoc}: 15 dias seguidos`, d: 'Art.º 174.º n.º 3. Não é renovável.' + (novo ? ' Apreende-se a guia de 6 meses que trazia e passa-se a de 15 dias.' + DONO : sobre174) }
       : novo ? { t: `Nova guia de substituição ${dDoc}: 6 meses, com referência a todos os autos`, d: 'Art.º 173.º n.º 6 (Instrução Técnica ANSR 2/2008 e OP 13520/2007).' + ORI }
@@ -2123,8 +2124,14 @@
       F.push({ t: `Auto de notícia por contraordenação${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
         d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}` : ''}.` });
     });
-    crimes.forEach(x => F.push({ t: 'Auto de notícia por crime', d: `${maiuscula(x.curto || x.tit)} — infringido: ${x.violado}; pune: ${x.punido}. A pena dos crimes não está no Código da Estrada.` }));
-    if (crimes.length) F.push({ t: 'Auto de detenção (flagrante delito)', d: 'Constituir arguido e ler os direitos e deveres processuais (Código de Processo Penal, art.º 58.º e art.º 61.º). Fora do horário do tribunal: termo de identidade e residência (TIR), libertação e notificação para comparecer no dia designado.' + ORI + ' Seguir os procedimentos oficiais em vigor.' });
+    // Crime: um só «Auto de notícia por detenção pelo crime de: …» (a pedido do dono, v376); a constituição de arguido, o TIR e a notificação para tribunal fazem parte dele
+    if (crimes.length) {
+      const nomes = crimes.map(x => x.curto || x.tit);
+      const lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1] : nomes[0];
+      F.push({ t: `Auto de notícia por detenção pelo crime de: ${lista}`,
+        d: crimes.map(x => `${maiuscula(x.curto || x.tit)} — infringido: ${x.violado}; pune: ${x.punido}.`).join(' ') +
+          ' Inclui o auto de constituição de arguido, com leitura dos direitos e deveres processuais (Código de Processo Penal, art.º 58.º e art.º 61.º), o termo de identidade e residência (TIR) e a notificação para comparecer em tribunal. Seguir os procedimentos oficiais em vigor.' });
+    }
     if (A.notifAlcool) F.push({ t: 'Notificação do resultado do teste de álcool', d: 'Resultado, sanções, direito à contraprova e despesas (art.º 153.º n.º 2).' });
     if (A.colheita) F.push({ t: 'Pedido de colheita de sangue ou de exame médico', d: 'Anexo I e bolsa (kit de recolha), entregues no estabelecimento oficial de saúde (art.º 153.º n.º 8). Se for exame médico: Anexo III.' + ORI });
     if (A.psico) F.push({ t: 'Notificação dos exames de substâncias psicotrópicas e do impedimento de conduzir por 48 horas', d: 'Art.º 157.º n.º 3 a) e b). Para o hospital: Anexo IV (confirmação) e bolsa (kit de recolha); se for exame médico, Anexo VII (Portaria 902-B/2007, n.º 15).' + ORI });
@@ -2747,7 +2754,7 @@
       const cit = window.TR_LEI ? window.TR_QA.citados(x.r, x.f) : [];
       const inf = x.c && INF_DE[x.c];
       return `<div class="card-title" style="margin:0 0 4px 0;"><span class="tr-resp">💬 ${marcarQ(esc(x.q), q)}</span></div>
-        <div class="tr-sec"><div class="tr-resp">${marcarQ(x.r, q)}</div><div class="tr-fonte">📚 Fonte: ${esc(x.f || '')}</div></div>
+        <div class="tr-sec"><div class="tr-resp">${marcarQ(x.r, q)}</div>${x.f ? `<div class="tr-fonte">📚 Referência: ${esc(x.f)}</div>` : ''}</div>
         ${x.dif ? `<div class="tr-dif">⚠️ <b>A confirmar — documento e lei não batem certo:</b> ${x.dif}</div>` : ''}
         ${cit.length ? `<div class="tr-gcat">📖 Artigos citados</div><div class="tr-ops">${cit.map(j => linhaLei(j, '')).join('')}</div>` : ''}
         <div class="tr-aviso">📝 <b>Em revisão:</b> esta resposta ainda não foi confirmada pelo administrador.</div>${apoio}
