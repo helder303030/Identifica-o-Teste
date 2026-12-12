@@ -3432,6 +3432,7 @@
   <div id="menuMaisBg" class="menu-mais-bg" onclick="if (event.target === this) fecharMenuMais()">
     <div class="menu-mais" id="menuMais">
       <button type="button" id="menuMaisTat" onclick="fecharMenuMais(); abrirAbaComMemoria('tatica')">🎯 Área Tática</button>
+      <button type="button" id="menuMaisTr" style="display:none" onclick="fecharMenuMais(); abrirAbaComMemoria('transito')">🚦 Trânsito</button>
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
       <button type="button" id="menuMaisArq" onclick="fecharMenuMais(); abrirAbaComMemoria('arquivo')">🗄️ Arquivo</button>
       <button type="button" id="menuMaisAjuda" onclick="fecharMenuMais(); abrirAjuda()">❓ Ajuda e perguntas frequentes</button>
@@ -4791,6 +4792,10 @@
       <div class="tat-aviso">Enquanto uma ferramenta está aberta, o ecrã não se apaga. A bússola usa o sensor do telemóvel e pode precisar de calibração; não substitui uma bússola de verdade.</div>
     </div>
   </div>
+  <!-- 🚦 TRÂNSITO (os dois aspetos): calculadora de procedimentos. Todo o conteúdo está em transito.js -->
+  <div id="panelTransito" class="panel">
+    <div class="card" id="trRaiz"><div class="card-title" style="margin:0 0 4px 0;">🚦 Trânsito</div><div class="admin-sub">A carregar…</div></div>
+  </div>
   <div class="modal-bg tat-ecra" id="modalTatica">
     <div class="tat-caixa">
       <div class="tat-topo"><span id="tatTitulo"></span><button type="button" class="tat-fechar" onclick="fecharFerrTatica()">✕ Fechar</button></div>
@@ -5578,6 +5583,7 @@
         <button type="button" class="admin-aba" data-aba="app" onclick="mudarAbaAdmin('app')">⚙️ Aplicação</button>
         <button type="button" class="admin-aba" data-aba="listatel" onclick="mudarAbaAdmin('listatel')">📇 Lista tel.</button>
         <button type="button" class="admin-aba" data-aba="relmod" onclick="mudarAbaAdmin('relmod')">📋 Relatório</button>
+        <button type="button" class="admin-aba" data-aba="codigo" onclick="mudarAbaAdmin('codigo')">📖 Código</button>
       </div>
       <div class="admin-corpo" id="adminCorpo"></div>
     </div>
@@ -9001,6 +9007,13 @@
     }
     function arqNovosPermitidos() { try { return localStorage.getItem('sip_arq_novos') !== '0'; } catch (_) { return true; } }
     function arqQtdGuardada() { try { return Number(localStorage.getItem('sip_arq_qtd')) || 0; } catch (_) { return 0; } }
+    // 🚦 Trânsito em testes: só aparece a quem o administrador deu acesso (ou a todos, se ligado para todos)
+    function transitoPermitido() { try { return localStorage.getItem('sip_transito') === '1'; } catch (_) { return false; } }
+    function atualizarMenuTransito() {
+      const ok = transitoPermitido();
+      const b = document.getElementById('menuMaisTr'); if (b) b.style.display = ok ? '' : 'none';
+      if (!ok) { const pt = document.getElementById('panelTransito'); if (pt && pt.classList.contains('active')) abrirAba(document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo'); }
+    }
     function atualizarMenuArquivo() {
       const b = document.getElementById('menuMaisArq'); if (!b) return;
       b.style.display = (arqNovosPermitidos() || arqQtdGuardada() > 0) ? '' : 'none';
@@ -9594,6 +9607,20 @@
         { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>🎬 Simular percurso:</b> numa patrulha terminada ou anterior, o marcador parte do 🏁 e refaz o trajeto pela ordem das horas, com a hora a que passou em cada sítio; os pontos e as pausas aparecem quando lá chega, nas paragens o relógio salta para a frente; tem pausar, velocidade (10×, 60×, 300×) e uma barra para ir a qualquer momento. <b>🕒 A que horas passei aqui?</b> Toque numa rua do mapa e aparecem as horas a que passou lá. <b>📌 Locais fixos:</b> sítios que interessam em todas as patrulhas (escola, local com problemas…). Crie-os em «📌 Locais fixos» (onde está) ou tocando no mapa → «Guardar como local fixo». Aparecem sempre no mapa, a app avisa quando passa por eles e o resumo diz «passou por 4 de 6» com as horas. <b>📤 Partilhar resumo:</b> envia por mensagem (WhatsApp, SMS, e-mail…) um texto com horas, distância, pontos, pausas e locais fixos. <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>🌑 Modo bolso:</b> com a patrulha a gravar (botão na patrulha ou no Início, e a app pergunta ao iniciar) o ecrã fica preto e os toques ficam bloqueados, sem parar o GPS; para sair, carregue 2 segundos no ecrã ou use o botão voltar. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Noutra app (redes sociais, mensagens…) a SIP deixa de gravar; com o <b>ecrã dividido</b> (duas apps lado a lado) continua a gravar. <b>⚠️ Períodos sem gravação:</b> quando a SIP fica sem posição (outra app, ecrã bloqueado ou sem sinal), esse troço aparece <b>tracejado a cinzento</b> no mapa, não conta para a distância e fica listado no resumo e no PDF; ao voltar à SIP aparece um aviso. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' },
         { p: 'Relatório de serviço (relatório do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço) ou no separador <b>Fichas → Relatório Carro Patrulha</b> (aí vê todos os relatórios gravados, com pesquisa, e pode abrir, editar ou apagar qualquer um; o do turno de agora tem «Em curso» a vermelho). <b>Relatório de outro turno com um em curso:</b> nas Fichas, «➕ Novo relatório carro patrulha» abre sempre um relatório em branco; mude a data e o turno. Fica na lista com «Por terminar» até carregar em «🏁 Fim do turno», e o relatório em curso continua como estava. Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (preenchidos igual ao último relatório) as <b>deficiências</b> da viatura e os <b>danos</b> (escolha R, A ou D e toque no desenho do carro ou da mota onde há dano; toque num X para o tirar; sai em branco se não houver). O botão <b>📋 Relatório</b> fica à esquerda de «Novo registo» no Início; com o relatório em curso fica dividido: em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência». Ao escrever o nome ou a matrícula aparecem sugestões para tocar. No NPP, «45» ou «45/» passa a «45/ano atual». O <b>Comando</b> escolhe-se numa caixa nos <b>Dados profissionais</b> (metropolitanos, regionais e distritais) e o relatório sai com o brasão desse comando, se o administrador tiver criado o modelo (Painel → 📋 Relatório); sem modelo sai sem o brasão do comando. No <b>Motivo</b> da ocorrência, a caixa ao lado tem os títulos de ocorrência (mais usados primeiro): escolha um e fica «por haver notícia de …», ou escreva à mão. O tipo de viatura vem «Ligeiro de passageiros». <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação e os km vêm como da última vez. <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de»; o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim. O texto que sai no relatório é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Não pode ter horas em comum com as ocorrências</b>: a app não deixa gravar, explica porquê e pergunta se quer alterar o horário do policiamento. Se tocar em Nova ocorrência durante um policiamento, a app termina-o à hora da ocorrência. <b>📝 Outra situação</b> (sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no relatório a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha); aí pode rever os meios materiais e as deficiências. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
       ] },
+      { ic: '🚦', titulo: 'Trânsito (calculadora de procedimentos)', transito: true, itens: [
+        { p: 'Onde fica e para que serve', r: '<b>☰ Mais → 🚦 Trânsito</b> (nos dois aspetos). Funciona como um fluxograma: cada resposta decide a pergunta seguinte (o que aconteceu, o veículo, a carta, quem é o dono, os valores medidos, se presta o depósito, as sanções antigas e onde estão os documentos a apreender). No fim aparece primeiro o quadro <b>📋 O que preencher</b>, só com o que se aplica àquela ocorrência: os <b>autos de notícia</b>, os <b>autos de apreensão</b> (carta, DIV, veículo), as <b>guias de substituição</b> com a validade certa, o <b>aviso de apresentação de documentos</b> e o valor do depósito. Depois vêm, para cada infração, o artigo violado, o artigo que pune, a coima, a gravidade, a sanção acessória e os pontos, os passos e o que <b>informar o infrator</b>. Funciona sem Internet.' },
+        { p: 'Que infrações tem', r: 'Nesta 1.ª fase: velocidade (com a margem de erro escolhida pelo utilizador), álcool (com os limites do regime probatório e dos profissionais), telemóvel ou auscultadores, cinto e crianças, seguro, documentos em falta (incluindo a aplicação id.gov e as fotocópias) e inspeção. Em todas pergunta também se o condutor está habilitado (sem carta, outra categoria, carta caducada, revogada ou estrangeira).' },
+        { p: 'Várias infrações na mesma ocorrência', r: 'Na 1.ª pergunta pode <b>marcar várias</b> (ex.: sem inspeção, sem seguro e sem um documento) e carregar em <b>Continuar</b>. Cada infração tem o seu auto e a sua coima, e o depósito é a <b>soma dos mínimos</b>. Os <b>documentos em falta</b> dão <b>um só auto</b> (€60 a €300), faltem um ou vários. No cinto, pode marcar o condutor e os passageiros ao mesmo tempo; cada passageiro tem o seu auto, e no transporte de crianças é <b>um auto por cada criança</b>.' },
+        { p: 'Depósito (no ato não há pagamento)', r: 'No ato, o infrator <b>presta o depósito</b> do valor mínimo (ou da soma dos mínimos) ou <b>não presta</b>: não se recebe pagamento da coima (art.º 173.º, garantia de cumprimento). Se depositar no ato ou nas <b>48 horas</b> e a decisão lhe for favorável, o dinheiro é devolvido. Depois das 48 horas pode pagar pelo mínimo em 15 dias úteis, mas esse dinheiro já não é devolvido. Se não prestar o depósito, apreendem-se a carta (infração do condutor) e o DIV (se o condutor for o dono); se a infração for do dono e o condutor for outra pessoa, não se aplica a garantia.' },
+        { p: 'Aviso de apresentação de documentos', r: 'Só em 3 casos: documentos mostrados na aplicação (id.gov) que não se conseguem verificar <b>por falha da aplicação ou do sistema</b> (nunca por falta de bateria ou de Internet); <b>seguro</b> mostrado em formato eletrónico que não se consegue verificar; e documentos a <b>apreender</b> que estão na aplicação ou que o condutor não traz (entrega em 5 dias e, na entrega, faz-se o auto de apreensão e passa-se a guia). Quem não traz um documento físico leva auto de €60 logo, mesmo que se confirme que o documento existe.' },
+        { p: 'Sanções antigas e guias', r: 'A app pergunta se o condutor ou o dono têm <b>coimas antigas por pagar</b>, inibição ou apreensão de veículo por cumprir, e se paga agora as coimas antigas. Sem depósito, a guia é de <b>6 meses</b> (renovável); com coimas antigas por pagar, é de <b>15 dias seguidos</b> (não renovável, art.º 174.º) e sobrepõe-se. Se o condutor já traz uma <b>guia de 6 meses</b>, apreende-se a guia e passa-se outra (de 6 meses, ou de 15 dias se houver coimas antigas); se já traz uma <b>guia de 15 dias</b>, o veículo é apreendido. Com o <b>veículo apreendido</b>, a apreensão mais grave sobrepõe-se: o DIV vai com o veículo e a guia é só para o percurso até ao destino. Com inibição por cumprir ou carta caducada, a carta fica apreendida sem guia (e, se trouxer uma guia, a guia é apreendida sem passar outra). <b>Carta estrangeira:</b> se o condutor reside em Portugal, é como a portuguesa; se não reside, leva só o auto e a carta não é apreendida. Documento a apreender que não trazia e não entrega em 5 dias: auto de falta de documento (€60 a €300). Os documentos ficam 5 dias úteis na esquadra (15 dias, nas coimas antigas) e depois seguem para a SCOR.' },
+        { p: 'Artigos para o auto', r: 'Nos autos de contraordenação, o artigo <b>infringido</b> e o artigo que <b>pune</b> são sempre do <b>Código da Estrada</b> (aparece escrito «do Código da Estrada»), prontos a passar para o auto. Na inspeção usa-se o art.º 116.º n.º 1 d) e o n.º 3.' },
+        { p: 'Informar o infrator', r: 'No resultado, o que dizer ao infrator vem <b>por cada infração</b>: coima, se é leve, grave ou muito grave, inibição e pontos, e o que é próprio dessa infração (ex.: no álcool, a contraprova e as 12 horas sem conduzir; na velocidade, o valor considerado depois da margem de erro). Por baixo, em <b>«📌 Em geral»</b>, o depósito, os prazos, a defesa e as guias.' },
+        { p: 'Documento no id.gov ou que não traz', r: 'No local <b>não se apreende nem se passa guia</b>: só o <b>aviso de apresentação</b> para entregar o documento. O auto de apreensão e a guia aparecem numa <b>nota no fim</b> do resultado («🏢 Se vier entregar o documento»), para o caso de vir entregá-lo sem ter prestado o depósito nem pago.' },
+        { p: 'Guia de 15 dias que o condutor traz', r: 'Se as coimas antigas forem do <b>dono</b> (ou o condutor for o dono), o <b>veículo é apreendido</b>. Se forem só do condutor, apreende-se a guia e passa-se uma nova.' },
+        { p: 'Voltar atrás e rever', r: '<b>↩️ Voltar</b> (ou o voltar do telemóvel) recua uma pergunta, com a resposta anterior já marcada. No resultado aparece a lista <b>«As suas respostas»</b>, para confirmar que tudo está certo, e o botão <b>📋 Copiar resumo</b>.' },
+        { p: 'Atenção', r: 'É um <b>apoio à decisão</b>: confirme sempre com a lei em vigor e os procedimentos oficiais. As regras foram conferidas no Diário da República; o que vem de orientações aparece marcado <b>«Orientação»</b> e o que ainda falta confirmar aparece <b>«a confirmar»</b> (por exemplo, os códigos das infrações). Nos crimes (ex.: álcool a partir de 1,2 g/l, recusa do teste, condução sem carta) aparecem o auto de notícia e o auto de detenção; o resto segue os procedimentos oficiais em vigor.' }
+      ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
       ] },
@@ -9657,7 +9684,7 @@
       const bate = it => !palavras.length || palavras.every(w => normPesquisa(it.p + ' ' + it.r.replace(/<[^>]+>/g, ' ')).includes(w));
       const item = (it, aberto) => `<details class="aj-item" ${aberto ? 'open' : ''}><summary>${marcarAjuda(escaparHtml(it.p), palavras)}</summary><div class="aj-r">${marcarAjuda(it.r, palavras)}</div></details>`;
       const faq = AJUDA_FAQ.filter(bate);
-      const temas = AJUDA_TEMAS.filter(t => !t.admin || admin).map(t => ({ ...t, itens: t.itens.filter(bate) })).filter(t => t.itens.length);
+      const temas = AJUDA_TEMAS.filter(t => (!t.admin || admin) && (!t.transito || transitoPermitido())).map(t => ({ ...t, itens: t.itens.filter(bate) })).filter(t => t.itens.length);
       let html = '';
       if (faq.length) html += `<div class="aj-sec"><div class="aj-st">❓ Perguntas frequentes</div>${faq.map(it => item(it, !!palavras.length && faq.length <= 3)).join('')}</div>`;
       temas.forEach(t => {
@@ -11011,9 +11038,9 @@
     }
 
     // ---------- mudar de separador a deslizar o dedo na horizontal ----------
-    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'tatica', 'arquivo', 'definicoes'];
+    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'tatica', 'transito', 'arquivo', 'definicoes'];
     // No aspeto Novo há também a página Início (antes do Registo); no Clássico a ordem fica igual
-    function abasOrdem() { return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...ORDEM_ABAS] : ORDEM_ABAS; }
+    function abasOrdem() { const O = ORDEM_ABAS.filter(k => k !== 'transito' || transitoPermitido()); return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...O] : O; }
     function abaAtual() {
       const pi = document.getElementById('panelInicio');
       if (pi && pi.classList.contains('active')) return 'inicio';
@@ -11243,6 +11270,7 @@
       if (navFecharJanela()) return true;
       const aba = abaAtual();
       if (aba === 'fichas' && typeof fichaTipoAberto !== 'undefined' && fichaTipoAberto) { voltarFichasInicio(); return true; }
+      if (aba === 'transito' && typeof trVoltar === 'function' && trVoltar()) return true;   // calculadora: volta uma pergunta
       if (aba === 'arquivo' && arqPastaAberta) { arqAbrirPasta(null); return true; }
       if (aba === 'arquivo' && arqCaixaAberta === 'oco' && arqOcoTitulo) { arqAbrirCaixa('oco'); return true; }
       if (aba === 'arquivo' && arqCaixaAberta) { arqAbrirCaixa(null); return true; }
@@ -11307,6 +11335,7 @@
 
     function abrirAba(aba) {
       if (aba === 'inicio' && !document.documentElement.classList.contains('aspeto-novo')) aba = 'registo';
+      if (aba === 'transito' && !transitoPermitido()) aba = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
       try {
         const raizNav = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
         const antes = abaAtual();
@@ -11322,13 +11351,14 @@
         document.getElementById('panel' + cap).classList.toggle('active', k === aba);
         const bt = document.getElementById('btnTab' + cap); if (bt) bt.classList.toggle('active', k === aba);
       });
-      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'tatica' || aba === 'definicoes' || aba === 'arquivo');
+      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'tatica' || aba === 'transito' || aba === 'definicoes' || aba === 'arquivo');
       if (aba === 'arquivo') renderizarArquivo();
       if (aba === 'notas') renderizarNotasLista();
       if (aba === 'fichas') renderizarFichas();
       if (aba === 'definicoes') atualizarInfoArmazenamento();
       if (aba === 'ferramentas') { renderizarFerramentas(); renderizarNotasLista(); }
       if (aba === 'tatica') renderizarTatica();
+      if (aba === 'transito' && typeof trRenderizar === 'function') { try { trRenderizar(); } catch (e) { console.warn('Trânsito', e); } }
       setTimeout(atualizarBotaoFalta, 50);
       if (aba === 'profissionais') {
         atualizarDatalistEntidadesProf();
@@ -13806,9 +13836,11 @@
       const a = abaAtual();
       document.getElementById('menuMaisFerr').classList.toggle('ativo', a === 'ferramentas');
       document.getElementById('menuMaisTat').classList.toggle('ativo', a === 'tatica');
+      document.getElementById('menuMaisTr').classList.toggle('ativo', a === 'transito');
       document.getElementById('menuMaisDef').classList.toggle('ativo', a === 'definicoes');
       document.getElementById('menuMaisArq').classList.toggle('ativo', a === 'arquivo');
       atualizarMenuArquivo();
+      atualizarMenuTransito();
       bg.classList.add('open');
     }
     function fecharMenuMais() { document.getElementById('menuMaisBg').classList.remove('open'); }
@@ -19974,6 +20006,7 @@
       if (tipo === 'grupo') { regs = registos.filter(x => x.grupoOcorrenciaId === id); fs = folhasDe('grupo', id); }
       else if (tipo === 'registo') { const r = registos.find(x => x.id === id); if (r) regs = [r]; }
       else if (tipo === 'folha') { const f = (folhas || []).find(x => x.id === id); if (f) fs = [f]; }
+      else if (tipo === 'transito') return { app: 'SIP', tipo: 'partilha', v: 1, criado: new Date().toISOString(), registos: [], folhas: [], transito: typeof trPacoteOco === 'function' ? trPacoteOco(id) : [] };
       return { app: 'SIP', tipo: 'partilha', v: 1, criado: new Date().toISOString(), registos: clonar(regs), folhas: clonar(fs) };
     }
     function nFotosPacote(p) { return p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0) + p.folhas.reduce((s, f) => s + (f.fotos || []).length, 0); }
@@ -19989,6 +20022,7 @@
     }
     function resumoPacote(p) {
       const linhas = p.registos.map(r => `${iconeRegisto(r)} ${descRegisto(r)}`);
+      if ((p.transito || []).length && typeof trResumoOco === 'function') linhas.push(...trResumoOco(p.transito));
       if (p.escala) { try { linhas.push(...escResumoLinhas(p.escala)); } catch (_) {} }
       p.folhas.forEach(f => linhas.push(`📷 Folha de suporte · ${(f.fotos || []).length} foto(s)`));
       const nf = p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0);
@@ -20001,7 +20035,7 @@
       if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return; }
       const go = () => {
         pacoteEnvio = pacoteDe(tipo, id);
-        if (!pacoteEnvio.registos.length && !pacoteEnvio.folhas.length) { mostrarToast('Nada para enviar.'); return; }
+        if (!pacoteEnvio.registos.length && !pacoteEnvio.folhas.length && !(pacoteEnvio.transito || []).length) { mostrarToast('Nada para enviar.'); return; }
         envioFicheiro = null; envioCodigo = '';
         const media = temMultimedia(pacoteEnvio);
         document.getElementById('envColResumo').innerHTML = resumoPacote(pacoteEnvio).map(l => `<div>${escaparHtml(l)}</div>`).join('');
@@ -20172,6 +20206,15 @@
     // pré-visualização + para onde vai
     function mostrarRecebido(p) {
       if (p && p.escala) { recebidoPorFicheiro = false; return escReceber(p); }
+      // 🚦 Ocorrência do Trânsito: fica guardada no Trânsito (mesmo sem acesso: aparece quando o administrador o ligar)
+      if (p && (p.transito || []).length && !(p.registos || []).length) {
+        recebidoPorFicheiro = false;
+        if (typeof trReceberOco !== 'function') { mostrarToast('Não foi possível receber esta ocorrência.'); return; }
+        trReceberOco(p.transito).then(n => mostrarAvisoCentral('🚦', n === 1 ? 'Ocorrência de trânsito recebida' : `${n} ocorrências de trânsito recebidas`,
+          [transitoPermitido() ? 'Está em ☰ Mais → 🚦 Trânsito → 🗂️ Ocorrências guardadas.' : 'Fica guardada no Trânsito, neste telemóvel. Aparece quando o administrador lhe ligar o Trânsito.'], { tipo: 'info' }))
+          .catch(() => mostrarToast('Não foi possível guardar a ocorrência recebida.'));
+        return;
+      }
       p.registos = p.registos || []; p.folhas = p.folhas || [];
       pacoteRecebido = p;
       document.getElementById('recebidoResumo').innerHTML = resumoPacote(p).map(l => `<div>${escaparHtml(l)}</div>`).join('');
@@ -31680,6 +31723,7 @@
   <script src="vendor/firebase/firebase-app-compat.js"></script>
   <script src="vendor/firebase/firebase-auth-compat.js"></script>
   <script src="vendor/firebase/firebase-firestore-compat.js"></script>
+  <script src="transito.js"></script>
   <script>
     // =====================================================================
     // ACESSO COM CONTA (Firebase): entrada, verificação, administração e sugestões.
@@ -31687,7 +31731,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 343;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 378;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32374,6 +32418,9 @@
         localStorage.setItem('sip_aspeto_regra', ASPETO_REGRAS.includes(cfgRemota.aspetoModo) ? cfgRemota.aspetoModo : 'so_novo');
         aplicarAspeto();
         localStorage.setItem('sip_arq_novos', cfgRemota.arquivoNovos === false ? '0' : '1');
+        // 🚦 Trânsito (em testes): só as contas escolhidas pelo administrador, os administradores, ou todos se estiver ligado para todos
+        localStorage.setItem('sip_transito', (cfgRemota.transitoTodos === true || p.transito === true || p.admin === true) ? '1' : '0');
+        atualizarMenuTransito();
         localStorage.setItem('sip_ver_atualizacao', cfgRemota.mostrarAtualizacao === true ? '1' : '0'); try { mostrarVersaoConta(); } catch (_) {}
         localStorage.setItem('sip_tranca_oco', cfgRemota.trancarOcorrencia === false ? '0' : '1');
         atualizarMenuArquivo();
@@ -32386,6 +32433,7 @@
         atualizarMarcasObrig();
         listaTelSincronizar(cfgRemota.listaTelV);
         relModelosSincronizar(cfgRemota.relModV);
+        codigoEstradaSincronizar(cfgRemota.codigoEstradaV);
       } catch (_) {}
       if (cfgRemota.ligada === false && !p.admin) {
         apagarLocal(CH_ACESSO);
@@ -35415,6 +35463,7 @@
       else if (aba === 'sugestoes') renderAdminSugestoes();
       else if (aba === 'listatel') renderAdminListaTel();
       else if (aba === 'relmod') renderAdminRelMod();
+      else if (aba === 'codigo') renderAdminCodigo();
       else renderAdminApp();
     }
     function adminCarregar() { el('adminCorpo').innerHTML = '<div class="acesso-girar"></div>'; }
@@ -35525,6 +35574,7 @@
             ${c.versao && / @/.test(c.versao) ? `<div class="admin-sub" style="color:#b91c1c;"><strong>⚠️ Endereço errado: usa a app a partir de ${escaparHtml(c.versao.split(' @')[1])}.</strong> Nesse endereço a tradução e o NIF não funcionam. Tem de fazer o backup, instalar a app a partir de sip-registos.web.app e importar o backup (a própria app mostra-lhe os passos).</div>` : ''}
             ${c.versao && c.versao.split(' @')[0] !== VERSAO_COMPLETA ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao.split(' @')[0])}; a atual é ${VERSAO_COMPLETA}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
+            ${htmlTransitoConta(c, cfgContas)}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${htmlApagarConta(c, cfgContas)}
             ${htmlBloqueioConta(c, cfgContas)}
@@ -35683,6 +35733,16 @@
       if (!(n >= 7 && n <= 3650)) { mostrarToast('Escreva um valor entre 7 e 3650 dias.'); return; }
       apagarEdicao = '';
       alterarConta(id, { apagarDias: n }, 'Guardado. O utilizador recebe a regra na próxima vez que abrir a app com internet.');
+    }
+    // 🚦 Trânsito (em testes): acesso desta conta
+    function htmlTransitoConta(c, cfg) {
+      if (cfg.transitoTodos === true) return '<div class="admin-sub">🚦 Trânsito: ligado para todos</div>';
+      if (c.admin) return '<div class="admin-sub">🚦 Trânsito: tem acesso (administrador)</div>';
+      const tem = c.transito === true;
+      return `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+        <div><div class="admin-nome" style="font-size:.9rem;">🚦 Trânsito (em testes)</div><div class="admin-sub">${tem ? 'Tem acesso: vê o Trânsito no menu «Mais».' : 'Sem acesso: não vê o Trânsito.'}</div></div>
+        <input type="checkbox" ${tem ? 'checked' : ''} onchange="alterarConta('${c.id}', {transito: this.checked}, this.checked ? 'Trânsito ligado para esta conta. Recebe-o na próxima vez que abrir a app com internet.' : 'Trânsito desligado para esta conta. Deixa de o ver na próxima vez que abrir a app com internet.')" />
+      </div>`;
     }
     let limiteTradEdicao = '';
     function htmlLimiteTradConta(c, usado, cfg) {
@@ -36205,6 +36265,14 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">🚦 Trânsito (em testes)</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Só para as contas escolhidas: só veem o Trânsito as contas em que o ligar (em «Contas», em cada conta) e os administradores. Ligado para todos: todos os utilizadores o veem.</div>
+            <select id="cfgTransitoTodos" onchange="alterarTransitoAdmin(this.value === '1')" style="width:auto;">
+              <option value="0" ${c.transitoTodos !== true ? 'selected' : ''}>Só para as contas escolhidas</option>
+              <option value="1" ${c.transitoTodos === true ? 'selected' : ''}>Ligado para todos</option>
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">🗄️ Arquivo (emails e documentos)</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém pode guardar documentos novos. O que cada utilizador já guardou <b>continua sempre disponível</b> (ver, pesquisar, partilhar, exportar e apagar); nada é apagado nem escondido.</div>
             <select id="cfgArquivoNovos" onchange="alterarArquivoAdmin(this.value === '1')" style="width:auto;">
@@ -36326,6 +36394,9 @@
     function alterarVerAtualizacaoAdmin(lig) {
       guardarConfigGeral({ mostrarAtualizacao: !!lig }, (lig ? 'Os utilizadores passam a ver o número da atualização.' : 'Os utilizadores veem só a versão (sem o número da atualização).') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
       try { localStorage.setItem('sip_ver_atualizacao', lig ? '1' : '0'); mostrarVersaoConta(); } catch (_) {}
+    }
+    function alterarTransitoAdmin(lig) {
+      guardarConfigGeral({ transitoTodos: !!lig }, (lig ? 'Trânsito ligado para todos os utilizadores.' : 'Trânsito só para as contas escolhidas.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
     }
     function alterarArquivoAdmin(lig) {
       guardarConfigGeral({ arquivoNovos: !!lig }, (lig ? 'Arquivo ligado: podem guardar documentos.' : 'Arquivo desligado para novos documentos. O que já está guardado continua disponível.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
@@ -36958,6 +37029,233 @@
         listaTelGuardarLocal(null);
         mostrarToast(tudo ? '🗑️ Lista e cópia anterior apagadas.' : '🗑️ Lista retirada.');
         renderAdminListaTel();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
+    }
+
+    // ================= 📖 CÓDIGO DA ESTRADA (texto do leitor do Trânsito) =================
+    // O administrador carrega o PDF da versão consolidada no Painel (separador 📖 Código). A app lê o texto
+    // (codigo_estrada_pdf.js + pdf.js), mostra o que mudou e publica-o no Firebase, dividido em partes
+    // (codigoEstrada/meta + p0, p1…; cada documento do Firebase tem no máximo 1 MB). config/geral.codigoEstradaV
+    // diz qual é a versão: quando muda, cada telemóvel vai buscar o texto novo e guarda-o (funciona sem internet).
+    // Sem texto publicado, o leitor usa o texto incluído na app (codigo_estrada.js).
+    const IDB_CE = 'codigo_estrada', CE_PARTE = 250000, CE_MAX_PARTES = 10;
+    let ceCache, ceABuscar = false;
+    async function ceLocal() {
+      if (ceCache === undefined) { try { const d = await idbLer(IDB_CE); ceCache = d && Array.isArray(d.b) ? d : null; } catch (_) { ceCache = null; } }
+      return ceCache;
+    }
+    window.sipCodigoEstradaPublicado = () => ceLocal();
+    async function ceGuardarLocal(d) {
+      ceCache = d;
+      try { await idbGravar(IDB_CE, d); } catch (e) { console.warn('Código da Estrada não guardado', e); }
+      try { window.dispatchEvent(new Event('sip-codigo-estrada')); } catch (_) {}
+    }
+    // Um conjunto = meta + partes. pre '' é o texto em uso; pre 'ant_' é o PDF anterior (para voltar atrás).
+    async function ceLerConjunto(pre) {
+      const m = await comLimite(fbDb.doc('codigoEstrada/' + pre + 'meta').get({ source: 'server' }), 20000);
+      if (!m.exists) return null;
+      const meta = m.data(), n = Math.min(+meta.partes || 0, CE_MAX_PARTES);
+      const P = await Promise.all(Array.from({ length: n }, (_, i) => comLimite(fbDb.doc('codigoEstrada/' + pre + 'p' + i).get({ source: 'server' }), 30000)));
+      return { meta, json: P.map(x => (x.exists ? x.data().t || '' : '')).join('') };
+    }
+    // Escreve (ou apaga, com c = null) um conjunto no lote
+    function ceEscreverConjunto(lote, pre, c) {
+      const n = c ? Math.ceil(c.json.length / CE_PARTE) : 0;
+      for (let i = 0; i < CE_MAX_PARTES; i++) {
+        const d = fbDb.doc('codigoEstrada/' + pre + 'p' + i);
+        if (i < n) lote.set(d, { t: c.json.slice(i * CE_PARTE, (i + 1) * CE_PARTE) }); else lote.delete(d);
+      }
+      if (c) lote.set(fbDb.doc('codigoEstrada/' + pre + 'meta'), Object.assign({}, c.meta, { partes: n }));
+      else lote.delete(fbDb.doc('codigoEstrada/' + pre + 'meta'));
+    }
+    function ceDoConjunto(c) {
+      const doc = JSON.parse(c.json);
+      if (!doc || !Array.isArray(doc.b)) throw new Error('Texto do Código da Estrada incompleto');
+      return Object.assign(doc, { v: c.meta.v, quando: c.meta.quando || c.meta.v, ficheiro: c.meta.ficheiro || '', publicado: true });
+    }
+    async function ceLerDoFirebase() {
+      const c = await ceLerConjunto('');
+      return c ? ceDoConjunto(c) : null;
+    }
+    // Chamado ao confirmar a conta (com internet): vai buscar o texto se a versão mudou
+    async function codigoEstradaSincronizar(v) {
+      const loc = await ceLocal();
+      if (!v) { if (loc) await ceGuardarLocal(null); return; }
+      if ((loc && loc.v === v) || ceABuscar || !fbDb) return;
+      ceABuscar = true;
+      try { const d = await ceLerDoFirebase(); if (d) await ceGuardarLocal(d); else if (loc) await ceGuardarLocal(null); }
+      catch (e) { console.warn('Código da Estrada não atualizado', e); }
+      finally { ceABuscar = false; }
+    }
+    function ceCarregarScript(src, pronto) {
+      if (pronto()) return Promise.resolve();
+      return new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => (pronto() ? ok() : erro(new Error(src))); sc.onerror = () => erro(new Error(src)); document.head.appendChild(sc); });
+    }
+    let ceAdmin = { pub: null, novo: null, ficheiro: '' };
+    const ceQuando = t => t ? new Date(t).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    async function renderAdminCodigo() {
+      adminCarregar();
+      let meta = null, ant = null;
+      try {
+        const [m, a] = await Promise.all(['meta', 'ant_meta'].map(k => comLimite(fbDb.doc('codigoEstrada/' + k).get({ source: 'server' }), 20000)));
+        meta = m.exists ? m.data() : null; ant = a.exists ? a.data() : null;
+      } catch (e) { adminErro(e); return; }
+      try { await ceCarregarScript('codigo_estrada.js', () => !!window.TR_CE); } catch (_) {}
+      if (abaAdmin !== 'codigo') return;
+      ceAdmin.meta = meta;
+      const inc = window.TR_CE;
+      el('adminCorpo').innerHTML = `
+        <div class="admin-item">
+          <div class="admin-nome">📖 Código da Estrada</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Aparece aos utilizadores em 🚦 Trânsito → <b>📖 Código da Estrada</b>, com pesquisa (palavras sombreadas e ▲▼ para passar entre elas). Quando sair uma alteração ao Código, carregue aqui o PDF da versão consolidada (no mesmo formato do PDF já usado: lista das alterações no início e, depois de cada artigo, o quadro «Contém as alterações…»): a app lê o texto, mostra os artigos que mudaram e só publica depois de confirmar. Os telemóveis atualizam sozinhos da próxima vez que abrirem a app com internet.</div>
+          ${meta ? `<div class="conta-linha"><span>Texto em uso</span><span>Carregado pelo administrador</span></div>
+            <div class="conta-linha"><span>Última alteração</span><span>${escaparHtml(meta.ultima || '—')}</span></div>
+            <div class="conta-linha"><span>Artigos</span><span>${meta.nArtigos || '—'}</span></div>
+            <div class="conta-linha"><span>Carregado em</span><span>${ceQuando(meta.quando)}${meta.por ? ' · ' + escaparHtml(meta.por) : ''}</span></div>
+            ${meta.ficheiro ? `<div class="conta-linha"><span>Ficheiro</span><span style="word-break:break-all;">${escaparHtml(meta.ficheiro)}</span></div>` : ''}
+            ${Array.isArray(meta.rever) && meta.rever.length ? `<div class="ct-aviso" style="margin-top:8px; background:#fff7ed; border-color:#fb923c; color:#7c2d12;">⚠️ <b>Regras da calculadora a rever</b> (artigos que mudaram neste PDF e que a calculadora usa): ${meta.rever.map(n => 'art.º ' + escaparHtml(n)).join(', ')}.</div>` : ''}`
+          : `<div class="conta-linha"><span>Texto em uso</span><span>Incluído na app</span></div>
+            ${inc ? `<div class="conta-linha"><span>Última alteração</span><span>${escaparHtml(inc.ultima || '—')}</span></div><div class="conta-linha"><span>Artigos</span><span>${inc.nArtigos || '—'}</span></div>` : ''}`}
+          <label class="btn btn-primary" style="display:block; text-align:center; margin-top:10px; cursor:pointer;">📂 Carregar PDF do Código da Estrada
+            <input type="file" id="ceFicheiro" accept=".pdf,application/pdf" style="display:none;" onchange="adminLerCodigoPdf(this)" /></label>
+          <div id="cePrevia" style="margin-top:10px;"></div>
+        </div>
+        ${ant ? `<div class="admin-item">
+          <div class="admin-nome">↩️ PDF anterior</div>
+          <div class="admin-sub" style="margin-bottom:8px;">${escaparHtml(ant.ultima || '—')} · ${ant.nArtigos || '—'} artigos · carregado em ${ceQuando(ant.quando)}${ant.ficheiro ? ' · ' + escaparHtml(ant.ficheiro) : ''}. Se o PDF novo tiver algum problema, pode voltar a este.</div>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="adminCodigoAnterior()">↩️ Voltar ao PDF anterior</button>
+        </div>` : ''}
+        ${meta ? `<div class="admin-item">
+          <div class="admin-nome">↩️ Repor o texto incluído na app</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Os utilizadores voltam a ver o texto que vem com a app${inc && inc.ultima ? ' (última alteração: ' + escaparHtml(inc.ultima) + ')' : ''}. O texto carregado fica guardado como «PDF anterior».</div>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="adminReporCodigo()">↩️ Repor o texto incluído na app</button>
+        </div>` : ''}
+        ${meta || ant ? `<div class="admin-item">
+          <div class="admin-nome">🗑️ Apagar tudo</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Apaga do Firebase o texto carregado e o PDF anterior (já não dá para voltar atrás). Os utilizadores ficam com o texto que vem com a app.</div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="adminApagarCodigo()">🗑️ Apagar tudo</button>
+        </div>` : ''}`;
+    }
+    async function adminLerCodigoPdf(inp) {
+      const f = inp.files && inp.files[0], box = el('cePrevia');
+      inp.value = '';
+      if (!f) return;
+      ceAdmin.novo = null;
+      box.innerHTML = '<div class="admin-sub" id="ceProg">A ler o PDF…</div>';
+      let doc, ver;
+      try {
+        if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') throw new Error('Escolha um ficheiro PDF.');
+        await relCarregarPdfJs();
+        await ceCarregarScript('codigo_estrada_pdf.js', () => !!window.CE_PDF);
+        doc = await window.CE_PDF.ler(window.pdfjsLib, new Uint8Array(await f.arrayBuffer()), (n, t) => { const p = el('ceProg'); if (p) p.textContent = `A ler a página ${n} de ${t}…`; });
+        ver = window.CE_PDF.verificar(doc);
+      } catch (e) { console.warn(e); box.innerHTML = `<div class="ct-aviso">❌ Não foi possível ler o PDF: ${escaparHtml((e && e.message) || '')}</div>`; return; }
+      // Comparar com o texto em uso (o publicado, ou o incluído na app)
+      let atual = null;
+      try { atual = ceAdmin.meta ? await ceLerDoFirebase() : window.TR_CE || null; } catch (_) { atual = window.TR_CE || null; }
+      const dif = window.CE_PDF.diferencas(atual, doc);
+      // Artigos alterados ou retirados que a calculadora (transito.js) e as perguntas e respostas (transito_qa.js) usam
+      const citados = async (f) => { try { const r = await fetch(f, { cache: 'no-cache' }); return new Set(r.ok ? window.CE_PDF.artigosCitados(await r.text()) : []); } catch (_) { return null; } };
+      const [usaCalc, usaQA] = await Promise.all([citados('transito.js'), citados('transito_qa.js')]);
+      const tocados = [...dif.mudados, ...dif.retirados];
+      const reverCalc = usaCalc ? tocados.filter(n => usaCalc.has(n)) : null, reverQA = usaQA ? tocados.filter(n => usaQA.has(n)) : null;
+      ceAdmin.rever = reverCalc || [];
+      const json = JSON.stringify(doc);
+      const partes = Math.ceil(json.length / CE_PARTE);
+      if (partes > CE_MAX_PARTES) ver.erros.push('O texto é demasiado grande para guardar.');
+      ceAdmin.novo = ver.erros.length ? null : doc; ceAdmin.ficheiro = f.name.slice(0, 120);
+      const artigo = (d, n) => (window.CE_PDF.artigosDoCodigo(d).find(a => a[1] === n) || null);
+      const txtArt = a => a ? escaparHtml((a[2] ? a[2] + '\n' : '') + a[3].join('\n')) : '—';
+      const linha = (n, tipo) => {
+        const a = artigo(doc, n), b = artigo(atual, n);
+        const usos = [reverCalc && reverCalc.includes(n) ? '🧮 calculadora' : '', reverQA && reverQA.includes(n) ? '💬 perguntas' : ''].filter(Boolean).join(' · ');
+        return `<details style="margin-top:4px;"><summary class="admin-sub" style="cursor:pointer;">${tipo} Art.º ${escaparHtml(n)}${(a || b) && (a || b)[2] ? ' — ' + escaparHtml((a || b)[2]) : ''}${usos ? ` <b>(${usos})</b>` : ''}</summary>
+          <div class="admin-sub" style="white-space:pre-wrap; max-height:260px; overflow:auto; border-left:3px solid #94a3b8; padding-left:8px;">${b && tipo !== '🟢' ? '<b>Antes:</b>\n' + txtArt(b) + '\n\n' : ''}${a ? '<b>Agora:</b>\n' + txtArt(a) : ''}</div></details>`;
+      };
+      const iguais = !dif.mudados.length && !dif.novos.length && !dif.retirados.length;
+      box.innerHTML = `<div class="admin-item" style="background:#f8fafc;">
+        <div class="admin-nome">PDF lido: ${ver.artigos} artigos do Código</div>
+        <div class="admin-sub">Última alteração indicada no PDF: <b>${escaparHtml(doc.ultima || '—')}</b>${doc.nAlteracoes ? ` (${doc.nAlteracoes} alterações)` : ''}</div>
+        ${ver.erros.map(x => `<div class="ct-aviso" style="margin-top:6px;">❌ ${escaparHtml(x)}</div>`).join('')}
+        ${ver.avisos.length ? `<div class="ct-aviso" style="margin-top:6px;">⚠️ Verifique: ${ver.avisos.slice(0, 12).map(escaparHtml).join(' ')}${ver.avisos.length > 12 ? ' …' : ''}</div>` : ''}
+        ${!ver.erros.length ? `<div style="margin-top:8px;">
+          <div class="admin-sub">Comparado com o texto em uso (${atual && atual.publicado ? 'carregado pelo administrador' : 'incluído na app'}${atual && atual.ultima ? ', última alteração: ' + escaparHtml(atual.ultima) : ''}):</div>
+          <div class="admin-sub">🟡 <b>${dif.mudados.length}</b> artigos alterados · 🟢 <b>${dif.novos.length}</b> novos · 🔴 <b>${dif.retirados.length}</b> que deixaram de existir</div>
+          <div style="max-height:360px; overflow:auto;">${dif.mudados.slice(0, 200).map(n => linha(n, '🟡')).join('')}${dif.novos.map(n => linha(n, '🟢')).join('')}${dif.retirados.map(n => linha(n, '🔴')).join('')}</div>
+          ${iguais ? '<div class="admin-sub" style="margin-top:4px;">O texto dos artigos é igual ao texto em uso.</div>' : ''}
+          ${ceAvisoRever(reverCalc, reverQA, iguais)}
+        </div>` : ''}
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="ceAdmin.novo=null; el('cePrevia').innerHTML='';">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="adminPublicarCodigo()"${ceAdmin.novo ? '' : ' disabled'}>✅ Publicar para todos</button>
+        </div></div>`;
+    }
+    // Aviso para o administrador: a calculadora não muda sozinha com o PDF
+    function ceAvisoRever(calc, qa, iguais) {
+      if (iguais) return '';
+      const L = a => a.map(n => 'art.º ' + escaparHtml(n)).join(', ');
+      let h = calc === null ? '<div class="ct-aviso" style="margin-top:8px;">⚠️ Não foi possível ver que artigos a calculadora usa (sem internet?). Tente de novo antes de publicar.</div>'
+        : calc.length ? `<div class="ct-aviso" style="margin-top:8px; background:#fff7ed; border-color:#fb923c; color:#7c2d12;">⚠️ <b>A calculadora usa ${calc.length === 1 ? 'um dos artigos alterados' : calc.length + ' dos artigos alterados'}: ${L(calc)}.</b> A calculadora não muda sozinha com o PDF: estas regras (coimas, gravidade, apreensões…) têm de ser revistas no código. Pode publicar o texto na mesma; a lista fica guardada aqui no Painel.</div>`
+        : '<div class="admin-sub" style="margin-top:8px; color:#166534;">✅ <b>Nenhum dos artigos alterados é usado nas regras da calculadora</b>: não é preciso mexer na calculadora.</div>';
+      if (qa && qa.length) h += `<div class="admin-sub" style="margin-top:6px;">💬 As perguntas e respostas também citam: ${L(qa)} (rever as respostas).</div>`;
+      return h;
+    }
+    async function adminPublicarCodigo() {
+      const doc = ceAdmin.novo; if (!doc) return;
+      try {
+        const v = Date.now(), json = JSON.stringify(doc);
+        const atual = await ceLerConjunto('');   // o texto em uso passa a ser o «PDF anterior»
+        const lote = fbDb.batch();
+        if (atual) ceEscreverConjunto(lote, 'ant_', atual);
+        const meta = { v, ultima: doc.ultima || '', nArtigos: doc.nArtigos || 0, ficheiro: ceAdmin.ficheiro || '', quando: v, por: (acessoAtual && acessoAtual.nome) || '', rever: (ceAdmin.rever || []).slice(0, 200) };
+        ceEscreverConjunto(lote, '', { meta, json });
+        lote.update(fbDb.doc('config/geral'), { codigoEstradaV: v });
+        await comLimite(lote.commit(), 60000);
+        await ceGuardarLocal(Object.assign({}, doc, { v, quando: v, ficheiro: meta.ficheiro, publicado: true }));
+        ceAdmin.novo = null;
+        mostrarToast('✅ Código da Estrada publicado. Os telemóveis atualizam da próxima vez que abrirem a app com internet.', 4500);
+        renderAdminCodigo();
+      } catch (e) { console.warn(e); mostrarToast(erroDeRede(e) ? 'Sem ligação à internet. Tente de novo.' : 'Não foi possível publicar: ' + ((e && e.message) || ''), 4500); }
+    }
+    // Repor (o texto carregado fica como «PDF anterior») ou apagar tudo (o texto carregado e o anterior)
+    async function ceRetirar(tudo) {
+      try {
+        const atual = tudo ? null : await ceLerConjunto('');
+        const lote = fbDb.batch();
+        ceEscreverConjunto(lote, '', null);
+        if (tudo) ceEscreverConjunto(lote, 'ant_', null); else if (atual) ceEscreverConjunto(lote, 'ant_', atual);
+        lote.update(fbDb.doc('config/geral'), { codigoEstradaV: firebase.firestore.FieldValue.delete() });
+        await comLimite(lote.commit(), 60000);
+        await ceGuardarLocal(null);
+        mostrarToast(tudo ? '🗑️ Texto carregado e PDF anterior apagados.' : '↩️ Voltou ao texto incluído na app.');
+        renderAdminCodigo();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
+    }
+    function adminReporCodigo() {
+      if (!confirm('Repor o texto incluído na app? Os utilizadores voltam a ver o texto que vem com a app. O texto carregado fica guardado como «PDF anterior».')) return;
+      return ceRetirar(false);
+    }
+    function adminApagarCodigo() {
+      if (!confirm('Apagar TUDO? O texto carregado e o PDF anterior são apagados do Firebase e não dá para voltar atrás. Os utilizadores ficam com o texto que vem com a app. Para voltar a ter um texto carregado, tem de carregar o PDF outra vez.')) return;
+      return ceRetirar(true);
+    }
+    // Voltar ao PDF anterior: o anterior passa a estar em uso e o que estava em uso passa a ser o anterior
+    async function adminCodigoAnterior() {
+      if (!confirm('Voltar ao PDF anterior? O texto em uso passa a ser o «PDF anterior».')) return;
+      try {
+        const ant = await ceLerConjunto('ant_');
+        if (!ant) { mostrarToast('Não há PDF anterior.'); return; }
+        const atual = await ceLerConjunto(''), v = Date.now();
+        const novo = { meta: Object.assign({}, ant.meta, { v }), json: ant.json };
+        const doc = ceDoConjunto(novo);
+        const lote = fbDb.batch();
+        ceEscreverConjunto(lote, '', novo);
+        ceEscreverConjunto(lote, 'ant_', atual);
+        lote.update(fbDb.doc('config/geral'), { codigoEstradaV: v });
+        await comLimite(lote.commit(), 60000);
+        await ceGuardarLocal(doc);
+        mostrarToast('↩️ Voltou ao PDF anterior. Os telemóveis atualizam da próxima vez que abrirem a app com internet.', 4500);
+        renderAdminCodigo();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
     }
   </script>

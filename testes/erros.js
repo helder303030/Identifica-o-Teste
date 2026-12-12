@@ -12,7 +12,7 @@ const { chromium, devices } = require('playwright');
    registos.unshift({ id: now-8000, tipoInterveniente:'pessoa', nome: 'RUI EXEMPLO', tituloOcorrencia: 'Violência Doméstica', dataISO: d, dataPT: '01/12/2026', qualidade: 'Suspeito', grupoOcorrenciaId: 'g1', dataOcorrencia: d, horaOcorrencia: '08:00' });
    registos.unshift({ id: now-7000, tipoInterveniente:'veiculo', matricula: 'AA-00-BB', tituloOcorrencia: 'Furto', dataISO: d, dataPT: '01/12/2026' });
    persistirRegistos(); });
- for (const aba of ORDEM_ABAS_LISTA = ['inicio','registo','profissionais','fichas','notas','historico','ferramentas','tatica','definicoes','arquivo']) {
+ for (const aba of ORDEM_ABAS_LISTA = ['inicio','registo','profissionais','fichas','notas','historico','ferramentas','tatica','transito','definicoes','arquivo']) {
    await p.evaluate((a) => { try { abrirAba(a); } catch (e) { console.error('abrirAba ' + a + ': ' + e.message); } }, aba); await p.waitForTimeout(500); }
  await p.evaluate(() => { abrirVerOcorrencia('g1'); fecharVerOco(); abrirSheetMaisGrupo('g1'); fecharSheetMaisAcoes(); abrirAjuda(); fecharAjuda(); });
  console.log(novo ? 'NOVO' : 'CLASSICO', erros.length ? erros : 'sem erros'); await p.context().close(); }

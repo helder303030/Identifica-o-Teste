@@ -9,11 +9,19 @@ quando fica feita, passa para "Feito" (com a versão).
 2. Escolher o repositório **helder303030/Identifica-o-Teste**.
 3. Se pedir um ambiente, escolher o mesmo de sempre.
 4. Primeira mensagem, por exemplo:
-   > "Lê o CLAUDE.md e o PENDENTES.md. Trabalha no ramo `claude/index-code-changes-k8cjg3`. Hoje quero: …"
+   > "Lê o CLAUDE.md, o PENDENTES.md e o CONTEXTO.md. Trabalha no ramo `claude/index-code-changes-k8cjg3`. Hoje quero: …"
 
    (Dizer o ramo é importante: uma sessão nova costuma criar outro ramo e aí as mudanças não aparecem na app de testes.)
 - Para guardar uma ideia para depois: dizer **"guarda no PENDENTES"**.
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
+
+## Por esclarecer pelo dono (PDF de 12-12-2026)
+Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando responder, acertar e passar para «Feito».
+1. **Decisões rápidas:** (a) ofícios, circulares e acórdãos ficam ou saem das notas; (b) corrigir já o texto «Atenção» da Ajuda (fala em «Orientação» e «auto de detenção») ou na revisão geral; (c) revisão da Ajuda do trânsito toda de uma vez; (d) menor sem cinto: −2 pontos (lei) e não 3 (codificação); (e) uso incorreto de cinto/capacete pelo menor = leve; (f) condutor ausente: também não se apreende na inspeção (reinspeção/extraordinária).
+2. **Só o dono pode trazer:** codificações completas (teste «qual é a infração para…» adiado); tabela dos códigos das entidades autuantes (Madeira); prints em falta — 1.90.082.01.15/16, moto imobilizada em autoestrada (mg, 146.º c), art.º 58.º n.º 5, táxi 1.90.055.05.01; respostas às 46 dúvidas do PDF «dúvidas por esclarecer (atualizado)»; avisos de apresentação com vários documentos.
+3. **«A confirmar» na calculadora** (lista no PDF, por temas): carta cassada/revogada/aprendizagem/estrangeira (STJ 13/2025 com 60+ anos, outros países, UE), guias (15 dias, guia de condução 30 dias), listas OCDE/CPLP; estupefacientes crime ou não; omissão de auxílio + 89.º; triângulo em AE; STOP (€120–600 ou €500–2500); M12, M17; gravidades de sinais de mudança de direção; autocaravanas; carregamento de elétricos; cintos instalados (titular?); fotocópia da ficha de inspeção; inspeção extraordinária de motos; quem responde na carga; pontos do seguro; bicicletas e trotinetas (6 pontos); radares (arredondamento, tripé); veículo histórico; avisos das mercadorias e da competição.
+4. **Textos à espera do «sim»:** 23 «Dúvidas rápidas» (`ok: false`); ~200 perguntas e respostas «em revisão»; triagem e informações ao infrator (`TRANSITO_REGRAS.md` secções 11 e 12); Termos pontos 11 e 12 e Guia.
+5. **Trabalho por fazer (quando o dono pedir):** «Descrição para o auto» nas infrações antigas (2.ª fase); apreensão do DUA nos motociclos (art.os 62.º e 161.º) no motor das apreensões; resto do RST; certificados profissionais (CAM, táxi, TVDE); códigos que faltam; atalho no Início.
 
 ## Combinado (por fazer)
 
@@ -32,8 +40,57 @@ quando fica feita, passa para "Feito" (com a versão).
 - **Guias** — guia do administrador no Painel e "ℹ️ Ajuda e segurança" nas Definições. Apontamentos em `GUIA_NOTAS.md`.
 - **Tornar o repositório privado** — só quando a app estiver quase concluída (decisão do dono). GitHub → Settings → General → Danger Zone → Change visibility → Make private. Nota: em privado a publicação automática tem 2000 minutos grátis por mês (chega bem).
 
+- **Calculadora de procedimentos — contraordenações rodoviárias.** **1.ª fase feita na v344** (velocidade, álcool, telemóvel, cinto e crianças, seguro, documentos, inspeção), em `transito.js`. **v345:** várias infrações, sanções antigas, quadro «📋 O que preencher» personalizado. **v346:** regras do dono e fluxogramas dos art.os 173.º e 174.º (depósito, avisos, guias, veículo sobrepõe-se, um auto por criança). **Por confirmar com o dono:** a lista «Calculadora (v346), ainda por confirmar» da secção 10 do `TRANSITO_REGRAS.md` (carta estrangeira e revogada, guia de 15 dias, inibição com guia, documento ausente não entregue, criança à frente em táxi). **Próxima fase (o dono disse que sim, 12-12-2026): acrescentar as infrações novas** vistas nos PDF dele: capacete, detetores de radar (art.º 84.º n.º 3), veículo sem cintos instalados (art.º 114.º), estupefacientes. **E as infrações do RST** (Regulamento de Sinalização do Trânsito: sinais, semáforos, marcas) — pedido do dono, 12-12-2026. **Ainda por decidir:** carta revogada que traz — «provavelmente apreendida», a confirmar. **Próximas fases:** atalho no Início; resto do procedimento dos crimes; mais infrações (sinais, estacionamento, ultrapassagem…); códigos das infrações; consulta / «Dúvidas rápidas». Ideia original: Perguntas rápidas de sim/não (infração, condutor ou proprietário, pagamento ou depósito na hora, carta e DIV presentes, fiel depositário, documentos na app gov.pt, ano probatório…) e no fim os passos: autos, guias, documentos a apreender, artigo violado, artigo que pune, coima, gravidade, inibição e código da infração. Fica num separador próprio no «Mais»; mais tarde, atalho no Início. Feita por fases (1.ª: procedimento geral e infrações mais comuns). Pode usar nomes de entidades (exceção do trânsito no CLAUDE.md).
+  - **Ajuda e notas do trânsito (pedido do dono, 12-12-2026):** nas próximas atualizações do trânsito (infrações novas, RST, habilitação) **não mexer na Ajuda**: guardar aqui a lista do que muda, e depois rever e acertar tudo com o dono de uma vez. Lista para rever:
+    - v350: a Ajuda «Que infrações tem» ainda diz «Nesta 1.ª fase» e não tem as infrações novas (estupefacientes, detetor de radar, capacete, veículo sem cintos instalados, «Carta (habilitação legal)»);
+    - v377: Ajuda sobre o condutor ausente (auto indireto, destacável, reboque; nada se apreende).
+    - v376: Ajuda — rever se fala em «Auto de detenção» ou na etiqueta «Orientação» (já não existem).
+    - v374: Ajuda sobre capacete e cinto (novas perguntas: tipo de falta, menor/inimputável, tipo de veículo).
+    - v373: Ajuda sobre a infração «Motociclos e ciclomotores»
+    - v372: Ajuda sobre a infração «Tratores e máquinas agrícolas» e as listas de países da carta estrangeira
+    - v369: Ajuda sobre a «Descrição para o auto», as rotundas e o telemóvel parado no trânsito.
+    - v368: Ajuda sobre a infração «↩️ Marcha-atrás, inversão, início e marcha lenta» e os códigos das infrações.
+    - v367: Ajuda sobre a nova infração «💥 Acidente, triângulo e colete».
+    - v366: Ajuda sobre as novas infrações «🧍 Passageiros, portas e carga» (art.os 53.º, 54.º, 56.º) e «⚖️ Pesos, dimensões e transportes especiais» (art.os 57.º, 58.º);
+    - v364: Ajuda sobre a nova infração «🅿️ Paragem e estacionamento» (46 situações, condutor ausente → auto ao titular, bloqueamento e remoção, câmara municipal nas leves);
+    - v363: Ajuda sobre a carta estrangeira caducada (menos de 10 anos → contraordenação, Acórdão do STJ 13/2025);
+    - v362: Ajuda (administrador) sobre «↩️ Voltar ao PDF anterior», «Repor» (guarda o anterior) e «🗑️ Apagar tudo» no separador «📖 Código»;
+    - v361: Ajuda (administrador) sobre o aviso «A calculadora usa…» / «Regras da calculadora a rever» ao carregar o PDF do Código;
+    - v360: Ajuda sobre o «📖 Código da Estrada» (pesquisa, sombreado, ▲▼, ir ao artigo, sem Internet) e, para o administrador, o separador «📖 Código» do Painel (carregar o PDF novo, ver o que mudou, publicar, repor);
+    - v359: Ajuda sobre as bicicletas e trotinetas na calculadora (coimas a metade, só o documento de identificação, carta opcional, limites técnicos e apreensão da trotineta);
+    - v358: Ajuda sobre as «💬 Perguntas e respostas» por frase (temas, artigos citados, «📖 Na lei», «a confirmar», «em revisão») e sobre os avisos de apresentação separados (apreensão / confirmação, com o número de documentos);
+    - v356: Ajuda sobre as «🗂️ Ocorrências guardadas» do trânsito (guardar, ver, editar, apagar, PDF, partilhar, enviar, associar; quem recebe sem Trânsito ligado fica com ela guardada até o administrador ligar);
+    - v355: Ajuda sobre a grelha dos sinais e as dúvidas «em revisão»;
+    - v354: Ajuda (administrador) sobre dar o Trânsito a contas escolhidas e ligar para todos;
+    - v353: Ajuda sobre a «🔎 Consulta» e as «Dúvidas rápidas»;
+    - v351: Ajuda sobre a infração «Sinais, semáforos e agente (RST)» (artigos do RST no auto; gravidade pelos art.os 145.º e 146.º);
+    - v350: explicar na Ajuda as situações novas da habilitação (cassada, inibido ou proibido, licença de aprendizagem, carta falsa ou ilegível, carta B em motociclo, carta estrangeira sem idade mínima ou sem validade).
+  - **Ainda por fazer (pedido do dono, 12-12-2026):** certificados profissionais (CAM, motorista de táxi, TVDE): as coimas estão em leis próprias (DL 126/2009, Lei 6/2013, Lei 45/2018), fora do Código da Estrada; **RST: 1.ª parte feita na v351** (faltam os sinais de obrigação, os de prescrição específica, as outras marcas e a sinalização temporária).
+  - Documentos do dono já lidos (1.ª entrega): Módulos 1, 2 e 3 de Rodoviária, Acessórios de segurança, Classificação de veículos, Inspeções, Seguro e Resumo LSR. **2.ª entrega:** Caso prático LSR I e II, Resumo do Módulo I, Módulo 6 (Inspeções), Módulo 7 (Seguro), Módulo 8 (Paragem e estacionamento), Módulo 10 (Habilitação legal), Resumo Álcool e Psicotrópicos, «Abordar veículos» e o Manual de LSR (texto do CE e legislação, atualizado a 15-03-2023).
+  - **Já preenchido com o manual:** coima da falta de seguro (art.º 150.º), álcool (art.º 81.º, 145.º l, 146.º j, 152.º a 155.º), ano probatório (art.º 122.º, 130.º n.º 1 c), velocidade (art.º 27.º, 145.º, 146.º i), carta (sem carta, categoria errada, caducada), fiel depositário (art.º 162.º n.º 5, OP 6257).
+  - **Avisos de apresentação — o dono vai confirmar melhor (12-12-2026):** regra atual (indicação do dono, v358): mesma finalidade → um aviso pode levar 2 ou mais documentos; finalidades diferentes (apreensão / confirmação) → um aviso por cada finalidade. Falta confirmar: se o mesmo aviso pode mesmo levar vários documentos, e o documento que é para apreender e também para verificar (hoje vai só no aviso de apreensão). Ver secção «v358» do `TRANSITO_REGRAS.md`.
+  - **Perguntas e respostas (v358) — por confirmar com o dono:** todas as respostas estão «em revisão»; as que têm «a confirmar» estão na secção «v358» do `TRANSITO_REGRAS.md`. **Falta a tabela dos códigos das entidades autuantes** (pergunta do dono sobre a Madeira): não está nos documentos e o JORAM não é acessível daqui — pedir a tabela ao dono.
+  - **Bicicletas e trotinetas (v359) — por confirmar com o dono:** (1) falta do documento de identificação: €60 a €300 (como na codificação ANSR) ou a metade, €30 a €150 (art.º 96.º); (2) velocidade: escalões de «outros veículos»; (3) ciclista sem carta que não presta o depósito: o que se apreende; (4) trotineta acima dos limites: se também se aplicam as regras dos veículos a motor (seguro, matrícula, carta) e se as outras coimas deixam de ser a metade; (5) apreensão da trotineta: quem se notifica e se vale o prazo de 90 dias do art.º 162.º; (6) ciclista com carta em regime probatório: se tem os limites de álcool mais baixos (a app não pergunta). Ver secção «v359» do `TRANSITO_REGRAS.md`.
+  - **Código da Estrada no leitor (v360):** o aviso dos artigos alterados que a calculadora usa foi feito na v361 (pedido do dono). Quando o Painel mostrar «Regras da calculadora a rever», o dono traz a lista e revêem-se as regras desses artigos. Nota: o PDF atual (PGD) tem diferenças pequenas em relação ao texto do Diário da República em 19 artigos (grafia antiga «efectuar», «[Revogado.]», art.º 124.º só «[Revogado.]», art.º 27.º sem o quadro das velocidades, que no PDF também não aparece).
+  - **Dúvidas para perguntar a quem de direito (12-12-2026):** 66 perguntas enviadas ao dono em PDF («Trânsito — dúvidas por esclarecer»). Quando trouxer as respostas, acertar a app e o `TRANSITO_REGRAS.md`.
+  - **Pesquisa em fontes oficiais (12-12-2026):** 24 das 66 dúvidas com resposta (secção final do `TRANSITO_REGRAS.md`); enviado ao dono o PDF atualizado com as 46 que continuam abertas. **Feito na v363:** carta estrangeira caducada há menos de 10 anos → contraordenação (Acórdão STJ 13/2025). Motociclos: o dono decidiu não alterar (a inspeção ainda não está em vigor). **Ainda por decidir:** definição de veículo histórico; avisos de apresentação das mercadorias e da competição.
+  - **Codificação ANSR de 2021 (enviada pelo dono, 50 páginas, 223 códigos):** conferida com a lei (art.os 23.º, 50.º-A, 55.º, 81.º a 85.º, 89.º, 112.º, 121.º, 123.º, 125.º, 130.º). Transcrição guardada fora do projeto, só para o teste das perguntas; enviada ao dono em PDF a 12-12-2026. **Adiado (dono, 12-12-2026):** a codificação de 2021 não tem todos os artigos; o dono vai tentar arranjar as codificações completas primeiro. Só depois se faz o teste «qual é a infração para…». Divergências a confirmar: art.º 50.º-A (autocaravanas: €120–600 nas zonas protegidas, n.º 4; 48 horas), art.º 85.º n.º 5 (pune pelo n.º 8, não pelo n.º 7), art.º 85.º n.º 3 em velocípedes (metade ou não), carta T em veículo de outro «tipo» (leve, não muito grave). **Os códigos ainda não entraram na app** (falta o teste e a confirmação do dono).
+  - **Ainda em falta:** lista completa dos códigos das infrações (o dono só tem uma versão antiga e não encontrou outra gratuita; fica para mais tarde, sem pagar).
+  - **Verificado no Diário da República (versões consolidadas, consulta de 11-12-2026):** o CE não teve alterações depois da Lei n.º 24/2025. Confirmados: art.º 48.º (coima no n.º 8), 81.º, 84.º, 85.º (o seguro é n.º 1 al. c) para todos os veículos), 117.º (coima no **n.º 8**: €600 a €3000; ciclomotor ou agrícola €300 a €1500), 125.º (com OCDE/CPLP), 130.º (coima no n.º 7), 145.º (telemóvel = al. n), 150.º, 173.º (depósito para todas as contraordenações, sem distinção).
+  - **Psicotrópicos (resolvido pela lei):** só o exame positivo → contraordenação muito grave (CE art.º 81.º n.º 6 b), 146.º m); se, além disso, não estava em condições de conduzir com segurança → crime (CP art.º 292.º n.º 2), que prevalece. Confirmado pelo Acórdão do TC n.º 606/2018.
+  - **Carta estrangeira (não é contradição):** 90 dias = obrigação de pedir a troca depois de fixar residência, para os títulos das al. d), e) e g) do art.º 125.º (senão coima de €300 a €1500); 2 anos = prazo para trocar sem exame (RHLC art.º 14.º n.º 1 c). Os títulos OCDE/CPLP não têm a obrigação dos 90 dias.
+  - **Mudanças posteriores aos documentos do dono:** Lei n.º 25/2025 (em vigor a 13-03-2025) acabou com a inspeção periódica de motociclos e triciclos; Lei n.º 24/2025 (em vigor a 11-04-2025) mudou o estacionamento (art.º 70.º, coima passou para o n.º 5; 71.º; 77.º — confirmar o 77.º); DL n.º 114/2026 (em vigor a 09-06-2026) alterou o RHLC (art.os 2.º, 3.º, 14.º, 15.º, 16.º, 17.º, 24.º, 25.º, 32.º, 33.º, 35.º, 44.º e 63.º).
+  - **Ainda por confirmar:** fotocópias autenticadas (não estão no CE: vêm do DL 178-A/2005, do Parecer 544/GAJ/2018 e da OP 2282); lista dos códigos das infrações. **Margens dos radares: resolvidas** (Portaria 352/2023, ver `TRANSITO_REGRAS.md`).
+  - **3.ª entrega (11-12-2026):** circular sobre o triângulo e o V16 espanhol; acordo Portugal–Brasil sobre as cartas (Decreto 4/2026); derrogação dos tempos de condução (já caducada); nota do IMT sobre animação turística; dístico do livro de reclamações nos táxis; codificação ANSR dos art.os 70.º e 71.º (Lei 24/2025). Resumo em `TRANSITO_REGRAS.md`, ponto 9-C.
+  - **Triagem (ordem das perguntas) e informações a dar ao infrator:** propostas em `TRANSITO_REGRAS.md`, secções 11 e 12. Falta a confirmação do dono.
+  - **«Dúvidas rápidas» (v353): 23 em rascunho em `transito.js` (lista DUVIDAS, `ok: false`), à espera da confirmação do dono; ao confirmar, passar para `ok: true`.** Ideia original: perguntas e respostas curtas (ex.: criança no banco da frente, carta B e mota de 125 cc, fotocópias). Cada uma leva o artigo e a coima, e encontra-se pela pesquisa, com sinónimos e sem internet. Só entra o que o dono confirmar. Não usar inteligência artificial por agora: custa dinheiro, pode inventar e precisa de internet.
+  - **Regras gerais do procedimento** (quem é responsável, pagar/depositar, o que se apreende, guias, documentos, notificação, pontos) estão em `TRANSITO_REGRAS.md` — é o guia comum a todas as infrações.
+  - Antes de entrar na app: confirmar artigos e valores no texto atual da lei (Diário da República) e validar com o dono, infração a infração.
 
-## Ideias para discutir
+
+## Ideias
+
+- **Descrição para o auto — 2.ª fase:** escrever as descrições das infrações antigas (velocidade, álcool, telemóvel, cinto, documentos, seguro, inspeção, habilitação, sinais…). As da 1.ª fase (v369) estão «em revisão» até o dono as aprovar. para discutir
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
 - **Dica do dia** no Início.
@@ -58,6 +115,41 @@ quando fica feita, passa para "Feito" (com a versão).
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 🚦 Trânsito — calculadora: carta estrangeira (reside / não reside), guia apreendida sem outra quando não pode conduzir, auto de €60 por não entregar o documento — v347.
+- 🚦 Trânsito — calculadora: artigos sempre do Código da Estrada, «Informar o infrator» por infração, regra da guia de 15 dias confirmada — v348.
+- 🚦 Trânsito — calculadora: documento no id.gov ou que não traz → só o aviso no local; apreensão e guia numa nota no fim — v349.
+- 🚦 Trânsito — calculadora: «Carta (habilitação legal)» como infração, todas as situações da habilitação, estupefacientes, detetor de radar, capacete, veículo sem cintos instalados; cinto corrigido para o art.º 82.º n.º 7 — v350.
+- 🚦 Trânsito — calculadora: sinais do RST (STOP, cedências, proibições, linha contínua, semáforos, agente) — v351.
+- 🚦 Trânsito — calculadora: linha contínua (pisar leve / passar muito grave), C11 e C12 graves, primeiros códigos das infrações — v352.
+- 🚦 Trânsito — consulta de infrações com pesquisa (mesmos dados da calculadora); C1 grave, com painel «exceto…» leve; aviso único com os documentos agrupados; quadro «Notas» para o que só se faz na entrega — v353.
+- 🚦 Trânsito só para as contas escolhidas pelo administrador, com opção «Ligado para todos» — v354.
+- Correção: o Trânsito ficava na versão antiga no telemóvel (sinais do RST não apareciam) — v357.
+- 🚦 Trânsito — calculadora: bicicleta, bicicleta com motor e trotineta (coimas a metade, só o documento de identificação, carta opcional, limites técnicos com apreensão); texto a mais no fim de 4 artigos da lei — v359.
+- 🚦 Trânsito — 📖 Código da Estrada completo com pesquisa (sombreado, ▲▼, contador, ir ao artigo), sem Internet; Painel → 📖 Código para carregar o PDF novo (lê, compara, publica para todos, repor) — v360.
+- 🚦 Trânsito — ao carregar o PDF do Código, aviso dos artigos alterados que a calculadora (🧮) e as perguntas e respostas (💬) usam; lista «Regras da calculadora a rever» guardada no Painel — v361.
+- 🚦 Trânsito — Painel «📖 Código»: «↩️ Voltar ao PDF anterior» e «🗑️ Apagar tudo» (como na lista telefónica); resposta da bicicleta elétrica sem corte corrigida para grave — v362.
+- ✏️ Trânsito — nome «Auto de notícia por contraordenação indireto» (v378).
+- 🅿️ Trânsito — condutor ausente também com seguro e inspeção: auto indireto, destacável, reboque se necessário, sem depósito nem apreensões (v377).
+- 🚔 Trânsito — crime: «Auto de notícia por detenção pelo crime de: …» (com arguido, TIR e notificação), sem «Auto de detenção» à parte; tiradas as referências a fontes não oficiais (v376).
+- 🚜 Trânsito — código 1.90.082.06.05 confirmado (v375).
+- 🪖 Trânsito — capacete (32 códigos 1.90.082.03) e cinto/dispositivos de segurança (1.90.082.01) com perguntas e descrição para o auto (v374). A confirmar: 1.90.082.01.15/16 (menor/inimputável com uso incorreto de outro dispositivo; sem print).
+- 🏍️ Trânsito — motociclos e ciclomotores (art.os 90.º a 95.º, 62.º e 63.º) — **v373**
+- 🚜 Trânsito — tratores e máquinas agrícolas (40.º, 72.º, 75.º, 82.º n.º 6, 23.º n.º 4, 59.º, 114.º, 117.º, 118.º, RHLC 62.º) e países na pergunta da carta estrangeira — **v372**
+- 🚦 Trânsito — crianças (art.º 55.º): banco da frente separado, deficiência (n.º 4), n.º 5 leve, códigos e descrição para o auto (v371)
+- 🚦 Trânsito — piscas (art.º 21.º) na infração das manobras (v370)
+- 🚦 Trânsito — «✍️ Descrição para o auto» (1.ª fase: infrações novas), rotundas (14.º-A), telemóvel parado no semáforo (v369)
+- 🚦 Trânsito — nova infração «↩️ Marcha-atrás, inversão, início e marcha lenta»; códigos dos prints na calculadora; triângulo e colete acertados (proprietário; 88.º n.º 2 grave) (v368)
+- 🚦 Trânsito — nova infração «💥 Acidente, triângulo e colete» (art.º 88.º e 89.º, crime de omissão de auxílio CP 200.º) (v367)
+- 🚦 Trânsito — novas infrações «🧍 Passageiros, portas e carga» (53.º, 54.º, 56.º; um auto por pessoa e imobilização no 54.º) e «⚖️ Pesos, dimensões e transportes especiais» (57.º, 58.º; limites do DL 132/2017 na ajuda), a partir dos prints da codificação do dono — v366.
+- 🚦 Trânsito — estacionamento acertado com as respostas do dono (passadeiras em 3 casos, lugar elétrico com e sem «em carga», autocaravanas pelo art.º 48.º n.º 6, crime de dano ao estragar o bloqueador, destacável do auto com o condutor ausente) e sinal M11 — v365.
+- 🚦 Trânsito — nova infração «🅿️ Paragem e estacionamento» na calculadora (art.os 48.º, 49.º, 50.º, 50.º-A, 70.º, 71.º, 72.º, 78.º-A e 164.º n.º 5; gravidade pelos 145.º/146.º; remoção pelo 164.º; condutor ausente → auto ao titular, art.º 171.º n.º 2) e na Consulta — v364.
+- 🚦 Trânsito — carta estrangeira caducada há menos de 10 anos (condutor com menos de 60) passa a contraordenação (art.º 125.º n.º 8), Acórdão do STJ n.º 13/2025 — v363.
+- 🚦 Trânsito — perguntas e respostas por frase (~200, por temas, com fonte, artigos citados e «a confirmar»), pesquisa nos artigos da lei, sem Internet; avisos de apresentação separados para apreensão e para confirmação, com o número de documentos — v358.
+- 🚦 Trânsito — ocorrências guardadas (lista com pesquisa, 👁️ ver, editar, apagar, partilhar, PDF, enviar a outro utilizador, associar a uma ocorrência do Histórico; condutor opcional; agente dos dados profissionais) — v356.
+- 🚦 Trânsito — sinais do RST desenhados, por grupos (≈90); consulta a partir de qualquer pergunta; dúvidas rápidas visíveis «em revisão» — v355.
+- 🚦 Trânsito — calculadora: regras do dono e fluxogramas dos art.os 173.º e 174.º (depósito no ato, aviso só nos 3 casos, guias, veículo apreendido sobrepõe-se, um auto por criança, relatório médico, carta caducada, reinspeção) — v346.
+- 🚦 Trânsito — calculadora: várias infrações, sanções antigas (art.º 174.º) e quadro «📋 O que preencher» — v345.
+- 🚦 Trânsito — calculadora de procedimentos, 1.ª fase (separador em ☰ Mais, ficheiro `transito.js`) — v344.
 - Assinatura das Notas no fundo da página e a ocupar a largura toda (PDF e 👁️) — v338.
 - Botão «Relatório de serviço» do Início com a cor da app (degradê, muda nas Definições) — v339.
 - Metade de baixo do botão do relatório em curso com a cor da app (o vermelho de «Terminar ocorrência» mantém-se) — v340.
