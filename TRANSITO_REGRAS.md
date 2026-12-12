@@ -34,7 +34,7 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - Se apresentar defesa, o depósito fica como garantia e é devolvido se não houver condenação. Se não apresentar defesa, o depósito passa automaticamente a pagamento (n.os 3 e 7).
 - **Formas de pagamento** [Orientação]: Multibanco/TPA, numerário ou cheque nacional à ordem do IGCP.
   - Não se aceitam cheques de contas estrangeiras (Instrução Técnica ANSR 1/2008).
-  - Ninguém é obrigado a aceitar mais de **50 moedas** num único pagamento, salvo o Estado nas caixas do Tesouro, o Banco de Portugal e os bancos (DL 246/2007, art.º 7.º n.º 2; Regulamento CE 974/98, art.º 11.º; OP 2995/2008) [Lei, citada no ecrã; texto ainda não confirmado no Diário da República].
+  - Ninguém é obrigado a aceitar mais de **50 moedas** num único pagamento, salvo o Estado nas caixas do Tesouro, o Banco de Portugal e os bancos (DL 246/2007, art.º 7.º n.º 2; Regulamento CE 974/98, art.º 11.º; OP 2995/2008) [Lei: DL 246/2007 art.º 7.º n.º 2 **confirmado** no Diário da República, 12-12-2026. O limite não se aplica ao Estado (caixas do Tesouro), ao Banco de Portugal nem aos bancos].
   - **Cheque nacional:** tem de ser **cruzado** e passado à ordem do **IGCP, E.P.E. (Agência de Gestão da Tesouraria e da Dívida Pública)**. No verso: identificação do sacador, número de identificação pessoal do sacador e referência de pagamento (número do ANCO). Não se aceita um cheque com a data de validade pré-impressa já ultrapassada. O cheque deve ser apresentado ao banco em **8 dias** (Lei Uniforme relativa ao Cheque) [Orientação, ecrã; fontes: Banco de Portugal e DL 200/2012].
   - **Cheque estrangeiro, mesmo em euros: não se aceita.** O depósito do art.º 173.º tem de ser uma garantia efetiva e rápida, e a ANSR não inclui cheques estrangeiros nos meios de pagamento [Orientação, ecrã + Instrução Técnica ANSR 1/2008].
 
@@ -104,12 +104,16 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
   - se entregar **fora do prazo** e o condutor não tiver pago nem depositado: mantém-se a apreensão, passa-se guia de substituição de 6 meses (art.º 173.º n.º 6) e faz-se auto de €60 (art.º 173.º n.º 5 c/ art.º 85.º n.º 6 b) e n.º 8) [Lei + ecrã];
   - no aviso emitido por apreensão, escreve-se: «Para garantia de cumprimento do auto n.º xxxx» [ecrã; art.º 85.º n.º 6 b)];
   - **condutor que não traz os documentos e não se consegue verificar** (título, ID, matrícula ou seguro): auto de notícia de **€60** (n.º 7) e aviso de 5 dias, como acima [ecrã].
-- **Carta revogada** [A confirmar]: o ecrã diz que quem anda com uma carta revogada se considera **sem título de condução** (art.º 2.º n.º 3 do DL 138/2012). Não confirmei este diploma.
+- **Carta revogada** [Lei: RHLC, art.º 2.º n.º 3, **confirmado** em 12-12-2026]: quem traz uma carta revogada considera-se **não portador de título de condução, para efeitos do art.º 85.º**. É falta de documento (€60 a €300), **não** é condução sem carta. **Correção ao ecrã:** o ecrã dizia «sem título de condução», o que podia levar a tratar o caso como crime.
 - **Depois se descobre que o seguro ou a inspeção não existem** [Orientação]: levanta-se um novo auto pela inexistência (art.º 150.º ou DL 144/2012) e comunica-se ao primeiro processo. A ANSR arquiva o auto por falta do documento.
 - **Seguro** [Orientação, Circular 2/DO/2022]: confirma-se **no portal da ASF**. A SEGURNET é só indicativa e **não serve** para autuar nem apreender.
 - **Fotocópias autenticadas** [Orientação, ecrã «Fotocópias de documentos» e «Documentos que o condutor deve ser portador»]:
   - **Veículo comum — não podem ser fotocópia:** título de condução, documento de identificação, certificado de matrícula e ficha de inspeção.
-  - **Veículo comum — podem ser fotocópia autenticada:** livrete e título de registo de propriedade (Acórdão do STJ 4/96, de 20-04). Certificado de seguro: pode ser cópia, mas uma cópia em folha branca não permite confirmar a originalidade.
+  - **Veículo comum — podem ser fotocópia autenticada:** livrete e título de registo de propriedade (Acórdão do STJ 4/96, de 20-04).
+  - **Acórdão do STJ 4/96, confirmado** no Diário da República (12-12-2026). A jurisprudência fixada diz: «O livrete [...] poderá ser substituído pela respectiva fotocópia autenticada, sem prejuízo da obrigatoriedade da sua exibição, se assim for exigido pela autoridade competente, no prazo de oito dias». Atenção a três pontos:
+    - o acórdão fala do **livrete** e do Código da Estrada de **1954**; não fala do título de registo;
+    - a autoridade pode exigir que o **original** seja mostrado em **8 dias**;
+    - aplicá-lo ao DUA e ao Código atual é **orientação** do ecrã, não decisão do tribunal. Certificado de seguro: pode ser cópia, mas uma cópia em folha branca não permite confirmar a originalidade.
   - **Aluguer sem condutor:** o DIV pode ser cópia autenticada pela ARAC, com holograma da INCM; a ficha de inspeção também pode ser cópia.
   - **A confirmar:** o ecrã marca a ficha de inspeção com asterisco («pode ser cópia»), mas na lista do veículo comum a ficha não pode ser fotocópia. Os dois ecrãs não batem certo; ver ponto 10.
   - Antes, o guia dizia que o DUA não podia ser fotocópia. Isso estava errado para o livrete e o título de registo.
@@ -232,7 +236,17 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 
 ## 9-D. Avisos de apresentação noutros setores (ecrãs da aplicação, 11-12-2026) [Orientação, a confirmar]
 
-Estes avisos vêm da aplicação de fiscalização, não do Código da Estrada. Os artigos citados ainda não foram confirmados no Diário da República.
+Estes avisos vêm da aplicação de fiscalização, não do Código da Estrada.
+
+**Confirmado no Diário da República (12-12-2026):**
+- **Táxi** (DL 101/2023):
+  - art.º 36.º: notificação para apresentar a licença em **8 dias**; se apresentar, coima de **€100 a €250** (o ecrã diz €100, que é o mínimo);
+  - se não apresentar: art.º 35.º n.º 1 h), coima de **€250 a €3740** (pessoa singular) ou **€5000 a €15 000** (pessoa coletiva);
+  - a coima da licença do táxi é aplicada pela autoridade de transportes (art.º 37.º n.º 1 b).
+- **CMT** (Lei 6/2013, texto original; não encontrei alterações nem revogação):
+  - art.º 21.º n.º 1: conduzir táxi em serviço sem CMT válido, **€625 a €1875**;
+  - art.º 22.º: CMT não afixado no lugar exigido: mesma coima, salvo se o apresentar no ato ou em **8 dias úteis**; nesse caso, **€50 a €150**. O ecrã diz €625 e €50, que são os mínimos.
+- Mercadorias (DL 257/2007) e competição (DL 180/2014): **ainda por confirmar**.
 
 | Documento em falta | Prazo para apresentar | Se apresentar a tempo | Se não apresentar |
 |---|---|---|---|
@@ -255,11 +269,17 @@ O ecrã (aplicação de fiscalização, versão atual) diz:
 - guia de substituição válida **até ao primeiro dia útil** depois da infração (art.º 29.º n.º 4);
 - se disser que tem o CQM: aviso de 5 dias; se apresentar, o auto de €500 é anulado e faz-se outro de **€50**.
 
-O texto original do DL 126/2009 (versão de 2009, obtido no Diário da República) diz:
+**✅ Resolvido (12-12-2026).** O texto consolidado atual (alterado pelo DL 102-C/2020, em vigor desde 09-01-2021) **dá razão ao ecrã**:
+- art.º 27.º n.º 1 a): coima de **€500 a €1500**; se apresentar o documento em **5 dias**, **€50 a €150**. O ecrã fala no mínimo (€500 e €50);
+- art.º 29.º: pagamento ou depósito no ato; se não puder pagar no ato, apreendem-se os documentos do veículo com guia **até ao primeiro dia útil** seguinte; sem pagamento nem depósito, apreende-se o **veículo** até ao pagamento, ao depósito ou à decisão final;
+- art.º 27.º n.º 3: a negligência é punível, com os limites reduzidos a metade;
+- o processo é do **IMT** (art.º 31.º).
+
+O texto antigo, de 2009, que já **não está em vigor**, dizia:
 - art.º 27.º n.º 1: coima de **€1000 a €3000**, ou **€50 a €150** se o motorista apresentar o documento em 2 dias;
 - art.º 29.º n.º 4: guias de substituição com validade **até 90 dias**, renováveis.
 
-**Os dois não batem certo.** O texto de 2009 foi alterado, mas não consegui o texto consolidado atual. Fica por confirmar. Não se usa nada disto na calculadora até o dono confirmar.
+Nada disto entra na calculadora sem a confirmação do dono.
 
 ## 9-E. Códigos de documento do ANCO (ecrã do manual de preenchimento) [Orientação]
 
@@ -317,7 +337,9 @@ Fonte: instruções do IMTT, cópia no site dos Açores. Códigos de identifica�
   - atrás do pilar B: no M1 não pode ser opaca; no N1 pode ser totalmente opaca (na caixa de carga a marca de homologação é facultativa).
 - **Homologada, com inspeção, mas sem averbamento no DIV:** infração ao art.º 118.º n.º 10; apreensão do DIV (art.º 161.º n.º 1 b)); guia só para o percurso até ao destino (n.º 4).
 - **Homologada sem inspeção, ou não homologada:** infração ao art.º 114.º n.º 3 e 5; apreensão do **veículo** (art.º 162.º n.º 1 j)) e do DIV (art.º 161.º n.º 1 e)); guia para o percurso até ao destino.
-- **A confirmar:** os números 118.º n.º 10 e 114.º n.º 5 (o n.º 5 do art.º 114.º não aparece no excerto que li).
+- **Confirmado no Código da Estrada (12-12-2026):**
+  - art.º 118.º n.º 10: características que não conferem com o DIV, coima de **€120 a €600**;
+  - art.º 114.º n.º 5: proíbe circular com componentes não aprovados; pune o **n.º 6**, coima de **€250 a €1250**, e o **veículo é apreendido até ser aprovado em inspeção extraordinária**.
 
 ### Alteração das características do veículo [Orientação, ecrã]
 - **Expediente:** auto de contraordenação, auto de apreensão do veículo e relatório fotográfico.
@@ -325,7 +347,7 @@ Fonte: instruções do IMTT, cópia no site dos Açores. Códigos de identifica�
 - **Apreensão do veículo:**
   - o condutor fica fiel depositário; o auto é feito em duplicado e uma cópia fica com ele;
   - mesmo sem o DIV, o veículo é apreendido; o auto indica que o documento não foi apreendido porque o condutor não o trazia, e faz-se o auto por falta de documentos.
-- **Fotografias** (a cores, se possível): frente, traseira, laterais, n.º de quadro, n.º de motor, quilómetros, motor e todas as alterações visíveis. Se o condutor não autorizar, informa-se que as fotos são meio de prova (DL 433/82, art.º 48.º, RGCO) [a confirmar].
+- **Fotografias** (a cores, se possível): frente, traseira, laterais, n.º de quadro, n.º de motor, quilómetros, motor e todas as alterações visíveis. Se o condutor não autorizar, informa-se que as fotos são meio de prova (DL 433/82, art.º 48.º, RGCO). **Confirmado:** o art.º 48.º manda as autoridades policiais «tomar as medidas necessárias para impedir o desaparecimento de provas», com os mesmos direitos e deveres que têm em matéria criminal. O artigo não fala expressamente em fotografias; é a base legal geral.
 - **Depois da fiscalização:** o veículo fica com o fiel depositário, que deve pedir a inspeção extraordinária e levar consigo o documento que a marca.
 - **Exceção:** motociclos, ciclomotores, quadriciclos e tratores agrícolas não são apreendidos por isto, porque estão isentos de inspeção. **Nos Açores a inspeção é obrigatória.** Isto está de acordo com a Lei 25/2025, que acabou com a inspeção dos motociclos.
 
@@ -398,7 +420,8 @@ A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 
 - **Motociclos, triciclos e quadriciclos: deixaram de ter inspeção periódica** (Lei 25/2025, em vigor desde 13-03-2025, revogou os pontos 10 a 12 do anexo I).
   - Os ecrãs ainda os incluem na inspeção extraordinária. **A confirmar** se continuam sujeitos quando o DIV ou o veículo é apreendido. O art.º 3.º n.º 4 e n.º 5 não os exclui, mas o art.º 2.º só abrange os veículos do anexo I.
   - O art.º 14.º ainda tem a coima própria para motociclos.
-- **TVDE** (1 ano, depois anual, pela Lei 45/2018): **a confirmar**. O anexo I não tem linha própria para TVDE.
+- **TVDE — confirmado** (Lei 45/2018, art.º 12.º n.º 8, com a redação da **Lei 59/2026**, publicada em 25-08-2026 e em vigor desde 01-09-2026): **inspeção anual, a primeira 1 ano depois da primeira matrícula**.
+  - **Novidade da Lei 59/2026:** os carros TVDE passam a ter um **dístico inamovível** do IMT, com holograma e **código QR** para validar o registo (art.º 12.º n.os 10 e 13). O modelo depende de uma **portaria que ainda não vi**. Fica por confirmar se já está em uso.
 - **Veículos de competição** (anual, segundo o ecrã): **a confirmar**. Não aparecem no anexo I.
 
 ### Regiões Autónomas [Orientação, ecrã; a confirmar]
@@ -419,28 +442,26 @@ A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 
 - **A confirmar:** o texto atual e as coimas, antes de entrar na app.
 
 ## 10. Por confirmar
-- **Moedas e cheques:** confirmar o DL 246/2007, art.º 7.º n.º 2, no Diário da República.
-- **Películas:** confirmar o art.º 118.º n.º 10 e o art.º 114.º n.º 5.
-- **Fotografias como prova:** confirmar o DL 433/82, art.º 48.º.
+
+**Confirmado em 12-12-2026** e já corrigido nas secções: moedas (DL 246/2007), películas (CE 114.º e 118.º), fotografias (DL 433/82 art.º 48.º), CQM (texto atual dá razão ao ecrã), táxi (DL 101/2023 e Lei 6/2013), carta revogada (RHLC art.º 2.º n.º 3, **correção**), Acórdão do STJ 4/96, TVDE (Lei 59/2026), condução sem carta (DL 2/98) e carta caducada (CE 130.º).
+
+**Ainda por confirmar:**
 - **Acórdão da Relação de Guimarães** 70/16.0PTBRG (feridos e teste de álcool).
-- Entrada em vigor do acordo Portugal–Brasil (Decreto n.º 4/2026).
+- **Entrada em vigor do acordo Portugal–Brasil (Decreto n.º 4/2026).** Confirmado no texto do acordo: entra em vigor **30 dias depois da última notificação diplomática** (art.º 13.º do acordo). **Não encontrei o aviso** dessa notificação no Diário da República. As notícias não batem certo: umas dizem que está em vigor, outras que falta a ratificação do Brasil. Até haver aviso oficial, aplicam-se as regras gerais do art.º 125.º (secção 11).
 - Número da gravidade «muito grave» nos códigos (3?).
-- **CQM (DL 126/2009):** texto atual, coimas e prazos (ver 9-D). O texto de 2009 não bate com o ecrã.
-- **Táxi (DL 101/2023 e Lei 6/2013):** confirmar os artigos 21.º, 22.º e 36.º, e se a Lei 6/2013 ainda está em vigor.
-- **Carta revogada (DL 138/2012, art.º 2.º n.º 3):** confirmar.
+- **Veículos de competição:** periodicidade das inspeções (fora do anexo I).
+- **Mercadorias (DL 257/2007, art.º 32.º) e competição (DL 180/2014, art.º 18.º):** coimas do aviso de apresentação.
+- **Dístico TVDE com código QR:** portaria da Lei 59/2026.
 - **Fotocópias da ficha de inspeção:** os dois ecrãs não batem certo (ver ponto de fotocópias, secção 5).
-- **Fotocópias autenticadas (Acórdão do STJ 4/96):** confirmar no Diário da República.
 - **Prazo de 30 dias na guia do DIV contrafeito:** confirmar.
 - **SEF → AIMA** nos códigos de documento do ANCO.
 - Lista completa dos códigos das infrações (tabela da ANSR / SCoT). O dono só tem uma versão antiga e não encontrou outra gratuita. O portal da ANSR ainda não foi aberto com sucesso.
 - **«Dec-Lei 114/2012»** nos ecrãs: é gralha de DL 144/2012 (confirmado pelo conteúdo).
 - **Motociclos e inspeção extraordinária** depois da Lei 25/2025 (ver 9-G).
-- **TVDE e veículos de competição:** periodicidade (fora do anexo I).
-- **Açores e Madeira:** periodicidade pela legislação regional.
+- **Açores e Madeira:** periodicidade pela legislação regional. Nos Açores, a base é o DLR 18/2004/A, alterado pelo DLR 40/2006/A, que mexeu no anexo I. Não consegui abrir o texto: o site do jornal oficial dos Açores e os PDF do Diário da República estão bloqueados aqui.
 - **Veículos históricos:** definição e Deliberação 104/2026.
-- **Matrícula estrangeira, regra dos 185 dias:** base legal.
+- **Matrícula estrangeira, regra dos 185 dias:** base legal. Atenção: os 185 dias do CE art.º 125.º n.º 3 são para **cartas** estrangeiras, não para veículos.
 - **Matérias perigosas (DL 41-A/2010):** texto atual e coimas.
-- **Condução sem carta (DL 2/98, art.º 3.º) e carta caducada (art.º 130.º):** confirmar o texto atual.
 
 ---
 
@@ -463,8 +484,11 @@ Cada pergunta só existe porque a resposta muda o procedimento. As perguntas pr�
     - só AM ou A1: €700 a €3500;
     - outra categoria: €500 a €2500.
   - **Equivalências que a carta já dá** (RHLC art.º 3.º n.º 4). Exemplo: a carta B dá para A1 (125 cc e 11 kW) só se o condutor tiver **mais de 25 anos**, ou se também tiver **categoria AM ou licença de ciclomotor**. A carta B dá triciclos de mais de 15 kW a partir dos 21 anos.
-  - **Sem nenhuma carta:** é **crime** de condução sem habilitação legal (DL 2/98, art.º 3.º). **A confirmar** no Diário da República.
-  - **Carta caducada ou revogada:** **a confirmar** (art.º 130.º CE e DL 138/2012).
+  - **Sem nenhuma carta:** é **crime** de condução sem habilitação legal (DL 2/98, art.º 3.º, **confirmado**):
+    - prisão até **1 ano** ou multa até **120 dias**;
+    - se for **motociclo ou automóvel**: prisão até **2 anos** ou multa até **240 dias**.
+  - **Carta caducada** (art.º 130.º, **confirmado**): coima de **€120 a €600** (n.º 7). Para voltar a conduzir pode ter de fazer exame especial (n.os 2 e 4). Se obtiver nova carta, fica em regime probatório (n.º 5).
+  - **Carta revogada:** falta de documento, art.º 85.º (ver secção 5).
 - **Carta estrangeira** (art.º 125.º) [Lei]:
   - **UE ou Espaço Económico Europeu:** vale.
   - **OCDE ou CPLP:** vale se o país tiver convenção ou acordo com Portugal, se a carta tiver **menos de 15 anos** desde a emissão ou a renovação, e se o titular tiver **menos de 60 anos**.
