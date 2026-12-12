@@ -36,6 +36,7 @@
   const ORI = ' <span class="tr-tag ori">Orientação</span>';
   const DONO = ' <span class="tr-tag ori">Indicação do dono</span>';
   const CONF = ' <span class="tr-tag conf">a confirmar</span>';
+  const CRIME_NOTA = 'Procedimento do crime: auto de detenção (ver «O que preencher») e procedimentos oficiais em vigor.';
 
   // ---------- estilo (só deste separador) ----------
   const CSS = `
@@ -90,12 +91,19 @@
   const INFRACOES = [
     { v: 'velocidade', ic: '🏎️', t: 'Velocidade' },
     { v: 'alcool', ic: '🍺', t: 'Álcool' },
+    { v: 'estupefacientes', ic: '💊', t: 'Estupefacientes (drogas)' },
     { v: 'telemovel', ic: '📱', t: 'Telemóvel ou auscultadores' },
+    { v: 'detetor', ic: '📡', t: 'Detetor de radar' },
     { v: 'cinto', ic: '🪢', t: 'Cinto e crianças' },
+    { v: 'capacete', ic: '⛑️', t: 'Capacete' },
+    { v: 'cintos_inst', ic: '🔩', t: 'Veículo sem os cintos instalados' },
     { v: 'seguro', ic: '🛡️', t: 'Seguro' },
     { v: 'inspecao', ic: '🔧', t: 'Inspeção' },
-    { v: 'documentos', ic: '🪪', t: 'Documentos em falta' }
+    { v: 'documentos', ic: '🪪', t: 'Documentos em falta' },
+    { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' }
   ];
+  // Situações da habilitação em que não há carta válida para apreender (a carta não se pede na lista de documentos)
+  const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
   const VEICULOS = [
     { v: 'ligeiro_pass', t: 'Automóvel ligeiro de passageiros' },
@@ -138,7 +146,7 @@
     return ORDEM_DOCS.filter(d =>
       !(d === 'seguro' && tem(r, 'seguro')) &&                       // o seguro trata-se na infração «Seguro»
       !(d === 'ficha' && (tem(r, 'inspecao') || semInspecao(r.veic))) && // a ficha trata-se na «Inspeção»; ou o veículo não tem inspeção periódica
-      !(d === 'carta' && (r.hab === 'sem' || r.hab === 'revogada')));    // sem carta / carta revogada já tratadas na habilitação
+      !(d === 'carta' && (HAB_SEM_CARTA.includes(r.hab) || ['revogada', 'falsa', 'ilegivel'].includes(r.hab))));    // já tratadas na habilitação
   }
   // Carta estrangeira: reside em Portugal? true / false / null (falta perguntar). Carta portuguesa: true.
   function residente(r) {
@@ -176,15 +184,30 @@
     add({ id: 'hab', grupo: GV, p: 'O condutor está habilitado para conduzir este veículo?', ops: [
       { v: 'valida', t: 'Sim, tem carta portuguesa válida para esta categoria', d: 'Mesmo que não a traga consigo.' },
       { v: 'estrangeira', t: 'Tem carta estrangeira' },
-      { v: 'outra_cat', t: 'Tem carta, mas de outra categoria' },
+      { v: 'outra_cat', t: 'Tem carta, mas de outra categoria', d: 'Inclui a carta B num motociclo sem as condições da equivalência.' },
+      { v: 'aprendizagem', t: 'Tem só licença de aprendizagem' },
       { v: 'caducada', t: 'Tem carta caducada', d: 'A carta é apreendida (apreensão preventiva, art.º 159.º n.º 1 b).' },
+      { v: 'cassada', t: 'A carta foi cassada (perdeu todos os pontos)', d: 'Art.º 148.º.' },
+      { v: 'inibido', t: 'Tem carta, mas está inibido ou proibido de conduzir', d: 'A cumprir uma inibição (decisão da ANSR) ou uma proibição de conduzir (sentença do tribunal).' },
+      { v: 'falsa', t: 'A carta parece falsa ou alterada', d: 'Suspeita de contrafação ou viciação (art.º 159.º n.º 1 a).' },
+      { v: 'ilegivel', t: 'A carta está tão estragada que não se consegue ler', d: 'Art.º 159.º n.º 1 c).' },
       { v: 'revogada', t: 'Traz uma carta revogada', d: 'Ex.: uma carta antiga que foi substituída por outra.' },
       { v: 'sem', t: 'Não tem nenhuma carta' }
     ], ajuda: 'Confirme as equivalências da carta (RHLC, art.º 3.º n.º 4). Ex.: a carta B só dá para motociclo até 125 cm³ e 11 kW (A1) se o condutor tiver mais de 25 anos, ou se também tiver categoria AM ou licença de ciclomotor.' });
     if (R.hab === 'outra_cat') add({ id: 'habcat', grupo: GV, p: 'Que carta tem?', ops: [
       { v: 'T', t: 'Só categoria T (veículos agrícolas)' },
       { v: 'AM_A1', t: 'Só categoria AM ou A1' },
+      { v: 'B_moto', t: 'Categoria B, num motociclo, sem as condições da equivalência', d: 'A carta B só dá para motociclo até 125 cm³ e 11 kW se tiver mais de 25 anos, ou se também tiver categoria AM ou licença de ciclomotor (RHLC, art.º 3.º n.º 4).' },
       { v: 'outra', t: 'Outra categoria' }] });
+    if (R.hab === 'inibido') add({ id: 'habinib', grupo: GV, p: 'Quem decidiu que não pode conduzir?', ops: [
+      { v: 'admin', t: 'Decisão administrativa definitiva (ANSR): inibição de conduzir' },
+      { v: 'judicial', t: 'Sentença do tribunal transitada em julgado: proibição ou inibição de conduzir' }],
+      ajuda: 'Confirme no registo de condutores. Se ainda não cumpriu a inibição e não está a cumpri-la, escolha antes «Sim, tem carta portuguesa válida» e marque, mais à frente, «Inibição de conduzir por cumprir».' });
+    if (R.hab === 'aprendizagem') add({ id: 'habapr', grupo: GV, p: 'Com a licença de aprendizagem, estava:', ops: [
+      { v: 'ensino', t: 'Em aula ou em exame de condução', d: 'Com o instrutor ou o examinador.' },
+      { v: 'aprovado', t: 'Já passou na prova prática, há 90 dias ou menos', d: 'A licença substitui a carta até 90 dias depois da aprovação (RHLC, art.º 9.º n.º 4).' },
+      { v: 'sozinho', t: 'Sozinho, fora de aula ou exame (ainda não passou na prova prática)' },
+      { v: 'mais90', t: 'Passou na prova prática há mais de 90 dias' }] });
     if (R.hab === 'estrangeira') {
       add({ id: 'habest', grupo: GV, p: 'Onde foi emitida a carta estrangeira?', ops: [
         { v: 'ue', t: 'União Europeia ou Espaço Económico Europeu' },
@@ -193,6 +216,11 @@
       if (R.habest === 'ocde') add({ id: 'habocde', grupo: GV, p: 'A carta cumpre as três condições do art.º 125.º n.º 1 c)?', ops: [
         { v: 'sim', t: 'Sim, cumpre as três' }, { v: 'nao', t: 'Não cumpre alguma' }],
         ajuda: '1) O país assinou a Convenção de Genebra ou de Viena, ou tem acordo com Portugal; 2) não passaram mais de 15 anos desde a emissão ou a última renovação; 3) o titular tem menos de 60 anos.<br>Brasil: o acordo do Decreto n.º 4/2026 ainda não tem aviso de entrada em vigor (a confirmar). Usam-se as regras gerais.' });
+      add({ id: 'habest5', grupo: GV, p: 'A carta estrangeira está nalguma destas situações?', ops: [
+        { v: 'ok', t: 'Nenhuma: é válida e tem a idade mínima' },
+        { v: 'idade', t: 'Não tem a idade mínima que a lei portuguesa exige para esta categoria' },
+        { v: 'invalida', t: 'Está caducada, apreendida, suspensa ou cassada (em Portugal ou no país que a emitiu)' }],
+        ajuda: 'Art.º 125.º n.º 5.' });
       if (R.habest === 'outro' || R.habocde === 'nao') add({ id: 'habres', grupo: GV, p: 'O condutor reside em Portugal?', ops: [
         { v: 'nr_ate185', t: 'Não reside, e entrou em Portugal há 185 dias ou menos' },
         { v: 'nr_mais185', t: 'Não reside, e entrou em Portugal há mais de 185 dias' },
@@ -263,6 +291,44 @@
         { v: 'auscultadores', t: 'Com auscultadores' },
         { v: 'auricular', t: 'Com um só auricular, ou em alta voz, sem manusear de forma continuada' },
         { v: 'ensino', t: 'Aparelho usado no ensino da condução ou no exame' }] });
+    }
+
+    // --- Detetor de radar ---
+    if (tem(R, 'detetor')) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
+      { v: 'sim', t: 'Sim, retira-se e apreende-se no local' },
+      { v: 'nao', t: 'Não é possível retirá-lo no local' }],
+      ajuda: 'Aparelhos, dispositivos ou produtos que revelem a presença ou perturbem os instrumentos de deteção ou registo das infrações (art.º 84.º n.º 3). O GPS não é proibido (OP 7284/09).' });
+
+    // --- Estupefacientes ---
+    if (tem(R, 'estupefacientes')) {
+      const g = NOME_INF.estupefacientes;
+      add({ id: 'erast', grupo: g, p: 'O exame de rastreio (saliva):', ops: [
+        { v: 'positivo', t: 'Deu positivo' },
+        { v: 'negativo', t: 'Deu negativo' },
+        { v: 'recusou', t: 'Recusou fazer os exames' }],
+        ajuda: 'Faz-se quando há indícios de que conduz sob influência de substâncias psicotrópicas, ou em acidente com mortos ou feridos graves (art.º 157.º n.º 1 e n.º 2).' });
+      if (R.erast === 'positivo') add({ id: 'econf', grupo: g, p: 'Já há resultado do exame de confirmação (sangue ou exame médico)?', ops: [
+        { v: 'aguarda', t: 'Ainda não: aguarda o resultado' },
+        { v: 'positivo', t: 'Sim: considerado sob influência de substâncias psicotrópicas' },
+        { v: 'sem_seguranca', t: 'Sim: sob influência, e sem condições de conduzir com segurança', d: 'O relatório diz que as substâncias perturbam a aptidão para conduzir.' },
+        { v: 'negativo', t: 'Sim: deu negativo' }],
+        ajuda: 'Se ainda não há resultado, a calculadora mostra só o que fazer agora. Quando o resultado chegar, faça de novo o cálculo.' });
+    }
+
+    // --- Capacete ---
+    if (tem(R, 'capacete')) {
+      const g = NOME_INF.capacete;
+      if (['motociclo', 'ciclomotor', 'triquadri'].includes(R.veic)) {
+        add({ id: 'kexc', grupo: g, p: 'O veículo tem caixa rígida, ou estrutura de proteção rígida e cintos de segurança?', ops: [
+          { v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim' }], ajuda: 'Nesses veículos não é obrigatório o capacete (art.º 82.º n.º 4).' });
+        if (R.kexc === 'nao') {
+          add({ id: 'kquem', grupo: g, multi: true, p: 'Quem não usava capacete (ou o usava mal ajustado ou desapertado)? Marque todos.', ops: [
+            { v: 'condutor', t: 'O condutor' },
+            { v: 'adulto', t: 'O passageiro adulto' },
+            { v: 'menor', t: 'O passageiro menor ou inimputável' }],
+            ajuda: 'Capacete de modelo oficialmente aprovado, devidamente ajustado e apertado (art.º 82.º n.º 3).' });
+        }
+      }
     }
 
     // --- Cinto e crianças ---
@@ -405,7 +471,37 @@
       add({ tipo: 'crime', tit: 'Condução sem habilitação legal (crime)', curto: 'condução sem habilitação legal',
         violado: 'Art.º 121.º n.º 1 do Código da Estrada', punido: `DL 2/98, art.º 3.º n.º ${motoAuto ? 2 : 1}`,
         penaTxt: motoAuto ? 'Prisão até 2 anos ou multa até 240 dias (motociclo ou automóvel)' : 'Prisão até 1 ano ou multa até 120 dias',
-        notas: ['Também responde quem lhe facultou o veículo (art.º 135.º n.º 7 e).', 'Procedimento de crime: ainda não está na calculadora. Seguir os procedimentos oficiais em vigor.'] });
+        notas: ['Também responde quem lhe facultou o veículo (art.º 135.º n.º 7 e).', CRIME_NOTA] });
+    } else if (r.hab === 'inibido') {
+      const jud = r.habinib === 'judicial';
+      if (r.habinib) add({ tipo: 'crime', tit: jud ? 'Condução durante a proibição de conduzir aplicada por sentença (crime)' : 'Condução durante a inibição de conduzir (crime de desobediência qualificada)',
+        curto: jud ? 'violação de proibição de conduzir' : 'condução durante a inibição de conduzir (desobediência qualificada)',
+        violado: `Art.º 138.º n.º ${jud ? 2 : 3} do Código da Estrada`, punido: jud ? 'Código Penal, art.º 353.º' : 'Código Penal, art.º 348.º n.º 2',
+        penaTxt: jud ? 'Crime de violação de imposições, proibições ou interdições: prisão até 2 anos ou multa até 240 dias' : 'Crime de desobediência qualificada: prisão até 2 anos ou multa até 240 dias',
+        notas: ['Confirmar a decisão e as datas da inibição ou da proibição no registo de condutores.', 'Também responde quem lhe facultou o veículo, sabendo que não podia conduzir (art.º 135.º n.º 7 e).' + CONF, CRIME_NOTA] });
+    } else if (r.hab === 'cassada') {
+      add({ tipo: 'co', tit: 'Condução com a carta cassada (título caducado)', curto: 'condução com carta cassada', violado: 'Art.º 130.º n.º 1 d)', punido: 'Art.º 130.º n.º 7',
+        min: 120, max: 600, grav: 'leve', resp: 'condutor',
+        notas: ['A carta cassada caduca (art.º 130.º n.º 1 d) e o titular fica não habilitado a conduzir (n.º 5); quem conduz com título caducado é punido pelo n.º 7.' + CONF,
+          'A confirmar: há quem trate este caso como condução sem habilitação legal (crime, DL 2/98, art.º 3.º), por ser «não habilitado» (art.º 130.º n.º 5). E se se apreende a carta cassada que traga consigo.' + CONF] });
+    } else if (r.hab === 'aprendizagem') {
+      if (r.habapr === 'ensino' || r.habapr === 'aprovado') add({ tipo: 'nada', tit: r.habapr === 'ensino' ? 'Licença de aprendizagem: sem infração (em aula ou exame)' : 'Licença de aprendizagem: sem infração (substitui a carta até 90 dias depois da aprovação)',
+        notas: [r.habapr === 'ensino' ? 'A licença autoriza a conduzir na via pública em contexto de ensino e exame (art.º 121.º n.º 2; RHLC, art.º 9.º n.º 1).' : 'RHLC, art.º 9.º n.º 4.'] });
+      else if (r.habapr) {
+        const motoAuto = automovelOuMoto(r.veic);
+        add({ tipo: 'crime', tit: 'Condução só com licença de aprendizagem, fora das condições (crime de condução sem habilitação legal)', curto: 'condução sem habilitação legal (só com licença de aprendizagem)',
+          violado: 'Art.º 121.º n.º 1 do Código da Estrada', punido: `DL 2/98, art.º 3.º n.º ${motoAuto ? 2 : 1}`,
+          penaTxt: motoAuto ? 'Prisão até 2 anos ou multa até 240 dias (motociclo ou automóvel)' : 'Prisão até 1 ano ou multa até 120 dias',
+          notas: [(r.habapr === 'sozinho' ? 'A licença de aprendizagem só autoriza a conduzir em contexto de ensino e exame (RHLC, art.º 9.º n.º 1).' : 'Passados 90 dias da aprovação, a licença já não substitui a carta (RHLC, art.º 9.º n.º 4).') + ' Tratar como condução sem habilitação legal: a confirmar.' + CONF,
+            'Se estava em aula, o instrutor responde pelas infrações do instruendo (art.º 135.º n.º 5).', CRIME_NOTA] });
+      }
+    } else if (r.hab === 'falsa' || r.hab === 'ilegivel') {
+      const f = r.hab === 'falsa';
+      add({ tipo: 'aviso', tit: f ? 'Carta com suspeita de ser falsa ou alterada' : 'Carta ilegível (mau estado de conservação)',
+        passos: [f ? 'Confirmar no registo de condutores se o condutor está habilitado e para que categorias.' : 'Confirmar no registo de condutores os dados que não se conseguem ler.'],
+        notas: [f ? 'Apreensão preventiva da carta (art.º 159.º n.º 1 a). A falsificação de documento pode ser crime (Código Penal, art.º 256.º): seguir os procedimentos oficiais em vigor.' + CONF
+          : 'Apreensão preventiva da carta (art.º 159.º n.º 1 c).',
+          'Se não estiver habilitado, é condução sem habilitação legal: faça o cálculo com «Não tem nenhuma carta».'] });
     } else if (r.hab === 'outra_cat') {
       const [mi, ma, al] = r.habcat === 'T' ? [120, 600, 'a)'] : r.habcat === 'AM_A1' ? [700, 3500, 'b)'] : [500, 2500, 'c)'];
       add({ tipo: 'co', tit: 'Condução de veículo para o qual a carta não habilita', curto: 'carta de outra categoria', violado: 'Art.º 123.º n.º 1', punido: `Art.º 123.º n.º 3 ${al}`,
@@ -415,14 +511,30 @@
         min: 120, max: 600, grav: 'leve', resp: 'condutor', notas: ['Para voltar a conduzir pode ter de fazer exame especial (art.º 130.º n.º 2 e n.º 4).'] });
     } else if (r.hab === 'revogada') {
       A.docsFalta.push({ doc: 'carta', nota: 'Carta revogada: considera-se que não traz título de condução (RHLC, art.º 2.º n.º 3). É falta de documento, não é condução sem carta.' });
+    } else if (r.hab === 'estrangeira' && r.habest5 === 'invalida') {
+      const motoAuto = automovelOuMoto(r.veic);
+      add({ tipo: 'crime', tit: 'Carta estrangeira caducada, apreendida, suspensa ou cassada (crime de condução sem habilitação legal)', curto: 'condução sem habilitação legal (carta estrangeira sem validade)',
+        violado: 'Art.º 125.º n.º 5 e art.º 121.º n.º 1 do Código da Estrada', punido: `DL 2/98, art.º 3.º n.º ${motoAuto ? 2 : 1}`,
+        penaTxt: motoAuto ? 'Prisão até 2 anos ou multa até 240 dias (motociclo ou automóvel)' : 'Prisão até 1 ano ou multa até 120 dias',
+        notas: ['O título estrangeiro só permite conduzir se estiver válido e não apreendido, suspenso, caducado ou cassado (art.º 125.º n.º 5). A coima do n.º 8 é só para quem é «titular de licença válida»; por isso, aqui, condução sem habilitação legal: a confirmar.' + CONF, CRIME_NOTA] });
+    } else if (r.hab === 'estrangeira' && r.habest5 === 'idade') {
+      add({ tipo: 'co', tit: 'Carta estrangeira sem a idade mínima exigida em Portugal', curto: 'carta estrangeira sem a idade mínima', violado: 'Art.º 125.º n.º 5', punido: 'Art.º 125.º n.º 8',
+        min: 300, max: 1500, grav: 'leve', resp: 'condutor', notas: ['Os títulos estrangeiros só permitem conduzir em Portugal com a idade mínima exigida pela lei portuguesa para essa categoria (art.º 125.º n.º 5).'] });
     } else if (r.hab === 'estrangeira' && (r.habres === 'nr_mais185' || r.habres === 'res_mais90')) {
       add({ tipo: 'co', tit: r.habres === 'nr_mais185' ? 'Carta estrangeira: passaram mais de 185 dias desde a entrada' : 'Carta estrangeira: residente que não trocou a carta em 90 dias',
         curto: 'carta estrangeira fora das condições', violado: `Art.º 125.º n.º ${r.habres === 'nr_mais185' ? 3 : 4}`, punido: 'Art.º 125.º n.º 8', min: 300, max: 1500, grav: 'leve', resp: 'condutor',
         notas: ['O n.º 8 aplica-se a quem é titular de licença válida. Confirme também a idade mínima e se a carta está válida, não apreendida, suspensa, caducada ou cassada (art.º 125.º n.º 5).'] });
     }
 
+    if (tem(r, 'habilitacao') && !A.itens.length && !A.docsFalta.length && r.hab && (r.hab === 'valida' || (r.hab === 'estrangeira' && r.habest5 === 'ok' && !['nr_mais185', 'res_mais90'].includes(r.habres))))
+      add({ tipo: 'nada', tit: 'Habilitação: sem infração', notas: ['O condutor está habilitado para conduzir este veículo (art.º 121.º n.º 1).'] });
+
     // --- infrações escolhidas ---
     if (tem(r, 'velocidade')) anVelocidade(r, add);
+    if (tem(r, 'estupefacientes')) anEstupefacientes(r, add, A);
+    if (tem(r, 'detetor')) anDetetor(r, add);
+    if (tem(r, 'capacete')) anCapacete(r, add);
+    if (tem(r, 'cintos_inst')) anCintosInst(r, add, A);
     if (tem(r, 'alcool')) anAlcool(r, add, A);
     if (tem(r, 'telemovel')) anTelemovel(r, add);
     if (tem(r, 'cinto')) anCinto(r, add);
@@ -541,6 +653,74 @@
       notas: [conta, quem] });
   }
 
+  // Estupefacientes / substâncias psicotrópicas (art.º 81.º, 152.º e 157.º; Código Penal, art.º 292.º n.º 2)
+  function anEstupefacientes(r, add, A) {
+    const IMP48 = 'Com o rastreio positivo, fica <b>impedido de conduzir durante 48 horas</b>, a não ser que antes faça novo exame de rastreio com resultado negativo (art.º 157.º n.º 3 b).';
+    if (r.erast === 'negativo') { add({ tipo: 'nada', tit: 'Estupefacientes: rastreio negativo, sem infração', notas: [] }); return; }
+    if (r.erast === 'recusou') {
+      add({ tipo: 'crime', tit: 'Recusa dos exames de substâncias psicotrópicas: crime de desobediência', curto: 'recusa dos exames de substâncias psicotrópicas (desobediência)',
+        violado: 'Art.º 152.º n.º 1 a) e art.º 157.º n.º 3 a) do Código da Estrada', punido: 'Art.º 152.º n.º 3 do Código da Estrada (Código Penal, art.º 348.º)',
+        penaTxt: 'Crime de desobediência. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 c)', notas: [CRIME_NOTA] });
+      return;
+    }
+    if (r.erast !== 'positivo') return;
+    A.psico = true;
+    const passos = ['Notificar o condutor de que deve fazer os exames de confirmação, sob pena de crime de desobediência, e de que fica impedido de conduzir durante 48 horas (art.º 157.º n.º 3 a) e b).',
+      'Levar o condutor, o mais depressa possível, ao estabelecimento oficial de saúde, para a colheita de sangue (exame de confirmação) ou, se não for possível, exame médico (art.º 157.º n.º 4 a 6).' + ORI];
+    if (r.econf === 'negativo') { add({ tipo: 'nada', tit: 'Estupefacientes: exame de confirmação negativo, sem infração', notas: ['Termina o procedimento.'] }); return; }
+    if (r.econf !== 'positivo' && r.econf !== 'sem_seguranca') {
+      add({ tipo: 'aviso', tit: 'Estupefacientes: rastreio positivo, aguarda o exame de confirmação', passos, info: [IMP48],
+        notas: ['A infração depende do resultado do exame de confirmação. Quando chegar, faça de novo o cálculo.'] });
+      return;
+    }
+    if (r.econf === 'sem_seguranca') {
+      add({ tipo: 'crime', tit: 'Condução sob influência de estupefacientes, sem condições de conduzir com segurança (crime)', curto: 'condução sob influência de estupefacientes ou substâncias psicotrópicas',
+        violado: 'Art.º 81.º n.º 1 do Código da Estrada', punido: 'Código Penal, art.º 292.º n.º 2',
+        penaTxt: 'Prisão até 1 ano ou multa até 120 dias. Pena acessória de proibição de conduzir de 3 meses a 3 anos (Código Penal, art.º 69.º n.º 1 a). Subtração de 6 pontos com a condenação (art.º 148.º n.º 2).',
+        passos, info: [IMP48], notas: ['É crime quando não está em condições de conduzir com segurança por estar sob influência das substâncias (Código Penal, art.º 292.º n.º 2). Os documentos do dono tratam todo o relatório positivo como crime: a confirmar.' + CONF, CRIME_NOTA] });
+      return;
+    }
+    add({ tipo: 'co', tit: 'Condução sob influência de substâncias psicotrópicas', curto: 'condução sob influência de substâncias psicotrópicas', violado: 'Art.º 81.º n.º 1 (com o n.º 5)',
+      punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º m)', resp: 'condutor', pontosMais: true, passos, info: [IMP48],
+      notas: ['Considerado sob influência em relatório médico ou pericial (art.º 81.º n.º 5).', 'Se o relatório disser que não estava em condições de conduzir com segurança, é crime (Código Penal, art.º 292.º n.º 2).',
+        'Os documentos do dono indicam o art.º 146.º j); no texto atual a alínea das substâncias psicotrópicas é a m) (a j) é a do álcool).' + CONF] });
+  }
+
+  // Detetor de radar (art.º 84.º n.º 3 e n.º 5)
+  function anDetetor(r, add) {
+    if (!r.drem) return;
+    const fazer = [{ t: 'Auto de apreensão do aparelho (detetor ou perturbador)', d: r.drem === 'sim' ? 'Retirar e apreender de imediato (art.º 84.º n.º 5). Perda do objeto a favor do Estado; destino dos objetos: OP 1427/2004.' + ORI : 'Quando for retirado (art.º 84.º n.º 5).' }];
+    if (r.drem === 'nao') fazer.unshift({ t: 'Auto de apreensão do documento do veículo (DIV), até à remoção e apreensão do aparelho', d: 'Art.º 84.º n.º 5; com o DIV apreendem-se os outros documentos do veículo (art.º 161.º n.º 2).' },
+      { t: 'Guia de substituição do DIV: para os percursos necessários a retirar o aparelho', d: 'Art.º 161.º n.º 5 (aplicável pelo art.º 84.º n.º 5).' });
+    add({ tipo: 'co', tit: 'Detetor ou perturbador de radar instalado ou em uso', curto: 'detetor de radar', violado: 'Art.º 84.º n.º 3', punido: 'Art.º 84.º n.º 5',
+      min: 500, max: 2500, grav: 'leve', resp: 'condutor', fazer,
+      info: ['O aparelho é apreendido e perdido a favor do Estado (art.º 84.º n.º 5).' + (r.drem === 'nao' ? ' O documento do veículo fica apreendido até o aparelho ser retirado; a guia serve só para os percursos necessários.' : '')],
+      notas: ['Responde o condutor (art.º 135.º n.º 3 a); se a instalação for do dono, a confirmar.' + CONF] });
+  }
+
+  // Capacete (art.º 82.º n.º 3, n.º 4 e n.º 7)
+  function anCapacete(r, add) {
+    if (!['motociclo', 'ciclomotor', 'triquadri'].includes(r.veic)) { add({ tipo: 'nada', tit: 'Capacete: não é obrigatório neste veículo', notas: ['O capacete é obrigatório em ciclomotores, motociclos, triciclos e quadriciclos (art.º 82.º n.º 3). Nas trotinetas e velocípedes com motor deixou de ser obrigatório (o antigo n.º 5 foi revogado).'] }); return; }
+    if (r.kexc === 'sim') { add({ tipo: 'nada', tit: 'Capacete: sem infração (exceção do art.º 82.º n.º 4)', notas: ['Veículo com caixa rígida, ou com estrutura de proteção rígida e cintos de segurança.'] }); return; }
+    const Q = Array.isArray(r.kquem) ? r.kquem : [];
+    const base = { tipo: 'co', violado: 'Art.º 82.º n.º 3', punido: 'Art.º 82.º n.º 7', min: 120, max: 600 };
+    if (Q.includes('condutor')) add(Object.assign({}, base, { tit: 'Condutor sem capacete (ou mal ajustado ou desapertado)', curto: 'condutor sem capacete', grav: 'leve', resp: 'condutor' }));
+    if (Q.includes('adulto')) add(Object.assign({}, base, { tit: 'Passageiro adulto sem capacete', curto: 'passageiro adulto sem capacete', grav: 'leve', resp: 'passageiro', nAutos: 1, cada: 'passageiro',
+      notas: ['O passageiro adulto responde pela sua infração (art.º 135.º n.º 1).'] }));
+    if (Q.includes('menor')) add(Object.assign({}, base, { tit: 'Passageiro menor ou inimputável sem capacete', curto: 'passageiro menor sem capacete', grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false,
+      notas: ['Responde o condutor (art.º 135.º n.º 7 d).'] }));
+  }
+
+  // Veículo sem os cintos com que foi aprovado (art.º 114.º n.º 5 e n.º 6)
+  function anCintosInst(r, add, A) {
+    A.veiculo.push({ motivo: 'veículo sem os cintos de segurança com que foi aprovado, até ser aprovado em inspeção extraordinária', art: '114.º n.º 6 e art.º 162.º n.º 1 j)', fiel: true });
+    add({ tipo: 'co', tit: 'Veículo sem os cintos de segurança instalados (ou que não funcionam)', curto: 'veículo sem cintos instalados', violado: 'Art.º 114.º n.º 5', punido: 'Art.º 114.º n.º 6',
+      min: 250, max: 1250, grav: 'leve', resp: 'titular',
+      info: ['O veículo fica apreendido até ser aprovado numa inspeção extraordinária (art.º 114.º n.º 6 e art.º 116.º n.º 2).'],
+      notas: ['Um sistema que não funciona conta como falta (art.º 114.º n.º 2), salvo avaria ocasional e imprevisível devidamente justificada.',
+        'Também art.º 5.º do DL 170-A/2014 (documentos do dono). Responde o titular do documento do veículo, porque respeita às condições de admissão do veículo ao trânsito (art.º 135.º n.º 3 b): a confirmar.' + CONF] });
+  }
+
   function anTelemovel(r, add) {
     if (r.tmarcha === 'nao') { add({ tipo: 'nada', tit: 'Telemóvel: sem infração ao art.º 84.º n.º 1', notas: ['A proibição é «durante a marcha do veículo».'] }); return; }
     if (r.tmodo === 'auricular') { add({ tipo: 'nada', tit: 'Telemóvel: sem infração (exceção do art.º 84.º n.º 2 a)', notas: ['Aparelho com um só auricular ou microfone com alta voz, sem manuseamento continuado.'] }); return; }
@@ -552,17 +732,17 @@
 
   function anCinto(r, add) {
     const Q = Array.isArray(r.cquem) ? r.cquem : [];
-    if (Q.includes('condutor')) add({ tipo: 'co', tit: 'Condutor sem cinto de segurança', curto: 'condutor sem cinto', violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'leve', resp: 'condutor' });
+    if (Q.includes('condutor')) add({ tipo: 'co', tit: 'Condutor sem cinto de segurança', curto: 'condutor sem cinto', violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600, grav: 'leve', resp: 'condutor' });
     if (Q.includes('adulto')) {
       const n = Math.max(1, Math.round(r.cadn || 1));
       add({ tipo: 'co', tit: n > 1 ? `${n} passageiros adultos sem cinto de segurança` : 'Passageiro adulto sem cinto de segurança', curto: n > 1 ? 'passageiros adultos sem cinto' : 'passageiro adulto sem cinto',
-        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'leve', resp: 'passageiro', nAutos: n, cada: 'passageiro',
+        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600, grav: 'leve', resp: 'passageiro', nAutos: n, cada: 'passageiro',
         notas: ['Responde o próprio passageiro (art.º 135.º n.º 1): um auto por cada passageiro, em nome dele.'] });
     }
     if (Q.includes('menor')) {
       const n = Math.max(1, Math.round(r.cmenn || 1));
       add({ tipo: 'co', tit: n > 1 ? `${n} passageiros menores (ou inimputáveis) sem cinto de segurança` : 'Passageiro menor (ou inimputável) sem cinto de segurança', curto: n > 1 ? 'passageiros menores sem cinto' : 'passageiro menor sem cinto',
-        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 6', min: 120, max: 600, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false, nAutos: n, cada: 'passageiro menor',
+        violado: 'Art.º 82.º n.º 1', punido: 'Art.º 82.º n.º 7', min: 120, max: 600, grav: 'grave', gravTxt: 'Art.º 145.º n.º 1 p)', resp: 'condutor', pontosMais: false, nAutos: n, cada: 'passageiro menor',
         notas: ['Responde o condutor que permitiu (art.º 135.º n.º 7 d).'].concat(n > 1 ? ['Um auto por cada passageiro menor.' + DONO] : []) });
     }
     if (!Q.includes('crianca')) return;
@@ -670,7 +850,8 @@
     const cs = exigiveis(A, r);
     const dono = r.dono === 'sim';
     const N = { cartaMotivos: [], divMotivos: [], veiculo: A.veiculo.slice(), s173: null, s174: null, inib: false };
-    if (r.hab === 'caducada') N.cartaMotivos.push('159');   // apreensão preventiva do título caducado (art.º 159.º n.º 1 b)
+    if (r.hab === 'caducada') N.cartaMotivos.push('159');
+    if (r.hab === 'falsa' || r.hab === 'ilegivel') N.cartaMotivos.push('159g');   // apreensão preventiva com guia de condução (art.º 159.º n.º 2)   // apreensão preventiva do título caducado (art.º 159.º n.º 1 b)
     if (cs.length && r.paga === 'nao') {
       const doC = cs.some(x => x.resp === 'condutor'), doT = cs.some(x => x.resp === 'titular');
       if (doC) N.cartaMotivos.push('173');
@@ -691,7 +872,7 @@
       || (porPagar(N.divMotivos) && (presenca(r, 'dua') || r.apfis_div) === 'guia15');
     if (g15) N.veiculo.push({ motivo: 'já trazia uma guia de substituição de 15 dias, de coimas antigas por pagar', art: '174.º n.º 5 e art.º 162.º n.º 1 l)', fiel: false, dono: true });
     if (N.veiculo.length) N.divMotivos.push('161');   // com o veículo apreendido, apreende-se o DIV (art.º 161.º n.º 1 e)
-    N.semCarta = N.cartaMotivos.length > 0 && r.hab === 'sem';
+    N.semCarta = N.cartaMotivos.length > 0 && (HAB_SEM_CARTA.includes(r.hab) || (r.hab === 'estrangeira' && r.habest5 === 'invalida'));
     N.estrNR = N.cartaMotivos.length > 0 && residente(r) === false;   // carta estrangeira de quem não reside: não se apreende (indicação do dono)
     N.carta = N.cartaMotivos.length > 0 && !N.semCarta && !N.estrNR;
     N.div = N.divMotivos.length > 0;
@@ -705,7 +886,8 @@
       if (s === 'app_ok' || s === 'app_falhou') return 'app';
       if (s === 'nao_traz' || s === 'foto' || s === 'app_sem') return 'ausente';
     }
-    if (d === 'carta' && r.hab === 'revogada') return 'ausente';   // traz só a carta revogada: a válida não está presente
+    if (d === 'carta' && r.hab === 'revogada') return 'ausente';
+    if (d === 'carta' && (r.hab === 'falsa' || r.hab === 'ilegivel')) return 'fisico';   // a carta suspeita ou ilegível está ali   // traz só a carta revogada: a válida não está presente
     return null;
   }
 
@@ -714,17 +896,19 @@
   function apreenderDoc(o, P) {
     const { F, extra, AP, aviso, depois } = P;
     const { doc, nome, m, motivo, pres } = o;          // doc: 'carta' | 'div'
-    const guia = (m.includes('159') || m.includes('inib')) ? null : m.includes('174') ? '15d' : '6m';
+    const guia = (m.includes('159') || m.includes('inib')) ? null : m.includes('159g') ? 'cond' : m.includes('174') ? '15d' : '6m';
     const dDoc = doc === 'carta' ? 'da carta' : 'do DIV';
     const sobre174 = m.includes('173') && m.includes('174') ? ' A coima antiga sobrepõe-se: não se passa a guia de 6 meses.' + DONO : '';
-    const guiaF = (novo) => guia === '15d'
+    const guiaF = (novo) => guia === 'cond'
+      ? { t: 'Guia de condução (em vez da carta): válida pelo tempo julgado necessário', d: 'Art.º 159.º n.º 2, renovável quando houver motivo justificado. Os documentos do dono indicam 30 dias.' + CONF + (m.includes('173') || m.includes('174') ? ' Com a carta apreendida também por falta de depósito ou coimas antigas: que guia se passa, a confirmar.' + CONF : '') }
+      : guia === '15d'
       ? { t: `Guia de substituição ${dDoc}: 15 dias seguidos`, d: 'Art.º 174.º n.º 3. Não é renovável.' + (novo ? ' Apreende-se a guia de 6 meses que trazia e passa-se a de 15 dias.' + DONO : sobre174) }
       : novo ? { t: `Nova guia de substituição ${dDoc}: 6 meses, com referência a todos os autos`, d: 'Art.º 173.º n.º 6 (Instrução Técnica ANSR 2/2008 e OP 13520/2007).' + ORI }
         : { t: `Guia de substituição ${dDoc}: 6 meses`, d: 'A contar da data da infração; renovável até ao fim do processo; só válida em Portugal (art.º 173.º n.º 6).' + (doc === 'carta' ? ' Atenção ao prazo de validade da própria carta.' : '') + ORI };
     const semGuia = m.includes('159') ? 'Não se passa guia de substituição da carta: a carta caducada não habilita a conduzir (art.º 130.º n.º 5), e a guia do art.º 159.º n.º 2 é só para as alíneas a) e c).' + ORI
       : 'Não se passa guia de substituição da carta: fica apreendida para cumprir a inibição (art.º 174.º n.º 6).';
     if (pres === 'fisico') {
-      F.push({ t: `Auto de ${m.includes('159') ? 'apreensão preventiva' : 'apreensão'} ${nome}`, d: motivo + '.' });
+      F.push({ t: `Auto de ${m.includes('159') || m.includes('159g') ? 'apreensão preventiva' : 'apreensão'} ${nome}`, d: motivo + '.' });
       if (guia) F.push(guiaF(false)); else extra.push(semGuia);
       AP.push({ doc, guia, pres });
     } else if (pres === 'guia6') {
@@ -776,6 +960,8 @@
     if (crimes.length) F.push({ t: 'Auto de detenção (flagrante delito)', d: 'Constituir arguido e ler os direitos e deveres processuais (Código de Processo Penal, art.º 58.º e art.º 61.º). Fora do horário do tribunal: termo de identidade e residência (TIR), libertação e notificação para comparecer no dia designado.' + ORI + ' Seguir os procedimentos oficiais em vigor.' });
     if (A.notifAlcool) F.push({ t: 'Notificação do resultado do teste de álcool', d: 'Resultado, sanções, direito à contraprova e despesas (art.º 153.º n.º 2).' });
     if (A.colheita) F.push({ t: 'Pedido de colheita de sangue ou de exame médico', d: 'Anexo I e bolsa (kit de recolha), entregues no estabelecimento oficial de saúde (art.º 153.º n.º 8). Se for exame médico: Anexo III.' + ORI });
+    if (A.psico) F.push({ t: 'Notificação dos exames de substâncias psicotrópicas e do impedimento de conduzir por 48 horas', d: 'Art.º 157.º n.º 3 a) e b). Para o hospital: Anexo IV (confirmação) e bolsa (kit de recolha); se for exame médico, Anexo VII (Portaria 902-B/2007, n.º 15).' + ORI });
+    A.itens.forEach(x => (x.fazer || []).forEach(f => F.push(f)));
     if (A.impedimento) F.push({ t: 'Notificação do impedimento de conduzir por 12 horas', d: 'Sob pena de crime de desobediência qualificada (art.º 154.º n.º 1 a 3).' });
 
     // 2) Veículo
@@ -792,6 +978,7 @@
       const m = N.cartaMotivos;
       const porque = [];
       if (m.includes('159')) porque.push('a carta está caducada: apreensão preventiva (art.º 159.º n.º 1 b)');
+      if (m.includes('159g')) porque.push(r.hab === 'falsa' ? 'suspeita de contrafação ou viciação: apreensão preventiva (art.º 159.º n.º 1 a)' : 'a carta está ilegível: apreensão preventiva (art.º 159.º n.º 1 c)');
       if (m.includes('inib')) porque.push('para cumprir a inibição de conduzir (art.º 174.º n.º 6)');
       if (m.includes('174')) porque.push(`coimas antigas por pagar (art.º 174.º n.º 2 ${N.s174})`);
       if (m.includes('173')) porque.push(`não prestou o depósito (art.º 173.º n.º 4 ${N.s173})`);
@@ -800,7 +987,11 @@
     }
     if (N.estrNR) extra.push('Carta estrangeira de quem não reside em Portugal: leva só o auto, a carta não é apreendida.' + DONO);
     if (r.hab === 'revogada') extra.push('Carta revogada que traz: provavelmente é apreendida; a confirmar.' + CONF);
-    if (N.semCarta) extra.push('O condutor não tem carta (é crime): não há título de condução para apreender.');
+    if (N.semCarta) extra.push(r.hab === 'sem' ? 'O condutor não tem carta (é crime): não há título de condução para apreender.'
+      : r.hab === 'inibido' ? 'Está a cumprir a inibição ou a proibição: a carta já devia estar entregue; não há título de condução válido para apreender.' + CONF
+      : r.hab === 'cassada' ? 'Carta cassada: não há título de condução válido para apreender pela falta de depósito; se a traz, se se apreende, a confirmar.' + CONF
+      : r.hab === 'aprendizagem' ? 'Só tem licença de aprendizagem: não há carta para apreender; se se apreende a licença, a confirmar.' + CONF
+      : 'A carta estrangeira não é válida: não há título de condução válido para apreender.' + CONF);
 
     // 4) Documento do veículo (DIV)
     if (N.div) {
@@ -997,8 +1188,9 @@
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
     const varias = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1);
     // 1) Por cada infração
-    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'crime').map(x => {
+    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'crime' || (x.tipo === 'aviso' && (x.info || []).length)).map(x => {
       const L = [];
+      if (x.tipo === 'aviso') { (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
       if (x.tipo === 'crime') { L.push(`É crime: ${x.penaTxt}.`); (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
       const n = x.nAutos || 1;
       L.push(`Coima de <b>${eur(x.min)} a ${eur(x.max)}</b>${n > 1 ? ` por cada auto (${n} autos, um por cada ${x.cada || 'passageiro'})` : ''}. Mínimo: <b>${eur(x.min * n)}</b>${n > 1 ? ' ao todo' : ''}.`);
@@ -1053,6 +1245,7 @@
       I.push('<b>Coimas antigas:</b> tem 15 dias seguidos para as pagar. Se não pagar nesse prazo, o veículo é apreendido: a apreensão só se torna efetiva depois dos 15 dias (art.º 174.º n.º 3 e n.º 5).' + DONO);
     }
     if (N.inib) I.push('Tem uma inibição de conduzir por cumprir: a carta fica apreendida para a cumprir (art.º 174.º n.º 6).');
+    if (N.cartaMotivos.includes('159g') && AP.some(x => x.guia === 'cond')) I.push('A carta fica apreendida (apreensão preventiva). Recebe uma <b>guia de condução</b>, que a substitui pelo tempo indicado na guia e se pode renovar com motivo justificado (art.º 159.º n.º 2).');
     if (N.cartaMotivos.includes('159') && !N.semCarta) I.push('A carta está caducada: fica apreendida e não pode continuar a conduzir, porque não está habilitado (art.º 130.º n.º 5 e art.º 159.º n.º 1 b).' + ORI);
     if (N.veiculo.length) I.push('O veículo fica apreendido.' + (AP.some(x => x.guia === 'destino') ? ' A guia do documento do veículo só serve para o levar até ao local de destino (art.º 161.º n.º 4).' : '') + ' Se o dono não regularizar a situação em 90 dias, por negligência, perde o veículo a favor do Estado (art.º 162.º n.º 2). O dono paga as despesas da apreensão (n.º 8).');
     if (!I.length && !B.length) return '';

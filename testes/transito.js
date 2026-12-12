@@ -211,6 +211,53 @@ const CASOS = [
     x => /condução sob influência de álcool.*grave.*inibição de conduzir de 1 mês a 1 ano.*3 pontos.*contraprova.*12 horas/i.test(x.info) && /Falta de documentos.*leve.*arquivado/.test(x.info) && /Em geral.*48 horas/.test(x.info)],
   ['informar o infrator: passageiro adulto → em nome do passageiro, sem depósito', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['adulto'], cadn: 1 },
     x => /em nome do passageiro/.test(x.info) && !/48 horas/.test(x.info)],
+  // --- v350: habilitação, estupefacientes, detetor, capacete, cintos instalados ---
+  ['cinto: pune o art.º 82.º n.º 7 (texto atual)', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].punido === 'Art.º 82.º n.º 7'],
+  ['só «Carta», sem nenhuma carta → crime, sem pedir documentos em falta', { ...L, infs: ['habilitacao'], hab: 'sem', paga: 'nao', antigas: ['nenhuma'] },
+    x => x.it.length === 1 && x.it[0].tipo === 'crime' && !x.perg.includes('docs') && tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/)],
+  ['só «Carta», carta válida → sem infração', { ...L, infs: ['habilitacao'] },
+    x => x.it.length === 1 && x.it[0].tipo === 'nada' && !x.F.length],
+  ['inibido por decisão da ANSR → crime de desobediência qualificada (138.º n.º 3; CP 348.º n.º 2)', { ...L, infs: ['habilitacao'], hab: 'inibido', habinib: 'admin', paga: 'nao', antigas: ['nenhuma'] },
+    x => x.it[0].tipo === 'crime' && /138\.º n\.º 3/.test(x.it[0].violado) && /348\.º n\.º 2/.test(x.it[0].punido) && !x.perg.includes('apfis_carta')],
+  ['proibido por sentença → crime do art.º 353.º do Código Penal (138.º n.º 2)', { ...L, infs: ['habilitacao'], hab: 'inibido', habinib: 'judicial' },
+    x => x.it[0].tipo === 'crime' && /138\.º n\.º 2/.test(x.it[0].violado) && /353\.º/.test(x.it[0].punido)],
+  ['carta cassada → 130.º n.º 1 d) / n.º 7, €120, a confirmar', { ...L, infs: ['habilitacao'], hab: 'cassada', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && co(x)[0].punido === 'Art.º 130.º n.º 7' && /130\.º n\.º 1 d\)/.test(co(x)[0].violado)],
+  ['licença de aprendizagem em aula → sem infração; sozinho → crime', { ...L, infs: ['habilitacao'], hab: 'aprendizagem', habapr: 'ensino' },
+    x => x.it[0].tipo === 'nada'],
+  ['licença de aprendizagem, sozinho → crime de condução sem habilitação legal', { ...L, infs: ['habilitacao'], hab: 'aprendizagem', habapr: 'sozinho' },
+    x => x.it[0].tipo === 'crime' && /DL 2\/98/.test(x.it[0].punido)],
+  ['carta suspeita de ser falsa → apreensão preventiva (159.º n.º 1 a) e guia de condução (159.º n.º 2), sem perguntar onde está', { ...L, infs: ['habilitacao'], hab: 'falsa' },
+    x => tem(x.F, /^Auto de apreensão preventiva da carta.*159\.º n\.º 1 a\)/) && tem(x.F, /^Guia de condução.*159\.º n\.º 2/) && !x.perg.includes('apfis_carta') && /guia de condução/.test(x.info)],
+  ['carta ilegível → apreensão preventiva (159.º n.º 1 c) e guia de condução', { ...L, infs: ['habilitacao'], hab: 'ilegivel' },
+    x => tem(x.F, /^Auto de apreensão preventiva da carta.*159\.º n\.º 1 c\)/) && tem(x.F, /^Guia de condução/)],
+  ['carta estrangeira sem a idade mínima → 125.º n.º 5 / n.º 8, €300', { ...L, infs: ['habilitacao'], hab: 'estrangeira', habest: 'ue', habest5: 'idade', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 300 && co(x)[0].punido === 'Art.º 125.º n.º 8'],
+  ['carta estrangeira cassada ou suspensa → crime de condução sem habilitação legal (a confirmar)', { ...L, infs: ['habilitacao'], hab: 'estrangeira', habest: 'ue', habest5: 'invalida' },
+    x => x.it[0].tipo === 'crime' && /125\.º n\.º 5/.test(x.it[0].violado)],
+  ['carta B num motociclo sem as condições → 123.º n.º 3 c), €500, muito grave', { ...L, infs: ['habilitacao'], veic: 'motociclo', hab: 'outra_cat', habcat: 'B_moto', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 500 && co(x)[0].grav === 'mg' && /123\.º n\.º 3 c\)/.test(co(x)[0].punido)],
+  ['estupefacientes: rastreio positivo, aguarda confirmação → só notificação, 48 horas', { ...L, infs: ['estupefacientes'], erast: 'positivo', econf: 'aguarda' },
+    x => x.it[0].tipo === 'aviso' && !co(x).length && tem(x.F, /48 horas/) && /48 horas/.test(x.info)],
+  ['estupefacientes: confirmado → 81.º n.º 6 b), €500, muito grave 146.º m), −5 pontos', { ...L, infs: ['estupefacientes'], erast: 'positivo', econf: 'positivo', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 500 && co(x)[0].grav === 'mg' && /146\.º m\)/.test(co(x)[0].gravTxt) && /−5/.test(co(x)[0].pontos)],
+  ['estupefacientes: sem condições de conduzir com segurança → crime (CP 292.º n.º 2)', { ...L, infs: ['estupefacientes'], erast: 'positivo', econf: 'sem_seguranca' },
+    x => x.it[0].tipo === 'crime' && /292\.º n\.º 2/.test(x.it[0].punido) && tem(x.F, /^Auto de detenção/)],
+  ['estupefacientes: recusa → crime de desobediência; negativo → nada', { ...L, infs: ['estupefacientes'], erast: 'recusou' },
+    x => x.it[0].tipo === 'crime' && /152\.º n\.º 3/.test(x.it[0].punido)],
+  ['detetor de radar retirado no local → €500, auto de apreensão do aparelho', { ...L, infs: ['detetor'], drem: 'sim', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 500 && co(x)[0].punido === 'Art.º 84.º n.º 5' && tem(x.F, /^Auto de apreensão do aparelho/) && !tem(x.F, /DIV/)],
+  ['detetor que não se consegue retirar → apreensão do DIV e guia para os percursos (161.º n.º 5)', { ...L, infs: ['detetor'], drem: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => tem(x.F, /^Auto de apreensão do documento do veículo \(DIV\), até à remoção/) && tem(x.F, /^Guia de substituição do DIV: para os percursos.*161\.º n\.º 5/)],
+  ['capacete: condutor de motociclo → 82.º n.º 3 / n.º 7, €120, leve', { ...L, infs: ['capacete'], veic: 'motociclo', kexc: 'nao', kquem: ['condutor'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && co(x)[0].grav === 'leve' && co(x)[0].violado === 'Art.º 82.º n.º 3' && co(x)[0].punido === 'Art.º 82.º n.º 7'],
+  ['capacete: passageiro menor → grave (145.º n.º 1 p), responde o condutor', { ...L, infs: ['capacete'], veic: 'ciclomotor', kexc: 'nao', kquem: ['menor'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && co(x)[0].resp === 'condutor'],
+  ['capacete: automóvel ligeiro → não é obrigatório; caixa rígida → exceção', { ...L, infs: ['capacete'] },
+    x => x.it[0].tipo === 'nada' && !x.perg.includes('kquem')],
+  ['veículo sem cintos instalados → €250, responde o titular, veículo apreendido até inspeção extraordinária', { ...L, infs: ['cintos_inst'], paga: 'deposita', antigas: ['nenhuma'], apfis_div: 'fisico' },
+    x => co(x)[0].min === 250 && co(x)[0].resp === 'titular' && tem(x.F, /^Auto de apreensão do veículo.*114\.º n\.º 6/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
   ['crime (sem carta) → auto de notícia por crime + auto de detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por crime/) && tem(x.F, /^Auto de detenção/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)]
 ];
@@ -320,7 +367,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 7, 'ao voltar ao separador não aparecem as 7 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 12, 'ao voltar ao separador não aparecem as 12 infrações');
 
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();
