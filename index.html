@@ -31731,7 +31731,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 361;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 362;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -37050,14 +37050,32 @@
       try { await idbGravar(IDB_CE, d); } catch (e) { console.warn('Código da Estrada não guardado', e); }
       try { window.dispatchEvent(new Event('sip-codigo-estrada')); } catch (_) {}
     }
-    async function ceLerDoFirebase() {
-      const m = await comLimite(fbDb.doc('codigoEstrada/meta').get({ source: 'server' }), 20000);
+    // Um conjunto = meta + partes. pre '' é o texto em uso; pre 'ant_' é o PDF anterior (para voltar atrás).
+    async function ceLerConjunto(pre) {
+      const m = await comLimite(fbDb.doc('codigoEstrada/' + pre + 'meta').get({ source: 'server' }), 20000);
       if (!m.exists) return null;
       const meta = m.data(), n = Math.min(+meta.partes || 0, CE_MAX_PARTES);
-      const P = await Promise.all(Array.from({ length: n }, (_, i) => comLimite(fbDb.doc('codigoEstrada/p' + i).get({ source: 'server' }), 30000)));
-      const doc = JSON.parse(P.map(x => (x.exists ? x.data().t || '' : '')).join(''));
+      const P = await Promise.all(Array.from({ length: n }, (_, i) => comLimite(fbDb.doc('codigoEstrada/' + pre + 'p' + i).get({ source: 'server' }), 30000)));
+      return { meta, json: P.map(x => (x.exists ? x.data().t || '' : '')).join('') };
+    }
+    // Escreve (ou apaga, com c = null) um conjunto no lote
+    function ceEscreverConjunto(lote, pre, c) {
+      const n = c ? Math.ceil(c.json.length / CE_PARTE) : 0;
+      for (let i = 0; i < CE_MAX_PARTES; i++) {
+        const d = fbDb.doc('codigoEstrada/' + pre + 'p' + i);
+        if (i < n) lote.set(d, { t: c.json.slice(i * CE_PARTE, (i + 1) * CE_PARTE) }); else lote.delete(d);
+      }
+      if (c) lote.set(fbDb.doc('codigoEstrada/' + pre + 'meta'), Object.assign({}, c.meta, { partes: n }));
+      else lote.delete(fbDb.doc('codigoEstrada/' + pre + 'meta'));
+    }
+    function ceDoConjunto(c) {
+      const doc = JSON.parse(c.json);
       if (!doc || !Array.isArray(doc.b)) throw new Error('Texto do Código da Estrada incompleto');
-      return Object.assign(doc, { v: meta.v, quando: meta.quando || meta.v, ficheiro: meta.ficheiro || '', publicado: true });
+      return Object.assign(doc, { v: c.meta.v, quando: c.meta.quando || c.meta.v, ficheiro: c.meta.ficheiro || '', publicado: true });
+    }
+    async function ceLerDoFirebase() {
+      const c = await ceLerConjunto('');
+      return c ? ceDoConjunto(c) : null;
     }
     // Chamado ao confirmar a conta (com internet): vai buscar o texto se a versão mudou
     async function codigoEstradaSincronizar(v) {
@@ -37077,9 +37095,11 @@
     const ceQuando = t => t ? new Date(t).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '—';
     async function renderAdminCodigo() {
       adminCarregar();
-      let meta = null;
-      try { const m = await comLimite(fbDb.doc('codigoEstrada/meta').get({ source: 'server' }), 20000); meta = m.exists ? m.data() : null; }
-      catch (e) { adminErro(e); return; }
+      let meta = null, ant = null;
+      try {
+        const [m, a] = await Promise.all(['meta', 'ant_meta'].map(k => comLimite(fbDb.doc('codigoEstrada/' + k).get({ source: 'server' }), 20000)));
+        meta = m.exists ? m.data() : null; ant = a.exists ? a.data() : null;
+      } catch (e) { adminErro(e); return; }
       try { await ceCarregarScript('codigo_estrada.js', () => !!window.TR_CE); } catch (_) {}
       if (abaAdmin !== 'codigo') return;
       ceAdmin.meta = meta;
@@ -37100,10 +37120,20 @@
             <input type="file" id="ceFicheiro" accept=".pdf,application/pdf" style="display:none;" onchange="adminLerCodigoPdf(this)" /></label>
           <div id="cePrevia" style="margin-top:10px;"></div>
         </div>
+        ${ant ? `<div class="admin-item">
+          <div class="admin-nome">↩️ PDF anterior</div>
+          <div class="admin-sub" style="margin-bottom:8px;">${escaparHtml(ant.ultima || '—')} · ${ant.nArtigos || '—'} artigos · carregado em ${ceQuando(ant.quando)}${ant.ficheiro ? ' · ' + escaparHtml(ant.ficheiro) : ''}. Se o PDF novo tiver algum problema, pode voltar a este.</div>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="adminCodigoAnterior()">↩️ Voltar ao PDF anterior</button>
+        </div>` : ''}
         ${meta ? `<div class="admin-item">
           <div class="admin-nome">↩️ Repor o texto incluído na app</div>
-          <div class="admin-sub" style="margin-bottom:8px;">Apaga o texto carregado e os utilizadores voltam a ver o texto que vem com a app${inc && inc.ultima ? ' (última alteração: ' + escaparHtml(inc.ultima) + ')' : ''}.</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Os utilizadores voltam a ver o texto que vem com a app${inc && inc.ultima ? ' (última alteração: ' + escaparHtml(inc.ultima) + ')' : ''}. O texto carregado fica guardado como «PDF anterior».</div>
           <button type="button" class="btn btn-neutral btn-sm" onclick="adminReporCodigo()">↩️ Repor o texto incluído na app</button>
+        </div>` : ''}
+        ${meta || ant ? `<div class="admin-item">
+          <div class="admin-nome">🗑️ Apagar tudo</div>
+          <div class="admin-sub" style="margin-bottom:8px;">Apaga do Firebase o texto carregado e o PDF anterior (já não dá para voltar atrás). Os utilizadores ficam com o texto que vem com a app.</div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="adminApagarCodigo()">🗑️ Apagar tudo</button>
         </div>` : ''}`;
     }
     async function adminLerCodigoPdf(inp) {
@@ -37173,14 +37203,12 @@
     async function adminPublicarCodigo() {
       const doc = ceAdmin.novo; if (!doc) return;
       try {
-        const v = Date.now(), json = JSON.stringify(doc), n = Math.ceil(json.length / CE_PARTE);
+        const v = Date.now(), json = JSON.stringify(doc);
+        const atual = await ceLerConjunto('');   // o texto em uso passa a ser o «PDF anterior»
         const lote = fbDb.batch();
-        for (let i = 0; i < CE_MAX_PARTES; i++) {
-          if (i < n) lote.set(fbDb.doc('codigoEstrada/p' + i), { t: json.slice(i * CE_PARTE, (i + 1) * CE_PARTE) });
-          else lote.delete(fbDb.doc('codigoEstrada/p' + i));
-        }
-        const meta = { v, partes: n, ultima: doc.ultima || '', nArtigos: doc.nArtigos || 0, ficheiro: ceAdmin.ficheiro || '', quando: v, por: (acessoAtual && acessoAtual.nome) || '', rever: (ceAdmin.rever || []).slice(0, 200) };
-        lote.set(fbDb.doc('codigoEstrada/meta'), meta);
+        if (atual) ceEscreverConjunto(lote, 'ant_', atual);
+        const meta = { v, ultima: doc.ultima || '', nArtigos: doc.nArtigos || 0, ficheiro: ceAdmin.ficheiro || '', quando: v, por: (acessoAtual && acessoAtual.nome) || '', rever: (ceAdmin.rever || []).slice(0, 200) };
+        ceEscreverConjunto(lote, '', { meta, json });
         lote.update(fbDb.doc('config/geral'), { codigoEstradaV: v });
         await comLimite(lote.commit(), 60000);
         await ceGuardarLocal(Object.assign({}, doc, { v, quando: v, ficheiro: meta.ficheiro, publicado: true }));
@@ -37189,16 +37217,44 @@
         renderAdminCodigo();
       } catch (e) { console.warn(e); mostrarToast(erroDeRede(e) ? 'Sem ligação à internet. Tente de novo.' : 'Não foi possível publicar: ' + ((e && e.message) || ''), 4500); }
     }
-    async function adminReporCodigo() {
-      if (!confirm('Repor o texto incluído na app? O texto carregado é apagado e os utilizadores voltam a ver o texto que vem com a app.')) return;
+    // Repor (o texto carregado fica como «PDF anterior») ou apagar tudo (o texto carregado e o anterior)
+    async function ceRetirar(tudo) {
       try {
+        const atual = tudo ? null : await ceLerConjunto('');
         const lote = fbDb.batch();
-        for (let i = 0; i < CE_MAX_PARTES; i++) lote.delete(fbDb.doc('codigoEstrada/p' + i));
-        lote.delete(fbDb.doc('codigoEstrada/meta'));
+        ceEscreverConjunto(lote, '', null);
+        if (tudo) ceEscreverConjunto(lote, 'ant_', null); else if (atual) ceEscreverConjunto(lote, 'ant_', atual);
         lote.update(fbDb.doc('config/geral'), { codigoEstradaV: firebase.firestore.FieldValue.delete() });
-        await comLimite(lote.commit(), 30000);
+        await comLimite(lote.commit(), 60000);
         await ceGuardarLocal(null);
-        mostrarToast('↩️ Voltou ao texto incluído na app.');
+        mostrarToast(tudo ? '🗑️ Texto carregado e PDF anterior apagados.' : '↩️ Voltou ao texto incluído na app.');
+        renderAdminCodigo();
+      } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
+    }
+    function adminReporCodigo() {
+      if (!confirm('Repor o texto incluído na app? Os utilizadores voltam a ver o texto que vem com a app. O texto carregado fica guardado como «PDF anterior».')) return;
+      return ceRetirar(false);
+    }
+    function adminApagarCodigo() {
+      if (!confirm('Apagar TUDO? O texto carregado e o PDF anterior são apagados do Firebase e não dá para voltar atrás. Os utilizadores ficam com o texto que vem com a app. Para voltar a ter um texto carregado, tem de carregar o PDF outra vez.')) return;
+      return ceRetirar(true);
+    }
+    // Voltar ao PDF anterior: o anterior passa a estar em uso e o que estava em uso passa a ser o anterior
+    async function adminCodigoAnterior() {
+      if (!confirm('Voltar ao PDF anterior? O texto em uso passa a ser o «PDF anterior».')) return;
+      try {
+        const ant = await ceLerConjunto('ant_');
+        if (!ant) { mostrarToast('Não há PDF anterior.'); return; }
+        const atual = await ceLerConjunto(''), v = Date.now();
+        const novo = { meta: Object.assign({}, ant.meta, { v }), json: ant.json };
+        const doc = ceDoConjunto(novo);
+        const lote = fbDb.batch();
+        ceEscreverConjunto(lote, '', novo);
+        ceEscreverConjunto(lote, 'ant_', atual);
+        lote.update(fbDb.doc('config/geral'), { codigoEstradaV: v });
+        await comLimite(lote.commit(), 60000);
+        await ceGuardarLocal(doc);
+        mostrarToast('↩️ Voltou ao PDF anterior. Os telemóveis atualizam da próxima vez que abrirem a app com internet.', 4500);
         renderAdminCodigo();
       } catch (e) { mostrarToast(erroDeRede(e) ? 'Sem ligação à internet.' : 'Não foi possível: ' + ((e && e.message) || ''), 4500); }
     }

@@ -154,11 +154,26 @@ function codigoInventado(versao) {
       const v2 = await p.evaluate(() => __docs['config/geral'].codigoEstradaV);
       ok(v2 && v2 !== d1.v, 'a versão não mudou ao publicar de novo');
       ok(JSON.stringify(await p.evaluate(() => __docs['codigoEstrada/meta'].rever)) === '["81.º"]' && /Regras da calculadora a rever[\s\S]*art\.º 81\.º/.test(await p.textContent('#adminCorpo')), 'o Painel não guarda os artigos a rever na calculadora');
+      // O texto anterior fica guardado como «PDF anterior»
+      const da = await p.evaluate(() => ({ ant: __docs['codigoEstrada/ant_meta'], ap0: !!__docs['codigoEstrada/ant_p0'] }));
+      ok(da.ant && /1\/2030/.test(da.ant.ultima) && da.ant.v === d1.v && da.ap0, 'o PDF anterior não ficou guardado: ' + JSON.stringify(da));
+      ok(/PDF anterior[\s\S]*1\/2030[\s\S]*Voltar ao PDF anterior/.test(await p.textContent('#adminCorpo')) && /Apagar tudo/.test(await p.textContent('#adminCorpo')), 'o Painel não mostra o PDF anterior nem «Apagar tudo»');
+      // Voltar ao anterior: troca os dois
+      p.once('dialog', d => d.accept());
+      await p.click('#adminCorpo button:has-text("Voltar ao PDF anterior")'); await p.waitForTimeout(600);
+      const dv = await p.evaluate(async () => { const l = await window.sipCodigoEstradaPublicado(); return { u: __docs['codigoEstrada/meta'].ultima, a: __docs['codigoEstrada/ant_meta'].ultima, v: __docs['config/geral'].codigoEstradaV, mv: __docs['codigoEstrada/meta'].v, loc: l && l.nArtigos }; });
+      ok(/1\/2030/.test(dv.u) && /2\/2031/.test(dv.a) && dv.v === dv.mv && dv.v !== v2 && dv.loc === 160, 'voltar ao PDF anterior: ' + JSON.stringify(dv));
+      // E outra vez (volta ao 2/2031)
+      p.once('dialog', d => d.accept());
+      await p.waitForSelector('#adminCorpo button:has-text("Voltar ao PDF anterior")');
+      await p.click('#adminCorpo button:has-text("Voltar ao PDF anterior")'); await p.waitForTimeout(600);
+      const v2b = await p.evaluate(() => __docs['config/geral'].codigoEstradaV);
+      ok(/2\/2031/.test(await p.evaluate(() => __docs['codigoEstrada/meta'].ultima)) && /1\/2030/.test(await p.evaluate(() => __docs['codigoEstrada/ant_meta'].ultima)), 'voltar outra vez não trocou os PDF');
 
       // Outro telemóvel (sem o texto guardado): sincroniza quando a versão muda
       await p.evaluate(async () => { await idbGravar('codigo_estrada', null); ceCache = undefined; window.dispatchEvent(new Event('sip-codigo-estrada')); });
       ok(await p.evaluate(async () => (await window.sipCodigoEstradaPublicado()) === null), 'o texto guardado não foi apagado para a simulação');
-      await p.evaluate(async (v) => { await codigoEstradaSincronizar(v); }, v2);
+      await p.evaluate(async (v) => { await codigoEstradaSincronizar(v); }, v2b);
       const loc = await p.evaluate(async () => { const d = await window.sipCodigoEstradaPublicado(); return d && { n: d.nArtigos, u: d.ultima, pub: d.publicado }; });
       ok(loc && loc.n === 161 && /2\/2031/.test(loc.u) && loc.pub, 'a sincronização não trouxe o texto novo: ' + JSON.stringify(loc));
       await p.evaluate(() => fecharAdmin());
@@ -172,12 +187,21 @@ function codigoInventado(versao) {
       await p.waitForSelector('#adminCorpo button:has-text("Repor o texto incluído na app")');
       p.once('dialog', d => d.accept());
       await p.click('#adminCorpo button:has-text("Repor o texto incluído na app")'); await p.waitForTimeout(600);
-      const d3 = await p.evaluate(() => ({ meta: !!__docs['codigoEstrada/meta'], p0: !!__docs['codigoEstrada/p0'], v: __docs['config/geral'].codigoEstradaV }));
-      ok(!d3.meta && !d3.p0 && d3.v === undefined, 'repor não apagou o texto publicado: ' + JSON.stringify(d3));
+      const d3 = await p.evaluate(() => ({ meta: !!__docs['codigoEstrada/meta'], p0: !!__docs['codigoEstrada/p0'], v: __docs['config/geral'].codigoEstradaV, ant: (__docs['codigoEstrada/ant_meta'] || {}).ultima }));
+      ok(!d3.meta && !d3.p0 && d3.v === undefined && /2\/2031/.test(d3.ant || ''), 'repor não apagou o texto publicado ou não o guardou como anterior: ' + JSON.stringify(d3));
       await p.evaluate(() => fecharAdmin());
       await abrirLeitor();
       ok(/199 artigos/.test(await p.locator('#trRaiz').innerText()), 'depois de repor, o leitor não voltou ao texto incluído');
       await p.evaluate(() => trVoltar());
+      // Apagar tudo
+      await p.evaluate(() => { document.getElementById('modalAdmin').classList.add('open'); mudarAbaAdmin('codigo'); });
+      await p.waitForSelector('#adminCorpo button:has-text("Apagar tudo")');
+      ok(!/Repor o texto incluído na app/.test(await p.textContent('#adminCorpo')) && /Voltar ao PDF anterior/.test(await p.textContent('#adminCorpo')), 'depois de repor, o Painel não mostra só o anterior');
+      p.once('dialog', d => d.accept());
+      await p.click('#adminCorpo button:has-text("Apagar tudo")'); await p.waitForTimeout(600);
+      const d4 = await p.evaluate(() => Object.keys(__docs).filter(k => k.startsWith('codigoEstrada/')));
+      ok(!d4.length && !/Apagar tudo|Voltar ao PDF anterior/.test(await p.textContent('#adminCorpo')), 'apagar tudo deixou documentos: ' + JSON.stringify(d4));
+      await p.evaluate(() => fecharAdmin());
     }
     await p.close();
   }

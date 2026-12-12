@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 12-12-2026 (app na **v361**).
+Última atualização: 12-12-2026 (app na **v362**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -33,7 +33,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **Calculadora de procedimentos** (separador Trânsito): várias infrações num só caso; no fim diz autos, guias, documentos a apreender, artigo violado e que pune, coima, gravidade, inibição, pontos. Inclui velocidade, álcool, estupefacientes, telemóvel, cinto e crianças, seguro, documentos, inspeção, habilitação, capacete, detetor de radar, cintos instalados, sinais e marcas do RST, **bicicletas e trotinetas (v359)**.
 - **Consulta**, «Dúvidas rápidas» (rascunho, `ok: false`), **Perguntas e respostas** e **Ocorrências guardadas**.
 - **📖 Código da Estrada (v360):** texto completo, igual ao PDF, com pesquisa (sem acentos), sombreado, ▲▼ e «ir ao artigo», sem Internet.
-- **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Repor o texto incluído na app».
+- **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Voltar ao PDF anterior», «↩️ Repor o texto incluído na app» (o texto carregado fica como anterior) e «🗑️ Apagar tudo» (v362).
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
 
@@ -41,10 +41,9 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 1. **Teste das codificações:** o dono pergunta «qual é a infração para…», o Claude responde com o código da codificação ANSR de 2021 e o dono confirma. **Os códigos ainda não entraram na app.** A transcrição (resumida) dos 223 códigos foi enviada ao dono em PDF («Codificação de infrações — Código da Estrada», 12 páginas). Divergências marcadas: art.º 50.º-A (autocaravanas), art.º 85.º n.º 5 (pune n.º 8), art.º 85.º n.º 3 em velocípedes, carta T de outro «tipo» (leve), Viena 1949→1968, «apreensão imediata» riscada no 112.º.
    - A transcrição não está no projeto (repositório público). Numa conversa nova, pedir ao dono para enviar de novo o PDF da codificação ou o PDF da transcrição.
 2. **Dúvidas para perguntar «a quem de direito»:** enviado ao dono o PDF «Trânsito — dúvidas por esclarecer», com **66 perguntas** (gravidades, crime ou contraordenação, coimas, avisos e guias, bicicletas e trotinetas, outros, documentos de formação desatualizados) e espaço para a resposta. Quando o dono trouxer as respostas: acertar a app, o `TRANSITO_REGRAS.md` e o `PENDENTES.md`.
-3. **Erro encontrado nas Perguntas e respostas (por corrigir, à espera do «sim» do dono):** a resposta «Bicicleta elétrica que não corta ao deixar de pedalar» diz **leve**; pela lei (art.º 112.º n.º 6 e n.º 8, art.º 145.º n.º 2 b) e pela codificação ANSR (2.90.112.08.xx) é **grave**. A calculadora já diz grave.
-4. **Proposta em discussão (v361):** no Painel «📖 Código», poder **voltar ao PDF anterior** e **apagar tudo**, como na lista telefónica. Hoje só há «Repor o texto incluído na app». À espera do «sim» do dono.
-5. Rever a **Ajuda do trânsito** de uma vez (lista em `PENDENTES.md`).
-6. Outros por confirmar: lista «A confirmar» das secções 10, v355, v358 e v359 do `TRANSITO_REGRAS.md`; tabela dos códigos das entidades autuantes (ex.: Madeira); «Dúvidas rápidas» (passar a `ok: true` as que o dono confirmar); lista completa dos códigos atuais (2025), sem pagar.
+3. **Feito na v362:** resposta da bicicleta elétrica sem corte corrigida para grave; no Painel «📖 Código», «↩️ Voltar ao PDF anterior» e «🗑️ Apagar tudo».
+4. Rever a **Ajuda do trânsito** de uma vez (lista em `PENDENTES.md`).
+5. Outros por confirmar: lista «A confirmar» das secções 10, v355, v358 e v359 do `TRANSITO_REGRAS.md`; tabela dos códigos das entidades autuantes (ex.: Madeira); «Dúvidas rápidas» (passar a `ok: true` as que o dono confirmar); lista completa dos códigos atuais (2025), sem pagar.
 
 ## 5. Como se atualiza o Código da Estrada (para explicar ao dono)
 1. Painel de Administração → «📖 Código» → «📂 Carregar PDF…» (o PDF consolidado, ex.: do site da PGD Lisboa).
