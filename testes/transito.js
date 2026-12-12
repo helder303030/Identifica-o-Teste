@@ -1,94 +1,156 @@
 // 🚦 Trânsito — calculadora de procedimentos (transito.js), nos dois aspetos.
 // 1) Regras: casos conferidos com a lei (Código da Estrada, DL 144/2012, DL 2/98, Código Penal).
-// 2) Ecrã: menu Mais, perguntas, resultado, voltar (botão e voltar do telemóvel), copiar.
+// 2) Fluxograma e «O que preencher»: várias infrações, um só auto dos documentos, sanções antigas,
+//    guias certas (6 meses / 15 dias seguidos / percurso até ao destino), aviso de apresentação.
+// 3) Ecrã: menu Mais, escolha múltipla, resultado, voltar (botão e voltar do telemóvel), recomeçar.
 // Uso: node testes/transito.js   → tem de acabar em "TRANSITO: sem erros"
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const SAIDA = path.join(__dirname, 'saida');
 
-// [descrição, respostas, verificação(itens) → true/mensagem]
+// Respostas comuns (ligeiro, carta válida não probatória, o condutor é o dono)
+const L = { veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dono: 'sim' };
+const co = (x) => x.it.filter(i => i.tipo === 'co');
+const tem = (L, re) => L.some(s => re.test(s));
+const conta = (L, re) => L.filter(s => re.test(s)).length;
+
+// [descrição, respostas, verificação(x) → true]; x = { it: infrações, F: o que preencher, D: dinheiro, extra, dep, perg: perguntas, AP }
 const CASOS = [
   // --- Velocidade (art.º 27.º n.º 2, 145.º, 146.º; margem da Portaria 352/2023) ---
-  ['ligeiro, localidade, 75 em 50 com 5 → 20 km/h: leve €60–300', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
-    it => it[0].tipo === 'co' && it[0].min === 60 && it[0].max === 300 && it[0].grav === 'leve' && /2 a\) 1\.º/.test(it[0].punido)],
-  ['ligeiro, localidade, 76 em 50 → 21 km/h: grave €120–600, 145.º c)', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5' },
-    it => it[0].min === 120 && it[0].grav === 'grave' && /145\.º n\.º 1 c\)/.test(it[0].gravTxt) && /−2/.test(it[0].pontos)],
-  ['ligeiro, fora, 160 em 90 com 5 % → 62 km/h: muito grave €300–1500', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'fora', vlim: 'via', vlimite: 90, vreg: 160, vmar: '5' },
-    it => it[0].min === 300 && it[0].max === 1500 && it[0].grav === 'mg' && /−4/.test(it[0].pontos)],
-  ['ligeiro, fora, 181 em 90 com 5 % → 81,95 km/h: muito grave €500–2500', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'fora', vlim: 'via', vlimite: 90, vreg: 181, vmar: '5' },
-    it => it[0].min === 500 && it[0].max === 2500 && it[0].grav === 'mg'],
-  ['pesado, fora, 106 em 80 com 5 % → 20,7 km/h: grave €120–600, n.º 2 b) 2.º', { inf: 'velocidade', veic: 'pesado_merc', hab: 'valida', vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5' },
-    it => it[0].min === 120 && it[0].grav === 'grave' && /2 b\) 2\.º/.test(it[0].punido)],
-  ['pesado, localidade, 61 em 50 com 5 → 6 km/h: leve', { inf: 'velocidade', veic: 'pesado_pass', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 61, vmar: '5' },
-    it => it[0].grav === 'leve' && it[0].min === 60],
-  ['limite próprio (reboque), fora, 110 em 80 → 24,5 km/h: coima do 1.º escalão, mas grave (145.º d)', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'fora', vlim: 'especial', vlimite: 80, vreg: 110, vmar: '5' },
-    it => it[0].min === 60 && it[0].grav === 'grave' && /145\.º n\.º 1 d\)/.test(it[0].gravTxt)],
-  ['zona de coexistência, muito grave → −5 pontos', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'sim', vlimite: 20, vreg: 70, vmar: '5' },
-    it => it[0].grav === 'mg' && /−5/.test(it[0].pontos)],
-  ['dentro da margem: 54 em 50 com 5 → sem excesso', { inf: 'velocidade', veic: 'ligeiro_pass', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 54, vmar: '5' },
-    it => it[0].tipo === 'nada'],
-  ['motociclo conta como ligeiro: localidade 71 em 50 com 7 → 14: leve', { inf: 'velocidade', veic: 'motociclo', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 71, vmar: '7' },
-    it => it[0].grav === 'leve'],
-  ['ciclomotor conta como «outros»: localidade 71 em 50 com 7 → 14: grave', { inf: 'velocidade', veic: 'ciclomotor', hab: 'valida', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 71, vmar: '7' },
-    it => it[0].grav === 'grave' && /2 b\)/.test(it[0].punido)],
+  ['ligeiro, localidade, 75 em 50 com 5 → 20 km/h: leve €60–300', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
+    x => x.it[0].tipo === 'co' && x.it[0].min === 60 && x.it[0].max === 300 && x.it[0].grav === 'leve' && /2 a\) 1\.º/.test(x.it[0].punido)],
+  ['ligeiro, localidade, 76 em 50 → 21 km/h: grave €120–600, 145.º c)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5' },
+    x => x.it[0].min === 120 && x.it[0].grav === 'grave' && /145\.º n\.º 1 c\)/.test(x.it[0].gravTxt) && /−2/.test(x.it[0].pontos)],
+  ['ligeiro, fora, 160 em 90 com 5 % → 62 km/h: muito grave €300–1500', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'via', vlimite: 90, vreg: 160, vmar: '5' },
+    x => x.it[0].min === 300 && x.it[0].max === 1500 && x.it[0].grav === 'mg' && /−4/.test(x.it[0].pontos)],
+  ['ligeiro, fora, 181 em 90 com 5 % → 81,95 km/h: muito grave €500–2500', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'via', vlimite: 90, vreg: 181, vmar: '5' },
+    x => x.it[0].min === 500 && x.it[0].max === 2500 && x.it[0].grav === 'mg'],
+  ['pesado, fora, 106 em 80 com 5 % → 20,7 km/h: grave €120–600, n.º 2 b) 2.º', { ...L, infs: ['velocidade'], veic: 'pesado_merc', vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5' },
+    x => x.it[0].min === 120 && x.it[0].grav === 'grave' && /2 b\) 2\.º/.test(x.it[0].punido)],
+  ['pesado, localidade, 61 em 50 com 5 → 6 km/h: leve', { ...L, infs: ['velocidade'], veic: 'pesado_pass', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 61, vmar: '5' },
+    x => x.it[0].grav === 'leve' && x.it[0].min === 60],
+  ['limite próprio (reboque), fora, 110 em 80 → 24,5 km/h: coima do 1.º escalão, mas grave (145.º d)', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'especial', vlimite: 80, vreg: 110, vmar: '5' },
+    x => x.it[0].min === 60 && x.it[0].grav === 'grave' && /145\.º n\.º 1 d\)/.test(x.it[0].gravTxt)],
+  ['zona de coexistência, muito grave → −5 pontos', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'sim', vlimite: 20, vreg: 70, vmar: '5' },
+    x => x.it[0].grav === 'mg' && /−5/.test(x.it[0].pontos)],
+  ['dentro da margem: 54 em 50 com 5 → sem excesso, nada a preencher', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 54, vmar: '5' },
+    x => x.it[0].tipo === 'nada' && !x.F.length && !x.perg.includes('paga')],
+  ['motociclo conta como ligeiro: localidade 71 em 50 com 7 → 14: leve', { ...L, infs: ['velocidade'], veic: 'motociclo', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 71, vmar: '7' },
+    x => x.it[0].grav === 'leve'],
+  ['ciclomotor conta como «outros»: localidade 71 em 50 com 7 → 14: grave', { ...L, infs: ['velocidade'], veic: 'ciclomotor', vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 71, vmar: '7' },
+    x => x.it[0].grav === 'grave' && /2 b\)/.test(x.it[0].punido)],
 
   // --- Álcool (art.º 81.º, 145.º l), 146.º j), Código Penal 292.º) ---
-  ['álcool 0,49 g/l → sem contraordenação', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'gl', avaln: 0.49 }, it => it[0].tipo === 'nada'],
-  ['álcool 0,5 g/l → grave €250–1250, −3', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'gl', avaln: 0.5 },
-    it => it[0].grav === 'grave' && it[0].min === 250 && it[0].max === 1250 && /−3/.test(it[0].pontos)],
-  ['álcool 0,8 g/l → muito grave €500–2500, −5', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'gl', avaln: 0.8 },
-    it => it[0].grav === 'mg' && it[0].min === 500 && /−5/.test(it[0].pontos)],
-  ['álcool 1,2 g/l → crime (CP 292.º)', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'gl', avaln: 1.2 },
-    it => it[0].tipo === 'crime' && /292/.test(it[0].punido)],
-  ['probatório 0,2 g/l → grave', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.2 }, it => it[0].grav === 'grave'],
-  ['probatório 0,19 g/l → sem contraordenação', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.19 }, it => it[0].tipo === 'nada'],
-  ['probatório 0,5 g/l → muito grave', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.5 }, it => it[0].grav === 'mg'],
-  ['pesado (profissional) 0,3 g/l → grave', { inf: 'alcool', veic: 'pesado_merc', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'gl', avaln: 0.3 }, it => it[0].grav === 'grave'],
-  ['táxi 0,3 g/l → grave', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'taxi', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'gl', avaln: 0.3 }, it => it[0].grav === 'grave'],
-  ['TAE 0,35 mg/l × 2,3 = 0,805 g/l → muito grave', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'fez', aunid: 'mgl', avaln: 0.35 }, it => it[0].grav === 'mg'],
-  ['recusa → crime de desobediência', { inf: 'alcool', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', ateste: 'recusou' }, it => it[0].tipo === 'crime' && /152\.º n\.º 3/.test(it[0].punido)],
+  ['álcool 0,49 g/l → sem contraordenação', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.49 }, x => x.it[0].tipo === 'nada' && !x.F.length],
+  ['álcool 0,5 g/l → grave €250–1250, −3; notificação e impedimento de 12 horas', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.5 },
+    x => x.it[0].grav === 'grave' && x.it[0].min === 250 && x.it[0].max === 1250 && /−3/.test(x.it[0].pontos) && tem(x.F, /resultado do teste de álcool/) && tem(x.F, /impedimento de conduzir por 12 horas/)],
+  ['álcool 0,8 g/l → muito grave €500–2500, −5', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.8 },
+    x => x.it[0].grav === 'mg' && x.it[0].min === 500 && /−5/.test(x.it[0].pontos)],
+  ['álcool 1,2 g/l → crime (CP 292.º), auto de notícia por crime', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 1.2 },
+    x => x.it[0].tipo === 'crime' && /292/.test(x.it[0].punido) && tem(x.F, /^Auto de notícia por crime/)],
+  ['probatório 0,2 g/l → grave', { ...L, infs: ['alcool'], uso: 'nenhum', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.2 }, x => x.it[0].grav === 'grave'],
+  ['probatório 0,19 g/l → sem contraordenação', { ...L, infs: ['alcool'], uso: 'nenhum', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.19 }, x => x.it[0].tipo === 'nada'],
+  ['probatório 0,5 g/l → muito grave', { ...L, infs: ['alcool'], uso: 'nenhum', prob: 'sim', ateste: 'fez', aunid: 'gl', avaln: 0.5 }, x => x.it[0].grav === 'mg'],
+  ['pesado (profissional) 0,3 g/l → grave', { ...L, infs: ['alcool'], veic: 'pesado_merc', uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.3 }, x => x.it[0].grav === 'grave'],
+  ['táxi 0,3 g/l → grave', { ...L, infs: ['alcool'], uso: 'taxi', ateste: 'fez', aunid: 'gl', avaln: 0.3 }, x => x.it[0].grav === 'grave'],
+  ['TAE 0,35 mg/l × 2,3 = 0,805 g/l → muito grave', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'fez', aunid: 'mgl', avaln: 0.35 }, x => x.it[0].grav === 'mg'],
+  ['recusa → crime de desobediência e impedimento', { ...L, infs: ['alcool'], uso: 'nenhum', ateste: 'recusou' }, x => x.it[0].tipo === 'crime' && /152\.º n\.º 3/.test(x.it[0].punido) && tem(x.F, /impedimento/)],
 
   // --- Telemóvel (art.º 84.º) ---
-  ['telemóvel na mão → grave €250–1250, −3', { inf: 'telemovel', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', tmarcha: 'sim', tmodo: 'mao' },
-    it => it[0].grav === 'grave' && it[0].min === 250 && /−3/.test(it[0].pontos)],
-  ['um auricular, sem manusear → sem infração', { inf: 'telemovel', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', tmarcha: 'sim', tmodo: 'auricular' }, it => it[0].tipo === 'nada'],
+  ['telemóvel na mão → grave €250–1250, −3', { ...L, infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao' },
+    x => x.it[0].grav === 'grave' && x.it[0].min === 250 && /−3/.test(x.it[0].pontos)],
+  ['um auricular, sem manusear → sem infração', { ...L, infs: ['telemovel'], tmarcha: 'sim', tmodo: 'auricular' }, x => x.it[0].tipo === 'nada'],
 
   // --- Cinto e crianças (art.º 82.º e 55.º) ---
-  ['condutor sem cinto → leve €120–600', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', cquem: 'condutor' }, it => it[0].grav === 'leve' && it[0].min === 120],
-  ['passageiro menor sem cinto → grave, responde o condutor', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', cquem: 'menor' }, it => it[0].grav === 'grave' && it[0].resp === 'condutor'],
-  ['2 crianças sem cadeirinha → grave, por cada criança', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', cquem: 'crianca', cprob: 'sem_sistema', cnumn: 2 },
-    it => it[0].grav === 'grave' && it[0].porCada === 2 && /55\.º n\.º 1/.test(it[0].violado)],
-  ['táxi, criança atrás sem cadeirinha → sem infração (55.º n.º 5)', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'taxi', hab: 'valida', prob: 'nao', cquem: 'crianca', cprob: 'sem_sistema', cnumn: 1 }, it => it[0].tipo === 'nada'],
-  ['bebé à frente, virado para trás, airbag desligado → sem infração', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', cquem: 'crianca', cprob: 'frente', cfrente: 'a', cnumn: 1 }, it => it[0].tipo === 'nada'],
-  ['criança à frente sem exceção → infração, gravidade a confirmar', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'valida', prob: 'nao', cquem: 'crianca', cprob: 'frente', cfrente: 'nenhuma', cnumn: 1 }, it => it[0].tipo === 'co' && it[0].grav === null],
+  ['condutor sem cinto → leve €120–600', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'] }, x => x.it[0].grav === 'leve' && x.it[0].min === 120],
+  ['passageiro menor sem cinto → grave, responde o condutor', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['menor'], cmenn: 1 }, x => x.it[0].grav === 'grave' && x.it[0].resp === 'condutor'],
+  ['2 crianças sem cadeirinha → grave, por cada criança', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 2 },
+    x => x.it[0].grav === 'grave' && x.it[0].porCada === 2 && /55\.º n\.º 1/.test(x.it[0].violado) && x.dep === 240],
+  ['táxi, criança atrás sem cadeirinha → sem infração (55.º n.º 5)', { ...L, infs: ['cinto'], uso: 'taxi', cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1 }, x => x.it[0].tipo === 'nada'],
+  ['bebé à frente, virado para trás, airbag desligado → sem infração', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'frente', cfrente: 'a', cnumn: 1 }, x => x.it[0].tipo === 'nada'],
+  ['criança à frente sem exceção → infração, gravidade a confirmar', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'frente', cfrente: 'nenhuma', cnumn: 1 }, x => x.it[0].tipo === 'co' && x.it[0].grav === null],
+  ['condutor e 3 passageiros adultos sem cinto → 1 auto ao condutor + 3 aos passageiros; depósito só do condutor', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor', 'adulto'], cadn: 3 },
+    x => co(x).length === 2 && x.it[1].resp === 'passageiro' && x.it[1].nAutos === 3 && x.dep === 120 && tem(x.F, /× 3, um por cada passageiro/)],
+  ['só passageiros adultos → não pergunta o pagamento (sem depósito nem apreensão)', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['adulto'], cadn: 2 },
+    x => !x.perg.includes('paga') && x.dep === 0 && tem(x.D, /Não se exige depósito/)],
 
   // --- Seguro (art.º 150.º, 145.º n.º 2 a), 162.º n.º 1 f) ---
-  ['motociclo sem seguro → €500–2500, grave, titular, apreensão do veículo', { inf: 'seguro', veic: 'motociclo', hab: 'valida', prob: 'nao', sseg: 'nao_existe' },
-    it => it[0].min === 500 && it[0].grav === 'grave' && it[0].resp === 'titular' && /162\.º n\.º 1 f\)/.test(it[0].apreendeVeiculo)],
-  ['ciclomotor sem seguro → €250–1250', { inf: 'seguro', veic: 'ciclomotor', hab: 'valida', prob: 'nao', sseg: 'nao_existe' }, it => it[0].min === 250 && it[0].max === 1250],
-  ['seguro existe mas não traz → 85.º n.º 1 c), €60–300', { inf: 'seguro', veic: 'pesado_merc', hab: 'valida', prob: 'nao', sseg: 'nao_traz' }, it => /85\.º n\.º 1 c\)/.test(it[0].violado) && it[0].min === 60],
+  ['motociclo sem seguro → €500–2500, grave, titular, apreensão do veículo', { ...L, infs: ['seguro'], veic: 'motociclo', sseg: 'nao_existe' },
+    x => x.it[0].min === 500 && x.it[0].grav === 'grave' && x.it[0].resp === 'titular' && tem(x.F, /^Auto de apreensão do veículo.*162\.º n\.º 1 f\)/)],
+  ['ciclomotor sem seguro → €250–1250', { ...L, infs: ['seguro'], veic: 'ciclomotor', sseg: 'nao_existe' }, x => x.it[0].min === 250 && x.it[0].max === 1250],
+  ['seguro existe mas não traz → 85.º n.º 1 c), €60–300', { ...L, infs: ['seguro'], veic: 'pesado_merc', sseg: 'nao_traz' }, x => /85\.º n\.º 1 c\)/.test(x.it[0].violado) && x.it[0].min === 60],
+  ['seguro não confirmado → auto do art.º 85.º + aviso de apresentação', { ...L, infs: ['seguro'], sseg: 'nao_confirmou' },
+    x => co(x).length === 1 && x.it[0].min === 60 && tem(x.F, /^Aviso de apresentação.*confirmar que o seguro existe/)],
 
-  // --- Documentos (art.º 85.º) ---
-  ['não traz a carta → 85.º n.º 1 b), €60–300', { inf: 'documentos', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dqual: 'carta', dsit: 'nao_traz' }, it => /n\.º 1 b\)/.test(it[0].violado) && it[0].min === 60 && it[0].grav === 'leve'],
-  ['id.gov verificada → sem infração', { inf: 'documentos', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dqual: 'carta', dsit: 'app_ok' }, it => it[0].tipo === 'nada'],
-  ['id.gov sem verificação → aviso de 5 dias', { inf: 'documentos', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dqual: 'dua', dsit: 'app_falhou' }, it => it[0].tipo === 'aviso'],
-  ['fotocópia autenticada do livrete → aceite (STJ 4/96)', { inf: 'documentos', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dqual: 'dua', dsit: 'foto', dfoto: 'livrete' }, it => it[0].tipo === 'nada'],
-  ['fotocópia da carta → não vale, auto', { inf: 'documentos', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', dqual: 'carta', dsit: 'foto' }, it => it[0].tipo === 'co'],
-  ['motociclo sem ficha de inspeção → não é obrigatória', { inf: 'documentos', veic: 'motociclo', hab: 'valida', prob: 'nao', dqual: 'ficha', dsit: 'nao_traz' }, it => it[0].tipo === 'nada'],
+  // --- Documentos (art.º 85.º): um só auto, faltem um ou vários ---
+  ['não traz a carta → 85.º n.º 1 b), €60–300', { ...L, infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', dverif: 'sim' },
+    x => /n\.º 1 b\)/.test(x.it[0].violado) && x.it[0].min === 60 && x.it[0].grav === 'leve' && !tem(x.F, /Aviso/)],
+  ['não traz a carta nem o DIV → UM só auto de €60', { ...L, infs: ['documentos'], docs: ['carta', 'dua'], dsit_carta: 'nao_traz', dsit_dua: 'nao_traz', dverif: 'sim' },
+    x => co(x).length === 1 && x.it[0].min === 60 && /n\.º 1 b\)/.test(x.it[0].violado) && /n\.º 2 a\) e b\)/.test(x.it[0].violado) && conta(x.F, /^Auto de notícia por contra/) === 1 && x.dep === 60],
+  ['sem ficha de inspeção (infração Inspeção) + sem DIV → UM só auto de €60', { ...L, infs: ['inspecao', 'documentos'], isit: 'sem_ficha', docs: ['dua'], dsit_dua: 'nao_traz', dverif: 'sim' },
+    x => co(x).length === 1 && x.it[0].min === 60 && /n\.º 2 c\)/.test(x.it[0].violado) && x.dep === 60],
+  ['documentos não confirmados no local → auto + aviso de apresentação', { ...L, infs: ['documentos'], docs: ['id'], dsit_id: 'nao_traz', dverif: 'nao' },
+    x => co(x).length === 1 && tem(x.F, /^Aviso de apresentação.*documento de identificação/i)],
+  ['id.gov verificada → sem infração', { ...L, infs: ['documentos'], docs: ['carta'], dsit_carta: 'app_ok' }, x => x.it[0].tipo === 'nada' && !co(x).length && !x.F.length],
+  ['id.gov sem verificação → só aviso de apresentação, sem coima nem pagamento', { ...L, infs: ['documentos'], docs: ['dua'], dsit_dua: 'app_falhou' },
+    x => !co(x).length && x.F.length === 1 && /^Aviso de apresentação/.test(x.F[0]) && !x.perg.includes('paga')],
+  ['fotocópia autenticada do livrete → aceite (STJ 4/96)', { ...L, infs: ['documentos'], docs: ['dua'], dsit_dua: 'foto', dfoto_dua: 'livrete' }, x => x.it[0].tipo === 'nada' && !co(x).length],
+  ['fotocópia da carta → não vale, auto', { ...L, infs: ['documentos'], docs: ['carta'], dsit_carta: 'foto', dverif: 'sim' }, x => co(x).length === 1],
+  ['motociclo: a ficha de inspeção não aparece na lista de documentos', { ...L, infs: ['documentos'], veic: 'motociclo' }, x => !x.ops.docs.includes('ficha') && x.ops.docs.includes('dua')],
+  ['com a infração Seguro, o certificado não aparece na lista de documentos', { ...L, infs: ['seguro', 'documentos'] }, x => !x.ops.docs.includes('seguro') && x.ops.docs.includes('carta')],
 
   // --- Inspeção (DL 144/2012) ---
-  ['ligeiro sem inspeção → €250–1250, titular', { inf: 'inspecao', veic: 'ligeiro_pass', hab: 'valida', prob: 'nao', isit: 'fora_prazo' }, it => it[0].min === 250 && it[0].resp === 'titular' && /14\.º n\.º 2 a\)/.test(it[0].punido)],
-  ['motociclo → já não tem inspeção periódica (Lei 25/2025)', { inf: 'inspecao', veic: 'motociclo', hab: 'valida', prob: 'nao' }, it => it[0].tipo === 'nada'],
-  ['falta injustificada à inspeção extraordinária → apreensão do veículo (162.º g)', { inf: 'inspecao', veic: 'ligeiro_merc', hab: 'valida', prob: 'nao', isit: 'extra', iextra_just: 'nao' }, it => /162\.º n\.º 1 g\)/.test(it[0].apreendeVeiculo || '')],
+  ['ligeiro sem inspeção → €250–1250, titular', { ...L, infs: ['inspecao'], isit: 'fora_prazo' }, x => x.it[0].min === 250 && x.it[0].resp === 'titular' && /14\.º n\.º 2 a\)/.test(x.it[0].punido)],
+  ['motociclo → já não tem inspeção periódica (Lei 25/2025)', { ...L, infs: ['inspecao'], veic: 'motociclo' }, x => x.it[0].tipo === 'nada'],
+  ['falta injustificada à inspeção extraordinária → apreensão do veículo (162.º g)', { ...L, infs: ['inspecao'], veic: 'ligeiro_merc', isit: 'extra', iextra_just: 'nao' }, x => tem(x.F, /^Auto de apreensão do veículo.*162\.º n\.º 1 g\)/)],
 
   // --- Habilitação ---
-  ['sem carta, motociclo → crime, DL 2/98 art.º 3.º n.º 2', { inf: 'cinto', veic: 'motociclo', uso: 'nenhum', hab: 'sem', cquem: 'condutor' }, it => it[0].tipo === 'crime' && /n\.º 2/.test(it[0].punido)],
-  ['sem carta, ciclomotor → crime, n.º 1', { inf: 'cinto', veic: 'ciclomotor', uso: 'nenhum', hab: 'sem', cquem: 'condutor' }, it => it[0].tipo === 'crime' && /n\.º 1$/.test(it[0].punido)],
-  ['só AM/A1 a conduzir outra categoria → €700–3500, muito grave', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'outra_cat', habcat: 'AM_A1', cquem: 'condutor' }, it => it[0].min === 700 && it[0].max === 3500 && it[0].grav === 'mg'],
-  ['carta caducada → €120–600', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'caducada', cquem: 'condutor' }, it => it[0].min === 120 && /130\.º n\.º 7/.test(it[0].punido)],
-  ['carta revogada → falta de documento, €60–300', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'revogada', cquem: 'condutor' }, it => it[0].min === 60 && /85\.º n\.º 7/.test(it[0].punido)],
-  ['carta estrangeira, residente há mais de 90 dias → €300–1500', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'estrangeira', habest: 'outro', habres: 'res_mais90', cquem: 'condutor' }, it => it[0].min === 300 && /125\.º n\.º 8/.test(it[0].punido)],
-  ['carta da UE → sem infração de habilitação', { inf: 'cinto', veic: 'ligeiro_pass', uso: 'nenhum', hab: 'estrangeira', habest: 'ue', cquem: 'condutor' }, it => it.length === 1 && /cinto/.test(it[0].tit)]
+  ['sem carta, motociclo → crime, DL 2/98 art.º 3.º n.º 2', { ...L, infs: ['cinto'], veic: 'motociclo', uso: 'nenhum', hab: 'sem', cquem: ['condutor'] }, x => x.it[0].tipo === 'crime' && /n\.º 2/.test(x.it[0].punido)],
+  ['sem carta, ciclomotor → crime, n.º 1', { ...L, infs: ['cinto'], veic: 'ciclomotor', uso: 'nenhum', hab: 'sem', cquem: ['condutor'] }, x => x.it[0].tipo === 'crime' && /n\.º 1$/.test(x.it[0].punido)],
+  ['só AM/A1 a conduzir outra categoria → €700–3500, muito grave', { ...L, infs: ['cinto'], uso: 'nenhum', hab: 'outra_cat', habcat: 'AM_A1', cquem: ['condutor'] }, x => x.it[0].min === 700 && x.it[0].max === 3500 && x.it[0].grav === 'mg'],
+  ['carta caducada → €120–600', { ...L, infs: ['cinto'], uso: 'nenhum', hab: 'caducada', cquem: ['condutor'] }, x => x.it[0].min === 120 && /130\.º n\.º 7/.test(x.it[0].punido)],
+  ['carta revogada → falta de documento, €60–300 (junta-se aos outros documentos)', { ...L, infs: ['cinto', 'documentos'], uso: 'nenhum', hab: 'revogada', cquem: ['condutor'], docs: ['id'], dsit_id: 'nao_traz', dverif: 'sim' },
+    x => co(x).length === 2 && co(x).some(i => i.min === 60 && /n\.º 1 a\)/.test(i.violado) && /n\.º 1 b\)/.test(i.violado)) && !x.ops.docs.includes('carta')],
+  ['carta estrangeira, residente há mais de 90 dias → €300–1500', { ...L, infs: ['cinto'], uso: 'nenhum', hab: 'estrangeira', habest: 'outro', habres: 'res_mais90', cquem: ['condutor'] }, x => x.it[0].min === 300 && /125\.º n\.º 8/.test(x.it[0].punido)],
+  ['carta da UE → sem infração de habilitação', { ...L, infs: ['cinto'], uso: 'nenhum', hab: 'estrangeira', habest: 'ue', cquem: ['condutor'] }, x => x.it.length === 1 && /cinto/.test(x.it[0].tit)],
+
+  // --- Várias infrações: autos e coimas somam-se ---
+  ['velocidade + telemóvel + documentos → 3 autos; depósito = soma dos mínimos', { ...L, infs: ['velocidade', 'telemovel', 'documentos'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5', tmarcha: 'sim', tmodo: 'mao', docs: ['id', 'nif'], dsit_id: 'nao_traz', dsit_nif: 'nao_traz', dverif: 'sim' },
+    x => co(x).length === 3 && x.dep === 120 + 250 + 60 && conta(x.F, /^Auto de notícia por contra/) === 3],
+
+  // --- Apreensões e guias (art.º 173.º, 174.º, 161.º, 162.º) ---
+  ['exemplo do dono: sem seguro + sem inspeção + falta documento + não paga + coimas antigas não pagas',
+    { ...L, infs: ['seguro', 'inspecao', 'documentos'], sseg: 'nao_existe', isit: 'fora_prazo', docs: ['id'], dsit_id: 'nao_traz', dverif: 'sim', paga: 'nao', antigas: ['coimas'], antpaga: 'nao', apfis_carta: 'fisico', apfis_div: 'fisico' },
+    x => conta(x.F, /^Auto de notícia por contra/) === 3 && x.dep === 500 + 250 + 60
+      && tem(x.F, /^Auto de apreensão do veículo/) && tem(x.F, /^Auto de apreensão da carta/) && tem(x.F, /^Guia de substituição da carta: 15 dias seguidos/)
+      && !tem(x.F, /^Guia[^|]*6 meses/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/) && x.perg.includes('apfis_carta') && x.perg.includes('apfis_div')],
+  ['só a carta apreendida (telemóvel, não é o dono, não paga) → auto de apreensão da carta + guia de 6 meses, sem DIV',
+    { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico' },
+    x => x.F.length === 3 && /^Auto de apreensão da carta/.test(x.F[1]) && /^Guia de substituição da carta: 6 meses/.test(x.F[2]) && !tem(x.F, /DIV/) && !x.perg.includes('apfis_div') && !x.perg.includes('antquem')],
+  ['o condutor é o dono e não paga → carta e DIV (173.º n.º 4 c), guias de 6 meses',
+    { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
+    x => tem(x.F, /^Auto de apreensão da carta.*173\.º n\.º 4 c\)/) && tem(x.F, /^Guia de substituição da carta: 6 meses/) && tem(x.F, /^Guia de substituição do DIV: 6 meses/) && !tem(x.F, /15 dias/)],
+  ['paga → não se apreende nada e não pergunta onde estão os documentos',
+    { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5', paga: 'paga', antigas: ['nenhuma'] },
+    x => !tem(x.F, /apreensão|Guia/) && !x.perg.includes('apfis_carta') && tem(x.D, /Receber o pagamento pelo mínimo: €120/)],
+  ['dono ausente: só as infrações do condutor contam para o depósito; seguro inexistente → veículo + DIV com guia até ao destino',
+    { ...L, dono: 'nao', infs: ['seguro', 'telemovel'], sseg: 'nao_existe', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
+    x => x.dep === 250 && tem(x.F, /^Auto de apreensão da carta.*173\.º n\.º 4 a\)/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/) && !tem(x.F, /DIV: 6 meses/) && tem(x.D, /Infrações do dono/)],
+  ['coimas antigas só do dono (que não conduz), não paga → DIV com guia de 15 dias, a carta fica',
+    { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'paga', antigas: ['coimas'], antquem: 'dono', antpaga: 'nao', apfis_div: 'fisico' },
+    x => tem(x.F, /^Guia de substituição do DIV: 15 dias seguidos/) && !tem(x.F, /carta de condução/) && !x.perg.includes('apfis_carta')],
+  ['coimas antigas pagas agora → não se apreende por elas', { ...L, infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'paga', antigas: ['coimas'], antpaga: 'sim' },
+    x => !tem(x.F, /apreensão|Guia/) && tem(x.D, /coimas antigas/)],
+  ['inibição por cumprir → apreensão efetiva da carta, sem guia', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'], paga: 'paga', antigas: ['inibicao'], apfis_carta: 'fisico' },
+    x => tem(x.F, /^Auto de apreensão da carta.*inibição/) && !tem(x.F, /^Guia/) && tem(x.extra, /Não se passa guia/)],
+  ['apreensão de veículo por cumprir → auto de apreensão do veículo (174.º n.º 6), DIV até ao destino', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['condutor'], paga: 'paga', antigas: ['veiculo'], apfis_div: 'fisico' },
+    x => tem(x.F, /^Auto de apreensão do veículo.*174\.º n\.º 6/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
+  ['carta na aplicação → registo eletrónico + aviso «Para garantia de cumprimento»', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'app' },
+    x => tem(x.F, /^Auto de apreensão da carta.*meios eletrónicos/) && tem(x.F, /^Aviso de apresentação.*Para garantia de cumprimento/)],
+  ['a carta que falta não pergunta onde está; não se apreende agora (173.º n.º 5)', { ...L, dono: 'nao', infs: ['documentos'], docs: ['carta'], dsit_carta: 'nao_traz', dverif: 'sim', paga: 'nao', antigas: ['nenhuma'] },
+    x => !x.perg.includes('apfis_carta') && !tem(x.F, /^Auto de apreensão da carta|^Guia/) && tem(x.extra, /173\.º n\.º 5/)],
+  ['traz guia de substituição válida → apreende-se a guia e passa-se nova, com referência a todos os autos', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'guia' },
+    x => tem(x.F, /^Auto de apreensão da guia/) && tem(x.F, /^Nova guia de substituição da carta: 6 meses, com referência a todos os autos/)]
 ];
 
 (async () => {
@@ -105,12 +167,12 @@ const CASOS = [
     await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); fecharAvisoCentral(); });
     const ok = (cond, txt) => { if (!cond) falhas.push(`${nome}: ${txt}`); };
 
-    // 1) Regras (só uma vez)
+    // 1) Regras e plano (só uma vez)
     if (!novo) {
       for (const [desc, r, f] of CASOS) {
-        const it = await p.evaluate((r) => trAnalisar(r), r);
-        let res; try { res = it.length && f(it); } catch (e) { res = false; }
-        ok(res, `regra errada: ${desc} → ${JSON.stringify(it.map(x => [x.tipo, x.min, x.max, x.grav, x.punido]))}`);
+        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [] } }; }, r);
+        let res; try { res = f(x); } catch (e) { res = false; }
+        ok(res, `regra errada: ${desc} → ${JSON.stringify({ it: x.it.map(i => [i.tipo, i.min, i.grav, i.violado]), F: x.F.map(s => s.slice(0, 90)), dep: x.dep })}`);
       }
     }
 
@@ -119,37 +181,83 @@ const CASOS = [
     ok(await p.locator('#menuMaisTr').isVisible(), 'falta o botão 🚦 Trânsito no menu Mais');
     await p.click('#menuMaisTr'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => abaAtual() === 'transito'), 'menu Mais não abriu o Trânsito');
-    await p.screenshot({ path: path.join(SAIDA, `transito_${nome.toLowerCase()}_inicio.png`) });
+    const n = nome.toLowerCase();
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_inicio.png`) });
     await p.click('#trRaiz button:has-text("Começar")'); await p.waitForTimeout(150);
-    const op = async (txt) => { await p.click(`#trRaiz .tr-op:has-text("${txt}")`); await p.waitForTimeout(80); };
-    await p.screenshot({ path: path.join(SAIDA, `transito_${nome.toLowerCase()}_pergunta1.png`) });
-    // Cenário: velocidade, ligeiro, carta válida não probatória, o condutor é o dono, localidade, 76 em 50, margem 5 → grave; não paga
-    await op('Velocidade'); await op('Automóvel ligeiro de passageiros'); await op('Sim, tem carta portuguesa'); await op('Não');
-    await op('Sim, o condutor é o dono'); await op('Dentro de uma localidade'); await op('O limite da via'); await op('Não');
-    await p.fill('#trC_vlimite', '50'); await p.fill('#trC_vreg', '76'); await p.click('#trRaiz button:has-text("Continuar")'); await p.waitForTimeout(80);
-    await p.screenshot({ path: path.join(SAIDA, `transito_${nome.toLowerCase()}_margem.png`) });
+    const op = async (txt) => { await p.click(`#trRaiz .tr-op:has-text("${txt}")`); await p.waitForTimeout(60); };
+    const continuar = async () => { await p.click('#trRaiz button:has-text("Continuar")'); await p.waitForTimeout(60); };
+    const passo = () => p.evaluate(() => trEstado().passo);
+
+    // Cenário A: velocidade + documentos; o condutor é o dono; não paga; coimas antigas por pagar
+    await continuar();
+    ok(/Marque pelo menos uma/.test(await p.locator('#trErro').innerText()), 'escolha múltipla aceitou continuar sem nada marcado');
+    await op('Velocidade'); await op('Documentos em falta');
+    ok(await p.locator('#trRaiz .tr-op.sel').count() === 2, 'não ficaram 2 infrações marcadas');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_varias.png`) });
+    await continuar();
+    await op('Automóvel ligeiro de passageiros'); await op('Sim, tem carta portuguesa'); await op('Não'); await op('Sim, o condutor é o dono');
+    await op('Dentro de uma localidade'); await op('O limite da via'); await op('Não');
+    await p.fill('#trC_vlimite', '50'); await p.fill('#trC_vreg', '76'); await continuar();
     await op('5 km/h ou 5 %');
-    ok(/€120/.test(await p.locator('#trRaiz .tr-ajuda').innerText()), 'a pergunta do pagamento não mostra o valor mínimo (€120)');
-    await op('Não paga nem deposita agora'); await op('Não');
-    const txt = await p.locator('#trRaiz').innerText();
-    ok(/Resultado/i.test(txt) && /€120 a €600/.test(txt) && /Grave/.test(txt), 'resultado sem coima €120 a €600 / Grave');
-    ok(/Inibição de conduzir de 1 mês a 1 ano/.test(txt), 'falta a inibição');
-    ok(/173\.º n\.º 4 c\)/.test(txt) && /Título de condução/.test(txt), 'apreensão errada (devia ser carta + DUA, 173.º n.º 4 c)');
-    ok(/15 dias úteis/.test(txt) && /48 horas/.test(txt) && /5\.º dia útil/.test(txt), 'faltam as informações ao infrator');
+    ok(await passo() === 'docs', 'depois da velocidade não perguntou os documentos');
+    await op('Documento de identificação'); await continuar();
+    await op('Não traz o documento');
+    ok(await passo() === 'dverif', 'não perguntou se foi possível confirmar o documento');
+    await op('Sim');
+    ok(await passo() === 'paga', 'não chegou ao pagamento');
+    const aj = await p.locator('#trRaiz .tr-ajuda').innerText();
+    ok(/€180/.test(aj) && /2 autos/.test(aj), 'o pagamento não mostra a soma dos mínimos (€180, 2 autos): ' + aj);
+    await op('Não paga nem deposita agora');
+    // «Nenhuma» desmarca as outras
+    await op('Coimas definitivas por pagar'); await op('Nenhuma');
+    ok(await p.locator('#trRaiz .tr-op.sel').count() === 1, '«Nenhuma» não desmarcou as outras');
+    await op('Coimas definitivas por pagar');
+    ok(await p.locator('#trRaiz .tr-op.sel').count() === 1, 'marcar outra opção não desmarcou «Nenhuma»');
+    await continuar();
+    ok(await passo() === 'antpaga', 'não perguntou se paga as coimas antigas');
+    await op('Não');
+    ok(await passo() === 'apfis_carta', 'não perguntou onde está a carta a apreender');
+    await op('Está aqui, em papel'); await op('Está aqui, em papel');
+    let txt = await p.locator('#trRaiz').innerText();
+    const fazer = await p.locator('#trRaiz .tr-fazer').innerText();
+    ok(/Resultado/i.test(txt) && /O que preencher/i.test(fazer), 'falta o resultado com «O que preencher»');
+    ok((fazer.match(/Auto de notícia por contraordenação/g) || []).length === 2, 'não aparecem 2 autos de notícia');
+    ok(/Auto de apreensão da carta/.test(fazer) && /Guia de substituição da carta: 15 dias seguidos/.test(fazer) && /Guia de substituição do DIV: 15 dias seguidos/.test(fazer), 'faltam as apreensões com guias de 15 dias seguidos');
+    ok(!/Guia de substituição d[^\n:]+: 6 meses/.test(fazer) && /não se passa a guia de 6 meses/.test(fazer), 'com coimas antigas por pagar não devia aparecer a guia de 6 meses');
+    ok(/€180/.test(fazer), 'falta o valor (€180) no «O que preencher»');
+    ok(/15 dias seguidos/.test(txt) && /15 dias úteis/.test(txt) && /48 horas/.test(txt), 'faltam as informações ao infrator');
     ok(/Código da infração/.test(txt) && /a confirmar/i.test(txt), 'falta o código «a confirmar»');
-    await p.screenshot({ path: path.join(SAIDA, `transito_${nome.toLowerCase()}_resultado.png`), fullPage: true });
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_resultado.png`), fullPage: true });
     // Voltar: botão da app e voltar do telemóvel
-    await p.click('#trRaiz button:has-text("Alterar a última resposta")'); await p.waitForTimeout(80);
-    ok(await p.evaluate(() => trEstado().passo === 'antigas'), 'o botão voltar não recuou uma pergunta');
-    await p.evaluate(() => navRecuar()); await p.waitForTimeout(80);
-    ok(await p.evaluate(() => trEstado().passo === 'paga' && abaAtual() === 'transito'), 'o voltar do telemóvel não recuou uma pergunta');
-    await op('Paga já, pelo mínimo da coima'); await op('Não');
-    const txt2 = await p.locator('#trRaiz').innerText();
-    ok(/Receber o pagamento pelo mínimo: €120/.test(txt2) && !/Apreensão de documentos/.test(txt2), 'pagou, mas aparece apreensão / falta o pagamento');
-    // Copiar e recomeçar
-    await p.click('#trRaiz button:has-text("Novo cálculo")'); await p.waitForTimeout(80);
-    ok(await p.evaluate(() => trEstado().passo === 'inf' && trEstado().H.length === 0), 'Novo cálculo não recomeçou');
+    await p.click('#trRaiz button:has-text("Alterar a última resposta")'); await p.waitForTimeout(60);
+    ok(await passo() === 'apfis_div', 'o botão voltar não recuou uma pergunta');
+    await p.evaluate(() => navRecuar()); await p.waitForTimeout(60);
+    ok(await passo() === 'apfis_carta' && await p.evaluate(() => abaAtual() === 'transito'), 'o voltar do telemóvel não recuou uma pergunta');
+    // recuar até às sanções antigas: a escolha anterior aparece marcada
+    await p.evaluate(() => { trVoltar(); trVoltar(); }); await p.waitForTimeout(60);
+    ok(await passo() === 'antigas' && await p.locator('#trRaiz .tr-op.sel').count() === 1, 'ao voltar, a escolha múltipla anterior não aparece marcada');
+    await p.click('#trRaiz .tr-op.sel'); await op('Nenhuma'); await continuar();
+    await op('Está aqui, em papel'); await op('Está aqui, em papel');
+    const fazer2 = await p.locator('#trRaiz .tr-fazer').innerText();
+    ok(/Guia de substituição da carta: 6 meses/.test(fazer2) && /Guia de substituição do DIV: 6 meses/.test(fazer2) && !/15 dias/.test(fazer2), 'sem coimas antigas, as guias deviam ser de 6 meses');
+
+    // Cenário B: só telemóvel, não é o dono, não paga → só a carta (singular, sem DIV)
+    await p.click('#trRaiz button:has-text("Novo cálculo")'); await p.waitForTimeout(60);
+    ok(await p.evaluate(() => trEstado().passo === 'infs' && trEstado().H.length === 0), 'Novo cálculo não recomeçou');
+    ok(await p.locator('#trRaiz .tr-op.sel').count() === 0, 'Novo cálculo ficou com infrações marcadas');
+    await op('Telemóvel'); await continuar();
+    await op('Automóvel ligeiro de passageiros'); await op('Sim, tem carta portuguesa'); await op('Não'); await op('Não, o dono é outra pessoa');
+    await op('Sim'); await op('Na mão');
+    await op('Não paga nem deposita agora'); await op('Nenhuma'); await continuar();
+    await op('Está aqui, em papel');
+    txt = await p.locator('#trRaiz').innerText();
+    const fazer3 = await p.locator('#trRaiz .tr-fazer').innerText();
+    ok(/Auto de apreensão da carta/.test(fazer3) && /Guia de substituição da carta: 6 meses/.test(fazer3) && !/DIV/.test(fazer3), 'só a carta: o «O que preencher» não está certo');
+    ok(/A carta fica apreendida/.test(txt) && /A guia de substituição vale 6 meses/.test(txt) && !/ficam apreendidos/.test(txt), 'a informação ao infrator não está personalizada (uma só guia)');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_so_carta.png`), fullPage: true });
+
     // Sair do separador e voltar mantém-se a funcionar
+    await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
     ok(await p.locator('#trRaiz .tr-op').count() === 7, 'ao voltar ao separador não aparecem as 7 infrações');
 

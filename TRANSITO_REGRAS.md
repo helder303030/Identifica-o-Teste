@@ -71,6 +71,14 @@ Guia para a calculadora de procedimentos. Estas regras valem para **todas** as i
 - Se não pagar nesse prazo: **apreensão do veículo** (n.º 5; art.º 162.º n.º 1 l).
 - Se houver **inibição** ou **apreensão de veículo** por cumprir: apreende-se de imediato a carta ou o veículo (n.º 6).
 - Os artigos 173.º e 174.º podem aplicar-se **ao mesmo tempo** [Orientação, Módulo 1].
+- **Texto da lei (confirmado no Diário da República, 12-12-2026):** o n.º 3 diz «guias de substituição […] válidas por 15 dias»; o n.º 4 diz que a entidade autuante devolve os documentos se as quantias forem pagas nesse prazo.
+
+**Regras de procedimento indicadas pelo dono (12-12-2026), usadas na calculadora desde a v345** [Indicação do dono]:
+- **A coima antiga sobrepõe-se:** se houver coimas antigas por pagar e ele não pagar, passa-se só a guia de **15 dias seguidos**, para o obrigar a pagar, e não a de 6 meses.
+- **As coimas são cumulativas:** uma por cada infração.
+- **Exceção, os documentos:** faltem um ou vários (ex.: o DIV e a ficha de inspeção), é **um só auto** do art.º 85.º, de €60 a €300.
+- **Cada documento apreendido** leva um **auto de apreensão** e uma **guia de substituição**, que é outro documento.
+- O **aviso de apresentação de documentos** serve também para o caso do id.gov.
 
 ## 5. Documentos (art.º 85.º CE) [Lei]
 
@@ -462,6 +470,13 @@ A data conta-se pelo dia e mês da primeira matrícula. Pode inspecionar-se nos 
 - **Veículos históricos:** definição e Deliberação 104/2026.
 - **Matrícula estrangeira, regra dos 185 dias:** base legal. Atenção: os 185 dias do CE art.º 125.º n.º 3 são para **cartas** estrangeiras, não para veículos.
 - **Matérias perigosas (DL 41-A/2010):** texto atual e coimas.
+- **Calculadora (v345), casos de apreensão por confirmar:**
+  - DIV apreendido com o veículo (guia só até ao destino, art.º 161.º n.º 4) e, ao mesmo tempo, por falta de pagamento (art.º 173.º ou 174.º): qual das guias se passa;
+  - carta ou DIV só na aplicação: a guia de substituição passa-se quando o documento físico é entregue?
+  - carta ou DIV a apreender que o condutor não traz: passa-se aviso de apresentação só para a apreensão (art.º 173.º n.º 5)?
+  - apreensão quando o condutor não tem carta, tem carta estrangeira ou traz uma carta revogada;
+  - guia válida de outra apreensão com coima antiga por pagar: a nova guia é de 15 dias?
+  - crianças: um auto com a coima por cada criança, ou um auto por cada criança; passageiros menores: um auto por cada um.
 
 ---
 
