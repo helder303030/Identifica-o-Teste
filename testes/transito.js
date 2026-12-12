@@ -82,7 +82,7 @@ const CASOS = [
   ['bebé à frente, virado para trás, airbag desligado → sem infração', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'frente', cfrente: 'a', cnumn: 1 }, x => x.it[0].tipo === 'nada'],
   ['criança à frente sem exceção → leve (não está no 145.º nem no 146.º)', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'frente', cfrente: 'f12', cnumn: 1 }, x => x.it[0].tipo === 'co' && x.it[0].grav === 'leve' && /55\.º n\.º 2/.test(x.it[0].violado)],
   ['criança com menos de 3 anos em automóvel sem cintos → leve', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'menos3_semcintos', cnumn: 1 }, x => x.it[0].grav === 'leve' && /55\.º n\.º 3/.test(x.it[0].violado)],
-  ['táxi, criança à frente → infração do n.º 5, leve, código 1.90.055.05.01', { ...L, infs: ['cinto'], uso: 'taxi', cquem: ['crianca'], cprob: 'frente', cnumn: 1 }, x => x.it[0].tipo === 'co' && x.it[0].grav === 'leve' && /55\.º n\.º 5/.test(x.it[0].violado) && x.it[0].cod === '1.90.055.05.01'],
+  ['táxi, criança à frente → infração do n.º 5, leve, código 1.90.055.05.01', { ...L, infs: ['cinto'], uso: 'taxi', cquem: ['crianca'], cprob: 'frente', cnumn: 1 }, x => x.it[0].tipo === 'co' && x.it[0].grav === 'leve' && /55\.º n\.º 5/.test(x.it[0].violado) && /^1\.90\.055\.05\.01 \(a confirmar/.test(x.it[0].cod) && x.it[0].notas.some(n => /Táxi/.test(n))],
   ['TVDE, criança à frente → código 1.90.055.05.02', { ...L, infs: ['cinto'], uso: 'tvde', cquem: ['crianca'], cprob: 'frente', cnumn: 1 }, x => x.it[0].cod === '1.90.055.05.02' && /TVDE/.test(x.it[0].auto)],
   ['bebé à frente virado para trás com airbag ativado → leve, 1.90.055.02.02', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'frente', cfrente: 'f3air', cnumn: 1 }, x => x.it[0].grav === 'leve' && x.it[0].cod === '1.90.055.02.02' && /almofada de ar/.test(x.it[0].auto)],
   ['criança com deficiência em assento não prescrito → grave, 2.90.055.04.02', { ...L, infs: ['cinto'], uso: 'nenhum', cquem: ['crianca'], cprob: 'def_presc', cnumn: 1 }, x => x.it[0].grav === 'grave' && x.it[0].cod === '2.90.055.04.02' && /55\.º n\.º 4/.test(x.it[0].violado)],
@@ -367,6 +367,20 @@ const CASOS = [
     x => co(x).length === 1 && co(x)[0].grav === 'grave' && co(x)[0].min === 250],
   ['rotunda: primeira saída sem ocupar a via da direita → grave €60–300, código 2.86.014.05.01', { ...L, infs: ['manobras'], msit: ['r14b'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'grave' && co(x)[0].min === 60 && co(x)[0].cod === '2.86.014.05.01' && /primeira via de saída/.test(co(x)[0].auto)],
+  ['trator: distância inferior a 50 m e não facilitou a ultrapassagem → grave €60–300, códigos 2.86.040.01.01 e 2.86.040.03.01', { ...L, veic: 'trator', infs: ['agricola'], gsit: ['g40_1', 'g40_3'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x).every(i => i.grav === 'grave' && i.min === 60 && i.resp === 'condutor') && co(x).some(i => i.cod === '2.86.040.01.01') && co(x).some(i => i.cod === '2.86.040.03.01')],
+  ['trator sem estrutura contra capotagem (proprietário) e máquina florestal com ela baixada (condutor) → códigos 06.01 / 06.06', { ...L, veic: 'trator', infs: ['agricola'], gsit: ['g82_6p'], gtipo: 'trator', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '1.90.082.06.01' && co(x)[0].resp === 'titular' && co(x)[0].min === 120 && /trator/.test(co(x)[0].auto) && !/\{tv\}/.test(co(x)[0].auto)],
+  ['máquina florestal com a estrutura baixada → condutor, código 1.90.082.06.06', { ...L, veic: 'trator', infs: ['agricola'], gsit: ['g82_6c'], gtipo: 'mflo', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '1.90.082.06.06' && co(x)[0].resp === 'condutor' && /máquina florestal/.test(co(x)[0].auto)],
+  ['veículo agrícola não matriculado → €300–1500, proprietário, apreensão do veículo (162.º n.º 1 b)', { ...L, veic: 'trator', infs: ['agricola'], gsit: ['g117'], antigas: ['nenhuma'] },
+    x => co(x)[0].min === 300 && co(x)[0].max === 1500 && co(x)[0].resp === 'titular' && co(x)[0].cod === '1.86.117.01.02' && x.F.some(f => /apreensão do veículo.*162/.test(f))],
+  ['trator: 3 pessoas a mais → 3 autos €60–300, imobilização', { ...L, veic: 'trator', infs: ['agricola'], gsit: ['g54'], gn_lot: 3, paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].nAutos === 3 && co(x)[0].cod === '1.86.054.03.01' && /3 pessoas/.test(co(x)[0].auto)],
+  ['licença agrícola caducada → RHLC 62.º, €120–600; só carta F → não há infração', { ...L, veic: 'trator', infs: ['agricola'], gsit: ['g62_3', 'gF'], antigas: ['nenhuma'] },
+    x => co(x).length === 1 && co(x)[0].cod === '1.84.062.03.01' && co(x)[0].min === 120 && x.it.some(i => i.tipo === 'nada' && /124\.º/.test(i.notas.join(' ')))],
+  ['trator sem seguro → código 2.86.150.01.01, €250–1250', { ...L, veic: 'trator', infs: ['seguro'], sseg: 'nao_existe', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '2.86.150.01.01' && co(x)[0].min === 250],
   ['piscas: manteve o sinal depois da manobra → leve €60–300, código 1.86.021.02.02', { ...L, infs: ['manobras'], msit: ['s21_2b'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && co(x)[0].cod === '1.86.021.02.02'],
   ['passageiro fora dos assentos e porta aberta em andamento → responde o passageiro; sem depósito ao condutor', { ...L, infs: ['passageiros'], psit: ['p53_1', 'p54_4'], pn_ass: 2, antigas: ['nenhuma'] },
@@ -482,7 +496,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 18, 'ao voltar ao separador não aparecem as 18 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 19, 'ao voltar ao separador não aparecem as 19 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());

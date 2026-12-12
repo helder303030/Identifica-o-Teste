@@ -176,7 +176,8 @@
     { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
     { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
-    { v: 'manobras', ic: '↩️', t: 'Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta' }
+    { v: 'manobras', ic: '↩️', t: 'Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta' },
+    { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -597,10 +598,43 @@
       nota: 'A coima aplica-se «se sanção mais grave não for aplicável por força de outra disposição legal» (art.º 26.º n.º 2).' }
   ];
 
+  // Tratores e máquinas agrícolas ou florestais (prints da codificação enviados pelo dono a 12-12-2026)
+  const GRUPOS_AGR = [['circ', '🛣️ Circulação'], ['seg', '🦺 Segurança e equipamento'], ['mat', '🪪 Matrícula, licença e seguro']];
+  const AGR = [
+    { v: 'g40_1', grp: 'circ', t: 'Fora das localidades, em via com uma só via de trânsito em cada sentido, em marcha lenta a menos de 50 m do veículo da frente (não deixa ultrapassar em segurança)', vi: 'Art.º 40.º n.º 1', pu: 'Art.º 40.º n.º 4', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.040.01.01' },
+    { v: 'g40_3', grp: 'circ', t: 'Não reduziu a velocidade nem parou para facilitar a ultrapassagem, quando a largura, o perfil ou o estado da via não a permitiam em segurança', vi: 'Art.º 40.º n.º 3', pu: 'Art.º 40.º n.º 4', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.040.03.01' },
+    { v: 'g72', grp: 'circ', t: 'Trânsito em autoestrada (ou no seu acesso, devidamente sinalizado)', vi: 'Art.º 72.º n.º 1', pu: 'Art.º 72.º n.º 3', min: 120, max: 600, cod: '1.86.072.01.01' },
+    { v: 'g75', grp: 'circ', t: 'Trânsito em via reservada a automóveis e motociclos (ou no seu acesso, devidamente sinalizado)', vi: 'Art.º 75.º (com o art.º 72.º n.º 1)', pu: 'Art.º 75.º e art.º 72.º n.º 3', min: 120, max: 600, cod: '1.86.075.01.01' },
+    { v: 'g54', grp: 'circ', t: 'Transportou pessoas a mais do que a lotação do veículo agrícola', vi: 'Art.º 54.º n.º 3', pu: 'Art.º 54.º n.º 6', min: 60, max: 300, cod: '1.86.054.03.01', cont: 'gn_lot', cada: 'pessoa a mais', imob: true },
+    { v: 'g50g', grp: 'circ', t: 'Estacionado fora dos parques de estacionamento destinados a veículos agrícolas', vi: 'Art.º 50.º n.º 1 g)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150, cod: '1.88.050.01.19' },
+    { v: 'g82_6p', grp: 'seg', t: 'Estrutura de proteção contra capotagem não montada no veículo (responde o proprietário)', vi: 'Art.º 82.º n.º 6', pu: 'Art.º 82.º n.º 7', min: 120, max: 600, tit: true, tipoV: true,
+      nota: 'Estrutura não montada: responde o proprietário (art.º 135.º n.º 3 b), como na codificação. Montada mas baixada ou mal usada: responde o condutor (outra opção).' + DONO },
+    { v: 'g82_6c', grp: 'seg', t: 'Estrutura de proteção contra capotagem montada, mas não erguida em posição de serviço ou mal utilizada (responde o condutor)', vi: 'Art.º 82.º n.º 6', pu: 'Art.º 82.º n.º 7', min: 120, max: 600, tipoV: true,
+      nota: 'O condutor deve assegurar-se de que a estrutura amovível está instalada e de que a rebatível está erguida em posição de serviço (art.º 82.º n.º 6).' },
+    { v: 'g82_1', grp: 'seg', t: 'Condutor do trator agrícola (homologado com cinto) sem cinto de segurança', vi: 'Art.º 82.º n.º 1', pu: 'Art.º 82.º n.º 7', min: 120, max: 600, cod: '1.90.082.01.01' },
+    { v: 'g23f', grp: 'seg', t: 'Veículo sem avisador luminoso especial (ou com ele sem funcionar)', vi: 'Art.º 23.º n.º 4', pu: 'Art.º 23.º n.º 6', min: 60, max: 300, cod: '1.90.023.04.01', tit: true,
+      nota: 'O avisador que não funciona ou funciona mal é equiparado à sua falta (art.º 23.º n.º 8).' },
+    { v: 'g23u', grp: 'seg', t: 'Condutor não usou o avisador luminoso especial (em marcha lenta ou parado na via)', vi: 'Art.º 23.º n.º 4', pu: 'Art.º 23.º n.º 6', min: 60, max: 300, cod: '1.90.023.04.03' },
+    { v: 'g59', grp: 'seg', t: 'Veículo sem os refletores obrigatórios', vi: 'Art.º 59.º n.º 1 (com o n.º 21.º da Portaria 851/94)', pu: 'Art.º 59.º n.º 4', min: 30, max: 150, cod: '1.86.059.01.02', tit: true },
+    { v: 'g114', grp: 'seg', t: 'Trator sem os sistemas, componentes ou acessórios com que foi aprovado (ou com outros não aprovados)', vi: 'Art.º 114.º n.º 5', pu: 'Art.º 114.º n.º 6', min: 250, max: 1250, cod: '1.86.114.05.01', tit: true, apr114: true },
+    { v: 'g88t', grp: 'seg', t: 'Veículo sem o triângulo (sinal de pré-sinalização de perigo)', vi: 'Art.º 88.º n.º 1', pu: 'Art.º 88.º n.º 6', min: 60, max: 300, cod: '1.86.088.01.01', tit: true, equip: true },
+    { v: 'g88c', grp: 'seg', t: 'Veículo sem o colete retrorrefletor', vi: 'Art.º 88.º n.º 1', pu: 'Art.º 88.º n.º 6', min: 60, max: 300, cod: '1.86.088.01.02', tit: true, equip: true },
+    { v: 'g117', grp: 'mat', t: 'Veículo agrícola em circulação sem estar matriculado', vi: 'Art.º 117.º n.º 1', pu: 'Art.º 117.º n.º 8', min: 300, max: 1500, cod: '1.86.117.01.02', tit: true, apr162: 'veículo agrícola não matriculado',
+      nota: 'Os casos em que as máquinas agrícolas, os motocultivadores e os tratocarros estão sujeitos a matrícula estão no regulamento (art.º 117.º n.º 3).' },
+    { v: 'g118s', grp: 'mat', t: 'Veículo agrícola matriculado sem chapa de matrícula', vi: 'Art.º 118.º n.º 8', pu: 'Art.º 118.º n.º 10', min: 120, max: 600, cod: '1.86.118.08.03', tit: true, apr162: 'transitava sem chapas de matrícula' },
+    { v: 'g118e', grp: 'mat', t: 'Chapa de matrícula tapada, no todo ou em parte (pela carga ou por um elemento), sem se ler o número completo', vi: 'Art.º 118.º n.º 8 (com o art.º 7.º n.º 5 do Regulamento aprovado pelo DL 54/2005)', pu: 'Art.º 118.º n.º 10', min: 120, max: 600, cod: '1.86.118.08.01', tit: true },
+    { v: 'g62_3', grp: 'mat', t: 'Conduziu com licença de condução de veículos agrícolas (das câmaras municipais) caducada', vi: 'RHLC, art.º 62.º n.º 3', pu: 'RHLC, art.º 62.º n.º 8', min: 120, max: 600, cod: '1.84.062.03.01',
+      nota: 'Sem prova de ter pedido a troca: apreende-se a licença, envia-se ao IMT e passa-se guia de substituição, válida por 15 dias úteis (RHLC, art.º 62.º n.º 7). A coima aplica-se se pena mais grave não for aplicável (n.º 8).' },
+    { v: 'g62_7', grp: 'mat', t: 'Conduziu com a guia de substituição da licença de condução caducada', vi: 'RHLC, art.º 62.º n.º 7', pu: 'RHLC, art.º 62.º n.º 8', min: 120, max: 600, cod: '1.84.062.07.01',
+      nota: 'A coima aplica-se se pena mais grave não for aplicável (RHLC, art.º 62.º n.º 8).' },
+    { v: 'gF', grp: 'mat', t: 'Conduziu um veículo agrícola só com carta da categoria F', nada: true }
+  ];
+  const TIPO_AGR = { trator: ['trator', '1', '4'], magr: ['máquina agrícola', '2', '5'], mflo: ['máquina florestal', '3', '6'] };
+
   // Códigos das infrações (prints da codificação enviados pelo dono, confirmados por ele a 12-12-2026)
   const CODIGOS = {
     e49d_nas: '2.90.049.01.235', e49d_nasl: '2.90.049.01.223', e49d_vel: '2.90.049.01.247', e49d_antes: '1.90.049.01.199 (peões) ou 1.90.049.01.211 (velocípedes)',
-    e50f_el: '1.90.050.01.85', e50f_elc: '1.90.050.01.85', e48_6: '1.91.048.06.05',
+    e50g: '1.88.050.01.19 (veículo agrícola)', e50f_el: '1.90.050.01.85', e50f_elc: '1.90.050.01.85', e48_6: '1.91.048.06.05',
     p53_1: '1.86.053.01.01 (entrada ou saída) ou 1.86.053.01.03 (abertura de portas)', p53_2a: '1.86.053.02.02', p53_2b: '1.86.053.02.01', p54_1: '1.86.054.01.01',
     p54_3l: '1.86.054.03.01', p54_3s: '1.86.054.03.02', p54_4: '1.86.054.04.01',
     w57_pb: '1.86.057.01.01', w57_eixo: '1.86.057.01.01', w57_reb: '1.86.057.01.01', w57_comp: '1.86.057.01.02', w57_larg: '1.86.057.01.02', w57_alt: '1.86.057.01.02', w57_atp: '1.86.057.01.02',
@@ -734,9 +768,29 @@
     s21_1: 'O condutor não assinalou com a necessária antecedência a intenção de [reduzir a velocidade / parar / estacionar / mudar de direção / mudar de via de trânsito / iniciar uma ultrapassagem / inverter o sentido de marcha].',
     s21_2a: 'O condutor não manteve o sinal de [mudança de direção / mudança de via de trânsito / início de ultrapassagem / inversão do sentido de marcha] durante a realização da manobra.',
     s21_2b: 'O condutor manteve o sinal de [mudança de direção / mudança de via de trânsito / início de ultrapassagem / inversão do sentido de marcha] depois de concluída a manobra.',
-    l26: 'O condutor transitava em marcha cuja lentidão causava embaraço injustificado aos restantes utentes da via.'
+    l26: 'O condutor transitava em marcha cuja lentidão causava embaraço injustificado aos restantes utentes da via.',
+    g40_1: 'O condutor, fora de localidade e em faixa de rodagem com uma única via de trânsito afeta a cada sentido, transitava em marcha lenta com veículo agrícola, mantendo em relação ao veículo que o precedia uma distância inferior a 50 metros, não permitindo a sua ultrapassagem com segurança.',
+    g40_3: 'O condutor, transitando em marcha lenta com veículo agrícola, não reduziu a velocidade nem parou para facilitar a ultrapassagem, quando [a largura livre da faixa de rodagem / o perfil da via / o estado de conservação da via] não permitia que esta se fizesse com a necessária segurança.',
+    g72: 'O condutor transitava com veículo agrícola [em autoestrada / no acesso a autoestrada], devidamente sinalizado, onde o trânsito destes veículos é proibido.',
+    g75: 'O condutor transitava com veículo agrícola [em via reservada a automóveis e motociclos / no acesso a via reservada a automóveis e motociclos], devidamente sinalizada, onde o trânsito destes veículos é proibido.',
+    g54: 'O condutor transportava no veículo agrícola {n} pessoa(s) além da lotação fixada para o veículo.',
+    g50g: 'Encontrava-se estacionado um veículo agrícola fora de parque de estacionamento especialmente destinado a esse efeito.',
+    g82_6p: 'O veículo ({tv}) transitava sem ter instalada a estrutura de proteção em caso de capotagem.',
+    g82_6c: 'O condutor do veículo ({tv}) não se assegurou de que a estrutura de proteção em caso de capotagem se encontrava [instalada / erguida em posição de serviço], conduzindo com a mesma [retirada / rebatida].',
+    g82_1: 'O condutor conduzia trator agrícola, homologado com cinto de segurança, sem fazer uso do mesmo.',
+    g23f: 'O veículo agrícola transitava sem estar equipado com avisador luminoso especial [/ com o avisador luminoso especial sem funcionar].',
+    g23u: 'O condutor do veículo agrícola, [transitando em marcha lenta / parado na via pública], não fazia uso do avisador luminoso especial de que o veículo se encontrava equipado.',
+    g59: 'O veículo agrícola transitava sem dispor [do refletor / dos refletores] [__] previsto(s) na regulamentação aplicável.',
+    g114: 'O trator agrícola transitava sem dispor [do sistema / do componente / do acessório] [__] com que foi aprovado.',
+    g88t: 'O veículo agrícola transitava sem estar equipado com o sinal de pré-sinalização de perigo, retrorrefletor e de modelo aprovado.',
+    g88c: 'O veículo agrícola transitava sem estar equipado com o colete retrorrefletor de modelo aprovado.',
+    g117: 'O veículo agrícola encontrava-se em circulação na via pública sem estar matriculado nos termos legais.',
+    g118s: 'O veículo agrícola, matriculado, transitava sem estar provido das chapas com o respetivo número de matrícula.',
+    g118e: 'O veículo agrícola transitava com a chapa de matrícula [total / parcialmente] encoberta por [carga transportada / elemento colocado no veículo], não permitindo a leitura completa do número de matrícula.',
+    g62_3: 'O condutor conduzia veículo agrícola sendo titular de licença de condução de veículos agrícolas, emitida por câmara municipal, caducada, sem prova de ter requerido a sua troca.',
+    g62_7: 'O condutor conduzia veículo agrícola sendo titular de guia de substituição da licença de condução caducada.'
   };
-  [ESTAC, PASS, PESOS, ACID, MAN].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
+  [ESTAC, PASS, PESOS, ACID, MAN, AGR].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
   // Texto final da descrição para o auto
   function textoAuto(e, r) {
     if (!e.auto) return '';
@@ -884,9 +938,10 @@
       { v: 'mais90', t: 'Passou na prova prática há mais de 90 dias' }] });
     if (R.hab === 'estrangeira') {
       add({ id: 'habest', grupo: GV, p: 'Onde foi emitida a carta estrangeira?', ops: [
-        { v: 'ue', t: 'União Europeia ou Espaço Económico Europeu' },
-        { v: 'ocde', t: 'País da OCDE ou da CPLP', d: 'Inclui o Brasil.' },
-        { v: 'outro', t: 'Outro país (Convenção de Genebra ou de Viena, reciprocidade, ou licença internacional com a carta do país)' }] });
+        { v: 'ue', t: 'União Europeia ou Espaço Económico Europeu', d: 'Alemanha, Áustria, Bélgica, Bulgária, Chipre, Croácia, Dinamarca, Eslováquia, Eslovénia, Espanha, Estónia, Finlândia, França, Grécia, Hungria, Irlanda, Itália, Letónia, Lituânia, Luxemburgo, Malta, Países Baixos, Polónia, República Checa, Roménia e Suécia; e ainda Islândia, Liechtenstein e Noruega.' },
+        { v: 'ocde', t: 'País da OCDE ou da CPLP', d: 'OCDE (fora da UE e do EEE): Austrália, Canadá, Chile, Colômbia, Coreia do Sul, Costa Rica, Estados Unidos, Israel, Japão, México, Nova Zelândia, Reino Unido, Suíça e Turquia. CPLP: Angola, Brasil, Cabo Verde, Guiné-Bissau, Guiné Equatorial, Moçambique, São Tomé e Príncipe e Timor-Leste.' },
+        { v: 'outro', t: 'Outro país (Convenção de Genebra ou de Viena, reciprocidade, ou licença internacional com a carta do país)', d: 'Todos os países que não estão nas duas respostas acima (ex.: Índia, Marrocos, Ucrânia, China).' }],
+        ajuda: 'Listas de membros da OCDE e da CPLP a confirmar: a OCDE pode ter recebido novos países (há pedidos de adesão em curso).' });
       if (R.habest === 'ocde') add({ id: 'habocde', grupo: GV, p: 'A carta cumpre as três condições do art.º 125.º n.º 1 c)?', ops: [
         { v: 'sim', t: 'Sim, cumpre as três' }, { v: 'nao', t: 'Não cumpre alguma' }],
         ajuda: '1) O país assinou a Convenção de Genebra ou de Viena, ou tem acordo com Portugal; 2) não passaram mais de 15 anos desde a emissão ou a última renovação; 3) o titular tem menos de 60 anos.<br>Brasil: o acordo do Decreto n.º 4/2026 ainda não tem aviso de entrada em vigor (a confirmar). Usam-se as regras gerais.' });
@@ -1029,6 +1084,17 @@
     // --- Manobras ---
     if (tem(R, 'manobras')) add({ id: 'msit', grupo: NOME_INF.manobras, multi: true, gr: GRUPOS_MAN, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: MAN.map(e => ({ v: e.v, t: manT(e), grp: e.grp })),
       ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Entrar na rotunda sem ceder a passagem (art.º 14.º-A n.º 1 a) não tem coima neste artigo: veja os sinais de cedência de passagem. Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
+
+    // --- Tratores e máquinas agrícolas ---
+    if (tem(R, 'agricola')) {
+      const g = NOME_INF.agricola;
+      add({ id: 'gsit', grupo: g, multi: true, gr: GRUPOS_AGR, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: AGR.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
+        ajuda: 'Sem seguro: escolha também a infração «🛡️ Seguro» com o veículo «Trator agrícola ou florestal» (coima de €250 a €1250, grave, e apreensão do veículo). Carta ou licença em falta: veja a infração «📜 Carta».' });
+      if (Array.isArray(R.gsit) && AGR.some(e => e.tipoV && R.gsit.includes(e.v))) add({ id: 'gtipo', grupo: g, p: 'Que veículo era (estrutura contra capotagem)?', ops: [
+        { v: 'trator', t: 'Trator agrícola ou florestal' }, { v: 'magr', t: 'Máquina agrícola' }, { v: 'mflo', t: 'Máquina florestal' }] });
+      if (contem(R, 'gsit', 'g54')) add({ id: 'gnum', grupo: g, p: 'Quantas pessoas?', campos: [{ k: 'gn_lot', rot: 'Pessoas a mais: quantas?', min: 1, max: 80 }],
+        ajuda: 'A coima é por cada pessoa transportada indevidamente (art.º 54.º n.º 6): um auto por cada uma.' });
+    }
 
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
@@ -1314,6 +1380,7 @@
     if (tem(r, 'pesos')) anPesos(r, add);
     if (tem(r, 'acidente')) anAcidente(r, add);
     if (tem(r, 'manobras')) anManobras(r, add);
+    if (tem(r, 'agricola')) anAgricola(r, add, A);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1541,6 +1608,34 @@
     });
   }
 
+  // Tratores e máquinas agrícolas ou florestais
+  function anAgricola(r, add, A) {
+    if (!Array.isArray(r.gsit)) return;
+    AGR.filter(e => r.gsit.includes(e.v)).forEach(e => {
+      if (e.nada) { add({ tipo: 'nada', tit: e.t + ': não há infração', notas: ['O art.º 124.º do Código da Estrada (licença de condução) foi revogado pelo DL 102-B/2020, de 9 de dezembro (a partir de 1 de janeiro de 2021): não há infração por este motivo.' + DONO] }); return; }
+      const n = e.cont ? r[e.cont] : 1;
+      if (e.cont && !isFinite(n)) return;
+      let cod = e.cod, auto = textoAuto(e, r);
+      const notas = [];
+      if (e.tipoV) {
+        const tv = TIPO_AGR[r.gtipo];
+        if (!tv) return;
+        cod = '1.90.082.06.0' + (e.v === 'g82_6p' ? tv[1] : tv[2]) + (e.v === 'g82_6c' && r.gtipo === 'magr' ? ' (a confirmar: sem print deste código)' : '');
+        auto = auto.replace(/\{tv\}/g, tv[0]);
+      }
+      if (e.nota) notas.push(e.nota);
+      if (e.tit && !e.tipoV) notas.push('Responde o proprietário (titular do documento do veículo): é uma condição de admissão do veículo ao trânsito (art.º 135.º n.º 3 b), como na codificação.' + DONO);
+      if (e.equip) notas.push('Uma coima por cada equipamento em falta (art.º 88.º n.º 6). Os motocultivadores não são obrigados (art.º 88.º n.º 1).');
+      if (e.imob) notas.push('O veículo fica imobilizado até a situação ser regularizada (art.º 54.º n.º 6). Um auto por cada pessoa a mais.');
+      if (e.apr114) A.veiculo.push({ motivo: 'trator sem os sistemas, componentes ou acessórios com que foi aprovado, até ser aprovado em inspeção extraordinária', art: '114.º n.º 6 e art.º 162.º n.º 1 j)', fiel: true });
+      if (e.apr162) A.veiculo.push({ motivo: e.apr162, art: '162.º n.º 1 b)' });
+      add({ tipo: 'co', cod, auto, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
+        grav: e.g || 'leve', gravTxt: e.gt, resp: e.tit ? 'titular' : 'condutor', respTxt: e.tit ? 'O proprietário do veículo' : undefined,
+        nAutos: n > 1 ? n : undefined, cada: e.cada, notas,
+        info: e.imob ? ['O veículo fica imobilizado até a situação ser regularizada (art.º 54.º n.º 6).'] : [] });
+    });
+  }
+
   // Acidente (art.º 89.º; omissão de auxílio, CP 200.º) e triângulo e colete (art.º 88.º)
   function anAcidente(r, add) {
     if (!Array.isArray(r.asit)) return;
@@ -1633,12 +1728,12 @@
     const base = { min: 120, max: 600, nAutos: n, cada: 'criança', resp: 'condutor', punido: 'Art.º 55.º n.º 6', curto: n > 1 ? 'transporte de crianças' : 'transporte de criança',
       notas: ['Responde o condutor (art.º 135.º n.º 7 d).', 'A coima é por cada criança (art.º 55.º n.º 6): um auto por cada criança.' + DONO] };
     const notaLeve = 'Leve: não está nas listas das graves nem das muito graves (art.º 145.º e 146.º); o Resumo LSR também a dá como leve.' + ORI;
-    const comLeve = (o) => Object.assign({}, base, o, { grav: 'leve', notas: base.notas.concat([notaLeve]) });
+    const comLeve = (o, x) => Object.assign({}, base, o, { grav: 'leve', notas: base.notas.concat([notaLeve], x && x.notaExtra ? [x.notaExtra] : []) });
     if (n5) {
       const tipoT = r.uso === 'tvde' ? 'ao transporte individual e remunerado de passageiros em veículo descaracterizado a partir de plataforma eletrónica (TVDE)' : r.uso === 'doentes' ? 'ao transporte de doentes' : 'ao transporte público de passageiros';
       if (r.cprob === 'frente') add(comLeve({ tipo: 'co', tit: n > 1 ? `${n} crianças no banco da frente, em transporte público, táxi, TVDE ou de doentes` : 'Criança no banco da frente, em transporte público, táxi, TVDE ou de doentes', violado: 'Art.º 55.º n.º 5',
-        cod: r.uso === 'tvde' ? '1.90.055.05.02' : r.uso === 'doentes' ? '1.90.055.05.03' : '1.90.055.05.01',
-        auto: `O condutor transportava ${n > 1 ? n + ' crianças' : 'uma criança'} com menos de 12 anos de idade e altura inferior a 135 cm no banco da frente de automóvel destinado ${tipoT}.` }));
+        cod: r.uso === 'tvde' ? '1.90.055.05.02' : r.uso === 'doentes' ? '1.90.055.05.03' : r.uso === 'taxi' ? '1.90.055.05.01 (a confirmar no táxi)' : '1.90.055.05.01',
+        auto: `O condutor transportava ${n > 1 ? n + ' crianças' : 'uma criança'} com menos de 12 anos de idade e altura inferior a 135 cm no banco da frente de automóvel destinado ${tipoT}.` }, r.uso === 'taxi' ? { notaExtra: 'Táxi: o código 1.90.055.05.01 fala em «transporte público de passageiros»; se o táxi entra aí está a confirmar.' + CONF } : {}));
       else add({ tipo: 'nada', tit: 'Crianças: sem infração (exceção do art.º 55.º n.º 5)', notas: ['Nestes veículos as crianças podem ser transportadas sem cumprir os n.os 1 a 4, desde que não vão nos bancos da frente.'] });
       return;
     }
@@ -1667,7 +1762,7 @@
   function anSeguro(r, add, A) {
     if (r.sseg === 'nao_existe') {
       const am = automovelOuMoto(r.veic);
-      add({ tipo: 'co', tit: 'Circulação sem seguro de responsabilidade civil', curto: 'circulação sem seguro', violado: 'Art.º 150.º n.º 1', punido: 'Art.º 150.º n.º 2',
+      add({ tipo: 'co', cod: r.veic === 'trator' ? '2.86.150.01.01' : undefined, tit: 'Circulação sem seguro de responsabilidade civil', curto: 'circulação sem seguro', violado: 'Art.º 150.º n.º 1', punido: 'Art.º 150.º n.º 2',
         min: am ? 500 : 250, max: am ? 2500 : 1250, grav: 'grave', gravTxt: 'Art.º 145.º n.º 2 a)', resp: 'titular',
         sancao: 'Inibição de conduzir de 1 mês a 1 ano, ou apreensão do veículo pelo mesmo tempo se o responsável não tiver carta ou for uma empresa (art.º 145.º n.º 2 a) e art.º 147.º n.º 2 e n.º 3)',
         pontos: 'Pontos: a confirmar (o responsável é o titular do documento do veículo)',
@@ -2318,6 +2413,7 @@
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
     MAN.forEach(e => ent('↩️ Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
+    AGR.forEach(e => ent('🚜 Tratores e máquinas agrícolas', e.t, Object.assign({ infs: ['agricola'], gsit: [e.v] }, e.tipoV ? { gtipo: 'trator' } : {}, e.cont ? { [e.cont]: 1 } : {})));
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });

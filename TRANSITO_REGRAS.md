@@ -805,3 +805,13 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 
 - Prints do dono: n.º 1 grave (2.90.055.01.01); n.º 2 leve (02.01 virada para a frente, 02.02 airbag ativado, 02.03 3–12 anos havendo banco de trás com cintos); n.º 3 leve (03.01); n.º 4 grave (04.01 sem assento prescrito, 04.02 assento não prescrito); n.º 5 **leve** (05.01 transporte público/táxi, 05.02 TVDE, 05.03 doentes) — resolve a dúvida da gravidade (o Resumo LSR dava grave).
 - **A confirmar:** táxi com o código 05.01 («transporte público de passageiros»).
+
+## v372 — Tratores e máquinas agrícolas
+
+- 25 prints do dono, cruzados com o CE (art.os 23.º, 40.º, 50.º, 54.º, 59.º, 72.º, 75.º, 82.º, 88.º, 114.º, 117.º, 118.º, 124.º, 135.º, 145.º, 150.º, 162.º) e o RHLC (art.º 62.º): tudo bate certo.
+- Estrutura contra capotagem (82.º n.º 6): não montada → proprietário (06.01 trator, 06.02 máquina agrícola, 06.03 máquina florestal); baixada ou mal usada → condutor (06.04, 06.05, 06.06). Leitura confirmada pelo dono.
+- **A confirmar:** código 1.90.082.06.05 (máquina agrícola, condutor), deduzido da ordem dos outros (sem print).
+- Refletor, avisador em falta, 114.º, matrícula e chapa: responde o proprietário (art.º 135.º n.º 3 b), como nos prints. Confirmado pelo dono.
+- Só carta F: não há infração (art.º 124.º revogado pelo DL 102-B/2020).
+- **A confirmar:** táxi nas crianças com o código 1.90.055.05.01 (o dono não tem a certeza).
+- Carta estrangeira: listas de países da UE/EEE, OCDE (fora da UE/EEE) e CPLP por baixo das respostas. **A confirmar:** membros atuais da OCDE.
