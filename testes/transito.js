@@ -335,6 +335,15 @@ const CASOS = [
   // --- v366: passageiros, portas e carga; pesos e dimensões ---
   ['3 pessoas a mais da lotação → 3 autos de €60–300 ao condutor, imobilização; depósito €180', { ...L, infs: ['passageiros'], psit: ['p54_3l'], pn_lot: 3, paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].nAutos === 3 && co(x)[0].min === 60 && co(x)[0].resp === 'condutor' && /54\.º n\.º 6/.test(co(x)[0].punido) && x.dep === 180 && tem(co(x)[0].notas, /imobilizado/)],
+  // --- v367: acidente, triângulo e colete ---
+  ['acidente: não deu a identificação → €120–600 leve; saiu do local com feridos sem socorro e foi ele que causou → muito grave (146.º q) + crime CP 200.º n.º 2', { ...L, infs: ['acidente'], asit: ['a89_id', 'a89_2'], aaux: 'causou', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && co(x)[0].grav === 'leve' && co(x)[1].min === 500 && co(x)[1].grav === 'mg' && /146\.º q\)/.test(co(x)[1].gravTxt) && x.it.some(i => i.tipo === 'crime' && /200\.º n\.º 2/.test(i.punido))],
+  ['saiu do local, socorro já prestado → só contraordenação, sem crime', { ...L, infs: ['acidente'], asit: ['a89_2'], aaux: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 1 && !x.it.some(i => i.tipo === 'crime')],
+  ['sem triângulo nem colete → 2 coimas de €60–300; não colocou o triângulo em autoestrada → muito grave (146.º c)', { ...L, infs: ['acidente'], asit: ['a88_tri', 'a88_col', 'a88_2'], aae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 3 && co(x)[0].min === 60 && co(x)[1].min === 60 && co(x)[2].min === 120 && co(x)[2].grav === 'mg' && /146\.º c\)/.test(co(x)[2].gravTxt)],
+  ['motociclo sem triângulo → não se aplica', { ...L, infs: ['acidente'], veic: 'motociclo', asit: ['a88_tri'], antigas: ['nenhuma'] },
+    x => !co(x).length && x.it[0].tipo === 'nada'],
   ['passageiro fora dos assentos e porta aberta em andamento → responde o passageiro; sem depósito ao condutor', { ...L, infs: ['passageiros'], psit: ['p53_1', 'p54_4'], pn_ass: 2, antigas: ['nenhuma'] },
     x => co(x).every(i => i.resp === 'passageiro') && co(x)[0].min === 30 && co(x)[1].nAutos === 2 && !x.perg.includes('paga')],
   ['carga que pode cair → 56.º n.º 6, €120–600', { ...L, infs: ['passageiros'], psit: ['c56_3b'], paga: 'deposita', antigas: ['nenhuma'] },
@@ -448,7 +457,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 16, 'ao voltar ao separador não aparecem as 16 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 17, 'ao voltar ao separador não aparecem as 17 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());

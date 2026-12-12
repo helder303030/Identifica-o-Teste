@@ -169,7 +169,23 @@
     { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' },
     { v: 'estacionamento', ic: '🅿️', t: 'Paragem e estacionamento' },
     { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
-    { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' }
+    { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
+    { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' }
+  ];
+  // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
+  const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
+  const ACID = [
+    { v: 'a89_id', grp: 'ac', t: 'Não deu aos outros intervenientes a sua identificação, a do proprietário do veículo, a da seguradora ou o número da apólice', vi: 'Art.º 89.º n.º 1', pu: 'Art.º 89.º n.º 3', min: 120, max: 600 },
+    { v: 'a89_doc', grp: 'ac', t: 'Não mostrou aos outros intervenientes, quando lhe pediram, os documentos que comprovam esses dados', vi: 'Art.º 89.º n.º 1', pu: 'Art.º 89.º n.º 3', min: 120, max: 600 },
+    { v: 'a89_app', grp: 'ac', t: 'Não mostrou aos outros intervenientes os dados dos documentos na aplicação móvel (id.gov), tendo a aplicação', vi: 'Art.º 89.º n.º 1 (com o art.º 4.º-A n.º 1 da Lei 37/2014)', pu: 'Art.º 89.º n.º 3', min: 120, max: 600 },
+    { v: 'a89_2', grp: 'ac', t: 'Acidente com mortos ou feridos: saiu do local antes de chegar a autoridade', vi: 'Art.º 89.º n.º 2', pu: 'Art.º 89.º n.º 4', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º q)' },
+    { v: 'a88_tri', grp: 'eq', t: 'Não tem o triângulo (sinal de pré-sinalização de perigo)', vi: 'Art.º 88.º n.º 1', pu: 'Art.º 88.º n.º 6', min: 60, max: 300, equip: true },
+    { v: 'a88_col', grp: 'eq', t: 'Não tem o colete retrorrefletor', vi: 'Art.º 88.º n.º 1', pu: 'Art.º 88.º n.º 6', min: 60, max: 300, equip: true },
+    { v: 'a88_2', grp: 'eq', t: 'Veículo imobilizado na faixa ou na berma (ou carga caída) e não colocou o triângulo', vi: 'Art.º 88.º n.º 2', pu: 'Art.º 88.º n.º 7', min: 120, max: 600, ae: true },
+    { v: 'a88_3', grp: 'eq', t: 'Colocou o triângulo mal (a menos de 30 m, ou sem se ver a 100 m)', vi: 'Art.º 88.º n.º 3', pu: 'Art.º 88.º n.º 7', min: 120, max: 600,
+      nota: 'Em autoestrada, se for o mesmo que não sinalizar o veículo, pode ser muito grave (art.º 146.º c): a confirmar.' + CONF },
+    { v: 'a88_4', grp: 'eq', t: 'Não usou o colete ao colocar o triângulo, reparar o veículo ou remover o veículo ou a carga', vi: 'Art.º 88.º n.º 4', pu: 'Art.º 88.º n.º 7', min: 120, max: 600,
+      nota: 'A lei fala em «quem proceder» à colocação, reparação ou remoção: se foi outra pessoa (ex.: um passageiro), quem responde fica a confirmar.' + CONF }
   ];
   // Passageiros, portas e carga (art.os 53.º, 54.º e 56.º). quem: 'passageiro' | 'condutor'; cont: campo com o número de pessoas (um auto por pessoa)
   const QUEM_TRANSP = 'A pessoa singular ou coletiva que faz o transporte';
@@ -794,6 +810,21 @@
     // --- Pesos, dimensões e transportes especiais ---
     if (tem(R, 'pesos')) add({ id: 'wsit', grupo: NOME_INF.pesos, multi: true, gr: GRUPOS_PESOS, p: 'O que verificou? Toque em todas as situações que se aplicam.', ops: PESOS.map(e => ({ v: e.v, t: e.t, grp: e.grp })), ajuda: AJUDA_PESOS });
 
+    // --- Acidente, triângulo e colete ---
+    if (tem(R, 'acidente')) {
+      const g = NOME_INF.acidente;
+      add({ id: 'asit', grupo: g, multi: true, gr: GRUPOS_ACID, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: ACID.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
+        ajuda: 'O triângulo e o colete são obrigatórios em todos os veículos a motor, salvo os de duas ou três rodas, os motocultivadores e os quadriciclos sem caixa (art.º 88.º n.º 1). O álcool e as drogas depois do acidente tratam-se nas suas infrações.' });
+      if (contem(R, 'asit', 'a89_2')) add({ id: 'aaux', grupo: g, p: 'Alguém ficou em perigo de vida ou de integridade física e o condutor saiu sem prestar socorro nem o chamar?', ops: [
+        { v: 'nao', t: 'Não', d: 'Ex.: o socorro já tinha sido prestado ou chamado, ou ninguém ficou em perigo.' },
+        { v: 'sim', t: 'Sim, e não foi ele que causou o acidente' },
+        { v: 'causou', t: 'Sim, e foi ele que causou o acidente' }],
+        ajuda: 'Crime de omissão de auxílio (Código Penal, art.º 200.º): em acidente que ponha em perigo a vida, a integridade física ou a liberdade de outra pessoa, não prestar o auxílio necessário, por ação pessoal ou promovendo o socorro. Não é punível se houver grave risco para o próprio, ou se o auxílio não lhe for exigível (n.º 3).' });
+      if (Array.isArray(R.asit) && ACID.some(e => e.ae && R.asit.includes(e.v))) add({ id: 'aae', grupo: g, p: 'Onde estava o veículo imobilizado?', ops: [
+        { v: 'ae', t: 'Em autoestrada ou via equiparada' }, { v: 'outra', t: 'Noutra via' }],
+        ajuda: 'Em autoestrada, não usar o triângulo é muito grave (art.º 146.º c).' });
+    }
+
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
       { v: 'sim', t: 'Sim, retira-se e apreende-se no local' },
@@ -1072,6 +1103,7 @@
     if (tem(r, 'estacionamento')) anEstacionamento(r, add);
     if (tem(r, 'passageiros')) anPassageiros(r, add);
     if (tem(r, 'pesos')) anPesos(r, add);
+    if (tem(r, 'acidente')) anAcidente(r, add);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1285,6 +1317,29 @@
       add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: 'titular',
         respTxt: e.quem === 'proprietario' ? 'O proprietário do veículo (pessoa singular ou coletiva)' : QUEM_TRANSP, notas,
         info: e.imob58 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 58.º n.º 8).'] : [] });
+    });
+  }
+
+  // Acidente (art.º 89.º; omissão de auxílio, CP 200.º) e triângulo e colete (art.º 88.º)
+  function anAcidente(r, add) {
+    if (!Array.isArray(r.asit)) return;
+    const isento = ['motociclo', 'ciclomotor'].includes(r.veic) || ehVel(r.veic);
+    ACID.filter(e => r.asit.includes(e.v)).forEach(e => {
+      if (e.v === 'a89_2' && !r.aaux) return;
+      if (e.ae && !r.aae) return;
+      if ((e.equip || e.v === 'a88_2' || e.v === 'a88_3') && isento) { add({ tipo: 'nada', tit: e.t + ': não se aplica a este veículo', notas: ['O triângulo e o colete não são obrigatórios nos veículos de duas ou três rodas (art.º 88.º n.º 1).'] }); return; }
+      const notas = [];
+      if (e.nota) notas.push(e.nota);
+      let grav = e.g || 'leve', gravTxt = e.gt;
+      if (e.ae && r.aae === 'ae') { grav = 'mg'; gravTxt = 'Art.º 146.º c)'; }
+      if (e.equip) notas.push('Uma coima por cada equipamento em falta (art.º 88.º n.º 6).' + (r.veic === 'triquadri' ? ' Triciclos e quadriciclos sem caixa não são obrigados: confirme.' : ''));
+      if (e.v === 'a88_4' && r.asit.includes('a88_col')) notas.push('Não tinha o colete e não o usou: são dois autos (art.º 88.º n.º 8).');
+      if (e.v === 'a89_2') notas.push('A coima aplica-se «se sanção mais grave não for aplicável» (art.º 89.º n.º 4). Se houver crime de omissão de auxílio, se fica também esta contraordenação: a confirmar.' + CONF);
+      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav, gravTxt, resp: 'condutor', notas });
+      if (e.v === 'a89_2' && r.aaux !== 'nao') add({ tipo: 'crime', tit: 'Omissão de auxílio (crime)', curto: 'omissão de auxílio',
+        violado: 'Código Penal, art.º 200.º n.º 1', punido: r.aaux === 'causou' ? 'Código Penal, art.º 200.º n.º 2' : 'Código Penal, art.º 200.º n.º 1',
+        penaTxt: r.aaux === 'causou' ? 'Prisão até 2 anos ou multa até 240 dias (foi ele que causou a situação)' : 'Prisão até 1 ano ou multa até 120 dias',
+        notas: ['Não é punível se houver grave risco para a vida ou a integridade física de quem devia ajudar, ou se o auxílio não lhe for exigível (art.º 200.º n.º 3).', 'O crime depende de a vítima ter ficado em perigo, não de os ferimentos serem graves ou ligeiros.', CRIME_NOTA] });
     });
   }
 
@@ -2016,6 +2071,9 @@
     ESTAC.forEach(e => ent('🅿️ Paragem e estacionamento', e.t, { infs: ['estacionamento'], epres: 'sim', esit: [e.v] }));
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
+    ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
+    ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
+    ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });
     return E;
   }
   let CAT = null;

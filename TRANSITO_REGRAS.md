@@ -776,3 +776,10 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - DL 132/2017: alterações posteriores a 2017 (usou-se o texto original).
 - 58.º n.º 5: no ato aplica-se €600–3000; se apresentar a autorização em 8 dias passa a €60–300 (o depósito fica pelo mínimo de €600).
 - Portaria 472/2007 (Regulamento de Autorizações Especiais de Trânsito): artigos 9.º n.º 4 e 16.º n.º 3 citados pelos prints, texto não lido.
+
+## v367 — Acidente, triângulo e colete
+
+- Art.º 89.º n.º 1 (identificação, documentos, aplicação móvel) → €120–600 (n.º 3), leve. N.º 2 (mortos ou feridos, sair antes da autoridade) → €500–2500 (n.º 4), muito grave (146.º q).
+- Crime de omissão de auxílio (CP 200.º, conferido no texto da lei): não depende de «feridos graves», mas de alguém ficar em perigo de vida ou integridade física sem auxílio prestado nem promovido. N.º 1: prisão até 1 ano ou multa até 120 dias; n.º 2 (foi ele que causou): até 2 anos ou 240 dias; n.º 3: não punível com grave risco próprio ou auxílio não exigível.
+- Art.º 88.º: n.º 1 falta (por equipamento) €60–300; n.os 2 a 4 €120–600; n.º 8 dois autos; 146.º c) autoestrada → muito grave.
+- **A confirmar:** se a coima do 89.º n.º 4 se mantém quando há crime («se sanção mais grave não for aplicável»); colocar mal o triângulo em autoestrada (146.º c); quem responde no 88.º n.º 4 quando foi outra pessoa a colocar o triângulo; códigos ANSR do art.º 88.º.
