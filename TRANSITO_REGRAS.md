@@ -763,3 +763,16 @@ Fontes: Módulo 8 do dono (Paragem e estacionamento) e o texto atual do Código 
 - Desbloquear o veículo (164.º n.º 5): se há também crime.
 - Condutor ausente: forma de notificar o titular (ficou «segundo os procedimentos oficiais em vigor»).
 - Códigos das infrações (codificação ANSR) de todas as situações novas.
+
+## v366 — Passageiros, portas e carga; pesos e dimensões (13-12-2026)
+Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto atual dos art.os 53.º, 54.º, 57.º e 58.º do CE) e o texto do DL 132/2017 (Diário da República n.º 196, de 11-10-2017).
+
+**Quem responde (dos prints, porque a lei não diz):** art.º 53.º e 54.º n.º 1 → o passageiro; 54.º n.º 3 → o condutor, por cada pessoa; 54.º n.º 4 → o passageiro; 57.º → o proprietário (o comprimento aparece como «quem faz o transporte»); 58.º → quem faz o transporte.
+
+**A confirmar:**
+- Art.º 53.º quando é o condutor que abre a porta ou sai; carga e descarga (53.º n.os 1 e 2): quem responde.
+- Art.º 56.º (carga): quem responde (condutor, quem carregou ou o transportador) — não havia prints.
+- Carga acima de 4 m em veículos que o DL 132/2017 deixa ir até 4,50/4,60 m: art.º 56.º ou 57.º.
+- DL 132/2017: alterações posteriores a 2017 (usou-se o texto original).
+- 58.º n.º 5: no ato aplica-se €600–3000; se apresentar a autorização em 8 dias passa a €60–300 (o depósito fica pelo mínimo de €600).
+- Portaria 472/2007 (Regulamento de Autorizações Especiais de Trânsito): artigos 9.º n.º 4 e 16.º n.º 3 citados pelos prints, texto não lido.

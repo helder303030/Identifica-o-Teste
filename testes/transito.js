@@ -331,7 +331,16 @@ const CASOS = [
   ['lugar «em carga», elétrico sem carregar → €60–300, 50.º n.º 1 f); desbloquear → €300–1500 com nota do crime de dano', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e50f_elc', 'e164'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].min === 60 && /50\.º n\.º 1 f\)/.test(co(x)[0].violado) && co(x)[1].min === 300 && tem(co(x)[1].notas, /212\.º/)],
   ['condutor ausente → passo «deixar no veículo o destacável do auto»', { infs: ['estacionamento'], veic: 'ligeiro_pass', epres: 'ausente', esit: ['e50b_fila'] },
-    x => co(x)[0].resp === 'titular' && co(x)[0].min === 30]
+    x => co(x)[0].resp === 'titular' && co(x)[0].min === 30],
+  // --- v366: passageiros, portas e carga; pesos e dimensões ---
+  ['3 pessoas a mais da lotação → 3 autos de €60–300 ao condutor, imobilização; depósito €180', { ...L, infs: ['passageiros'], psit: ['p54_3l'], pn_lot: 3, paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].nAutos === 3 && co(x)[0].min === 60 && co(x)[0].resp === 'condutor' && /54\.º n\.º 6/.test(co(x)[0].punido) && x.dep === 180 && tem(co(x)[0].notas, /imobilizado/)],
+  ['passageiro fora dos assentos e porta aberta em andamento → responde o passageiro; sem depósito ao condutor', { ...L, infs: ['passageiros'], psit: ['p53_1', 'p54_4'], pn_ass: 2, antigas: ['nenhuma'] },
+    x => co(x).every(i => i.resp === 'passageiro') && co(x)[0].min === 30 && co(x)[1].nAutos === 2 && !x.perg.includes('paga')],
+  ['carga que pode cair → 56.º n.º 6, €120–600', { ...L, infs: ['passageiros'], psit: ['c56_3b'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 120 && co(x)[0].max === 600 && /56\.º n\.º 3 b\)/.test(co(x)[0].violado)],
+  ['excesso de largura → 57.º n.º 2, €600–3000, proprietário; sem P2 → 58.º n.º 7, €120–600', { ...L, infs: ['pesos'], wsit: ['w57_larg', 'w58_p2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 600 && co(x)[0].max === 3000 && /57\.º n\.º 2/.test(co(x)[0].punido) && /proprietário/.test(co(x)[0].respTxt) && co(x)[1].min === 120 && /58\.º n\.º 7/.test(co(x)[1].punido)]
 ];
 
 (async () => {
@@ -439,7 +448,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 14, 'ao voltar ao separador não aparecem as 14 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 16, 'ao voltar ao separador não aparecem as 16 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());

@@ -167,8 +167,61 @@
     { v: 'inspecao', ic: '🔧', t: 'Inspeção' },
     { v: 'documentos', ic: '🪪', t: 'Documentos em falta' },
     { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' },
-    { v: 'estacionamento', ic: '🅿️', t: 'Paragem e estacionamento' }
+    { v: 'estacionamento', ic: '🅿️', t: 'Paragem e estacionamento' },
+    { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
+    { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' }
   ];
+  // Passageiros, portas e carga (art.os 53.º, 54.º e 56.º). quem: 'passageiro' | 'condutor'; cont: campo com o número de pessoas (um auto por pessoa)
+  const QUEM_TRANSP = 'A pessoa singular ou coletiva que faz o transporte';
+  const GRUPOS_PASS = [['portas', '🚪 Entrar, sair e abrir as portas (art.os 53.º e 54.º)'], ['pess', '👥 Transporte de pessoas (art.º 54.º)'], ['carga', '📦 Carga (art.º 56.º)']];
+  const PASS = [
+    { v: 'p53_1', grp: 'portas', t: 'Entrou, saiu ou abriu as portas sem o veículo estar completamente parado', vi: 'Art.º 53.º n.º 1', pu: 'Art.º 53.º n.º 3', min: 30, max: 150, quem: 'passageiro',
+      nota: 'Responde o passageiro que o fez.' + DONO + ' Se foi o condutor, responde o condutor: a confirmar.' + CONF },
+    { v: 'p53_1c', grp: 'portas', t: 'Carregou ou descarregou sem o veículo estar completamente parado', vi: 'Art.º 53.º n.º 1', pu: 'Art.º 53.º n.º 3', min: 30, max: 150, quem: 'condutor',
+      nota: 'Quem responde (condutor ou quem fez a carga ou descarga): a confirmar.' + CONF },
+    { v: 'p53_2a', grp: 'portas', t: 'Com o veículo bem estacionado, entrou ou saiu ocupando a faixa de rodagem ou causando perigo ou embaraço', vi: 'Art.º 53.º n.º 2', pu: 'Art.º 53.º n.º 3', min: 30, max: 150, quem: 'passageiro' },
+    { v: 'p53_2b', grp: 'portas', t: 'Com o veículo não estacionado (ex.: parado na faixa), entrou ou saiu sem ser o mais rapidamente possível, ou causando perigo ou embaraço', vi: 'Art.º 53.º n.º 2', pu: 'Art.º 53.º n.º 3', min: 30, max: 150, quem: 'passageiro' },
+    { v: 'p53_2c', grp: 'portas', t: 'Carga ou descarga sem ser o mais rapidamente possível, ou causando perigo ou embaraço', vi: 'Art.º 53.º n.º 2', pu: 'Art.º 53.º n.º 3', min: 30, max: 150, quem: 'condutor',
+      nota: 'Quem responde (condutor ou quem fez a carga ou descarga): a confirmar.' + CONF },
+    { v: 'p54_1', grp: 'portas', t: 'Entrou ou saiu pelo lado contrário àquele em que o veículo está parado ou estacionado', vi: 'Art.º 54.º n.º 1', pu: 'Art.º 54.º n.º 5', min: 30, max: 150, quem: 'passageiro',
+      nota: 'Exceções (n.º 2): o condutor, quando o volante está do lado oposto ao da paragem; o passageiro do banco da frente, quando o volante está do lado da paragem; os casos dos regulamentos locais para o transporte coletivo.' },
+    { v: 'p54_3l', grp: 'pess', t: 'Transportou pessoas a mais do que a lotação do veículo', vi: 'Art.º 54.º n.º 3', pu: 'Art.º 54.º n.º 6', min: 60, max: 300, quem: 'condutor', cont: 'pn_lot', cada: 'pessoa a mais', imob: true },
+    { v: 'p54_3s', grp: 'pess', t: 'Transportou pessoas de modo a comprometer a sua segurança ou a segurança da condução', vi: 'Art.º 54.º n.º 3', pu: 'Art.º 54.º n.º 6', min: 60, max: 300, quem: 'condutor', cont: 'pn_seg', cada: 'pessoa transportada indevidamente', imob: true },
+    { v: 'p54_4', grp: 'pess', t: 'Passageiro transportado fora dos assentos', vi: 'Art.º 54.º n.º 4', pu: 'Art.º 54.º n.º 6', min: 60, max: 300, quem: 'passageiro', cont: 'pn_ass', cada: 'passageiro', imob: true,
+      nota: 'Responde o passageiro, um auto por cada um.' + DONO + ' Salvo legislação especial ou condições excecionais do regulamento (n.º 4).' },
+    { v: 'c56_1', grp: 'carga', t: 'Carga ou descarga sem ser pela retaguarda ou pelo lado junto ao limite da faixa onde está parado ou estacionado', vi: 'Art.º 56.º n.º 1', pu: 'Art.º 56.º n.º 5', min: 60, max: 300, quem: 'condutor' },
+    { v: 'c56_2', grp: 'carga', t: 'Veículo carregado de forma a constituir perigo ou embaraço, ou a poder danificar o pavimento, obras ou imóveis', vi: 'Art.º 56.º n.º 2', pu: 'Art.º 56.º n.º 5', min: 60, max: 300, quem: 'condutor' },
+    { v: 'c56_3a', grp: 'carga', t: 'Carga que não assegura o equilíbrio do veículo', vi: 'Art.º 56.º n.º 3 a)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
+    { v: 'c56_3b', grp: 'carga', t: 'Carga que pode cair ou oscilar, ou que projeta detritos na via', vi: 'Art.º 56.º n.º 3 b)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
+    { v: 'c56_3c', grp: 'carga', t: 'Carga que reduz a visibilidade do condutor', vi: 'Art.º 56.º n.º 3 c)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
+    { v: 'c56_3d', grp: 'carga', t: 'Carga que arrasta pelo pavimento', vi: 'Art.º 56.º n.º 3 d)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
+    { v: 'c56_3f', grp: 'carga', t: 'Carga a mais de 4 m de altura, contados do solo', vi: 'Art.º 56.º n.º 3 f)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true,
+      nota: 'Os veículos que, pelo regulamento, podem ter mais altura (ex.: porta-automóveis e contentores ISO até 4,60 m) tratam-se na infração «Pesos, dimensões e transportes especiais»: a confirmar.' + CONF },
+    { v: 'c56_3g', grp: 'carga', t: 'Veículo de passageiros: a carga tapa luzes, sinalização ou matrícula, ou sai dos contornos do veículo', vi: 'Art.º 56.º n.º 3 g)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
+    { v: 'c56_3h', grp: 'carga', t: 'Veículo de mercadorias: a carga sai da caixa em comprimento ou largura', vi: 'Art.º 56.º n.º 3 h)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true,
+      nota: 'Salvo condições excecionais do regulamento (ex.: objeto indivisível com autorização especial, art.º 58.º).' },
+    { v: 'c56_3i', grp: 'carga', t: 'Mercadoria a granel acima do bordo dos taipais', vi: 'Art.º 56.º n.º 3 i)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
+    { v: 'c56_3j', grp: 'carga', t: 'Carga indivisível em plataforma aberta sem cintas de retenção (ou dispositivo parecido)', vi: 'Art.º 56.º n.º 3 j)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true }
+  ];
+  // Pesos e dimensões (art.º 57.º, DL 132/2017) e autorização especial (art.º 58.º, Portaria 472/2007). quem: 'proprietario' | 'transportador'
+  const GRUPOS_PESOS = [['pd', '⚖️ Pesos e dimensões (art.º 57.º)'], ['ae', '📄 Autorização especial e transportes especiais (art.º 58.º)']];
+  const PESOS = [
+    { v: 'w57_pb', grp: 'pd', t: 'Excede o peso bruto máximo', vi: 'Art.º 57.º n.º 1', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'proprietario' },
+    { v: 'w57_eixo', grp: 'pd', t: 'Excede o peso máximo por eixo (documento do veículo ou regulamento)', vi: 'Art.º 57.º n.º 1', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'proprietario' },
+    { v: 'w57_reb', grp: 'pd', t: 'Excede o peso bruto rebocável (documento do veículo ou regulamento)', vi: 'Art.º 57.º n.º 1', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'proprietario' },
+    { v: 'w57_comp', grp: 'pd', t: 'Excede o comprimento máximo', vi: 'Art.º 57.º n.º 1 (DL 132/2017, anexo, art.º 3.º n.º 2)', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'transportador' },
+    { v: 'w57_larg', grp: 'pd', t: 'Excede a largura máxima', vi: 'Art.º 57.º n.º 1 (DL 132/2017, anexo, art.º 3.º n.º 3)', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'proprietario' },
+    { v: 'w57_alt', grp: 'pd', t: 'Excede a altura máxima, incluindo a carga', vi: 'Art.º 57.º n.º 1 (DL 132/2017, anexo, art.º 3.º n.º 4)', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'proprietario' },
+    { v: 'w57_atp', grp: 'pd', t: 'Temperatura controlada (alimentos perecíveis) com mais de 2,55 m de largura, sem certificado ATP válido', vi: 'Art.º 57.º n.º 1 (DL 132/2017, anexo, art.º 3.º n.º 3 b)', pu: 'Art.º 57.º n.º 2', min: 600, max: 3000, quem: 'proprietario',
+      nota: 'Os 2,60 m só valem para veículos de transporte condicionado (paredes com pelo menos 45 mm). Sem certificado ATP válido conta o limite geral de 2,55 m.' + DONO },
+    { v: 'w58_5', grp: 'ae', t: 'Não mostrou a autorização especial de trânsito (quando é exigida)', vi: 'Art.º 58.º n.º 5', pu: 'Art.º 58.º n.º 5', min: 600, max: 3000, quem: 'transportador',
+      nota: 'Se a apresentar no prazo de 8 dias à autoridade indicada pelo agente, a coima passa a €60 a €300 (art.º 58.º n.º 5). Indicar no auto a autoridade e o prazo.' },
+    { v: 'w58_6', grp: 'ae', t: 'Não cumpre o peso, as dimensões ou o percurso fixados no regulamento ou na autorização especial', vi: 'Art.º 58.º n.º 2', pu: 'Art.º 58.º n.º 6', min: 600, max: 3000, quem: 'transportador', imob58: true },
+    { v: 'w58_7', grp: 'ae', t: 'Não cumpre outras condições do regulamento ou da autorização especial', vi: 'Art.º 58.º n.º 2', pu: 'Art.º 58.º n.º 7', min: 120, max: 600, quem: 'transportador', imob58: true },
+    { v: 'w58_p2', grp: 'ae', t: 'Carga que sai à frente ou atrás dos pontos extremos do veículo, sem o painel P2', vi: 'Art.º 58.º n.º 2 (com o art.º 16.º n.º 3 do Regulamento aprovado pela Portaria 472/2007)', pu: 'Art.º 58.º n.º 7', min: 120, max: 600, quem: 'transportador', imob58: true },
+    { v: 'w58_dados', grp: 'ae', t: 'Autorização ocasional sem os dados da responsabilidade do transportador', vi: 'Art.º 58.º n.º 2 (com o art.º 9.º n.º 4 do Regulamento aprovado pela Portaria 472/2007)', pu: 'Art.º 58.º n.º 7', min: 120, max: 600, quem: 'transportador', imob58: true }
+  ];
+  const AJUDA_PESOS = 'Limites gerais (DL 132/2017, anexo, art.º 3.º): <b>largura</b> 2,55 m (temperatura controlada 2,60 m; máquinas 3,00 m); <b>altura</b>, com a carga, 4,00 m (passageiros classe I 4,20 m; porta-automóveis e contentores ISO 4,60 m; máquinas e pronto-socorro 4,50 m); <b>comprimento</b> 12,00 m (pesados de passageiros: 2 eixos 13,50 m, 3 ou mais eixos 15,00 m, articulados 18,75 m; trator com semirreboque 16,50 m; automóvel com reboque 18,75 m). Os pesos estão no documento do veículo e no regulamento. A calculadora não mede: escolha o que verificou. Texto de 2017; alterações posteriores a confirmar.' + CONF;
   // Paragem e estacionamento (Código da Estrada, texto atual). vi: violado; pu: pune; g: gravidade; gt: artigo da gravidade; rem: alínea do art.º 164.º que permite a remoção
   const GRUPOS_EST = [['geral', '📏 Regras gerais (art.º 48.º)'], ['p49', '⛔ Proibido parar ou estacionar (art.º 49.º n.º 1)'], ['fora', '🌳 Fora das localidades (art.º 49.º n.º 2)'],
     ['ae', '🛣️ Autoestrada ou via equiparada (art.º 72.º)'], ['e50', '🚫 Proibido estacionar (art.º 50.º)'], ['parque', '🅿️ Parques e zonas de estacionamento (art.os 70.º e 71.º)'],
@@ -729,6 +782,18 @@
     if (tem(R, 'estacionamento')) add({ id: 'esit', grupo: NOME_INF.estacionamento, multi: true, gr: GRUPOS_EST, p: 'Onde e como parou ou estacionou? Toque em todas as situações que se aplicam.', ops: ESTAC.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
       ajuda: 'Só as regras do Código da Estrada. As regras de estacionamento dos regulamentos municipais não estão incluídas. Os veículos em jardins ou espaços ajardinados não estão na via pública: aplica-se a postura municipal, não o Código (OP 3801, de 04-03-2008).' + ORI + ' Os sinais de estacionamento (ex.: C15, C16) e as marcas amarelas tratam-se na infração «Sinais (RST)».' });
 
+    // --- Passageiros, portas e carga ---
+    if (tem(R, 'passageiros')) {
+      const g = NOME_INF.passageiros;
+      add({ id: 'psit', grupo: g, multi: true, gr: GRUPOS_PASS, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: PASS.map(e => ({ v: e.v, t: e.t, grp: e.grp })),
+        ajuda: 'A falta de cinto e o transporte de crianças tratam-se na infração «Cinto e crianças».' });
+      const cs = Array.isArray(R.psit) ? PASS.filter(e => e.cont && R.psit.includes(e.v)) : [];
+      if (cs.length) add({ id: 'pnum', grupo: g, p: 'Quantas pessoas?', campos: cs.map(e => ({ k: e.cont, rot: maiuscula(e.cada) + ': quantas?', min: 1, max: 80 })),
+        ajuda: 'A coima é por cada pessoa transportada indevidamente (art.º 54.º n.º 6): um auto por cada uma.' });
+    }
+    // --- Pesos, dimensões e transportes especiais ---
+    if (tem(R, 'pesos')) add({ id: 'wsit', grupo: NOME_INF.pesos, multi: true, gr: GRUPOS_PESOS, p: 'O que verificou? Toque em todas as situações que se aplicam.', ops: PESOS.map(e => ({ v: e.v, t: e.t, grp: e.grp })), ajuda: AJUDA_PESOS });
+
     // --- Detetor de radar ---
     if (tem(R, 'detetor') && !vel) add({ id: 'drem', grupo: NOME_INF.detetor, p: 'É possível retirar já o aparelho do veículo?', ops: [
       { v: 'sim', t: 'Sim, retira-se e apreende-se no local' },
@@ -1005,6 +1070,8 @@
     if (tem(r, 'inspecao') && !vel) anInspecao(r, add, A);
     if (tem(r, 'documentos')) anDocumentos(r, add, A);
     if (tem(r, 'estacionamento')) anEstacionamento(r, add);
+    if (tem(r, 'passageiros')) anPassageiros(r, add);
+    if (tem(r, 'pesos')) anPesos(r, add);
 
     // --- documentos em falta: um só auto do art.º 85.º ---
     if (A.docsFalta.length) {
@@ -1185,6 +1252,39 @@
         grav: e.g || 'leve', gravTxt: e.gt, resp: e.quem ? 'condutor' : aus ? 'titular' : 'condutor', notas,
         respTxt: !e.quem && aus ? 'O titular do documento do veículo (condutor não identificado, art.º 171.º n.º 2)' : e.quem ? 'Quem desbloqueou o veículo (art.º 164.º n.º 5)' : undefined,
         info: e.rem ? ['O veículo pode ser bloqueado e removido (art.º 164.º).'] : [] });
+    });
+  }
+
+  // Passageiros, portas e carga (art.os 53.º, 54.º e 56.º)
+  function anPassageiros(r, add) {
+    if (!Array.isArray(r.psit)) return;
+    PASS.filter(e => r.psit.includes(e.v)).forEach(e => {
+      const n = e.cont ? r[e.cont] : 1;
+      if (e.cont && !isFinite(n)) return;
+      const notas = [];
+      if (e.nota) notas.push(e.nota);
+      if (e.imob) notas.push('O veículo fica imobilizado até a situação ser regularizada (art.º 54.º n.º 6).');
+      if (e.imob56) notas.push('Pode ser determinada a imobilização do veículo, ou a sua deslocação para local apropriado, até a situação ser regularizada (art.º 56.º n.º 6). A coima aplica-se se não couber sanção mais grave.');
+      if (e.quem === 'passageiro' && !e.nota) notas.push('Responde o passageiro que o fez.' + DONO);
+      if (['p54_3l', 'p54_3s'].includes(e.v)) notas.push('Responde o condutor, um auto por cada pessoa transportada indevidamente.' + DONO);
+      if (/^c56/.test(e.v)) notas.push('Quem responde (condutor, ou também quem fez o carregamento ou o transportador): a confirmar.' + CONF);
+      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: e.quem,
+        nAutos: n > 1 ? n : undefined, cada: e.cada, notas,
+        info: e.imob ? ['O veículo fica imobilizado até a situação ser regularizada (art.º 54.º n.º 6).'] : e.imob56 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 56.º n.º 6).'] : [] });
+    });
+  }
+
+  // Pesos, dimensões e autorização especial (art.os 57.º e 58.º)
+  function anPesos(r, add) {
+    if (!Array.isArray(r.wsit)) return;
+    PESOS.filter(e => r.wsit.includes(e.v)).forEach(e => {
+      const notas = [];
+      if (e.nota) notas.push(e.nota);
+      if (e.imob58) notas.push('Pode ser determinada a imobilização do veículo, ou a sua deslocação para local apropriado, até a situação ser regularizada (art.º 58.º n.º 8).');
+      notas.push((e.quem === 'proprietario' ? 'Responde o proprietário do veículo (pessoa singular ou coletiva).' : 'Responde a pessoa singular ou coletiva que faz o transporte.') + DONO);
+      add({ tipo: 'co', tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max, grav: 'leve', resp: 'titular',
+        respTxt: e.quem === 'proprietario' ? 'O proprietário do veículo (pessoa singular ou coletiva)' : QUEM_TRANSP, notas,
+        info: e.imob58 ? ['O veículo pode ficar imobilizado até a situação ser regularizada (art.º 58.º n.º 8).'] : [] });
     });
   }
 
@@ -1914,6 +2014,8 @@
     ent('🛑 Sinais, semáforos e agente (RST)', 'Sentido proibido com painel adicional «exceto…» (sinal C1)', { infs: ['sinais'], snl: ['C1'], sc1exc: 'sim' });
     // Paragem e estacionamento
     ESTAC.forEach(e => ent('🅿️ Paragem e estacionamento', e.t, { infs: ['estacionamento'], epres: 'sim', esit: [e.v] }));
+    PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
+    PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
     return E;
   }
   let CAT = null;
