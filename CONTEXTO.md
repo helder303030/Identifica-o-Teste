@@ -29,13 +29,20 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **O repositório é público:** os documentos, PDF e imagens que o dono envia **nunca** se guardam no projeto. Os PDF que se fazem para ele são enviados na conversa, não ficam no projeto.
 - Dados inventados em prints e testes. Não mexer na chave do Firebase, nos fluxos do SICAE/Racius, nem subir `TERMOS_VERSAO` sozinho.
 
-## 3. Trânsito — o que existe na app (v344 a v361)
+## 3. Trânsito — o que existe na app (v344 a v378)
 - **Calculadora de procedimentos** (separador Trânsito): várias infrações num só caso; no fim diz autos, guias, documentos a apreender, artigo violado e que pune, coima, gravidade, inibição, pontos. Inclui velocidade, álcool, estupefacientes, telemóvel, cinto e crianças, seguro, documentos, inspeção, habilitação, capacete, detetor de radar, cintos instalados, sinais e marcas do RST, **bicicletas e trotinetas (v359)**.
+- Infrações na calculadora (20): velocidade, álcool, estupefacientes, telemóvel, sinais/RST, detetor, cinto e crianças, capacete, cintos instalados, seguro, inspeção, documentos, carta, paragem e estacionamento, passageiros/portas/carga, pesos e dimensões, acidente/triângulo/colete, marcha-atrás/inversão/início, tratores e máquinas agrícolas, motociclos e ciclomotores. Códigos (`CODIGOS`, campo `cod`) e «Descrição para o auto» (`AUTO_TXT`, campo `auto`) nas mais recentes.
 - **Consulta**, «Dúvidas rápidas» (rascunho, `ok: false`), **Perguntas e respostas** e **Ocorrências guardadas**.
 - **📖 Código da Estrada (v360):** texto completo, igual ao PDF, com pesquisa (sem acentos), sombreado, ▲▼ e «ir ao artigo», sem Internet.
 - **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Voltar ao PDF anterior», «↩️ Repor o texto incluído na app» (o texto carregado fica como anterior) e «🗑️ Apagar tudo» (v362).
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
+
+## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)
+- O dono vai **testar a app** e volta numa conversa nova com as próximas alterações.
+- Foi-lhe enviado o PDF **«SIP — O que falta fazer e esclarecer»** (4 páginas, não fica no projeto). A mesma lista está no `PENDENTES.md`, secção **«Por esclarecer pelo dono (PDF de 12-12-2026)»**. Quando ele trouxer respostas, acertar a app, o `TRANSITO_REGRAS.md` e riscar os pontos.
+- As regras de trabalho do trânsito (prints, fontes, crime, condutor ausente, Ajuda) estão no `CLAUDE.md`, secção «Trânsito — regras de trabalho».
+- Último trabalho: v372 a v378 (tratores, motos, capacete, cinto, crime, fontes, condutor ausente). Testes: 205 casos no `testes/transito.js`.
 
 ## 4. O que está por fazer / à espera do dono (12-12-2026)
 1. **Teste das codificações — ADIADO (12-12-2026):** a codificação de 2021 não tem todos os artigos; o dono vai tentar arranjar as codificações completas primeiro. Depois: o dono pergunta «qual é a infração para…», o Claude responde com o código da codificação ANSR de 2021 e o dono confirma. **Os códigos ainda não entraram na app.** A transcrição (resumida) dos 223 códigos foi enviada ao dono em PDF («Codificação de infrações — Código da Estrada», 12 páginas). Divergências marcadas: art.º 50.º-A (autocaravanas), art.º 85.º n.º 5 (pune n.º 8), art.º 85.º n.º 3 em velocípedes, carta T de outro «tipo» (leve), Viena 1949→1968, «apreensão imediata» riscada no 112.º.

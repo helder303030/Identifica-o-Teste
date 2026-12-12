@@ -15,6 +15,14 @@ quando fica feita, passa para "Feito" (com a versão).
 - Para guardar uma ideia para depois: dizer **"guarda no PENDENTES"**.
 - Para mudar uma regra de trabalho: dizer **"acrescenta ao CLAUDE.md"**.
 
+## Por esclarecer pelo dono (PDF de 12-12-2026)
+Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando responder, acertar e passar para «Feito».
+1. **Decisões rápidas:** (a) ofícios, circulares e acórdãos ficam ou saem das notas; (b) corrigir já o texto «Atenção» da Ajuda (fala em «Orientação» e «auto de detenção») ou na revisão geral; (c) revisão da Ajuda do trânsito toda de uma vez; (d) menor sem cinto: −2 pontos (lei) e não 3 (codificação); (e) uso incorreto de cinto/capacete pelo menor = leve; (f) condutor ausente: também não se apreende na inspeção (reinspeção/extraordinária).
+2. **Só o dono pode trazer:** codificações completas (teste «qual é a infração para…» adiado); tabela dos códigos das entidades autuantes (Madeira); prints em falta — 1.90.082.01.15/16, moto imobilizada em autoestrada (mg, 146.º c), art.º 58.º n.º 5, táxi 1.90.055.05.01; respostas às 46 dúvidas do PDF «dúvidas por esclarecer (atualizado)»; avisos de apresentação com vários documentos.
+3. **«A confirmar» na calculadora** (lista no PDF, por temas): carta cassada/revogada/aprendizagem/estrangeira (STJ 13/2025 com 60+ anos, outros países, UE), guias (15 dias, guia de condução 30 dias), listas OCDE/CPLP; estupefacientes crime ou não; omissão de auxílio + 89.º; triângulo em AE; STOP (€120–600 ou €500–2500); M12, M17; gravidades de sinais de mudança de direção; autocaravanas; carregamento de elétricos; cintos instalados (titular?); fotocópia da ficha de inspeção; inspeção extraordinária de motos; quem responde na carga; pontos do seguro; bicicletas e trotinetas (6 pontos); radares (arredondamento, tripé); veículo histórico; avisos das mercadorias e da competição.
+4. **Textos à espera do «sim»:** 23 «Dúvidas rápidas» (`ok: false`); ~200 perguntas e respostas «em revisão»; triagem e informações ao infrator (`TRANSITO_REGRAS.md` secções 11 e 12); Termos pontos 11 e 12 e Guia.
+5. **Trabalho por fazer (quando o dono pedir):** «Descrição para o auto» nas infrações antigas (2.ª fase); apreensão do DUA nos motociclos (art.os 62.º e 161.º) no motor das apreensões; resto do RST; certificados profissionais (CAM, táxi, TVDE); códigos que faltam; atalho no Início.
+
 ## Combinado (por fazer)
 
 - **Ideia futura: contas especiais** (sem ser administrador) com separadores/funções extra, marcados pelo administrador no Painel. Se o separador usar dados do servidor, ajustar também as regras do Firebase. Falta decidir que separadores.
