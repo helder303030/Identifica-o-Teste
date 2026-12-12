@@ -459,6 +459,58 @@ const CASOS = [
     ok(r.vis2, 'com acesso, o botão do Trânsito não aparece');
     await ctx.close();
   }
+  // 5) Ocorrências guardadas: guardar, pesquisar, ver, PDF, enviar/receber, editar, apagar, sem acesso
+  for (const novo of [false, true]) {
+    const nome = (novo ? 'NOVO' : 'CLASSICO') + ' ocorrências';
+    const ctx = await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block', acceptDownloads: true });
+    const p = await ctx.newPage();
+    const erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text().slice(0, 150)); });
+    const ok = (cond, txt) => { if (!cond) falhas.push(`${nome}: ${txt}`); };
+    await require('./sessao.js')(p);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
+    await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); fecharAvisoCentral();
+      cfg.dadosProf = Object.assign(cfg.dadosProf || {}, { nome: 'Agente Inventado', posto: 'Agente', matricula: '000000' }); abrirAba('transito'); });
+    ok(await p.locator('#trRaiz button:has-text("Ocorrências guardadas")').count() === 1, 'falta o botão «Ocorrências guardadas» no início');
+    await p.evaluate(() => { trComecar(); trMarcar('telemovel'); trConfirmarMulti(); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim'], ['tmarcha', 'sim'], ['tmodo', 'mao'], ['paga', 'deposita']]) if (trEstado().passo === k) trResponder(k, v); trMarcar('nenhuma'); trConfirmarMulti(); });
+    const bG = p.locator('#panelTransito button:has-text("Guardar ocorrência")');
+    ok(await bG.count() === 1, 'falta «Guardar ocorrência» no fim do cálculo');
+    if (await bG.count()) {
+      await bG.click(); await p.waitForTimeout(100);
+      ok(/Agente Inventado/.test(await p.locator('#panelTransito').innerText()), 'os dados do agente não vêm dos dados profissionais');
+      await p.fill('#trOcLocal', 'Rua Inventada, Lugar'); await p.fill('#trOcMat', 'zz-99-aa'); await p.fill('#trOcAutos', '999/2026');
+      await p.click('#panelTransito button:has-text("💾 Guardar")'); await p.waitForTimeout(300);
+      ok(await p.locator('.tr-oco').count() === 1, 'a ocorrência não ficou na lista');
+      ok(/ZZ-99-AA/.test(await p.locator('#trOcoRes').innerText()), 'a matrícula não aparece na lista');
+      await p.fill('#trOcoPesq', 'inventada'); await p.waitForTimeout(50); ok(await p.locator('.tr-oco').count() === 1, 'a pesquisa não encontra pelo local');
+      await p.fill('#trOcoPesq', 'xyzw'); await p.waitForTimeout(50); ok(await p.locator('.tr-oco').count() === 0, 'a pesquisa não filtra');
+      await p.fill('#trOcoPesq', ''); await p.waitForTimeout(50);
+      await p.click('.tr-oco button[title="Ver"]'); await p.waitForTimeout(200);
+      const ver = await p.locator('#verCorpo').innerText();
+      ok(/Ocorrência de trânsito/.test(ver) && /O que preencher/.test(ver) && /Agente Inventado/.test(ver), 'o 👁️ Ver não mostra tudo');
+      const pdf = await p.evaluate(async () => { let r = null; const orig = window.entregarFicheiroGerado; window.entregarFicheiroGerado = async (blob, nome, mime) => { r = { n: nome, t: mime, s: blob.size }; };
+        try { await trOcoPdf(document.querySelector('.tr-oco button[title="Ver"]').getAttribute('onclick').match(/'([^']+)'/)[1], 'download'); } finally { window.entregarFicheiroGerado = orig; } return r; });
+      ok(pdf && /\.pdf$/.test(pdf.n) && pdf.t === 'application/pdf' && pdf.s > 1000, 'o PDF não foi gerado: ' + JSON.stringify(pdf));
+      await p.evaluate(() => fecharVisualizador());
+      const env = await p.evaluate(() => { const id = document.querySelector('.tr-oco button[title="Ver"]').getAttribute('onclick').match(/'([^']+)'/)[1]; enviarAoColega('transito', id); const r = document.getElementById('envColResumo').innerText; const pk = JSON.parse(JSON.stringify(pacoteEnvio)); fecharEnviarColega(); return { r, pk }; });
+      ok(/Trânsito/.test(env.r) && env.pk.transito, 'o envio a outro utilizador não leva a ocorrência');
+      await p.evaluate((pk) => mostrarRecebido(pk), env.pk); await p.waitForTimeout(400);
+      ok(/Ocorrência de trânsito recebida/.test(await p.locator('#avisoCentral').innerText()), 'falta o aviso de ocorrência recebida');
+      await p.evaluate(() => { fecharAvisoCentral(); trOcoAbrir(); }); await p.waitForTimeout(200);
+      ok(await p.locator('.tr-oco').count() === 2, 'a ocorrência recebida não ficou guardada');
+      await p.click('.tr-oco >> nth=0 >> button[title="Editar"]'); await p.waitForTimeout(200);
+      ok(await p.locator('#panelTransito button:has-text("Guardar alterações")').count() === 1, 'editar não reabre o cálculo');
+      await p.click('#panelTransito button:has-text("Guardar alterações")'); await p.waitForTimeout(100);
+      await p.fill('#trOcLocal', 'Avenida Inventada'); await p.click('#panelTransito button:has-text("💾 Guardar")'); await p.waitForTimeout(300);
+      ok(await p.locator('.tr-oco').count() === 2 && /Avenida Inventada/.test(await p.locator('#trOcoRes').innerText()), 'editar não alterou (ou duplicou) a ocorrência');
+      await p.click('.tr-oco >> nth=0 >> button[title="Apagar"]'); await p.waitForTimeout(200);
+      await p.click('.modal-bg.open button:has-text("Apagar")').catch(() => {}); await p.waitForTimeout(300);
+      ok(await p.locator('.tr-oco').count() === 1, 'apagar não removeu a ocorrência');
+      if (novo) await p.screenshot({ path: path.join(SAIDA, 'transito_novo_ocorrencias.png') });
+    }
+    ok(!erros.length, 'erros na página: ' + erros.join(' | '));
+    await ctx.close();
+  }
   await b.close();
   if (falhas.length) { console.log('FALHAS:\n- ' + falhas.join('\n- ')); console.log('TRANSITO: COM ERROS'); process.exit(1); }
   console.log(`Casos de regras conferidos: ${CASOS.length}`);

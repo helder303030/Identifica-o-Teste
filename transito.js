@@ -54,6 +54,17 @@
   #panelTransito .tr-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #panelTransito .tr-grelha .tr-op { min-height: 76px; }
   #panelTransito .tr-op .ic { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+  #panelTransito .tr-oco { border: 1px solid #cbd5e1; border-radius: 14px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+  #panelTransito .tr-oco-t { font-weight: 700; font-size: .92rem; color: #0f172a; line-height: 1.3; }
+  #panelTransito .tr-oco-s { font-size: .8rem; color: #475569; margin-top: 2px; }
+  #panelTransito .tr-oco-b { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  #panelTransito .tr-oco-b button { flex: 1 1 0; min-width: 40px; font-size: 1.05rem; padding: 7px 0; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; cursor: pointer; }
+  #panelTransito .tr-oco-b button.perigo { border-color: #fca5a5; background: #fef2f2; }
+  #panelTransito .tr-vazio { font-size: .88rem; color: #64748b; padding: 14px 4px; }
+  #panelTransito .tr-dois { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 8px; }
+  #panelTransito .tr-dois .tr-campo, #panelTransito .tr-dois input { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+  #panelTransito .tr-campo textarea, #panelTransito .tr-campo select { width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; }
+  #panelTransito .tr-campo select { margin-top: 6px; }
   #panelTransito .tr-sgrupos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
   #panelTransito .tr-sgrupos button { font: inherit; font-size: .78rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 99px; padding: 5px 10px; color: #0f172a; cursor: pointer; }
   #panelTransito .tr-sgrelha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 6px; }
@@ -1377,6 +1388,7 @@
       <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações ainda estão <b>a confirmar</b>.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e ❓ dúvidas rápidas</button>
+      <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trOcoAbrir()">🗂️ Ocorrências guardadas</button>
       <div class="tr-lista-inf"><b>Nesta fase</b> (pode juntar várias na mesma ocorrência): ${INFRACOES.map(i => i.ic + ' ' + esc(i.t)).join(' · ')}.</div>`;
   }
 
@@ -1488,7 +1500,8 @@
     // 7) Respostas dadas
     h += `<div class="tr-sec tr-resp"><h4>📝 As suas respostas</h4><ul>${resumoRespostas().map(s => `<li>${s}</li>`).join('')}</ul></div>`;
     h += `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Alterar a última resposta</button><button type="button" class="btn btn-primary" onclick="trRecomecar()">🔄 Novo cálculo</button></div>
-      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trCopiar()">📋 Copiar resumo</button></div>`;
+      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trCopiar()">📋 Copiar resumo</button></div>
+      <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="trGuardarOco()">💾 ${editarId ? 'Guardar alterações' : 'Guardar ocorrência'}</button>`;
     return h;
   }
 
@@ -1580,6 +1593,7 @@
   function desenhar() {
     const el = raiz(); if (!el) return;
     instalarCss();
+    if (ecraOco) { el.innerHTML = ecraOcorrencias(); return; }
     if (consulta) { el.innerHTML = ecraConsulta(); return; }
     if (inicio) { el.innerHTML = ecraInicio(); return; }
     const p = passoAtual();
@@ -1772,6 +1786,225 @@
       <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ ${consulta.de === 'calc' ? 'Voltar à pergunta' : 'Voltar'}</button></div>`;
   }
 
+
+  // ---------- 🗂️ Ocorrências guardadas (só neste telemóvel, cifradas como os registos) ----------
+  const CH_OCO = 'trOcorrencias';
+  let OCO = null;          // lista das ocorrências guardadas
+  let ecraOco = null;      // { modo: 'lista', q, de } | { modo: 'form', id, de }
+  let editarId = null;     // ocorrência que está a ser alterada na calculadora
+  const cofreFechado = () => typeof cofreAtivo === 'function' && cofreAtivo() && !(typeof cofreAberto === 'function' && cofreAberto());
+  const clonarJ = (o) => JSON.parse(JSON.stringify(o));
+  async function carregarOco() {
+    if (OCO) return OCO;
+    const v = typeof lerRascunhoKV === 'function' ? await lerRascunhoKV(CH_OCO) : null;
+    OCO = Array.isArray(v) ? v : [];
+    // Mesma regra dos registos antigos (definida pelo administrador / pelo utilizador)
+    const dias = typeof diasApagarAtual === 'function' ? diasApagarAtual() : 0;
+    if (dias > 0) { const lim = Date.now() - dias * 86400000, n = OCO.length; OCO = OCO.filter(o => (o.criado || 0) >= lim); if (OCO.length !== n) await gravarOco(); }
+    return OCO;
+  }
+  async function gravarOco() { if (typeof gravarRascunhoKV === 'function') await gravarRascunhoKV(CH_OCO, OCO); }
+  function agenteAtual() {
+    const d = (typeof cfg !== 'undefined' && cfg && cfg.dadosProf) || {};
+    return { posto: d.posto || '', nome: d.nome || '', matricula: d.matricula || '', subunidade: d.subunidade || '' };
+  }
+  const textoAgente = (a) => a ? ([a.posto, a.nome].filter(Boolean).join(' ') + (a.matricula ? ` (M/${String(a.matricula).replace(/^M\//i, '')})` : '') + (a.subunidade ? ` · ${a.subunidade}` : '')).trim() : '';
+  function tituloOco(o) {
+    try {
+      const it = analisar(o.R).itens.filter(x => x.tipo === 'co' || x.tipo === 'crime');
+      return it.length ? it.map(x => maiuscula(x.curto || x.tit)).join(' · ') : 'Sem infração';
+    } catch (_) { return 'Ocorrência de trânsito'; }
+  }
+  const dataPT = (iso) => iso ? iso.split('-').reverse().join('-') : '';
+  function linhaInfoOco(o) {
+    const c = o.c || {};
+    return [[dataPT(c.data), c.hora].filter(Boolean).join(' '), c.local, c.matricula && '🚗 ' + c.matricula].filter(Boolean).join(' · ');
+  }
+  function textoBusca(o) { const c = o.c || {}; return normal([tituloOco(o), c.local, c.matricula, c.condutor, c.autos, c.nota, dataPT(c.data), o.oco && o.oco.desc].filter(Boolean).join(' ')); }
+
+  // Modelo comum (ecrã e PDF), no mesmo formato das fichas
+  function modeloOco(o) {
+    const c = o.c || {}, bl = [];
+    const st = (s) => semTags(String(s == null ? '' : s));
+    bl.push({ t: 'titulo', txt: 'Ocorrência de trânsito' });
+    [['Data e hora', [dataPT(c.data), c.hora].filter(Boolean).join(' ')], ['Local', c.local], ['Matrícula', c.matricula], ['Condutor', c.condutor], ['Auto(s) n.º', c.autos],
+      ['Ocorrência associada', o.oco && o.oco.desc], ['Nota', c.nota], o.recebido ? ['Recebida de outro utilizador', o.recebidoEm ? new Date(o.recebidoEm).toLocaleString('pt-PT') : 'sim'] : null]
+      .filter(x => x && x[1] && String(x[1]).trim()).forEach(([k, v]) => bl.push({ t: 'campo', k, v: String(v) }));
+    const P = planear(o.R);
+    bl.push({ t: 'sep' });
+    bl.push({ t: 'pergunta', txt: '📋 O que preencher' });
+    if (P.F.length) P.F.forEach((f, i) => { bl.push({ t: 'resposta', txt: `${i + 1}. ${st(f.t)}` }); if (f.d) bl.push({ t: 'extra', txt: st(f.d) }); });
+    else bl.push({ t: 'resposta', txt: 'Nada a preencher: não há infração.' });
+    P.D.forEach(d => bl.push({ t: 'extra', txt: '💶 ' + st(d) }));
+    P.A.itens.forEach(x => {
+      bl.push({ t: 'pergunta', txt: (x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 ') + st(x.tit) });
+      if (x.tipo === 'co' || x.tipo === 'crime') {
+        const L = [['Artigo violado', doCE(x.violado)], ['Artigo que pune', doCE(x.punido)]];
+        if (x.tipo === 'co') L.push(['Coima', `${eur(x.min)} a ${eur(x.max)}`], ['Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${x.gravTxt})` : '') : 'A confirmar'], ['Sanção acessória', x.grav ? x.sancao : 'A confirmar'], ['Pontos', x.grav ? x.pontos : 'A confirmar'], ['Responsável', st(RESP[x.resp])]);
+        else L.push(['Pena', x.penaTxt]);
+        L.push(['Código da infração', x.cod || 'A confirmar']);
+        L.forEach(([k, v]) => v && bl.push({ t: 'extra', txt: `${k}: ${st(v)}` }));
+      }
+      (x.notas || []).forEach(n => bl.push({ t: 'extra', txt: '• ' + st(n) }));
+    });
+    if (P.depois.length) { bl.push({ t: 'pergunta', txt: '📝 Notas — não é para fazer no local' }); P.depois.forEach(f => bl.push({ t: 'extra', txt: `• ${st(f.t)}. ${st(f.d)}` })); }
+    const R0 = R; let resp = [];
+    try { R = o.R; resp = resumoRespostas(); } finally { R = R0; }
+    bl.push({ t: 'pergunta', txt: '📝 Respostas dadas' });
+    resp.forEach(s => bl.push({ t: 'extra', txt: '• ' + st(s) }));
+    const ag = textoAgente(o.agente);
+    if (ag) { bl.push({ t: 'sep' }); bl.push({ t: 'campo', k: 'Agente', v: ag }); }
+    bl.push({ t: 'extra', txt: 'Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.' });
+    return bl;
+  }
+
+  function ecraOcorrencias() {
+    if (ecraOco.modo === 'form') return ecraFormOco();
+    return `<div class="card-title" style="margin:0 0 4px 0;">🗂️ Ocorrências de trânsito guardadas</div>
+      <div class="admin-sub">Só neste telemóvel, protegidas como os registos. Pesquise por matrícula, local, condutor, infração, n.º do auto ou data.</div>
+      <input id="trOcoPesq" class="tr-pesq" type="search" placeholder="🔎 Pesquisar…" value="${esc(ecraOco.q || '')}" oninput="trOcoPesquisar(this.value)" autocomplete="off">
+      <div id="trOcoRes">${listaOco(ecraOco.q || '')}</div>
+      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+  }
+  function listaOco(q) {
+    const T = normal(q).split(' ').filter(w => w.length > 1);
+    const L = (OCO || []).filter(o => !T.length || T.every(w => textoBusca(o).includes(w))).sort((a, b) => (b.criado || 0) - (a.criado || 0));
+    if (!L.length) return `<div class="tr-vazio">${(OCO || []).length ? 'Nada encontrado.' : 'Ainda não há ocorrências guardadas. No fim de um cálculo toque em «💾 Guardar ocorrência».'}</div>`;
+    return L.map(o => {
+      const c = o.c || {};
+      return `<div class="tr-oco">
+        <div class="tr-oco-t">${esc(tituloOco(o))}</div>
+        <div class="tr-oco-s">${esc(linhaInfoOco(o) || 'Sem data')}</div>
+        ${c.condutor ? `<div class="tr-oco-s">👤 ${esc(c.condutor)}</div>` : ''}
+        ${c.autos ? `<div class="tr-oco-s">📄 Auto(s) n.º ${esc(c.autos)}</div>` : ''}
+        ${o.oco ? `<div class="tr-oco-s">🔗 ${esc(o.oco.desc)}</div>` : ''}
+        ${o.recebido ? '<div class="tr-oco-s">📥 Recebida de outro utilizador</div>' : ''}
+        <div class="tr-oco-b">
+          <button type="button" title="Ver" onclick="trOcoVer('${o.id}')">👁️</button>
+          <button type="button" title="Editar" onclick="trOcoEditar('${o.id}')">✏️</button>
+          <button type="button" title="Partilhar" onclick="trOcoPdf('${o.id}','share')">📤</button>
+          <button type="button" title="Gerar PDF" onclick="trOcoPdf('${o.id}','download')">📄</button>
+          <button type="button" title="Enviar a outro utilizador" onclick="trOcoEnviar('${o.id}')">👥</button>
+          <button type="button" title="Apagar" class="perigo" onclick="trOcoApagar('${o.id}')">🗑️</button>
+        </div></div>`;
+    }).join('');
+  }
+  function ecraFormOco() {
+    const o = ecraOco.id ? (OCO || []).find(x => x.id === ecraOco.id) : null;
+    const c = (o && o.c) || {};
+    const agora = new Date(), hoje = agora.toISOString().slice(0, 10), hora = agora.toTimeString().slice(0, 5);
+    const ag = textoAgente(agenteAtual());
+    let ocs = [];
+    try { ocs = typeof ocorrenciasParaAssociar === 'function' ? ocorrenciasParaAssociar() : []; } catch (_) { ocs = []; }
+    const atual = o && o.oco ? o.oco.chave : '';
+    const campo = (id, rot, v, tipo, ph) => `<label class="tr-campo">${rot}<input type="${tipo || 'text'}" id="${id}" value="${esc(v || '')}"${ph ? ` placeholder="${esc(ph)}"` : ''} autocomplete="off"></label>`;
+    return `<div class="card-title" style="margin:0 0 4px 0;">💾 ${o ? 'Guardar alterações' : 'Guardar ocorrência'}</div>
+      <div class="admin-sub">Fica guardada no Trânsito, só neste telemóvel. Todos os campos são opcionais.</div>
+      <div class="tr-dois">${campo('trOcData', 'Data', c.data || hoje, 'date')}${campo('trOcHora', 'Hora', c.hora || hora, 'time')}</div>
+      ${campo('trOcLocal', 'Local', c.local, 'text', 'Ex.: Av. da Liberdade, Lisboa')}
+      ${campo('trOcMat', 'Matrícula', c.matricula, 'text', 'Ex.: AA-00-AA')}
+      ${campo('trOcAutos', 'N.º do(s) auto(s)', c.autos, 'text')}
+      ${campo('trOcCond', 'Nome do condutor (opcional)', c.condutor, 'text')}
+      <label class="tr-campo">Associar a uma ocorrência do Histórico
+        <input type="search" id="trOcOcoPesq" placeholder="🔎 Procurar (NUIPC, título, nome)…" oninput="trOcoFiltrarAssoc(this.value)" autocomplete="off">
+        <select id="trOcOco">${['<option value="">Não associar</option>'].concat(ocs.slice(0, 300).map(x => `<option value="${esc(x.chave)}"${x.chave === atual ? ' selected' : ''}>${esc(x.desc)}</option>`)).join('')}</select>
+      </label>
+      <label class="tr-campo">Nota<textarea id="trOcNota" rows="3">${esc(c.nota || '')}</textarea></label>
+      <div class="tr-ajuda">👮 Agente: <b>${ag ? esc(ag) : 'sem dados profissionais'}</b>${ag ? ' (dos dados profissionais).' : ' — preencha em Definições → Dados profissionais.'}</div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="trOcoGuardar()">💾 Guardar</button>
+      <div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Cancelar</button></div>`;
+  }
+
+  window.trOcoAbrir = async function () {
+    if (cofreFechado()) { if (typeof mostrarToast === 'function') mostrarToast('Abra primeiro os registos.'); return; }
+    await carregarOco(); consulta = null; ecraOco = { modo: 'lista', q: '', de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0);
+  };
+  window.trOcoPesquisar = function (v) { if (!ecraOco) return; ecraOco.q = v; const e = document.getElementById('trOcoRes'); if (e) e.innerHTML = listaOco(v); };
+  window.trOcoFiltrarAssoc = function (v) {
+    const s = document.getElementById('trOcOco'); if (!s) return;
+    const T = normal(v).split(' ').filter(Boolean);
+    [...s.options].forEach((op, i) => { op.hidden = i > 0 && T.length && !T.every(w => normal(op.textContent).includes(w)); });
+    const prim = [...s.options].find((op, i) => i > 0 && !op.hidden); if (T.length && prim) s.value = prim.value;
+  };
+  window.trGuardarOco = async function () {
+    if (cofreFechado()) { if (typeof mostrarToast === 'function') mostrarToast('Abra primeiro os registos.'); return; }
+    await carregarOco(); ecraOco = { modo: 'form', id: editarId, de: 'calc' }; desenhar(); window.scrollTo(0, 0);
+  };
+  window.trOcoGuardar = async function () {
+    if (cofreFechado()) { if (typeof mostrarToast === 'function') mostrarToast('Abra primeiro os registos.'); return; }
+    await carregarOco();
+    const v = (id) => ((document.getElementById(id) || {}).value || '').trim();
+    const c = { data: v('trOcData'), hora: v('trOcHora'), local: v('trOcLocal'), matricula: v('trOcMat').toUpperCase(), autos: v('trOcAutos'), condutor: v('trOcCond'), nota: v('trOcNota') };
+    const ch = v('trOcOco');
+    let oco = null;
+    if (ch) { let ocs = []; try { ocs = ocorrenciasParaAssociar(); } catch (_) {} const x = ocs.find(y => y.chave === ch); if (x) oco = { chave: x.chave, desc: x.desc, nuipc: x.nuipc, npp: x.npp, titulo: x.titulo }; }
+    let o = ecraOco && ecraOco.id ? OCO.find(x => x.id === ecraOco.id) : null;
+    if (o) Object.assign(o, { c, oco, R: ecraOco.de === 'calc' ? clonarJ(R) : o.R, editado: Date.now() });
+    else { o = { id: 'tr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), criado: Date.now(), R: clonarJ(R), c, oco, agente: agenteAtual() }; OCO.push(o); }
+    await gravarOco();
+    editarId = null;
+    ecraOco = { modo: 'lista', q: '', de: 'inicio' }; inicio = true; R = {}; H = []; memoria = {};
+    desenhar(); window.scrollTo(0, 0);
+    if (typeof mostrarToast === 'function') mostrarToast('💾 Ocorrência guardada.');
+  };
+  const achar = (id) => (OCO || []).find(x => x.id === id);
+  window.trOcoVer = function (id) {
+    const o = achar(id); if (!o || typeof abrirVisualizador !== 'function') return;
+    abrirVisualizador('🚦 Ocorrência de trânsito', htmlModeloFicha(modeloOco(o)), `
+      <button type="button" class="btn btn-danger" onclick="fecharVisualizador(); trOcoApagar('${id}')">🗑️ Apagar</button>
+      <button type="button" class="btn btn-warning" onclick="fecharVisualizador(); trOcoEditar('${id}')">✏️ Editar</button>
+      <button type="button" class="btn btn-neutral" onclick="trOcoPdf('${id}','share')">📤 Partilhar</button>
+      <button type="button" class="btn btn-accent" onclick="trOcoPdf('${id}','download')">📄 Gerar PDF</button>
+      <button type="button" class="btn btn-neutral" onclick="fecharVisualizador(); trOcoEnviar('${id}')">👥 Enviar a outro utilizador</button>
+      ${o.oco ? `<button type="button" class="btn btn-neutral" onclick="fecharVisualizador(); trOcoAbrirAssoc('${id}')">🔗 Abrir a ocorrência associada</button>` : ''}`);
+  };
+  window.trOcoPdf = async function (id, modo) {
+    const o = achar(id); if (!o) return;
+    if (!window.jspdf || !window.jspdf.jsPDF || typeof gerarPdfModelo !== 'function') { if (typeof mostrarToast === 'function') mostrarToast('Biblioteca de PDF indisponível.'); return; }
+    try {
+      const blob = await gerarPdfModelo(modeloOco(o));
+      const c = o.c || {};
+      const nome = (typeof nomeFicheiroSeguro === 'function' ? nomeFicheiroSeguro : (s) => s)(`Trânsito ${dataPT(c.data) || ''} ${c.matricula || ''}`.trim()) + '.pdf';
+      await entregarFicheiroGerado(blob, nome, 'application/pdf', 'Ocorrência de trânsito', modo);
+    } catch (e) { console.warn(e); if (typeof mostrarToast === 'function') mostrarToast('Não foi possível gerar o PDF.'); }
+  };
+  window.trOcoEditar = function (id) {
+    const o = achar(id); if (!o) return;
+    R = clonarJ(o.R); memoria = {}; marcados = { id: null, v: [] };
+    H = construirPassos(R).filter(respondido).map(p => p.campos ? p.campos.map(c => c.k) : [p.id]);
+    editarId = id; inicio = false; consulta = null; ecraOco = null; desenhar(); window.scrollTo(0, 0);
+    if (typeof mostrarToast === 'function') mostrarToast('Altere as respostas («↩️ Alterar a última resposta») ou toque em «💾 Guardar alterações».', 4500);
+  };
+  window.trOcoApagar = function (id) {
+    const o = achar(id); if (!o) return;
+    const apagar = async () => { OCO = OCO.filter(x => x.id !== id); await gravarOco(); if (ecraOco) desenhar(); if (typeof mostrarToast === 'function') mostrarToast('🗑️ Ocorrência apagada.'); };
+    if (typeof abrirModalConfirmar === 'function') abrirModalConfirmar('Apagar ocorrência', `Apagar a ocorrência «${tituloOco(o)}»${o.c && o.c.matricula ? ` (${o.c.matricula})` : ''}? Não pode ser desfeito.`, 'Apagar', apagar);
+    else apagar();
+  };
+  window.trOcoEnviar = function (id) { if (achar(id) && typeof enviarAoColega === 'function') enviarAoColega('transito', id); };
+  window.trOcoAbrirAssoc = function (id) {
+    const o = achar(id); if (!o || !o.oco) return;
+    if (typeof abrirAba === 'function') abrirAba('historico');
+    const p = document.getElementById('pesquisaHist');
+    if (p) { p.value = o.oco.nuipc || o.oco.npp || o.oco.titulo || ''; if (typeof renderizarHistorico === 'function') renderizarHistorico(); }
+  };
+  // Para o envio a outro utilizador (index.html)
+  window.trPacoteOco = function (id) { const o = achar(id); return o ? [clonarJ(o)] : []; };
+  window.trResumoOco = function (L) { return (L || []).map(o => `🚦 Trânsito · ${tituloOco(o)}${o.c && o.c.matricula ? ' · ' + o.c.matricula : ''}`); };
+  window.trReceberOco = async function (L) {
+    await carregarOco();
+    let n = 0;
+    (L || []).forEach(o0 => {
+      if (!o0 || !o0.R) return;
+      const o = clonarJ(o0);
+      if (OCO.some(x => x.id === o.id)) o.id = 'tr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      o.oco = null; o.recebido = true; o.recebidoEm = Date.now();
+      OCO.push(o); n++;
+    });
+    await gravarOco();
+    return n;
+  };
+
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
   window.trConsulta = function () { consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0); };
   window.trPesquisar = function (v) { if (!consulta) return; consulta.q = v; const el = document.getElementById('trRes'); if (el) el.innerHTML = resultadosConsulta(v); };
@@ -1781,7 +2014,7 @@
     consulta = null; inicio = false; R = { infs: e.r.infs.slice() }; H = [['infs']]; memoria = {}; marcados = { id: null, v: [] }; desenhar();
   };
   window.trRenderizar = function () { desenhar(); };
-  window.trComecar = function () { inicio = false; R = {}; H = []; memoria = {}; marcados = { id: null, v: [] }; desenhar(); };
+  window.trComecar = function () { editarId = null; ecraOco = null; inicio = false; R = {}; H = []; memoria = {}; marcados = { id: null, v: [] }; desenhar(); };
   window.trRecomecar = window.trComecar;
   window.trResponder = function (id, v) { R[id] = v; guardar([id]); };
   window.trMarcar = function (v) {
@@ -1822,6 +2055,11 @@
   };
   // Recua uma pergunta. Devolve false quando já está no início (o voltar do telemóvel segue o caminho normal).
   window.trVoltar = function () {
+    if (ecraOco) {
+      if (ecraOco.modo === 'form' && ecraOco.de !== 'calc') ecraOco = { modo: 'lista', q: '', de: 'inicio' };
+      else { if (ecraOco.modo === 'lista') inicio = ecraOco.de !== 'calc'; ecraOco = null; }
+      desenhar(); return true;
+    }
     if (consulta) { if (consulta.sel) consulta.sel = null; else { inicio = consulta.de !== 'calc'; consulta = null; } desenhar(); return true; }
     if (inicio) return false;
     marcados = { id: null, v: [] };

@@ -20005,6 +20005,7 @@
       if (tipo === 'grupo') { regs = registos.filter(x => x.grupoOcorrenciaId === id); fs = folhasDe('grupo', id); }
       else if (tipo === 'registo') { const r = registos.find(x => x.id === id); if (r) regs = [r]; }
       else if (tipo === 'folha') { const f = (folhas || []).find(x => x.id === id); if (f) fs = [f]; }
+      else if (tipo === 'transito') return { app: 'SIP', tipo: 'partilha', v: 1, criado: new Date().toISOString(), registos: [], folhas: [], transito: typeof trPacoteOco === 'function' ? trPacoteOco(id) : [] };
       return { app: 'SIP', tipo: 'partilha', v: 1, criado: new Date().toISOString(), registos: clonar(regs), folhas: clonar(fs) };
     }
     function nFotosPacote(p) { return p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0) + p.folhas.reduce((s, f) => s + (f.fotos || []).length, 0); }
@@ -20020,6 +20021,7 @@
     }
     function resumoPacote(p) {
       const linhas = p.registos.map(r => `${iconeRegisto(r)} ${descRegisto(r)}`);
+      if ((p.transito || []).length && typeof trResumoOco === 'function') linhas.push(...trResumoOco(p.transito));
       if (p.escala) { try { linhas.push(...escResumoLinhas(p.escala)); } catch (_) {} }
       p.folhas.forEach(f => linhas.push(`📷 Folha de suporte · ${(f.fotos || []).length} foto(s)`));
       const nf = p.registos.reduce((s, r) => s + (r.fotosDoc || []).length, 0);
@@ -20032,7 +20034,7 @@
       if (cofreAtivo() && !cofreAberto()) { mostrarToast('Abra primeiro os registos.'); return; }
       const go = () => {
         pacoteEnvio = pacoteDe(tipo, id);
-        if (!pacoteEnvio.registos.length && !pacoteEnvio.folhas.length) { mostrarToast('Nada para enviar.'); return; }
+        if (!pacoteEnvio.registos.length && !pacoteEnvio.folhas.length && !(pacoteEnvio.transito || []).length) { mostrarToast('Nada para enviar.'); return; }
         envioFicheiro = null; envioCodigo = '';
         const media = temMultimedia(pacoteEnvio);
         document.getElementById('envColResumo').innerHTML = resumoPacote(pacoteEnvio).map(l => `<div>${escaparHtml(l)}</div>`).join('');
@@ -20203,6 +20205,15 @@
     // pré-visualização + para onde vai
     function mostrarRecebido(p) {
       if (p && p.escala) { recebidoPorFicheiro = false; return escReceber(p); }
+      // 🚦 Ocorrência do Trânsito: fica guardada no Trânsito (mesmo sem acesso: aparece quando o administrador o ligar)
+      if (p && (p.transito || []).length && !(p.registos || []).length) {
+        recebidoPorFicheiro = false;
+        if (typeof trReceberOco !== 'function') { mostrarToast('Não foi possível receber esta ocorrência.'); return; }
+        trReceberOco(p.transito).then(n => mostrarAvisoCentral('🚦', n === 1 ? 'Ocorrência de trânsito recebida' : `${n} ocorrências de trânsito recebidas`,
+          [transitoPermitido() ? 'Está em ☰ Mais → 🚦 Trânsito → 🗂️ Ocorrências guardadas.' : 'Fica guardada no Trânsito, neste telemóvel. Aparece quando o administrador lhe ligar o Trânsito.'], { tipo: 'info' }))
+          .catch(() => mostrarToast('Não foi possível guardar a ocorrência recebida.'));
+        return;
+      }
       p.registos = p.registos || []; p.folhas = p.folhas || [];
       pacoteRecebido = p;
       document.getElementById('recebidoResumo').innerHTML = resumoPacote(p).map(l => `<div>${escaparHtml(l)}</div>`).join('');
@@ -31719,7 +31730,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 355;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 356;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
