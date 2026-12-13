@@ -30333,6 +30333,8 @@
 
     const RX_ROTULOS_FRENTE = /apelido|surname|given|nome\(s\)|nomes?\b|sexo|\bsex\b|altura|height|nacionalidade|nationality|nascimento|birth|validade|expiry/i;
     const RX_ROTULOS_VERSO = /filia|parents|\bnif\b|tax\s*(n|id)|identifica\S*\s*fiscal|\bfiscal\b|seg(uran[cç]a)?\.?\s*social|social\s*sec|utente|health|sa[uú]de/i;
+    // Cabeçalho do cartão ("CITIZEN CARD", "CARTÃO DE CIDADÃO", "REPÚBLICA PORTUGUESA"): nunca é filiação nem nome
+    const RX_CABECALHO_CC = /CITIZEN|\bCARD\b|CART[AÃ]O\s*DE|CIDAD[AÃ]O|REP[UÚ]BLICA|PORTUGUESA|^\s*PORTUGAL\s*$|IDENTITY/i;
     // Linha de rótulos dos números (modelo antigo e novo do cartão): marca o fim do bloco da filiação
     const RX_ROTULOS_NUMEROS = /\bNIF\b|\bTAX\b|identifica\S*|fiscal|social|seg\.|segur|utente|health|sa[uú]de|indica|altura|height|^\s*N\s*[.,]?\s*[º°o]\s/i;
 
@@ -30458,18 +30460,19 @@
 
     // Grupos de dígitos de uma linha, separados onde o espaço entre palavras é largo
     function gruposNumericos(l) {
-      const ws = (l.palavras || []).filter(p => p.bbox && /\d/.test(p.texto || '')).sort((a, b) => a.bbox.x0 - b.bbox.x0);
+      // Entram também letras soltas coladas aos números (ex.: "A 99999…" = algarismo lido como letra), para a releitura
+      const ws = (l.palavras || []).filter(p => p.bbox && String(p.texto || '').trim()).sort((a, b) => a.bbox.x0 - b.bbox.x0);
       const grupos = [];
       let atual = null;
       for (const p of ws) {
         const dig = String(p.texto).replace(/[OoQD](?=\d)|(?<=\d)[OoQD]/g, '0').replace(/\D/g, '');
-        if (!dig) continue;
+        if (!dig && !/^[A-Za-z]{1,2}$/.test(String(p.texto).trim())) { atual = null; continue; }
         const h = Math.max(4, p.bbox.y1 - p.bbox.y0);
         const junto = atual && (p.bbox.x0 - atual.x1) < h * 0.9 && (atual.digitos.length + dig.length) <= 11;
         if (junto) { atual.digitos += dig; atual.x1 = p.bbox.x1; atual.y1 = Math.max(atual.y1, p.bbox.y1); }
         else { atual = { digitos: dig, x0: p.bbox.x0, x1: p.bbox.x1, y0: p.bbox.y0, y1: p.bbox.y1, h }; grupos.push(atual); }
       }
-      return grupos.map(g => ({ ...g, pos: { x: (g.x0 + g.x1) / 2, y: (g.y0 + g.y1) / 2 } }));
+      return grupos.filter(g => g.digitos).map(g => ({ ...g, pos: { x: (g.x0 + g.x1) / 2, y: (g.y0 + g.y1) / 2 } }));
     }
 
     function maisProximo(cands, rotulo) {
@@ -30511,12 +30514,13 @@
         const resto = linhas[idxF].texto.replace(/filia\S*|parents|\//gi, ' ');
         if (limparNome(resto).split(' ').length >= 2) bloco.push({ ...linhas[idxF], texto: resto });
         bloco.push(...linhas.slice(idxF + 1, idxStop === -1 ? idxF + 5 : idxStop));
-        return bloco.slice(0, 4);
+        return bloco.filter(l => !RX_CABECALHO_CC.test(l.texto)).slice(0, 4);
       }
       if (idxStop > 0 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) {
         // Sem rótulo: subir a partir dos números e juntar até 3 linhas de nomes (ignorando lixo pequeno)
         const bloco = [];
         for (let i = idxStop - 1; i >= 0 && bloco.length < 3; i--) {
+          if (RX_CABECALHO_CC.test(linhas[i].texto)) break;
           const t = linhas[i].texto.replace(/[*✱+#%»«]/g, ' ');
           const n = limparNome(t);
           const valida = nomeFiliacaoValido(t) || (bloco.length && /^[A-ZÀ-Ü]{2,3}$/.test(n.toUpperCase()) && n === n.toUpperCase());
@@ -30575,6 +30579,7 @@
     function separarFiliacao(bloco, linhasAlta) {
       const validas = (bloco || []).filter(l => {
         const t = String(l.texto || '').replace(/[*✱+#%»«]/g, ' ').replace(/filia\S*|parents|\//gi, ' ').trim();
+        if (RX_CABECALHO_CC.test(String(l.texto || ''))) return false;
         return nomeFiliacaoValido(t) || /^(DA|DE|DO|DAS|DOS|E)$/.test(t);
       });
       if (!validas.length) return {};
@@ -30650,6 +30655,7 @@
           for (const t of (data.text || '').split('\n').map(t => t.trim()).filter(Boolean)) {
             if (RX_ROTULOS_NUMEROS.test(t) && linhas.length) break;
             if (RX_ROTULOS_NUMEROS.test(t)) continue;
+            if (RX_CABECALHO_CC.test(t) || /CITIZEN|CARTAODE|CIDADAO/.test(semAcentos(t).replace(/\s/g, ''))) continue;
             linhas.push(t);
           }
           leituras.push(linhas);
@@ -30718,7 +30724,7 @@
           const grupos = gruposNumericos(l).filter(g => g.digitos.length >= 5);
           const zonas = grupos.length > 1 ? grupos : [null];
           for (const g of zonas) {
-          const ws = l.palavras.filter(p => (p.texto.match(/\d/g) || []).length >= 3 && (!g || (p.bbox.x0 >= g.x0 - 1 && p.bbox.x1 <= g.x1 + 1)));
+          const ws = l.palavras.filter(p => g ? (p.bbox.x0 >= g.x0 - 1 && p.bbox.x1 <= g.x1 + 1) : (p.texto.match(/\d/g) || []).length >= 3);
           if (!ws.length) continue;
           const x0 = Math.min(...ws.map(p => p.bbox.x0)), x1 = Math.max(...ws.map(p => p.bbox.x1));
           const y0 = Math.min(...ws.map(p => p.bbox.y0)), y1 = Math.max(...ws.map(p => p.bbox.y1));
@@ -31949,7 +31955,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 379;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 380;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
