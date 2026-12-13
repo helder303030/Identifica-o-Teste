@@ -29995,8 +29995,14 @@
 
     // Uma leitura só conta como MRZ se passar pelo menos um controlo próprio (n.º, nascimento ou validade):
     // o controlo composto sozinho pode bater por acaso com rótulos/números lidos por engano
+    // O n.º sozinho também não chega: a procura de letras parecidas (0/O, 1/I…) acerta muitas vezes por acaso.
+    // Aceita-se: as duas datas certas; ou Cartão de Cidadão (verificação dupla do n.º) com mais um controlo;
+    // ou n.º + controlo composto + uma data.
     function mrzAceitavel(m) {
-      return Boolean(m && (m.numDocOk || m.nascOk || m.validadeOk) && mrzPontuacao(m) >= 4);
+      if (!m || mrzPontuacao(m) < 4) return false;
+      if (m.nascOk && m.validadeOk && m.nascISO && m.validadeISO) return true;
+      if (m.pais === 'PRT' && m.numDocOk && (m.nascOk || m.validadeOk || m.compostoOk)) return true;
+      return Boolean(m.numDocOk && m.compostoOk && (m.nascOk || m.validadeOk));
     }
 
     function mrzPontuacao(m) {
@@ -31087,9 +31093,11 @@
       const longe = usouAlta || (ext && fracaoCartao < 0.22);
       if (ext && (ext.x1 - ext.x0) * (ext.y1 - ext.y0) < 0.4 * c.width * c.height) {
         const mg = 0.08 * Math.max(ext.x1 - ext.x0, ext.y1 - ext.y0);
+        // Linhas <<< ainda não lidas (modelo novo: ficam bem abaixo dos números): deixar mais espaço em baixo
+        const mgBaixo = res.linhas.some(l => pareceLinhaMRZ(l.texto)) ? mg : mg + 0.35 * (ext.y1 - ext.y0);
         const r = { x: Math.max(0, ext.x0 - mg), y: Math.max(0, ext.y0 - mg) };
         r.w = Math.min(c.width - r.x, ext.x1 - ext.x0 + mg * 2);
-        r.h = Math.min(c.height - r.y, ext.y1 - ext.y0 + mg * 2);
+        r.h = Math.min(c.height - r.y, ext.y1 - ext.y0 + mg + mgBaixo);
         const fonte = alta ? alta.c : c;
         const k = alta ? alta.k : 1;
         const escala = Math.min(1.6, 1600 / (Math.max(r.w, r.h) * k));
@@ -31807,6 +31815,7 @@
       } else if (L.lados.length) {
         if (!temVerso) dica = 'Fotografe também o <b>verso</b> (lado com as linhas &lt;&lt;&lt;) para obter NIF, Segurança Social, Utente, filiação e verificar os dados.';
         else if (!temFrente && L.mrz && L.mrz.formato === 'TD1') dica = 'Fotografe também a <b>frente</b> para obter o nome com acentos.';
+        else if (!L.mrz && !temFrente) dica = 'As linhas <code>&lt;&lt;&lt;</code> do verso não foram lidas. Leia também a <b>frente</b> (nome, n.º do documento e datas) ou volte a ler o verso com as linhas <code>&lt;&lt;&lt;</code> bem visíveis dentro do retângulo.';
         const faltam = ['niss', 'utente', 'pai', 'mae'].some(k => !campos[k]) || Object.values(campos).some(v => v.estado !== 'ok');
         if (L.lados.some(x => x.longe) && faltam) {
           dica = (dica ? dica + '<br>' : '') + '📏 O cartão estava <b>longe da câmara</b>. Para uma leitura mais fiável, aproxime o telemóvel até o cartão ocupar quase toda a foto (focado e sem tremer).';
@@ -32018,7 +32027,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 382;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 383;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
