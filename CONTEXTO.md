@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 13-12-2026 (app na **v383**).
+Última atualização: 13-12-2026 (app na **v384**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -39,7 +39,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
 
 ## 4-B. Leitor do Cartão de Cidadão (v379, 13-12-2026)
-- Pedido do dono: melhorar a leitura (filiação mal preenchida, acentos, modelo novo do cartão), botão «📷 Ler Cartão», Verso/Frente a vermelho (falta) e verde (lido), pergunta «Anexar fotografia? Sim/Não» (Não por defeito).
+- Pedido do dono: melhorar a leitura (filiação mal preenchida, acentos, modelo novo do cartão), botão «📷 Ler Cartão», Verso/Frente a vermelho (falta) e verde (lido), pergunta «Guardar fotografias? Sim/Não» (Não por defeito).
 - Com «Sim», as fotografias da leitura vão para «📎 Fotografias do documento» ao «Preencher Formulário»; ao ler outra vez, as anteriores do leitor são trocadas (as tiradas à mão ficam); «Recomeçar» apaga as dessa leitura.
 - Modelo novo do cartão (diagnóstico do dono): rótulos «Nº IDENTIFICAÇÃO FISCAL / TAX ID NO» por baixo da filiação, NIF, Segurança Social e Utente na mesma linha, cabeçalho «PORTUGAL» na frente. Tudo tratado no código (`RX_ROTULOS_NUMEROS`, `gruposNumericos`, `indiceLinha1TD1`, `NOMES_COMUNS`, `corrigirPalavraNome`).
 - v380: modelo antigo testado pelo dono — tudo certo menos o pai («CITIZEN CARD» entrava no nome; corrigido com `RX_CABECALHO_CC`).

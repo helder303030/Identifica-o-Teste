@@ -9579,7 +9579,7 @@
         { p: 'Tipo de interveniente', r: 'No topo da Identificação: <b>Pessoa · Empresa · Veículo · Animal</b>. Cada tipo mostra só os quadros que interessam.' },
         { p: 'Veículo ou Viatura do interveniente?', r: '<b>Veículo</b> (tipo de interveniente): o próprio veículo é o objeto da ocorrência (furtado, abandonado, danificado). <b>🚗 Viatura do interveniente</b>: a viatura de que a pessoa é dona ou que conduzia.' },
         { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b> e depois <b>📷 Ler Cartão</b>: leia o verso e a frente (ou a página do passaporte com as linhas de código). <b>Verso</b> e <b>Frente</b> ficam a vermelho enquanto faltam e passam a verde quando estão lidos. Os campos preenchem-se sozinhos. Confirme sempre.' },
-        { p: 'Anexar a fotografia do cartão', r: 'No leitor, em <b>Anexar fotografia?</b> escolha <b>Sim</b> para as fotografias do cartão ficarem em «📎 Fotografias do documento» ao carregar em «Preencher Formulário»; com <b>Não</b> (escolha por defeito) ficam só os dados. «Recomeçar» apaga as fotografias dessa leitura. Se ler o cartão outra vez, a fotografia anterior do leitor é trocada pela nova (as fotografias tiradas à mão ficam).' },
+        { p: 'Guardar as fotografias do cartão', r: 'No leitor, em <b>Guardar fotografias?</b> escolha <b>Sim</b> para as fotografias do cartão ficarem em «📎 Fotografias do documento» ao carregar em «Preencher Formulário»; com <b>Não</b> (escolha por defeito) ficam só os dados. «Recomeçar» apaga as fotografias dessa leitura. Se ler o cartão outra vez, a fotografia anterior do leitor é trocada pela nova (as fotografias tiradas à mão ficam).' },
         { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim.' },
         { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
         { p: 'Vários intervenientes na mesma ocorrência', r: 'Antes de gravar, use <b>Associar outro interveniente</b>. Ao gravar, a app mostra todos os intervenientes da ocorrência e o que falta a cada um (estatuto, RVD-1L, ACT).' },
@@ -31498,7 +31498,7 @@
       if (btnLer) btnLer.textContent = modo === 'veiculo' ? '📷 Tirar Fotografia' : '📷 Ler Cartão';
     }
 
-    // "Anexar fotografia?" do leitor do cartão: com Sim, as fotografias lidas ficam nas Fotografias do documento
+    // "Guardar fotografias?" do leitor do cartão: com Sim, as fotografias lidas ficam nas Fotografias do documento
     // (ao ler outra vez, as anteriores do leitor são trocadas pelas novas; as tiradas à mão ficam)
     const fotosDoLeitor = new Set();
     function definirAnexarLeitor(sim) {
@@ -31548,7 +31548,7 @@
     }
 
     function reiniciarLeitorDoc() {
-      // Recomeçar apaga as fotografias desta leitura (mantém a escolha "Anexar fotografia?")
+      // Recomeçar apaga as fotografias desta leitura (mantém a escolha "Guardar fotografias?")
       const anexar = Boolean(leituraDoc && leituraDoc.anexar);
       leituraDoc = novaLeituraDoc(leituraDoc ? leituraDoc.modo : 'cc');
       leituraDoc.anexar = anexar;
@@ -31779,14 +31779,14 @@
       chips.innerHTML = !veic ? `
         <span class="leitor-chip ${temVerso ? 'ok' : 'falta'}">${temVerso ? '✓' : '✗'} Verso / MRZ</span>
         <span class="leitor-chip ${temFrente ? 'ok' : 'falta'}">${temFrente ? '✓' : '✗'} Frente</span>
-        <span class="leitor-anexar" role="radiogroup" aria-label="Anexar fotografia?">Anexar fotografia?
+        <span class="leitor-anexar" role="radiogroup" aria-label="Guardar fotografias?">Guardar fotografias?
           <label><input type="radio" name="leitorAnexar" value="sim"${L.anexar ? ' checked' : ''} onchange="definirAnexarLeitor(true)" /> Sim</label>
           <label><input type="radio" name="leitorAnexar" value="nao"${L.anexar ? '' : ' checked'} onchange="definirAnexarLeitor(false)" /> Não</label>
         </span>
       ` : '';
       const priv = document.getElementById('leitorPrivacidade');
       if (priv) priv.textContent = (!veic && L.anexar)
-        ? '🔒 As imagens são lidas no próprio telemóvel e não são enviadas para a internet. Com «Anexar fotografia: Sim», ficam nas fotografias do documento desta identificação.'
+        ? '🔒 As imagens são lidas no próprio telemóvel e não são enviadas para a internet. Com «Guardar fotografias: Sim», ficam nas fotografias do documento desta identificação.'
         : '🔒 As imagens são lidas no próprio telemóvel. Não são enviadas para a internet nem guardadas.';
 
       const campos = L.campos || {};
@@ -31957,7 +31957,7 @@
       }
       fecharLeitorDoc();
       leituraDoc = novaLeituraDoc();
-      mostrarToast(`${chaves.length} campo${chaves.length === 1 ? '' : 's'} preenchido${chaves.length === 1 ? '' : 's'}${nFotos ? ` e ${nFotos} fotografia${nFotos === 1 ? '' : 's'} anexada${nFotos === 1 ? '' : 's'}` : ''}. Confirme antes de gravar.`);
+      mostrarToast(`${chaves.length} campo${chaves.length === 1 ? '' : 's'} preenchido${chaves.length === 1 ? '' : 's'}${nFotos ? ` e ${nFotos} fotografia${nFotos === 1 ? '' : 's'} guardada${nFotos === 1 ? '' : 's'}` : ''}. Confirme antes de gravar.`);
       const alvo = document.getElementById('nome');
       if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -32027,7 +32027,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 383;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 384;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
