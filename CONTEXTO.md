@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 13-12-2026 (app na **v381**).
+Última atualização: 13-12-2026 (app na **v382**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -44,6 +44,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - Modelo novo do cartão (diagnóstico do dono): rótulos «Nº IDENTIFICAÇÃO FISCAL / TAX ID NO» por baixo da filiação, NIF, Segurança Social e Utente na mesma linha, cabeçalho «PORTUGAL» na frente. Tudo tratado no código (`RX_ROTULOS_NUMEROS`, `gruposNumericos`, `indiceLinha1TD1`, `NOMES_COMUNS`, `corrigirPalavraNome`).
 - v380: modelo antigo testado pelo dono — tudo certo menos o pai («CITIZEN CARD» entrava no nome; corrigido com `RX_CABECALHO_CC`).
 - v381: no modelo novo as linhas `<<<` não foram lidas no verso (diagnóstico do dono); a app lia rótulos/números como MRZ. Agora só aceita MRZ com um controlo próprio certo (`mrzAceitavel`) e tira nome, n.º e datas da frente. Perguntado ao dono onde ficam as linhas `<<<` no cartão novo.
+- v382: cartão antigo confirmado bom pelo dono (não mexer). Modelo novo quase perfeito: corrigidos o n.º do documento (início «L1EOP» mal lido → nacionalidade PRT decide) e a última letra do 2.º nome (nome cortado na MRZ, `completarNomeCortado`). As linhas `<<<` do modelo novo estão no fundo do verso.
 - Falta: o dono testar o modelo novo com cartões reais e, se houver erros, enviar o diagnóstico.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

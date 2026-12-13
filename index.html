@@ -29869,6 +29869,9 @@
       let opcional = l1.slice(15);
       let pais = mrzLetras(l1.slice(2, 5)).replace(/</g, '');
       if (pais !== 'PRT' && /^I/.test(l1) && distanciaEdicao(pais, 'PRT') <= 1) pais = 'PRT';
+      // Início da linha 1 mal lido (ex.: "L1EOP" em vez de "I<PRT"), mas nacionalidade PRT na linha 2: é um Cartão de Cidadão
+      let codigoTD1 = l1.slice(0, 2);
+      if (pais !== 'PRT' && mrzLetras(l2.slice(15, 18)) === 'PRT') { pais = 'PRT'; codigoTD1 = 'I<'; }
       let numDoc = '';
       let numDocOk = false;
       let ccNumero = '';
@@ -29928,7 +29931,7 @@
       const l3n = normalizarLinhaMRZ(l3);
       const nomeCortado = l3n.length >= 30 && !l3n.slice(0, 30).endsWith('<');
       return {
-        formato: 'TD1', tipo: l1[0], codigo: l1.slice(0, 2), pais, nomeCortado,
+        formato: 'TD1', tipo: codigoTD1 === 'I<' ? 'I' : l1[0], codigo: codigoTD1, pais, nomeCortado,
         numDoc, numDocOk,
         nascISO: mrzDataISO(nasc.valor, 'nasc'), nascOk: nasc.ok,
         validadeISO: mrzDataISO(val.valor, 'val'), validadeOk: val.ok,
@@ -30924,8 +30927,14 @@
       }
       if (mrz && (mrz.nomes || mrz.apelidos)) {
         const tokens = `${mrz.nomes} ${mrz.apelidos}`.trim().split(/\s+/);
+        // Nome cortado na MRZ (máx. 30 caracteres): a palavra cortada é a última dos nomes próprios
+        const idxCortado = mrz.nomeCortado && mrz.nomes ? mrz.nomes.trim().split(/\s+/).length - 1 : -1;
         let encontrados = 0;
-        const nome = tokens.map(tk => {
+        const nome = tokens.map((tk, i) => {
+          if (i === idxCortado && tk.length >= 3 && !mapa[tk]) {
+            const chaves = Object.keys(mapa).filter(k => k.length > tk.length && k.startsWith(tk));
+            if (chaves.length === 1) { encontrados++; return mapa[chaves[0]]; }
+          }
           if (mapa[tk]) { encontrados++; return /[À-ÿ]/.test(mapa[tk]) ? mapa[tk] : (NOMES_ACENTUADOS[tk] || mapa[tk]); }
           // Tolerar uma letra mal lida (na MRZ ou na frente)
           if (tk.length >= 4) {
@@ -31370,7 +31379,8 @@
         if (m.validadeISO) campos.validadeDoc = { valor: m.validadeISO, estado: m.validadeOk ? 'ok' : 'confirme' };
         const nomeMRZ = `${m.nomes} ${m.apelidos}`.trim();
         if (nomeMRZ) {
-          const vNome = nomeMRZ.split(' ').map(t => NOMES_ACENTUADOS[t] || t).join(' ');
+          const idxCortado = m.nomeCortado && m.nomes ? m.nomes.trim().split(/\s+/).length - 1 : -1;
+          const vNome = nomeMRZ.split(' ').map((t, i) => (i === idxCortado ? completarNomeCortado(t) : null) || NOMES_ACENTUADOS[t] || t).join(' ');
           campos.nome = { valor: vNome, estado: 'confirme', nota: m.nomeCortado ? 'pode estar incompleto — fotografe a frente' : 'confirme os acentos' };
         }
         if (m.pais === 'PRT') docDigitos = (m.numDoc || '').replace(/\D/g, '').slice(0, 9);
@@ -31428,6 +31438,22 @@
         campos[k].valor = campos[k].valor.split(' ').map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || (k === 'nome' ? w : corrigirPalavraNome(w))).join(' ');
       }
       L.campos = campos;
+    }
+
+    // Completa a palavra cortada no fim do nome da MRZ: primeiro com as palavras lidas nas fotografias
+    // (ex.: o mesmo nome na filiação), depois com os nomes comuns; só se houver uma única hipótese
+    function completarNomeCortado(tk) {
+      if (!tk || tk.length < 3 || NOMES_COMUNS.has(tk)) return null;
+      const L = leituraDoc;
+      const vistos = new Set();
+      for (const lado of (L ? L.lados : [])) for (const l of lado.res.linhas) {
+        if (pareceLinhaMRZ(l.texto)) continue;
+        for (const w of limparNome(l.texto).toUpperCase().split(' ')) if (w.length > tk.length && semAcentos(w).startsWith(tk)) vistos.add(w);
+      }
+      if (vistos.size === 1) return [...vistos][0];
+      const comuns = [...NOMES_COMUNS].filter(n => n.length > tk.length && n.length <= tk.length + 3 && n.startsWith(tk));
+      if (comuns.length === 1) return NOMES_ACENTUADOS[comuns[0]] || comuns[0];
+      return null;
     }
 
     // ---------- Interface ----------
@@ -31992,7 +32018,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 381;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 382;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

@@ -116,6 +116,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📷 Leitor do Cartão de Cidadão (modelo novo): n.º do documento completo quando o início das linhas <<< é mal lido; nome cortado completado — v382.
 - 📷 Leitor do Cartão de Cidadão (modelo novo): nome e n.º do documento já não vêm de uma leitura falsa das linhas <<<; apelidos/nomes, validade e n.º do documento lidos na frente — v381.
 - 📷 Leitor do Cartão de Cidadão: «CITIZEN CARD» já não entra no nome do pai (modelo antigo); releitura do n.º da Segurança Social mais larga — v380.
 - 📷 Leitor do Cartão de Cidadão: botão «Ler Cartão», Verso/Frente a vermelho e verde, «Anexar fotografia? Sim/Não», leitura melhorada no modelo novo (filiação sem rótulos, NIF/NISS/Utente na mesma linha, linhas <<<, cabeçalhos da frente), imagem mais nítida da câmara, nomes comuns com acentos — v379.
