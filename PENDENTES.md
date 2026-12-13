@@ -102,6 +102,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
+- **Leitor do Cartão de Cidadão (v379):** testar com cartões reais (modelo novo e antigo). Se algum campo continuar mal lido, enviar o «📋 Copiar diagnóstico» (agora também mostra as linhas `<<<`, anónimas). O modelo novo foi afinado com o diagnóstico de 13-12-2026 e com cartões inventados.
 - **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
 ## Mais técnico, para mais tarde
@@ -115,6 +116,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📷 Leitor do Cartão de Cidadão: botão «Ler Cartão», Verso/Frente a vermelho e verde, «Anexar fotografia? Sim/Não», leitura melhorada no modelo novo (filiação sem rótulos, NIF/NISS/Utente na mesma linha, linhas <<<, cabeçalhos da frente), imagem mais nítida da câmara, nomes comuns com acentos — v379.
 - 🚦 Trânsito — calculadora: carta estrangeira (reside / não reside), guia apreendida sem outra quando não pode conduzir, auto de €60 por não entregar o documento — v347.
 - 🚦 Trânsito — calculadora: artigos sempre do Código da Estrada, «Informar o infrator» por infração, regra da guia de 15 dias confirmada — v348.
 - 🚦 Trânsito — calculadora: documento no id.gov ou que não traz → só o aviso no local; apreensão e guia numa nota no fim — v349.
