@@ -29990,6 +29990,12 @@
       return Boolean(m && m.numDocOk && m.nascOk && m.validadeOk && m.apelidos);
     }
 
+    // Uma leitura só conta como MRZ se passar pelo menos um controlo próprio (n.º, nascimento ou validade):
+    // o controlo composto sozinho pode bater por acaso com rótulos/números lidos por engano
+    function mrzAceitavel(m) {
+      return Boolean(m && (m.numDocOk || m.nascOk || m.validadeOk) && mrzPontuacao(m) >= 4);
+    }
+
     function mrzPontuacao(m) {
       if (!m) return -1;
       return (m.numDocOk ? 3 : 0) + (m.nascOk ? 2 : 0) + (m.validadeOk ? 2 : 0) + (m.compostoOk ? 3 : 0) + (m.apelidos ? 1 : 0);
@@ -30331,7 +30337,7 @@
       return n.length >= 20 && ((n.match(/</g) || []).length >= 3 || /<<|KK<|<K<|CCCC|KKKK/.test(n));
     }
 
-    const RX_ROTULOS_FRENTE = /apelido|surname|given|nome\(s\)|nomes?\b|sexo|\bsex\b|altura|height|nacionalidade|nationality|nascimento|birth|validade|expiry/i;
+    const RX_ROTULOS_FRENTE = /apelido|surname|given|\bname\b|nome\(s\)|nomes?\b|sexo|\bsex\b|altura|height|nacionalidade|nationality|nascimento|birth|validade|expiry/i;
     const RX_ROTULOS_VERSO = /filia|parents|\bnif\b|tax\s*(n|id)|identifica\S*\s*fiscal|\bfiscal\b|seg(uran[cç]a)?\.?\s*social|social\s*sec|utente|health|sa[uú]de/i;
     // Cabeçalho do cartão ("CITIZEN CARD", "CARTÃO DE CIDADÃO", "REPÚBLICA PORTUGUESA"): nunca é filiação nem nome
     const RX_CABECALHO_CC = /CITIZEN|\bCARD\b|CART[AÃ]O\s*DE|CIDAD[AÃ]O|REP[UÚ]BLICA|PORTUGUESA|^\s*PORTUGAL\s*$|IDENTITY/i;
@@ -30359,7 +30365,7 @@
       return cortarCanvas(fonte, r.x * k, r.y * k, r.w * k, r.h * k, escala);
     }
 
-    async function lerZonaMRZ(canvas, res, alta) {
+    async function lerZonaMRZ(canvas, res, alta, rapido) {
       const candidatas = res.linhas.filter(l => pareceLinhaMRZ(l.texto));
       const regioes = [];
       if (candidatas.length) {
@@ -30388,8 +30394,8 @@
       const conjuntos = [];
       if (candidatas.length) conjuntos.push(candidatas.map(l => l.texto));
       let melhor = melhorMRZDeConjuntos(conjuntos);
-      const fontes = alta ? [alta, null] : [null];
-      for (const r of regioes) {
+      const fontes = alta ? (rapido ? [alta] : [alta, null]) : [null];
+      for (const r of (rapido ? regioes.slice(0, 1) : regioes)) {
         for (const f of fontes) {
           if (mrzCompleta(melhor)) break;
           const recorte = recorteZona(canvas, f, r, 42);
@@ -30826,8 +30832,11 @@
         while ((m = rx.exec(t))) {
           const iso = `${m[3]}-${m[2]}-${m[1]}`;
           const d = new Date(iso + 'T00:00:00');
-          if (!isNaN(d.getTime()) && d.getDate() === parseInt(m[1], 10)) {
-            lista.push({ iso, pos: { x: (l.bbox.x0 + l.bbox.x1) / 2, y: (l.bbox.y0 + l.bbox.y1) / 2 } });
+          const ano = parseInt(m[3], 10);
+          if (!isNaN(d.getTime()) && d.getDate() === parseInt(m[1], 10) && ano >= 1900 && ano <= 2100) {
+            // Posição da data dentro da linha (no modelo novo a validade está na linha do n.º do documento)
+            const fr = (m.index + m[0].length / 2) / Math.max(1, t.length);
+            lista.push({ iso, pos: { x: l.bbox.x0 + (l.bbox.x1 - l.bbox.x0) * fr, y: (l.bbox.y0 + l.bbox.y1) / 2 } });
           }
         }
       }
@@ -30937,18 +30946,28 @@
         // Sem MRZ: usar os rótulos "Apelido(s)" e "Nome(s)"
         const idxA = res.linhas.findIndex(l => /apelido|surname/i.test(l.texto));
         const idxN = res.linhas.findIndex(l => /given|nome\(s\)|^nomes?\b/i.test(l.texto));
-        const recolher = (ini) => {
+        const recolherLinhas = (ini) => {
           const r = [];
           for (let i = ini + 1; i < res.linhas.length && r.length < 2; i++) {
             const t = res.linhas[i].texto;
             if (RX_ROTULOS_FRENTE.test(t)) break;
             const n = limparNome(t);
-            if (n.length >= 2) r.push(n);
+            if (n.length >= 2) r.push({ n, l: res.linhas[i] });
           }
-          return r.join(' ');
+          return r;
         };
+        const recolher = (ini) => recolherLinhas(ini).map(x => x.n).join(' ');
         let apelidos = idxA !== -1 ? recolher(idxA) : '';
         let nomes = idxN !== -1 ? recolher(idxN) : '';
+        // Rótulo dos nomes próprios não lido (modelo novo): se as duas linhas a seguir aos apelidos estão
+        // muito afastadas, a de baixo é a dos nomes próprios (entre elas está o rótulo "NOME(S) / GIVEN NAME(S)")
+        if (idxA !== -1 && idxN === -1) {
+          const r = recolherLinhas(idxA);
+          if (r.length === 2 && r[0].l.bbox && r[1].l.bbox) {
+            const h = Math.max(6, r[0].l.bbox.y1 - r[0].l.bbox.y0);
+            if (r[1].l.bbox.y0 - r[0].l.bbox.y1 > h * 1.8) { apelidos = r[0].n; nomes = r[1].n; }
+          }
+        }
         // Sem legendas legíveis (cartão longe da câmara): as duas linhas de nome a seguir ao cabeçalho
         // são, por esta ordem, os apelidos e os nomes próprios
         // (no modelo novo há mais linhas de cabeçalho: "REPÚBLICA PORTUGUESA", "PORTUGAL", "CARTÃO DE CIDADÃO")
@@ -30975,10 +30994,12 @@
 
       // N.º do documento impresso na frente (com verificação)
       const txt = res.linhas.map(l => l.texto).join('\n').toUpperCase();
-      const rxCC = /(\d{8})\s?(\d)\s?([A-Z0-9]{2})\s?(\d)/g;
+      // Sem passar de linha e, se uma tentativa falhar, recomeçar no carácter seguinte (não "comer" o n.º verdadeiro)
+      const rxCC = /(\d{8})[ ]?(\d)[ ]?([A-Z0-9]{2})[ ]?(\d)/g;
       let m;
       const ALT_LETRA = { '0': 'ODQ', '1': 'IL', '2': 'Z', '4': 'A', '5': 'S', '6': 'G', '7': 'ZT', '8': 'B' };
       while ((m = rxCC.exec(txt)) && !out.numDoc) {
+        rxCC.lastIndex = m.index + 1;
         const op = m[3].split('').map(ch => /[A-Z]/.test(ch) ? [ch] : (ALT_LETRA[ch] || '').split(''));
         if (op.some(o => !o.length)) continue;
         const validas = [];
@@ -31000,6 +31021,8 @@
         let val = rotV ? maisProximo(datas, { ...rotV, h: rotV.h || 10 }) : null;
         if (!nasc) nasc = [...datas].sort((a, b) => a.iso.localeCompare(b.iso))[0];
         if (!val) val = [...datas].sort((a, b) => b.iso.localeCompare(a.iso))[0];
+        // A validade nunca é a mesma data do nascimento: nesse caso, a data mais recente que ainda não passou
+        if ((!val || val === nasc) && datas.length > 1) val = [...datas].filter(d => d !== nasc).sort((a, b) => b.iso.localeCompare(a.iso))[0] || val;
         if (nasc && nasc.iso < hoje) out.dataNasc = { valor: nasc.iso, estado: 'confirme' };
         if (val && (val !== nasc || val.iso > hoje)) out.validadeDoc = { valor: val.iso, estado: 'confirme' };
       }
@@ -31083,9 +31106,17 @@
         ocrProgressoCb = p => estado('A ler a zona MRZ (linhas <<<)…', 0.72 + p * 0.25);
         mrz = await lerZonaMRZ(c, res, alta);
         ocrProgressoCb = null;
-        if (mrzPontuacao(mrz) < 4) mrz = null;
+        if (!mrzAceitavel(mrz)) mrz = null;
+      } else if (lado === 'frente') {
+        // Modelo novo do cartão: procurar também as linhas <<< na frente (leitura rápida da parte de baixo)
+        ocrProgressoCb = p => estado('A procurar as linhas <<<…', 0.72 + p * 0.25);
+        try {
+          const mf = await lerZonaMRZ(c, res, alta, true);
+          if (mrzAceitavel(mf) && mf.formato === 'TD1') mrz = mf;
+        } catch (_) {}
+        ocrProgressoCb = null;
       }
-      if (mrz && mrz.formato === 'TD1') lado = 'verso';
+      if (mrz && mrz.formato === 'TD1' && lado !== 'frente') lado = 'verso';
       if (mrz && mrz.formato === 'TD3') lado = 'passaporte';
       let filiacaoAlta = null;
       if (lado === 'verso') {
@@ -31355,7 +31386,13 @@
           if (!mapaGlobal[k] || /[À-ÿ]/.test(w)) mapaGlobal[k] = w;
         }
       }
-      const frentes = L.lados.map(lado => extrairFrente(lado.res, m, mapaGlobal));
+      // No verso só se aproveita o nome com acentos (quando há MRZ); datas e nomes "soltos" do verso enganam
+      // (ex.: n.º da Segurança Social lido como data, filiação lida como nome)
+      const frentes = L.lados.map(lado => {
+        const f = extrairFrente(lado.res, m, mapaGlobal);
+        if (lado.lado !== 'verso') return f;
+        return (m && f.nome) ? { nome: f.nome } : {};
+      });
       for (const f of frentes) {
         if (!docDigitos && f.numDoc) docDigitos = f.numDoc.valor.replace(/\D/g, '').slice(0, 9);
       }
@@ -31955,7 +31992,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 380;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 381;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
