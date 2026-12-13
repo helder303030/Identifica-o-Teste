@@ -90,6 +90,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 
 ## Ideias
 
+- **Leitor do Cartão de Cidadão — votação entre leituras (para depois, se o dono quiser):** ainda há uma letra a mais ou a menos nos nomes de vez em quando (13-12-2026, dono: «melhor que isso não dá»). Ideia: ler o mesmo lado 2 ou 3 vezes (várias imagens da câmara) e escolher, palavra a palavra, a forma que aparece mais vezes; e destacar a amarelo, no ecrã de confirmação, as palavras em que as leituras não coincidem. Torna a leitura mais lenta (alguns segundos).
 - **Descrição para o auto — 2.ª fase:** escrever as descrições das infrações antigas (velocidade, álcool, telemóvel, cinto, documentos, seguro, inspeção, habilitação, sinais…). As da 1.ª fase (v369) estão «em revisão» até o dono as aprovar. para discutir
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
