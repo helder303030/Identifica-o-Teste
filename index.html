@@ -3058,6 +3058,12 @@
     .leitor-lados { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .leitor-chip { font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e2e8f0; color: #475569; }
     .leitor-chip.ok { background: #dcfce7; color: #166534; }
+    .leitor-chip.falta { background: #fee2e2; color: #b91c1c; }
+    .leitor-duvidas { font-size: 0.76rem; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .leitor-duvidas mark { background: #fde047; color: #1e293b; padding: 0 3px; border-radius: 3px; font-weight: 700; }
+    .leitor-anexar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; font-weight: 700; color: #334155; padding: 3px 4px; }
+    .leitor-anexar label { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; cursor: pointer; }
+    .leitor-anexar input { margin: 0; width: 16px; height: 16px; accent-color: #2563eb; }
     .leitor-progresso { margin-top: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 10px; }
     .leitor-progresso.erro { background: #fef2f2; border-color: #fecaca; }
     .leitor-prog-texto { font-size: 0.83rem; font-weight: 700; color: #1e3a8a; margin-bottom: 6px; }
@@ -6368,7 +6374,7 @@
         Também funciona com passaportes. <b>Aproxime o telemóvel</b> até o cartão ocupar quase toda a fotografia, com boa luz, focado e sem reflexos.
       </p>
       <div class="grid-2 leitor-botoes">
-        <button type="button" class="btn btn-primary" onclick="abrirCamaraDoc()">📷 Tirar Fotografia</button>
+        <button type="button" class="btn btn-primary" id="leitorBtnLer" onclick="abrirCamaraDoc()">📷 Ler Verso</button>
         <button type="button" class="btn btn-accent" onclick="document.getElementById('leitorGaleriaInput').click()">🖼️ Escolher Foto</button>
       </div>
       <input type="file" id="leitorCamInput" accept="image/*" capture="environment" style="display:none" onchange="aoEscolherFotoDoc(event)" />
@@ -6387,7 +6393,7 @@
         <button type="button" class="leitor-diag-btn" onclick="copiarDiagnosticoLeitor()">📋 Copiar diagnóstico (sem dados pessoais)</button>
         <textarea id="leitorDiagTexto" readonly rows="6" style="display:none; width:100%; margin-top:6px; font-family:monospace; font-size:0.7rem;"></textarea>
       </div>
-      <p class="leitor-privacidade">🔒 As imagens são lidas no próprio telemóvel. Não são enviadas para a internet nem guardadas.</p>
+      <p class="leitor-privacidade" id="leitorPrivacidade">🔒 As imagens são lidas no próprio telemóvel. Não são enviadas para a internet nem guardadas.</p>
     </div>
   </div>
 
@@ -9574,7 +9580,9 @@
         { p: 'Obrigatórios', r: 'Título da Ocorrência e Qualidade (marcados com *). Sem eles não grava. O botão <b>⬇ Falta preencher</b> leva aos campos em falta.' },
         { p: 'Tipo de interveniente', r: 'No topo da Identificação: <b>Pessoa · Empresa · Veículo · Animal</b>. Cada tipo mostra só os quadros que interessam.' },
         { p: 'Veículo ou Viatura do interveniente?', r: '<b>Veículo</b> (tipo de interveniente): o próprio veículo é o objeto da ocorrência (furtado, abandonado, danificado). <b>🚗 Viatura do interveniente</b>: a viatura de que a pessoa é dona ou que conduzia.' },
-        { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b>: fotografe a frente e o verso (ou a página do passaporte com as linhas de código). Os campos preenchem-se sozinhos. Confirme sempre.' },
+        { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b> e depois <b>📷 Ler Verso</b> e <b>📷 Ler Frente</b> (o botão mostra sempre o lado que falta; se ler primeiro a frente, a app percebe e pede o verso): leia o verso e a frente (ou a página do passaporte com as linhas de código). <b>Verso</b> e <b>Frente</b> ficam a vermelho enquanto faltam e passam a verde quando estão lidos. Os campos preenchem-se sozinhos. Confirme sempre.' },
+        { p: 'Leitura rigorosa do cartão', r: 'No leitor, em <b>Leitura rigorosa (mais lenta)?</b> escolha <b>Sim</b> para a câmara ler o nome e a filiação em 3 imagens e ficar, palavra a palavra, com a forma que aparece mais vezes (com fotografias da galeria, a filiação é lida 3 vezes de maneiras diferentes). As palavras em que as leituras não coincidem ficam <b>a amarelo</b>: confirme-as. A leitura demora mais alguns segundos. A escolha fica guardada no telemóvel; por defeito é <b>Não</b>.' },
+        { p: 'Guardar as fotografias do cartão', r: 'No leitor, em <b>Guardar fotografias?</b> escolha <b>Sim</b> para as fotografias do cartão ficarem em «📎 Fotografias do documento» ao carregar em «Preencher Formulário»; com <b>Não</b> (escolha por defeito) ficam só os dados. «Recomeçar» apaga as fotografias dessa leitura. Se ler o cartão outra vez, a fotografia anterior do leitor é trocada pela nova (as fotografias tiradas à mão ficam).' },
         { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim.' },
         { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
         { p: 'Vários intervenientes na mesma ocorrência', r: 'Antes de gravar, use <b>Associar outro interveniente</b>. Ao gravar, a app mostra todos os intervenientes da ocorrência e o que falta a cada um (estatuto, RVD-1L, ACT).' },
@@ -29796,6 +29804,25 @@
       return { apelidos, nomes };
     }
 
+    function indiceLinha1TD1(linhas) {
+      let melhor = -1, melhorP = -Infinity;
+      for (let i = 0; i + 2 < linhas.length; i++) {
+        const l1 = linhas[i], l2 = linhas[i + 1], l3 = linhas[i + 2];
+        let p = 0;
+        if (/^[IAC][A-Z<]/.test(l1)) p += 2;
+        if (/^[IAC]</.test(l1)) p += 1;
+        if (/^..(PRT|PRI|PKT|FRT)/.test(l1)) p += 3;
+        if ((l1.match(/</g) || []).length >= 3) p += 1;
+        if (/^\d{7}/.test(mrzDigitos(l2.slice(0, 7))) && /^[0-9OQDUILJZSBGT]{7}/.test(l2)) p += 2;
+        if (/^.{7}[MF<]/.test(l2)) p += 1;
+        if (/<</.test(l3)) p += 2;
+        if (!/\d/.test(l3)) p += 1;
+        for (const l of [l1, l2, l3]) if (l.length >= 28 && l.length <= 32) p += 0.5;
+        if (p > melhorP) { melhorP = p; melhor = i; }
+      }
+      return melhor === -1 && linhas.length >= 3 ? linhas.length - 3 : melhor;
+    }
+
     // Interpreta a zona MRZ (TD1: cartões com 3 linhas de 30; TD3: passaportes com 2 linhas de 44)
     function interpretarMRZ(linhasBrutas) {
       const linhas = linhasBrutas.map(normalizarLinhaMRZ).filter(l => l.length >= 24);
@@ -29819,13 +29846,14 @@
           validadeISO: mrzDataISO(val.valor, 'val'), validadeOk: val.ok,
           sexo: l2[20] === 'M' || l2[20] === 'F' ? l2[20] : '',
           nacionalidade: mrzLetras(l2.slice(10, 13)).replace(/</g, ''),
-          apelidos: nomes.apelidos, nomes: nomes.nomes, compostoOk: comp
+          apelidos: nomes.apelidos, nomes: nomes.nomes, compostoOk: comp, linhas: [l1, l2]
         };
       }
 
       // TD1 (cartão de identificação): procurar a linha que começa por I/A/C seguida de 2 linhas
-      let idx = linhas.findIndex((l, i) => /^[IAC]/.test(l) && linhas[i + 1] && /^\w{6}/.test(linhas[i + 1]) && linhas[i + 2]);
-      if (idx === -1 && linhas.length >= 3) idx = linhas.length - 3;
+      // (com pontos: país PRT, data de nascimento no início da 2.ª linha, "<<" no nome). Evita confundir com
+      // rótulos lidos por cima da zona (ex.: "Nº IDENTIFICAÇÃO FISCAL" no modelo novo do cartão)
+      let idx = indiceLinha1TD1(linhas);
       if (idx === -1) return null;
       const l1 = ajustarComprimento(linhas[idx], 30);
       let l2 = linhas[idx + 1];
@@ -29844,6 +29872,9 @@
       let opcional = l1.slice(15);
       let pais = mrzLetras(l1.slice(2, 5)).replace(/</g, '');
       if (pais !== 'PRT' && /^I/.test(l1) && distanciaEdicao(pais, 'PRT') <= 1) pais = 'PRT';
+      // Início da linha 1 mal lido (ex.: "L1EOP" em vez de "I<PRT"), mas nacionalidade PRT na linha 2: é um Cartão de Cidadão
+      let codigoTD1 = l1.slice(0, 2);
+      if (pais !== 'PRT' && mrzLetras(l2.slice(15, 18)) === 'PRT') { pais = 'PRT'; codigoTD1 = 'I<'; }
       let numDoc = '';
       let numDocOk = false;
       let ccNumero = '';
@@ -29903,13 +29934,13 @@
       const l3n = normalizarLinhaMRZ(l3);
       const nomeCortado = l3n.length >= 30 && !l3n.slice(0, 30).endsWith('<');
       return {
-        formato: 'TD1', tipo: l1[0], codigo: l1.slice(0, 2), pais, nomeCortado,
+        formato: 'TD1', tipo: codigoTD1 === 'I<' ? 'I' : l1[0], codigo: codigoTD1, pais, nomeCortado,
         numDoc, numDocOk,
         nascISO: mrzDataISO(nasc.valor, 'nasc'), nascOk: nasc.ok,
         validadeISO: mrzDataISO(val.valor, 'val'), validadeOk: val.ok,
         sexo: l2[7] === 'M' || l2[7] === 'F' ? l2[7] : '',
         nacionalidade: mrzLetras(l2.slice(15, 18)).replace(/</g, ''),
-        apelidos: nomes.apelidos, nomes: nomes.nomes, compostoOk: comp
+        apelidos: nomes.apelidos, nomes: nomes.nomes, compostoOk: comp, linhas: [l1, l2, l3]
       };
     }
 
@@ -29924,7 +29955,7 @@
         const n = cj.map(normalizarLinhaMRZ).filter(l => l.length >= 24);
         let idx = n.findIndex(l => l.length >= 40 && /^P/.test(l));
         if (idx !== -1) td3 = true;
-        else idx = n.findIndex((l, i) => /^[IAC]/.test(l) && n[i + 1] && n[i + 2]);
+        else idx = indiceLinha1TD1(n);
         if (idx === -1) continue;
         for (let k = 0; k < 3; k++) {
           const l = n[idx + k];
@@ -29963,6 +29994,18 @@
 
     function mrzCompleta(m) {
       return Boolean(m && m.numDocOk && m.nascOk && m.validadeOk && m.apelidos);
+    }
+
+    // Uma leitura só conta como MRZ se passar pelo menos um controlo próprio (n.º, nascimento ou validade):
+    // o controlo composto sozinho pode bater por acaso com rótulos/números lidos por engano
+    // O n.º sozinho também não chega: a procura de letras parecidas (0/O, 1/I…) acerta muitas vezes por acaso.
+    // Aceita-se: as duas datas certas; ou Cartão de Cidadão (verificação dupla do n.º) com mais um controlo;
+    // ou n.º + controlo composto + uma data.
+    function mrzAceitavel(m) {
+      if (!m || mrzPontuacao(m) < 4) return false;
+      if (m.nascOk && m.validadeOk && m.nascISO && m.validadeISO) return true;
+      if (m.pais === 'PRT' && m.numDocOk && (m.nascOk || m.validadeOk || m.compostoOk)) return true;
+      return Boolean(m.numDocOk && m.compostoOk && (m.nascOk || m.validadeOk));
     }
 
     function mrzPontuacao(m) {
@@ -30306,8 +30349,12 @@
       return n.length >= 20 && ((n.match(/</g) || []).length >= 3 || /<<|KK<|<K<|CCCC|KKKK/.test(n));
     }
 
-    const RX_ROTULOS_FRENTE = /apelido|surname|given|nome\(s\)|nomes?\b|sexo|\bsex\b|altura|height|nacionalidade|nationality|nascimento|birth|validade|expiry/i;
-    const RX_ROTULOS_VERSO = /filia|parents|\bnif\b|tax\s*n|seg(uran[cç]a)?\.?\s*social|social\s*sec|utente|health|sa[uú]de/i;
+    const RX_ROTULOS_FRENTE = /apelido|surname|given|\bname\b|nome\(s\)|nomes?\b|sexo|\bsex\b|altura|height|nacionalidade|nationality|nascimento|birth|validade|expiry/i;
+    const RX_ROTULOS_VERSO = /filia|parents|\bnif\b|tax\s*(n|id)|identifica\S*\s*fiscal|\bfiscal\b|seg(uran[cç]a)?\.?\s*social|social\s*sec|utente|health|sa[uú]de/i;
+    // Cabeçalho do cartão ("CITIZEN CARD", "CARTÃO DE CIDADÃO", "REPÚBLICA PORTUGUESA"): nunca é filiação nem nome
+    const RX_CABECALHO_CC = /CITIZEN|\bCARD\b|CART[AÃ]O\s*DE|CIDAD[AÃ]O|REP[UÚ]BLICA|PORTUGUESA|^\s*PORTUGAL\s*$|IDENTITY/i;
+    // Linha de rótulos dos números (modelo antigo e novo do cartão): marca o fim do bloco da filiação
+    const RX_ROTULOS_NUMEROS = /\bNIF\b|\bTAX\b|identifica\S*|fiscal|social|seg\.|segur|utente|health|sa[uú]de|indica|altura|height|^\s*N\s*[.,]?\s*[º°o]\s/i;
 
     function detetarLado(res) {
       const txt = res.texto;
@@ -30330,7 +30377,7 @@
       return cortarCanvas(fonte, r.x * k, r.y * k, r.w * k, r.h * k, escala);
     }
 
-    async function lerZonaMRZ(canvas, res, alta) {
+    async function lerZonaMRZ(canvas, res, alta, rapido) {
       const candidatas = res.linhas.filter(l => pareceLinhaMRZ(l.texto));
       const regioes = [];
       if (candidatas.length) {
@@ -30342,14 +30389,25 @@
         const mx = (x1 - x0) * 0.06;
         regioes.push({ x: x0 - mx, y: y0 - alturaLinha * 0.9, w: (x1 - x0) + mx * 2, h: (y1 - y0) + alturaLinha * 1.8, alturaLinha });
       }
+      // Alternativa: abaixo da última linha de texto que não é MRZ (ex.: números NIF / Seg. Social / Utente)
+      if (!candidatas.length) {
+        const normais = res.linhas.filter(l => !pareceLinhaMRZ(l.texto) && l.bbox && (RX_ROTULOS_NUMEROS.test(l.texto) || /\d{6,}/.test(l.texto.replace(/\s/g, ''))));
+        if (normais.length) {
+          const fundo = Math.max(...normais.map(l => l.bbox.y1));
+          const hL = Math.max(8, Math.min(...normais.map(l => l.bbox.y1 - l.bbox.y0)));
+          if (fundo < canvas.height * 0.93 && fundo > canvas.height * 0.4) {
+            regioes.push({ x: 0, y: fundo + hL * 0.2, w: canvas.width, h: canvas.height - fundo - hL * 0.2, alturaLinha: Math.max(hL, (canvas.height - fundo) / 4.2) });
+          }
+        }
+      }
       // Alternativa: terço inferior da imagem
       regioes.push({ x: 0, y: canvas.height * 0.58, w: canvas.width, h: canvas.height * 0.42, alturaLinha: canvas.height * 0.035 });
 
       const conjuntos = [];
       if (candidatas.length) conjuntos.push(candidatas.map(l => l.texto));
       let melhor = melhorMRZDeConjuntos(conjuntos);
-      const fontes = alta ? [alta, null] : [null];
-      for (const r of regioes) {
+      const fontes = alta ? (rapido ? [alta] : [alta, null]) : [null];
+      for (const r of (rapido ? regioes.slice(0, 1) : regioes)) {
         for (const f of fontes) {
           if (mrzCompleta(melhor)) break;
           const recorte = recorteZona(canvas, f, r, 42);
@@ -30403,13 +30461,36 @@
         const rx = /\d+/g;
         let m;
         while ((m = rx.exec(t))) lista.push({ digitos: m[0], linha: l, pos: centroPalavras(l, m[0]) });
+        // Vários números na mesma linha (modelo novo do cartão: NIF, Segurança Social e Utente lado a lado):
+        // separar pelos espaços largos entre palavras
+        for (const g of gruposNumericos(l)) {
+          if (g.digitos.length < 9 || lista.some(x => x.linha === l && x.digitos === g.digitos)) continue;
+          lista.push({ digitos: g.digitos, linha: l, pos: g.pos });
+        }
       }
       // Releituras em alta resolução: entram primeiro (preferidas quando não há dígito de controlo)
       for (const a of (res.numerosAlta || [])) {
         const orig = lista.find(x => x.linha === a.linha);
-        lista.unshift({ digitos: a.digitos, linha: a.linha, pos: orig ? orig.pos : { x: (a.linha.bbox.x0 + a.linha.bbox.x1) / 2, y: (a.linha.bbox.y0 + a.linha.bbox.y1) / 2 }, alta: true });
+        lista.unshift({ digitos: a.digitos, linha: a.linha, pos: a.pos ? a.pos : orig ? orig.pos : { x: (a.linha.bbox.x0 + a.linha.bbox.x1) / 2, y: (a.linha.bbox.y0 + a.linha.bbox.y1) / 2 }, alta: true });
       }
       return lista;
+    }
+
+    // Grupos de dígitos de uma linha, separados onde o espaço entre palavras é largo
+    function gruposNumericos(l) {
+      // Entram também letras soltas coladas aos números (ex.: "A 99999…" = algarismo lido como letra), para a releitura
+      const ws = (l.palavras || []).filter(p => p.bbox && String(p.texto || '').trim()).sort((a, b) => a.bbox.x0 - b.bbox.x0);
+      const grupos = [];
+      let atual = null;
+      for (const p of ws) {
+        const dig = String(p.texto).replace(/[OoQD](?=\d)|(?<=\d)[OoQD]/g, '0').replace(/\D/g, '');
+        if (!dig && !/^[A-Za-z]{1,2}$/.test(String(p.texto).trim())) { atual = null; continue; }
+        const h = Math.max(4, p.bbox.y1 - p.bbox.y0);
+        const junto = atual && (p.bbox.x0 - atual.x1) < h * 0.9 && (atual.digitos.length + dig.length) <= 11;
+        if (junto) { atual.digitos += dig; atual.x1 = p.bbox.x1; atual.y1 = Math.max(atual.y1, p.bbox.y1); }
+        else { atual = { digitos: dig, x0: p.bbox.x0, x1: p.bbox.x1, y0: p.bbox.y0, y1: p.bbox.y1, h }; grupos.push(atual); }
+      }
+      return grupos.filter(g => g.digitos).map(g => ({ ...g, pos: { x: (g.x0 + g.x1) / 2, y: (g.y0 + g.y1) / 2 } }));
     }
 
     function maisProximo(cands, rotulo) {
@@ -30443,7 +30524,7 @@
     function blocoFiliacao(res, mrz) {
       const linhas = res.linhas;
       const idxF = linhas.findIndex(l => /filia|parents/i.test(l.texto));
-      const eParagem = (l) => /\bNIF\b|tax\s*n|social|seg\.|segur|utente|health|sa[uú]de|indica|altura|height/i.test(l.texto) ||
+      const eParagem = (l) => RX_ROTULOS_NUMEROS.test(l.texto) ||
         /\d{6,}/.test(l.texto.replace(/\s/g, '')) || pareceLinhaMRZ(l.texto);
       const idxStop = linhas.findIndex((l, i) => i > idxF && eParagem(l));
       if (idxF !== -1) {
@@ -30451,12 +30532,13 @@
         const resto = linhas[idxF].texto.replace(/filia\S*|parents|\//gi, ' ');
         if (limparNome(resto).split(' ').length >= 2) bloco.push({ ...linhas[idxF], texto: resto });
         bloco.push(...linhas.slice(idxF + 1, idxStop === -1 ? idxF + 5 : idxStop));
-        return bloco.slice(0, 4);
+        return bloco.filter(l => !RX_CABECALHO_CC.test(l.texto)).slice(0, 4);
       }
       if (idxStop > 0 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) {
         // Sem rótulo: subir a partir dos números e juntar até 3 linhas de nomes (ignorando lixo pequeno)
         const bloco = [];
         for (let i = idxStop - 1; i >= 0 && bloco.length < 3; i--) {
+          if (RX_CABECALHO_CC.test(linhas[i].texto)) break;
           const t = linhas[i].texto.replace(/[*✱+#%»«]/g, ' ');
           const n = limparNome(t);
           const valida = nomeFiliacaoValido(t) || (bloco.length && /^[A-ZÀ-Ü]{2,3}$/.test(n.toUpperCase()) && n === n.toUpperCase());
@@ -30515,6 +30597,7 @@
     function separarFiliacao(bloco, linhasAlta) {
       const validas = (bloco || []).filter(l => {
         const t = String(l.texto || '').replace(/[*✱+#%»«]/g, ' ').replace(/filia\S*|parents|\//gi, ' ').trim();
+        if (RX_CABECALHO_CC.test(String(l.texto || ''))) return false;
         return nomeFiliacaoValido(t) || /^(DA|DE|DO|DAS|DOS|E)$/.test(t);
       });
       if (!validas.length) return {};
@@ -30563,8 +30646,10 @@
       return { pai: linhasTxt.slice(0, meio).join(' '), mae: linhasTxt.slice(meio).join(' ') };
     }
 
-    // Relê o bloco da filiação em alta resolução (procura também o separador "*")
-    async function lerFiliacaoAlta(canvas, alta, res, mrz) {
+    // Relê o bloco da filiação em alta resolução (procura também o separador "*").
+    // Duas leituras (tamanho normal e maior com mais nitidez); fica a que tem mais nomes conhecidos.
+    // As linhas de rótulos dos números (ex.: "Nº IDENTIFICAÇÃO FISCAL") cortam o bloco.
+    async function lerFiliacaoAlta(canvas, alta, res, mrz, rigoroso) {
       const bloco = blocoFiliacao(res, mrz);
       if (!bloco.length) return null;
       const x0 = Math.min(...bloco.map(l => l.bbox.x0));
@@ -30573,18 +30658,47 @@
       const y1 = Math.max(...bloco.map(l => l.bbox.y1));
       const alturaLinha = (y1 - y0) / bloco.length;
       const r = { x: x0 - alturaLinha, y: y0 - alturaLinha * 0.35, w: (x1 - x0) + alturaLinha * 2, h: (y1 - y0) + alturaLinha * 0.7, alturaLinha };
-      const recorte = recorteZona(canvas, alta, r, 40);
       const w = await obterWorkerOCR();
       await w.setParameters({
         tessedit_pageseg_mode: '6',
         tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÂÃÉÊÍÓÔÕÚÜÇ*\'- '
       });
+      const leituras = [];
       try {
-        const { data } = await w.recognize(recorte, {}, { text: true });
-        return (data.text || '').split('\n').map(t => t.trim()).filter(Boolean);
+        const variantes = rigoroso ? [[40, 0], [52, 1.1], [64, 0, true]] : [[40, 0], [52, 1.1]];
+        for (const [alvo, nit, pb] of variantes) {
+          const recorte = recorteZona(canvas, alta, r, alvo);
+          if (nit) realcarNitidez(recorte, nit, 2);
+          if (pb) binarizarOtsu(recorte);
+          const { data } = await w.recognize(recorte, {}, { text: true });
+          const linhas = [];
+          for (const t of (data.text || '').split('\n').map(t => t.trim()).filter(Boolean)) {
+            if (RX_ROTULOS_NUMEROS.test(t) && linhas.length) break;
+            if (RX_ROTULOS_NUMEROS.test(t)) continue;
+            if (RX_CABECALHO_CC.test(t) || /CITIZEN|CARTAODE|CIDADAO/.test(semAcentos(t).replace(/\s/g, ''))) continue;
+            linhas.push(t);
+          }
+          leituras.push(linhas);
+        }
       } finally {
         await w.setParameters({ tessedit_char_whitelist: '' });
       }
+      const pont = (ls) => {
+        let n = 0;
+        for (const t of ls) for (const p of limparNome(t).toUpperCase().split(' ')) {
+          if (p.length < 2) continue;
+          if (NOMES_COMUNS.has(semAcentos(p))) n += 2;
+          else if (p.length >= 3) n -= 0.5;
+        }
+        if (ls.some(t => /[*✱]/.test(t))) n += 1;
+        return n;
+      };
+      const todas = leituras.filter(l => l.length);
+      leituras.sort((a, b) => pont(b) - pont(a));
+      if (!leituras[0] || !leituras[0].length) return null;
+      const melhorL = leituras[0];
+      if (rigoroso) melhorL.todas = todas;
+      return melhorL;
     }
 
     // Junta várias leituras do mesmo número: 1) uma que bata com o dígito de controlo (NIF/NISS);
@@ -30630,7 +30744,11 @@
       await w.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789' });
       try {
         for (const l of linhas) {
-          const ws = l.palavras.filter(p => (p.texto.match(/\d/g) || []).length >= 3);
+          // Cada número da linha à parte (no modelo novo os três números estão na mesma linha)
+          const grupos = gruposNumericos(l).filter(g => g.digitos.length >= 5);
+          const zonas = grupos.length > 1 ? grupos : [null];
+          for (const g of zonas) {
+          const ws = l.palavras.filter(p => g ? (p.bbox.x0 >= g.x0 - 1 && p.bbox.x1 <= g.x1 + 1) : (p.texto.match(/\d/g) || []).length >= 3);
           if (!ws.length) continue;
           const x0 = Math.min(...ws.map(p => p.bbox.x0)), x1 = Math.max(...ws.map(p => p.bbox.x1));
           const y0 = Math.min(...ws.map(p => p.bbox.y0)), y1 = Math.max(...ws.map(p => p.bbox.y1));
@@ -30646,10 +30764,11 @@
             const t = (data.text || '').replace(/\s+/g, '');
             if (/^\d{9}$|^\d{11}$/.test(t)) leituras.push(t);
           }
-          const pagina = l.texto.replace(/[OoQD](?=\d)|(?<=\d)[OoQD]/g, '0').replace(/[\s.]/g, '').match(/\d{9,11}/);
+          const pagina = g ? [g.digitos] : l.texto.replace(/[OoQD](?=\d)|(?<=\d)[OoQD]/g, '0').replace(/[\s.]/g, '').match(/\d{9,11}/);
           if (pagina && /^\d{9}$|^\d{11}$/.test(pagina[0])) leituras.push(pagina[0]);
           const escolha = combinarLeiturasNumero(leituras);
-          if (escolha) out.push({ linha: l, digitos: escolha });
+          if (escolha) out.push({ linha: l, digitos: escolha, pos: g ? g.pos : null });
+          }
         }
       } finally {
         await w.setParameters({ tessedit_char_whitelist: '' });
@@ -30662,27 +30781,30 @@
       const seqs = sequenciasNumericas(res);
       const excluir = new Set([docDigitos].filter(Boolean));
 
-      const rotNIF = posicaoRotulo(res, /^NIF$|^Tax$/i);
+      const rotNIF = posicaoRotulo(res, /^NIF$|^Tax$|^fiscal$|^identifica/i);
       const nifs = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos));
       const nifsValidos = nifs.filter(s => validarNIFPT(s.digitos));
       const nif = maisProximo(nifsValidos.length ? nifsValidos : (rotNIF ? nifs : []), rotNIF);
-      const linhasUsadas = new Set();
+      // Zonas já usadas (linha + posição): no modelo novo os três números estão na mesma linha
+      const usadas = [];
+      const perto = (a, b) => a.linha === b.linha && Math.abs(a.pos.x - b.pos.x) < Math.max(20, (a.linha.bbox.x1 - a.linha.bbox.x0) * 0.18);
+      const usada = (s) => usadas.some(u => perto(u, s));
       if (nif) {
         out.nif = { valor: nif.digitos, estado: validarNIFPT(nif.digitos) ? 'ok' : 'confirme' };
         excluir.add(nif.digitos);
-        linhasUsadas.add(nif.linha);
+        usadas.push(nif);
       }
 
       const rotNISS = posicaoRotulo(res, /^Social$|^Seg/i);
       const nisss = seqs.filter(s => s.digitos.length === 11 && /^[12]/.test(s.digitos));
       const nissValidos = nisss.filter(s => validarNISSPT(s.digitos));
       const niss = maisProximo(nissValidos.length ? nissValidos : (rotNISS ? nisss : []), rotNISS);
-      if (niss) { out.niss = { valor: niss.digitos, estado: validarNISSPT(niss.digitos) ? 'ok' : 'confirme' }; linhasUsadas.add(niss.linha); }
+      if (niss) { out.niss = { valor: niss.digitos, estado: validarNISSPT(niss.digitos) ? 'ok' : 'confirme' }; usadas.push(niss); }
 
       const rotUt = posicaoRotulo(res, /utente|tente|health|ealth|sa[uú]de/i);
       // Sem dígito de controlo no utente: na mesma linha, preferir a releitura em alta resolução
-      const utentes = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos) && !linhasUsadas.has(s.linha) &&
-        (s.alta || !seqs.some(o => o.alta && o.linha === s.linha && o.digitos.length === 9)));
+      const utentes = seqs.filter(s => s.digitos.length === 9 && !excluir.has(s.digitos) && !usada(s) &&
+        (s.alta || !seqs.some(o => o.alta && perto(o, s) && o.digitos.length === 9)));
       let ut = rotUt ? maisProximo(utentes, rotUt) : null;
       // Sem rótulo legível: num verso com NIF já identificado, o único outro número de 9 dígitos é o de utente
       if (!ut && out.nif && utentes.length === 1 && (mrz || RX_ROTULOS_VERSO.test(res.texto))) ut = utentes[0];
@@ -30728,8 +30850,11 @@
         while ((m = rx.exec(t))) {
           const iso = `${m[3]}-${m[2]}-${m[1]}`;
           const d = new Date(iso + 'T00:00:00');
-          if (!isNaN(d.getTime()) && d.getDate() === parseInt(m[1], 10)) {
-            lista.push({ iso, pos: { x: (l.bbox.x0 + l.bbox.x1) / 2, y: (l.bbox.y0 + l.bbox.y1) / 2 } });
+          const ano = parseInt(m[3], 10);
+          if (!isNaN(d.getTime()) && d.getDate() === parseInt(m[1], 10) && ano >= 1900 && ano <= 2100) {
+            // Posição da data dentro da linha (no modelo novo a validade está na linha do n.º do documento)
+            const fr = (m.index + m[0].length / 2) / Math.max(1, t.length);
+            lista.push({ iso, pos: { x: l.bbox.x0 + (l.bbox.x1 - l.bbox.x0) * fr, y: (l.bbox.y0 + l.bbox.y1) / 2 } });
           }
         }
       }
@@ -30768,6 +30893,40 @@
       return acc;
     }, {});
 
+    // Nomes e apelidos comuns (sem acentos): servem para escolher a melhor leitura e corrigir uma letra mal lida
+    const NOMES_COMUNS = new Set((
+      'ANA MARIA JOSE JOAO ANTONIO MANUEL FRANCISCO CARLOS PAULO PEDRO LUIS JORGE RUI MIGUEL FERNANDO NUNO RICARDO TIAGO BRUNO ANDRE DIOGO RODRIGO DUARTE AFONSO TOMAS MARTIM GONCALO HUGO MARCO VITOR SERGIO MARIO ARMANDO ALBERTO ARTUR AUGUSTO BERNARDO DANIEL DAVID EDUARDO FILIPE GABRIEL GUILHERME HENRIQUE JOAQUIM LEONEL LUCAS MATEUS NELSON OSCAR RAFAEL RAUL ROBERTO RUBEN SAMUEL SIMAO VASCO XAVIER ALEXANDRE ALVARO AMERICO ANIBAL ARNALDO BELMIRO CELSO CESAR CUSTODIO DOMINGOS EMANUEL ERNESTO FAUSTO FLORENTINO GASPAR GIL HELDER HELIO HORACIO IVO JACINTO JULIO LAURINDO LEANDRO LINO LUCIANO MARCELO MARCOS MAURICIO NORBERTO OLIVEIRO ORLANDO OTAVIO PATRICIO QUIRINO RAMIRO REINALDO ROGERIO ROMEU SALVADOR SEBASTIAO SILVINO TEOFILO VALTER VALENTIM VIRGILIO ZACARIAS ADELINO ADRIANO AGOSTINHO ALFREDO ALEXANDRINO AMADEU AMANDIO ARLINDO BENJAMIM CASIMIRO CLAUDIO CONSTANTINO DELFIM DINIS ELISIO EUSEBIO FABIO FELIX FLAVIO GERMANO GUALTER HERMINIO HILARIO INACIO ISIDRO JAIME JERONIMO JOEL LEONARDO LEOPOLDO LOURENCO MAXIMINO MOISES NATALIO PASCOAL PRUDENCIO SANTIAGO SERAFIM SILVESTRE TELMO TEODORO URBANO VALDEMAR VENANCIO ISABEL TERESA CATARINA SOFIA BEATRIZ INES MARGARIDA MARIANA LEONOR CAROLINA MATILDE RITA JOANA PATRICIA SANDRA SUSANA CRISTINA PAULA SONIA FILOMENA FERNANDA ALICE ROSA GLORIA FATIMA CONCEICAO GRACA LURDES LOURDES HELENA LUISA LUCIA JULIA CLARA ELISA ELISABETE EMILIA AMELIA ADELAIDE ALBERTINA ALDA ALEXANDRA ANABELA ANDREIA ANGELA ANTONIA AURORA BARBARA BELMIRA BRIGIDA CANDIDA CARLA CARMEN CARMO CECILIA CELESTE CELIA CLAUDIA CONSTANCA DANIELA DEOLINDA DIANA DORA DULCE EDITE ELSA EMA ERMELINDA ESTER EUGENIA EVA FILIPA FLORBELA FLORINDA FRANCISCA GABRIELA GORETI GUIDA HERMINIA IDALINA IRENE IRIS ISAURA IVONE JACINTA JESSICA JOSEFA JOSEFINA JUDITE LAURA LIDIA LILIANA LUANA MADALENA MAFALDA MANUELA MARCIA MARILIA MARINA MARTA MICAELA MIRIAM MONICA NATALIA NATACHA NEUSA NOEMIA OLGA OLINDA OTILIA PIEDADE PURIFICACAO RAQUEL REGINA ROSALINA ROSALIA ROSARIO SARA SILVIA SIMONE SORAIA TANIA TATIANA VANESSA VERA VERONICA VIRGINIA VITORIA ZULMIRA ASSUNCAO ENCARNACAO ANUNCIACAO NAZARE CEU DORES ANJOS SILVA SANTOS FERREIRA PEREIRA OLIVEIRA COSTA RODRIGUES MARTINS JESUS SOUSA FERNANDES GONCALVES GOMES LOPES MARQUES ALVES ALMEIDA RIBEIRO PINTO CARVALHO TEIXEIRA MOREIRA CORREIA MENDES NUNES SOARES VIEIRA MONTEIRO CARDOSO ROCHA RAPOSO NEVES COELHO CRUZ CUNHA PIRES RAMOS REIS SIMOES ANTUNES MATOS FONSECA MACHADO ARAUJO BARBOSA TAVARES CASTRO FIGUEIREDO AZEVEDO FREITAS SILVEIRA HENRIQUES MIRANDA BATISTA BAPTISTA CAMPOS GUERREIRO MAGALHAES GUIMARAES BRANCO LEITE MOURA ESTEVES FARIA AMARAL BORGES MOTA VAZ MELO MACEDO CABRAL PACHECO VALENTE SEQUEIRA ABREU BRITO PAIVA LEAL DIAS SA VICENTE QUEIROS QUEIROZ GARCIA SAMPAIO TOME FRANCO PAIS PAIXAO BRANDAO FALCAO LEITAO ROMAO GALVAO GUSMAO MOURAO SERRAO CAMOES BRAGANCA FRANCA SALGADO LOBO MESQUITA NOGUEIRA SERRA BENTO CALDEIRA CORDEIRO CARNEIRO CARRILHO CORTE REAL FARINHA GAMA GODINHO LIMA LUZ MAIA MATIAS MEDEIROS NASCIMENTO NORONHA PESTANA PIMENTA PINHEIRO PONTES PORTELA PRATA QUINTAS RESENDE SANTANA SARAIVA SOBRAL SOEIRO TELES TORRES VALE VARELA VELOSO VENTURA FRAGA FIGUEIRA MOUTINHO DA DE DO DAS DOS E'
+    ).split(' '));
+    for (const k of Object.keys(NOMES_ACENTUADOS)) NOMES_COMUNS.add(k);
+
+    // Corrige uma palavra de um nome com uma letra mal lida pela câmara (só trocas típicas da leitura,
+    // ex.: I/L, O/D, E/F, M/N, e só se houver um único nome comum nessas condições). Nomes raros ficam como estão.
+    const TROCAS_LEITURA = new Set(['IL', 'IT', 'IJ', 'LT', 'OD', 'OQ', 'OC', 'OU', 'DQ', 'EF', 'MN', 'NH', 'UV', 'RP', 'RB', 'CG', 'HM', 'CE']);
+    function trocaDeLeitura(a, b) {
+      if (a === b) return true;
+      if (a.length === b.length) {
+        let dif = -1;
+        for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { if (dif !== -1) return false; dif = i; }
+        const par = [a[dif], b[dif]].sort().join('');
+        return TROCAS_LEITURA.has(par);
+      }
+      // Uma letra a mais ou a menos: só I, L ou apóstrofo (riscos finos lidos ou perdidos)
+      const [c, l] = a.length < b.length ? [a, b] : [b, a];
+      if (l.length !== c.length + 1) return false;
+      for (let i = 0; i < l.length; i++) {
+        if (l.slice(0, i) + l.slice(i + 1) === c) return /[IL']/.test(l[i]);
+      }
+      return false;
+    }
+    function corrigirPalavraNome(w) {
+      const k = semAcentos(w).toUpperCase();
+      if (NOMES_COMUNS.has(k) || k.length < 4) return NOMES_ACENTUADOS[k] || w;
+      const cands = [];
+      for (const n of NOMES_COMUNS) if (Math.abs(n.length - k.length) <= 1 && trocaDeLeitura(n, k)) { cands.push(n); if (cands.length > 1) break; }
+      if (cands.length !== 1) return w;
+      return NOMES_ACENTUADOS[cands[0]] || cands[0];
+    }
+
     function extrairFrente(res, mrz, mapaExtra) {
       const out = {};
       // Nome com acentos: procurar na frente as palavras do nome lido na MRZ
@@ -30783,8 +30942,14 @@
       }
       if (mrz && (mrz.nomes || mrz.apelidos)) {
         const tokens = `${mrz.nomes} ${mrz.apelidos}`.trim().split(/\s+/);
+        // Nome cortado na MRZ (máx. 30 caracteres): a palavra cortada é a última dos nomes próprios
+        const idxCortado = mrz.nomeCortado && mrz.nomes ? mrz.nomes.trim().split(/\s+/).length - 1 : -1;
         let encontrados = 0;
-        const nome = tokens.map(tk => {
+        const nome = tokens.map((tk, i) => {
+          if (i === idxCortado && tk.length >= 3 && !mapa[tk]) {
+            const chaves = Object.keys(mapa).filter(k => k.length > tk.length && k.startsWith(tk));
+            if (chaves.length === 1) { encontrados++; return mapa[chaves[0]]; }
+          }
           if (mapa[tk]) { encontrados++; return /[À-ÿ]/.test(mapa[tk]) ? mapa[tk] : (NOMES_ACENTUADOS[tk] || mapa[tk]); }
           // Tolerar uma letra mal lida (na MRZ ou na frente)
           if (tk.length >= 4) {
@@ -30805,25 +30970,39 @@
         // Sem MRZ: usar os rótulos "Apelido(s)" e "Nome(s)"
         const idxA = res.linhas.findIndex(l => /apelido|surname/i.test(l.texto));
         const idxN = res.linhas.findIndex(l => /given|nome\(s\)|^nomes?\b/i.test(l.texto));
-        const recolher = (ini) => {
+        const recolherLinhas = (ini) => {
           const r = [];
           for (let i = ini + 1; i < res.linhas.length && r.length < 2; i++) {
             const t = res.linhas[i].texto;
             if (RX_ROTULOS_FRENTE.test(t)) break;
             const n = limparNome(t);
-            if (n.length >= 2) r.push(n);
+            if (n.length >= 2) r.push({ n, l: res.linhas[i] });
           }
-          return r.join(' ');
+          return r;
         };
+        const recolher = (ini) => recolherLinhas(ini).map(x => x.n).join(' ');
         let apelidos = idxA !== -1 ? recolher(idxA) : '';
         let nomes = idxN !== -1 ? recolher(idxN) : '';
+        // Rótulo dos nomes próprios não lido (modelo novo): se as duas linhas a seguir aos apelidos estão
+        // muito afastadas, a de baixo é a dos nomes próprios (entre elas está o rótulo "NOME(S) / GIVEN NAME(S)")
+        if (idxA !== -1 && idxN === -1) {
+          const r = recolherLinhas(idxA);
+          if (r.length === 2 && r[0].l.bbox && r[1].l.bbox) {
+            const h = Math.max(6, r[0].l.bbox.y1 - r[0].l.bbox.y0);
+            if (r[1].l.bbox.y0 - r[0].l.bbox.y1 > h * 1.8) { apelidos = r[0].n; nomes = r[1].n; }
+          }
+        }
         // Sem legendas legíveis (cartão longe da câmara): as duas linhas de nome a seguir ao cabeçalho
         // são, por esta ordem, os apelidos e os nomes próprios
-        const idxCab = res.linhas.findIndex(l => /CART[AÃ]O\s*DE\s*CIDAD|REP[UÚ]BLICA/i.test(l.texto));
+        // (no modelo novo há mais linhas de cabeçalho: "REPÚBLICA PORTUGUESA", "PORTUGAL", "CARTÃO DE CIDADÃO")
+        const RX_CAB = /CART[AÃ]O\s*DE\s*CIDAD|REP[UÚ]BLICA|PORTUGUESA|^\s*PORTUGAL\s*$|CITIZEN|IDENTITY|\bCARD\b/i;
+        let idxCab = -1;
+        res.linhas.forEach((l, i) => { if (RX_CAB.test(l.texto) && i < res.linhas.length / 2 + 2) idxCab = i; });
         if (!apelidos && !nomes && idxCab !== -1) {
           const r = [];
           for (let i = idxCab + 1; i < res.linhas.length && r.length < 2; i++) {
             const t = res.linhas[i].texto;
+            if (RX_CAB.test(t)) continue;
             if (/\d/.test(t)) break;
             const n = limparNome(t);
             if (n.length >= 3 && nomeFiliacaoValido(t) && !/^(PRT|PRY|M|F)$/.test(n.toUpperCase())) r.push(n);
@@ -30839,10 +31018,12 @@
 
       // N.º do documento impresso na frente (com verificação)
       const txt = res.linhas.map(l => l.texto).join('\n').toUpperCase();
-      const rxCC = /(\d{8})\s?(\d)\s?([A-Z0-9]{2})\s?(\d)/g;
+      // Sem passar de linha e, se uma tentativa falhar, recomeçar no carácter seguinte (não "comer" o n.º verdadeiro)
+      const rxCC = /(\d{8})[ ]?(\d)[ ]?([A-Z0-9]{2})[ ]?(\d)/g;
       let m;
       const ALT_LETRA = { '0': 'ODQ', '1': 'IL', '2': 'Z', '4': 'A', '5': 'S', '6': 'G', '7': 'ZT', '8': 'B' };
       while ((m = rxCC.exec(txt)) && !out.numDoc) {
+        rxCC.lastIndex = m.index + 1;
         const op = m[3].split('').map(ch => /[A-Z]/.test(ch) ? [ch] : (ALT_LETRA[ch] || '').split(''));
         if (op.some(o => !o.length)) continue;
         const validas = [];
@@ -30864,6 +31045,8 @@
         let val = rotV ? maisProximo(datas, { ...rotV, h: rotV.h || 10 }) : null;
         if (!nasc) nasc = [...datas].sort((a, b) => a.iso.localeCompare(b.iso))[0];
         if (!val) val = [...datas].sort((a, b) => b.iso.localeCompare(a.iso))[0];
+        // A validade nunca é a mesma data do nascimento: nesse caso, a data mais recente que ainda não passou
+        if ((!val || val === nasc) && datas.length > 1) val = [...datas].filter(d => d !== nasc).sort((a, b) => b.iso.localeCompare(a.iso))[0] || val;
         if (nasc && nasc.iso < hoje) out.dataNasc = { valor: nasc.iso, estado: 'confirme' };
         if (val && (val !== nasc || val.iso > hoje)) out.validadeDoc = { valor: val.iso, estado: 'confirme' };
       }
@@ -30906,6 +31089,7 @@
         if (m2 && m2.pont > melhor.pont) { melhor = m2; usouAlta = true; }
       }
       let { c, res } = melhor;
+      let corteFeito = null;
       // Mesma rotação aplicada à cópia em alta resolução
       let alta = null;
       if (original.alta && !usouAlta) {
@@ -30919,9 +31103,11 @@
       const longe = usouAlta || (ext && fracaoCartao < 0.22);
       if (ext && (ext.x1 - ext.x0) * (ext.y1 - ext.y0) < 0.4 * c.width * c.height) {
         const mg = 0.08 * Math.max(ext.x1 - ext.x0, ext.y1 - ext.y0);
+        // Linhas <<< ainda não lidas (modelo novo: ficam bem abaixo dos números): deixar mais espaço em baixo
+        const mgBaixo = res.linhas.some(l => pareceLinhaMRZ(l.texto)) ? mg : mg + 0.35 * (ext.y1 - ext.y0);
         const r = { x: Math.max(0, ext.x0 - mg), y: Math.max(0, ext.y0 - mg) };
         r.w = Math.min(c.width - r.x, ext.x1 - ext.x0 + mg * 2);
-        r.h = Math.min(c.height - r.y, ext.y1 - ext.y0 + mg * 2);
+        r.h = Math.min(c.height - r.y, ext.y1 - ext.y0 + mg + mgBaixo);
         const fonte = alta ? alta.c : c;
         const k = alta ? alta.k : 1;
         const escala = Math.min(1.6, 1600 / (Math.max(r.w, r.h) * k));
@@ -30930,6 +31116,7 @@
         const res2 = await ocrPagina(recorte);
         ocrProgressoCb = null;
         if (pontuacaoLeitura(res2) >= pontuacaoLeitura(res)) {
+          corteFeito = { x: r.x, y: r.y, w: r.w, h: r.h, escala: escala * k };
           const altaRec = alta ? cortarCanvas(alta.c, r.x * k, r.y * k, r.w * k, r.h * k, 1) : null;
           c = recorte;
           res = res2;
@@ -30947,19 +31134,54 @@
         ocrProgressoCb = p => estado('A ler a zona MRZ (linhas <<<)…', 0.72 + p * 0.25);
         mrz = await lerZonaMRZ(c, res, alta);
         ocrProgressoCb = null;
-        if (mrzPontuacao(mrz) < 4) mrz = null;
+        if (!mrzAceitavel(mrz)) mrz = null;
+      } else if (lado === 'frente') {
+        // Modelo novo do cartão: procurar também as linhas <<< na frente (leitura rápida da parte de baixo)
+        ocrProgressoCb = p => estado('A procurar as linhas <<<…', 0.72 + p * 0.25);
+        try {
+          const mf = await lerZonaMRZ(c, res, alta, true);
+          if (mrzAceitavel(mf) && mf.formato === 'TD1') mrz = mf;
+        } catch (_) {}
+        ocrProgressoCb = null;
       }
-      if (mrz && mrz.formato === 'TD1') lado = 'verso';
+      if (mrz && mrz.formato === 'TD1' && lado !== 'frente') lado = 'verso';
       if (mrz && mrz.formato === 'TD3') lado = 'passaporte';
       let filiacaoAlta = null;
       if (lado === 'verso') {
         ocrProgressoCb = p => estado('A ler a filiação…', 0.9 + p * 0.08);
-        try { filiacaoAlta = await lerFiliacaoAlta(c, alta, res, mrz); } catch (_) {}
+        try { filiacaoAlta = await lerFiliacaoAlta(c, alta, res, mrz, opcoes.rigoroso); } catch (_) {}
         try { res.numerosAlta = await lerNumerosAlta(c, alta, res); } catch (_) {}
         ocrProgressoCb = null;
       }
       estado('Concluído', 1);
-      return { lado, res, mrz, filiacaoAlta, longe, tamanho: `${c.width}x${c.height}` };
+      // Leitura rigorosa: as outras imagens da câmara (mesma rotação e recorte) servem para comparar
+      // o nome (frente) e a filiação (verso), palavra a palavra
+      const extrasLidos = [];
+      if (opcoes.rigoroso && (lado === 'verso' || lado === 'frente')) {
+        const extrasF = opcoes.extras || [];
+        const base = usouAlta ? original.alta : original;
+        for (let i = 0; i < extrasF.length; i++) {
+          try {
+            estado(`Leitura rigorosa: imagem ${i + 2} de ${extrasF.length + 1}…`, 0.98);
+            let e = await carregarImagemFicheiro(extrasF[i]);
+            // Mesmo tamanho da imagem principal (as imagens de vídeo podem ter menos resolução)
+            if (e.width !== base.width || e.height !== base.height) {
+              const t = document.createElement('canvas');
+              t.width = base.width; t.height = base.height;
+              t.getContext('2d').drawImage(e, 0, 0, t.width, t.height);
+              e = t;
+            }
+            e = rodarCanvas(e, melhor.graus);
+            if (Math.abs(melhor.rad) > 0.006) e = rodarCanvasRad(e, melhor.rad);
+            if (corteFeito) e = cortarCanvas(e, corteFeito.x, corteFeito.y, corteFeito.w, corteFeito.h, corteFeito.escala);
+            const resE = await ocrPagina(e);
+            let faE = null;
+            if (lado === 'verso') { try { faE = await lerFiliacaoAlta(e, null, resE, mrz); } catch (_) {} }
+            extrasLidos.push({ res: resE, filiacaoAlta: faE });
+          } catch (_) {}
+        }
+      }
+      return { lado, res, mrz, filiacaoAlta, longe, tamanho: `${c.width}x${c.height}`, extrasLidos, variantesFiliacao: filiacaoAlta && filiacaoAlta.todas || null };
     }
 
     function rankEstado(c) {
@@ -31203,7 +31425,8 @@
         if (m.validadeISO) campos.validadeDoc = { valor: m.validadeISO, estado: m.validadeOk ? 'ok' : 'confirme' };
         const nomeMRZ = `${m.nomes} ${m.apelidos}`.trim();
         if (nomeMRZ) {
-          const vNome = nomeMRZ.split(' ').map(t => NOMES_ACENTUADOS[t] || t).join(' ');
+          const idxCortado = m.nomeCortado && m.nomes ? m.nomes.trim().split(/\s+/).length - 1 : -1;
+          const vNome = nomeMRZ.split(' ').map((t, i) => (i === idxCortado ? completarNomeCortado(t) : null) || NOMES_ACENTUADOS[t] || t).join(' ');
           campos.nome = { valor: vNome, estado: 'confirme', nota: m.nomeCortado ? 'pode estar incompleto — fotografe a frente' : 'confirme os acentos' };
         }
         if (m.pais === 'PRT') docDigitos = (m.numDoc || '').replace(/\D/g, '').slice(0, 9);
@@ -31219,7 +31442,13 @@
           if (!mapaGlobal[k] || /[À-ÿ]/.test(w)) mapaGlobal[k] = w;
         }
       }
-      const frentes = L.lados.map(lado => extrairFrente(lado.res, m, mapaGlobal));
+      // No verso só se aproveita o nome com acentos (quando há MRZ); datas e nomes "soltos" do verso enganam
+      // (ex.: n.º da Segurança Social lido como data, filiação lida como nome)
+      const frentes = L.lados.map(lado => {
+        const f = extrairFrente(lado.res, m, mapaGlobal);
+        if (lado.lado !== 'verso') return f;
+        return (m && f.nome) ? { nome: f.nome } : {};
+      });
       for (const f of frentes) {
         if (!docDigitos && f.numDoc) docDigitos = f.numDoc.valor.replace(/\D/g, '').slice(0, 9);
       }
@@ -31252,9 +31481,85 @@
       // Nomes portugueses com acento conhecido: usar sempre a grafia correta (ex.: ANTONIO/ANTÔNIO -> ANTÓNIO)
       for (const k of ['nome', 'pai', 'mae']) {
         if (!campos[k] || !campos[k].valor) continue;
-        campos[k].valor = campos[k].valor.split(' ').map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || w).join(' ');
+        campos[k].valor = campos[k].valor.split(' ').map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || (k === 'nome' ? w : corrigirPalavraNome(w))).join(' ');
+      }
+      // Leitura rigorosa: comparar com as outras leituras (imagens extra da câmara e releituras da filiação)
+      const alt = { nome: [], pai: [], mae: [] };
+      L.lados.forEach(lado => {
+        if (lado.lado === 'verso') {
+          // Com imagens a mais da câmara contam só essas (as releituras da mesma imagem repetem os mesmos erros);
+          // sem elas (fotografia da galeria), contam as releituras da filiação
+          const variantes = (lado.extrasLidos && lado.extrasLidos.length) ? [] : (lado.variantesFiliacao || []);
+          for (const v of variantes) {
+            const f = separarFiliacao(v.map(t => ({ texto: t })), v);
+            if (f.pai && f.mae) { alt.pai.push(f.pai); alt.mae.push(f.mae); }
+          }
+          for (const e of (lado.extrasLidos || [])) {
+            const v = extrairVerso(e.res, m, docDigitos, e.filiacaoAlta);
+            if (v.pai) alt.pai.push(v.pai.valor);
+            if (v.mae) alt.mae.push(v.mae.valor);
+          }
+        } else if (lado.lado === 'frente') {
+          for (const e of (lado.extrasLidos || [])) {
+            const f = extrairFrente(e.res, m, mapaGlobal);
+            if (f.nome) alt.nome.push(f.nome.valor);
+          }
+        }
+      });
+      for (const k of ['nome', 'pai', 'mae']) {
+        if (!campos[k] || !campos[k].valor || !alt[k].length) continue;
+        const norm = v => v.split(' ').filter(Boolean).map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || (k === 'nome' ? w : corrigirPalavraNome(w))).join(' ');
+        const r = votarNome(campos[k].valor, alt[k].map(norm));
+        campos[k] = { ...campos[k], valor: r.valor, duvidas: r.duvidas, votos: r.n };
+        if (r.duvidas.length) campos[k].estado = 'confirme';
       }
       L.campos = campos;
+    }
+
+    // Completa a palavra cortada no fim do nome da MRZ: primeiro com as palavras lidas nas fotografias
+    // (ex.: o mesmo nome na filiação), depois com os nomes comuns; só se houver uma única hipótese
+    function completarNomeCortado(tk) {
+      if (!tk || tk.length < 3 || NOMES_COMUNS.has(tk)) return null;
+      const L = leituraDoc;
+      const vistos = new Set();
+      for (const lado of (L ? L.lados : [])) for (const l of lado.res.linhas) {
+        if (pareceLinhaMRZ(l.texto)) continue;
+        for (const w of limparNome(l.texto).toUpperCase().split(' ')) if (w.length > tk.length && semAcentos(w).startsWith(tk)) vistos.add(w);
+      }
+      if (vistos.size === 1) return [...vistos][0];
+      const comuns = [...NOMES_COMUNS].filter(n => n.length > tk.length && n.length <= tk.length + 3 && n.startsWith(tk));
+      if (comuns.length === 1) return NOMES_ACENTUADOS[comuns[0]] || comuns[0];
+      return null;
+    }
+
+    // Votação palavra a palavra entre várias leituras do mesmo nome (a principal conta um pouco mais).
+    // Usam-se as leituras com o número de palavras mais frequente; as palavras em que nem todas
+    // coincidem ficam marcadas como dúvida (a amarelo no ecrã).
+    function votarNome(principal, alternativas) {
+      const lista = [principal, ...alternativas].map(v => String(v || '').toUpperCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const pal = lista.map(v => v.split(' '));
+      const porTam = {};
+      pal.forEach((p, i) => { porTam[p.length] = (porTam[p.length] || 0) + (i === 0 ? 1.5 : 1); });
+      const tam = Number(Object.keys(porTam).sort((a, b) => porTam[b] - porTam[a] || (Number(b) === pal[0].length) - (Number(a) === pal[0].length))[0]);
+      const grupo = pal.map((p, i) => ({ p, peso: i === 0 ? 1.5 : 1 })).filter(x => x.p.length === tam);
+      if (grupo.length < 2) return { valor: principal, duvidas: [], n: lista.length };
+      const valor = [], duvidas = [];
+      for (let j = 0; j < tam; j++) {
+        const votos = {};
+        for (const x of grupo) {
+          const w = x.p[j], kk = semAcentos(w);
+          if (!votos[kk]) votos[kk] = { peso: 0, formas: {} };
+          votos[kk].peso += x.peso;
+          votos[kk].formas[w] = (votos[kk].formas[w] || 0) + x.peso;
+        }
+        const chaves = Object.keys(votos).sort((a, b) => votos[b].peso - votos[a].peso);
+        const formas = votos[chaves[0]].formas;
+        // Entre as formas da palavra vencedora, preferir a que tem acentos
+        const forma = Object.keys(formas).sort((a, b) => ((b.match(/[À-ÿ]/g) || []).length - (a.match(/[À-ÿ]/g) || []).length) || formas[b] - formas[a])[0];
+        valor.push(forma);
+        if (chaves.length > 1) duvidas.push(j);
+      }
+      return { valor: valor.join(' '), duvidas, n: lista.length };
     }
 
     // ---------- Interface ----------
@@ -31287,6 +31592,46 @@
       document.getElementById('leitorTitulo').textContent = TEXTOS_LEITOR[modo].titulo;
       document.getElementById('leitorAjuda').innerHTML = TEXTOS_LEITOR[modo].ajuda;
       document.getElementById('leitorProgresso').style.display = 'none';
+      const btnLer = document.getElementById('leitorBtnLer');
+      if (btnLer) btnLer.textContent = modo === 'veiculo' ? '📷 Tirar Fotografia' : '📷 Ler Verso';
+    }
+
+    // "Guardar fotografias?" do leitor do cartão: com Sim, as fotografias lidas ficam nas Fotografias do documento
+    // (ao ler outra vez, as anteriores do leitor são trocadas pelas novas; as tiradas à mão ficam)
+    const fotosDoLeitor = new Set();
+    // "Leitura rigorosa (mais lenta)?": escolha guardada no telemóvel (por defeito: Não)
+    function leitorRigoroso() {
+      try { return localStorage.getItem('sip_leitor_rigoroso') === '1'; } catch (_) { return false; }
+    }
+    function definirLeitorRigoroso(sim) {
+      try { localStorage.setItem('sip_leitor_rigoroso', sim ? '1' : '0'); } catch (_) {}
+      renderizarLeitorDoc();
+    }
+    function definirAnexarLeitor(sim) {
+      if (!leituraDoc) leituraDoc = novaLeituraDoc();
+      leituraDoc.anexar = Boolean(sim);
+      renderizarLeitorDoc();
+    }
+
+    // Cópia da fotografia para anexar (até 1200 px, JPEG)
+    async function fotoParaAnexo(ficheiro) {
+      let fonte;
+      try { fonte = await createImageBitmap(ficheiro, { imageOrientation: 'from-image' }); }
+      catch (_) {
+        fonte = await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(ficheiro);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Imagem inválida')); };
+          img.src = url;
+        });
+      }
+      const esc = Math.min(1, 1200 / Math.max(fonte.width, fonte.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(fonte.width * esc); c.height = Math.round(fonte.height * esc);
+      c.getContext('2d').drawImage(fonte, 0, 0, c.width, c.height);
+      if (fonte.close) fonte.close();
+      return c.toDataURL('image/jpeg', 0.85);
     }
 
     function abrirLeitorVeiculo() {
@@ -31309,7 +31654,10 @@
     }
 
     function reiniciarLeitorDoc() {
+      // Recomeçar apaga as fotografias desta leitura (mantém a escolha "Guardar fotografias?")
+      const anexar = Boolean(leituraDoc && leituraDoc.anexar);
       leituraDoc = novaLeituraDoc(leituraDoc ? leituraDoc.modo : 'cc');
+      leituraDoc.anexar = anexar;
       renderizarLeitorDoc();
     }
 
@@ -31408,34 +31756,72 @@
       return { x, y, w, h };
     }
 
+    // Nitidez de uma imagem (variância do laplaciano numa cópia pequena): quanto maior, mais focada
+    function nitidezImagem(c) {
+      const w = 360, h = Math.max(1, Math.round(c.height * w / c.width));
+      const t = document.createElement('canvas');
+      t.width = w; t.height = h;
+      const ctx = t.getContext('2d');
+      ctx.drawImage(c, 0, 0, w, h);
+      const d = ctx.getImageData(0, 0, w, h).data;
+      const g = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+      let soma = 0, soma2 = 0, n = 0;
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const v = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w];
+        soma += v; soma2 += v * v; n++;
+      }
+      return n ? soma2 / n - (soma / n) * (soma / n) : 0;
+    }
+
     async function capturarCamaraDoc() {
       const video = document.getElementById('camVideo');
       if (!camStream || !video.videoWidth) return;
       const flash = document.getElementById('camFlash');
       flash.style.opacity = '0.8';
       setTimeout(() => { flash.style.opacity = '0'; }, 180);
-      let fonte = video, fw = video.videoWidth, fh = video.videoHeight;
-      // Se o telemóvel permitir, tirar uma fotografia com a resolução máxima do sensor
+      const fw = video.videoWidth, fh = video.videoHeight;
+      const r = zonaMolduraNoVideo(fw, fh);
+      // Várias imagens seguidas da câmara: fica a mais nítida (menos tremida / mais focada)
+      let melhorFrame = null, melhorN = -1;
+      const quadros = [];
+      for (let i = 0; i < 4; i++) {
+        if (i) await new Promise(res => setTimeout(res, 120));
+        const cf = document.createElement('canvas');
+        cf.width = Math.round(r.w); cf.height = Math.round(r.h);
+        cf.getContext('2d').drawImage(video, r.x, r.y, r.w, r.h, 0, 0, cf.width, cf.height);
+        const n = nitidezImagem(cf);
+        quadros.push({ cf, n });
+        if (n > melhorN) { melhorN = n; melhorFrame = cf; }
+      }
+      let c = melhorFrame;
+      // Se o telemóvel permitir, tirar uma fotografia com a resolução máxima do sensor (usada se estiver nítida)
       try {
         if (window.ImageCapture) {
           const ic = new ImageCapture(camStream.getVideoTracks()[0]);
           const blobFoto = await Promise.race([ic.takePhoto(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 2500))]);
           const bmp = await createImageBitmap(blobFoto);
           // Só usar se tiver a mesma orientação/proporção do vídeo mostrado
-          if (Math.abs(bmp.width / bmp.height - fw / fh) < 0.03 && bmp.width > fw) { fonte = bmp; }
-          else if (bmp.close) bmp.close();
+          if (Math.abs(bmp.width / bmp.height - fw / fh) < 0.03 && bmp.width > fw) {
+            const k = bmp.width / fw;
+            const cf = document.createElement('canvas');
+            cf.width = Math.round(r.w * k); cf.height = Math.round(r.h * k);
+            cf.getContext('2d').drawImage(bmp, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, cf.width, cf.height);
+            if (nitidezImagem(cf) >= melhorN * 0.6) c = cf;
+          }
+          if (bmp.close) bmp.close();
         }
       } catch (_) {}
-      const k = (fonte === video) ? 1 : fonte.width / fw;
-      const r = zonaMolduraNoVideo(fw, fh);
-      const c = document.createElement('canvas');
-      c.width = Math.round(r.w * k);
-      c.height = Math.round(r.h * k);
-      c.getContext('2d').drawImage(fonte, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, c.width, c.height);
-      if (fonte !== video && fonte.close) fonte.close();
       const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.95));
+      // Leitura rigorosa: mais 2 imagens (as mais nítidas das restantes) para comparar o nome e a filiação
+      let extras = [];
+      if (leitorRigoroso() && leituraDoc && leituraDoc.modo !== 'veiculo') {
+        const outras = quadros.filter(q => q.cf !== c).sort((a, b) => b.n - a.n).slice(0, 2);
+        extras = (await Promise.all(outras.map(q => new Promise(res => q.cf.toBlob(res, 'image/jpeg', 0.95))))).filter(Boolean);
+      }
       fecharCamaraDoc();
-      if (blob) await processarFicheirosDoc([blob]);
+      if (blob) await processarFicheirosDoc([blob], { extras });
     }
 
     async function alternarLanterna() {
@@ -31469,7 +31855,7 @@
     // Fechar a câmara se a aplicação for para segundo plano
     document.addEventListener('visibilitychange', () => { if (document.hidden && camStream) fecharCamaraDoc(); });
 
-    async function processarFicheirosDoc(ficheiros) {
+    async function processarFicheirosDoc(ficheiros, opc = {}) {
       if (!ficheiros.length || leituraOcupada) return;
       leituraOcupada = true;
       document.querySelectorAll('.leitor-botoes button').forEach(b => { b.disabled = true; });
@@ -31477,7 +31863,9 @@
       try {
         for (let i = 0; i < ficheiros.length; i++) {
           const prefixo = ficheiros.length > 1 ? `Foto ${i + 1}/${ficheiros.length}: ` : '';
-          const r = await processarFotoDoc(ficheiros[i], (t, f) => estadoLeitor(prefixo + t, f), { soTexto: leituraDoc.modo === 'veiculo' });
+          const rig = leituraDoc.modo !== 'veiculo' && leitorRigoroso();
+          const r = await processarFotoDoc(ficheiros[i], (t, f) => estadoLeitor(prefixo + t, f), { soTexto: leituraDoc.modo === 'veiculo', rigoroso: rig, extras: rig && i === 0 ? (opc.extras || []) : [] });
+          if (leituraDoc.modo !== 'veiculo') { try { r.foto = await fotoParaAnexo(ficheiros[i]); } catch (_) {} }
           leituraDoc.lados.push(r);
           if (r.mrz && mrzPontuacao(r.mrz) > mrzPontuacao(leituraDoc.mrz)) leituraDoc.mrz = r.mrz;
           recalcularLeituraDoc();
@@ -31502,10 +31890,27 @@
       const temFrente = L.lados.some(x => x.lado === 'frente');
       const veic = L.modo === 'veiculo';
       const chips = document.getElementById('leitorLados');
-      chips.innerHTML = (L.lados.length && !veic) ? `
-        <span class="leitor-chip ${temVerso ? 'ok' : ''}">${temVerso ? '✓' : '○'} Verso / MRZ</span>
-        <span class="leitor-chip ${temFrente ? 'ok' : ''}">${temFrente ? '✓' : '○'} Frente</span>
+      // Botão: o lado que ainda falta, conforme o lado que a app detetou em cada leitura (não a ordem dos cliques)
+      const btnLer = document.getElementById('leitorBtnLer');
+      const passaporte = L.lados.some(x => x.lado === 'passaporte');
+      if (btnLer && !veic) btnLer.textContent = !temVerso ? '📷 Ler Verso' : (!temFrente && !passaporte ? '📷 Ler Frente' : '📷 Ler de novo');
+      // Verso e Frente: vermelho enquanto falta, verde quando está lido
+      chips.innerHTML = !veic ? `
+        <span class="leitor-chip ${temVerso ? 'ok' : 'falta'}">${temVerso ? '✓' : '✗'} Verso / MRZ</span>
+        <span class="leitor-chip ${temFrente ? 'ok' : 'falta'}">${temFrente ? '✓' : '✗'} Frente</span>
+        <span class="leitor-anexar" role="radiogroup" aria-label="Guardar fotografias?">Guardar fotografias?
+          <label><input type="radio" name="leitorAnexar" value="sim"${L.anexar ? ' checked' : ''} onchange="definirAnexarLeitor(true)" /> Sim</label>
+          <label><input type="radio" name="leitorAnexar" value="nao"${L.anexar ? '' : ' checked'} onchange="definirAnexarLeitor(false)" /> Não</label>
+        </span>
+        <span class="leitor-anexar" role="radiogroup" aria-label="Leitura rigorosa (mais lenta)?">Leitura rigorosa (mais lenta)?
+          <label><input type="radio" name="leitorRigoroso" value="sim"${leitorRigoroso() ? ' checked' : ''} onchange="definirLeitorRigoroso(true)" /> Sim</label>
+          <label><input type="radio" name="leitorRigoroso" value="nao"${leitorRigoroso() ? '' : ' checked'} onchange="definirLeitorRigoroso(false)" /> Não</label>
+        </span>
       ` : '';
+      const priv = document.getElementById('leitorPrivacidade');
+      if (priv) priv.textContent = (!veic && L.anexar)
+        ? '🔒 As imagens são lidas no próprio telemóvel e não são enviadas para a internet. Com «Guardar fotografias: Sim», ficam nas fotografias do documento desta identificação.'
+        : '🔒 As imagens são lidas no próprio telemóvel. Não são enviadas para a internet nem guardadas.';
 
       const campos = L.campos || {};
       const listaCampos = veic ? CAMPOS_VEICULO : CAMPOS_LEITOR;
@@ -31521,6 +31926,7 @@
                 ${v.nota ? `<span class="leitor-nota">${escaparHtml(v.nota)}</span>` : ''}
               </div>
               <input type="${c.tipo}" value="${escaparHtml(v.valor)}"${(c.maius || ['nome', 'pai', 'mae'].includes(c.k)) ? ' class="maiusculas" autocapitalize="characters" spellcheck="false"' : ''} />
+              ${(v.duvidas && v.duvidas.length) ? `<div class="leitor-duvidas">Confirme as palavras a amarelo: ${String(v.valor).split(' ').map((w, i) => v.duvidas.includes(i) ? `<mark>${escaparHtml(w)}</mark>` : escaparHtml(w)).join(' ')}</div>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -31533,6 +31939,7 @@
       } else if (L.lados.length) {
         if (!temVerso) dica = 'Fotografe também o <b>verso</b> (lado com as linhas &lt;&lt;&lt;) para obter NIF, Segurança Social, Utente, filiação e verificar os dados.';
         else if (!temFrente && L.mrz && L.mrz.formato === 'TD1') dica = 'Fotografe também a <b>frente</b> para obter o nome com acentos.';
+        else if (!L.mrz && !temFrente) dica = 'As linhas <code>&lt;&lt;&lt;</code> do verso não foram lidas. Leia também a <b>frente</b> (nome, n.º do documento e datas) ou volte a ler o verso com as linhas <code>&lt;&lt;&lt;</code> bem visíveis dentro do retângulo.';
         const faltam = ['niss', 'utente', 'pai', 'mae'].some(k => !campos[k]) || Object.values(campos).some(v => v.estado !== 'ok');
         if (L.lados.some(x => x.longe) && faltam) {
           dica = (dica ? dica + '<br>' : '') + '📏 O cartão estava <b>longe da câmara</b>. Para uma leitura mais fiável, aproxime o telemóvel até o cartão ocupar quase toda a foto (focado e sem tremer).';
@@ -31568,6 +31975,7 @@
         linhas.push('', `## Foto ${i + 1}: lado=${lado.lado} · ${lado.tamanho || ''}`);
         if (m) linhas.push(`MRZ ${m.formato} código=${m.codigo || m.tipo} país=${m.pais} · n.º ${m.numDocOk ? 'OK' : 'falhou'} · nasc ${m.nascOk ? 'OK' : 'falhou'} · val ${m.validadeOk ? 'OK' : 'falhou'} · composto ${m.compostoOk ? 'OK' : 'falhou'} · nome cortado: ${m.nomeCortado ? 'sim' : 'não'}`);
         else linhas.push('MRZ: não encontrada');
+        if (m && m.linhas) m.linhas.forEach((t, k) => linhas.push(`  MRZ ${k + 1}: ` + (k === 0 ? String(t).slice(0, 5) : '') + String(t).slice(k === 0 ? 5 : 0).replace(/[A-Z]/g, 'A').replace(/\d/g, '9')));
         linhas.push('Linhas lidas:');
         for (const l of lado.res.linhas) linhas.push(`  [${Math.round(l.bbox.x0)},${Math.round(l.bbox.y0)}] ${mascararTexto(l.texto)}`);
         if (lado.filiacaoAlta) {
@@ -31659,9 +32067,21 @@
       if (valores.nif) validarNIF();
       validarNumDoc();
       avaliarCoresObrigatorios();
+      let nFotos = 0;
+      if (leituraDoc && leituraDoc.anexar) {
+        const novas = leituraDoc.lados.map(x => x.foto).filter(Boolean);
+        if (novas.length) {
+          // Só fica a fotografia da última leitura: tirar as anteriores do leitor (as tiradas à mão ficam)
+          fotosDocumentoAtuais = fotosDocumentoAtuais.filter(f => !fotosDoLeitor.has(f));
+          fotosDoLeitor.clear();
+          for (const f of novas) { fotosDocumentoAtuais.push(f); fotosDoLeitor.add(f); }
+          nFotos = novas.length;
+          renderizarThumbsDoc();
+        }
+      }
       fecharLeitorDoc();
       leituraDoc = novaLeituraDoc();
-      mostrarToast(`${chaves.length} campo${chaves.length === 1 ? '' : 's'} preenchido${chaves.length === 1 ? '' : 's'}. Confirme antes de gravar.`);
+      mostrarToast(`${chaves.length} campo${chaves.length === 1 ? '' : 's'} preenchido${chaves.length === 1 ? '' : 's'}${nFotos ? ` e ${nFotos} fotografia${nFotos === 1 ? '' : 's'} guardada${nFotos === 1 ? '' : 's'}` : ''}. Confirme antes de gravar.`);
       const alvo = document.getElementById('nome');
       if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -31731,7 +32151,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 378;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 386;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

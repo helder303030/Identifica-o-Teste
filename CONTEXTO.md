@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 12-12-2026 (app na **v378**).
+Última atualização: 13-12-2026 (app na **v386**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -37,6 +37,17 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Voltar ao PDF anterior», «↩️ Repor o texto incluído na app» (o texto carregado fica como anterior) e «🗑️ Apagar tudo» (v362).
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
+
+## 4-B. Leitor do Cartão de Cidadão (v379, 13-12-2026)
+- Pedido do dono: melhorar a leitura (filiação mal preenchida, acentos, modelo novo do cartão), botão «📷 Ler Cartão», Verso/Frente a vermelho (falta) e verde (lido), pergunta «Guardar fotografias? Sim/Não» (Não por defeito).
+- Com «Sim», as fotografias da leitura vão para «📎 Fotografias do documento» ao «Preencher Formulário»; ao ler outra vez, as anteriores do leitor são trocadas (as tiradas à mão ficam); «Recomeçar» apaga as dessa leitura.
+- Modelo novo do cartão (diagnóstico do dono): rótulos «Nº IDENTIFICAÇÃO FISCAL / TAX ID NO» por baixo da filiação, NIF, Segurança Social e Utente na mesma linha, cabeçalho «PORTUGAL» na frente. Tudo tratado no código (`RX_ROTULOS_NUMEROS`, `gruposNumericos`, `indiceLinha1TD1`, `NOMES_COMUNS`, `corrigirPalavraNome`).
+- v380: modelo antigo testado pelo dono — tudo certo menos o pai («CITIZEN CARD» entrava no nome; corrigido com `RX_CABECALHO_CC`).
+- v381: no modelo novo as linhas `<<<` não foram lidas no verso (diagnóstico do dono); a app lia rótulos/números como MRZ. Agora só aceita MRZ com um controlo próprio certo (`mrzAceitavel`) e tira nome, n.º e datas da frente. Perguntado ao dono onde ficam as linhas `<<<` no cartão novo.
+- v382: cartão antigo confirmado bom pelo dono (não mexer). Modelo novo quase perfeito: corrigidos o n.º do documento (início «L1EOP» mal lido → nacionalidade PRT decide) e a última letra do 2.º nome (nome cortado na MRZ, `completarNomeCortado`). As linhas `<<<` do modelo novo estão no fundo do verso.
+- v383: verso novo lido de novo com nome e n.º errados: o recorte automático cortava as linhas `<<<` (agora mais margem em baixo só quando não foram lidas) e `mrzAceitavel` aceitava um n.º «certo» por acaso (agora exige as duas datas, ou n.º do CC + outro controlo, ou n.º + composto + data).
+- v384–v386: «Guardar fotografias?» (era «Anexar fotografia?»); botão «Ler Verso»/«Ler Frente»/«Ler de novo» pelo lado detetado; «Leitura rigorosa (mais lenta)?» (`leitorRigoroso`, `sip_leitor_rigoroso`, `votarNome`; com imagens extra da câmara só contam essas, sem elas contam as releituras da filiação).
+- **13-12-2026 — dono: «ficou bom, por enquanto fica assim».** Leitor do cartão fechado na v386. Só se volta a mexer se o dono trouxer novos erros (pedir sempre o «📋 Copiar diagnóstico» da frente e do verso). Cuidado pedido pelo dono: **não alterar o que funciona no cartão antigo**.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)
 - O dono vai **testar a app** e volta numa conversa nova com as próximas alterações.
