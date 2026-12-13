@@ -102,7 +102,6 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
-- **Leitor do Cartão de Cidadão (v379):** testar com cartões reais (modelo novo e antigo). Se algum campo continuar mal lido, enviar o «📋 Copiar diagnóstico» (agora também mostra as linhas `<<<`, anónimas). O modelo novo foi afinado com o diagnóstico de 13-12-2026 e com cartões inventados.
 - **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
 ## Mais técnico, para mais tarde
