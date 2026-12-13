@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 13-12-2026 (app na **v385**).
+Última atualização: 13-12-2026 (app na **v386**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -46,6 +46,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - v381: no modelo novo as linhas `<<<` não foram lidas no verso (diagnóstico do dono); a app lia rótulos/números como MRZ. Agora só aceita MRZ com um controlo próprio certo (`mrzAceitavel`) e tira nome, n.º e datas da frente. Perguntado ao dono onde ficam as linhas `<<<` no cartão novo.
 - v382: cartão antigo confirmado bom pelo dono (não mexer). Modelo novo quase perfeito: corrigidos o n.º do documento (início «L1EOP» mal lido → nacionalidade PRT decide) e a última letra do 2.º nome (nome cortado na MRZ, `completarNomeCortado`). As linhas `<<<` do modelo novo estão no fundo do verso.
 - v383: verso novo lido de novo com nome e n.º errados: o recorte automático cortava as linhas `<<<` (agora mais margem em baixo só quando não foram lidas) e `mrzAceitavel` aceitava um n.º «certo» por acaso (agora exige as duas datas, ou n.º do CC + outro controlo, ou n.º + composto + data).
+- v384–v386: «Guardar fotografias?» (era «Anexar fotografia?»); botão «Ler Verso»/«Ler Frente»/«Ler de novo» pelo lado detetado; «Leitura rigorosa (mais lenta)?» (`leitorRigoroso`, `sip_leitor_rigoroso`, `votarNome`; com imagens extra da câmara só contam essas, sem elas contam as releituras da filiação).
 - Falta: o dono testar o modelo novo com cartões reais e, se houver erros, enviar o diagnóstico.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

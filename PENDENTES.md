@@ -90,7 +90,6 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 
 ## Ideias
 
-- **Leitor do Cartão de Cidadão — votação entre leituras (o dono quer, com opção de ligar e desligar; plano apresentado a 13-12-2026, à espera do «sim»):** ainda há uma letra a mais ou a menos nos nomes de vez em quando (13-12-2026, dono: «melhor que isso não dá»). Ideia: ler o mesmo lado 2 ou 3 vezes (várias imagens da câmara) e escolher, palavra a palavra, a forma que aparece mais vezes; e destacar a amarelo, no ecrã de confirmação, as palavras em que as leituras não coincidem. Torna a leitura mais lenta (alguns segundos).
 - **Descrição para o auto — 2.ª fase:** escrever as descrições das infrações antigas (velocidade, álcool, telemóvel, cinto, documentos, seguro, inspeção, habilitação, sinais…). As da 1.ª fase (v369) estão «em revisão» até o dono as aprovar. para discutir
 - **Textos de apoio editáveis no Painel**: os textos que mudam com mais frequência (lista de títulos de ocorrência, avisos legais, números úteis) poderiam ser editados pelo administrador no Painel, sem mexer no código — como foi feito com a lista telefónica do COMETLIS. As fichas (RVD, LTE, Estatuto, ACT) ficam no código: têm lógica e formato oficial, não compensa carregá-las. Discutir antes de fazer (mudanças nos Termos obrigam a aumentar `TERMOS_VERSAO`).
 - **Calculadoras no Início**: TAS (álcool), velocidade, idade, prazos.
@@ -117,6 +116,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📷 Leitor do Cartão de Cidadão: «Leitura rigorosa (mais lenta)?» — 3 imagens, votação palavra a palavra no nome e na filiação, palavras em dúvida a amarelo — v386.
 - 📷 Leitor do Cartão de Cidadão: botão «Ler Verso» / «Ler Frente» / «Ler de novo» conforme o lado detetado — v385.
 - 📷 Leitor do Cartão de Cidadão: «Anexar fotografia?» passa a «Guardar fotografias?» — v384.
 - 📷 Leitor do Cartão de Cidadão (modelo novo): linhas <<< já não ficam de fora do recorte; leitura falsa rejeitada; aviso sem as linhas <<< — v383.

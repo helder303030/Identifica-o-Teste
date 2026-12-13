@@ -3059,6 +3059,8 @@
     .leitor-chip { font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #e2e8f0; color: #475569; }
     .leitor-chip.ok { background: #dcfce7; color: #166534; }
     .leitor-chip.falta { background: #fee2e2; color: #b91c1c; }
+    .leitor-duvidas { font-size: 0.76rem; color: #475569; margin-top: 4px; line-height: 1.5; }
+    .leitor-duvidas mark { background: #fde047; color: #1e293b; padding: 0 3px; border-radius: 3px; font-weight: 700; }
     .leitor-anexar { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; font-weight: 700; color: #334155; padding: 3px 4px; }
     .leitor-anexar label { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; cursor: pointer; }
     .leitor-anexar input { margin: 0; width: 16px; height: 16px; accent-color: #2563eb; }
@@ -9579,6 +9581,7 @@
         { p: 'Tipo de interveniente', r: 'No topo da Identificação: <b>Pessoa · Empresa · Veículo · Animal</b>. Cada tipo mostra só os quadros que interessam.' },
         { p: 'Veículo ou Viatura do interveniente?', r: '<b>Veículo</b> (tipo de interveniente): o próprio veículo é o objeto da ocorrência (furtado, abandonado, danificado). <b>🚗 Viatura do interveniente</b>: a viatura de que a pessoa é dona ou que conduzia.' },
         { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b> e depois <b>📷 Ler Verso</b> e <b>📷 Ler Frente</b> (o botão mostra sempre o lado que falta; se ler primeiro a frente, a app percebe e pede o verso): leia o verso e a frente (ou a página do passaporte com as linhas de código). <b>Verso</b> e <b>Frente</b> ficam a vermelho enquanto faltam e passam a verde quando estão lidos. Os campos preenchem-se sozinhos. Confirme sempre.' },
+        { p: 'Leitura rigorosa do cartão', r: 'No leitor, em <b>Leitura rigorosa (mais lenta)?</b> escolha <b>Sim</b> para a câmara ler o nome e a filiação em 3 imagens e ficar, palavra a palavra, com a forma que aparece mais vezes (com fotografias da galeria, a filiação é lida 3 vezes de maneiras diferentes). As palavras em que as leituras não coincidem ficam <b>a amarelo</b>: confirme-as. A leitura demora mais alguns segundos. A escolha fica guardada no telemóvel; por defeito é <b>Não</b>.' },
         { p: 'Guardar as fotografias do cartão', r: 'No leitor, em <b>Guardar fotografias?</b> escolha <b>Sim</b> para as fotografias do cartão ficarem em «📎 Fotografias do documento» ao carregar em «Preencher Formulário»; com <b>Não</b> (escolha por defeito) ficam só os dados. «Recomeçar» apaga as fotografias dessa leitura. Se ler o cartão outra vez, a fotografia anterior do leitor é trocada pela nova (as fotografias tiradas à mão ficam).' },
         { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim.' },
         { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
@@ -30646,7 +30649,7 @@
     // Relê o bloco da filiação em alta resolução (procura também o separador "*").
     // Duas leituras (tamanho normal e maior com mais nitidez); fica a que tem mais nomes conhecidos.
     // As linhas de rótulos dos números (ex.: "Nº IDENTIFICAÇÃO FISCAL") cortam o bloco.
-    async function lerFiliacaoAlta(canvas, alta, res, mrz) {
+    async function lerFiliacaoAlta(canvas, alta, res, mrz, rigoroso) {
       const bloco = blocoFiliacao(res, mrz);
       if (!bloco.length) return null;
       const x0 = Math.min(...bloco.map(l => l.bbox.x0));
@@ -30662,9 +30665,11 @@
       });
       const leituras = [];
       try {
-        for (const [alvo, nit] of [[40, 0], [52, 1.1]]) {
+        const variantes = rigoroso ? [[40, 0], [52, 1.1], [64, 0, true]] : [[40, 0], [52, 1.1]];
+        for (const [alvo, nit, pb] of variantes) {
           const recorte = recorteZona(canvas, alta, r, alvo);
           if (nit) realcarNitidez(recorte, nit, 2);
+          if (pb) binarizarOtsu(recorte);
           const { data } = await w.recognize(recorte, {}, { text: true });
           const linhas = [];
           for (const t of (data.text || '').split('\n').map(t => t.trim()).filter(Boolean)) {
@@ -30688,8 +30693,12 @@
         if (ls.some(t => /[*✱]/.test(t))) n += 1;
         return n;
       };
+      const todas = leituras.filter(l => l.length);
       leituras.sort((a, b) => pont(b) - pont(a));
-      return leituras[0] && leituras[0].length ? leituras[0] : null;
+      if (!leituras[0] || !leituras[0].length) return null;
+      const melhorL = leituras[0];
+      if (rigoroso) melhorL.todas = todas;
+      return melhorL;
     }
 
     // Junta várias leituras do mesmo número: 1) uma que bata com o dígito de controlo (NIF/NISS);
@@ -31080,6 +31089,7 @@
         if (m2 && m2.pont > melhor.pont) { melhor = m2; usouAlta = true; }
       }
       let { c, res } = melhor;
+      let corteFeito = null;
       // Mesma rotação aplicada à cópia em alta resolução
       let alta = null;
       if (original.alta && !usouAlta) {
@@ -31106,6 +31116,7 @@
         const res2 = await ocrPagina(recorte);
         ocrProgressoCb = null;
         if (pontuacaoLeitura(res2) >= pontuacaoLeitura(res)) {
+          corteFeito = { x: r.x, y: r.y, w: r.w, h: r.h, escala: escala * k };
           const altaRec = alta ? cortarCanvas(alta.c, r.x * k, r.y * k, r.w * k, r.h * k, 1) : null;
           c = recorte;
           res = res2;
@@ -31138,12 +31149,39 @@
       let filiacaoAlta = null;
       if (lado === 'verso') {
         ocrProgressoCb = p => estado('A ler a filiação…', 0.9 + p * 0.08);
-        try { filiacaoAlta = await lerFiliacaoAlta(c, alta, res, mrz); } catch (_) {}
+        try { filiacaoAlta = await lerFiliacaoAlta(c, alta, res, mrz, opcoes.rigoroso); } catch (_) {}
         try { res.numerosAlta = await lerNumerosAlta(c, alta, res); } catch (_) {}
         ocrProgressoCb = null;
       }
       estado('Concluído', 1);
-      return { lado, res, mrz, filiacaoAlta, longe, tamanho: `${c.width}x${c.height}` };
+      // Leitura rigorosa: as outras imagens da câmara (mesma rotação e recorte) servem para comparar
+      // o nome (frente) e a filiação (verso), palavra a palavra
+      const extrasLidos = [];
+      if (opcoes.rigoroso && (lado === 'verso' || lado === 'frente')) {
+        const extrasF = opcoes.extras || [];
+        const base = usouAlta ? original.alta : original;
+        for (let i = 0; i < extrasF.length; i++) {
+          try {
+            estado(`Leitura rigorosa: imagem ${i + 2} de ${extrasF.length + 1}…`, 0.98);
+            let e = await carregarImagemFicheiro(extrasF[i]);
+            // Mesmo tamanho da imagem principal (as imagens de vídeo podem ter menos resolução)
+            if (e.width !== base.width || e.height !== base.height) {
+              const t = document.createElement('canvas');
+              t.width = base.width; t.height = base.height;
+              t.getContext('2d').drawImage(e, 0, 0, t.width, t.height);
+              e = t;
+            }
+            e = rodarCanvas(e, melhor.graus);
+            if (Math.abs(melhor.rad) > 0.006) e = rodarCanvasRad(e, melhor.rad);
+            if (corteFeito) e = cortarCanvas(e, corteFeito.x, corteFeito.y, corteFeito.w, corteFeito.h, corteFeito.escala);
+            const resE = await ocrPagina(e);
+            let faE = null;
+            if (lado === 'verso') { try { faE = await lerFiliacaoAlta(e, null, resE, mrz); } catch (_) {} }
+            extrasLidos.push({ res: resE, filiacaoAlta: faE });
+          } catch (_) {}
+        }
+      }
+      return { lado, res, mrz, filiacaoAlta, longe, tamanho: `${c.width}x${c.height}`, extrasLidos, variantesFiliacao: filiacaoAlta && filiacaoAlta.todas || null };
     }
 
     function rankEstado(c) {
@@ -31445,6 +31483,36 @@
         if (!campos[k] || !campos[k].valor) continue;
         campos[k].valor = campos[k].valor.split(' ').map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || (k === 'nome' ? w : corrigirPalavraNome(w))).join(' ');
       }
+      // Leitura rigorosa: comparar com as outras leituras (imagens extra da câmara e releituras da filiação)
+      const alt = { nome: [], pai: [], mae: [] };
+      L.lados.forEach(lado => {
+        if (lado.lado === 'verso') {
+          // Com imagens a mais da câmara contam só essas (as releituras da mesma imagem repetem os mesmos erros);
+          // sem elas (fotografia da galeria), contam as releituras da filiação
+          const variantes = (lado.extrasLidos && lado.extrasLidos.length) ? [] : (lado.variantesFiliacao || []);
+          for (const v of variantes) {
+            const f = separarFiliacao(v.map(t => ({ texto: t })), v);
+            if (f.pai && f.mae) { alt.pai.push(f.pai); alt.mae.push(f.mae); }
+          }
+          for (const e of (lado.extrasLidos || [])) {
+            const v = extrairVerso(e.res, m, docDigitos, e.filiacaoAlta);
+            if (v.pai) alt.pai.push(v.pai.valor);
+            if (v.mae) alt.mae.push(v.mae.valor);
+          }
+        } else if (lado.lado === 'frente') {
+          for (const e of (lado.extrasLidos || [])) {
+            const f = extrairFrente(e.res, m, mapaGlobal);
+            if (f.nome) alt.nome.push(f.nome.valor);
+          }
+        }
+      });
+      for (const k of ['nome', 'pai', 'mae']) {
+        if (!campos[k] || !campos[k].valor || !alt[k].length) continue;
+        const norm = v => v.split(' ').filter(Boolean).map(w => NOMES_ACENTUADOS[semAcentos(w).toUpperCase()] || (k === 'nome' ? w : corrigirPalavraNome(w))).join(' ');
+        const r = votarNome(campos[k].valor, alt[k].map(norm));
+        campos[k] = { ...campos[k], valor: r.valor, duvidas: r.duvidas, votos: r.n };
+        if (r.duvidas.length) campos[k].estado = 'confirme';
+      }
       L.campos = campos;
     }
 
@@ -31462,6 +31530,36 @@
       const comuns = [...NOMES_COMUNS].filter(n => n.length > tk.length && n.length <= tk.length + 3 && n.startsWith(tk));
       if (comuns.length === 1) return NOMES_ACENTUADOS[comuns[0]] || comuns[0];
       return null;
+    }
+
+    // Votação palavra a palavra entre várias leituras do mesmo nome (a principal conta um pouco mais).
+    // Usam-se as leituras com o número de palavras mais frequente; as palavras em que nem todas
+    // coincidem ficam marcadas como dúvida (a amarelo no ecrã).
+    function votarNome(principal, alternativas) {
+      const lista = [principal, ...alternativas].map(v => String(v || '').toUpperCase().replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const pal = lista.map(v => v.split(' '));
+      const porTam = {};
+      pal.forEach((p, i) => { porTam[p.length] = (porTam[p.length] || 0) + (i === 0 ? 1.5 : 1); });
+      const tam = Number(Object.keys(porTam).sort((a, b) => porTam[b] - porTam[a] || (Number(b) === pal[0].length) - (Number(a) === pal[0].length))[0]);
+      const grupo = pal.map((p, i) => ({ p, peso: i === 0 ? 1.5 : 1 })).filter(x => x.p.length === tam);
+      if (grupo.length < 2) return { valor: principal, duvidas: [], n: lista.length };
+      const valor = [], duvidas = [];
+      for (let j = 0; j < tam; j++) {
+        const votos = {};
+        for (const x of grupo) {
+          const w = x.p[j], kk = semAcentos(w);
+          if (!votos[kk]) votos[kk] = { peso: 0, formas: {} };
+          votos[kk].peso += x.peso;
+          votos[kk].formas[w] = (votos[kk].formas[w] || 0) + x.peso;
+        }
+        const chaves = Object.keys(votos).sort((a, b) => votos[b].peso - votos[a].peso);
+        const formas = votos[chaves[0]].formas;
+        // Entre as formas da palavra vencedora, preferir a que tem acentos
+        const forma = Object.keys(formas).sort((a, b) => ((b.match(/[À-ÿ]/g) || []).length - (a.match(/[À-ÿ]/g) || []).length) || formas[b] - formas[a])[0];
+        valor.push(forma);
+        if (chaves.length > 1) duvidas.push(j);
+      }
+      return { valor: valor.join(' '), duvidas, n: lista.length };
     }
 
     // ---------- Interface ----------
@@ -31501,6 +31599,14 @@
     // "Guardar fotografias?" do leitor do cartão: com Sim, as fotografias lidas ficam nas Fotografias do documento
     // (ao ler outra vez, as anteriores do leitor são trocadas pelas novas; as tiradas à mão ficam)
     const fotosDoLeitor = new Set();
+    // "Leitura rigorosa (mais lenta)?": escolha guardada no telemóvel (por defeito: Não)
+    function leitorRigoroso() {
+      try { return localStorage.getItem('sip_leitor_rigoroso') === '1'; } catch (_) { return false; }
+    }
+    function definirLeitorRigoroso(sim) {
+      try { localStorage.setItem('sip_leitor_rigoroso', sim ? '1' : '0'); } catch (_) {}
+      renderizarLeitorDoc();
+    }
     function definirAnexarLeitor(sim) {
       if (!leituraDoc) leituraDoc = novaLeituraDoc();
       leituraDoc.anexar = Boolean(sim);
@@ -31679,12 +31785,14 @@
       const r = zonaMolduraNoVideo(fw, fh);
       // Várias imagens seguidas da câmara: fica a mais nítida (menos tremida / mais focada)
       let melhorFrame = null, melhorN = -1;
+      const quadros = [];
       for (let i = 0; i < 4; i++) {
         if (i) await new Promise(res => setTimeout(res, 120));
         const cf = document.createElement('canvas');
         cf.width = Math.round(r.w); cf.height = Math.round(r.h);
         cf.getContext('2d').drawImage(video, r.x, r.y, r.w, r.h, 0, 0, cf.width, cf.height);
         const n = nitidezImagem(cf);
+        quadros.push({ cf, n });
         if (n > melhorN) { melhorN = n; melhorFrame = cf; }
       }
       let c = melhorFrame;
@@ -31706,8 +31814,14 @@
         }
       } catch (_) {}
       const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.95));
+      // Leitura rigorosa: mais 2 imagens (as mais nítidas das restantes) para comparar o nome e a filiação
+      let extras = [];
+      if (leitorRigoroso() && leituraDoc && leituraDoc.modo !== 'veiculo') {
+        const outras = quadros.filter(q => q.cf !== c).sort((a, b) => b.n - a.n).slice(0, 2);
+        extras = (await Promise.all(outras.map(q => new Promise(res => q.cf.toBlob(res, 'image/jpeg', 0.95))))).filter(Boolean);
+      }
       fecharCamaraDoc();
-      if (blob) await processarFicheirosDoc([blob]);
+      if (blob) await processarFicheirosDoc([blob], { extras });
     }
 
     async function alternarLanterna() {
@@ -31741,7 +31855,7 @@
     // Fechar a câmara se a aplicação for para segundo plano
     document.addEventListener('visibilitychange', () => { if (document.hidden && camStream) fecharCamaraDoc(); });
 
-    async function processarFicheirosDoc(ficheiros) {
+    async function processarFicheirosDoc(ficheiros, opc = {}) {
       if (!ficheiros.length || leituraOcupada) return;
       leituraOcupada = true;
       document.querySelectorAll('.leitor-botoes button').forEach(b => { b.disabled = true; });
@@ -31749,7 +31863,8 @@
       try {
         for (let i = 0; i < ficheiros.length; i++) {
           const prefixo = ficheiros.length > 1 ? `Foto ${i + 1}/${ficheiros.length}: ` : '';
-          const r = await processarFotoDoc(ficheiros[i], (t, f) => estadoLeitor(prefixo + t, f), { soTexto: leituraDoc.modo === 'veiculo' });
+          const rig = leituraDoc.modo !== 'veiculo' && leitorRigoroso();
+          const r = await processarFotoDoc(ficheiros[i], (t, f) => estadoLeitor(prefixo + t, f), { soTexto: leituraDoc.modo === 'veiculo', rigoroso: rig, extras: rig && i === 0 ? (opc.extras || []) : [] });
           if (leituraDoc.modo !== 'veiculo') { try { r.foto = await fotoParaAnexo(ficheiros[i]); } catch (_) {} }
           leituraDoc.lados.push(r);
           if (r.mrz && mrzPontuacao(r.mrz) > mrzPontuacao(leituraDoc.mrz)) leituraDoc.mrz = r.mrz;
@@ -31787,6 +31902,10 @@
           <label><input type="radio" name="leitorAnexar" value="sim"${L.anexar ? ' checked' : ''} onchange="definirAnexarLeitor(true)" /> Sim</label>
           <label><input type="radio" name="leitorAnexar" value="nao"${L.anexar ? '' : ' checked'} onchange="definirAnexarLeitor(false)" /> Não</label>
         </span>
+        <span class="leitor-anexar" role="radiogroup" aria-label="Leitura rigorosa (mais lenta)?">Leitura rigorosa (mais lenta)?
+          <label><input type="radio" name="leitorRigoroso" value="sim"${leitorRigoroso() ? ' checked' : ''} onchange="definirLeitorRigoroso(true)" /> Sim</label>
+          <label><input type="radio" name="leitorRigoroso" value="nao"${leitorRigoroso() ? '' : ' checked'} onchange="definirLeitorRigoroso(false)" /> Não</label>
+        </span>
       ` : '';
       const priv = document.getElementById('leitorPrivacidade');
       if (priv) priv.textContent = (!veic && L.anexar)
@@ -31807,6 +31926,7 @@
                 ${v.nota ? `<span class="leitor-nota">${escaparHtml(v.nota)}</span>` : ''}
               </div>
               <input type="${c.tipo}" value="${escaparHtml(v.valor)}"${(c.maius || ['nome', 'pai', 'mae'].includes(c.k)) ? ' class="maiusculas" autocapitalize="characters" spellcheck="false"' : ''} />
+              ${(v.duvidas && v.duvidas.length) ? `<div class="leitor-duvidas">Confirme as palavras a amarelo: ${String(v.valor).split(' ').map((w, i) => v.duvidas.includes(i) ? `<mark>${escaparHtml(w)}</mark>` : escaparHtml(w)).join(' ')}</div>` : ''}
             </div>
           </div>`;
       }).join('');
@@ -32031,7 +32151,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 385;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 386;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
