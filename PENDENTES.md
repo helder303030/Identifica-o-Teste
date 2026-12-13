@@ -117,6 +117,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📷 Leitor do Cartão de Cidadão: botão «Ler Verso» / «Ler Frente» / «Ler de novo» conforme o lado detetado — v385.
 - 📷 Leitor do Cartão de Cidadão: «Anexar fotografia?» passa a «Guardar fotografias?» — v384.
 - 📷 Leitor do Cartão de Cidadão (modelo novo): linhas <<< já não ficam de fora do recorte; leitura falsa rejeitada; aviso sem as linhas <<< — v383.
 - 📷 Leitor do Cartão de Cidadão (modelo novo): n.º do documento completo quando o início das linhas <<< é mal lido; nome cortado completado — v382.

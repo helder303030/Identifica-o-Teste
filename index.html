@@ -6372,7 +6372,7 @@
         Também funciona com passaportes. <b>Aproxime o telemóvel</b> até o cartão ocupar quase toda a fotografia, com boa luz, focado e sem reflexos.
       </p>
       <div class="grid-2 leitor-botoes">
-        <button type="button" class="btn btn-primary" id="leitorBtnLer" onclick="abrirCamaraDoc()">📷 Ler Cartão</button>
+        <button type="button" class="btn btn-primary" id="leitorBtnLer" onclick="abrirCamaraDoc()">📷 Ler Verso</button>
         <button type="button" class="btn btn-accent" onclick="document.getElementById('leitorGaleriaInput').click()">🖼️ Escolher Foto</button>
       </div>
       <input type="file" id="leitorCamInput" accept="image/*" capture="environment" style="display:none" onchange="aoEscolherFotoDoc(event)" />
@@ -9578,7 +9578,7 @@
         { p: 'Obrigatórios', r: 'Título da Ocorrência e Qualidade (marcados com *). Sem eles não grava. O botão <b>⬇ Falta preencher</b> leva aos campos em falta.' },
         { p: 'Tipo de interveniente', r: 'No topo da Identificação: <b>Pessoa · Empresa · Veículo · Animal</b>. Cada tipo mostra só os quadros que interessam.' },
         { p: 'Veículo ou Viatura do interveniente?', r: '<b>Veículo</b> (tipo de interveniente): o próprio veículo é o objeto da ocorrência (furtado, abandonado, danificado). <b>🚗 Viatura do interveniente</b>: a viatura de que a pessoa é dona ou que conduzia.' },
-        { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b> e depois <b>📷 Ler Cartão</b>: leia o verso e a frente (ou a página do passaporte com as linhas de código). <b>Verso</b> e <b>Frente</b> ficam a vermelho enquanto faltam e passam a verde quando estão lidos. Os campos preenchem-se sozinhos. Confirme sempre.' },
+        { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b> e depois <b>📷 Ler Verso</b> e <b>📷 Ler Frente</b> (o botão mostra sempre o lado que falta; se ler primeiro a frente, a app percebe e pede o verso): leia o verso e a frente (ou a página do passaporte com as linhas de código). <b>Verso</b> e <b>Frente</b> ficam a vermelho enquanto faltam e passam a verde quando estão lidos. Os campos preenchem-se sozinhos. Confirme sempre.' },
         { p: 'Guardar as fotografias do cartão', r: 'No leitor, em <b>Guardar fotografias?</b> escolha <b>Sim</b> para as fotografias do cartão ficarem em «📎 Fotografias do documento» ao carregar em «Preencher Formulário»; com <b>Não</b> (escolha por defeito) ficam só os dados. «Recomeçar» apaga as fotografias dessa leitura. Se ler o cartão outra vez, a fotografia anterior do leitor é trocada pela nova (as fotografias tiradas à mão ficam).' },
         { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim.' },
         { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
@@ -31495,7 +31495,7 @@
       document.getElementById('leitorAjuda').innerHTML = TEXTOS_LEITOR[modo].ajuda;
       document.getElementById('leitorProgresso').style.display = 'none';
       const btnLer = document.getElementById('leitorBtnLer');
-      if (btnLer) btnLer.textContent = modo === 'veiculo' ? '📷 Tirar Fotografia' : '📷 Ler Cartão';
+      if (btnLer) btnLer.textContent = modo === 'veiculo' ? '📷 Tirar Fotografia' : '📷 Ler Verso';
     }
 
     // "Guardar fotografias?" do leitor do cartão: com Sim, as fotografias lidas ficam nas Fotografias do documento
@@ -31775,6 +31775,10 @@
       const temFrente = L.lados.some(x => x.lado === 'frente');
       const veic = L.modo === 'veiculo';
       const chips = document.getElementById('leitorLados');
+      // Botão: o lado que ainda falta, conforme o lado que a app detetou em cada leitura (não a ordem dos cliques)
+      const btnLer = document.getElementById('leitorBtnLer');
+      const passaporte = L.lados.some(x => x.lado === 'passaporte');
+      if (btnLer && !veic) btnLer.textContent = !temVerso ? '📷 Ler Verso' : (!temFrente && !passaporte ? '📷 Ler Frente' : '📷 Ler de novo');
       // Verso e Frente: vermelho enquanto falta, verde quando está lido
       chips.innerHTML = !veic ? `
         <span class="leitor-chip ${temVerso ? 'ok' : 'falta'}">${temVerso ? '✓' : '✗'} Verso / MRZ</span>
@@ -32027,7 +32031,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 384;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 385;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
