@@ -62,6 +62,11 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - v384–v386: «Guardar fotografias?» (era «Anexar fotografia?»); botão «Ler Verso»/«Ler Frente»/«Ler de novo» pelo lado detetado; «Leitura rigorosa (mais lenta)?» (`leitorRigoroso`, `sip_leitor_rigoroso`, `votarNome`; com imagens extra da câmara só contam essas, sem elas contam as releituras da filiação).
 - **13-12-2026 — dono: «ficou bom, por enquanto fica assim».** Leitor do cartão fechado na v386. Só se volta a mexer se o dono trouxer novos erros (pedir sempre o «📋 Copiar diagnóstico» da frente e do verso). Cuidado pedido pelo dono: **não alterar o que funciona no cartão antigo**.
 
+## 4-C. Relatório Carro Patrulha (v391, 19-12-2026)
+- Problema do dono: ao começar um relatório novo e juntar ocorrências apareciam as dos turnos anteriores. Causa: o relatório anterior ficava «Em curso» (ex.: km finais escritos e «Só gerar o PDF» sem «Terminar») e o «Nova ocorrência» escreve sempre no em curso.
+- **Decisões do dono:** (1) com os km finais o relatório fica terminado; (2) «Novo relatório» é sempre novo — o em curso vai para a lista como «Por terminar» com o que tinha (exceção: relatório de um turno que já passou fica na lista e o em curso continua, como desde a v321); (3) um relatório de hoje não aceita ocorrências de outra data (folga de 1 h antes e 4 h depois do turno).
+- Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
+
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)
 - O dono vai **testar a app** e volta numa conversa nova com as próximas alterações.
 - Foi-lhe enviado o PDF **«SIP — O que falta fazer e esclarecer»** (4 páginas, não fica no projeto). A mesma lista está no `PENDENTES.md`, secção **«Por esclarecer pelo dono (PDF de 12-12-2026)»**. Quando ele trouxer respostas, acertar a app, o `TRANSITO_REGRAS.md` e riscar os pontos.

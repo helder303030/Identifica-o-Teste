@@ -58,10 +58,21 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.fill('#relRadioFixo', ''); await p.fill('#relRadioPort', '7700001');
   for (const [k, v] of [['oleo', 'B'], ['agua', 'B'], ['pneus', 'R'], ['ilum', 'B'], ['limpeza', 'R'], ['ferramentas', 'N'], ['extintor', 'S']]) { await p.click(`button[onclick="relMarcarCheck('${k}', '${v}')"]`); await p.waitForTimeout(60); }
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_dados.png'), fullPage: true });
+  // Campos a preencher: vermelho vazio, verde preenchido
+  const cor = async id => { await p.waitForTimeout(250); return p.evaluate(i => getComputedStyle(document.getElementById(i)).borderTopColor, id); };
+  ok(await cor('relKmIni') === 'rgb(22, 163, 74)' && await cor('relCondNome') === 'rgb(22, 163, 74)' && await cor('relTipoViat') === 'rgb(22, 163, 74)', 'campos preenchidos deviam ficar a verde');
+  await p.fill('#relKmIni', ''); ok(await cor('relKmIni') === 'rgb(220, 38, 38)', 'km iniciais vazios deviam ficar a vermelho'); await p.fill('#relKmIni', '120000');
   await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => rel && rel.data === '2026-10-29' && rel.tIni === '16:00' && rel.tFim === '00:00' && rel.condutor.nome === 'Rui Fictício' && rel.check.pneus === 'R' && rel.check.extintor === 'S'), 'relatório mal gravado: ' + await p.evaluate(() => JSON.stringify(rel).slice(0, 300)));
   ok(await p.evaluate(() => relGuard && relGuard.condutores.some(c => c.nome === 'Rui Fictício') && relGuard.viaturas.some(v => v.mat === 'ZZ - 99 – ZZ')), 'condutor / viatura não ficaram guardados');
 
+  // Fora do turno do relatório, a ocorrência rápida não entra (o relatório é de 29/10)
+  await p.evaluate(() => relMostrar('curso')); await p.waitForTimeout(200);
+  await p.clock.setSystemTime(new Date(2026, 11, 19, 10, 0));
+  await p.evaluate(() => relNovaOcorrencia()); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => /Relatório de outro turno/.test(document.getElementById('avisoCentral').innerText) && rel.ocorr.length === 0), 'um relatório de outro dia aceitou uma ocorrência de hoje');
+  await p.evaluate(() => fecharAvisoCentral());
+  await p.clock.setSystemTime(new Date(2026, 9, 29, 17, 0));
   // Nova ocorrência (botão rápido): hora arredondada; o botão passa a "Terminar ocorrência"
   await p.evaluate(() => relMostrar('curso')); await p.waitForTimeout(200);
   await p.click('#relCorpo .rel-grande.azul'); await p.waitForTimeout(400);
@@ -111,11 +122,11 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.locator('#relIt_nuipc').count() === 1 && await p.locator('#relIt_npp').count() === 1 && await p.locator('#relIt_proc').count() === 0, 'Registado devia pedir NUIPC e NPP');
   await p.type('#relIt_nuipc', '1234260'); await p.type('#relIt_npp', '45/');
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => rel.ocorr.length === 2 && /Registado - NUIPC 1234\/26\.0 - NPP 45\/20\d\d$/.test(relTextoOcorrencia(rel.ocorr[1])) && /por acidente de viação/.test(relTextoOcorrencia(rel.ocorr[1]))), 'segunda ocorrência: ' + await p.evaluate(() => relTextoOcorrencia(rel.ocorr[1])));
+  ok(await p.evaluate(() => rel.ocorr.length === 2 && /Registado - NUIPC 1234\/26\.0 - NPP 45\/20\d\d$/.test(relTextoOcorrencia(rel.ocorr[1])) && /n\.º 106|Deslocação/.test(relTextoOcorrencia(rel.ocorr[1])) && /Deslocação acidente de viação sem feridos\./.test(relTextoOcorrencia(rel.ocorr[1])) && !/por acidente/.test(relTextoOcorrencia(rel.ocorr[1]))), 'segunda ocorrência: ' + await p.evaluate(() => relTextoOcorrencia(rel.ocorr[1])));
   // Policiamento em curso + nova ocorrência: termina o policiamento à hora da ocorrência
   // A hora real pode coincidir com as ocorrências de teste (18:45–19:50): primeiro confirma que a app recusa horas sobrepostas
-  const hoje = h => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
-  await p.clock.setFixedTime(hoje(19));
+  const hoje = h => new Date(2026, 9, 29, h, 0, 0, 0);
+  await p.clock.setSystemTime(hoje(19));
   const nOc = await p.evaluate(() => rel.ocorr.length);
   await p.evaluate(() => relNovaOcorrencia()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => /Horas sobrepostas/.test(document.body.innerText)), 'às 19:00 (hora já ocupada) não avisou de horas sobrepostas');
@@ -134,11 +145,24 @@ const SAIDA = path.join(__dirname, 'saida');
 
   // Outra situação, abastecimento e lavagem
   await p.evaluate(() => relNovoItemManual('outras')); await p.waitForTimeout(200);
-  await p.fill('#relIt_hora', '21:00'); await p.fill('#relIt_texto', 'Apoio a outra patrulha na Rua Fictícia.'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('relTitulo').textContent === '📝 Diligências / Outras Situações') && await p.locator('#relIt_fim').count() === 1, '«Diligências / Outras Situações» sem o nome novo / sem hora de fim');
+  await p.fill('#relIt_hora', '21:00'); await p.fill('#relIt_fim', '21:20'); await p.fill('#relIt_texto', 'Apoio a outra patrulha na Rua Fictícia.'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => rel.outras[0] && rel.outras[0].fim === '21:20'), 'a hora de fim da diligência não ficou gravada');
+  // Notificação de Preservação de Imagens (botão como o da visibilidade)
+  await p.evaluate(() => relMostrar('curso')); await p.waitForTimeout(200);
+  ok(await p.locator('#relCorpo button', { hasText: 'Notificação de Preservação de Imagens' }).count() >= 1, 'falta o botão «Notificação de Preservação de Imagens»');
+  await p.evaluate(() => relNovaNpi()); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => relVista === 'item' && relEd._tipo === 'npi' && rel.npi.length === 1 && !rel.npi[0].fim), 'a notificação não começou');
+  await p.fill('#relIt_ini', '21:30'); await p.fill('#relIt_fim', '21:45'); await p.fill('#relIt_local', 'Rua Inventada'); await p.fill('#relIt_num', '5'); await p.fill('#relIt_den', 'Café Exemplo');
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_npi.png'), fullPage: true });
+  await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => relTextoNpi(rel.npi[0]) === 'Deslocação à Rua Inventada n.º 5, Café Exemplo, efetuar Notificação de Preservação de Imagens.' && rel.npi[0].fim === '21:45'), 'texto da notificação: ' + await p.evaluate(() => relTextoNpi(rel.npi[0] || {})));
   await p.evaluate(() => relNovoAbast('gasoleo')); await p.waitForTimeout(200);
   await p.fill('#relIt_litros', '40,5'); await p.fill('#relIt_km', '120015'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
   await p.evaluate(() => relLavagem()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => rel.outras.length === 1 && rel.abast.length === 2), 'outra situação / abastecimento / lavagem');
+  // Motivo apagado: não aparece «por» sozinho
+  ok(await p.evaluate(() => relTextoOcorrencia({ origem: 'CCCO', local: 'Rua X', motivo: 'furto em residência' }) === 'CCCO: Deslocação à Rua X furto em residência.'), 'ao apagar «por haver notícia de» continua a sair «por»');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_curso.png'), fullPage: true });
   // Início: "Completar relatório" e botão rápido da ocorrência
   await p.evaluate(() => { fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(400);
@@ -180,7 +204,13 @@ const SAIDA = path.join(__dirname, 'saida');
 
   // Fim do turno: km finais, meios materiais (com o valor da última vez) e PDF
   await p.evaluate(() => { abrirRelatorio(); relAbrirFecho(); }); await p.waitForTimeout(300);
+  ok(await cor('relKmFim') === 'rgb(220, 38, 38)' && await cor('relCondNome') === 'rgb(22, 163, 74)', 'no fim do turno: km finais a vermelho / condutor a verde');
   await p.fill('#relKmFim', '120029');
+  ok(await cor('relKmFim') === 'rgb(22, 163, 74)', 'km finais preenchidos deviam ficar a verde');
+  // Ver o PDF antes de gerar: o relatório continua em curso
+  await p.locator('#relCorpo button', { hasText: 'Ver o PDF antes de gerar' }).click(); await p.waitForTimeout(3500);
+  ok(await p.evaluate(() => modalAberto('modalRelPdf') && !!rel && relVista === 'fecho' && !window.__pdfs.length), 'ver o PDF antes de gerar');
+  await p.evaluate(() => relFecharPreVer()); await p.waitForTimeout(200);
   await p.evaluate(() => document.querySelector('#relCorpo details').open = true);
   await p.fill('#relMat_shotgun', 'Marca Teste n.º 000001'); await p.fill('#relMat_cartuchos', 'quantidade - 10 (dez).'); await p.fill('#relMat_drager', 'Modelo Teste n.º 0001');
   await p.click(`button[onclick="relEscolherApreensao('nao')"]`); await p.waitForTimeout(100);
@@ -271,6 +301,37 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.evaluate(() => relFecharPreVer()); await p.waitForTimeout(200);
   await p.click('#fxNovas button'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => modalAberto('modalRel')), '«Novo relatório carro patrulha» não abriu o relatório');
+  await p.evaluate(() => fecharRelatorio());
+
+  // Um relatório novo é sempre novo: o em curso vai para a lista como «Por terminar» com as suas ocorrências
+  await p.clock.setSystemTime(new Date(2026, 11, 19, 9, 0));
+  const novoRel = async (data, turno) => {
+    await p.evaluate(async () => { abrirRelatorio(true); await relNovo(); }); await p.waitForTimeout(300);
+    if (data) { await p.fill('#relData', data); await p.selectOption('#relTurno', turno); await p.waitForTimeout(150); }
+    await p.fill('#relCondNome', 'Rui Fictício'); await p.fill('#relMat', 'ZZ-99-ZZ'); await p.fill('#relKmIni', '130000');
+    await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(500);
+  };
+  await novoRel();
+  await p.evaluate(() => { relMostrar('curso'); relNovaOcorrencia(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { relEd = null; });
+  const idA = await p.evaluate(() => rel && rel.ocorr.length === 1 ? rel.id : null);
+  ok(idA, 'o relatório de hoje não recebeu a ocorrência');
+  await p.evaluate(() => fecharAvisoCentral());
+  await novoRel();
+  ok(await p.evaluate(id => rel && rel.id !== id && rel.ocorr.length === 0 && relArq.some(x => x.id === id && x.estado === 'aberto' && x.ocorr.length === 1), idA), 'o relatório novo não é novo / o anterior não ficou «Por terminar» com a ocorrência: ' + await p.evaluate(() => JSON.stringify({ id: rel && rel.id, n: rel && rel.ocorr.length })));
+  // Relatório de um turno que já passou: fica na lista e o em curso continua
+  const idB = await p.evaluate(() => rel.id);
+  await novoRel('2026-12-18', '16:00-00:00');
+  ok(await p.evaluate(id => rel && rel.id === id && relArq.some(x => x.data === '2026-12-18' && x.estado === 'aberto'), idB), 'relatório de ontem devia ficar «Por terminar» sem mexer no em curso');
+  // Km finais escritos nos dados: o relatório fica terminado
+  await p.evaluate(() => { relMostrar('curso'); relEditarDados(); }); await p.waitForTimeout(300);
+  await p.fill('#relKmFim', '130020'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(600);
+  ok(await p.evaluate(id => !rel && relArq.some(x => x.id === id && x.estado === 'terminado' && x.kmFim === '130020'), idB), 'com os km finais o relatório não ficou terminado');
+  // «Só gerar o PDF» com os km finais também termina
+  await novoRel();
+  await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(300);
+  await p.fill('#relKmFim', '130050'); await p.evaluate(() => relConcluir(true)); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => !rel && relArq.some(x => x.kmFim === '130050' && x.estado === 'terminado')), '«Só gerar o PDF» com km finais devia terminar o relatório');
   await p.evaluate(() => fecharRelatorio());
 
   if (erros.length) falhas.push('erros na página: ' + erros.join(' | '));
