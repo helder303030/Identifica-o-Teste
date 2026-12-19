@@ -117,6 +117,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: nenhum período (ocorrência, visibilidade, preservação de imagens, diligência) pode ter horas em comum; pode começar quando outro acaba — v392.
 - 📋 Relatório Carro Patrulha: relatório novo é sempre novo (o em curso passa a «Por terminar»), km finais = terminado, nada de ocorrências de outro dia, campos a vermelho/verde, «Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens», «Diligências / Outras Situações» com hora de fim — v391.
 - 🔁 Ficha RVD-2L: rascunhos em 📝 Por acabar (como a RVD-1L) e aviso «fora do prazo» ao abrir — v390.
 - 🔁 Ficha RVD-2L: aviso no topo do Histórico no aspeto Clássico; ao juntar a outra ocorrência passa para 📋 Fichas e volta ao desassociar; corrigida a perda das RVD-2L ao editar a vítima no Registo — v389.

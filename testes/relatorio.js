@@ -153,9 +153,17 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.locator('#relCorpo button', { hasText: 'Notificação de Preservação de Imagens' }).count() >= 1, 'falta o botão «Notificação de Preservação de Imagens»');
   await p.evaluate(() => relNovaNpi()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => relVista === 'item' && relEd._tipo === 'npi' && rel.npi.length === 1 && !rel.npi[0].fim), 'a notificação não começou');
-  await p.fill('#relIt_ini', '21:30'); await p.fill('#relIt_fim', '21:45'); await p.fill('#relIt_local', 'Rua Inventada'); await p.fill('#relIt_num', '5'); await p.fill('#relIt_den', 'Café Exemplo');
+  // Nenhum período pode ter horas em comum: 21:15 coincide com a diligência (21:00–21:20); 21:20 (quando ela acaba) já pode
+  await p.fill('#relIt_ini', '21:15'); await p.fill('#relIt_fim', '21:45'); await p.fill('#relIt_local', 'Rua Inventada'); await p.fill('#relIt_num', '5'); await p.fill('#relIt_den', 'Café Exemplo');
+  await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('avisoCentral').classList.contains('open') && /diligência/.test(document.getElementById('avisoCentral').innerText) && !rel.npi[0].fim), 'a preservação de imagens sobreposta à diligência foi gravada');
+  await p.evaluate(() => fecharAvisoCentral());
+  await p.fill('#relIt_ini', '21:20');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_npi.png'), fullPage: true });
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => rel.npi[0].ini === '21:20' && rel.npi[0].fim === '21:45'), 'a preservação de imagens a começar quando a diligência acaba devia gravar');
+  // Diligência dentro da preservação de imagens: não grava; e diligência sem hora de fim dentro de uma ocorrência também não
+  ok(await p.evaluate(() => !!relConflito(rel, 'outras', { id: 'z', hora: '21:30', fim: '21:40', texto: 'x' }) && !!relConflito(rel, 'outras', { id: 'z', hora: '19:00', fim: '', texto: 'x' }) && !relConflito(rel, 'outras', { id: 'z', hora: '21:45', fim: '22:00', texto: 'x' }) && !!relConflito(rel, 'ocorr', { id: 'z', ini: '21:40', fim: '21:50' })), 'sobreposições entre diligências, preservação e ocorrências');
   ok(await p.evaluate(() => relTextoNpi(rel.npi[0]) === 'Deslocação à Rua Inventada n.º 5, Café Exemplo, efetuar Notificação de Preservação de Imagens.' && rel.npi[0].fim === '21:45'), 'texto da notificação: ' + await p.evaluate(() => relTextoNpi(rel.npi[0] || {})));
   await p.evaluate(() => relNovoAbast('gasoleo')); await p.waitForTimeout(200);
   await p.fill('#relIt_litros', '40,5'); await p.fill('#relIt_km', '120015'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);

@@ -65,6 +65,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 ## 4-C. Relatório Carro Patrulha (v391, 19-12-2026)
 - Problema do dono: ao começar um relatório novo e juntar ocorrências apareciam as dos turnos anteriores. Causa: o relatório anterior ficava «Em curso» (ex.: km finais escritos e «Só gerar o PDF» sem «Terminar») e o «Nova ocorrência» escreve sempre no em curso.
 - **Decisões do dono:** (1) com os km finais o relatório fica terminado; (2) «Novo relatório» é sempre novo — o em curso vai para a lista como «Por terminar» com o que tinha (exceção: relatório de um turno que já passou fica na lista e o em curso continua, como desde a v321); (3) um relatório de hoje não aceita ocorrências de outra data (folga de 1 h antes e 4 h depois do turno).
+- **v392 (dono):** nada do que se junta ao relatório pode ter horas em comum (ocorrências, visibilidade, preservação de imagens, diligências), porque é sempre o mesmo utilizador; o início pode ser à hora do fim de outro.
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)
