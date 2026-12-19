@@ -84,20 +84,76 @@ function todos(tip, v) { const r = {}; IDS.A.concat(IDS.B, tip === 'OUTRA' ? [] 
     conferir(caso(tip, r, esp), `${tip} ao acaso #${i}`);
   }
 });
-// todas as combinações de pontos e colunas, uma a uma (fatores sem +1 para o S/I, +1 para pontos)
+// ---- Cada fator, sozinho, com cada uma das 4 respostas (os outros em N) ----
+// Garante que cada fator conta certo: S = 1 (2 nos +1), N = 0, N/A = 1 na soma, S/I = 1 na soma.
+let porFator = 0;
 ['C1', 'C2', 'C3', 'OUTRA'].forEach(tip => {
   const ids = IDS.A.concat(IDS.B, tip === 'OUTRA' ? [] : IDS[tip]);
-  for (let n = 0; n <= Math.min(10, ids.length); n++) {
-    const resto = ids.slice(n); // os primeiros n ficam S/I
-    for (let pt = 0; pt <= TAB[tip].max; pt++) {
-      const r = {}; ids.slice(0, n).forEach(id => { r[id] = 'SI'; });
-      let falta = pt; const um = resto.filter(id => !PLUS1.includes(id)), dois = resto.filter(id => PLUS1.includes(id));
-      dois.forEach(id => { if (falta >= 2) { r[id] = 'S'; falta -= 2; } else r[id] = 'N'; });
-      um.forEach(id => { if (falta >= 1) { r[id] = 'S'; falta -= 1; } else r[id] = 'N'; });
-      if (falta === 0) conferir(caso(tip, r, { A1: ['vd'] }), `${tip} ${pt} pontos com ${n} S/I`);
-    }
-  }
+  ids.forEach(id => RESP.forEach(v => {
+    const r = todos(tip, 'N'); r[id] = v; const c = ctx.calc(caso(tip, r, { A1: ['vd'] })); porFator++;
+    const pt = v === 'S' ? (PLUS1.includes(id) ? 2 : 1) : 0, n = v === 'NA' || v === 'SI' ? 1 : 0;
+    ok(c.pontos === pt && c.nasi === n, `${tip} ${id}=${v}: ${c.pontos} ponto(s), N/A+S/I ${c.nasi} (modelo ${pt} / ${n})`);
+    conferir(caso(tip, r, { A1: ['vd'] }), `${tip} ${id}=${v}`);
+  }));
 });
+
+// ---- TODOS os resultados possíveis das tabelas (cada par «pontos» × «N/A+S/I») ----
+// 1) lista de todos os pares que as respostas conseguem dar (contagem exata, fator a fator);
+// 2) para cada par, várias fichas diferentes que o dão (N/A ou S/I nos fatores +1 ou nos outros,
+//    pontos feitos com fatores +1 ou com fatores simples, só N/A, só S/I ou misturado);
+// 3) cada ficha é conferida (pontos, N/A+S/I e nível); com o A1 em S, também com homicídio (→ Extremo).
+const possiveisTab = {}, cobertosTab = {}; let porTabela = 0, comHomicidio = 0, acimaDe10 = 0;
+['C1', 'C2', 'C3', 'OUTRA'].forEach(tip => {
+  const ids = IDS.A.concat(IDS.B, tip === 'OUTRA' ? [] : IDS[tip]);
+  // contagem exata, fator a fator, guardando para cada par uma ficha que o dá (S, N ou S/I em cada fator)
+  let est = new Map([['0|0', []]]);
+  ids.forEach(id => { const w = PLUS1.includes(id) ? 2 : 1, n = new Map();
+    est.forEach((resp, k) => { const [pt, q] = k.split('|').map(Number);
+      [[k, 'N'], [(pt + w) + '|' + q, 'S'], [pt + '|' + (q + 1), 'SI']].forEach(([kk, v]) => { if (!n.has(kk)) n.set(kk, resp.concat(v)); }); }); est = n; });
+  possiveisTab[tip] = [...est.keys()].filter(k => +k.split('|')[1] <= 10).length;
+  const cob = new Set();
+  const mais = ids.filter(id => PLUS1.includes(id)), simples = ids.filter(id => !PLUS1.includes(id));
+  est.forEach((respDP, k) => {
+    const [pt, n] = k.split('|').map(Number);
+    let algum = false;
+    // a ficha guardada na contagem, com S/I, com N/A e misturada
+    ['SI', 'NA', 'mix'].forEach(tipoNasi => {
+      const r = {}; let x = 0;
+      ids.forEach((id, i) => { const v = respDP[i]; r[id] = v === 'SI' ? (tipoNasi === 'mix' ? (x++ % 2 ? 'NA' : 'SI') : tipoNasi) : v; });
+      const e = esperado(caso(tip, r, { A1: ['vd'] }));
+      ok(e.pt === pt && e.nasi === n, `${tip}: ficha da contagem errada para ${pt} / ${n}`);
+      algum = true; porTabela++; if (n > 10) acimaDe10++;
+      conferir(caso(tip, r, { A1: ['vd'] }), `${tip} ${pt} pontos, N/A+S/I=${n} (contagem, ${tipoNasi})`);
+      if (r.A1 === 'S') { comHomicidio++; conferir(caso(tip, r, { A1: ['htent'] }), `${tip} ${pt} pontos, N/A+S/I=${n}, homicídio tentado`);
+        conferir(caso(tip, r, { A1: ['vd', 'hcons'] }), `${tip} ${pt} pontos, N/A+S/I=${n}, homicídio consumado`); }
+    });
+    [mais.concat(simples), simples.concat(mais)].forEach(ordemNasi => {           // N/A e S/I primeiro nos +1, ou primeiro nos simples
+      const comNasi = ordemNasi.slice(0, n), resto = ids.filter(id => !comNasi.includes(id));
+      const k2 = resto.filter(id => PLUS1.includes(id)), k1 = resto.filter(id => !PLUS1.includes(id));
+      const opcoes = [];
+      { const a = Math.min(k2.length, Math.floor(pt / 2)), b = pt - 2 * a; if (b >= 0 && b <= k1.length) opcoes.push([a, b]); } // pontos com +1 primeiro
+      { let b = Math.min(k1.length, pt); if ((pt - b) % 2) b--; const a = (pt - b) / 2; if (b >= 0 && a <= k2.length) opcoes.push([a, b]); } // pontos com simples primeiro
+      opcoes.forEach(([a, b]) => ['SI', 'NA', 'mix'].forEach(tipoNasi => {
+        const r = {};
+        comNasi.forEach((id, x) => { r[id] = tipoNasi === 'mix' ? (x % 2 ? 'NA' : 'SI') : tipoNasi; });
+        k2.forEach((id, x) => { r[id] = x < a ? 'S' : 'N'; });
+        k1.forEach((id, x) => { r[id] = x < b ? 'S' : 'N'; });
+        const e = esperado(caso(tip, r, { A1: ['vd'] }));
+        if (e.pt !== pt || e.nasi !== n) return;
+        algum = true; porTabela++; if (n > 10) acimaDe10++;
+        conferir(caso(tip, r, { A1: ['vd'] }), `${tip} ${pt} pontos, N/A+S/I=${n} (${tipoNasi})`);
+        if (r.A1 === 'S') { comHomicidio++; conferir(caso(tip, r, { A1: ['vd', 'htent'] }), `${tip} ${pt} pontos, N/A+S/I=${n}, homicídio tentado`);
+          conferir(caso(tip, r, { A1: ['hcons'] }), `${tip} ${pt} pontos, N/A+S/I=${n}, homicídio consumado`); }
+      }));
+    });
+    ok(algum, `${tip}: não consegui montar uma ficha com ${pt} pontos e N/A+S/I=${n}`);
+    if (algum && n <= 10) cob.add(k);
+  });
+  cobertosTab[tip] = cob.size;
+  ok(cob.size === possiveisTab[tip], `${tip}: ${cob.size} de ${possiveisTab[tip]} resultados das tabelas conferidos`);
+});
+const totPoss = Object.values(possiveisTab).reduce((a, b) => a + b, 0), totCob = Object.values(cobertosTab).reduce((a, b) => a + b, 0);
+ok(totPoss === 902, `Resultados possíveis das tabelas: ${totPoss} (esperado 902)`);
 
 // ---- Casos concretos (+1) ----
 { // S num fator +1 vale 2
@@ -133,6 +189,9 @@ function todos(tip, v) { const r = {}; IDS.A.concat(IDS.B, tip === 'OUTRA' ? [] 
 // prazos de reavaliação do modelo
 ok(JSON.stringify(ctx.DIAS) === JSON.stringify({ Extremo: 3, Elevado: 7, 'Médio': 30, Baixo: 60 }), 'Prazos: Extremo 3, Elevado 7, Médio 30, Baixo 60 dias');
 
-console.log(`Casos conferidos: ${casos}`);
+console.log(`Cada fator com as 4 respostas: ${porFator} fichas`);
+console.log(`Resultados das tabelas (pontos × N/A+S/I, até 10): ${totCob} de ${totPoss} conferidos — C1 ${cobertosTab.C1}, C2 ${cobertosTab.C2}, C3 ${cobertosTab.C3}, A+B ${cobertosTab.OUTRA}`);
+console.log(`Fichas montadas para as tabelas: ${porTabela} (mais ${comHomicidio * 2} com homicídio no A1; ${acimaDe10} com N/A+S/I acima de 10)`);
+console.log(`Casos conferidos ao todo: ${casos}`);
 if (erros.length) { console.log(`RVD: ${erros.length} erro(s)`); erros.slice(0, 30).forEach(e => console.log(' - ' + e)); process.exit(1); }
 console.log('RVD: sem erros');
