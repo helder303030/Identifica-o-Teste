@@ -12,11 +12,12 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v387';
+const VERSAO_CACHE = 'sip-cache-v388';
 const FICHEIROS_APP = [
   './',
   './index.html',
   './transito.js',
+  './rvd2.js',
   './transito_qa.js',
   './transito_lei.js',
   './codigo_estrada.js',
@@ -48,6 +49,14 @@ const FICHEIROS_APP = [
   './modelos/rvd-8.png',
   './modelos/rvd-9.png',
   './modelos/rvd-10.png',
+  './modelos/rvd2-1.png',
+  './modelos/rvd2-2.png',
+  './modelos/rvd2-3.png',
+  './modelos/rvd2-4.png',
+  './modelos/rvd2-5.png',
+  './modelos/rvd2-6.png',
+  './modelos/rvd2-7.png',
+  './modelos/rvd2-8.png',
   './modelos/boletim.pdf',
   './modelos/danos.png',
   './modelos/brasao-lisboa.png',
@@ -245,7 +254,7 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(paginaRedePrimeiro(pedido));
     return;
   }
-  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?)\.js$/.test(url.pathname)) {
+  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?|rvd2)\.js$/.test(url.pathname)) {
     ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }

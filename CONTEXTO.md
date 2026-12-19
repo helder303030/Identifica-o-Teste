@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 19-12-2026 (app na **v387**).
+Última atualização: 19-12-2026 (app na **v388**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -17,6 +17,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 | `transito_lei.js` | Texto dos artigos da lei usados na consulta (Diário da República). |
 | `codigo_estrada.js` | Texto completo do Código da Estrada incluído na app (gerado do PDF; 199 artigos; Lei n.º 24/2025). |
 | `codigo_estrada_pdf.js` | Lê o PDF do Código (no telemóvel e no computador): texto, verificação, diferenças, artigos usados pela calculadora. |
+| `rvd2.js` | Ficha RVD-2L (reavaliação): ecrã, regras, prazos, avisos, PDF. Só lê a RVD-1L (no index.html), nunca a muda. |
 | `testes/` | Testes automáticos (ver `testes/README.md`). |
 
 ## 2. Regras mais importantes (resumo; o texto completo está no `CLAUDE.md`)
@@ -37,6 +38,12 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Voltar ao PDF anterior», «↩️ Repor o texto incluído na app» (o texto carregado fica como anterior) e «🗑️ Apagar tudo» (v362).
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
+
+## 4-D. Ficha RVD-2L (v388, 19-12-2026)
+- Modelo oficial RVD-2L enviado pelo dono (não fica no projeto; só as imagens das páginas em `modelos/rvd2-1..8.png`). Código à parte em `rvd2.js` (pedido do dono: «separar as RVD para não baralhar»).
+- **Decisões do dono:** quem faz a 2L costuma ser outra equipa; pode receber a RVD-1L ou a ocorrência toda pelo «📤 Enviar a outro utilizador»; o prazo conta **sempre da data escrita na ficha**, não do dia em que se recebe. Na 1.ª reavaliação pergunta-se tudo; **a partir da 2.ª o S fica bloqueado** nos 13 fatores marcados (A1, A2, A5, A6, B1, B2, B4, B5, B6, C1.5, C2.3, C2.4, C3.4). Prazos: após a 1.ª 3/7/30/60; após a 2.ª (e seguintes) 6/14/60/120. Na Secção F as «a adotar» anteriores aparecem **só como sugestão** nas «adotadas». RVD-2L nas Fichas ao lado da RVD-1L. A RVD-1L do email é do sistema oficial → começa-se «em branco».
+- Gravada no registo da vítima (`r.rvd2`, lista) ou à parte em 📋 Fichas (tipo `rvd2`). Teste: `node testes/rvd2.js`.
+- Para depois (só se o dono quiser): passar a RVD-1L para `rvd1.js`; aviso do prazo no aspeto Clássico; rascunhos da 2L.
 
 ## 4-C. Ficha RVD-1L (v387, 19-12-2026)
 - O dono enviou o modelo RVD-1L completo (revisto, abr. 2025; não fica no projeto). Conferido tudo com a app: textos dos 31 fatores, opções, notas, dados, Secção D, as 3 tabelas de cotação, regras (homicídio no A1 → Extremo; N/A+S/I > 10 → Médio e reavaliar logo), prazos e as 28 medidas — iguais.
