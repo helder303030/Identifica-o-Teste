@@ -117,6 +117,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: «Diligências / Outras Situações» pode ficar sem hora — v395.
 - 📋 Relatório Carro Patrulha: turno pela Escala ao mudar a data, km iniciais sem vir da última vez, vermelho com sombreado, «Nova ocorrência» sempre (fora do turno abre com as horas em branco), sem «➕ Ocorrência (outras horas)», corrigida a ocorrência que ia para um relatório anterior aberto — v394.
 - 📋 Relatório Carro Patrulha: folga 2 h antes / 5 h depois, turno proposto pela Escala só se estiver perto (senão pelo relógio), pergunta ao gravar um turno que ainda não começou, aviso com «Corrigir a data e o turno» — v393.
 - 📋 Relatório Carro Patrulha: nenhum período (ocorrência, visibilidade, preservação de imagens, diligência) pode ter horas em comum; pode começar quando outro acaba — v392.

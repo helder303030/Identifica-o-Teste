@@ -149,6 +149,13 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.evaluate(() => document.getElementById('relTitulo').textContent === '📝 Diligências / Outras Situações') && await p.locator('#relIt_fim').count() === 1, '«Diligências / Outras Situações» sem o nome novo / sem hora de fim');
   await p.fill('#relIt_hora', '21:00'); await p.fill('#relIt_fim', '21:20'); await p.fill('#relIt_texto', 'Apoio a outra patrulha na Rua Fictícia.'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => rel.outras[0] && rel.outras[0].fim === '21:20'), 'a hora de fim da diligência não ficou gravada');
+  // Diligência sem hora: sai só com o texto
+  await p.evaluate(() => relNovoItemManual('outras')); await p.waitForTimeout(200);
+  await p.locator('#relCorpo button', { hasText: 'Sem hora' }).click(); await p.waitForTimeout(150);
+  ok(await p.locator('#relIt_hora').count() === 0, '«Sem hora» devia tirar a hora');
+  await p.fill('#relIt_texto', 'Entrega de expediente na esquadra.'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => rel.outras.length === 2 && rel.outras[1].hora === '' && !rel.outras[1].fim), 'a diligência sem hora não ficou gravada sem hora');
+  await p.evaluate(() => relMostrar('curso'));
   // Notificação de Preservação de Imagens (botão como o da visibilidade)
   await p.evaluate(() => relMostrar('curso')); await p.waitForTimeout(200);
   ok(await p.locator('#relCorpo button', { hasText: 'Notificação de Preservação de Imagens' }).count() >= 1, 'falta o botão «Notificação de Preservação de Imagens»');
@@ -169,7 +176,7 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.evaluate(() => relNovoAbast('gasoleo')); await p.waitForTimeout(200);
   await p.fill('#relIt_litros', '40,5'); await p.fill('#relIt_km', '120015'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
   await p.evaluate(() => relLavagem()); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => rel.outras.length === 1 && rel.abast.length === 2), 'outra situação / abastecimento / lavagem');
+  ok(await p.evaluate(() => rel.outras.length === 2 && rel.abast.length === 2), 'outra situação / abastecimento / lavagem');
   // Motivo apagado: não aparece «por» sozinho
   ok(await p.evaluate(() => relTextoOcorrencia({ origem: 'CCCO', local: 'Rua X', motivo: 'furto em residência' }) === 'CCCO: Deslocação à Rua X furto em residência.'), 'ao apagar «por haver notícia de» continua a sair «por»');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_curso.png'), fullPage: true });
