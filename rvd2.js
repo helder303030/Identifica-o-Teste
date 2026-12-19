@@ -544,7 +544,7 @@
         tipo === 'solta' ? 'Fica em 📋 Fichas → RVD-2L. Pode associar a uma vítima quando quiser.' : 'Pode ver, editar e gerar o PDF no Histórico (cartão da vítima) ou em 📋 Fichas → RVD-2L.',
         faltas.length ? `⚠️ Ainda faltam ${faltas.length} resposta(s). A ficha só está pronta com todas.` : ''
       ], { tipo: faltas.length ? 'erro' : undefined });
-      try { renderizarInicio(); } catch (_) {}
+      refrescarAvisos();
     };
     if (faltas.length) {
       mostrarAvisoCentral('⛔', 'A ficha RVD-2L ainda não está completa', [`Faltam ${faltas.length} resposta(s). Na RVD-2L todas as perguntas são obrigatórias.`, 'Por responder: ' + faltas.slice(0, 4).map(f => f.txt).join(' · ') + (faltas.length > 4 ? ' …' : '')],
@@ -637,18 +637,31 @@
     });
     const soltas = Array.isArray(fichasSoltas) ? fichasSoltas : [];
     const usadas = new Set(soltas.filter(x => x.tipo === 'rvd2' && x.dados && x.dados.base && x.dados.base.deSolta).map(x => x.dados.base.deSolta));
+    // fichas à parte da mesma vítima (ex.: RVD-1L e RVD-2L separadas juntas para 📋 Fichas): conta só a última avaliação
+    const grupos = {};
     soltas.filter(x => (x.tipo === 'rvd' || x.tipo === 'rvd2') && x.dados && x.dados.atualizado && !usadas.has(x.id)).forEach(x => {
-      const u = { tipo: x.tipo === 'rvd2' ? 'rvd2' : 'rvd1', a: x.dados }, p = prazoDe(u.a, u.tipo); if (!p) return;
+      const v = x.dados.vit || {}, nome = semAcentosRvd(v.nome || '');
+      const k = nome ? nome + '|' + (x.dados.nuipc || x.dados.npp || '') : 'id:' + x.id;
+      const e = { tipo: x.tipo === 'rvd2' ? 'rvd2' : 'rvd1', a: x.dados, x };
+      if (!grupos[k] || ordemAval(grupos[k], e) < 0) grupos[k] = e;
+    });
+    Object.values(grupos).forEach(u => {
+      const x = u.x, p = prazoDe(u.a, u.tipo); if (!p) return;
       const chave = 's' + x.id + '|' + x.dados.atualizado;
       if (!todos && fora.has(chave)) return;
-      L.push({ ref: { tipo: 'solta', soltaId: x.id }, nome: (x.dados.vit || {}).nome || '(ficha sem vítima)', u, p, chave, recebido: false });
+      L.push({ ref: { tipo: 'solta', soltaId: x.id }, nome: (x.dados.vit || {}).nome || '(ficha sem vítima)', u: { tipo: u.tipo, a: u.a }, p, chave, recebido: false });
     });
     return L.sort((x, y) => x.p.ate.localeCompare(y.p.ate));
   }
   let avisosAtuais = [];
+  // volta a desenhar o aviso onde estiver à vista: Início (aspeto Novo) ou topo do Histórico (aspeto Clássico)
+  function refrescarAvisos(soVisivel) {
+    try { const pi = document.getElementById('panelInicio'); if (!soVisivel || (pi && pi.classList.contains('active'))) renderizarInicio(); } catch (_) {}
+    try { const ph = document.getElementById('panelHistorico'); if (ph && ph.classList.contains('active')) renderizarHistorico(); } catch (_) {}
+  }
   function avisosInicio() {
     if (typeof cofreAtivo === 'function' && cofreAtivo() && !cofreAberto()) return '';
-    if (fichasSoltas === null) { carregarFichasSoltas().then(() => { try { if (abaAtual() === 'inicio') renderizarInicio(); } catch (_) {} }).catch(() => {}); }
+    if (fichasSoltas === null) { carregarFichasSoltas().then(() => refrescarAvisos(true)).catch(() => {}); }
     avisosAtuais = pendentes().filter(x => x.p.faltam <= AVISO_DIAS && x.p.faltam >= -AVISO_ATRASO);
     return avisosAtuais.slice(0, 3).map((x, i) => {
       const atras = x.p.faltam < 0;
@@ -666,7 +679,7 @@
     ], { tipo: x.p.faltam < 0 ? 'erro' : 'info', botoes: [
       { txt: '🔁 Fazer agora', cls: 'btn-primary', fn: fazer },
       { txt: '📤 Enviar a outro utilizador', cls: 'btn-neutral', fn: () => enviar(x.ref) },
-      { txt: 'Não sou eu a reavaliar', cls: 'btn-neutral', fn: () => { marcarNaoEu(x.chave); try { renderizarInicio(); } catch (_) {} mostrarToast('Aviso retirado. Pode fazer a RVD-2L na mesma em 📋 Fichas ou no Histórico.'); } },
+      { txt: 'Não sou eu a reavaliar', cls: 'btn-neutral', fn: () => { marcarNaoEu(x.chave); refrescarAvisos(); mostrarToast('Aviso retirado. Pode fazer a RVD-2L na mesma em 📋 Fichas ou no Histórico.'); } },
       { txt: 'Fechar', cls: 'btn-neutral', fn: () => {} }
     ] });
   }

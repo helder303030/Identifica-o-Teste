@@ -194,6 +194,39 @@ const { chromium, devices } = require('playwright'); const fs = require('fs');
     ok(cartoes[0] === 'Ficha RVD-1L' && cartoes[1] === 'Ficha RVD-2L', 'cartões: ' + cartoes.slice(0, 3).join(', '));
     await abrirFichaTipo('rvd2'); await dorme(500);
     ok(/Nova ficha RVD-2L/.test(document.getElementById('fichasTipo').innerText), 'página das Fichas RVD-2L');
+    // ---------- aspeto Clássico: aviso no topo do Histórico ----------
+    { const a3b = r().rvd2[1], dOrig = a3b.dias; a3b.dias = '3'; persistirRegistos();
+      const novo = document.documentElement.classList.contains('aspeto-novo');
+      document.documentElement.classList.remove('aspeto-novo'); abrirAba('historico'); await dorme(300); renderizarHistorico(); await dorme(100);
+      const tx = document.getElementById('rvd2AvisosHist').innerText;
+      ok(/Reavaliação RVD-2L · ANA EXEMPLO DOIS/.test(tx) && /faltam 3 dias/.test(tx), 'Clássico: aviso no Histórico → ' + tx.replace(/\s+/g, ' '));
+      document.documentElement.classList.add('aspeto-novo'); renderizarHistorico(); await dorme(100);
+      ok(!document.getElementById('rvd2AvisosHist').innerText.trim(), 'Novo: o aviso fica no Início, não no Histórico');
+      if (!novo) document.documentElement.classList.remove('aspeto-novo');
+      a3b.dias = dOrig; persistirRegistos(); }
+    // ---------- juntar a uma ocorrência de outro tipo: as RVD-2L vão para 📋 Fichas; ao desassociar voltam ----------
+    { const rr = r();
+      ok(fichasDeRegisto(rr).join() === 'RVD-1L,RVD-2L', 'fichas do registo: ' + fichasDeRegisto(rr).join());
+      rr.dadosAntesAssoc = { tituloOcorrencia: rr.tituloOcorrencia, fichas: [] };
+      const feitas = await separarFichasDoRegisto(rr); tirarFichasDoRegisto(rr); rr.dadosAntesAssoc.fichas = feitas.ids; rr.tituloOcorrencia = 'Furto'; persistirRegistos();
+      ok(feitas.join() === 'RVD-1L,RVD-2L (2)' && !rr.rvd2 && !rr.rvdR, 'ao juntar: RVD-1L e as 2 RVD-2L saem do registo (' + feitas.join() + ')');
+      await carregarFichasSoltas();
+      ok(fichasSoltas.filter(x => x.tipo === 'rvd2' && x.dados.vit.nome === 'ANA EXEMPLO DOIS').length === 2, 'as 2 RVD-2L ficam em 📋 Fichas, à parte');
+      ok((await itensFichaTipo('rvd2')).length === 3, 'a lista das Fichas RVD-2L continua com 3');
+      const pa = R.pendentes(true).filter(x => x.nome === 'ANA EXEMPLO DOIS');
+      ok(pa.length === 1 && pa[0].u.tipo === 'rvd2' && pa[0].u.a.reavN === 2, 'prazo das fichas à parte: conta só a última (RVD-2L nº 2) → ' + pa.map(x => x.u.tipo + ' ' + x.u.a.reavN).join());
+      const rep = await reporDadosAntesAssoc(rr); persistirRegistos();
+      ok(rep.fichas.join() === 'RVD-1L,RVD-2L' && rr.rvdR && Array.isArray(rr.rvd2) && rr.rvd2.length === 2 && rr.tituloOcorrencia === 'Violência Doméstica', 'ao desassociar: voltam a RVD-1L e as 2 RVD-2L (' + rep.fichas.join() + ')');
+      ok(rr.rvd2.map(x => x.reavN).join() === '1,2', 'pela ordem certa');
+      await carregarFichasSoltas();
+      ok(!fichasSoltas.some(x => x.tipo === 'rvd2' && x.dados.vit.nome === 'ANA EXEMPLO DOIS'), 'e saem de 📋 Fichas'); }
+    // ---------- editar e gravar a vítima no Registo: as RVD-2L não se perdem ----------
+    { await editarRegisto(ana); await dorme(600);
+      ok(fichasDoFormAtual().rvd2 && fichasDoFormAtual().rvd2.length === 2, 'formulário vê as RVD-2L da pessoa');
+      finalizarGravacao(recolherDados(), 0, 0, 0); await dorme(400); try { fecharAvisoCentral(); } catch (_) {}
+      const rr = registos.find(x => x.nome === 'ANA EXEMPLO DOIS');
+      ok(rr && Array.isArray(rr.rvd2) && rr.rvd2.length === 2 && rr.rvdR, 'depois de editar e gravar a vítima, as RVD-2L continuam lá');
+      document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); }
     // ---------- PDF ----------
     const POS = R.POS, tem = (pg, k) => !!(POS[pg] && POS[pg][k]);
     const todas = Object.keys(POS).flatMap(pg => Object.keys(POS[pg]));
@@ -208,13 +241,14 @@ const { chromium, devices } = require('playwright'); const fs = require('fs');
     RVD_NIVEIS.forEach(n => ok(tem(7, 'N.cot.' + n) && tem(7, 'N.aval.' + n), 'PDF sem nível ' + n));
     RVD_RELACOES.forEach(([k]) => ok(tem(1, 'v1.rel.' + k), 'PDF sem relação ' + k));
     for (let pg = 2; pg <= 8; pg++) ['hdr.C1', 'hdr.C2', 'hdr.C3', 'hdr.OUTRA', 'hdr.vitima', 'hdr.doc', 'hdr.nuipc'].forEach(k => ok(tem(pg, k), `PDF sem ${k} na pág. ${pg}`));
-    const pags = await paginasDeGravacao(await R.gerarPdf(a3, { tipo: 'registo', id: ana, uid: a3.uid }, criarGravadorPdf()));
+    const anaId = registos.find(x => x.nome === 'ANA EXEMPLO DOIS').id;
+    const pags = await paginasDeGravacao(await R.gerarPdf(a3, { tipo: 'registo', id: anaId, uid: a3.uid }, criarGravadorPdf()));
     ok(pags.length === 8, 'PDF com 8 páginas (' + pags.length + ')');
-    const blob = await R.gerarPdf(a3, { tipo: 'registo', id: ana, uid: a3.uid });
+    const blob = await R.gerarPdf(a3, { tipo: 'registo', id: anaId, uid: a3.uid });
     ok(blob && blob.size > 50000, 'PDF verdadeiro gerado');
     // texto grande vai para o anexo
     const grande = JSON.parse(JSON.stringify(a3)); grande.fOutras = 'Medida inventada muito comprida. '.repeat(80);
-    const pagsG = await paginasDeGravacao(await R.gerarPdf(grande, { tipo: 'registo', id: ana, uid: a3.uid }, criarGravadorPdf()));
+    const pagsG = await paginasDeGravacao(await R.gerarPdf(grande, { tipo: 'registo', id: anaId, uid: a3.uid }, criarGravadorPdf()));
     ok(pagsG.length === 9, 'texto comprido continua no anexo (' + pagsG.length + ' páginas)');
     return { F, pags };
   });
