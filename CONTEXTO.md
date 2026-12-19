@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 13-12-2026 (app na **v386**).
+Última atualização: 19-12-2026 (app na **v390**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -17,6 +17,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 | `transito_lei.js` | Texto dos artigos da lei usados na consulta (Diário da República). |
 | `codigo_estrada.js` | Texto completo do Código da Estrada incluído na app (gerado do PDF; 199 artigos; Lei n.º 24/2025). |
 | `codigo_estrada_pdf.js` | Lê o PDF do Código (no telemóvel e no computador): texto, verificação, diferenças, artigos usados pela calculadora. |
+| `rvd2.js` | Ficha RVD-2L (reavaliação): ecrã, regras, prazos, avisos, PDF. Só lê a RVD-1L (no index.html), nunca a muda. |
 | `testes/` | Testes automáticos (ver `testes/README.md`). |
 
 ## 2. Regras mais importantes (resumo; o texto completo está no `CLAUDE.md`)
@@ -38,6 +39,18 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
 
+## 4-D. Ficha RVD-2L (v388, 19-12-2026)
+- Modelo oficial RVD-2L enviado pelo dono (não fica no projeto; só as imagens das páginas em `modelos/rvd2-1..8.png`). Código à parte em `rvd2.js` (pedido do dono: «separar as RVD para não baralhar»).
+- **Decisões do dono:** quem faz a 2L costuma ser outra equipa; pode receber a RVD-1L ou a ocorrência toda pelo «📤 Enviar a outro utilizador»; o prazo conta **sempre da data escrita na ficha**, não do dia em que se recebe. Na 1.ª reavaliação pergunta-se tudo; **a partir da 2.ª o S fica bloqueado** nos 13 fatores marcados (A1, A2, A5, A6, B1, B2, B4, B5, B6, C1.5, C2.3, C2.4, C3.4). Prazos: após a 1.ª 3/7/30/60; após a 2.ª (e seguintes) 6/14/60/120. Na Secção F as «a adotar» anteriores aparecem **só como sugestão** nas «adotadas». RVD-2L nas Fichas ao lado da RVD-1L. A RVD-1L do email é do sistema oficial → começa-se «em branco».
+- Gravada no registo da vítima (`r.rvd2`, lista) ou à parte em 📋 Fichas (tipo `rvd2`). Teste: `node testes/rvd2.js`.
+- v389 (dono): aviso também no Clássico, no topo do Histórico; ao juntar a ocorrência de outro tipo as RVD-2L vão para 📋 Fichas como a RVD-1L e voltam ao desassociar.
+- v390 (dono): rascunhos em 📝 Por acabar como a RVD-1L; aviso «fora do prazo» ao abrir (dias de atraso contados da data da ficha; explicar o motivo na Secção D). Feita antes do prazo: sem aviso.
+- Para depois: passar a RVD-1L para `rvd1.js` só quando for preciso mexer outra vez na 1L (decisão do dono, 19-12-2026: fica como está por agora).
+
+## 4-C. Ficha RVD-1L (v387, 19-12-2026)
+- O dono enviou o modelo RVD-1L completo (revisto, abr. 2025; não fica no projeto). Conferido tudo com a app: textos dos 31 fatores, opções, notas, dados, Secção D, as 3 tabelas de cotação, regras (homicídio no A1 → Extremo; N/A+S/I > 10 → Médio e reavaliar logo), prazos e as 28 medidas — iguais.
+- **Corrigido (dono: «isso não pode falhar nada»):** nos fatores com +1 só o S vale 2; N/A e S/I contam 1 cada (antes 2). Prova no modelo: o «+1» está por baixo das 4 caixas, incluindo o N, e a Secção E pede «Nº (N/A)» e «Nº (S/I)». Teste `node testes/rvd.js` (correr sempre que se mexer na RVD).
+
 ## 4-B. Leitor do Cartão de Cidadão (v379, 13-12-2026)
 - Pedido do dono: melhorar a leitura (filiação mal preenchida, acentos, modelo novo do cartão), botão «📷 Ler Cartão», Verso/Frente a vermelho (falta) e verde (lido), pergunta «Guardar fotografias? Sim/Não» (Não por defeito).
 - Com «Sim», as fotografias da leitura vão para «📎 Fotografias do documento» ao «Preencher Formulário»; ao ler outra vez, as anteriores do leitor são trocadas (as tiradas à mão ficam); «Recomeçar» apaga as dessa leitura.
@@ -48,6 +61,16 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - v383: verso novo lido de novo com nome e n.º errados: o recorte automático cortava as linhas `<<<` (agora mais margem em baixo só quando não foram lidas) e `mrzAceitavel` aceitava um n.º «certo» por acaso (agora exige as duas datas, ou n.º do CC + outro controlo, ou n.º + composto + data).
 - v384–v386: «Guardar fotografias?» (era «Anexar fotografia?»); botão «Ler Verso»/«Ler Frente»/«Ler de novo» pelo lado detetado; «Leitura rigorosa (mais lenta)?» (`leitorRigoroso`, `sip_leitor_rigoroso`, `votarNome`; com imagens extra da câmara só contam essas, sem elas contam as releituras da filiação).
 - **13-12-2026 — dono: «ficou bom, por enquanto fica assim».** Leitor do cartão fechado na v386. Só se volta a mexer se o dono trouxer novos erros (pedir sempre o «📋 Copiar diagnóstico» da frente e do verso). Cuidado pedido pelo dono: **não alterar o que funciona no cartão antigo**.
+
+## 4-C. Relatório Carro Patrulha (v391, 19-12-2026)
+- Problema do dono: ao começar um relatório novo e juntar ocorrências apareciam as dos turnos anteriores. Causa: o relatório anterior ficava «Em curso» (ex.: km finais escritos e «Só gerar o PDF» sem «Terminar») e o «Nova ocorrência» escreve sempre no em curso.
+- **Decisões do dono:** (1) com os km finais o relatório fica terminado; (2) «Novo relatório» é sempre novo — o em curso vai para a lista como «Por terminar» com o que tinha (exceção: relatório de um turno que já passou fica na lista e o em curso continua, como desde a v321); (3) um relatório de hoje não aceita ocorrências de outra data (folga de **2 h antes e 5 h depois** do turno, v393).
+- **v392 (dono):** nada do que se junta ao relatório pode ter horas em comum (ocorrências, visibilidade, preservação de imagens, diligências), porque é sempre o mesmo utilizador; o início pode ser à hora do fim de outro.
+- **v393:** turno proposto pela Escala só se já decorre ou começa dentro de 2 h (senão pelo relógio; o dono pode trabalhar em dia de folga ou noutro horário — «Outro horário»); ao gravar um turno que ainda não começou a app pergunta; aviso com «✏️ Corrigir a data e o turno».
+- **v394 (dono):** data → turno da Escala desse dia; km iniciais nunca vêm da última vez (ficam a vermelho); vermelho com sombreado; «Nova ocorrência» funciona sempre (fora do turno abre com as horas em branco); saiu «➕ Ocorrência (outras horas)». Corrigido também: depois de ver um relatório anterior, a ocorrência gravada no em curso ia para o anterior (outra causa das «ocorrências de turnos anteriores»).
+- **v395:** «Diligências / Outras Situações» pode ficar «Sem hora» (sai só o texto).
+- **v396:** «Terminar ocorrência» num relatório de outro dia já não põe a hora de agora (não gravava e o botão ficava vermelho): pede a hora de fim.
+- Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)
 - O dono vai **testar a app** e volta numa conversa nova com as próximas alterações.

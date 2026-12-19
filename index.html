@@ -2675,7 +2675,7 @@
     .rel-corpo .grid-2 { gap: 8px; }
     .rel-grande { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; border-radius: 16px; padding: 16px 14px; font: inherit; cursor: pointer; color: #fff; margin: 0 0 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.15); }
     .rel-grande .ic { font-size: 2rem; line-height: 1; } .rel-grande b { display: block; font-size: 1.08rem; } .rel-grande small { display: block; font-size: 0.8rem; opacity: 0.92; margin-top: 2px; }
-    .rel-grande.azul { background: #1d4ed8; } .rel-grande.verm { background: #dc2626; } .rel-grande.laranja { background: #ea580c; }
+    .rel-grande.azul { background: #1d4ed8; } .rel-grande.verm { background: #dc2626; } .rel-grande.laranja { background: #ea580c; } .rel-grande.roxo { background: #7c3aed; }
     .rel-grande:active, .rel-medio:active { transform: scale(0.99); }
     .rel-medio { width: 100%; border: 2px solid #1d4ed8; color: #1d4ed8; background: #fff; border-radius: 14px; padding: 12px; font: inherit; font-weight: 700; cursor: pointer; margin: 0 0 10px; }
     .rel-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
@@ -2701,7 +2701,11 @@
     .rel-tl { display: flex; flex-direction: column; gap: 6px; }
     .rel-tl-i { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #1d4ed8; border-radius: 12px; padding: 8px 10px; cursor: pointer; }
     .rel-tl-i.visib { border-left-color: #ea580c; } .rel-tl-i.outras { border-left-color: #64748b; } .rel-tl-i.abast { border-left-color: #16a34a; } .rel-tl-i.ent { border-left-color: #0f766e; }
+    .rel-tl-i.npi { border-left-color: #7c3aed; }
     .rel-tl-i.aberto { background: #fff7ed; }
+    /* Campos a preencher: vermelho enquanto vazios, verde quando preenchidos */
+    #relCorpo input.rel-obg:placeholder-shown { border: 2px solid #dc2626 !important; background-color: #fee2e2 !important; }
+    #relCorpo input.rel-obg:not(:placeholder-shown) { border: 2px solid #16a34a !important; }
     .rel-tl-i .hr { font-weight: 800; font-size: 0.82rem; min-width: 44px; text-align: center; color: #334155; line-height: 1.25; }
     .rel-tl-i .tx { flex: 1; min-width: 0; } .rel-tl-i .tx b { display: block; font-size: 0.9rem; }
     .rel-tl-i .tx small { font-size: 0.78rem; color: #64748b; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -3406,6 +3410,7 @@
     <symbol id="ic-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
     <symbol id="ic-mais" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="ic-rvd" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="ic-rvd2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M15.5 9.5a4 4 0 1 0 .5 4"/><path d="M16 7v3h-3"/></symbol>
     <symbol id="ic-lte" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
     <symbol id="ic-estatuto" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></symbol>
     <symbol id="ic-rel" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8 12h8M8 16h6"/></symbol>
@@ -4612,6 +4617,7 @@
     <div id="avisoPesquisaHist" class="admin-sub" style="display:none; margin:0 0 10px; font-weight:600;"></div>
     <button type="button" id="btnApagarBreve" class="btn-apagar-breve" style="display:none;" onclick="alternarSoApagar()"></button>
     <button type="button" id="btnApagarJa" class="btn btn-danger btn-sm" style="display:none; margin:-4px 0 12px;" onclick="apagarJaAntigos()"></button>
+    <div id="rvd2AvisosHist"></div>
     <div id="listaHistorico"></div>
   </div>
 
@@ -9532,13 +9538,16 @@
       { p: 'Porque é que não consigo mudar o título, a data, a hora ou o local?', r: 'Numa ocorrência com vários intervenientes, o título, o NUIPC, o NPP, a data, a hora e o local são <b>da ocorrência</b> e iguais para todos (pessoas, empresas, veículos e animais). No Registo aparecem num retângulo 🔒 só para consultar. Para os corrigir, no Histórico (ou em 👁️ Ver ocorrência) toque no <b>✏️ junto ao título da ocorrência</b>: o que mudar passa para todos. Pode ter até 4 locais, cada um com uma breve descrição; o Local 1 é o que vai para os formulários oficiais (pode trocar a ordem). Se mudar o tipo de ocorrência e houver fichas de outro tipo (ex.: RVD-1L ao deixar de ser VD), a app avisa e essas fichas vão para 📋 Fichas.' },
       { p: 'Um interveniente ficou a meio numa ocorrência com outros. O que posso fazer?', r: 'Três caminhos: <b>Continuar</b> e gravar (fica junto aos outros), <b>Eliminar</b>, ou <b>✂️ Desassociar</b> (sai da ocorrência com os dados dela e, sozinho, já pode alterá-los).' },
       { p: 'Associei um registo a outra ocorrência por engano. Como desfaço?', r: 'No Histórico, menu do registo → <b>Desassociar</b>. Volta ao título, data, hora, local, NUIPC e NPP que tinha antes (ou fica sem NUIPC, se não tinha) e às fichas que foram separadas, se ainda estiverem em 📋 Fichas.' },
-      { p: 'Associei uma vítima com fichas a uma ocorrência de outro tipo. E as fichas?', r: 'A app pergunta antes. Se confirmar, as fichas (RVD-1L, LTE, ACT) saem do interveniente e ficam guardadas à parte em <b>📋 Fichas</b>. VD com VD e acidente de trabalho com acidente de trabalho são do mesmo tipo e não perguntam.' },
+      { p: 'Associei uma vítima com fichas a uma ocorrência de outro tipo. E as fichas?', r: 'A app pergunta antes. Se confirmar, as fichas (RVD-1L, RVD-2L, LTE, ACT) saem do interveniente e ficam guardadas à parte em <b>📋 Fichas</b>. Se depois o desassociar dessa ocorrência, as fichas voltam para ele (se ainda estiverem em 📋 Fichas). VD com VD e acidente de trabalho com acidente de trabalho são do mesmo tipo e não perguntam.' },
       { p: 'Posso ter dois suspeitos na mesma ocorrência de violência doméstica?', r: 'Não. Cada processo de VD tem <b>um só suspeito</b>. Ao gravar ou associar um segundo suspeito, a app não deixa e propõe gravá-lo numa ocorrência nova (processo independente).' },
       { p: 'Estava a editar um registo já gravado e saí sem gravar. Onde ficaram as alterações?', r: 'No próprio cartão do Histórico, com a marca <b>✏️ Alterações por gravar</b>: <b>Continuar</b> volta ao formulário com as alterações, <b>Descartar</b> deixa o registo como estava. Não aparece em Para completar (aí só ficam registos novos), para não parecerem dois registos. Se abrir para editar e sair sem mudar nada, não fica marca nenhuma.' },
     { p: 'Gravei dois intervenientes e o terceiro ficou a meio. Continua ligado à mesma ocorrência?', r: 'Sim. Em Por acabar aparece com a etiqueta <b>🔗 3.º interveniente de … (2 já gravados)</b> e, no Histórico, a ocorrência mostra <b>📝 1 interveniente por acabar</b> com o botão Continuar. Ao gravar, junta-se aos outros.' },
       { p: 'Como junto mais um interveniente a uma ocorrência que já gravei?', r: 'No <b>Histórico</b>, no cartão da ocorrência, toque em <b>➕ Adicionar interveniente</b>. Durante o registo, use a grelha <b>Associar outro interveniente</b> (Pessoa · Empresa · Veículo · 🚑 Meio · Animal) antes de gravar.' },
       { p: 'Porque é que o botão 🚑 Meio está a piscar?', r: 'O título escolhido costuma ter meios de socorro no local (ex.: Acidente de Trabalho, Abertura de Porta com Socorro, Condução ao Hospital / Morgue, Incêndio, Suicídio, Tentativa de Suicídio, Homicídio). Deixa de piscar quando associar um meio (bombeiros, INEM, médico…). Se não houve meios, pode ignorar.' },
       { p: 'Porque é que não me aparece a ficha RVD-1L?', r: 'A RVD-1L aparece quando o <b>Título da Ocorrência</b> é de violência doméstica e o interveniente é <b>vítima</b>. Faz-se <b>uma ficha por cada vítima</b>. Confirme o título e a qualidade. Também pode fazer a ficha à parte em <b>📋 Fichas → Ficha RVD-1L</b>.' },
+      { p: 'Como faço a reavaliação (RVD-2L)?', r: 'Em <b>📋 Fichas → Ficha RVD-2L → ➕ Nova ficha RVD-2L</b> escolha a vítima (ou a ficha à parte) com a última avaliação: os dados passam sozinhos e ficam escritos o <b>nº da reavaliação</b> e a <b>data da última avaliação</b>. Também pode fazê-la no <b>Histórico</b>, no cartão da vítima (botão 🔁). Se a RVD-1L foi feita no sistema oficial, escolha <b>Nova, em branco</b>. Na 1.ª reavaliação pergunta-se tudo; a partir da 2.ª, nos fatores marcados do modelo, o que foi <b>S</b> mantém-se <b>S</b> (🔒). Prazos: depois da 1.ª reavaliação 3 / 7 / 30 / 60 dias; depois da 2.ª 6 / 14 / 60 / 120 dias. Na Secção F marca as medidas <b>adotadas</b> e as <b>a adotar</b>; as «a adotar» da avaliação anterior aparecem como sugestão (nada é marcado sozinho). O PDF sai no modelo oficial RVD-2L. Se sair a meio, a ficha fica em <b>📝 Por acabar</b> (como a RVD-1L) e continua onde parou; ao tocar em ✕ com alterações, a app pergunta se quer guardar em «Por acabar», sair sem guardar ou continuar.' },
+      { p: 'E se a reavaliação for feita fora do prazo?', r: 'A app deixa fazer na mesma. Ao abrir, avisa «Reavaliação fora do prazo» com os dias de atraso (contados da data escrita na ficha) e lembra que pode explicar o motivo na <b>Secção D</b>, em «Detalhes e outros fatores». Feita antes do prazo, não há aviso. O prazo seguinte conta sempre da data da nova ficha.' },
+      { p: 'Quando é que a app me lembra da reavaliação?', r: 'No <b>Início</b> (no aspeto Clássico, no topo do <b>Histórico</b>) aparece o aviso «🔁 Reavaliação RVD-2L» nos <b>últimos 7 dias do prazo</b> e até 30 dias depois de passar. O prazo conta-se sempre da <b>data escrita na ficha</b> (não do dia em que a recebeu de outro utilizador). No aviso pode <b>fazer agora</b>, <b>enviar a outro utilizador</b> (só esta vítima ou a ocorrência toda) ou tocar em <b>«Não sou eu a reavaliar»</b> para o aviso sair. O prazo também aparece no botão 🔁 do Histórico e na lista das Fichas RVD-2L.' },
       { p: 'Quando é que dou o Estatuto de Vítima?', r: 'Só a pessoas que foram <b>vítimas ou lesadas de um crime</b>. Escolha a qualidade correta no interveniente; o botão ⚖️ Estatuto de Vítima aparece e deixa de piscar quando estiver preenchido. O comprovativo para o expediente sai em PDF.' },
       { p: 'Os documentos saem com espaços em branco. Porquê?', r: 'Faltam os <b>Dados profissionais</b> (☰ Mais → Definições → 🪪 Dados profissionais): instituição, posto, nome, matrícula, local / subunidade, comando, divisão, contacto, cabeçalho e cartão de assinatura. Enquanto faltar algo, o quadro tem um <b>!</b> vermelho e pisca a azul.' },
       { p: 'Mudei de telemóvel. Como passo os meus registos?', r: 'No telemóvel antigo: ☰ Mais → Definições → Cópia de segurança → <b>Exportar Backup</b>. No novo, depois de entrar: <b>Importar Backup</b>. Se os registos estiverem protegidos, o backup também fica e abre com a sua palavra-passe. A conta fica associada a um só telemóvel (o primeiro onde entrou): peça ao administrador para a <b>libertar</b> antes de entrar no novo. No telemóvel novo o cabeçalho, as cores e as definições começam vazios: preencha-os outra vez (ou importe o backup).' },
@@ -9595,7 +9604,7 @@
       ] },
       { ic: '📋', titulo: 'Fichas e documentos', itens: [
         { p: 'Onde estão as fichas', r: 'Separador <b>📋 Fichas</b>. Cada ficha guarda o histórico de todas as que fez, venham do Registo ou feitas à parte. 👁️ ver · ✏️ editar · 📤 partilhar · 📄 PDF. Em cada ficha há "💡 Como fazer para sair já preenchida".' },
-        { p: 'Ficha RVD-1L (violência doméstica)', r: 'Uma ficha <b>por cada vítima</b>. O denunciado vem do suspeito da ocorrência. Precisa do superior hierárquico preenchido (Definições → Violência Doméstica). Sai sobre o modelo oficial.' },
+        { p: 'Ficha RVD-1L (violência doméstica)', r: 'Uma ficha <b>por cada vítima</b>. O denunciado vem do suspeito da ocorrência. Precisa do superior hierárquico preenchido (Definições → Violência Doméstica). Sai sobre o modelo oficial. A cotação segue o modelo: <b>S</b> vale 1 ponto (2 nos fatores com <b>+1</b>); <b>N/A</b> e <b>S/I</b> não dão pontos, mas conta-se o número dessas respostas (1 por fator) para escolher a coluna da tabela.' },
         { p: 'Ficha LTE (Lei Tutelar Educativa)', r: 'Para suspeitos <b>dos 12 aos 16 anos</b>. Não esquecer: dar conhecimento aos pais / encarregado de educação, termo de entrega do menor e ficha de sinalização à CPCJ da área de residência do suspeito (contacto em Contactos úteis → CPCJ).' },
         { p: 'Estatuto de Vítima', r: 'Só para vítimas ou lesados de crime. Gera o estatuto e o <b>comprovativo para o expediente</b>.' },
         { p: 'Comunicação ACT', r: 'Para <b>acidente ou acidente de trabalho</b>. Registe a vítima / lesado, a empresa e os meios de socorro que foram ao local. Sai sobre o modelo oficial.' },
@@ -9613,7 +9622,7 @@
         { p: 'Relógio e cronómetro', r: 'Hora local, hora <b>Zulu (UTC)</b> e <b>DTG</b> militar (ex.: 101430ZDEC26). Cronómetro com voltas e contagem decrescente (apita e vibra no fim). Os tempos continuam a contar mesmo com a ferramenta fechada.' },
         { p: 'Soletrador de rádio', r: 'Escreva uma matrícula, nome ou código e aparece letra a letra no alfabeto <b>🌐 Internacional</b> (Alfa, Bravo…) ou <b>🇵🇹 Português</b> (Aveiro, Braga…). Tem <b>🔊 Ler em voz alta</b>, <b>📋 Copiar</b> e o alfabeto completo. Os acentos e o Ç contam como a letra base. Lê com a <b>melhor voz do telemóvel</b> para a língua (português de Portugal ou inglês), mais grave e pausada e <b>uma palavra de cada vez</b>. Na lista <b>🎙️ Voz</b> pode escolher outra voz do telemóvel, <b>de qualquer das duas línguas</b> (por exemplo, uma voz portuguesa a ler o alfabeto internacional, ou uma voz inglesa a ler o português), ou a <b>voz masculina gravada na app</b> do alfabeto escolhido (funciona sem Internet; também é usada se o telemóvel não tiver nenhuma voz dessa língua). Um segundo toque em «Ler em voz alta» pára. As vozes dependem do telemóvel: nas definições de voz do sistema pode instalar outras, de preferência masculinas.' },
         { p: 'Patrulha e rota', r: 'Em <b>🎯 Área Tática → 🚓 Patrulha e rota</b>. Escolha <b>🚓 Auto</b> ou <b>🚶 Apeado</b> e toque em <b>▶️ Iniciar patrulha</b>: a app desenha no mapa, em tempo real, o percurso feito, com a <b>distância</b> e o <b>tempo de patrulha</b> (sem contar as pausas). <b>⏸️ Pausar</b> / <b>▶️ Retomar</b> param e retomam a gravação; <b>⏹️ Terminar patrulha</b> fecha e mostra o resumo; <b>↩️ Retomar</b> reabre uma patrulha terminada e continua o mesmo percurso (o tempo em que esteve fechada não conta); <b>🗑️ Apagar rota</b> apaga tudo. <b>📍 Marcar ponto aqui:</b> escolha o tipo (⭐ Interesse, 👮 Policiamento de Visibilidade, ☀️ Verão Seguro, 🚗 Viatura, 👤 Pessoa, ⚠️ Ocorrência ou 📍 Outro) e toque no botão: fica gravado o local com a data e a hora, a morada aparece sozinha (com Internet) e pode juntar uma nota. <b>Pausas:</b> as de <b>10 minutos ou mais</b> ficam registadas, quer carregue em Pausar quer fique parado no mesmo sítio, com o local e as horas (ex.: «Efetuou 3 pausas (total 52 min)»). <b>🎬 Simular percurso:</b> numa patrulha terminada ou anterior, o marcador parte do 🏁 e refaz o trajeto pela ordem das horas, com a hora a que passou em cada sítio; os pontos e as pausas aparecem quando lá chega, nas paragens o relógio salta para a frente; tem pausar, velocidade (10×, 60×, 300×) e uma barra para ir a qualquer momento. <b>🕒 A que horas passei aqui?</b> Toque numa rua do mapa e aparecem as horas a que passou lá. <b>📌 Locais fixos:</b> sítios que interessam em todas as patrulhas (escola, local com problemas…). Crie-os em «📌 Locais fixos» (onde está) ou tocando no mapa → «Guardar como local fixo». Aparecem sempre no mapa, a app avisa quando passa por eles e o resumo diz «passou por 4 de 6» com as horas. <b>📤 Partilhar resumo:</b> envia por mensagem (WhatsApp, SMS, e-mail…) um texto com horas, distância, pontos, pausas e locais fixos. <b>📚 Patrulhas anteriores:</b> todas as patrulhas ficam guardadas por data, com <b>pesquisa</b> (rua, nota, tipo de ponto) e filtros por datas, auto / apeado e tipo de ponto; em cada uma pode ver o mapa, <b>retomar</b>, <b>exportar GPX</b> (abre no Google Earth e em apps de mapas) ou <b>PDF</b>, ou apagar. As patrulhas vão no <b>backup</b>. <b>Começar com o turno:</b> em ☰ Mais → Definições → Patrulha e rota escolha «Automática com o turno» (usa a Escala): a patrulha começa à hora de entrada e acaba à hora de saída. Aí também pode desligar a patrulha, escolher auto ou apeado por defeito e mostrar ou esconder o mapa no Início. <b>🌑 Modo bolso:</b> com a patrulha a gravar (botão na patrulha ou no Início, e a app pergunta ao iniciar) o ecrã fica preto e os toques ficam bloqueados, sem parar o GPS; para sair, carregue 2 segundos no ecrã ou use o botão voltar. <b>Importante:</b> a app tem de estar aberta; o ecrã não se apaga sozinho. Noutra app (redes sociais, mensagens…) a SIP deixa de gravar; com o <b>ecrã dividido</b> (duas apps lado a lado) continua a gravar. <b>⚠️ Períodos sem gravação:</b> quando a SIP fica sem posição (outra app, ecrã bloqueado ou sem sinal), esse troço aparece <b>tracejado a cinzento</b> no mapa, não conta para a distância e fica listado no resumo e no PDF; ao voltar à SIP aparece um aviso. Com o ecrã bloqueado ou noutra app, o telemóvel deixa de dar a posição e o percurso fica com um salto em linha reta; se a app só abrir a meio do turno, a patrulha começa nessa altura. O percurso grava-se sem rede, mas o mapa precisa de Internet. Tudo fica guardado <b>só neste telemóvel</b> (e nos seus backups).' },
-        { p: 'Relatório de serviço (relatório do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço) ou no separador <b>Fichas → Relatório Carro Patrulha</b> (aí vê todos os relatórios gravados, com pesquisa, e pode abrir, editar ou apagar qualquer um; o do turno de agora tem «Em curso» a vermelho). <b>Relatório de outro turno com um em curso:</b> nas Fichas, «➕ Novo relatório carro patrulha» abre sempre um relatório em branco; mude a data e o turno. Fica na lista com «Por terminar» até carregar em «🏁 Fim do turno», e o relatório em curso continua como estava. Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (preenchidos igual ao último relatório) as <b>deficiências</b> da viatura e os <b>danos</b> (escolha R, A ou D e toque no desenho do carro ou da mota onde há dano; toque num X para o tirar; sai em branco se não houver). O botão <b>📋 Relatório</b> fica à esquerda de «Novo registo» no Início; com o relatório em curso fica dividido: em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência». Ao escrever o nome ou a matrícula aparecem sugestões para tocar. No NPP, «45» ou «45/» passa a «45/ano atual». O <b>Comando</b> escolhe-se numa caixa nos <b>Dados profissionais</b> (metropolitanos, regionais e distritais) e o relatório sai com o brasão desse comando, se o administrador tiver criado o modelo (Painel → 📋 Relatório); sem modelo sai sem o brasão do comando. No <b>Motivo</b> da ocorrência, a caixa ao lado tem os títulos de ocorrência (mais usados primeiro): escolha um e fica «por haver notícia de …», ou escreva à mão. O tipo de viatura vem «Ligeiro de passageiros». <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação e os km vêm como da última vez. <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de»; o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim. O texto que sai no relatório é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Não pode ter horas em comum com as ocorrências</b>: a app não deixa gravar, explica porquê e pergunta se quer alterar o horário do policiamento. Se tocar em Nova ocorrência durante um policiamento, a app termina-o à hora da ocorrência. <b>📝 Outra situação</b> (sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no relatório a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha); aí pode rever os meios materiais e as deficiências. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
+        { p: 'Relatório de serviço (relatório do turno)', r: 'No <b>Início</b> (📋 Iniciar relatório de serviço) ou no separador <b>Fichas → Relatório Carro Patrulha</b> (aí vê todos os relatórios gravados, com pesquisa, e pode abrir, editar ou apagar qualquer um; o do turno de agora tem «Em curso» a vermelho). <b>Relatório novo é sempre novo:</b> «➕ Novo relatório carro patrulha» abre sempre um relatório em branco e o que foi feito no outro fica no outro. Se ainda houver um relatório em curso (sem km finais), esse vai para a lista com «Por terminar», com tudo o que lá estava, e o novo passa a ser o em curso. <b>Relatório de um turno que já passou</b> (ex.: o de ontem): mude a data e o turno; fica na lista com «Por terminar» e o relatório em curso continua como estava. <b>Com os km finais, o relatório fica terminado</b> (venha de onde vier: Fim do turno, «Só gerar o PDF» ou ✏️ dados). <b>Nova ocorrência sempre:</b> dentro do turno do relatório (com 2 horas de folga antes e 5 depois, para os prolongamentos), «📻 Nova ocorrência» marca já a hora de agora; fora dele (ex.: um relatório de um dia que já passou), abre o formulário com as horas em branco para as escrever. O mesmo nos botões da visibilidade e da preservação de imagens. <b>Data do relatório:</b> ao mudar a data, o turno desse dia vem da Escala (pode alterar); se na Escala esse dia for de folga, escolha o turno. <b>Turno proposto:</b> vem da Escala se o turno já está a decorrer ou começa dentro de 2 horas; senão, é o turno de agora pelo relógio (também num dia de folga). Para outro horário (ex.: um reforço), escolha «Outro horário». Se escolher um turno que ainda não começou, a app pergunta se está certo. <b>Campos a preencher:</b> condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil e, no fim do turno, os km finais e o condutor ficam <b>a vermelho</b> (com sombreado) enquanto estão vazios e <b>a verde</b> quando preenchidos. Faz o <b>Boletim de Serviço e Manutenção 1.º Escalão</b> ao longo do turno e no fim gera o PDF igual ao modelo. <b>Começar:</b> data e turno (vêm da Escala; para um turno que já passou, mude a data), <b>🚓 Auto</b> ou <b>🚶 Apeado</b>, condutor, viatura (a matrícula põe os traços sozinha), km iniciais, rádios, a lista de verificação (B / R / M e S / N), os <b>meios materiais</b> (preenchidos igual ao último relatório) as <b>deficiências</b> da viatura e os <b>danos</b> (escolha R, A ou D e toque no desenho do carro ou da mota onde há dano; toque num X para o tirar; sai em branco se não houver). O botão <b>📋 Relatório</b> fica à esquerda de «Novo registo» no Início; com o relatório em curso fica dividido: em cima «Completar relatório», em baixo «Nova ocorrência» / «Terminar ocorrência». Ao escrever o nome ou a matrícula aparecem sugestões para tocar. No NPP, «45» ou «45/» passa a «45/ano atual». O <b>Comando</b> escolhe-se numa caixa nos <b>Dados profissionais</b> (metropolitanos, regionais e distritais) e o relatório sai com o brasão desse comando, se o administrador tiver criado o modelo (Painel → 📋 Relatório); sem modelo sai sem o brasão do comando. No <b>Motivo</b> da ocorrência, a caixa ao lado tem os títulos de ocorrência (mais usados primeiro): escolha um e fica «por haver notícia de …», ou escreva à mão. O tipo de viatura vem «Ligeiro de passageiros». <b>👁️ Ver como está o PDF</b> mostra-o dentro da app, com «‹ Voltar». Os seus dados (chefe de viatura) e o Comando, Divisão e Esquadra vêm dos <b>Dados profissionais</b>. Os condutores, as viaturas e os rádios ficam guardados: da próxima vez aparecem como sugestão e, ao escolher a matrícula, a lista de verificação vem como da última vez (os km iniciais não: escreva-os, porque outros utilizadores podem ter andado com a viatura). <b>Durante o turno:</b> o botão passa a <b>Completar relatório</b>. Ao receber uma comunicação, toque em <b>📻 Nova ocorrência</b> (também no Início): fica a hora, arredondada de 5 em 5 minutos (ex.: 18:33 → 18:35). O local tem rua, <b>n.º de porta</b>, <b>andar</b>, <b>R/C</b> ou <b>Cave</b> e <b>Frente / Trás / Esquerdo / Direito</b>, como no Registo (o <b>📍 GPS</b> preenche a rua, o número e a freguesia); o motivo já vem com «por haver notícia de» (se o apagar, sai só o que escrever, sem «por»); o resumo e o resultado (sem procedimento, ou registado com o <b>NUIPC</b> e o <b>NPP</b>, que se arrumam sozinhos) preenchem-se quando puder; o botão passa a <b>⏹️ Terminar ocorrência</b>, com a hora de fim (num relatório de um dia que já passou, a hora de fim fica em branco para a escrever). O texto que sai no relatório é feito com estes campos e pode ser alterado à mão. <b>👮 Policiamento de visibilidade:</b> hora de início, local e hora de fim. <b>Nenhum período pode ter horas em comum</b> (ocorrências, visibilidade, preservação de imagens e diligências; é sempre o mesmo utilizador): a app não deixa gravar, explica com o que coincide e pergunta se quer alterar esse horário. Pode começar à mesma hora em que outro acaba (ex.: 21H20 às 21H45 a seguir a 21H00 às 21H20). Se tocar em Nova ocorrência ou na Notificação de Preservação de Imagens durante um policiamento, a app termina-o a essa hora. <b>📹 Notificação de Preservação de Imagens:</b> como a visibilidade (começa à hora em que toca e o botão passa a «Terminar»): hora de início e de fim, local (com 📍 GPS) e denominação do sítio; sai em «Ocorrências ou observações durante o serviço» como «Deslocação à Rua …, (denominação), efetuar Notificação de Preservação de Imagens.» (pode alterar o texto à mão). <b>📝 Diligências / Outras Situações</b> (com hora de início e de fim, ou «Sem hora», que sai só com o texto; sai em «Ocorrências ou observações durante o serviço»), <b>⛽ Abastecimento</b> (gasolina, gasóleo ou óleo: litros e km) e <b>🧽 Lavagem</b>. <b>🚓 Recebi a viatura:</b> numa patrulha apeada, regista a hora e a viatura; no relatório a 1.ª linha fica «Patrulhamento Apeado» até essa hora e a 2.ª «Patrulhamento Auto» a partir dela. <b>Fim do turno:</b> km finais (o total de km sai sozinho na 1.ª linha) e o condutor; aí pode rever os meios materiais e as deficiências. <b>👁️ Ver o PDF antes de gerar</b> mostra como fica, sem terminar. O PDF chama-se com o grupo data-hora do turno (ex.: <b>100816DEZ26</b> = dia 10, turno 08–16, dezembro de 2026) e pode ser enviado por e-mail ou guardado na pasta partilhada. Com mais de 9 linhas, o serviço continua numa página igual. <b>📚 Relatórios anteriores:</b> ver, corrigir, voltar a gerar o PDF ou apagar. <b>⚙️ Condutores, viaturas e rádios:</b> alterar ou apagar os que já não usa. Fica tudo <b>só neste telemóvel</b> (os terminados e os dados guardados ficam encriptados com os registos) e vai nos backups.' }
       ] },
       { ic: '🚦', titulo: 'Trânsito (calculadora de procedimentos)', transito: true, itens: [
         { p: 'Onde fica e para que serve', r: '<b>☰ Mais → 🚦 Trânsito</b> (nos dois aspetos). Funciona como um fluxograma: cada resposta decide a pergunta seguinte (o que aconteceu, o veículo, a carta, quem é o dono, os valores medidos, se presta o depósito, as sanções antigas e onde estão os documentos a apreender). No fim aparece primeiro o quadro <b>📋 O que preencher</b>, só com o que se aplica àquela ocorrência: os <b>autos de notícia</b>, os <b>autos de apreensão</b> (carta, DIV, veículo), as <b>guias de substituição</b> com a validade certa, o <b>aviso de apresentação de documentos</b> e o valor do depósito. Depois vêm, para cada infração, o artigo violado, o artigo que pune, a coima, a gravidade, a sanção acessória e os pontos, os passos e o que <b>informar o infrator</b>. Funciona sem Internet.' },
@@ -13552,6 +13561,9 @@
     const FICHAS_TIPOS = {
       rvd: { nome: 'Ficha RVD-1L', curto: 'RVD-1L', lista: 'Fichas RVD-1L gravadas', ic: '🛡️', desc: 'Avaliação de risco · violência doméstica', c: '#0f766e', l: '#f0fdfa', b: '#5eead4', s: 'rgba(20,184,166,0.25)',
         novas: [{ txt: '➕ Nova ficha RVD-1L', fn: () => abrirRvd({ tipo: 'solta' }) }] },
+      // RVD-2L (reavaliação): o código está todo no ficheiro rvd2.js
+      rvd2: { nome: 'Ficha RVD-2L', curto: 'RVD-2L', lista: 'Fichas RVD-2L gravadas', ic: '🔁', desc: 'Reavaliação de risco · violência doméstica', c: '#0e7490', l: '#ecfeff', b: '#67e8f9', s: 'rgba(6,182,212,0.25)',
+        novas: [{ txt: '➕ Nova ficha RVD-2L', fn: () => rvd2Nova() }] },
       lte: { nome: 'Ficha LTE', curto: 'LTE', lista: 'Fichas LTE gravadas', ic: '⚖️', desc: 'Lei Tutelar Educativa · suspeitos dos 12 aos 16 anos', c: '#6d28d9', l: '#f5f3ff', b: '#c4b5fd', s: 'rgba(139,92,246,0.25)',
         novas: [{ txt: '➕ Nova ficha LTE', fn: () => abrirFichaForm('lte') }] },
       estatuto: { nome: 'Estatuto de Vítima', curto: 'Estatuto', lista: 'Estatutos e comprovativos gravados', ic: '🧾', desc: 'Estatuto de vítima e comprovativo para o expediente', c: '#b45309', l: '#fffbeb', b: '#fcd34d', s: 'rgba(245,158,11,0.28)',
@@ -13627,7 +13639,7 @@
         falta = [!dp.cabecalhoImg ? 'Cabeçalho da unidade de serviço (imagem)' : '', dp.cabecalhoImg && !cabDestinoLigado('folha') ? 'selecionar "Folha de suporte" em "Onde aparece o cabeçalho"' : ''].filter(Boolean);
       } else {
         falta = dpEmFalta(DP_ESSENCIAIS).concat(dpEmFalta(DP_UTEIS));
-        if (t === 'rvd') { const sp = (cfg && cfg.rvdSuperior) || {}; if (!String(sp.matricula || '').trim()) falta.push('Matrícula do superior hierárquico'); if (!String(sp.categoria || '').trim()) falta.push('Posto do superior hierárquico'); }
+        if (t === 'rvd' || t === 'rvd2') { const sp = (cfg && cfg.rvdSuperior) || {}; if (!String(sp.matricula || '').trim()) falta.push('Matrícula do superior hierárquico'); if (!String(sp.categoria || '').trim()) falta.push('Posto do superior hierárquico'); }
       }
       const estado = falta.length ? `<span class="fx-aj-estado falta">⚠️ Falta: ${escaparHtml(falta.join(', '))}</span>` : '<span class="fx-aj-estado ok">✅ Preenchido</span>';
       return `<ol>${A.passos.map((x, i) => `<li>${x}${i === 0 ? estado : ''}</li>`).join('')}</ol>`
@@ -13669,6 +13681,7 @@
       await carregarFichasSoltas();
       const it = fichasSoltas.find(x => x.id === id); if (!it) return;
       if (it.tipo === 'rvd') abrirRvd({ tipo: 'solta', soltaId: id, dados: it.dados });
+      else if (it.tipo === 'rvd2') { if (typeof rvd2AbrirSolta === 'function') rvd2AbrirSolta(id); }
       else if (it.tipo === 'act') abrirModalAct({ tipo: 'solta', soltaId: id, dados: it.dados });
       else if (FORMULARIOS[it.tipo]) verFicha(id, it.tipo);
     }
@@ -13714,6 +13727,7 @@
     async function relDaFicha() { abrirRelatorio(true); relVeioDasFichas = true; await relNovo(); if (relEd) relEd._daFicha = true; }
     async function itensFichaTipo(t) {
       if (t === 'rel') return relItensFichas();
+      if (t === 'rvd2') return typeof rvd2ItensFichas === 'function' ? rvd2ItensFichas() : [];
       const itens = [];
       const proc = x => [x.nuipc && 'NUIPC ' + x.nuipc, x.npp && 'NPP ' + x.npp].filter(Boolean).join(' · ');
       if (t === 'rvd' || t === 'act') {
@@ -17487,6 +17501,7 @@
       atualizarCartoesForm();
     }
     function preencherForms(r) {
+      rvd2SeparadasForm = false;
       actPendente = (r && r.act) || null;
       rvdPendente = (r && r.rvdR) ? JSON.parse(JSON.stringify(r.rvdR)) : null;
       IDS_FORM.forEach(f => {
@@ -17613,7 +17628,7 @@
         if (!feito && !aplicaForm(f, dadosFormRegisto(r)).aplica) return '';
         const risco = feito && r[f + 'Risco'] ? ` · risco ${r[f + 'Risco'].nivel}` : '';
         return `<button type="button" class="act-btn act-btn-form${feito ? '' : ' pendente'}" style="margin-top:6px; min-height:30px; ${estiloForm(f)}" title="Ficha ${F.curto}" onclick="event.stopPropagation(); ${feito ? 'verFicha' : 'abrirFormDoRegisto'}(${r.id}, '${f}')">${F.icone} ${feito ? `Ficha ${F.curto} ✓${risco}` : `Preencher ficha ${F.curto}`}</button>`;
-      }).join(' ') + botaoRvdHistorico(r) + ((temAct(r) || elegivelAct(r)) ? ` <button type="button" class="act-btn act-btn-form${temAct(r) ? '' : ' pendente'}" style="margin-top:6px; min-height:30px; --form-cor:#b45309; --form-claro:#fffbeb; --form-borda:#fcd34d; --form-vivo:#d97706;" title="Comunicação ACT" onclick="event.stopPropagation(); abrirAct({ tipo: 'registo', id: ${r.id} })">🏗️ ${temAct(r) ? 'Comunicação ACT ✓' : 'Preencher Comunicação ACT'}</button>` : '');
+      }).join(' ') + botaoRvdHistorico(r) + (typeof botaoRvd2Historico === 'function' ? botaoRvd2Historico(r) : '') + ((temAct(r) || elegivelAct(r)) ? ` <button type="button" class="act-btn act-btn-form${temAct(r) ? '' : ' pendente'}" style="margin-top:6px; min-height:30px; --form-cor:#b45309; --form-claro:#fffbeb; --form-borda:#fcd34d; --form-vivo:#d97706;" title="Comunicação ACT" onclick="event.stopPropagation(); abrirAct({ tipo: 'registo', id: ${r.id} })">🏗️ ${temAct(r) ? 'Comunicação ACT ✓' : 'Preencher Comunicação ACT'}</button>` : '');
     }
     function linhasTextoForms(r) {
       const linhas = [];
@@ -17957,6 +17972,7 @@
       if (!r) return [];
       const out = [];
       if (r.rvdR && r.rvdR.atualizado) out.push('RVD-1L');
+      if (Array.isArray(r.rvd2) && r.rvd2.some(a => a && a.atualizado)) out.push('RVD-2L');
       IDS_FORM.forEach(f => { if (Array.isArray(r[f]) && r[f].length) out.push(FORMULARIOS[f].curto); });
       if (temAct(r)) out.push('ACT');
       return out;
@@ -17967,21 +17983,23 @@
       const guardar = async (tipo, dados) => { const al = {}; await guardarFichaSolta(tipo, al, dados); ids.push({ id: al.soltaId, tipo }); };
       feitas.ids = ids;
       if (r.rvdR && r.rvdR.atualizado) { await guardar('rvd', r.rvdR); feitas.push('RVD-1L'); }
+      { const l = Array.isArray(r.rvd2) ? r.rvd2.filter(a => a && a.atualizado) : []; for (const a of l) await guardar('rvd2', a); if (l.length) feitas.push(l.length > 1 ? `RVD-2L (${l.length})` : 'RVD-2L'); }
       if (temAct(r)) { await guardar('act', r.act); feitas.push('ACT'); }
       for (const f of IDS_FORM) {
         if (!Array.isArray(r[f]) || !r[f].length) continue;
-        const copia = JSON.parse(JSON.stringify(r)); delete copia.rvdR; delete copia.act; delete copia.fotosDoc;
+        const copia = JSON.parse(JSON.stringify(r)); delete copia.rvdR; delete copia.rvd2; delete copia.act; delete copia.fotosDoc;
         IDS_FORM.forEach(g => { if (g !== f) { delete copia[g]; delete copia[g + 'Risco']; } });
         await guardar(f, copia); feitas.push(FORMULARIOS[f].curto);
       }
       return feitas;
     }
-    function tirarFichasDoRegisto(r) { delete r.rvdR; delete r.act; IDS_FORM.forEach(f => { delete r[f]; delete r[f + 'Risco']; }); }
+    function tirarFichasDoRegisto(r) { delete r.rvdR; delete r.rvd2; delete r.act; IDS_FORM.forEach(f => { delete r[f]; delete r[f + 'Risco']; }); }
     let trancaPerguntaAberta = false, trancaCarregarAte = 0;
     function fichasDoFormAtual() {
       let d = {}; recolhaSilenciosa = true;
       try { d = { ...recolherDados(), ...lerRespostasForms() }; } catch (_) {} finally { recolhaSilenciosa = false; }
       d.rvdR = rvdPendente; d.act = actPendente;
+      { const ant = idEmEdicao != null ? registos.find(x => x.id === idEmEdicao) : null; if (ant && Array.isArray(ant.rvd2) && !rvd2SeparadasForm) d.rvd2 = ant.rvd2; }
       return d;
     }
     function perguntarTrocaTituloForm(titulo, atual) {
@@ -17995,7 +18013,7 @@
       ], { tipo: 'aviso', botoes: [
         { txt: `🔄 Passar para «${titulo}» e separar as fichas`, cls: 'btn-warning', fn: async () => {
           const feitas = await separarFichasDoRegisto(d);
-          limparForms(); trancaPerguntaAberta = false;
+          limparForms(); trancaPerguntaAberta = false; if (feitas.some(x => x.startsWith('RVD-2L'))) rvd2SeparadasForm = true;
           try { guardarContexto(); guardarRascunhoAgora(); } catch (_) {}
           avaliarCoresObrigatorios();
           mostrarToast(`Fichas ${feitas.join(', ')} guardadas em 📋 Fichas, à parte.`, 5000);
@@ -20311,6 +20329,7 @@
         separadas.length ? `📋 A ocorrência é de outro tipo: ${separadas.join(', ')} ${separadas.length > 1 ? 'ficaram' : 'ficou'} em 📋 Fichas, à parte.` : '',
         (() => { const ref = registos.find(x => x.grupoOcorrenciaId === grupo && x.tituloOcorrencia); const n = suspeitosVDdoGrupo(grupo).length; return ref && eViolenciaDomestica(ref.tituloOcorrencia) && n > 1 ? `⚠️ Ficaram ${n} suspeitos nesta ocorrência de Violência Doméstica. Cada processo de VD tem um só suspeito: desassocie o que for de outro processo.` : ''; })(),
         ...resumoOcorrencia(grupo),
+        ...(() => { try { return typeof rvd2LinhasRecebido === 'function' ? rvd2LinhasRecebido(novos) : []; } catch (_) { return []; } })(),
         ...(recebidoPorFicheiro ? ['', '🗑️ Já está guardado na sua app. Apague agora o ficheiro recebido (WhatsApp, email ou Transferências).'] : [])
       ]);
       recebidoPorFicheiro = false;
@@ -20712,11 +20731,12 @@
       Object.keys(sec).forEach(s => {
         const p = { pontos: 0, na: 0, si: 0 };
         sec[s].forEach(f => {
-          const v = r[f.id], peso = f.mais1 ? 2 : 1;
+          // Modelo RVD-1L: só o S vale 2 nos fatores com (+1); N/A e S/I contam-se pelo número de respostas (1 cada)
+          const v = r[f.id];
           if (!v) { res.completo = false; return; }
-          if (v === 'S') p.pontos += peso;
-          else if (v === 'NA') p.na += peso;
-          else if (v === 'SI') p.si += peso;
+          if (v === 'S') p.pontos += f.mais1 ? 2 : 1;
+          else if (v === 'NA') p.na += 1;
+          else if (v === 'SI') p.si += 1;
         });
         res.partes[s] = p;
         res.pontos += p.pontos; res.nasi += p.na + p.si;
@@ -21080,7 +21100,7 @@
     }
     function htmlFatorRvd(fa) {
       const a = rvdA, v = a.r[fa.id] || '';
-      const resp = RVD_RESP.map(([k, l, tt]) => `<button type="button" class="rvd-resp r-${k}${v === k ? ' sel' : ''}" title="${tt}" data-campo="r.${fa.id}" data-v="${k}" onclick="escolherRvd(this)">${l}${fa.mais1 && k !== 'N' ? '<small>+1</small>' : ''}<em>${RVD_LEGENDA[k]}</em></button>`).join('');
+      const resp = RVD_RESP.map(([k, l, tt]) => `<button type="button" class="rvd-resp r-${k}${v === k ? ' sel' : ''}" title="${tt}" data-campo="r.${fa.id}" data-v="${k}" onclick="escolherRvd(this)">${l}${fa.mais1 && k === 'S' ? '<small>+1</small>' : ''}<em>${RVD_LEGENDA[k]}</em></button>`).join('');
       let extra = '';
       if (v === 'S' && fa.esp) {
         const e = fa.esp, val = a.esp[fa.id];
@@ -21146,7 +21166,7 @@
           <div class="rvd-rot">1️⃣ Combinação de secções: <b>${combTxt}</b></div>
           <table class="rvd-tab"><thead><tr><th>Secção</th><th>Pontos (S)</th><th>Nº N/A</th><th>Nº S/I</th></tr></thead><tbody>${linhas}
             <tr class="tot"><td>Total</td><td>${c.pontos}</td><td colspan="2">N/A + S/I = ${tot.na + tot.si}</td></tr></tbody></table>
-          <div class="rvd-dica">S = 1 ponto (2 pontos nos fatores com +1). N/A e S/I não dão pontos mas somam-se para escolher a coluna da tabela (nos fatores com +1 contam 2, como indica o modelo).</div>
+          <div class="rvd-dica">S = 1 ponto (2 pontos nos fatores com +1). N/A e S/I não dão pontos, mas conta-se o número de respostas N/A e S/I (1 por cada fator, também nos fatores com +1) para escolher a coluna da tabela.</div>
           <div class="rvd-rot" style="margin-top:8px;">2️⃣ Classificação</div>
           ${tabela}${passosTxt}
           <div class="rvd-resultado" style="--c:${RVD_COR[c.nivel] || '#64748b'}">Nível de risco (cotação): <b>${c.completo ? c.nivel.toUpperCase() : '—'}</b></div>
@@ -24400,7 +24420,7 @@
     // Cada rascunho fica numa chave própria (encriptada com o cofre) + um índice leve para a lista.
     // O registo que está no formulário é o "ativo"; a ficha (RVD, ACT, Estatuto…) da mesma pessoa vai junto, na mesma linha.
     // Fichas de pessoas já gravadas / à parte, LTE e notas ficam numa linha própria.
-    const NOMES_FORM_RASC = { rvd: '🛡️ Ficha RVD-1L', act: '🏗️ Comunicação ACT', estatuto: '⚖️ Estatuto de Vítima', lte: '⚖️ Ficha LTE', nota: '📝 Nota' };
+    const NOMES_FORM_RASC = { rvd: '🛡️ Ficha RVD-1L', rvd2: '🔁 Ficha RVD-2L', act: '🏗️ Comunicação ACT', estatuto: '⚖️ Estatuto de Vítima', lte: '⚖️ Ficha LTE', nota: '📝 Nota' };
     const RASC_LIMITE = 15, RASC_DIAS = 7, IDB_CHAVE_RASC_INDICE = 'rascIndice';
     let rascIndice = [], rascIndiceCarregado = false, rascCarregar = null, rascFila = Promise.resolve();
     let rascAtivoId = null, rascFormAtual = null, fichaRascId = null, rascAvisoLimite = false, porAcabarAutoAberto = false;
@@ -24436,13 +24456,14 @@
     function resumoFichaRasc(f) {
       let txt = `${NOMES_FORM_RASC[f.tipo] || 'Ficha'} a meio`;
       if (f.tipo === 'rvd' && f.dados) { try { const n = faltasRvd(f.dados).length; if (n) txt += ` — falta${n === 1 ? '' : 'm'} ${n}`; } catch (_) {} }
+      if (f.tipo === 'rvd2' && f.dados && window.RVD2) { try { const n = RVD2.faltasRvd2(f.dados).length; if (n) txt += ` — falta${n === 1 ? '' : 'm'} ${n}`; } catch (_) {} }
       return txt;
     }
     function resumoRasc(it) {
       if (it.tipo === 'ficha') {
         const f = it.form || {};
         return { ftipo: f.tipo, ic: (NOMES_FORM_RASC[f.tipo] || '📄').split(' ')[0], titulo: (NOMES_FORM_RASC[f.tipo] || 'Ficha').replace(/^\S+\s/, ''),
-          sub: [f.quem, f.tipo === 'rvd' && f.alvo && f.alvo.tipo === 'solta' ? 'à parte' : ''].filter(Boolean).join(' · '), extra: resumoFichaRasc(f) };
+          sub: [f.quem, (f.tipo === 'rvd' || f.tipo === 'rvd2') && f.alvo && f.alvo.tipo === 'solta' ? 'à parte' : ''].filter(Boolean).join(' · '), extra: resumoFichaRasc(f) };
       }
       const d = it.dados || {};
       const animal = d.tipoInterveniente === 'animal';
@@ -24593,6 +24614,7 @@
         const alvo = rvdAlvo.tipo === 'solta' ? { tipo: 'solta', soltaId: rvdAlvo.soltaId || null } : { ...rvdAlvo };
         return { tipo: 'rvd', alvo, dados: rvdA, passo: rvdPasso, quem: (rvdA.vit || {}).nome || '' };
       }
+      if (typeof rvd2FichaAberta === 'function') { const f2 = rvd2FichaAberta(); if (f2) return f2; }   // RVD-2L (rvd2.js)
       if (actAlvo && modalAberto('modalAct')) { const d = lerAct(); const alvo = { ...actAlvo }; delete alvo.dados; return { tipo: 'act', alvo, dados: d, quem: d.sinNome || '' }; }
       if (fichaFormAtual && modalAberto('modalFichaForm')) {
         const v = id => document.getElementById(id).value;
@@ -24626,6 +24648,8 @@
       if (f.tipo === 'rvd') {
         if (f.alvo.tipo === 'registo' && !registos.some(x => x.id === f.alvo.id)) { mostrarToast('A pessoa desta ficha já não existe no histórico.'); return false; }
         abrirRvd(f.alvo, f);
+      } else if (f.tipo === 'rvd2') {
+        if (typeof rvd2AbrirRascunho !== 'function' || !rvd2AbrirRascunho(f)) return false;
       } else if (f.tipo === 'act') {
         if (f.alvo.tipo === 'registo' && !registos.some(x => x.id === f.alvo.id)) { mostrarToast('A pessoa desta ficha já não existe no histórico.'); return false; }
         abrirModalAct(f.alvo); renderizarAct(f.dados);
@@ -26203,8 +26227,12 @@
     }
     // Ao gravar um interveniente de ocorrência agrupada: mantém as marcas internas (principal, dados antes de associar)
     // e garante, no fim, o título da ocorrência e (com a tranca ligada) a data, hora e local do principal
+    var rvd2SeparadasForm = false;   // RVD-2L separadas para 📋 Fichas no formulário (ao trocar o título): não voltam ao gravar
     function regrasAoGravar(d, idAnterior) {
       const ant = idAnterior != null ? registos.find(x => x.id === idAnterior) : null;
+      // As RVD-2L (rvd2.js) não passam pelo formulário: ao gravar a pessoa editada, ficam no registo
+      if (ant && Array.isArray(ant.rvd2) && ant.rvd2.length && !rvd2SeparadasForm && (d.tipoInterveniente || 'pessoa') === 'pessoa' && d.tipoRegisto !== 'profissional') d.rvd2 = ant.rvd2;
+      rvd2SeparadasForm = false;
       if (ant && ant.grupoOcorrenciaId && ant.grupoOcorrenciaId === d.grupoOcorrenciaId) {
         if (ant.principalOco) d.principalOco = true;
         if (ant.dadosAntesAssoc) d.dadosAntesAssoc = ant.dadosAntesAssoc;
@@ -28185,6 +28213,7 @@
         for (const f of bk.fichas) {
           const it = fichasSoltas.find(x => x.id === f.id); if (!it) continue;   // já foi apagada ou usada noutra pessoa
           if (f.tipo === 'rvd') { r.rvdR = it.dados; voltaram.push('RVD-1L'); }
+          else if (f.tipo === 'rvd2') { if (!Array.isArray(r.rvd2)) r.rvd2 = []; if (!r.rvd2.some(x => x.uid === it.dados.uid)) r.rvd2.push(it.dados); if (!voltaram.includes('RVD-2L')) voltaram.push('RVD-2L'); }
           else if (f.tipo === 'act') { r.act = it.dados; voltaram.push('ACT'); }
           else if (FORMULARIOS[f.tipo]) { r[f.tipo] = it.dados[f.tipo]; if (it.dados[f.tipo + 'Risco']) r[f.tipo + 'Risco'] = it.dados[f.tipo + 'Risco']; voltaram.push(FORMULARIOS[f.tipo].curto); }
           else continue;
@@ -28765,6 +28794,8 @@
       const q = document.getElementById('pesquisaHist').value.trim().toLowerCase();
       const d = document.getElementById('filtroDataHist').value;
       try { hnAtualizarBarra(); } catch (_) {}
+      // Aspeto Clássico (não tem Início): o aviso da reavaliação RVD-2L aparece no topo do Histórico
+      try { const av = document.getElementById('rvd2AvisosHist'); if (av) av.innerHTML = !document.documentElement.classList.contains('aspeto-novo') && typeof rvd2AvisosInicio === 'function' ? rvd2AvisosInicio() : ''; } catch (_) {}
 
       // Registos que vão ser apagados em breve (regra do administrador)
       const diasApagar = diasApagarAtual();
@@ -32144,6 +32175,7 @@
   <script src="vendor/firebase/firebase-auth-compat.js"></script>
   <script src="vendor/firebase/firebase-firestore-compat.js"></script>
   <script src="transito.js"></script>
+  <script src="rvd2.js"></script>
   <script>
     // =====================================================================
     // ACESSO COM CONTA (Firebase): entrada, verificação, administração e sugestões.
@@ -32151,7 +32183,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 386;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 396;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -33133,11 +33165,40 @@
       return `${String(d.getDate()).padStart(2, '0')}${hh(R.tIni)}${hh(R.tFim)}${REL_MESES[d.getMonth()]}${String(d.getFullYear()).slice(2)}.pdf`;
     }
     function relPadrao(R) {
-      R.ocorr = Array.isArray(R.ocorr) ? R.ocorr : []; R.visib = Array.isArray(R.visib) ? R.visib : []; R.outras = Array.isArray(R.outras) ? R.outras : [];
+      R.ocorr = Array.isArray(R.ocorr) ? R.ocorr : []; R.visib = Array.isArray(R.visib) ? R.visib : []; R.outras = Array.isArray(R.outras) ? R.outras : []; R.npi = Array.isArray(R.npi) ? R.npi : [];
       R.abast = Array.isArray(R.abast) ? R.abast : []; R.danos = R.danos && typeof R.danos === 'object' ? R.danos : { marcas: [], desc: '' }; if (!Array.isArray(R.danos.marcas)) R.danos.marcas = []; R.check = R.check || {}; R.mat = R.mat || {}; R.condutor = R.condutor || {}; R.chefe = R.chefe || {};
       return R;
     }
     if (rel) relPadrao(rel);
+    // Um relatório com os km finais já conta como terminado (decisão do dono, v391)
+    function relTemKmFim(R) { return !!(R && (R.modo === 'auto' || R.entrega) && String(R.kmFim || '').trim()); }
+    // O turno do relatório: início e fim em milissegundos (o turno pode passar da meia-noite)
+    function relTurnoMs(R) {
+      const d = escData(R.data).getTime(), a = escMin(R.tIni) || 0; let b = escMin(R.tFim); if (b == null) b = a; if (b <= a) b += 1440;
+      return [d + a * 60000, d + b * 60000];
+    }
+    function relTurnoAcabou(R) { return Date.now() > relTurnoMs(R)[1]; }
+    // Uma ocorrência marcada agora só entra se for do turno do relatório (folga de 2 h antes e 5 h depois, para os prolongamentos; decisão do dono, v393)
+    const REL_FOLGA_ANTES = 2 * 3600000, REL_FOLGA_DEPOIS = 5 * 3600000;
+    function relTurnoAindaNaoComecou(R) { return Date.now() < relTurnoMs(R)[0] - REL_FOLGA_ANTES; }
+    function relAgoraNoTurno(R) { const [a, b] = relTurnoMs(R), n = Date.now(); return n >= a - REL_FOLGA_ANTES && n <= b + REL_FOLGA_DEPOIS; }
+    // Fora do turno do relatório (ex.: um relatório de um dia que já passou), a hora de agora não serve:
+    // abre o formulário com as horas em branco para as escrever (decisão do dono, v394)
+    function relNovoForaDoTurno(tipo) {
+      if (!rel) return;
+      if (!modalAberto('modalRel')) abrirRelatorio(true);
+      relMostrar('curso'); relNovoItemManual(tipo);
+    }
+    function relTerminarSoKm(R) { R.estado = 'terminado'; R.terminadoEm = R.terminadoEm || Date.now(); }
+    if (rel && relTemKmFim(rel)) {
+      // Relatório que ficou «em curso» com os km finais: passa para a lista como terminado (junta-se ao arquivo quando abrir)
+      try {
+        relTerminarSoKm(rel);
+        const pend = (() => { try { const v = JSON.parse(localStorage.getItem(CH_REL_PEND) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })().filter(x => x.id !== rel.id);
+        pend.push(JSON.parse(JSON.stringify(rel))); gravarLocalSeguro(CH_REL_PEND, JSON.stringify(pend));
+        rel = null; try { localStorage.removeItem(CH_REL); } catch (_) {}
+      } catch (e) { console.warn('Relatório', e); }
+    }
     function relGuardar() { if (rel) gravarLocalSeguro(CH_REL, JSON.stringify(rel)); else try { localStorage.removeItem(CH_REL); } catch (_) {} }
 
     // ----- Arquivo (relatórios terminados) e dados guardados -----
@@ -33231,7 +33292,8 @@
         const c = escCfg();
         if (escConfigurada(c)) {
           const st = escEstado(c);
-          if (st && st.t && (st.estado === 'servico' || st.estado === 'prox')) {
+          // A Escala só conta se o turno já está a decorrer ou começa dentro de 2 h; senão, o turno de agora pelo relógio
+          if (st && st.t && (st.estado === 'servico' || (st.estado === 'prox' && st.t.ini - Date.now() <= REL_FOLGA_ANTES))) {
             const base = escData(st.t.iso).getTime();
             return { data: st.t.iso, tIni: escHm(Math.round((st.t.ini - base) / 60000)), tFim: escHm(Math.round((st.t.fim - base) / 60000)) };
           }
@@ -33254,6 +33316,24 @@
       relEd.matricula = '';
       relMostrar('dados');
     }
+    // Turno do utilizador num dia, pela Escala (null se não houver Escala ou se for folga)
+    function relTurnoDaEscala(iso) {
+      try {
+        const c = escCfg(); if (!escConfigurada(c)) return null;
+        const d = escDiaGrupo(c, iso); if (!d) return null;
+        if (!d.turnos.length) return { folga: true };
+        const [a, b] = d.turnos[0]; return { tIni: escHm(((a % 1440) + 1440) % 1440), tFim: escHm(((b % 1440) + 1440) % 1440) };
+      } catch (_) { return null; }
+    }
+    // Mudou a data: vai buscar o turno desse dia à Escala (pode ser alterado à mão)
+    function relAoMudarData(v) {
+      if (!relEd || !v) return;
+      relLerFormDados(); relEd.data = v;
+      const t = relTurnoDaEscala(v); if (!t) return;
+      if (t.folga) { mostrarToast('📅 Na Escala esse dia é de folga. Escolha o turno.', 3500); return; }
+      relEd.tIni = t.tIni; relEd.tFim = t.tFim; relRedesenhar();
+      mostrarToast(`📅 Turno da Escala: ${relTurnoTxt(relEd)}. Pode alterar.`, 3500);
+    }
     // Viatura escolhida: tipo, km (os finais da última vez) e a lista de verificação da última vez que foi usada
     async function relAoMudarMatricula(v) {
       if (!relEd) return;
@@ -33263,10 +33343,9 @@
       const G = await relCarregarGuard(); const vi = G ? relViatura(G, v) : null;
       if (!vi) return;
       relEd.tipoViat = vi.tipo || relEd.tipoViat;
-      if (!relEd.kmIni && vi.km) relEd.kmIni = String(vi.km);
       relEd.check = JSON.parse(JSON.stringify(vi.check || {}));
       relRedesenhar();
-      mostrarToast('🚓 ' + relMatBonita(vi.mat) + ': lista de verificação como da última vez.');
+      mostrarToast('🚓 ' + relMatBonita(vi.mat) + ': lista de verificação como da última vez. Escreva os km iniciais.');
     }
     function relAoMudarCondutor(v) {
       if (!relEd) return; relEd.condutor.nome = v;
@@ -33291,28 +33370,47 @@
       const df = document.getElementById('relDefic'); if (df) R.defic = df.value.trim();
       const dd = document.getElementById('relDanosDesc'); if (dd) { relPadrao(R); R.danos.desc = dd.value.trim(); }
     }
-    async function relGravarDados() {
+    async function relGravarDados(confirmado) {
       relLerFormDados();
       const R = relEd;
       if (!R.data) { mostrarToast('Escolha a data do turno.'); return; }
       if (escMin(R.tIni) == null || escMin(R.tFim) == null) { mostrarToast('Escolha as horas do turno.'); return; }
+      if (R.novo && confirmado !== true && relTurnoAindaNaoComecou(R)) {
+        mostrarAvisoCentral('⚠️', 'O turno ainda não começou', [`O turno escolhido (${relDataTxt(R)}, ${relTurnoTxt(R)}) ainda não começou. Está certo?`, 'Até começar, «📻 Nova ocorrência» não deixa marcar ocorrências neste relatório.'], { tipo: 'aviso', botoes: [
+          { txt: '✏️ Corrigir', cls: 'btn-primary', fn: () => {} },
+          { txt: 'Sim, está certo', cls: 'btn-neutral', fn: () => relGravarDados(true) }
+        ] });
+        return;
+      }
       R.mat = R.mat && typeof R.mat === 'object' ? R.mat : {};
       const novo = !!R.novo; delete R.novo; delete R._daFicha;
       if (relGuard) { relGuard.ultimo = Object.assign({}, relGuard.ultimo, { mat: JSON.parse(JSON.stringify(R.mat)), apreensao: R.apreensao || '' }); relGravarGuard(); }
       if (novo) {
-        if (rel) {
-          // Já há um relatório em curso: o novo fica gravado na lista como «Por terminar» e o em curso continua como estava
-          R.estado = 'aberto'; relEd = null;
+        if (rel && relTurnoAcabou(R)) {
+          // Relatório de um turno que já passou (ex.: o de ontem), com um em curso: fica na lista como «Por terminar» e o em curso continua como estava
+          R.estado = relTemKmFim(R) ? 'terminado' : 'aberto'; relEd = null;
           await relArquivar(R); await relAprender(R, false);
           mostrarToast('📋 Relatório gravado. O relatório em curso continua como estava.', 4000);
           relMostrar('ver', R); try { atualizarFichasSeVisivel(); } catch (_) {}
           return;
         }
+        if (rel) {
+          // Um relatório novo é sempre novo: o anterior (sem km finais) vai para a lista como «Por terminar», com tudo o que lá estava
+          const ant = rel; ant.estado = 'aberto'; await relArquivar(ant);
+          mostrarToast(`📋 Relatório começado. O anterior (${relDataTxt(ant)}) ficou na lista como «Por terminar».`, 5000);
+        } else mostrarToast('📋 Relatório começado. Vá registando as ocorrências ao longo do turno.', 4000);
         rel = R; relEd = null; relGuardar(); await relAprender(rel, false);
-        mostrarToast('📋 Relatório começado. Vá registando as ocorrências ao longo do turno.', 4000);
+        try { atualizarFichasSeVisivel(); } catch (_) {}
       } else if (relVerObj && R.id === relVerObj.id) {
-        Object.assign(relVerObj, R); relEd = null; await relGuardarEditado(relVerObj); mostrarToast('Alterações gravadas.');
+        Object.assign(relVerObj, R); if (relVerObj.estado === 'aberto' && relTemKmFim(relVerObj)) relTerminarSoKm(relVerObj);
+        relEd = null; await relGuardarEditado(relVerObj); mostrarToast(relVerObj.estado === 'terminado' && R.estado !== 'terminado' ? '🏁 Gravado. Com os km finais, o relatório fica terminado.' : 'Alterações gravadas.');
         relMostrar('ver'); return;
+      } else if (relTemKmFim(R)) {
+        // Km finais escritos: o relatório fica terminado
+        rel = R; relEd = null; relTerminarSoKm(R); await relAprender(R, true); await relArquivar(R);
+        rel = null; relGuardar(); relVerObj = R; relAtualizarInicio(); try { atualizarFichasSeVisivel(); } catch (_) {}
+        mostrarToast('🏁 Com os km finais, o relatório fica terminado (está na lista dos relatórios).', 4500);
+        relMostrar('ver', R); return;
       } else { rel = R; relEd = null; relGuardar(); await relAprender(rel, false); mostrarToast('Dados do relatório gravados.'); }
       relMostrar('curso'); relAtualizarInicio();
     }
@@ -33322,66 +33420,106 @@
     // ----- Ocorrências e policiamento de visibilidade -----
     const relUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     function relItemAberto(R, tipo) { return ((R || rel || {})[tipo] || []).find(x => !x.fim) || null; }
-    // Intervalo em minutos desde o início do turno (um item ainda sem fim, no relatório em curso, ocupa daí para a frente)
-    function relIntervalo(R, x) {
-      const a = relRelMin(R, x.ini); let b = x.fim ? relRelMin(R, x.fim) : null;
-      if (b == null) b = R === rel ? 1440 : a + 1;   // ainda a decorrer: ocupa até ao fim
+    // Períodos do relatório que não podem ter horas em comum (é sempre o mesmo utilizador): pode começar à hora em que outro acaba
+    const REL_PERIODOS = ['ocorr', 'visib', 'npi', 'outras'];
+    const relIniDe = x => x.ini != null ? x.ini : x.hora;
+    // Intervalo em minutos desde o início do turno (um item ainda sem fim, no relatório em curso, ocupa daí para a frente;
+    // uma diligência sem hora de fim é só aquele momento)
+    function relIntervalo(R, x, tipo) {
+      const a = relRelMin(R, relIniDe(x)); if (a == null) return null;
+      let b = x.fim ? relRelMin(R, x.fim) : null;
+      if (b == null) { if (tipo === 'outras' || (x.ini == null && x.hora != null)) return [a, a]; b = R === rel ? 1440 : a + 1; }   // ainda a decorrer: ocupa até ao fim
       if (b <= a) b = a + 1;
       return [a, b];
     }
-    // Ocorrências e visibilidade não podem ter horas em comum
-    function relConflito(R, tipo, item) {
-      const outro = tipo === 'ocorr' ? 'visib' : 'ocorr', [a, b] = relIntervalo(R, item);
-      return (R[outro] || []).find(x => x.id !== item.id && (([c, d]) => a < d && c < b)(relIntervalo(R, x))) || null;
+    function relSobrepoe(p, q) {
+      if (!p || !q) return false;
+      const [a, b] = p, [c, d] = q;
+      if (a === b) return c < a && a < d;
+      if (c === d) return a < c && c < b;
+      return a < d && c < b;
     }
-    function relDescItem(x, tipo) { return tipo === 'visib' ? `policiamento de visibilidade${x.local ? ' (' + x.local + ')' : ''}, das ${x.ini}${x.fim ? ' às ' + x.fim : ' (ainda sem fim)'}` : `ocorrência${x.motivo ? ' «' + x.motivo + '»' : ''}, das ${x.ini}${x.fim ? ' às ' + x.fim : ' (ainda sem fim)'}`; }
-    function relAvisarConflito(tipo, item, c) {
-      const v = tipo === 'ocorr' ? c : item;
+    function relTipoDe(R, x) { return REL_PERIODOS.find(t => (R[t] || []).includes(x)) || REL_PERIODOS.find(t => (R[t] || []).some(y => y.id === x.id)) || 'ocorr'; }
+    // Primeiro registo com horas em comum (de qualquer tipo)
+    function relConflito(R, tipo, item) {
+      const p = relIntervalo(R, item, tipo); if (!p) return null;
+      for (const t of REL_PERIODOS) {
+        const x = (R[t] || []).find(y => y.id !== item.id && relSobrepoe(p, relIntervalo(R, y, t)));
+        if (x) return x;
+      }
+      return null;
+    }
+    const REL_NOME_TIPO = { ocorr: ['a', 'ocorrência'], visib: ['o', 'policiamento de visibilidade'], npi: ['a', 'Notificação de Preservação de Imagens'], outras: ['a', 'diligência / outra situação'] };
+    function relHorasTxt(x) { const i = relIniDe(x); return x.fim ? `das ${i} às ${x.fim}` : (x.ini != null ? `das ${i} (ainda sem fim)` : `às ${i}`); }
+    function relDescItem(x, tipo) {
+      const [art, nome] = REL_NOME_TIPO[tipo] || REL_NOME_TIPO.ocorr;
+      const extra = tipo === 'visib' ? (x.local ? ' (' + x.local + ')' : '') : tipo === 'ocorr' ? (x.motivo && x.motivo.trim() !== REL_MOTIVO_INI.trim() ? ' «' + x.motivo.trim() + '»' : '') : tipo === 'npi' ? (x.den ? ' (' + x.den + ')' : '') : (x.texto ? ' «' + String(x.texto).slice(0, 40) + '»' : '');
+      return `${art} ${nome}${extra}, ${relHorasTxt(x)}`;
+    }
+    function relAvisarConflito(tipo, item, c, RR) {
+      const R = RR || relAlvo() || rel, tc = relTipoDe(R, c), [art, nome] = REL_NOME_TIPO[tc];
+      const este = { ocorr: 'esta ocorrência', visib: 'este policiamento de visibilidade', npi: 'esta Notificação de Preservação de Imagens', outras: 'esta diligência / outra situação' }[tipo] || 'este registo';
       mostrarAvisoCentral('⛔', 'Horas sobrepostas', [
-        `Não é possível gravar: ${tipo === 'ocorr' ? 'esta ocorrência' : 'este policiamento de visibilidade'} (${item.ini}${item.fim ? '–' + item.fim : ''}) coincide com ${relDescItem(c, tipo === 'ocorr' ? 'visib' : 'ocorr')}.`,
-        'No relatório, as ocorrências e o policiamento de visibilidade não podem ter as mesmas horas.',
-        'Quer alterar o horário do policiamento de visibilidade?'
+        `Não é possível gravar: ${este} (${relIniDe(item)}${item.fim ? '–' + item.fim : ''}) coincide com ${relDescItem(c, tc)}.`,
+        'No relatório, as ocorrências, a visibilidade, a preservação de imagens e as diligências não podem ter horas em comum. Pode começar à mesma hora em que outro acaba.',
+        `Quer alterar o horário d${art} ${nome}?`
       ], { tipo: 'aviso', botoes: [
-        { txt: '✏️ Sim, alterar o policiamento', cls: 'btn-primary', fn: () => { if (tipo === 'visib') { relRedesenhar(); return; } relEditarItem('visib', v.id); } },
+        { txt: `✏️ Sim, alterar ${art} ${tc === 'visib' ? 'policiamento' : nome}`, cls: 'btn-primary', fn: () => relEditarItem(tc, c.id) },
         { txt: 'Não', cls: 'btn-neutral', fn: () => {} }
       ] });
     }
-    // Botão rápido: a ocorrência começa à hora em que se toca (arredondada aos 5 minutos)
-    function relNovaOcorrencia() {
-      if (!rel) return;
-      const aberta = relItemAberto(rel, 'ocorr'); if (aberta) { relEditarItem('ocorr', aberta.id, true); return; }
-      const G = relGuard || {}, item = { id: relUid(), ini: relAgora5(), fim: '', origem: (G.ultimo && G.ultimo.origem) || 'CCCO', local: '', num: '', andar: '', nivel: '', lados: [], motivo: REL_MOTIVO_INI, resumo: '', resultado: '', nuipc: '', npp: '', fregu: '' };
-      const vAberta = relItemAberto(rel, 'visib');
-      const c = relConflito(rel, 'ocorr', item);
-      if (vAberta && c && c.id === vAberta.id && relRelMin(rel, item.ini) >= relRelMin(rel, vAberta.ini)) {
-        // Está em policiamento de visibilidade: termina-o à hora da ocorrência
-        abrirModalConfirmar('Policiamento de visibilidade em curso', `O policiamento de visibilidade que começou às ${vAberta.ini} vai terminar às ${item.ini}, e a ocorrência começa a essa hora.`, '📻 Terminar e começar a ocorrência', () => {
-          vAberta.fim = item.ini; if (relRelMin(rel, vAberta.fim) <= relRelMin(rel, vAberta.ini)) rel.visib = rel.visib.filter(x => x !== vAberta);
-          rel.ocorr.push(item); relGuardar(); relAtualizarInicio(); relEditarItem('ocorr', item.id); mostrarToast(`📻 Ocorrência às ${item.ini}.`);
+    // Botões rápidos (ocorrência, visibilidade, preservação de imagens): começa à hora em que se toca (arredondada aos 5 minutos).
+    // Se estiver em policiamento de visibilidade, a ocorrência / preservação termina-o a essa hora.
+    function relComecarRapido(tipo, item, depois) {
+      const c = relConflito(rel, tipo, item);
+      const meter = () => {
+        const c2 = relConflito(rel, tipo, item); if (c2) { relAvisarConflito(tipo, item, c2, rel); return; }
+        rel[tipo].push(item); relGuardar(); relAtualizarInicio(); depois();
+      };
+      if (c && tipo !== 'visib' && !c.fim && relTipoDe(rel, c) === 'visib' && relRelMin(rel, item.ini) >= relRelMin(rel, c.ini)) {
+        const nome = tipo === 'npi' ? 'a Notificação de Preservação de Imagens' : 'a ocorrência';
+        abrirModalConfirmar('Policiamento de visibilidade em curso', `O policiamento de visibilidade que começou às ${c.ini} vai terminar às ${item.ini}, e ${nome} começa a essa hora.`, tipo === 'npi' ? '📹 Terminar e começar a notificação' : '📻 Terminar e começar a ocorrência', () => {
+          c.fim = item.ini; if (relRelMin(rel, c.fim) <= relRelMin(rel, c.ini)) rel.visib = rel.visib.filter(x => x !== c);
+          meter();
         });
         return;
       }
-      if (c) { relAvisarConflito('ocorr', item, c); return; }
-      rel.ocorr.push(item); relGuardar(); relAtualizarInicio();
-      mostrarToast(`📻 Ocorrência às ${item.ini}. Complete os dados quando puder.`, 3500);
-      if (modalAberto('modalRel')) relEditarItem('ocorr', item.id); else relRedesenhar();
+      if (c) { relAvisarConflito(tipo, item, c, rel); return; }
+      meter();
+    }
+    function relNovaOcorrencia() {
+      if (!rel) return;
+      if (!relAgoraNoTurno(rel)) { relNovoForaDoTurno('ocorr'); return; }
+      const aberta = relItemAberto(rel, 'ocorr'); if (aberta) { relEditarItem('ocorr', aberta.id, true); return; }
+      const G = relGuard || {}, item = { id: relUid(), ini: relAgora5(), fim: '', origem: (G.ultimo && G.ultimo.origem) || 'CCCO', local: '', num: '', andar: '', nivel: '', lados: [], motivo: REL_MOTIVO_INI, resumo: '', resultado: '', nuipc: '', npp: '', fregu: '' };
+      relComecarRapido('ocorr', item, () => {
+        mostrarToast(`📻 Ocorrência às ${item.ini}. Complete os dados quando puder.`, 3500);
+        if (modalAberto('modalRel')) relEditarItem('ocorr', item.id); else relRedesenhar();
+      });
     }
     function relNovaVisib() {
       if (!rel) return;
+      if (!relAgoraNoTurno(rel)) { relNovoForaDoTurno('visib'); return; }
       const aberta = relItemAberto(rel, 'visib'); if (aberta) { relEditarItem('visib', aberta.id, true); return; }
       const item = { id: relUid(), ini: relAgora5(), fim: '', local: '' };
-      const c = relConflito(rel, 'visib', item);
-      if (c) { mostrarAvisoCentral('⛔', 'Ocorrência em curso', [`Às ${item.ini} está registada a ${relDescItem(c, 'ocorr')}.`, 'Termine primeiro a ocorrência (ou corrija as horas) e depois comece o policiamento de visibilidade.'], { tipo: 'aviso', botoes: [{ txt: '✏️ Ver a ocorrência', cls: 'btn-primary', fn: () => relEditarItem('ocorr', c.id) }, { txt: 'Fechar', cls: 'btn-neutral', fn: () => {} }] }); return; }
-      rel.visib.push(item); relGuardar(); relAtualizarInicio();
-      mostrarToast(`👮 Policiamento de visibilidade às ${item.ini}.`, 3500);
-      relEditarItem('visib', item.id);
+      relComecarRapido('visib', item, () => { mostrarToast(`👮 Policiamento de visibilidade às ${item.ini}.`, 3500); relEditarItem('visib', item.id); });
+    }
+    // Notificação de Preservação de Imagens: como a visibilidade, começa à hora em que se toca
+    function relNovaNpi() {
+      if (!rel) return;
+      if (!relAgoraNoTurno(rel)) { relNovoForaDoTurno('npi'); return; }
+      const aberta = relItemAberto(rel, 'npi'); if (aberta) { relEditarItem('npi', aberta.id, true); return; }
+      const item = { id: relUid(), ini: relAgora5(), fim: '', local: '', num: '', den: '', fregu: '' };
+      relComecarRapido('npi', item, () => { mostrarToast(`📹 Notificação de Preservação de Imagens às ${item.ini}.`, 3500); relEditarItem('npi', item.id); });
     }
     // Abrir o formulário de um item (terminar = põe já a hora de fim)
+    // O relatório que tem este registo (o que está à vista primeiro)
+    function relDonoDe(tipo, id) { const L = relVista === 'ver' ? [relVerObj, rel] : [rel, relVerObj]; return L.find(R => R && (R[tipo] || []).some(x => x.id === id)) || null; }
     function relEditarItem(tipo, id, terminar) {
-      const R = relAlvo(); if (!R) return;
+      const R = relDonoDe(tipo, id); if (!R) return;
       const x = (R[tipo] || []).find(i => i.id === id); if (!x) return;
-      relEd = Object.assign({ _tipo: tipo }, JSON.parse(JSON.stringify(x)));
-      if (terminar && !relEd.fim) relEd.fim = relAgora5();
+      relEd = Object.assign({ _tipo: tipo, _rid: R.id }, JSON.parse(JSON.stringify(x)));
+      if (terminar && !relEd.fim) { relEd.fim = relFimAgoraPara(R, relEd); relEd._terminar = true; }
       if (!modalAberto('modalRel')) abrirRelatorio(true);
       relMostrar('item');
     }
@@ -33389,13 +33527,16 @@
       const R = relAlvo(); if (!R) return;
       relEd = tipo === 'ocorr' ? { _tipo: tipo, _novo: true, id: relUid(), ini: '', fim: '', origem: (relGuard && relGuard.ultimo && relGuard.ultimo.origem) || 'CCCO', local: '', num: '', andar: '', nivel: '', lados: [], motivo: REL_MOTIVO_INI, resumo: '', resultado: '', nuipc: '', npp: '', fregu: '' }
         : tipo === 'visib' ? { _tipo: tipo, _novo: true, id: relUid(), ini: '', fim: '', local: '' }
-        : { _tipo: tipo, _novo: true, id: relUid(), hora: relAgora5(), texto: '' };
+        : tipo === 'npi' ? { _tipo: tipo, _novo: true, id: relUid(), ini: '', fim: '', local: '', num: '', den: '', fregu: '' }
+        : { _tipo: tipo, _novo: true, id: relUid(), hora: relAgora5(), fim: '', texto: '' };
+      relEd._rid = R.id;
+      if (!modalAberto('modalRel')) abrirRelatorio(true);
       relMostrar('item');
     }
     function relLerFormItem() {
       const x = relEd, v = id => { const e = document.getElementById(id); return e ? String(e.value || '') : null; };
       ['ini', 'fim', 'hora'].forEach(k => { const val = v('relIt_' + k); if (val !== null) x[k] = val ? relArred5(val) : ''; });
-      ['origem', 'local', 'resumo', 'proc', 'nuipc', 'npp', 'fregu', 'texto', 'litros', 'km'].forEach(k => { const val = v('relIt_' + k); if (val !== null) x[k] = val.trim(); });
+      ['origem', 'local', 'resumo', 'proc', 'nuipc', 'npp', 'fregu', 'texto', 'litros', 'km', 'den'].forEach(k => { const val = v('relIt_' + k); if (val !== null) x[k] = val.trim(); });
       if (x.npp && /^\d+\/?$/.test(x.npp)) x.npp = x.npp.replace(/\/$/, '') + '/' + new Date().getFullYear();   // NPP «45» ou «45/» → «45/ano»
       const vm = v('relIt_motivo'); if (vm !== null) x.motivo = vm;   // sem cortar o espaço final: «por haver notícia de »
       const vn = v('relIt_num'); if (vn !== null) x.num = vn.trim();
@@ -33405,19 +33546,29 @@
     }
     function relEscolherResultado(r) { if (!relEd) return; relLerFormItem(); relEd.resultado = relEd.resultado === r ? '' : r; relRedesenhar(); }
     function relEscolherComb(c) { if (!relEd) return; relLerFormItem(); relEd.comb = c; relRedesenhar(); }
-    function relPorFimAgora() { if (!relEd) return; relLerFormItem(); relEd.fim = relAgora5(); relRedesenhar(); }
+    // Hora de fim «agora» (arredondada aos 5 min): se ficar igual à de início (terminou logo a seguir), fica 5 min depois
+    function relFimAgoraPara(R, x) {
+      if (R && !relAgoraNoTurno(R)) return '';   // relatório de outro dia: a hora de agora não serve, escreve-se à mão
+      const f = relAgora5(), i = relIniDe(x); if (!i || !R) return f;
+      return relRelMin(R, f) <= relRelMin(R, i) && relRelMin(R, i) - relRelMin(R, f) < 120 ? escHm((escMin(i) + 5) % 1440) : f;
+    }
+    // Diligências / Outras Situações: com ou sem hora
+    function relOutrasComHora(sim) { if (!relEd) return; relLerFormItem(); if (sim) { if (!relEd.hora) relEd.hora = relAgora5(); } else { relEd.hora = ''; relEd.fim = ''; } relRedesenhar(); }
+    function relPorFimAgora() { if (!relEd) return; relLerFormItem(); relEd.fim = relFimAgoraPara(relAlvo(), relEd); relRedesenhar(); }
     async function relGravarItem() {
       relLerFormItem();
       const R = relAlvo(), x = relEd, tipo = x._tipo; if (!R || !x) return;
-      const lista = R[tipo];
-      const limpo = Object.assign({}, x); delete limpo._tipo; delete limpo._novo;
+      relPadrao(R); const lista = R[tipo];
+      const limpo = Object.assign({}, x); delete limpo._tipo; delete limpo._novo; delete limpo._rid; delete limpo._terminar;
       if (limpo.motivo != null) limpo.motivo = String(limpo.motivo).trim();
-      if (tipo === 'ocorr' || tipo === 'visib') {
-        if (!x.ini) { mostrarToast('Falta a hora de início.'); return; }
-        if (x.fim && relRelMin(R, x.fim) <= relRelMin(R, x.ini)) { mostrarToast('A hora de fim tem de ser depois da hora de início.'); return; }
-        const c = relConflito(R, tipo, limpo); if (c) { relAvisarConflito(tipo, limpo, c); return; }
+      if (x._terminar && !x.fim && (tipo === 'ocorr' || tipo === 'visib' || tipo === 'npi')) { mostrarAvisoCentral('⏰', 'Falta a hora de fim', ['Para terminar, escreva a hora de fim e grave.'], { tipo: 'aviso' }); return; }
+      if (tipo === 'ocorr' || tipo === 'visib' || tipo === 'npi') {
+        if (!x.ini) { mostrarAvisoCentral('⏰', 'Falta a hora de início', ['Escreva a hora de início antes de gravar.'], { tipo: 'aviso' }); return; }
+        if (x.fim && relRelMin(R, x.fim) <= relRelMin(R, x.ini)) { mostrarAvisoCentral('⏰', 'Horas trocadas', [`A hora de fim (${x.fim}) tem de ser depois da hora de início (${x.ini}). Não foi gravado.`], { tipo: 'aviso' }); return; }
       }
       if (tipo === 'outras' && !x.texto) { mostrarToast('Escreva o que aconteceu.'); return; }
+      if (tipo === 'outras' && x.fim && x.hora && relRelMin(R, x.fim) <= relRelMin(R, x.hora)) { mostrarToast('A hora de fim tem de ser depois da hora de início.'); return; }
+      if (REL_PERIODOS.includes(tipo)) { const c = relConflito(R, tipo, limpo); if (c) { relAvisarConflito(tipo, limpo, c, R); return; } }
       if (tipo === 'abast' && x.comb !== 'lavagem' && !(Number(String(x.litros).replace(',', '.')) > 0)) { mostrarToast('Escreva os litros.'); return; }
       const i = lista.findIndex(y => y.id === x.id); if (i >= 0) lista[i] = limpo; else lista.push(limpo);
       if (tipo === 'ocorr' && x.origem && relGuard) { relGuard.ultimo = Object.assign({}, relGuard.ultimo, { origem: x.origem }); relGravarGuard(); }
@@ -33449,7 +33600,8 @@
       relEd.lados = ['Esquerdo', 'Direito', 'Frente', 'Trás'].filter(x => L.includes(x)); relRedesenhar();
     }
     // O texto do motivo leva «por»: aceita-se que se escreva já com ele («por haver notícia de…»)
-    const relMotivoPor = m => { m = String(m || '').trim().replace(/\.$/, ''); return m ? (/^por\s/i.test(m) ? m : 'por ' + m) : ''; };
+    // O motivo sai como está escrito (se apagar «por haver notícia de», não se acrescenta «por»)
+    const relMotivoPor = m => String(m || '').trim().replace(/\.$/, '');
     const REL_MOTIVO_INI = 'por haver notícia de ';
     // Títulos de ocorrência (os mesmos do Registo, pela mesma ordem: mais usados primeiro e depois por alfabeto)
     function relTitulosOpc() { try { return ordenarItensPorUsoEAlfabetico('titulos', (cfg && cfg.titulos) || []); } catch (_) { return []; } }
@@ -33480,6 +33632,12 @@
       else if (o.resultado === 'reg') { const pr = relProcTxt(o); t += '\nRegistado' + (pr ? ' - ' + pr : ''); }
       return t.trim();
     }
+    // Texto da Notificação de Preservação de Imagens (sai em «Ocorrências ou observações durante o serviço»)
+    function relTextoNpi(o) {
+      if (o.textoPdf) return o.textoPdf;
+      const loc = relMorada(o), den = String(o.den || '').trim();
+      return `Deslocação${loc ? ' à ' + loc : ''}${den ? ', ' + den : ''}, efetuar Notificação de Preservação de Imagens.`;
+    }
     // Morada pelo GPS (rua, número; e a freguesia para o «Fregu.»)
     async function relGpsLocal() {
       if (!navigator.geolocation) { mostrarToast('Este telemóvel não tem GPS disponível.'); return; }
@@ -33502,7 +33660,7 @@
     }
 
     // ----- Outras ações -----
-    function relNovoAbast(comb) { const R = relAlvo(); if (!R) return; relEd = { _tipo: 'abast', _novo: true, id: relUid(), hora: relAgora5(), comb: comb || 'gasoleo', litros: '', km: '' }; relMostrar('item'); }
+    function relNovoAbast(comb) { const R = relAlvo(); if (!R) return; relEd = { _tipo: 'abast', _novo: true, _rid: R.id, id: relUid(), hora: relAgora5(), comb: comb || 'gasoleo', litros: '', km: '' }; relMostrar('item'); }
     async function relLavagem() {
       const R = relAlvo(); if (!R) return;
       if (R.abast.some(x => x.comb === 'lavagem')) { R.abast = R.abast.filter(x => x.comb !== 'lavagem'); await relGuardarAlvo(R); mostrarToast('Lavagem retirada.'); relRedesenhar(); return; }
@@ -33539,6 +33697,8 @@
     function relLerFormFecho() {
       const R = relEd, v = id => { const e = document.getElementById(id); return e ? String(e.value || '') : null; };
       const kf = v('relKmFim'); if (kf !== null) R.kmFim = kf.replace(/\D/g, '');
+      const cn = v('relCondNome'); if (cn !== null) R.condutor.nome = cn.trim();
+      const ca = v('relCondAg'); if (ca !== null) R.condutor.ag = ca.trim();
       const df = v('relDefic'); if (df !== null) R.defic = df.trim();
       const dd = v('relDanosDesc'); if (dd !== null) { relPadrao(R); R.danos.desc = dd.trim(); }
       REL_MAT_G.concat(REL_MAT_T()).forEach(([k]) => { const val = v('relMat_' + k); if (val !== null) R.mat[k] = val; });
@@ -33549,7 +33709,9 @@
       const R = relEd;
       const temViat = R.modo === 'auto' || R.entrega;
       if (temViat && R.kmFim && R.kmIni && Number(R.kmFim) < Number(R.kmIni)) { mostrarToast('Os km finais não podem ser menos do que os iniciais.'); return; }
-      const abertas = R.ocorr.filter(x => !x.fim).length + R.visib.filter(x => !x.fim).length;
+      relPadrao(R);
+      const abertas = R.ocorr.filter(x => !x.fim).length + R.visib.filter(x => !x.fim).length + R.npi.filter(x => !x.fim).length;
+      if (soPdf && relTemKmFim(R)) soPdf = false;   // com os km finais, o relatório fica terminado
       const seguir = async () => {
         const alvo = relAlvo(); const eAtual = alvo === rel;
         Object.assign(alvo, R); delete alvo._fecho;
@@ -33568,7 +33730,13 @@
       seguir();
     }
     // Qual o relatório que está a ser mexido: o em curso ou um terminado aberto da lista
-    function relAlvo() { return relVista === 'curso' || !relVerObj ? rel : (relEd && relEd.id === (rel || {}).id ? rel : relVerObj); }
+    function relAlvo() {
+      if (relEd && relEd._rid != null) {   // formulário de um registo: o relatório a que pertence
+        if (rel && rel.id === relEd._rid) return rel;
+        if (relVerObj && relVerObj.id === relEd._rid) return relVerObj;
+      }
+      return relVista === 'curso' || !relVerObj ? rel : (relEd && relEd.id === (rel || {}).id ? rel : relVerObj);
+    }
     async function relGuardarAlvo(R) { if (R === rel) { relGuardar(); relAtualizarInicio(); } else await relGuardarEditado(R); }
     async function relGuardarEditado(R) { await relCarregarArquivo(); relJuntar(R); await relGravarArquivo(); }
 
@@ -33583,7 +33751,7 @@
       relCarregarGuard().then(() => { if (!tinha) relRedesenhar(); });   // as sugestões chegam depois (cofre)
     }
     function fecharRelatorio() { document.getElementById('modalRel').classList.remove('open'); relEd = null; relVeioDasFichas = false; relAtualizarInicio(); try { atualizarFichasSeVisivel(); } catch (_) {} }
-    function relMostrar(v, obj) { relVista = v; if (obj !== undefined) relVerObj = obj; relRedesenhar(); const c = document.getElementById('relCorpo'); if (c) c.scrollTop = 0; }
+    function relMostrar(v, obj) { relVista = v; if (obj !== undefined) relVerObj = obj; else if (v === 'curso' || v === 'inicio') relVerObj = null; relRedesenhar(); const c = document.getElementById('relCorpo'); if (c) c.scrollTop = 0; }
     function relVoltar() {
       if (relVista === 'item' || relVista === 'fecho' || relVista === 'entrega') { const R = relAlvo(); relEd = null; relMostrar(R && R !== rel ? 'ver' : (rel ? 'curso' : 'inicio')); return; }
       if (relVista === 'dados' && relEd && relEd.novo && relEd._daFicha) { fecharRelatorio(); return; }
@@ -33599,7 +33767,7 @@
       const T = { inicio: '📋 Relatório de serviço', curso: '📋 Relatório em curso', dados: relEd && relEd.novo ? '📋 Novo relatório' : '✏️ Dados do relatório', item: '✏️', fecho: '🏁 Fim do turno', entrega: '🚓 Recebi a viatura', anteriores: '📚 Relatórios anteriores', ver: '📋 Relatório', guardados: '⚙️ Condutores, viaturas e rádios' };
       let t = T[relVista] || '📋 Relatório';
       if (relVista === 'ver' && relVerObj && relVerObj.estado === 'aberto') t = '📋 Relatório por terminar';
-      if (relVista === 'item' && relEd) t = { ocorr: '📻 Ocorrência', visib: '👮 Policiamento de visibilidade', outras: '📝 Outra situação', abast: '⛽ Abastecimento' }[relEd._tipo] || t;
+      if (relVista === 'item' && relEd) t = { ocorr: '📻 Ocorrência', visib: '👮 Policiamento de visibilidade', outras: '📝 Diligências / Outras Situações', npi: '📹 Notificação de Preservação de Imagens', abast: '⛽ Abastecimento' }[relEd._tipo] || t;
       if (tit) tit.textContent = t;
       const vb = document.getElementById('relVoltarBtn'); if (vb) vb.style.visibility = relVista === 'inicio' || (relVista === 'curso') ? 'hidden' : '';
       let h = '';
@@ -33675,26 +33843,26 @@
       const conds = G.condutores.slice().sort((a, b) => (b.usado || 0) - (a.usado || 0));
       const viats = G.viaturas.slice().sort((a, b) => (b.usado || 0) - (a.usado || 0));
       return `<div class="rel-sec">Turno</div>
-        <div class="grid-2"><div><label class="esc-rot">Data</label><input type="date" id="relData" value="${relE(R.data)}"></div>
+        <div class="grid-2"><div><label class="esc-rot">Data</label><input type="date" id="relData" value="${relE(R.data)}" onchange="relAoMudarData(this.value)"></div>
         <div><label class="esc-rot">Turno</label><select id="relTurno" onchange="relLerFormDados(); if (this.value === 'outro') { document.getElementById('relTOutro').style.display = ''; } else relRedesenhar();">${turnos.map(([k, n]) => `<option value="${k}"${k === tAtual ? ' selected' : ''}>${n}</option>`).join('')}<option value="outro"${eOutro ? ' selected' : ''}>Outro horário</option></select></div></div>
         <div class="grid-2" id="relTOutro" style="${eOutro ? '' : 'display:none;'}"><div><label class="esc-rot">Começa</label><input type="time" id="relTIni" value="${relE(R.tIni)}"></div><div><label class="esc-rot">Acaba</label><input type="time" id="relTFim" value="${relE(R.tFim)}"></div></div>
         <label class="esc-rot">Patrulhamento</label>
         <div class="rel-seg">${['auto', 'apeado'].map(m => `<button type="button" class="${R.modo === m ? 'sel' : ''}" onclick="relEscolherModo('${m}')">${m === 'auto' ? '🚓 Auto' : '🚶 Apeado'}</button>`).join('')}</div>
         <div class="rel-sec">Condutor</div>
-        <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relCondNome" autocomplete="off" value="${relE(R.condutor.nome)}" placeholder="Nome do condutor" oninput="relAoMudarCondutor(this.value)"></div>
-        <div><label class="esc-rot">N.º de agente</label><input id="relCondAg" inputmode="numeric" autocomplete="off" value="${relE(R.condutor.ag)}"></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relCondNome" class="rel-obg" autocomplete="off" value="${relE(R.condutor.nome)}" placeholder="Nome do condutor" oninput="relAoMudarCondutor(this.value)"></div>
+        <div><label class="esc-rot">N.º de agente</label><input id="relCondAg" class="rel-obg" inputmode="numeric" autocomplete="off" value="${relE(R.condutor.ag)}" placeholder="Ex.: 123456"></div></div>
         ${relDl('relDlCond', conds.map(c => c.nome))}
         <div class="rel-sec">Chefe de viatura <small>(os seus dados)</small></div>
         <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relChefeNome" autocomplete="off" value="${relE(R.chefe.nome)}"></div>
         <div><label class="esc-rot">N.º de agente</label><input id="relChefeAg" inputmode="numeric" autocomplete="off" value="${relE(R.chefe.ag)}"></div></div>
         ${temViat ? `<div class="rel-sec">Viatura</div>
-        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" autocomplete="off" value="${relE(R.matricula)}" placeholder="AA-00-AA" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
-        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" autocomplete="off" value="${relE(R.tipoViat)}" placeholder="Ligeiro de passageiros"></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" class="rel-obg" autocomplete="off" value="${relE(R.matricula)}" placeholder="AA-00-AA" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
+        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" class="rel-obg" autocomplete="off" value="${relE(R.tipoViat)}" placeholder="Ligeiro de passageiros"></div></div>
         ${relDl('relDlMat', viats.map(v => relNormMat(v.mat).replace(/^(..)(..)(..)$/, '$1-$2-$3')))}${relDl('relDlTipo', ['LIGEIRO DE PASSAGEIROS', 'LIGEIRO DE MERCADORIAS', 'MOTOCICLO'])}
-        <div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input id="relKmIni" inputmode="numeric" autocomplete="off" value="${relE(R.kmIni)}"></div>${R.novo ? '<div></div>' : `<div><label class="esc-rot">Km finais</label><input id="relKmFim" inputmode="numeric" autocomplete="off" value="${relE(R.kmFim)}"></div>`}</div>` : ''}
+        <div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input id="relKmIni" class="rel-obg" inputmode="numeric" autocomplete="off" value="${relE(R.kmIni)}" placeholder="Ex.: 120000"></div>${R.novo ? '<div></div>' : `<div><label class="esc-rot">Km finais</label><input id="relKmFim" inputmode="numeric" autocomplete="off" value="${relE(R.kmFim)}"></div>`}</div>` : ''}
         <div class="rel-sec">Rádios</div>
         <div class="grid-2"><div><label class="esc-rot">Rádio fixo</label><input id="relRadioFixo" inputmode="numeric" autocomplete="off" value="${relE(R.radioFixo)}"></div>
-        <div><label class="esc-rot">Rádio portátil</label><input id="relRadioPort" inputmode="numeric" autocomplete="off" value="${relE(R.radioPortatil)}"></div></div>
+        <div><label class="esc-rot">Rádio portátil</label><input id="relRadioPort" class="rel-obg" inputmode="numeric" autocomplete="off" value="${relE(R.radioPortatil)}" placeholder="N.º do rádio"></div></div>
         ${relDl('relDlRf', G.radiosFixo)}${relDl('relDlRp', G.radiosPort)}
         ${temViat ? relHtmlCheck(R) : ''}
         ${relHtmlMeios(R)}
@@ -33710,6 +33878,7 @@
       R.ocorr.forEach(x => L.push({ t: 'ocorr', x, m: relRelMin(R, x.ini) }));
       R.visib.forEach(x => L.push({ t: 'visib', x, m: relRelMin(R, x.ini) }));
       R.outras.forEach(x => L.push({ t: 'outras', x, m: relRelMin(R, x.hora) }));
+      (R.npi || []).forEach(x => L.push({ t: 'npi', x, m: relRelMin(R, x.ini) }));
       R.abast.forEach(x => L.push({ t: 'abast', x, m: relRelMin(R, x.hora) }));
       if (R.entrega) L.push({ t: 'entrega', x: R.entrega, m: relRelMin(R, R.entrega.hora) });
       return L.sort((a, b) => (a.m == null ? 1e9 : a.m) - (b.m == null ? 1e9 : b.m));
@@ -33727,22 +33896,25 @@
           : `<button type="button" class="rel-grande azul" onclick="relNovaOcorrencia()"><span class="ic">📻</span><span><b>Nova ocorrência</b><small>Marca já a hora (${relE(relAgora5())}). Os dados preenchem-se depois.</small></span></button>`;
         h += vA ? `<button type="button" class="rel-grande laranja" onclick="relEditarItem('visib', '${vA.id}', true)"><span class="ic">⏹️</span><span><b>Terminar policiamento de visibilidade</b><small>Começou às ${relE(vA.ini)}${vA.local ? ' · ' + relE(vA.local) : ''}</small></span></button>`
           : `<button type="button" class="rel-medio" onclick="relNovaVisib()">👮 Começar policiamento de visibilidade</button>`;
+        const nA = relItemAberto(R, 'npi');
+        h += nA ? `<button type="button" class="rel-grande roxo" onclick="relEditarItem('npi', '${nA.id}', true)"><span class="ic">⏹️</span><span><b>Terminar Notificação de Preservação de Imagens</b><small>Começou às ${relE(nA.ini)}${nA.den ? ' · ' + relE(nA.den) : ''}</small></span></button>`
+          : `<button type="button" class="rel-medio" onclick="relNovaNpi()">📹 Notificação de Preservação de Imagens</button>`;
       }
       h += `<div class="rel-acoes">
-          <button type="button" onclick="relNovoItemManual('outras')">📝 Outra situação</button>
+          <button type="button" onclick="relNovoItemManual('outras')">📝 Diligências / Outras Situações</button>
           ${temViat ? `<button type="button" onclick="relNovoAbast()">⛽ Abastecimento</button><button type="button" class="${R.abast.some(x => x.comb === 'lavagem') ? 'sel' : ''}" onclick="relLavagem()">🧽 Lavagem${R.abast.some(x => x.comb === 'lavagem') ? ' ✓' : ''}</button>` : ''}
           ${!terminado && R.modo === 'apeado' && !R.entrega ? `<button type="button" onclick="relRecebiViatura()">🚓 Recebi a viatura</button>` : ''}
-          ${!terminado ? `<button type="button" onclick="relNovoItemManual('ocorr')">➕ Ocorrência (outras horas)</button><button type="button" onclick="relNovoItemManual('visib')">➕ Visibilidade (outras horas)</button>` : `<button type="button" onclick="relNovoItemManual('ocorr')">➕ Ocorrência</button><button type="button" onclick="relNovoItemManual('visib')">➕ Visibilidade</button>`}
+          ${!terminado ? `<button type="button" onclick="relNovoItemManual('visib')">➕ Visibilidade (outras horas)</button><button type="button" onclick="relNovoItemManual('npi')">➕ Preservação de Imagens (outras horas)</button>` : `<button type="button" onclick="relNovoItemManual('ocorr')">➕ Ocorrência</button><button type="button" onclick="relNovoItemManual('visib')">➕ Visibilidade</button><button type="button" onclick="relNovoItemManual('npi')">➕ Preservação de Imagens</button>`}
         </div>`;
       const L = relLinhaTempo(R);
       h += `<div class="rel-sec">Ao longo do turno <small>${R.ocorr.length} ${R.ocorr.length === 1 ? 'ocorrência' : 'ocorrências'} · ${R.visib.length} visibilidade</small></div>`;
       h += L.length ? `<div class="rel-tl">${L.map(({ t, x }) => {
         if (t === 'entrega') return `<div class="rel-tl-i ent"><span class="hr">${relE(x.hora)}</span><span class="tx"><b>🚓 Recebeu a viatura</b><small>A partir daqui: patrulhamento auto</small></span>${!terminado ? `<button type="button" class="rel-tl-x" onclick="relDesfazerEntrega()" title="Desfazer">↩️</button>` : ''}</div>`;
-        const ic = { ocorr: '📻', visib: '👮', outras: '📝', abast: x.comb === 'lavagem' ? '🧽' : '⛽' }[t];
-        const tit = t === 'ocorr' ? (String(x.motivo || '').replace(/^por\s+(haver notícia de)?\s*/i, m => /haver/i.test(m) ? 'Notícia de ' : '').trim() || 'Ocorrência') : t === 'visib' ? 'Policiamento de visibilidade' : t === 'outras' ? 'Outra situação' : x.comb === 'lavagem' ? 'Lavagem da viatura' : `${REL_COMB[x.comb] || 'Abastecimento'}: ${x.litros} L${x.km ? ' aos ' + x.km + ' km' : ''}`;
-        const sub = t === 'ocorr' ? [relMorada(x), x.resultado === 'reg' ? 'Registado' + (relProcTxt(x) ? ' ' + relProcTxt(x) : '') : x.resultado === 'sem' ? 'Sem procedimento' : ''].filter(Boolean).join(' · ') : t === 'visib' ? x.local : t === 'outras' ? x.texto : '';
-        const hr = t === 'ocorr' || t === 'visib' ? `${x.ini}<br>${x.fim || '…'}` : x.hora;
-        const falta = (t === 'ocorr' || t === 'visib') && !x.fim;
+        const ic = { ocorr: '📻', visib: '👮', outras: '📝', npi: '📹', abast: x.comb === 'lavagem' ? '🧽' : '⛽' }[t];
+        const tit = t === 'ocorr' ? (String(x.motivo || '').replace(/^por\s+(haver notícia de)?\s*/i, m => /haver/i.test(m) ? 'Notícia de ' : '').trim() || 'Ocorrência') : t === 'visib' ? 'Policiamento de visibilidade' : t === 'outras' ? 'Diligências / Outras Situações' : t === 'npi' ? 'Notificação de Preservação de Imagens' : x.comb === 'lavagem' ? 'Lavagem da viatura' : `${REL_COMB[x.comb] || 'Abastecimento'}: ${x.litros} L${x.km ? ' aos ' + x.km + ' km' : ''}`;
+        const sub = t === 'ocorr' ? [relMorada(x), x.resultado === 'reg' ? 'Registado' + (relProcTxt(x) ? ' ' + relProcTxt(x) : '') : x.resultado === 'sem' ? 'Sem procedimento' : ''].filter(Boolean).join(' · ') : t === 'visib' ? x.local : t === 'outras' ? x.texto : t === 'npi' ? [relMorada(x), x.den].filter(Boolean).join(' · ') : '';
+        const hr = t === 'ocorr' || t === 'visib' || t === 'npi' ? `${x.ini}<br>${x.fim || '…'}` : t === 'outras' && x.fim && x.hora ? `${x.hora}<br>${x.fim}` : (x.hora || '—');
+        const falta = (t === 'ocorr' || t === 'visib' || t === 'npi') && !x.fim;
         return `<div class="rel-tl-i ${t}${falta ? ' aberto' : ''}" role="button" tabindex="0" onclick="${x.comb === 'lavagem' ? '' : `relEditarItem('${t}', '${x.id}')`}"><span class="hr">${hr}</span><span class="tx"><b>${ic} ${relE(tit)}</b>${sub ? `<small>${relE(sub)}</small>` : ''}${falta ? '<small class="falta">Sem hora de fim</small>' : ''}</span>${x.comb === 'lavagem' ? '' : '<span class="vai">›</span>'}</div>`;
       }).join('')}</div>` : '<div class="ini-vazio">Ainda não há registos neste turno.</div>';
       if (terminado && R.estado === 'aberto') {
@@ -33765,10 +33937,13 @@
     function relHtmlItem() {
       const x = relEd; if (!x) return '';
       const del = x._novo ? '' : `<button type="button" class="btn btn-neutral" style="color:#b91c1c;" onclick="relApagarItem()">🗑️ Apagar</button>`;
+      const R0 = relAlvo(), agoraOk = !!R0 && relAgoraNoTurno(R0);
+      const notaFim = x._terminar && !x.fim ? '<div class="admin-sub" style="margin-bottom:6px;color:#b91c1c;font-weight:700;">⏰ Escreva a hora de fim e grave.</div>' : '';
+      const notaHoras = notaFim + (x._novo && !x.ini && x._tipo !== 'outras' && x._tipo !== 'abast' && R0 ? `<div class="admin-sub" style="margin-bottom:6px;">📅 Relatório de ${relE(relDataTxt(R0))} (${relE(relTurnoTxt(R0))}): escreva as horas.</div>` : '');
       const hora = (k, rot, botao) => `<div><label class="esc-rot">${rot}</label><div class="rel-hora"><input type="time" id="relIt_${k}" step="300" value="${relE(x[k])}">${botao || ''}</div></div>`;
       if (x._tipo === 'ocorr') {
         const auto = relTextoOcorrencia(Object.assign({}, x, { textoPdf: '' }));
-        return `<div class="grid-2">${hora('ini', 'Hora da comunicação')}${hora('fim', 'Hora de fim', x.fim ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>
+        return `${notaHoras}<div class="grid-2">${hora('ini', 'Hora da comunicação')}${hora('fim', 'Hora de fim', x.fim || !agoraOk ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>
           <div class="admin-sub">As horas vão de 5 em 5 minutos (arredonda para a mais próxima).</div>
           <label class="esc-rot">Quem comunicou</label><input id="relIt_origem" autocomplete="off" value="${relE(x.origem)}" placeholder="Ex.: CCCO">${relDl('relDlOrig', ['CCCO', 'Esquadra', 'Particular', 'Iniciativa própria'])}
           <label class="esc-rot">Local da ocorrência</label>
@@ -33791,13 +33966,27 @@
           <div class="grid-2 rel-gravar">${del || '<span></span>'}<button type="button" class="btn btn-primary" onclick="relGravarItem()">💾 Gravar</button></div>`;
       }
       if (x._tipo === 'visib') {
-        return `<div class="grid-2">${hora('ini', 'Hora de início')}${hora('fim', 'Hora de fim', x.fim ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>
+        return `${notaHoras}<div class="grid-2">${hora('ini', 'Hora de início')}${hora('fim', 'Hora de fim', x.fim || !agoraOk ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>
           <label class="esc-rot">Local</label><div class="rel-gps"><input id="relIt_local" autocomplete="off" value="${relE(x.local)}" placeholder="Ex.: Praça do Comércio"><button type="button" onclick="relGpsLocal()" title="Morada pelo GPS">📍 GPS</button></div>
-          <div class="admin-sub">Não pode ter horas em comum com as ocorrências.</div>
+          <div class="admin-sub">Não pode ter horas em comum com as ocorrências, a preservação de imagens nem as diligências (pode começar à hora em que outro acaba).</div>
+          <div class="grid-2 rel-gravar">${del || '<span></span>'}<button type="button" class="btn btn-primary" onclick="relGravarItem()">💾 Gravar</button></div>`;
+      }
+      if (x._tipo === 'npi') {
+        const auto = relTextoNpi(Object.assign({}, x, { textoPdf: '' }));
+        return `${notaHoras}<div class="grid-2">${hora('ini', 'Hora de início')}${hora('fim', 'Hora de fim', x.fim || !agoraOk ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>
+          <label class="esc-rot">Local</label>
+          <div class="rel-gps"><input id="relIt_local" autocomplete="off" value="${relE(x.local)}" placeholder="Rua / Avenida / Praça"><button type="button" onclick="relGpsLocal()" title="Rua e número pelo GPS">📍 GPS</button></div>
+          <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div><div></div></div>
+          <label class="esc-rot">Denominação do sítio</label><input id="relIt_den" autocomplete="off" value="${relE(x.den || '')}" placeholder="Ex.: Café Central, Supermercado…">
+          <details class="rel-det"${x.textoPdf ? ' open' : ''}><summary>Texto que sai no relatório</summary>
+            <textarea id="relIt_textoPdf" rows="4" data-auto="${relE(x.textoPdf || auto)}">${relE(x.textoPdf || auto)}</textarea>
+            <div class="admin-sub">Sai em «Ocorrências ou observações durante o serviço». Pode alterar à mão; para voltar ao automático, apague tudo.</div></details>
           <div class="grid-2 rel-gravar">${del || '<span></span>'}<button type="button" class="btn btn-primary" onclick="relGravarItem()">💾 Gravar</button></div>`;
       }
       if (x._tipo === 'outras') {
-        return `<div class="grid-2">${hora('hora', 'Hora')}<div></div></div>
+        const semHora = !x.hora;
+        return `<div class="rel-seg pequeno" style="margin-bottom:8px;"><button type="button" class="${semHora ? '' : 'sel'}" onclick="relOutrasComHora(true)">🕒 Com hora</button><button type="button" class="${semHora ? 'sel' : ''}" onclick="relOutrasComHora(false)">Sem hora</button></div>
+          ${semHora ? '<div class="admin-sub">Sai no relatório só com o texto, sem hora.</div>' : `<div class="grid-2">${hora('hora', 'Hora de início')}${hora('fim', 'Hora de fim', x.fim || !agoraOk ? '' : `<button type="button" onclick="relPorFimAgora()">Agora</button>`)}</div>`}
           <label class="esc-rot">O que aconteceu</label><textarea id="relIt_texto" rows="5" placeholder="Sai no quadro «Ocorrências ou observações durante o serviço»">${relE(x.texto)}</textarea>
           <div class="grid-2 rel-gravar">${del || '<span></span>'}<button type="button" class="btn btn-primary" onclick="relGravarItem()">💾 Gravar</button></div>`;
       }
@@ -33814,10 +34003,10 @@
       const G = relGuard || { viaturas: [] };
       return `<div class="admin-sub" style="margin-bottom:6px;">No relatório, a 1.ª linha fica «Patrulhamento Apeado» até esta hora e a 2.ª linha «Patrulhamento Auto» a partir dela.</div>
         <div class="grid-2"><div><label class="esc-rot">Hora em que recebeu a viatura</label><input type="time" id="relEntHora" step="300" value="${relE(R.entrega.hora)}"></div><div></div></div>
-        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" autocomplete="off" value="${relE(R.matricula)}" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
-        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" autocomplete="off" value="${relE(R.tipoViat)}"></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Matrícula</label><input id="relMat" class="rel-obg" autocomplete="off" value="${relE(R.matricula)}" placeholder="AA-00-AA" maxlength="8" autocapitalize="characters" style="text-transform:uppercase;" oninput="relFormatarMat(this)" onchange="relAoMudarMatricula(this.value)"></div>
+        <div><label class="esc-rot">Tipo</label><input id="relTipoViat" class="rel-obg" autocomplete="off" value="${relE(R.tipoViat)}" placeholder="Ligeiro de passageiros"></div></div>
         ${relDl('relDlMat', G.viaturas.map(v => relNormMat(v.mat).replace(/^(..)(..)(..)$/, '$1-$2-$3')))}${relDl('relDlTipo', ['LIGEIRO DE PASSAGEIROS', 'LIGEIRO DE MERCADORIAS', 'MOTOCICLO'])}
-        <div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input id="relKmIni" inputmode="numeric" autocomplete="off" value="${relE(R.kmIni)}"></div><div></div></div>
+        <div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input id="relKmIni" class="rel-obg" inputmode="numeric" autocomplete="off" value="${relE(R.kmIni)}" placeholder="Ex.: 120000"></div><div></div></div>
         ${relHtmlCheck(R)}
         <button type="button" class="btn btn-primary rel-gravar" onclick="relGravarEntrega()">💾 Gravar</button>`;
     }
@@ -33860,12 +34049,16 @@
     function relHtmlFecho() {
       const R = relEd; if (!R) return '';
       const temViat = R.modo === 'auto' || R.entrega;
-      return `${temViat ? `<div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input value="${relE(R.kmIni)}" disabled></div><div><label class="esc-rot">Km finais</label><input id="relKmFim" inputmode="numeric" autocomplete="off" value="${relE(R.kmFim)}" placeholder="Ex.: ${relE(R.kmIni || '')}"></div></div>
-        <div class="admin-sub">O total de km percorridos é calculado e sai na 1.ª linha do relatório.</div>` : '<div class="admin-sub">Patrulhamento apeado: a viatura e os km saem em branco / a zeros.</div>'}
+      return `${temViat ? `<div class="grid-2"><div><label class="esc-rot">Km iniciais</label><input value="${relE(R.kmIni)}" disabled></div><div><label class="esc-rot">Km finais</label><input id="relKmFim" class="rel-obg" inputmode="numeric" autocomplete="off" value="${relE(R.kmFim)}" placeholder="Ex.: ${relE(R.kmIni || '120000')}"></div></div>
+        <div class="admin-sub">O total de km percorridos é calculado e sai na 1.ª linha do relatório. Com os km finais, o relatório fica terminado.</div>` : '<div class="admin-sub">Patrulhamento apeado: a viatura e os km saem em branco / a zeros.</div>'}
+        <div class="rel-sec">Condutor</div>
+        <div class="grid-2"><div><label class="esc-rot">Nome</label><input id="relCondNome" class="rel-obg" autocomplete="off" value="${relE(R.condutor.nome || '')}" placeholder="Nome do condutor" oninput="relAoMudarCondutor(this.value)"></div>
+        <div><label class="esc-rot">N.º de agente</label><input id="relCondAg" class="rel-obg" inputmode="numeric" autocomplete="off" value="${relE(R.condutor.ag || '')}" placeholder="Ex.: 123456"></div></div>
         ${relHtmlMeios(R)}
         ${temViat ? relHtmlDefic(R) + relHtmlDanos(R) : ''}
         <div class="rel-fim-bts"><button type="button" class="btn btn-primary" onclick="relConcluir(false)">${relVerObj && R.id === relVerObj.id && R.estado === 'terminado' ? '💾 Gravar e gerar o PDF' : '🏁 Terminar o turno e gerar o PDF'}</button>
-        ${R.estado === 'terminado' ? '' : `<button type="button" class="btn btn-neutral" onclick="relConcluir(true)">📄 Só gerar o PDF (${R.id === (rel || {}).id ? 'continua em curso' : 'fica por terminar'})</button>`}</div>
+        <button type="button" class="btn btn-neutral" onclick="relPreVerFecho()">👁️ Ver o PDF antes de gerar</button>
+        ${R.estado === 'terminado' ? '' : `<button type="button" class="btn btn-neutral" onclick="relConcluir(true)">📄 Só gerar o PDF (sem km finais ${R.id === (rel || {}).id ? 'continua em curso' : 'fica por terminar'})</button>`}</div>
         <div class="admin-sub">O PDF chama-se ${relE(relNomeFicheiro(R))} e pode ser enviado por email ou guardado na pasta partilhada.</div>`;
     }
     function relHtmlAnteriores(fechado) {
@@ -33927,6 +34120,8 @@
         + (oA ? `<button type="button" class="ini-rel-oc fim" onclick="relEditarItem('ocorr', '${oA.id}', true)" title="Começou às ${relE(oA.ini)}">⏹️ Terminar ocorrência</button>` : `<button type="button" class="ini-rel-oc" onclick="relNovaOcorrencia()">📻 Nova ocorrência</button>`) + `</div>`;
     }
     function relPreVer() { const R = relAlvo(); if (R) relGerarPdf(R, true); }
+    // No fim do turno: ver o PDF com os km finais escritos, antes de terminar
+    function relPreVerFecho() { if (!relEd) return; relLerFormFecho(); const c = JSON.parse(JSON.stringify(relEd)); delete c._fecho; relGerarPdf(c, true); }
     // Pré-visualização: as páginas do PDF desenhadas dentro da app (pdf.js), com «‹ Voltar»
     let relPdfBlob = null, relPdfNome = '';
     function relCarregarPdfJs() {
@@ -34171,7 +34366,9 @@
 
       // ===== Página 2 (verso) =====
       // Ocorrências ou observações durante o serviço (outras situações)
-      const obs = R.outras.slice().sort((a, b) => relRelMin(R, a.hora) - relRelMin(R, b.hora)).map(o => `${relHoraPdfV(o.hora)} - ${o.texto}`);
+      const obs = R.outras.map(o => ({ m: o.hora ? relRelMin(R, o.hora) : null, t: o.hora ? `${relHoraPdfV(o.hora)}${o.fim ? ' às ' + relHoraPdfV(o.fim) : ''} - ${o.texto}` : String(o.texto || '') }))
+        .concat((R.npi || []).map(o => ({ m: relRelMin(R, o.ini), t: `${relHoraPdfV(o.ini)} às ${o.fim ? relHoraPdfV(o.fim) : '00H00'} - ${relTextoNpi(o)}` })))
+        .sort((a, b) => (a.m == null ? 1e9 : a.m) - (b.m == null ? 1e9 : b.m)).map(o => o.t);
       if (R.visib.length > 7) R.visib.slice(7).forEach(v => obs.push(`Policiamento de visibilidade ${relHoraPdfV(v.ini)} às ${relHoraPdfV(v.fim)}${v.local ? ' - ' + v.local : ''}`));
       if (obs.length) {
         let t = 11, ls = partir(obs.join('\n'), F.r, t, 515);
@@ -35036,6 +35233,7 @@
         let adiado = 0; try { adiado = Number(localStorage.getItem('sip_dp_ini_adiar')) || 0; } catch (_) {}
         if (falta && Date.now() - adiado >= 4 * 864e5) html += `<div role="button" tabindex="0" class="ini-aviso amar" onclick="abrirDadosProf()"><span class="ic">🪪</span><span><b>Dados profissionais</b><small>Faltam ${falta} dado(s) para os documentos saírem completos</small></span><span class="ini-aviso-acoes"><span class="vai">Completar ›</span><button type="button" class="ini-adiar" onclick="event.stopPropagation(); adiarAvisoDadosProf()">Mais tarde</button></span></div>`;
       } catch (_) {}
+      try { if (typeof rvd2AvisosInicio === 'function') html += rvd2AvisosInicio(); } catch (_) {}
       try { if (spLigado()) html += `<button type="button" class="ini-aviso laranja" onclick="abrirAbaComMemoria('definicoes')"><span class="ic">🟠</span><span><b>Modo só preencher ligado</b><small>O que gravar é apagado ${escaparHtml(textoSpDuracao(spMin()))} depois</small></span></button>`; } catch (_) {}
       // Novo registo (o que estiver no formulário fica em Para completar)
       const emCurso = registoEmCurso();

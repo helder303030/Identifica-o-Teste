@@ -102,12 +102,14 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
-- **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
 ## Mais técnico, para mais tarde
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
+- Passar a RVD-1L para um ficheiro próprio (`rvd1.js`), protegida pelos testes `rvd.js` e `fichas.js`. Decisão do dono (19-12-2026): fica como está por agora; fazer só quando for preciso mexer outra vez na RVD-1L (ex.: modelo oficial novo ou correção), aproveitando essa atualização.
 
 ## Notas importantes
+- **Relatório Carro Patrulha (decisões do dono, v391):** com os km finais o relatório conta como terminado; «Novo relatório» é sempre um relatório novo e o que foi feito no outro fica no outro; um relatório de hoje não aceita ocorrências com outra data (folga de 2 h antes e 5 h depois do turno, decidida pelo dono na v393).
+- **RVD-2L:** desde a v390 tem «📝 Por acabar» (rascunhos) como a RVD-1L. Desde a v389: no Clássico o aviso aparece no topo do Histórico; ao juntar a outra ocorrência as RVD-2L vão para 📋 Fichas e voltam ao desassociar.
 - **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215, exceto o cabeçalho e o ícone, que desde a v307 são iguais aos do aspeto Novo (`node testes/classico.js`, que compara sem o cabeçalho). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
 - **Fichas novas (ex.: CPCJ)**: cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver, ✏️ Editar e 🗑️ Apagar, e entra em "Como fazer para sair já preenchida".
 - **Voltar e deslizar (v313 a v318):** o voltar do telemóvel segue os separadores por onde passou e só no fim vai ao Início; no Início não faz nada (não sai da app). As bordas do ecrã (**32 px** de cada lado) ficam para o gesto voltar; o deslize entre separadores só começa fora delas. Se voltar a deslizar por engano ao fazer voltar, o primeiro ajuste é alargar as bordas (ex.: 36 ou 40 px), no `ligarDeslizarAbas` do index.html.
@@ -115,6 +117,16 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: «Terminar ocorrência» num relatório de outro dia pede a hora de fim (não põe a de agora) — v396.
+- 📋 Relatório Carro Patrulha: «Diligências / Outras Situações» pode ficar sem hora — v395.
+- 📋 Relatório Carro Patrulha: turno pela Escala ao mudar a data, km iniciais sem vir da última vez, vermelho com sombreado, «Nova ocorrência» sempre (fora do turno abre com as horas em branco), sem «➕ Ocorrência (outras horas)», corrigida a ocorrência que ia para um relatório anterior aberto — v394.
+- 📋 Relatório Carro Patrulha: folga 2 h antes / 5 h depois, turno proposto pela Escala só se estiver perto (senão pelo relógio), pergunta ao gravar um turno que ainda não começou, aviso com «Corrigir a data e o turno» — v393.
+- 📋 Relatório Carro Patrulha: nenhum período (ocorrência, visibilidade, preservação de imagens, diligência) pode ter horas em comum; pode começar quando outro acaba — v392.
+- 📋 Relatório Carro Patrulha: relatório novo é sempre novo (o em curso passa a «Por terminar»), km finais = terminado, nada de ocorrências de outro dia, campos a vermelho/verde, «Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens», «Diligências / Outras Situações» com hora de fim — v391.
+- 🔁 Ficha RVD-2L: rascunhos em 📝 Por acabar (como a RVD-1L) e aviso «fora do prazo» ao abrir — v390.
+- 🔁 Ficha RVD-2L: aviso no topo do Histórico no aspeto Clássico; ao juntar a outra ocorrência passa para 📋 Fichas e volta ao desassociar; corrigida a perda das RVD-2L ao editar a vítima no Registo — v389.
+- 🔁 Ficha RVD-2L (reavaliação) no modelo oficial: em 📋 Fichas a seguir à RVD-1L e no Histórico; a partir da RVD-1L/RVD-2L do telemóvel, da recebida de outro utilizador ou em branco; nº da reavaliação, S mantido nos fatores marcados a partir da 2.ª, prazos da 1.ª e da 2.ª, prazo a contar da data da ficha, medidas adotadas / a adotar, aviso no Início com «Não sou eu a reavaliar», PDF; código em `rvd2.js` — v388.
+- 📋 Ficha RVD-1L conferida com o modelo completo enviado pelo dono (RVD-1L revisto, abr. 2025): textos, opções, notas, Secção D, tabelas, regras e medidas iguais. Corrigida a contagem: nos fatores com +1 só o S vale 2; N/A e S/I contam 1 cada na soma N/A+S/I (o «+1» do modelo está por baixo das 4 caixas, incluindo o N). Teste novo `testes/rvd.js` — v387.
 - 📷 Leitor do Cartão de Cidadão: «Leitura rigorosa (mais lenta)?» — 3 imagens, votação palavra a palavra no nome e na filiação, palavras em dúvida a amarelo — v386.
 - 📷 Leitor do Cartão de Cidadão: botão «Ler Verso» / «Ler Frente» / «Ler de novo» conforme o lado detetado — v385.
 - 📷 Leitor do Cartão de Cidadão: «Anexar fotografia?» passa a «Guardar fotografias?» — v384.
