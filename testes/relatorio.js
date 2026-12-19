@@ -243,6 +243,7 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_terminado.png'), fullPage: true });
 
   // Novo relatório com a mesma viatura: lista de verificação e km como da última vez; meios materiais da última vez
+  await p.clock.setSystemTime(new Date(2026, 11, 12, 12, 0));   // depois do turno de 10/12 usado a seguir
   await p.evaluate(() => relNovo()); await p.waitForTimeout(400);
   await p.fill('#relCondNome', ''); await p.type('#relCondNome', 'rui'); await p.waitForTimeout(200);
   ok(await p.locator('#relSug_relCondNome button').count() === 1, 'não apareceu a sugestão do condutor ao escrever');
@@ -341,6 +342,42 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.fill('#relKmFim', '130050'); await p.evaluate(() => relConcluir(true)); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => !rel && relArq.some(x => x.kmFim === '130050' && x.estado === 'terminado')), '«Só gerar o PDF» com km finais devia terminar o relatório');
   await p.evaluate(() => fecharRelatorio());
+
+  // Turno proposto: a Escala só conta se o turno já decorre ou começa dentro de 2 h; senão, o turno de agora pelo relógio
+  await p.clock.setSystemTime(new Date(2026, 11, 19, 5, 5));
+  const sug = await p.evaluate(() => {
+    const o = { escCfg: window.escCfg, escConfigurada: window.escConfigurada, escEstado: window.escEstado }, r = {};
+    const turno = (h1, h2) => ({ iso: '2026-12-19', ini: new Date(2026, 11, 19, h1).getTime(), fim: new Date(2026, 11, 19, h2).getTime() });
+    window.escCfg = () => ({}); window.escConfigurada = () => true;
+    window.escEstado = () => ({ estado: 'prox', t: turno(16, 24) }); r.longe = relTurnoSugerido();
+    window.escEstado = () => ({ estado: 'prox', t: turno(7, 15) }); r.perto = relTurnoSugerido();
+    window.escEstado = () => ({ estado: 'folga', t: null }); r.folga = relTurnoSugerido();
+    Object.assign(window, o); return r;
+  });
+  ok(sug.longe.tIni === '00:00' && sug.longe.tFim === '08:00', 'às 05:05 com o turno da Escala às 16H devia propor 00H a 08H: ' + JSON.stringify(sug.longe));
+  ok(sug.perto.tIni === '07:00' && sug.perto.tFim === '15:00', 'turno da Escala a começar dentro de 2 h devia ser o proposto: ' + JSON.stringify(sug.perto));
+  ok(sug.folga.tIni === '00:00', 'num dia de folga devia propor o turno de agora: ' + JSON.stringify(sug.folga));
+  // Turno escolhido que ainda não começou: pergunta ao gravar; e a ocorrência rápida oferece «Corrigir a data e o turno»
+  await p.evaluate(async () => { abrirRelatorio(true); await relNovo(); }); await p.waitForTimeout(300);
+  await p.selectOption('#relTurno', '16:00-00:00'); await p.waitForTimeout(150);
+  await p.fill('#relCondNome', 'Rui Fictício'); await p.fill('#relMat', 'ZZ-99-ZZ'); await p.fill('#relKmIni', '130100');
+  await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => /O turno ainda não começou/.test(document.getElementById('avisoCentral').innerText) && !rel), 'turno que ainda não começou devia perguntar se está certo');
+  await p.locator('#avisoCentral button', { hasText: 'Sim, está certo' }).click(); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => rel && rel.tIni === '16:00'), '«Sim, está certo» não gravou o relatório');
+  await p.evaluate(() => { relMostrar('curso'); relNovaOcorrencia(); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => /ainda não começou/.test(document.getElementById('avisoCentral').innerText) && rel.ocorr.length === 0) && await p.locator('#avisoCentral button', { hasText: 'Corrigir a data e o turno' }).count() === 1, 'ocorrência num turno que ainda não começou: falta «Corrigir a data e o turno»');
+  await p.locator('#avisoCentral button', { hasText: 'Corrigir a data e o turno' }).click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => relVista === 'dados'), '«Corrigir a data e o turno» não abriu os dados do relatório');
+  await p.selectOption('#relTurno', '00:00-08:00'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(400);
+  await p.evaluate(() => { relMostrar('curso'); relNovaOcorrencia(); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => rel.tIni === '00:00' && rel.ocorr.length === 1), 'depois de corrigir o turno a ocorrência devia entrar');
+  // Folga: até 5 h depois do fim entra; 5 h e 15 min já não
+  await p.clock.setSystemTime(new Date(2026, 11, 19, 4, 55));
+  ok(await p.evaluate(() => relAgoraNoTurno({ data: '2026-12-18', tIni: '16:00', tFim: '00:00' })), 'às 04:55 (menos de 5 h depois do turno 16H–24H de ontem) devia aceitar');
+  await p.clock.setSystemTime(new Date(2026, 11, 19, 5, 15));
+  ok(await p.evaluate(() => !relAgoraNoTurno({ data: '2026-12-18', tIni: '16:00', tFim: '00:00' }) && relAgoraNoTurno({ data: '2026-12-19', tIni: '07:00', tFim: '15:00' })), 'folga de 5 h depois / 2 h antes');
+  await p.evaluate(() => { relEd = null; fecharAvisoCentral(); fecharRelatorio(); });
 
   if (erros.length) falhas.push('erros na página: ' + erros.join(' | '));
   await b.close();
