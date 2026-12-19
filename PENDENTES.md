@@ -98,6 +98,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Alertas do Arquivo** no Início (ex.: documentos recentes ou por tratar).
 
 ## À espera de material do dono
+- **Ficha RVD-2L (reavaliação)** — ideia em discussão (19-12-2026). A 2.ª avaliação costuma ser feita por equipas próprias, não pelo utilizador da RVD-1L. Proposta: RVD-2L à parte no separador Fichas (em branco) + a equipa recebe a RVD-1L do utilizador pelo «📤 Enviar a outro utilizador» (QR ou ficheiro protegido com código, sem servidor) e a 2L sai já preenchida, com a avaliação anterior ao lado e o aviso do prazo. Falta o modelo RVD-2L completo e o «sim» do dono ao plano.
 - **Assistente da "Descrição dos factos"** — sugestões de texto conforme o título da ocorrência, mais o texto dos profissionais com o total. Faltam os textos de exemplo por título.
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
