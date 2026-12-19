@@ -69,6 +69,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v393:** turno proposto pela Escala só se já decorre ou começa dentro de 2 h (senão pelo relógio; o dono pode trabalhar em dia de folga ou noutro horário — «Outro horário»); ao gravar um turno que ainda não começou a app pergunta; aviso com «✏️ Corrigir a data e o turno».
 - **v394 (dono):** data → turno da Escala desse dia; km iniciais nunca vêm da última vez (ficam a vermelho); vermelho com sombreado; «Nova ocorrência» funciona sempre (fora do turno abre com as horas em branco); saiu «➕ Ocorrência (outras horas)». Corrigido também: depois de ver um relatório anterior, a ocorrência gravada no em curso ia para o anterior (outra causa das «ocorrências de turnos anteriores»).
 - **v395:** «Diligências / Outras Situações» pode ficar «Sem hora» (sai só o texto).
+- **v396:** «Terminar ocorrência» num relatório de outro dia já não põe a hora de agora (não gravava e o botão ficava vermelho): pede a hora de fim.
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

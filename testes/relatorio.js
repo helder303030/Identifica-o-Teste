@@ -419,6 +419,17 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(ult && ult.fim && ult.cinco, 'terminar logo a seguir devia pôr o fim 5 min depois: ' + JSON.stringify(ult));
   await p.evaluate(() => { fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(300);
   ok(/Nova ocorrência/.test(await p.textContent('#inicioCorpo .ini-rel-oc')), 'depois de gravar, o botão do Início continua «Terminar ocorrência»');
+  // Relatório de um dia que já passou (16/11, 16H a 24H): «Terminar ocorrência» não põe a hora de agora; pede a hora de fim
+  await p.evaluate(() => { relEd = null; fecharAvisoCentral(); rel = null; relGuardar(); });
+  await novoRel('2026-11-16', '16:00-00:00');
+  await p.evaluate(() => { rel.ocorr.push({ id: 'pa', ini: '17:00', fim: '', motivo: 'por haver notícia de teste', origem: 'CCCO', lados: [] }, { id: 'pb', ini: '18:00', fim: '18:30', motivo: 'por haver notícia de teste 2', origem: 'CCCO', lados: [] }); relGuardar(); relMostrar('curso'); }); await p.waitForTimeout(200);
+  await p.click('#relCorpo .rel-grande.verm'); await p.waitForTimeout(300);
+  ok(await p.inputValue('#relIt_fim') === '' && await p.locator('button[onclick="relPorFimAgora()"]').count() === 0 && /Escreva a hora de fim/.test(await p.textContent('#relCorpo')), 'num relatório de outro dia, «Terminar» não devia pôr a hora de agora nem mostrar «Agora»');
+  await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => /Falta a hora de fim/.test(document.getElementById('avisoCentral').innerText)), 'gravar sem a hora de fim depois de «Terminar» devia avisar');
+  await p.evaluate(() => fecharAvisoCentral());
+  await p.fill('#relIt_fim', '17:45'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => rel.ocorr.find(x => x.id === 'pa').fim === '17:45' && relVista === 'curso') && await p.locator('#relCorpo .rel-grande.verm').count() === 0, 'depois de escrever a hora de fim, o botão vermelho devia desaparecer');
   await p.evaluate(() => { relEd = null; fecharAvisoCentral(); fecharRelatorio(); });
 
   if (erros.length) falhas.push('erros na página: ' + erros.join(' | '));
