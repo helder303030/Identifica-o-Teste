@@ -154,8 +154,9 @@ const { chromium, devices } = require('playwright'); const fs = require('fs');
     // fechar sem alterações não pergunta; com alterações pergunta
     document.querySelector('#r2Corpo .r2-med button.ad').click(); await dorme(50);
     rvd2Fechar(); await dorme(200);
-    ok(document.getElementById('modalConfirmar') ? document.getElementById('modalConfirmar').classList.contains('open') : true, 'pede confirmação ao sair sem gravar');
-    try { document.getElementById('modalConfirmar').classList.remove('open'); } catch (_) {}
+    { const tx = document.getElementById('avisoCentral').innerText; ok(/Guardar em «Por acabar»/.test(tx) && /Sair sem guardar/.test(tx) && /Continuar a preencher/.test(tx), 'ao sair com alterações pergunta (Por acabar / sair / continuar)');
+      [...document.querySelectorAll('#avisoCentral button')].find(x => /Continuar a preencher/.test(x.textContent)).click(); await dorme(150);
+      ok(document.getElementById('modalRvd2').classList.contains('open'), '«Continuar a preencher» fica na ficha'); }
     rvd2Gravar(); await dorme(300);
     { const bt = [...document.querySelectorAll('#avisoCentral button')].find(x => /Gravar assim/.test(x.textContent)); if (bt) bt.click(); } await dorme(400); fecharAvisoCentral();
     ok(r().rvd2.length === 2 && r().rvd2[1].reavN === 2 && r().rvd2[1].r.A1 === 'S' && r().rvd2[1].r.B1 === 'S', 'nº 2 gravada com os S mantidos');
@@ -250,8 +251,178 @@ const { chromium, devices } = require('playwright'); const fs = require('fs');
     const grande = JSON.parse(JSON.stringify(a3)); grande.fOutras = 'Medida inventada muito comprida. '.repeat(80);
     const pagsG = await paginasDeGravacao(await R.gerarPdf(grande, { tipo: 'registo', id: anaId, uid: a3.uid }, criarGravadorPdf()));
     ok(pagsG.length === 9, 'texto comprido continua no anexo (' + pagsG.length + ' páginas)');
+
+    // =====================================================================================
+    // Verificação geral pedida pelo dono: rascunhos, fora do prazo, as duas RVD juntas,
+    // mexer numa não altera a outra, associar / desassociar a sério
+    // =====================================================================================
+    const btn = re => [...document.querySelectorAll('#avisoCentral button')].find(x => re.test(x.textContent));
+    const avTxt = () => document.getElementById('avisoCentral').classList.contains('open') ? document.getElementById('avisoCentral').innerText.replace(/\s+/g, ' ') : '';
+    const t2 = Date.now() + 1000;
+    registos.unshift(P({ id: t2, nome: 'MARTA INVENTADA TRES', qualidade: 'Vítima', sexo: 'Feminino', dataNasc: '1985-07-07', numDoc: '33334444', grupoOcorrenciaId: 'g3', nuipc: '777/26.0YYYYY', principalOco: true }));
+    registos.unshift(P({ id: t2 + 1, nome: 'PEDRO INVENTADO TRES', qualidade: 'Suspeito', sexo: 'Masculino', dataNasc: '1980-01-01', numDoc: '44445555', grupoOcorrenciaId: 'g3', nuipc: '777/26.0YYYYY' }));
+    registos.unshift(P({ id: t2 + 2, nome: 'LOJA OFENDIDA', qualidade: 'Lesado/Ofendido', sexo: 'Masculino', tituloOcorrencia: 'Furto', grupoOcorrenciaId: 'g4', nuipc: '888/26.0ZZZZZ', principalOco: true }));
+    persistirRegistos();
+    const marta = t2, M = () => registos.find(x => x.id === marta);
+    // RVD-1L de há 20 dias, a reavaliar em 7 dias → 13 dias fora do prazo
+    { const a = JSON.parse(JSON.stringify(r().rvdR)); a.vit = { ...a.vit, nome: 'MARTA INVENTADA TRES', registoId: marta, numDoc: '33334444' }; a.den = { ...a.den, nome: 'PEDRO INVENTADO TRES' }; a.nuipc = '777/26.0YYYYY';
+      a.data = dia(-20); a.dias = '7'; a.f = [5, 23]; a.atualizado = new Date(Date.now() - 864e5).toISOString(); M().rvdR = a; persistirRegistos(); }
+    // ---- fora do prazo ----
+    rvd2NovaDoRegisto(marta); await dorme(700);
+    ok(/Reavaliação fora do prazo/.test(avTxt()) && /13 dia\(s\) depois/.test(avTxt()), 'aviso «fora do prazo» ao abrir: ' + avTxt().slice(0, 160));
+    fecharAvisoCentral(); await dorme(100);
+    ok(/Fora do prazo:/.test(ecraTxt()) && /13 dia\(s\) depois/.test(ecraTxt()), 'Dados: caixa «Fora do prazo»');
+    ok(R.foraPrazo({ base: { data: dia(-20), dias: '7', nivel: 'Médio', origem: 'rvd1' }, data: dia(-13) }) === null, 'feita no último dia do prazo: não está fora');
+    ok(R.foraPrazo({ base: { data: dia(-20), dias: '7', nivel: 'Médio', origem: 'rvd1' }, data: dia(-12) }).atraso === 1, 'um dia depois: 1 dia fora');
+    ok(R.foraPrazo({ base: { data: dia(-20), dias: '7', nivel: 'Médio', origem: 'rvd1' }, data: dia(-18) }) === null, 'antes do prazo: nada');
+    ok(R.foraPrazo({ base: null, data: hoje }) === null, 'em branco (sem avaliação anterior): nada');
+    rvd2IrPasso(4); await dorme(100);
+    ok(/Reavaliação 13 dia\(s\) depois do prazo/.test(ecraTxt()), 'Secção D lembra que pode explicar o atraso');
+    // ---- rascunhos (📝 Por acabar) ----
+    rvd2IrPasso(1); await dorme(100);
+    document.querySelector('#r2Corpo [data-campo="r.A2"][data-v="SI"]').click(); await dorme(1400);
+    await carregarIndiceRasc();
+    let rs = rascParaCompletar().filter(x => x.ftipo === 'rvd2');
+    ok(rs.length === 1 && /MARTA/.test(rs[0].sub), 'rascunho guardado sozinho ao mexer na ficha (' + rs.length + ')');
+    rvd2Fechar(); await dorme(200);
+    btn(/Guardar em «Por acabar»/).click(); await dorme(600);
+    ok(!document.getElementById('modalRvd2').classList.contains('open'), '«Guardar em Por acabar» fecha a ficha');
+    rs = rascParaCompletar().filter(x => x.ftipo === 'rvd2');
+    ok(rs.length === 1, 'continua em 📝 Por acabar (' + rs.length + ')');
+    ok(!(M().rvd2 || []).length, 'o rascunho não grava a ficha na vítima');
+    { const it = (await itensFichaTipo('rvd2')).filter(x => x.pill[0] === 'Por acabar'); ok(it.length === 1 && /MARTA/.test(it[0].nome), 'aparece em 📋 Fichas → RVD-2L como «Por acabar»'); }
+    await continuarPorAcabar(rs[0].id); await dorme(500);
+    ok(document.getElementById('modalRvd2').classList.contains('open'), 'continuar o rascunho abre a ficha');
+    ok(document.querySelector('#r2Passos .rvd-passo.sel') && /^A/.test(document.querySelector('#r2Passos .rvd-passo.sel').textContent), 'volta à página onde parou (A)');
+    ok(document.querySelector('#r2Corpo [data-campo="r.A2"][data-v="SI"]').classList.contains('sel'), 'com a resposta que tinha dado');
+    // sair sem guardar apaga o rascunho
+    rvd2Fechar(); await dorme(200); btn(/Sair sem guardar/).click(); await dorme(500);
+    ok(!rascParaCompletar().some(x => x.ftipo === 'rvd2'), '«Sair sem guardar» apaga o rascunho');
+    // de novo: rascunho, continuar, completar e gravar → o rascunho sai e a ficha fica na vítima
+    rvd2NovaDoRegisto(marta); await dorme(600); fecharAvisoCentral();
+    rvd2IrPasso(1); await dorme(100);
+    document.querySelector('#r2Corpo [data-campo="r.A2"][data-v="N"]').click(); await dorme(1400);
+    rvd2Fechar(); await dorme(200); btn(/Guardar em «Por acabar»/).click(); await dorme(500);
+    rs = rascParaCompletar().filter(x => x.ftipo === 'rvd2');
+    await continuarPorAcabar(rs[0].id); await dorme(500);
+    rvd2Gravar(); await dorme(300); { const b2 = btn(/Gravar assim/); if (b2) b2.click(); } await dorme(600); fecharAvisoCentral();
+    ok(!rascParaCompletar().some(x => x.ftipo === 'rvd2'), 'ao gravar, o rascunho sai de 📝 Por acabar');
+    ok((M().rvd2 || []).length === 1 && M().rvd2[0].r.A2 === 'N' && M().rvd2[0].reavN === 1, 'a ficha fica gravada na vítima');
+    // completar a nº 1 da Marta (para os testes seguintes)
+    { const a = M().rvd2[0]; responder(a, ['B1']); a.d = {}; RVD_D.v.concat(RVD_D.d).forEach(([k]) => { a.d[k] = 'N'; }); a.fontes = { vitima: true };
+      const c = calcularRvd(a); a.nivelAval = c.nivel; a.dias = String(R.DIAS2[1][c.nivel]); a.fA = [5]; a.atualizado = new Date().toISOString(); persistirRegistos();
+      ok(!R.faltasRvd2(a).length, 'nº 1 da Marta completa: ' + R.faltasRvd2(a).map(x => x.txt).join(' | ')); }
+    // rascunho de ficha à parte (em branco)
+    rvd2EmBranco(); await dorme(300);
+    inp('vit.nome').value = 'VÍTIMA RASCUNHO'; inp('vit.nome').dispatchEvent(new Event('input', { bubbles: true })); await dorme(1400);
+    rs = rascParaCompletar().filter(x => x.ftipo === 'rvd2');
+    ok(rs.length === 1 && /VÍTIMA RASCUNHO/.test(rs[0].sub) && /à parte/.test(rs[0].sub), 'rascunho de uma ficha à parte: ' + (rs[0] && rs[0].sub));
+    rvd2Fechar(); await dorme(200); btn(/Sair sem guardar/).click(); await dorme(500);
+    ok(!rascParaCompletar().some(x => x.ftipo === 'rvd2'), 'rascunho à parte apagado ao sair sem guardar');
+    // sem alterações: não fica rascunho nem pergunta
+    rvd2NovaDoRegisto(ana); await dorme(600);
+    ok(!/fora do prazo/.test(avTxt()), 'dentro do prazo: sem aviso de fora do prazo');
+    fecharAvisoCentral(); rvd2IrPasso(2); await dorme(1400);
+    ok(!rascParaCompletar().some(x => x.ftipo === 'rvd2'), 'só a ver as páginas: não cria rascunho');
+    rvd2Fechar(); await dorme(200);
+    ok(!document.getElementById('modalRvd2').classList.contains('open') && !avTxt(), 'sem alterações fecha logo');
+    // ---- as duas RVD juntas e cada uma com os seus dados ----
+    const foto = () => JSON.stringify({ r1: M().rvdR, r2: M().rvd2 });
+    ok(/RVD-1L/.test(botaoRvdHistorico(M())) && /RVD-2L/.test(botaoRvd2Historico(M())), 'Histórico: botões da RVD-1L e da RVD-2L no cartão');
+    ok((await itensFichaTipo('rvd')).some(x => /MARTA/.test(x.nome)) && (await itensFichaTipo('rvd2')).some(x => /MARTA/.test(x.nome)), '📋 Fichas: a Marta aparece na RVD-1L e na RVD-2L');
+    { abrirAba('historico'); limparFiltroData && limparFiltroData(); await dorme(300); renderizarHistorico(); await dorme(200);
+      const h = document.getElementById('listaHistorico').innerText; ok(/RVD-1L/.test(h) && /RVD-2L/.test(h), 'Histórico mostra as duas fichas'); }
+    // base da RVD-2L é uma cópia: mexer na RVD-1L não muda a RVD-2L
+    { const antes = JSON.stringify(M().rvd2); abrirRvd({ tipo: 'registo', id: marta }); await dorme(400);
+      rvdA.r.A3 = rvdA.r.A3 === 'S' ? 'N' : 'S'; rvdA.dTexto = 'mudança'; gravarRvd(); await dorme(400); fecharAvisoCentral();
+      ok(JSON.stringify(M().rvd2) === antes, 'editar e gravar a RVD-1L não altera a RVD-2L');
+      ok(M().rvd2[0].base.r.A3 !== M().rvdR.r.A3, 'a avaliação anterior guardada na RVD-2L fica como era'); }
+    // nº 2 da Marta pelo ecrã; depois editar a nº 1 não mexe na nº 2 nem na RVD-1L
+    rvd2NovaDoRegisto(marta); await dorme(600); fecharAvisoCentral();
+    ok(inp('reavN').value === '2', 'Marta: nova reavaliação é a nº 2');
+    rvd2Gravar(); await dorme(300); { const b2 = btn(/Gravar assim/); if (b2) b2.click(); } await dorme(600); fecharAvisoCentral();
+    ok(M().rvd2.length === 2 && M().rvd2[0].uid !== M().rvd2[1].uid, 'Marta com 2 reavaliações diferentes');
+    { const r1 = JSON.stringify(M().rvdR), n2 = JSON.stringify(M().rvd2[1]);
+      rvd2AbrirRegisto(marta, M().rvd2[0].uid); await dorme(400);
+      rvd2IrPasso(2); await dorme(100);
+      document.querySelector('#r2Corpo [data-campo="r.B3"][data-v="SI"]').click(); await dorme(50);
+      rvd2Gravar(); await dorme(300); { const b2 = btn(/Gravar assim/); if (b2) b2.click(); } await dorme(600); fecharAvisoCentral();
+      ok(M().rvd2[0].r.B3 === 'SI', 'a nº 1 foi alterada');
+      ok(JSON.stringify(M().rvd2[1]) === n2, 'alterar a nº 1 não muda a nº 2');
+      ok(JSON.stringify(M().rvdR) === r1, 'alterar a nº 1 não muda a RVD-1L');
+      ok(r().rvd2.length === 2 && r().rvd2.every(x => /ANA/.test(x.vit.nome)), 'as fichas da Ana não mudam com as da Marta'); }
+    // apagar uma RVD-2L não apaga a outra nem a RVD-1L
+    { const n1 = M().rvd2[0].uid; rvd2AbrirRegisto(marta, M().rvd2[1].uid); await dorme(300); rvd2Apagar(); await dorme(200); executarConfirmacao(); await dorme(500);
+      ok(M().rvd2.length === 1 && M().rvd2[0].uid === n1 && M().rvdR, 'apagar a nº 2 deixa a nº 1 e a RVD-1L'); }
+    // o envio a outro utilizador leva as duas
+    { const pk = pacoteDe('registo', marta); ok(pk.registos[0].rvdR && pk.registos[0].rvd2 && pk.registos[0].rvd2.length === 1, 'enviar a outro utilizador leva a RVD-1L e a RVD-2L');
+      const pg = pacoteDe('grupo', 'g3'); ok(pg.registos.some(x => x.rvd2 && x.rvd2.length), 'enviar a ocorrência toda também'); }
+    // ---- associar a uma ocorrência de outro tipo (a sério) e desassociar ----
+    { const antes = foto();
+      registoParaAssociarId = marta; modoModalAssociar = 'historico';
+      confirmarAssociacao(null, t2 + 2); await dorme(300);
+      ok(/RVD-1L, RVD-2L/.test(avTxt()), 'associar a «Furto»: avisa que as fichas RVD-1L e RVD-2L são separadas → ' + avTxt().slice(0, 140));
+      btn(/Associar e separar/).click(); await dorme(900); try { fecharAvisoCentral(); } catch (_) {}
+      ok(M().grupoOcorrenciaId === 'g4' && M().tituloOcorrencia === 'Furto' && !M().rvdR && !M().rvd2, 'associada: as duas fichas saem da vítima');
+      await carregarFichasSoltas();
+      ok(fichasSoltas.filter(x => x.tipo === 'rvd' && x.dados.vit.nome === 'MARTA INVENTADA TRES').length === 1 && fichasSoltas.filter(x => x.tipo === 'rvd2' && x.dados.vit.nome === 'MARTA INVENTADA TRES').length === 1, 'ficam as duas em 📋 Fichas, à parte');
+      ok((await itensFichaTipo('rvd2')).some(x => /MARTA/.test(x.nome) && x.sem), 'lista RVD-2L: a Marta como «sem pessoa associada»');
+      ok((await itensFichaTipo('rvd')).some(x => /MARTA/.test(x.nome) && x.sem), 'lista RVD-1L: a Marta como «sem pessoa associada»');
+      ok(!botaoRvd2Historico(M()), 'no Histórico já não mostra a RVD-2L na vítima');
+      const rep = await desassociarRegistoGravado(M()); await dorme(300);
+      ok(rep.fichas.join() === 'RVD-1L,RVD-2L' && M().tituloOcorrencia === 'Violência Doméstica', 'desassociar: voltam as duas fichas (' + rep.fichas.join() + ')');
+      ok(foto() === antes, 'as duas fichas voltam exatamente como estavam');
+      await carregarFichasSoltas();
+      ok(!fichasSoltas.some(x => (x.tipo === 'rvd' || x.tipo === 'rvd2') && x.dados.vit && x.dados.vit.nome === 'MARTA INVENTADA TRES'), 'e saem de 📋 Fichas (sem ficarem a dobrar)');
+      ok((await itensFichaTipo('rvd2')).filter(x => /MARTA/.test(x.nome)).length === 1, 'lista RVD-2L: a Marta uma só vez, associada');
+      ok(/RVD-1L/.test(botaoRvdHistorico(M())) && /RVD-2L/.test(botaoRvd2Historico(M())), 'no Histórico voltam os dois botões'); }
+    // ---- associar a uma ocorrência do mesmo tipo (VD com VD): as fichas ficam ----
+    { const antes = foto(); M().grupoOcorrenciaId = 'g3b'; persistirRegistos();
+      registoParaAssociarId = marta; modoModalAssociar = 'historico';
+      confirmarAssociacao('g2l', null); await dorme(300);
+      ok(!/separad/.test(avTxt()), 'VD com VD: não separa as fichas');
+      executarConfirmacao(); await dorme(800); try { fecharAvisoCentral(); } catch (_) {}
+      ok(M().grupoOcorrenciaId === 'g2l' || M().grupoOcorrenciaId === 'gvd2', 'associada à ocorrência de VD (' + M().grupoOcorrenciaId + ')');
+      ok(foto() === antes, 'VD com VD: as duas fichas ficam iguais na vítima');
+      await desassociarRegistoGravado(M()); await dorme(300);
+      ok(foto() === antes, 'e depois de desassociar continuam iguais'); }
     return { F, pags };
   });
+  // ---------- a app é fechada a meio da ficha: o rascunho fica guardado e continua depois ----------
+  const r2 = await p.evaluate(async () => {
+    const dorme = ms => new Promise(r => setTimeout(r, ms));
+    const marta = registos.find(x => x.nome === 'MARTA INVENTADA TRES').id;
+    rvd2NovaDoRegisto(marta); await dorme(600); fecharAvisoCentral();
+    rvd2IrPasso(2); await dorme(100);
+    document.querySelector('#r2Corpo [data-campo="r.B4"][data-v="NA"]').click(); await dorme(100);
+    document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pagehide')); await dorme(800);
+    return { marta };
+  });
+  await p.reload(); await p.waitForTimeout(1500);
+  const r3 = await p.evaluate(async (marta) => {
+    const dorme = ms => new Promise(r => setTimeout(r, ms)); const F = [];
+    try { await abrirCofreComPasse('Abc12345'); } catch (e) { F.push('abrir cofre: ' + e.message); }
+    try { desbloquearBio(); } catch (_) {}
+    document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open')); try { fecharAvisoCentral(); } catch (_) {}
+    await dorme(500);
+    await carregarIndiceRasc();
+    const rs = rascParaCompletar().filter(x => x.ftipo === 'rvd2');
+    if (rs.length !== 1) F.push('depois de fechar a app: rascunho RVD-2L em Por acabar (' + rs.length + ')');
+    else {
+      await continuarPorAcabar(rs[0].id); await dorme(600);
+      const sel = document.querySelector('#r2Passos .rvd-passo.sel');
+      if (!(sel && /^B/.test(sel.textContent))) F.push('depois de fechar a app: volta à página B');
+      const b = document.querySelector('#r2Corpo [data-campo="r.B4"][data-v="NA"]');
+      if (!(b && b.classList.contains('sel'))) F.push('depois de fechar a app: a resposta B4 = N/A continua');
+      if (!/Reavaliação nº 2/.test(document.getElementById('r2Vitima').innerText)) F.push('depois de fechar a app: continua a ser a nº 2');
+      rvd2Fechar(); await dorme(200);
+      const bt = [...document.querySelectorAll('#avisoCentral button')].find(x => /Sair sem guardar/.test(x.textContent)); if (bt) bt.click(); await dorme(400);
+    }
+    const m = registos.find(x => x.id === marta);
+    if (!(m && m.rvdR && m.rvd2 && m.rvd2.length === 1)) F.push('depois de fechar a app: a Marta mantém a RVD-1L e a RVD-2L nº 1');
+    return F;
+  }, r2.marta);
+  res.F.push(...r3);
   res.pags.forEach((u, i) => fs.writeFileSync(`${__dirname}/saida/rvd2_p${i + 1}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
   const falhas = res.F.concat(erros);
   console.log(falhas.length ? 'FALHAS:\n - ' + falhas.join('\n - ') : 'RVD-2L: sem erros');

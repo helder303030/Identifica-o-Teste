@@ -173,6 +173,8 @@
       <div id="r2MaisFundo" class="rvd-mais-fundo" onclick="if (event.target === this) rvd2FecharMais()"><div class="rvd-mais" id="r2Mais"></div></div>
     </div>`;
     document.body.appendChild(m);
+    // 📝 Por acabar (como a RVD-1L): cada alteração guarda o rascunho passado 1 segundo
+    ['input', 'change', 'click'].forEach(ev => m.addEventListener(ev, () => { if (B) try { agendarRascunhoForm(); } catch (_) {} }, true));
   }
 
   // ---------- abrir ----------
@@ -197,6 +199,7 @@
     const c = cadeiaRegisto(r), u = c[c.length - 1] || null;
     const b = novaFicha(u, r);
     abrir({ tipo: 'registo', id, uid: b.uid }, b);
+    avisarForaPrazo();
     if (!u) setTimeout(() => mostrarAvisoCentral('ℹ️', 'Sem avaliação anterior nesta app', ['Esta vítima não tem a RVD-1L (nem outra RVD-2L) gravada neste telemóvel.', 'Escreva o nº da reavaliação e a data da última avaliação. A partir da 2.ª reavaliação, mantenha S nos fatores marcados que a avaliação anterior cotou S.'], { tipo: 'info' }), 350);
   }
   // nova reavaliação à parte, a partir de uma ficha guardada à parte (RVD-1L ou RVD-2L)
@@ -205,6 +208,7 @@
     const x = fichasSoltas.find(z => z.id === sid); if (!x) return;
     const b = novaFicha({ tipo: x.tipo === 'rvd2' ? 'rvd2' : 'rvd1', a: x.dados || {} }, null, sid);
     abrir({ tipo: 'solta' }, b);
+    avisarForaPrazo();
   }
   function emBranco() {
     const b = novaFicha(null, null);
@@ -264,11 +268,27 @@
       campo('Documento de identificação', botoes(p + '.doc', DOCS, o.doc) + (o.doc === 'Outro' ? input(p + '.docOutro', o.docOutro, 'Qual? (ex.: Passaporte)') : ''), p + '.docOutro', true) +
       campo('Nº documento de identificação', input(p + '.numDoc', o.numDoc, 'Número do documento'), '', true);
   }
+  // reavaliação feita depois do prazo da avaliação anterior (conta da data desta ficha)
+  function foraPrazo(b) {
+    const ba = b && b.base; if (!ba || !ba.data || !b.data) return null;
+    const p = prazoDe({ data: ba.data, nivelAval: ba.nivel, dias: ba.dias, reavN: ba.reavN, r: ba.r, esp: ba.esp }, ba.origem); if (!p) return null;
+    const atraso = Math.round((Date.parse(b.data + 'T00:00:00Z') - Date.parse(p.ate + 'T00:00:00Z')) / 864e5);
+    return atraso > 0 ? { ate: p.ate, atraso } : null;
+  }
+  function avisarForaPrazo() {
+    const fp = foraPrazo(B); if (!fp) return;
+    setTimeout(() => mostrarAvisoCentral('⚠️', 'Reavaliação fora do prazo', [
+      `A avaliação anterior mandava reavaliar até ${dataPT(fp.ate)}.`,
+      `Esta reavaliação é feita ${fp.atraso} dia(s) depois desse prazo.`,
+      'Pode fazê-la na mesma. Se quiser, explique o motivo do atraso na Secção D, em «Detalhes e outros fatores».'
+    ], { tipo: 'info' }), 350);
+  }
   function resumoAnterior() {
     const ba = B.base;
     if (!ba) return `<div class="r2-ant-box">ℹ️ Sem a avaliação anterior neste telemóvel: escreva o nº da reavaliação e a data da última avaliação.${nRe(B) >= 2 ? ' Nos fatores marcados 🔒 no modelo, mantenha S se a avaliação anterior os cotou S.' : ''}</div>`;
     const p = prazoDe({ data: ba.data, nivelAval: ba.nivel, dias: ba.dias, reavN: ba.reavN, r: ba.r, esp: ba.esp }, ba.origem);
-    return `<div class="r2-ant-box">📄 <b>Avaliação anterior:</b> ${ba.origem === 'rvd1' ? 'RVD-1L' : 'RVD-2L nº ' + ba.reavN} de ${esc(dataPT(ba.data))}${ba.nivel ? ` · risco <b style="color:${RVD_COR[ba.nivel] || '#334155'}">${esc(ba.nivel)}</b>` : ''}${p ? ` · reavaliar até <b>${esc(dataPT(p.ate))}</b> (${esc(txtFaltam(p))})` : ''}<br><small>O prazo conta-se da data escrita na ficha anterior, não do dia em que a ficha foi recebida.</small></div>`;
+    const fp = foraPrazo(B);
+    return (fp ? `<div class="rvd-conselho">⚠️ <b>Fora do prazo:</b> a avaliação anterior mandava reavaliar até <b>${esc(dataPT(fp.ate))}</b>; esta reavaliação é feita <b>${fp.atraso} dia(s) depois</b>. Se quiser, explique o motivo na Secção D, em «Detalhes e outros fatores».</div>` : '') + `<div class="r2-ant-box">📄 <b>Avaliação anterior:</b> ${ba.origem === 'rvd1' ? 'RVD-1L' : 'RVD-2L nº ' + ba.reavN} de ${esc(dataPT(ba.data))}${ba.nivel ? ` · risco <b style="color:${RVD_COR[ba.nivel] || '#334155'}">${esc(ba.nivel)}</b>` : ''}${p ? ` · reavaliar até <b>${esc(dataPT(p.ate))}</b> (${esc(txtFaltam(p))})` : ''}<br><small>O prazo conta-se da data escrita na ficha anterior, não do dia em que a ficha foi recebida.</small></div>`;
   }
   function htmlDados() {
     const a = B, fo = a.fontes;
@@ -372,6 +392,7 @@
       <div class="rvd-sec"><div class="rvd-sec-tit">A pessoa denunciada…</div>${RVD_D.d.map(item).join('')}</div>
       <div class="rvd-sec"><div class="rvd-sec-tit">Detalhes e outros fatores <span class="rvd-opc">(opcional)</span></div>
         <div class="rvd-dica">Para detalhar alguma resposta e indicar outros fatores presentes (por ex.: questões culturais/religiosas; a vítima necessitou de assistência médica, mas não pretendeu a mesma, por vontade própria ou porque a pessoa denunciada a impediu; a pessoa denunciada: sequestrou a vítima, tem conhecimento que a data do julgamento/leitura da sentença está marcada, tem posição privilegiada/poder na comunidade que condiciona a vítima/terceiros, conhece nova morada da vítima, sofreu ou esteve exposta a violência doméstica).</div>
+        ${(() => { const fp = foraPrazo(B); return fp ? `<div class="rvd-conselho">⚠️ Reavaliação ${fp.atraso} dia(s) depois do prazo (${esc(dataPT(fp.ate))}). Se quiser, explique aqui o motivo.</div>` : ''; })()}
         <textarea class="rvd-in" rows="4" data-campo="d.texto" oninput="rvd2Escrever(this)">${esc(d.texto || '')}</textarea></div>`;
   }
   function htmlE() {
@@ -554,9 +575,34 @@
     fazer();
   }
   function fechar(forcar) {
-    const sair = () => { document.getElementById('modalRvd2').classList.remove('open'); B = null; alvo = null; sujo = false; try { atualizarFichasSeVisivel(); } catch (_) {} };
-    if (!forcar && sujo && B) { abrirModalConfirmar('Sair sem gravar?', 'O que escreveu nesta ficha RVD-2L desde a última gravação perde-se. Para guardar, toque em «💾 Gravar».', 'Sair sem gravar', sair); return; }
-    sair();
+    const sair = (manterRascunho) => {
+      document.getElementById('modalRvd2').classList.remove('open'); B = null; alvo = null; sujo = false;
+      if (!manterRascunho) { try { apagarRascunhoForm(); } catch (_) {} }
+      try { atualizarFichasSeVisivel(); } catch (_) {}
+    };
+    if (!forcar && sujo && B) {
+      mostrarAvisoCentral('📝', 'Sair da ficha RVD-2L?', ['Há alterações por gravar nesta ficha.', 'Pode deixá-la em 📝 Por acabar e continuar depois, onde parou (como a RVD-1L).'], { tipo: 'info', botoes: [
+        { txt: '📝 Guardar em «Por acabar»', cls: 'btn-primary', fn: async () => { try { clearTimeout(temporizadorRascForm); await guardarRascunhoFormAgora(); fichaRascId = null; } catch (e) { console.warn(e); } sair(true); mostrarToast('Ficha RVD-2L guardada em 📝 Por acabar.'); try { atualizarPorAcabar(); } catch (_) {} } },
+        { txt: 'Sair sem guardar', cls: 'btn-neutral', fn: () => sair(false) },
+        { txt: 'Continuar a preencher', cls: 'btn-neutral', fn: () => {} }
+      ] });
+      return;
+    }
+    sair(false);
+  }
+  // o que o 📝 Por acabar guarda desta ficha (só quando houve alterações)
+  function fichaAberta() {
+    const m = document.getElementById('modalRvd2');
+    if (!B || !alvo || !sujo || !m || !m.classList.contains('open')) return null;
+    const al = { ...alvo }; delete al.dados;
+    return { tipo: 'rvd2', alvo: al, dados: B, passo, quem: (B.vit || {}).nome || '' };
+  }
+  function abrirRascunho(f) {
+    const al = f && f.alvo; if (!al || !f.dados) return false;
+    if (al.tipo === 'registo' && !registoDe(al.id)) { mostrarToast('A pessoa desta ficha já não existe no histórico.'); return false; }
+    abrir(al, f.dados);
+    passo = f.passo >= 0 && f.passo < PASSOS.length ? f.passo : 0; sujo = true; renderizar();
+    return true;
   }
   function apagar() {
     if (!alvo || !B) return;
@@ -725,6 +771,13 @@
         pill: pl, acabar, sem: true, procura: [(a.vit || {}).nome, a.nuipc, a.npp].join(' '), abrir: () => abrir({ tipo: 'solta', soltaId: x.id }, a), ver: () => ver({ tipo: 'solta', soltaId: x.id }),
         apagar: () => fxApagarConfirmar('Apagar ficha', 'Apagar esta ficha RVD-2L guardada à parte? Não é possível desfazer.', () => removerFichaSolta(x.id)) });
     });
+    try {
+      await carregarIndiceRasc();
+      rascParaCompletar().filter(x => x.ftipo === 'rvd2').forEach(x => {
+        itens.push({ quando: x.quando, nome: String(x.sub || '').replace(/ · à parte$/, '') || '(sem nome)', sub: '📝 ' + (x.extra || 'a meio'), pill: ['Por acabar', 'amar'], acabar: true, sem: /à parte/.test(x.sub || ''),
+          procura: [x.sub, x.titulo].join(' '), abrir: () => continuarPorAcabar(x.id), apagar: () => { descartarPorAcabar(x.id); fxAtualizarDepois(); } });
+      });
+    } catch (e) { console.warn(e); }
     return itens.sort((a, b) => (b.quando || 0) - (a.quando || 0));
   }
   function dadosDe(ref) {
@@ -945,13 +998,13 @@
 
   // ---------- funções chamadas pelo index.html e pelos botões ----------
   Object.assign(window, {
-    rvd2Nova: nova, rvd2EmBranco: emBranco, rvd2NovaDoRegisto: novaDoRegisto, rvd2NovaDeSolta: novaDeSolta, rvd2DoRegisto: doRegisto, rvd2AbrirRegisto: abrirRegisto, rvd2AbrirSolta: abrirSolta,
+    rvd2Nova: nova, rvd2EmBranco: emBranco, rvd2NovaDoRegisto: novaDoRegisto, rvd2NovaDeSolta: novaDeSolta, rvd2DoRegisto: doRegisto, rvd2AbrirRegisto: abrirRegisto, rvd2AbrirSolta: abrirSolta, rvd2FichaAberta: fichaAberta, rvd2AbrirRascunho: abrirRascunho,
     rvd2Escolher: escolher, rvd2Escrever: escrever, rvd2AltEsp: altEsp, rvd2AltD: altD, rvd2AltF: altF, rvd2MarcarSug: marcarSug, rvd2Fonte: fonte, rvd2JuntarTxt: juntarTxt, rvd2UsarDias: usarDias, rvd2Puxar: puxar,
     rvd2Passo: passoD, rvd2IrPasso: irPasso, rvd2IrFalta: irFalta, rvd2Gravar: gravar, rvd2Fechar: () => fechar(false), rvd2Apagar: apagar, rvd2Associar: associar, rvd2AssociarA: associarA, rvd2Desassociar: desassociar,
     rvd2Mais: mais, rvd2FecharMais: fecharMais, rvd2Pdf: pdfModal, rvd2PdfDe: pdfDe, rvd2Enviar: enviar,
     rvd2AvisosInicio: avisosInicio, rvd2AvisoAbrir: avisoAbrir, rvd2LinhasRecebido: linhasRecebido, botaoRvd2Historico: botaoHistorico, rvd2ItensFichas: itensFichas,
     // para os testes
-    RVD2: { MARCADOS, DIAS2, novaFicha, faltasRvd2, prazoDe, cadeiaRegisto, pendentes, aplicarMantidos, diasMax2, somarDias, gerarPdf, POS, mantido, sugAdotadas }
+    RVD2: { foraPrazo, MARCADOS, DIAS2, novaFicha, faltasRvd2, prazoDe, cadeiaRegisto, pendentes, aplicarMantidos, diasMax2, somarDias, gerarPdf, POS, mantido, sugAdotadas }
   });
 
 })();
