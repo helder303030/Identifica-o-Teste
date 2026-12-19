@@ -66,12 +66,13 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.evaluate(() => rel && rel.data === '2026-10-29' && rel.tIni === '16:00' && rel.tFim === '00:00' && rel.condutor.nome === 'Rui Fictício' && rel.check.pneus === 'R' && rel.check.extintor === 'S'), 'relatório mal gravado: ' + await p.evaluate(() => JSON.stringify(rel).slice(0, 300)));
   ok(await p.evaluate(() => relGuard && relGuard.condutores.some(c => c.nome === 'Rui Fictício') && relGuard.viaturas.some(v => v.mat === 'ZZ - 99 – ZZ')), 'condutor / viatura não ficaram guardados');
 
-  // Fora do turno do relatório, a ocorrência rápida não entra (o relatório é de 29/10)
+  // Fora do turno do relatório (o relatório é de 29/10): «Nova ocorrência» abre o formulário com as horas em branco (a hora de agora não entra)
   await p.evaluate(() => relMostrar('curso')); await p.waitForTimeout(200);
+  ok(await p.locator('#relCorpo button', { hasText: 'Ocorrência (outras horas)' }).count() === 0, 'o botão «➕ Ocorrência (outras horas)» devia ter saído');
   await p.clock.setSystemTime(new Date(2026, 11, 19, 10, 0));
   await p.evaluate(() => relNovaOcorrencia()); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => /Relatório de outro turno/.test(document.getElementById('avisoCentral').innerText) && rel.ocorr.length === 0), 'um relatório de outro dia aceitou uma ocorrência de hoje');
-  await p.evaluate(() => fecharAvisoCentral());
+  ok(await p.evaluate(() => relVista === 'item' && relEd && relEd._tipo === 'ocorr' && !relEd.ini && rel.ocorr.length === 0 && /Relatório de 29\/10\/2026/.test(document.getElementById('relCorpo').innerText)), 'fora do turno, «Nova ocorrência» devia abrir o formulário com as horas em branco');
+  await p.evaluate(() => { relEd = null; relMostrar('curso'); });
   await p.clock.setSystemTime(new Date(2026, 9, 29, 17, 0));
   // Nova ocorrência (botão rápido): hora arredondada; o botão passa a "Terminar ocorrência"
   await p.evaluate(() => relMostrar('curso')); await p.waitForTimeout(200);
@@ -250,7 +251,7 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.click('#relSug_relCondNome button'); await p.waitForTimeout(200);
   ok(await p.inputValue('#relCondNome') === 'Rui Fictício' && await p.inputValue('#relCondAg') === '100001', 'tocar na sugestão não preencheu o condutor e o n.º de agente');
   await p.fill('#relMat', 'zz-99-zz'); await p.dispatchEvent('#relMat', 'change'); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => relEd.check.pneus === 'R' && relEd.check.extintor === 'S' && relEd.kmIni === '120029'), 'lista de verificação / km não vieram da última vez: ' + await p.evaluate(() => JSON.stringify(relEd.check) + relEd.kmIni));
+  ok(await p.evaluate(() => relEd.check.pneus === 'R' && relEd.check.extintor === 'S' && relEd.kmIni === ''), 'lista de verificação devia vir da última vez e os km iniciais não (ficam a vermelho): ' + await p.evaluate(() => JSON.stringify(relEd.check) + relEd.kmIni));
   ok(await p.inputValue('#relRadioPort') === '7700001', 'rádio portátil não veio da última vez');
   // Patrulha apeada que recebe a viatura a meio do turno
   await p.evaluate(() => relEscolherModo('apeado')); await p.waitForTimeout(100);
@@ -366,17 +367,51 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.locator('#avisoCentral button', { hasText: 'Sim, está certo' }).click(); await p.waitForTimeout(500);
   ok(await p.evaluate(() => rel && rel.tIni === '16:00'), '«Sim, está certo» não gravou o relatório');
   await p.evaluate(() => { relMostrar('curso'); relNovaOcorrencia(); }); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => /ainda não começou/.test(document.getElementById('avisoCentral').innerText) && rel.ocorr.length === 0) && await p.locator('#avisoCentral button', { hasText: 'Corrigir a data e o turno' }).count() === 1, 'ocorrência num turno que ainda não começou: falta «Corrigir a data e o turno»');
-  await p.locator('#avisoCentral button', { hasText: 'Corrigir a data e o turno' }).click(); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => relVista === 'dados'), '«Corrigir a data e o turno» não abriu os dados do relatório');
+  ok(await p.evaluate(() => relVista === 'item' && !relEd.ini && rel.ocorr.length === 0), 'ocorrência num turno que ainda não começou devia abrir o formulário com as horas em branco');
+  await p.evaluate(() => { relEd = null; relMostrar('curso'); relEditarDados(); }); await p.waitForTimeout(300);
   await p.selectOption('#relTurno', '00:00-08:00'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(400);
   await p.evaluate(() => { relMostrar('curso'); relNovaOcorrencia(); }); await p.waitForTimeout(300);
   ok(await p.evaluate(() => rel.tIni === '00:00' && rel.ocorr.length === 1), 'depois de corrigir o turno a ocorrência devia entrar');
+  // Relatório anterior aberto e depois o em curso: a ocorrência (aqui a que estava a decorrer, terminada agora) fica no em curso, não no anterior
+  await p.evaluate(async () => { const l = await relCarregarArquivo(); relMostrar('ver', l[0]); }); await p.waitForTimeout(200);
+  const idAnt = await p.evaluate(() => relVerObj.id), nAnt = await p.evaluate(() => relVerObj.ocorr.length);
+  await p.evaluate(() => { relMostrar('curso'); relNovaOcorrencia(); }); await p.waitForTimeout(300);
+  await p.fill('#relIt_fim', '05:30'); await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(400);
+  ok(await p.evaluate(([id, n]) => rel.ocorr.length === 1 && !!rel.ocorr[0].fim && relArq.find(x => x.id === id).ocorr.length === n, [idAnt, nAnt]), 'a ocorrência foi parar ao relatório anterior que tinha estado aberto: ' + await p.evaluate(([id]) => JSON.stringify({ n: rel.ocorr.length, fim: rel.ocorr[0] && rel.ocorr[0].fim, ant: relArq.find(x => x.id === id).ocorr.length, vista: relVista, aviso: document.getElementById('avisoCentral').classList.contains('open') && document.getElementById('avisoCentral').innerText.slice(0, 200) }), [idAnt]) + ' / antes ' + nAnt);
+  // Vermelho com sombreado
+  await p.evaluate(() => relEditarDados()); await p.waitForTimeout(200); await p.fill('#relKmIni', ''); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => getComputedStyle(document.getElementById('relKmIni')).backgroundColor) === 'rgb(254, 226, 226)', 'o campo a vermelho devia ter sombreado');
+  // Data do relatório → turno da Escala desse dia
+  const tEsc = await p.evaluate(() => {
+    const o = { escCfg: window.escCfg, escConfigurada: window.escConfigurada, escDiaGrupo: window.escDiaGrupo };
+    window.escCfg = () => ({}); window.escConfigurada = () => true;
+    window.escDiaGrupo = (c, iso) => iso === '2026-11-16' ? { folga: false, turnos: [[960, 1440]] } : { folga: true, turnos: [] };
+    const el = document.getElementById('relData'); el.value = '2026-11-16'; el.dispatchEvent(new Event('change'));
+    const r1 = relEd.tIni + '-' + relEd.tFim + '|' + document.getElementById('relTurno').value;
+    const el2 = document.getElementById('relData'); el2.value = '2026-11-17'; el2.dispatchEvent(new Event('change'));
+    const r2 = relEd.tIni + '-' + relEd.tFim;
+    Object.assign(window, o); return [r1, r2];
+  });
+  ok(tEsc[0] === '16:00-00:00|16:00-00:00' && tEsc[1] === '16:00-00:00', 'a data não foi buscar o turno à Escala: ' + tEsc.join(' / '));
+  await p.evaluate(() => { relEd = null; relMostrar('curso'); });
   // Folga: até 5 h depois do fim entra; 5 h e 15 min já não
   await p.clock.setSystemTime(new Date(2026, 11, 19, 4, 55));
   ok(await p.evaluate(() => relAgoraNoTurno({ data: '2026-12-18', tIni: '16:00', tFim: '00:00' })), 'às 04:55 (menos de 5 h depois do turno 16H–24H de ontem) devia aceitar');
   await p.clock.setSystemTime(new Date(2026, 11, 19, 5, 15));
   ok(await p.evaluate(() => !relAgoraNoTurno({ data: '2026-12-18', tIni: '16:00', tFim: '00:00' }) && relAgoraNoTurno({ data: '2026-12-19', tIni: '07:00', tFim: '15:00' })), 'folga de 5 h depois / 2 h antes');
+  // «Terminar ocorrência» no Início, logo a seguir a começar e depois de ter visto um relatório anterior:
+  // grava no em curso, a hora de fim fica 5 min depois e o botão deixa de estar a vermelho
+  await p.clock.setSystemTime(new Date(2026, 11, 19, 6, 0));
+  await p.evaluate(async () => { relEd = null; fecharAvisoCentral(); abrirRelatorio(); const l = await relCarregarArquivo(); relMostrar('ver', l[0]); fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(400);
+  await p.click('#inicioCorpo .ini-rel-oc', { timeout: 5000 }); await p.waitForTimeout(400);
+  await p.evaluate(() => fecharRelatorio()); await p.evaluate(() => abrirAba('inicio')); await p.waitForTimeout(300);
+  ok(/Terminar/.test(await p.textContent('#inicioCorpo .ini-rel-oc')), 'o botão do Início devia passar a «Terminar ocorrência»');
+  await p.click('#inicioCorpo .ini-rel-oc'); await p.waitForTimeout(400);
+  await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(400);
+  const ult = await p.evaluate(() => Object.assign({ cinco: escMin(rel.ocorr[rel.ocorr.length - 1].fim) === (escMin(rel.ocorr[rel.ocorr.length - 1].ini) + 5) % 1440 }, rel.ocorr[rel.ocorr.length - 1]));
+  ok(ult && ult.fim && ult.cinco, 'terminar logo a seguir devia pôr o fim 5 min depois: ' + JSON.stringify(ult));
+  await p.evaluate(() => { fecharRelatorio(); abrirAba('inicio'); }); await p.waitForTimeout(300);
+  ok(/Nova ocorrência/.test(await p.textContent('#inicioCorpo .ini-rel-oc')), 'depois de gravar, o botão do Início continua «Terminar ocorrência»');
   await p.evaluate(() => { relEd = null; fecharAvisoCentral(); fecharRelatorio(); });
 
   if (erros.length) falhas.push('erros na página: ' + erros.join(' | '));
