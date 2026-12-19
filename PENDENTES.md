@@ -105,7 +105,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 
 ## Mais técnico, para mais tarde
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
-- Passar a RVD-1L para um ficheiro próprio (`rvd1.js`), numa atualização só para isso e protegida pelos testes `rvd.js` e `fichas.js` — só se o dono quiser (19-12-2026: não agora, está a funcionar).
+- Passar a RVD-1L para um ficheiro próprio (`rvd1.js`), protegida pelos testes `rvd.js` e `fichas.js`. Decisão do dono (19-12-2026): fica como está por agora; fazer só quando for preciso mexer outra vez na RVD-1L (ex.: modelo oficial novo ou correção), aproveitando essa atualização.
 
 ## Notas importantes
 - **RVD-2L:** desde a v390 tem «📝 Por acabar» (rascunhos) como a RVD-1L. Desde a v389: no Clássico o aviso aparece no topo do Histórico; ao juntar a outra ocorrência as RVD-2L vão para 📋 Fichas e voltam ao desassociar.

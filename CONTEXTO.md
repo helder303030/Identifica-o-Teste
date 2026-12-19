@@ -45,7 +45,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - Gravada no registo da vítima (`r.rvd2`, lista) ou à parte em 📋 Fichas (tipo `rvd2`). Teste: `node testes/rvd2.js`.
 - v389 (dono): aviso também no Clássico, no topo do Histórico; ao juntar a ocorrência de outro tipo as RVD-2L vão para 📋 Fichas como a RVD-1L e voltam ao desassociar.
 - v390 (dono): rascunhos em 📝 Por acabar como a RVD-1L; aviso «fora do prazo» ao abrir (dias de atraso contados da data da ficha; explicar o motivo na Secção D). Feita antes do prazo: sem aviso.
-- Para depois (só se o dono quiser): passar a RVD-1L para `rvd1.js`.
+- Para depois: passar a RVD-1L para `rvd1.js` só quando for preciso mexer outra vez na 1L (decisão do dono, 19-12-2026: fica como está por agora).
 
 ## 4-C. Ficha RVD-1L (v387, 19-12-2026)
 - O dono enviou o modelo RVD-1L completo (revisto, abr. 2025; não fica no projeto). Conferido tudo com a app: textos dos 31 fatores, opções, notas, dados, Secção D, as 3 tabelas de cotação, regras (homicídio no A1 → Extremo; N/A+S/I > 10 → Médio e reavaliar logo), prazos e as 28 medidas — iguais.
