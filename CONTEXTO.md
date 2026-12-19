@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 13-12-2026 (app na **v386**).
+Última atualização: 19-12-2026 (app na **v387**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -37,6 +37,10 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Voltar ao PDF anterior», «↩️ Repor o texto incluído na app» (o texto carregado fica como anterior) e «🗑️ Apagar tudo» (v362).
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
+
+## 4-C. Ficha RVD-1L (v387, 19-12-2026)
+- O dono enviou o modelo RVD-1L completo (revisto, abr. 2025; não fica no projeto). Conferido tudo com a app: textos dos 31 fatores, opções, notas, dados, Secção D, as 3 tabelas de cotação, regras (homicídio no A1 → Extremo; N/A+S/I > 10 → Médio e reavaliar logo), prazos e as 28 medidas — iguais.
+- **Corrigido (dono: «isso não pode falhar nada»):** nos fatores com +1 só o S vale 2; N/A e S/I contam 1 cada (antes 2). Prova no modelo: o «+1» está por baixo das 4 caixas, incluindo o N, e a Secção E pede «Nº (N/A)» e «Nº (S/I)». Teste `node testes/rvd.js` (correr sempre que se mexer na RVD).
 
 ## 4-B. Leitor do Cartão de Cidadão (v379, 13-12-2026)
 - Pedido do dono: melhorar a leitura (filiação mal preenchida, acentos, modelo novo do cartão), botão «📷 Ler Cartão», Verso/Frente a vermelho (falta) e verde (lido), pergunta «Guardar fotografias? Sim/Não» (Não por defeito).

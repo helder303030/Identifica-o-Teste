@@ -9595,7 +9595,7 @@
       ] },
       { ic: '📋', titulo: 'Fichas e documentos', itens: [
         { p: 'Onde estão as fichas', r: 'Separador <b>📋 Fichas</b>. Cada ficha guarda o histórico de todas as que fez, venham do Registo ou feitas à parte. 👁️ ver · ✏️ editar · 📤 partilhar · 📄 PDF. Em cada ficha há "💡 Como fazer para sair já preenchida".' },
-        { p: 'Ficha RVD-1L (violência doméstica)', r: 'Uma ficha <b>por cada vítima</b>. O denunciado vem do suspeito da ocorrência. Precisa do superior hierárquico preenchido (Definições → Violência Doméstica). Sai sobre o modelo oficial.' },
+        { p: 'Ficha RVD-1L (violência doméstica)', r: 'Uma ficha <b>por cada vítima</b>. O denunciado vem do suspeito da ocorrência. Precisa do superior hierárquico preenchido (Definições → Violência Doméstica). Sai sobre o modelo oficial. A cotação segue o modelo: <b>S</b> vale 1 ponto (2 nos fatores com <b>+1</b>); <b>N/A</b> e <b>S/I</b> não dão pontos, mas conta-se o número dessas respostas (1 por fator) para escolher a coluna da tabela.' },
         { p: 'Ficha LTE (Lei Tutelar Educativa)', r: 'Para suspeitos <b>dos 12 aos 16 anos</b>. Não esquecer: dar conhecimento aos pais / encarregado de educação, termo de entrega do menor e ficha de sinalização à CPCJ da área de residência do suspeito (contacto em Contactos úteis → CPCJ).' },
         { p: 'Estatuto de Vítima', r: 'Só para vítimas ou lesados de crime. Gera o estatuto e o <b>comprovativo para o expediente</b>.' },
         { p: 'Comunicação ACT', r: 'Para <b>acidente ou acidente de trabalho</b>. Registe a vítima / lesado, a empresa e os meios de socorro que foram ao local. Sai sobre o modelo oficial.' },
@@ -20712,11 +20712,12 @@
       Object.keys(sec).forEach(s => {
         const p = { pontos: 0, na: 0, si: 0 };
         sec[s].forEach(f => {
-          const v = r[f.id], peso = f.mais1 ? 2 : 1;
+          // Modelo RVD-1L: só o S vale 2 nos fatores com (+1); N/A e S/I contam-se pelo número de respostas (1 cada)
+          const v = r[f.id];
           if (!v) { res.completo = false; return; }
-          if (v === 'S') p.pontos += peso;
-          else if (v === 'NA') p.na += peso;
-          else if (v === 'SI') p.si += peso;
+          if (v === 'S') p.pontos += f.mais1 ? 2 : 1;
+          else if (v === 'NA') p.na += 1;
+          else if (v === 'SI') p.si += 1;
         });
         res.partes[s] = p;
         res.pontos += p.pontos; res.nasi += p.na + p.si;
@@ -21080,7 +21081,7 @@
     }
     function htmlFatorRvd(fa) {
       const a = rvdA, v = a.r[fa.id] || '';
-      const resp = RVD_RESP.map(([k, l, tt]) => `<button type="button" class="rvd-resp r-${k}${v === k ? ' sel' : ''}" title="${tt}" data-campo="r.${fa.id}" data-v="${k}" onclick="escolherRvd(this)">${l}${fa.mais1 && k !== 'N' ? '<small>+1</small>' : ''}<em>${RVD_LEGENDA[k]}</em></button>`).join('');
+      const resp = RVD_RESP.map(([k, l, tt]) => `<button type="button" class="rvd-resp r-${k}${v === k ? ' sel' : ''}" title="${tt}" data-campo="r.${fa.id}" data-v="${k}" onclick="escolherRvd(this)">${l}${fa.mais1 && k === 'S' ? '<small>+1</small>' : ''}<em>${RVD_LEGENDA[k]}</em></button>`).join('');
       let extra = '';
       if (v === 'S' && fa.esp) {
         const e = fa.esp, val = a.esp[fa.id];
@@ -21146,7 +21147,7 @@
           <div class="rvd-rot">1️⃣ Combinação de secções: <b>${combTxt}</b></div>
           <table class="rvd-tab"><thead><tr><th>Secção</th><th>Pontos (S)</th><th>Nº N/A</th><th>Nº S/I</th></tr></thead><tbody>${linhas}
             <tr class="tot"><td>Total</td><td>${c.pontos}</td><td colspan="2">N/A + S/I = ${tot.na + tot.si}</td></tr></tbody></table>
-          <div class="rvd-dica">S = 1 ponto (2 pontos nos fatores com +1). N/A e S/I não dão pontos mas somam-se para escolher a coluna da tabela (nos fatores com +1 contam 2, como indica o modelo).</div>
+          <div class="rvd-dica">S = 1 ponto (2 pontos nos fatores com +1). N/A e S/I não dão pontos, mas conta-se o número de respostas N/A e S/I (1 por cada fator, também nos fatores com +1) para escolher a coluna da tabela.</div>
           <div class="rvd-rot" style="margin-top:8px;">2️⃣ Classificação</div>
           ${tabela}${passosTxt}
           <div class="rvd-resultado" style="--c:${RVD_COR[c.nivel] || '#64748b'}">Nível de risco (cotação): <b>${c.completo ? c.nivel.toUpperCase() : '—'}</b></div>
@@ -32151,7 +32152,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 386;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 387;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

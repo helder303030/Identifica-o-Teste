@@ -102,7 +102,6 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
-- **RVD-1L, fatores com +1**: a app conta N/A e S/I nesses fatores como 2 na soma N/A+S/I (o modelo mostra "+1" por baixo de N/A e S/I). Confirmar no Guia de Bolso / Manual de Aplicação do RVD-R.
 
 ## Mais técnico, para mais tarde
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
@@ -115,6 +114,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Ficha RVD-1L conferida com o modelo completo enviado pelo dono (RVD-1L revisto, abr. 2025): textos, opções, notas, Secção D, tabelas, regras e medidas iguais. Corrigida a contagem: nos fatores com +1 só o S vale 2; N/A e S/I contam 1 cada na soma N/A+S/I (o «+1» do modelo está por baixo das 4 caixas, incluindo o N). Teste novo `testes/rvd.js` — v387.
 - 📷 Leitor do Cartão de Cidadão: «Leitura rigorosa (mais lenta)?» — 3 imagens, votação palavra a palavra no nome e na filiação, palavras em dúvida a amarelo — v386.
 - 📷 Leitor do Cartão de Cidadão: botão «Ler Verso» / «Ler Frente» / «Ler de novo» conforme o lado detetado — v385.
 - 📷 Leitor do Cartão de Cidadão: «Anexar fotografia?» passa a «Guardar fotografias?» — v384.
