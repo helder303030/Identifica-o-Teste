@@ -1,7 +1,7 @@
 /* SIP — 📚 Legislação: 💬 Perguntar à Legislação (chat).
    Ficheiro à parte (carregado só quando se abre o chat); usa o motor das leis (legislacao.js: LEG).
    1) A app procura nas leis do telemóvel os artigos ligados à pergunta (palavras, remissões e natureza);
-   2) troca os dados pessoais por marcas ([NOME 1], [NIF 1], [MATRÍCULA 1]…) — os dados reais não saem do telemóvel;
+   2) com o 🔒 ligado (desligado por defeito), troca os dados pessoais por marcas ([NOME 1], [NIF 1], [MATRÍCULA 1]…) — os dados reais não saem do telemóvel;
    3) envia a pergunta e esses artigos ao servidor da SIP (função «perguntar»), que pede a resposta à inteligência artificial
       com a ordem de responder só com esses artigos e de juntar sempre a natureza do procedimento;
    4) se a resposta pedir artigos que faltam, a app junta-os e pergunta outra vez (uma vez);
@@ -348,6 +348,9 @@
   const RX_TENT = /\btentativa\b|\btent(?:ou|aram|ar|ando|ado|ada)\b|sem (?:levar|conseguir|chegar)|n[ãa]o (?:chegou|chegaram|conseguiu|conseguiram)|fugi\w* sem/i;
   C.RX_TENT = RX_TENT;
   C.MAX_CONV = 30;
+  const CH_MARCAS = 'sip_chat_marcas';
+  C.marcasLigadas = () => { try { return localStorage.getItem(CH_MARCAS) === '1'; } catch (_) { return false; } };
+  C.alternarMarcas = (lig) => { try { localStorage.setItem(CH_MARCAS, lig ? '1' : '0'); } catch (_) {} desenhar(); };
   // Factos que mudam o crime ou a natureza: valor (CP 202.º), idade do agente (CP 19.º) e da vítima (CP 113.º), tentativa
   const RX_PATR = /furt|roub|levou|levaram|subtra|apropri|burl|dano|partiu|estrag|€|euros?\b|valor/i;
   const RX_IDADE = /\b\d{1,2}\s*anos\b|\bmenor|\bcrian[çc]a|\bjovem|\badolescente|\bidos[oa]|\bidade\b/i;
@@ -377,7 +380,8 @@
     if (!texto || S.aEnviar) return;
     const X = ctx(); const { B, M } = X; const filtro = filtroDe(X);
     if (S.modo === 'carreira' && !B.ordem.some(filtro)) { S.erro = 'Não há documentos da Carreira e disciplina (escolha a instituição em Definições → Dados profissionais).'; desenhar(); return; }
-    const env = C.anonimizar(texto, S.mapa);
+    // 🔒 Troca dos dados pessoais por marcas: só com o cadeado ligado (por defeito vai o texto tal como está)
+    const env = C.marcasLigadas() ? C.anonimizar(texto, S.mapa) : texto;
     S.msgs.push({ papel: 'u', texto, env }); S.aEnviar = true; S.erro = ''; S.rascunho = '';
     desenhar();
     try {
@@ -465,11 +469,12 @@
     const temResp = S.msgs.some((m) => m.papel === 'ia');
     return `<div class="card-title" style="margin:0 0 4px 0;">${titulo}</div>
       ${nG || S.id ? `<div class="lgc-topo"><button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.verLista()">📁 Conversas guardadas (${nG})</button>${S.id ? `<span class="lgc-gd">💾 Guardada: «${esc(S.titulo)}»</span>` : ''}</div>` : ''}
-      <div class="lg-aviso">🤖 Resposta de apoio, gerada automaticamente a partir dos artigos da app: <b>confirme sempre no texto da lei</b> (toque nos artigos). Antes de enviar, a app troca nomes, NIF, documentos, matrículas, moradas e telefones por marcas ([NOME 1]…); mesmo assim, evite escrever dados pessoais. O texto enviado (já com as marcas) pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. A conversa só fica guardada se tocar em «💾 Guardar conversa» (só neste telemóvel, nunca no servidor).</div>
+      <div class="lg-aviso">🤖 Resposta de apoio, gerada automaticamente a partir dos artigos da app: <b>confirme sempre no texto da lei</b> (toque nos artigos). <b>Não escreva dados pessoais</b> (use «o suspeito», «a vítima», «o filho»…): o texto é enviado tal como está e pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. Se precisar de escrever dados, ligue o 🔒 (a app troca nomes, NIF, documentos, matrículas, moradas e telefones por marcas antes de enviar). A conversa só fica guardada se tocar em «💾 Guardar conversa» (só neste telemóvel, nunca no servidor).</div>
       <div class="lgc-conv">${conv || `<div class="lg-sub">Descreva o caso ou faça a pergunta. A resposta junta o crime, o artigo, a natureza, a pena e o procedimento, e diz se faltar algum facto.</div>`}</div>
       ${S.aEnviar ? '<div class="lgc-esp">⏳ A procurar nos artigos e a preparar a resposta (pode levar até 30 segundos)…</div>' : ''}
       ${S.erro ? `<div class="lg-aviso lgc-erro">⚠️ ${esc(S.erro)}</div>` : ''}
       <textarea id="lgChatQ" class="lg-q lgc-q" rows="3" placeholder="${esc(ex)}" oninput="LegChat.escrever(this.value)" ${S.aEnviar ? 'disabled' : ''}>${esc(S.rascunho)}</textarea>
+      <label class="lgc-cad"><input type="checkbox" ${C.marcasLigadas() ? 'checked' : ''} onchange="LegChat.alternarMarcas(this.checked)" /> 🔒 Trocar nomes e dados pessoais por marcas antes de enviar</label>
       <div id="lgChatPrev" class="lgc-prev">${htmlPrevia(S.rascunho)}</div>
       <div class="lg-topo lgc-bt">
         <button type="button" class="btn btn-primary" onclick="LegChat.enviar(document.getElementById('lgChatQ').value)" ${S.aEnviar ? 'disabled' : ''}>📨 Enviar</button>
@@ -646,7 +651,7 @@
   };
   // Mostra, enquanto escreve, o que vai ser enviado (com as marcas)
   function htmlPrevia(t) {
-    if (!t || !t.trim()) return '';
+    if (!t || !t.trim() || !C.marcasLigadas()) return '';
     const m = C.anonimizar(t, JSON.parse(JSON.stringify(S.mapa)));
     return m !== t ? `🔒 Vai ser enviado assim: ${marcas(m)}` : '';
   }

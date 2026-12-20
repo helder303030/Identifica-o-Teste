@@ -134,7 +134,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     const p = await (await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' })).newPage();
     p.on('pageerror', (e) => falhas.push(tag + ' pageerror: ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') falhas.push(tag + ' console: ' + m.text().slice(0, 150)); });
     await sessao(p);
-    await p.addInitScript((novo) => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_chat_marcas', '1'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
     await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open')); fecharAvisoCentral(); });
     await p.evaluate(() => abrirAba('legislacao'));
@@ -230,6 +230,18 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
       LegChat.limpar(); lgRenderizar(); return r;
     });
     ok(ne.n === 2 && ne.primeiro === 'cp:143', tag + ': «não encontrei» com artigo citado devia pedir o artigo: ' + JSON.stringify(ne));
+    // 🔒 desligado (o padrão): o texto vai tal como está; o cadeado aparece desligado
+    const sm = await p.evaluate(async () => {
+      LegChat.alternarMarcas(false);
+      const cad = document.querySelector('#lgRaiz .lgc-cad input');
+      window.__pc = null; LegChat.pedir = async (c) => { window.__pc = c; return { tipo: 'resposta', texto: 'Ok.', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [] }; };
+      await LegChat.enviar('O Rui Tavares bateu no vizinho');
+      const r = { cad: cad && !cad.checked, txt: window.__pc && window.__pc.mensagens[window.__pc.mensagens.length - 1].texto };
+      LegChat.limpar(); LegChat.alternarMarcas(true); lgRenderizar(); return r;
+    });
+    ok(sm.cad && sm.txt === 'O Rui Tavares bateu no vizinho', tag + ': com o 🔒 desligado o texto devia ir tal como está: ' + JSON.stringify(sm));
+    const padrao = await p.evaluate(() => { localStorage.removeItem('sip_chat_marcas'); const r = LegChat.marcasLigadas(); localStorage.setItem('sip_chat_marcas', '1'); return r; });
+    ok(padrao === false, tag + ': o 🔒 devia vir desligado por defeito');
     // 📁 Conversas guardadas: mudar o nome, abrir e continuar, apagar
     await p.locator('#lgRaiz button', { hasText: '📁 Conversas guardadas (1)' }).click(); await p.waitForTimeout(400);
     ok(await p.locator('#lgRaiz .lgc-g').count() === 1, tag + ': a lista das conversas guardadas não mostra a conversa');
