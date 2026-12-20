@@ -53,6 +53,9 @@
     { id: 'pmar_estatuto', inst: [PMAR], tipo: 'Estatuto', nome: 'Estatuto do Pessoal da Polícia Marítima', curto: 'DL 248/95', ic: '📗', pgd: 659,
       nomes: ['Decreto-Lei n.º 248/95'] },
     // ---- Guarda Prisional ----
+    { id: 'pmar_disciplina', inst: [PMAR], tipo: 'Disciplina', nome: 'Regulamento Disciplinar da Polícia Marítima', curto: 'DL 97/99', ic: '⚖️',
+      drweb: { pagina: 'https://diariodarepublica.pt/dr/detalhe/decreto-lei/97-1999-141671', diploma: 'Decreto-Lei n.º 97/99, de 24 de março', antes: 'Decreto-Lei n.º 97/99' },
+      nomes: ['Decreto-Lei n.º 97/99', 'Regulamento Disciplinar da Polícia Marítima', 'RDPM'] },
     { id: 'gp_estatuto', inst: [GP], tipo: 'Estatuto', nome: 'Estatuto do Pessoal do Corpo da Guarda Prisional', curto: 'DL 3/2014', ic: '📗', pgd: 2059,
       nomes: ['Decreto-Lei n.º 3/2014'] },
     // ---- Polícia Municipal ----
@@ -75,7 +78,6 @@
       nomes: ['Lei n.º 35/2014', 'LTFP', 'Lei Geral do Trabalho em Funções Públicas'] }
   ];
   const FALTA = [
-    { inst: [PMAR], nome: 'Regulamento disciplinar da Polícia Marítima', curto: '' }
   ];
   raiz.SIP_CARREIRA_LISTA = LISTA;
   raiz.SIP_CARREIRA_FALTA = FALTA;

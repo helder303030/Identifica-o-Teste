@@ -81,6 +81,10 @@ function ler(txt, cfg) {
   const b = []; const antes = []; let art = null, emAnexo = false, comecou = false;
   for (let i = 0; i < T.length; i++) {
     const l = T[i];
+    // «ANEXO A», «ANEXO B»… depois dos artigos do anexo: quadros (o site não mostra o quadro)
+    if (/^ANEXO [A-Z0-9]{1,4}$/.test(l) && emAnexo && b.some((x) => x[0] === 'a')) {
+      art = ['a', l, T[i + 1] && !/^\(ver /.test(T[i + 1]) ? T[++i] : '', []]; b.push(art); continue;
+    }
     if (/^ANEXO\b/.test(l) && (temAnexoArt || comecou)) {
       emAnexo = true; art = null; comecou = true;
       const c = ['c', [l]]; let j = i + 1;
@@ -103,11 +107,11 @@ function ler(txt, cfg) {
       if (s && !RX_ART.test(s) && !RX_ESTR.test(s) && !RX_NOTA.test(s) && !/^\d+ - |^[a-z]\) /.test(s) && !/[.;:]$/.test(s) && s.length < 200) { art[2] = s; i++; }
       continue;
     }
-    if (/^QUADRO ANEXO\b/i.test(l)) { comecou = true; art = ['a', l, T[i + 1] && !/^\(ver documento original\)$/.test(T[i + 1]) ? T[++i] : '', []]; b.push(art); continue; }
+    if (/^QUADRO ANEXO\b/i.test(l)) { comecou = true; art = ['a', l, T[i + 1] && !/^\(ver /.test(T[i + 1]) ? T[++i] : '', []]; b.push(art); continue; }
     if (!comecou) continue;                                   // preâmbulo (como nas versões da PGD, não entra)
     if (RX_NOTA.test(l)) { b.push(['x', [notaAlt(l)], []]); continue; }
     if (!art) continue;
-    art[3].push(/^\(ver documento original\)$/i.test(l) ? AVISO_IMG : l);
+    art[3].push(/^\(ver (quadro no )?documento original\)$/i.test(l) ? AVISO_IMG : l);
   }
   if (antes.length) b.unshift(['a', cfg.antes || 'Diploma', 'Texto do diploma que aprova o anexo', antes.filter((l) => !/^(Lei|Decreto-Lei|Resolução do Conselho de Ministros) n\.º [\d/-]+$/.test(l) && !/^de \d+ de [a-zç]+$/i.test(l))]);
   // Notas «Alterado pelo…» de um artigo do diploma que aprova (sem número no anexo) não se perdem: já ficam a seguir ao artigo

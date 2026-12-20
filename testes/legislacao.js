@@ -100,6 +100,11 @@ CARR.LISTA.forEach((l) => {
   ok(A('gnr_disciplina', 'Lei n.º 145/99') && !A('gnr_disciplina', 'Lei n.º 145/99')[3].some((l) => /^(Aprovada em|Promulgad|O Presidente)/.test(l)), 'Disciplina GNR: texto da lei sem assinaturas');
   ok(g('codigo_deont').artigosDeclarados === 14 && A('codigo_deont', 'Introdução') && /qualidade do serviço policial/.test(A('codigo_deont', 'Introdução')[3][0]) && A('codigo_deont', '14.º')[2] === 'Preparação individual', 'Código Deontológico: introdução e 14 artigos');
   ok(!JSON.stringify(g('codigo_deont').b.slice(-1)).includes('"A"'), 'Código Deontológico: restos da página no fim');
+  // Polícia Marítima: Regulamento Disciplinar (DL 97/99, texto original; conferido com o PDF do DR 1.ª série-A n.º 70, 24-03-1999)
+  ok(g('pmar_disciplina').artigosDeclarados === 129 && A('pmar_disciplina', '129.º')[2] === 'Punições e recompensas anteriores' && A('pmar_disciplina', 'Decreto-Lei n.º 97/99'), 'Disciplina PM: 129 artigos e o texto do decreto-lei');
+  ok(['ANEXO A', 'ANEXO B'].every((k) => A('pmar_disciplina', k) && A('pmar_disciplina', k)[2] === 'Escalões de competência disciplinar' && /Quadro em imagem/.test(A('pmar_disciplina', k)[3].join(' '))), 'Disciplina PM: anexos A e B com o aviso de quadro em imagem');
+  ok(!A('pmar_disciplina', 'Decreto-Lei n.º 97/99')[3].some((l) => /^(Visto e aprovado|Promulgad|O Presidente)/.test(l)) && !JSON.stringify(g('pmar_disciplina').b.slice(-1)).includes('"A"'), 'Disciplina PM: sem assinaturas nem restos da página');
+  ok(CARR.FALTA.length === 0, 'Carreira: ainda há documentos em preparação');
   const cd = CARR.LISTA.find((l) => l.id === 'codigo_deont'); ok(cd.inst.includes('Polícia') && cd.inst.includes('GNR'), 'Código Deontológico: PSP e GNR');
 }
 INSTS.forEach((i) => ok(CARR.LISTA.some((l) => l.inst.includes(i)) || CARR.FALTA.some((l) => l.inst.includes(i)), 'Carreira: instituição sem documentos: ' + i));
