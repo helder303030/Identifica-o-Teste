@@ -154,6 +154,7 @@
   const URL_DIRETO = 'https://europe-west1-sip-registos.cloudfunctions.net/perguntar';
   const ERROS = {
     semchave: 'O chat ainda não está ligado: falta a configuração do administrador.',
+    semacesso: 'Esta conta não tem acesso ao chat (pode pedir ao administrador).',
     desligado: 'O chat está desligado (pelo administrador ou em ☰ Mais → Definições).',
     semrede: 'Sem Internet. O chat precisa de Internet; as leis e a pesquisa funcionam sem Internet.',
     limite: 'Chegou-se ao limite de perguntas de hoje para toda a app. Volte a tentar amanhã.',
@@ -172,6 +173,7 @@
   C.pedir = async function (corpo) {
     let ligada = ''; try { ligada = localStorage.getItem('sip_ia_chave') || ''; } catch (_) {}
     if (!ligada) throw new Error('semchave');
+    if (typeof chatPermitido === 'function' && !chatPermitido()) throw new Error('semacesso');
     if (typeof extAtivo === 'function' && !extAtivo('ia')) throw new Error('desligado');
     if (!navigator.onLine) throw new Error('semrede');
     const user = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;

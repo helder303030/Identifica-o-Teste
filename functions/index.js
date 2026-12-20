@@ -265,6 +265,8 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
   const { chave, geral } = await lerChave('iaChave');
   if (!chave) { responder(res, 200, { ok: false, erro: 'semchave' }); return; }
   if (geral.extIa === false) { responder(res, 200, { ok: false, erro: 'desligado' }); return; }
+  // Só as contas escolhidas pelo administrador (campo «chat»), salvo se estiver ligado para todos
+  if (geral.chatTodos !== true && perfil.chat !== true && perfil.admin !== true) { responder(res, 200, { ok: false, erro: 'semacesso' }); return; }
 
   // Limites do dia
   const dia = diaLisboa();

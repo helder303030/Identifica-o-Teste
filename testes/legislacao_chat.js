@@ -74,7 +74,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     const p = await (await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' })).newPage();
     p.on('pageerror', (e) => falhas.push(tag + ' pageerror: ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') falhas.push(tag + ' console: ' + m.text().slice(0, 150)); });
     await sessao(p);
-    await p.addInitScript((novo) => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
     await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open')); fecharAvisoCentral(); });
     await p.evaluate(() => abrirAba('legislacao'));
@@ -140,6 +140,24 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     const carr = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
     ok(pc && pc.modo === 'carreira' && pc.artigos.length > 0 && pc.artigos.every((a) => carr.includes(a.id.split(':')[0])), tag + ': Carreira: pedido com artigos de fora dos documentos da instituição');
     ok(/Carreira e disciplina \(PSP\)/.test(await p.locator('#lgRaiz .card-title').first().textContent()), tag + ': Carreira: título do chat');
+    await p.close();
+  }
+  // Conta sem acesso ao chat: não vê o botão, nem a linha nas Definições; o pedido é recusado
+  {
+    const p = await (await b.newContext({ serviceWorkers: 'block' })).newPage();
+    await sessao(p);
+    await p.addInitScript(() => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_chat', '0'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); });
+    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1000);
+    await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open')); fecharAvisoCentral(); abrirAba('legislacao'); });
+    await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push('Sem acesso: as leis não abriram'));
+    ok(await p.locator('#lgRaiz .lg-chat').count() === 0, 'Sem acesso: vê o botão do chat');
+    const linha = await p.evaluate(() => { atualizarExt(); return /Perguntar à Legislação/.test((document.getElementById('linhasExt') || {}).textContent || ''); });
+    ok(!linha, 'Sem acesso: vê a linha do chat nas Definições');
+    const e = await p.evaluate(async () => { await new Promise((r) => { const s = document.createElement('script'); s.src = 'leg_chat.js'; s.onload = r; document.head.appendChild(s); }); try { await LegChat.pedir({}); return 'sem erro'; } catch (e) { return e.message; } });
+    ok(e === 'semacesso', 'Sem acesso: o pedido devia ser recusado: ' + e);
+    // Com acesso, a linha aparece também no aspeto Clássico
+    const linhaCla = await p.evaluate(() => { localStorage.setItem('sip_chat', '1'); atualizarExt(); const l = [...document.querySelectorAll('#linhasExt label')].find((x) => /Perguntar à Legislação/.test(x.textContent)); return !!l && getComputedStyle(l).display !== 'none'; });
+    ok(linhaCla, 'Com acesso: a linha do chat não aparece nas Definições do Clássico');
     await p.close();
   }
   // Sem a chave: o pedido real avisa que falta a configuração

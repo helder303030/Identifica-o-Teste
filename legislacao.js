@@ -418,7 +418,7 @@
       <div class="lg-sub">Texto das leis em vigor (versão consolidada), com pesquisa e remissões entre artigos. Funciona sem Internet.</div>
       <input id="lgQ" class="lg-q" type="search" placeholder="🔎 Pesquisar em todas as leis (ex.: furto, flagrante delito, 203 CP)" value="${esc(ecra.q)}" oninput="lgPesquisarTudo(this.value)" autocomplete="off" enterkeyhint="search">
       <div id="lgRes" class="lg-res">${htmlResultados()}</div>
-      <button type="button" class="lg-chat" onclick="lgChat('geral')"><span class="lg-ic">💬</span><span><b>Perguntar à Legislação</b><small>Descreva o caso: a resposta junta o crime, o artigo, a natureza e o procedimento, só com base nas leis da app (precisa de Internet).</small></span></button>
+      ${chatOk() ? `<button type="button" class="lg-chat" onclick="lgChat('geral')"><span class="lg-ic">💬</span><span><b>Perguntar à Legislação</b><small>Descreva o caso: a resposta junta o crime, o artigo, a natureza e o procedimento, só com base nas leis da app (precisa de Internet).</small></span></button>` : ''}
       ${erroTxt ? `<div class="lg-aviso">${esc(erroTxt)}</div>` : ''}
       <div class="lg-leis"><button type="button" class="lg-lei lg-carr" onclick="lgCarreira()"><span class="lg-ic">👮</span><span><b>Carreira e disciplina</b><small>${esc(INST ? NOME_INST[INST] + ' · ' : '')}lei orgânica, estatuto e disciplina (conforme os Dados profissionais)</small></span></button>${leis}</div>
       <div class="lg-aviso">⚖️ Textos da versão consolidada, conferidos com o Diário da República. Quadros e imagens podem não aparecer. As remissões e as normas sobre a natureza são encontradas automaticamente: confirme sempre no texto da lei.</div>`;
@@ -449,7 +449,7 @@
     const falta = CFALTA.length ? `<div class="lg-grupo">Em preparação</div>` + CFALTA.map((f) => `<div class="lg-falta">⏳ <b>${esc(f.nome)}</b>${f.curto ? ' (' + esc(f.curto) + ')' : ''}<small>Ainda sem texto na app: consulte o Diário da República.</small></div>`).join('') : '';
     return cab + `<div class="lg-sub">Documentos de: <b>${esc(NOME_INST[INST] || INST)}</b> (escolhida em Definições → Dados profissionais). Texto da versão consolidada, com pesquisa e remissões.</div>
       ${ids.length ? `<input id="lgQc" class="lg-q" type="search" placeholder="🔎 Pesquisar nestes documentos (ex.: férias, pena de suspensão)" value="${esc(ecra.qc)}" oninput="lgPesquisarCarreira(this.value)" autocomplete="off" enterkeyhint="search"><div id="lgResC" class="lg-res">${htmlResultados(true)}</div>
-      <button type="button" class="lg-chat" onclick="lgChat('carreira')"><span class="lg-ic">💬</span><span><b>Perguntar sobre estes documentos</b><small>Resposta só com base nos documentos desta lista (precisa de Internet).</small></span></button>` : ''}
+      ${chatOk() ? `<button type="button" class="lg-chat" onclick="lgChat('carreira')"><span class="lg-ic">💬</span><span><b>Perguntar sobre estes documentos</b><small>Resposta só com base nos documentos desta lista (precisa de Internet).</small></span></button>` : ''}` : ''}
       ${erroTxt ? `<div class="lg-aviso">${esc(erroTxt)}</div>` : ''}
       <div class="lg-leis">${lista}${falta}</div>
       <div class="lg-aviso">⚖️ Textos da versão consolidada, conferidos com o Diário da República. Quadros e imagens podem não aparecer: confirme sempre no texto oficial.</div>${voltar}`;
@@ -633,6 +633,8 @@
   }
   // ---------- 💬 Perguntar à Legislação (ficheiro à parte: leg_chat.js, carregado só quando se abre) ----------
   let chatErro = '';
+  // O chat só aparece às contas com acesso (regra do administrador: todos ou só as contas escolhidas)
+  const chatOk = () => { try { return typeof chatPermitido !== 'function' || chatPermitido(); } catch (_) { return false; } };
   function htmlChat() {
     if (window.LegChat) { if (window.LegChat.estado().modo !== ecra.chatModo) window.LegChat.limpar(ecra.chatModo); return window.LegChat.html(); }
     script('leg_chat.js', () => !!window.LegChat).then(() => desenhar()).catch(() => { chatErro = 'Não foi possível abrir o chat. Abra a app com Internet e tente de novo.'; desenhar(); });
