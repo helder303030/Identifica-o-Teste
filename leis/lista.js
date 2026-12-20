@@ -6,7 +6,8 @@
    - nomes: formas como os outros diplomas se referem a esta lei (para seguir as remissões)
    - penal: tem crimes (mostra as normas sobre a natureza: queixa / acusação particular)
    - pgd: número da lei no site da PGD Lisboa (para o gerador ir buscar a versão atualizada)
-   - ce: o Código da Estrada não tem ficheiro aqui: usa o texto do Trânsito (codigo_estrada.js) */
+   - ce: o Código da Estrada não tem ficheiro aqui: usa o texto do Trânsito (codigo_estrada.js)
+   Para saber se estão todas atualizadas: node leis/verificar.js (compara com a versão consolidada, artigo a artigo). */
 (function (raiz) {
   const LISTA = [
     { id: 'crp', nome: 'Constituição da República Portuguesa', curto: 'CRP', ic: '🏛️', pgd: 4,
@@ -25,7 +26,7 @@
       nomes: ['Lei n.º 5/2006', 'regime jurídico das armas e suas munições', 'regime jurídico das armas e munições'] },
     { id: 'vd', nome: 'Violência Doméstica', curto: 'Lei 112/2009', ic: '🛡️', pgd: 1138,
       nomes: ['Lei n.º 112/2009'] },
-    { id: 'ce', nome: 'Código da Estrada', curto: 'CE', ic: '🚗', ce: true,
+    { id: 'ce', nome: 'Código da Estrada', curto: 'CE', ic: '🚗', ce: true, pgd: 349,
       nomes: ['Código da Estrada', 'Decreto-Lei n.º 114/94'] }
   ];
   raiz.SIP_LEIS_LISTA = LISTA;

@@ -33,6 +33,7 @@ function limpar(s) {
       if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
       return ENT[e.toLowerCase()] != null ? ENT[e.toLowerCase()] : m;
     })
+    .replace(/\s*\/prct\.?/g, ' %')                      // o site escreve «5 /prct.» em vez de «5 %»
     .replace(/[ \t\r\n\u00a0]+/g, ' ').trim();
 }
 const linhas = (html) => html.split(/<br\s*\/?>/i).map(limpar).filter(Boolean);

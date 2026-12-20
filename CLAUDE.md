@@ -26,6 +26,7 @@
 - Termos legais (RGPD, leis) e temas da atividade (segredo de justiça, autos, prevenção criminal) podem manter-se, porque não nomeiam nenhuma entidade.
 - Na dúvida, perguntar ao dono antes de escrever.
 - **Exceção — matéria de trânsito** (a pedido do dono): nos textos sobre trânsito e contraordenações rodoviárias (ex.: calculadora de procedimentos) podem usar-se os nomes das entidades (ex.: PSP, GNR, SCOR, ANSR, IMT, ASF). No resto da app mantém-se a regra acima.
+- **Exceção — «👮 Carreira e disciplina»** (a pedido do dono, 20-12-2026; os documentos são públicos): na secção «👮 Carreira e disciplina» da 📚 Legislação podem aparecer os nomes das entidades (ex.: Lei Orgânica da PSP, Estatuto dos Militares da GNR, PJ), **só os da instituição que o próprio utilizador escolheu** nos Dados profissionais. No resto da app mantém-se a regra acima.
 - **Procedimentos legais (trânsito)**: um erro muda o procedimento. Cruzar sempre todos os documentos do dono e o texto atual da lei (Diário da República); o que não bater certo fica «a confirmar» e mostra-se ao dono lado a lado. Nada entra na app sem a confirmação do dono.
 
 ## Trânsito — regras de trabalho (decisões do dono; valem para todas as alterações futuras)
@@ -36,6 +37,12 @@
 - **Condutor ausente** (estacionamento, seguro, inspeção): **«Auto de notícia por contraordenação indireto»**, um por cada infração, ao titular (art.º 171.º n.º 2); destacável deixado na viatura; reboque se for preciso; sem depósito, sem apreensões e sem perguntas da carta, do dono e das sanções antigas.
 - **Ajuda do trânsito:** não se mexe a cada atualização; junta-se a lista no `PENDENTES.md` («Ajuda e notas do trânsito») e revê-se com o dono de uma vez.
 - **Registo:** cada decisão nova do trânsito vai para o `TRANSITO_REGRAS.md` (secção `## vNNN — …`) e para o `CONTEXTO.md`; o que fica por esclarecer vai para o `PENDENTES.md` («Por esclarecer pelo dono»).
+
+## 📚 Legislação — leis sempre certas e atualizadas
+- Cada lei tem o seu ficheiro (`leis/<id>.js`) e uma linha em `leis/lista.js`. Juntar ou atualizar uma lei **não mexe nas outras** nem no resto da app.
+- Texto tirado da versão consolidada (PGD Lisboa) com `node leis/gerar_lei.js <id>`; **nunca escrever o texto da lei à mão**.
+- **Quando o dono pedir «verifica se as leis estão atualizadas»:** (1) `node leis/verificar.js` (compara cada lei com a versão consolidada atual, artigo a artigo, e diz quais estão desatualizadas e que artigos mudaram); (2) procurar no Diário da República diplomas publicados **depois** da última alteração de cada lei (a versão consolidada pode atrasar-se alguns dias); (3) mostrar ao dono o resultado, lei a lei (✅ atualizada / ⚠️ desatualizada, com os artigos que mudaram). **Só se atualiza com o «sim» do dono:** `node leis/verificar.js --gravar` (o Código da Estrada atualiza-se pelo PDF, como antes), correr `node testes/legislacao.js` e, se mudarem artigos que o Trânsito usa, rever as regras da calculadora.
+- Quando uma versão consolidada e o Diário da República não baterem certo, fica «a confirmar» e mostra-se ao dono lado a lado.
 
 ## Aspeto da app
 - O aspeto **Clássico** fica exatamente como na **v215** ("sem alterar uma vírgula"), **exceto o cabeçalho e o ícone da app em todos os sítios onde aparece** (desde a v307, a pedido do dono: o cabeçalho é o mesmo nos dois aspetos). **Exceção (v343, a pedido do dono):** o «Tema SIP» também se aplica ao Clássico, só quando o utilizador o liga (a linha «✨ Tema SIP» aparece nas Definições dos dois aspetos). Com o tema desligado, o Clássico fica igual à v215. Confirmar com `node testes/classico.js` (compara sem o cabeçalho).

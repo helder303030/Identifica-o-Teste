@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+/* SIP — 📚 Legislação: verifica se as leis da app estão atualizadas.
+   Para cada lei da lista (leis/lista.js) vai buscar a versão consolidada atual (PGD Lisboa) e compara com a da app:
+   lista de diplomas que a alteraram, número de artigos e o texto de CADA artigo (sem contar espaços nem acentos).
+   Não muda nada na app (só lê), a não ser com --gravar.
+
+   Uso (na pasta do projeto):
+     node leis/verificar.js              → relatório de todas as leis
+     node leis/verificar.js cp cpp       → só estas
+     node leis/verificar.js --gravar     → também gera de novo os ficheiros das leis desatualizadas (menos o Código da Estrada)
+
+   Depois, confirmar no Diário da República se saiu alguma alteração ainda não incluída na versão consolidada
+   (a versão consolidada pode demorar alguns dias a ser atualizada). */
+const fs = require('fs'), path = require('path'), https = require('https');
+const LISTA = require('./lista.js');
+const { ler } = require('./gerar_lei.js');
+
+function baixar(url, tent = 4) {
+  return new Promise((res, rej) => {
+    const ir = (n) => https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 (SIP verificador)' }, timeout: 120000 }, (r) => {
+      if (r.statusCode !== 200) { r.resume(); return n > 1 ? setTimeout(() => ir(n - 1), 4000) : rej(new Error('HTTP ' + r.statusCode)); }
+      const p = []; r.on('data', (d) => p.push(d)); r.on('end', () => { const b = Buffer.concat(p); if (b.length < 5000 && n > 1) setTimeout(() => ir(n - 1), 4000); else res(b); });
+    }).on('error', (e) => (n > 1 ? setTimeout(() => ir(n - 1), 4000) : rej(e)));
+    ir(tent);
+  });
+}
+const texto = (b) => { const u = b.toString('utf8'); return u.includes('\uFFFD') ? b.toString('latin1') : u; };
+const dobra = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const chave = (n) => { const m = String(n).match(/^\s*(\d+)\s*\.?\s*º?\s*(?:-\s*([A-Z]{1,2}))?\s*$/); return m ? m[1] + (m[2] ? '-' + m[2] : '') : String(n).trim().toUpperCase(); };
+function artigos(obj) {
+  const M = {}; const ini = obj.ic != null && !obj.formato ? 0 : 0;
+  obj.b.forEach((b, i) => { if (b[0] === 'a' && (obj.ic == null || i > obj.ic || obj.id !== 'ce')) { const k = chave(b[1]); if (!M[k]) M[k] = { num: b[1], tit: b[2] || '', t: dobra((b[2] || '') + ' ' + (b[3] || []).join(' ')) }; } });
+  return M;
+}
+function atual(info) {
+  if (info.ce) { global.window = global; delete require.cache[require.resolve('../codigo_estrada.js')]; require('../codigo_estrada.js'); const ce = global.TR_CE; const b = ce.b.filter((x, i) => i > ce.ic); return { id: 'ce', b, ultima: ce.ultima, nAlteracoes: ce.nAlteracoes }; }
+  global.window = global; global.SIP_LEIS = global.SIP_LEIS || {};
+  const f = path.join(__dirname, info.id + '.js'); if (!fs.existsSync(f)) return null;
+  delete require.cache[require.resolve(f)]; require(f);
+  return global.SIP_LEIS[info.id];
+}
+
+(async () => {
+  const args = process.argv.slice(2), gravar = args.includes('--gravar');
+  const ids = args.filter((a) => !a.startsWith('--'));
+  const leis = LISTA.filter((l) => l.pgd && (!ids.length || ids.includes(l.id)));
+  const resumo = [];
+  for (const info of leis) {
+    process.stdout.write(`\n▶ ${info.nome} … `);
+    let novo;
+    try { novo = ler(texto(await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${info.pgd}&nversao=&tabela=leis`))); }
+    catch (e) { console.log('NÃO FOI POSSÍVEL LER O SITE (' + e.message + ')'); resumo.push([info, 'erro']); continue; }
+    const app = atual(info);
+    if (!app) { console.log('sem ficheiro na app'); resumo.push([info, 'falta']); continue; }
+    const A = artigos(app), N = artigos({ b: novo.b });
+    const altApp = new Set(app.alteracoes || []), novas = (novo.meta.alteracoes || []).filter((x) => !altApp.has(x));
+    const ultApp = dobra(app.ultima || ''), ultNova = dobra(novo.meta.ultima || '');
+    const mud = [], ent = [], sai = [];
+    Object.keys(N).forEach((k) => { if (!A[k]) ent.push(N[k].num); else if (A[k].t !== N[k].t) mud.push(N[k].num); });
+    Object.keys(A).forEach((k) => { if (!N[k]) sai.push(A[k].num); });
+    const igual = ultApp === ultNova && !mud.length && !ent.length && !sai.length;
+    const declarados = novo.meta.artigosDeclarados, lidos = novo.b.filter((x) => x[0] === 'a').length;
+    console.log(igual ? '✅ ATUALIZADA' : '⚠️  DESATUALIZADA');
+    console.log(`   Na app: última alteração ${app.ultima || '?'} · ${Object.keys(A).length} artigos`);
+    console.log(`   Agora:  última alteração ${novo.meta.ultima || '?'} · ${lidos} artigos${declarados && declarados !== lidos ? ` (⚠️ a página diz ${declarados})` : ''}`);
+    if (info.ce) { const n = (novo.meta.alteracoes || []).length; if (n !== app.nAlteracoes) console.log(`   Diplomas que alteraram: app ${app.nAlteracoes}, agora ${n}`); }
+    else if (novas.length) console.log('   Diplomas novos: ' + novas.join('; '));
+    if (mud.length) console.log(`   Artigos com texto diferente (${mud.length}): ` + mud.slice(0, 40).join(', ') + (mud.length > 40 ? '…' : ''));
+    if (ent.length) console.log(`   Artigos novos (${ent.length}): ` + ent.join(', '));
+    if (sai.length) console.log(`   Artigos que deixaram de existir (${sai.length}): ` + sai.join(', '));
+    resumo.push([info, igual ? 'ok' : 'velha', { novo, mud, ent, sai }]);
+    if (!igual && gravar && !info.ce) { require('./gerar_lei.js'); const { execFileSync } = require('child_process'); const tmp = path.join(require('os').tmpdir(), 'sip_' + info.id + '.html'); fs.writeFileSync(tmp, await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${info.pgd}&nversao=&tabela=leis`)); console.log('   ' + execFileSync(process.execPath, [path.join(__dirname, 'gerar_lei.js'), info.id, tmp]).toString().trim()); fs.unlinkSync(tmp); }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  const velhas = resumo.filter((r) => r[1] === 'velha'), erros = resumo.filter((r) => r[1] === 'erro' || r[1] === 'falta');
+  console.log('\n==== RESUMO ====');
+  console.log(`Atualizadas: ${resumo.filter((r) => r[1] === 'ok').length} de ${resumo.length}`);
+  if (velhas.length) console.log('Desatualizadas: ' + velhas.map((r) => r[0].nome).join(', '));
+  if (erros.length) console.log('Não verificadas: ' + erros.map((r) => r[0].nome).join(', '));
+  console.log('Falta ainda: confirmar no Diário da República se há alterações publicadas depois da última alteração de cada lei.');
+  process.exitCode = velhas.length || erros.length ? 1 : 0;
+})();
