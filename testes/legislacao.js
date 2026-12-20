@@ -75,6 +75,29 @@ ok(nat('cp', '190').itens.some((i) => i.k === '198'), 'violação de domicílio 
 ['152', '131', '210', '292', '256'].forEach((k) => ok(nat('cp', k).tipo === 'nenhuma', `CP ${k}.º devia ser sem norma de queixa (crime público): ` + JSON.stringify(nat('cp', k).itens.map((i) => i.k))));
 ok(nat('armas', '86').tipo === 'nenhuma', 'Lei das Armas 86.º devia ser sem norma de queixa');
 ok(M.eCrime(B, art('cp', '203')) && !M.eCrime(B, art('cp', '113')) && !M.eCrime(B, art('cpp', '255')), 'eCrime errado');
+// 👮 Carreira e disciplina: um ficheiro por documento em leis/carreira/, todos os artigos, com texto
+const CARR = require(path.join(RAIZ, 'leis', 'carreira', 'lista.js'));
+const INSTS = ['Polícia', 'GNR', 'Polícia Judiciária', 'Polícia Marítima', 'Guarda Prisional', 'Polícia Municipal', 'Polícia Municipal (Lisboa / Porto)', 'Polícia Florestal', 'ASAE'];
+CARR.LISTA.concat(CARR.FALTA).forEach((l) => ok(l.inst.length && l.inst.every((i) => INSTS.includes(i)), 'Carreira: instituição desconhecida em ' + (l.id || l.nome)));
+CARR.LISTA.forEach((l) => {
+  require(path.join(RAIZ, 'leis', 'carreira', l.id + '.js'));
+  const o = global.SIP_LEIS[l.id]; ok(o, 'Carreira: ficheiro em falta: ' + l.id); if (!o) return;
+  const n = o.b.filter((x) => x[0] === 'a').length;
+  ok(o.artigosDeclarados === n && n >= 15, `Carreira ${l.id}: a página diz ${o.artigosDeclarados} artigos e o ficheiro tem ${n}`);
+  ok(o.b.filter((x) => x[0] === 'a').every((x) => x[3].length), `Carreira ${l.id}: artigo sem texto`);
+  ok(!LISTA.some((x) => x.id === l.id), 'Carreira: id repetido nas leis: ' + l.id);
+});
+INSTS.forEach((i) => ok(CARR.LISTA.some((l) => l.inst.includes(i)) || CARR.FALTA.some((l) => l.inst.includes(i)), 'Carreira: instituição sem documentos: ' + i));
+{
+  const carr = CARR.LISTA.filter((l) => l.inst.includes('Polícia')).map((l) => Object.assign({ carreira: true }, l));
+  const B2 = M.indexar(Object.assign({}, global.SIP_LEIS, leis), LISTA.concat(carr));
+  const eC = (id) => !!B2.leis[id].info.carreira;
+  const Pc = M.pesquisar(B2, 'pena de suspensão', 10, eC), Pg = M.pesquisar(B2, 'pena de suspensão', 40, (id) => !eC(id));
+  ok(Pc.length && Pc.every((r) => eC(r.a.lei)), 'Carreira: pesquisa própria com resultados de outras leis');
+  ok(!Pg.some((r) => eC(r.a.lei)), 'Carreira: a pesquisa geral inclui documentos da Carreira');
+  ok(M.artigo(B2, 'psp_disciplinar', '1') && M.artigo(B2, 'ltfp', '1'), 'Carreira: Estatuto Disciplinar da PSP / LTFP sem o art.º 1.º');
+  ok(M.natureza(B2, 'cp', '203', (id) => !eC(id)).itens.every((i) => !eC(i.lei)), 'Carreira: natureza do CP com normas da Carreira');
+}
 // Pesquisa
 const P = (q) => M.pesquisar(B, q, 10).map((r) => r.a.lei + ':' + r.a.k);
 ok(P('furto')[0] === 'cp:203', 'pesquisa «furto» não dá o CP 203.º primeiro: ' + P('furto').slice(0, 3));
@@ -116,7 +139,8 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.click('#menuMaisLeg'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => abaAtual() === 'legislacao'), tag + ': o menu não abriu a Legislação');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': as leis não abriram'));
-    const nLeis = await p.locator('#lgRaiz .lg-lei').count();
+    const nLeis = await p.locator('#lgRaiz .lg-lei:not(.lg-carr)').count();
+    ok(await p.locator('#lgRaiz .lg-carr').count() === 1, tag + ': falta o botão «👮 Carreira e disciplina»');
     ok(nLeis === 25, tag + ': lista com ' + nLeis + ' leis (esperadas 25)');
     ok(await p.locator('#lgRaiz .lg-grupo').count() === 3, tag + ': faltam os títulos dos grupos');
     await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_inicio.png`) });
@@ -182,6 +206,40 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     ok((await p.evaluate(() => lgEstado().ecra)).tipo === 'inicio', tag + ': voltar não chegou ao início');
     // Ajuda: tema da Legislação
     ok(await p.evaluate(() => typeof AJUDA_TEMAS !== 'undefined' && AJUDA_TEMAS.some((t) => t.legislacao && t.itens.length >= 4)), tag + ': falta o tema da Legislação na Ajuda');
+    // 👮 Carreira e disciplina: sem instituição → pede para escolher
+    await p.evaluate(() => { cfg.dadosProf = Object.assign({}, cfg.dadosProf || {}, { instituicao: '' }); lgCarreira(); });
+    await p.waitForTimeout(300);
+    ok(/escolha a instituição/i.test(await p.locator('#lgRaiz').textContent()), tag + ': Carreira sem instituição não pede para escolher');
+    // PSP: só os documentos da PSP (e o regime geral), com pesquisa própria
+    await p.evaluate(() => { cfg.dadosProf.instituicao = 'Polícia'; lgRenderizar(); });
+    await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira (PSP) não abriu'));
+    await p.waitForTimeout(200);
+    let ids = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
+    ok(JSON.stringify(ids.sort()) === JSON.stringify(['ltfp', 'psp_disciplinar', 'psp_estatuto', 'psp_organica', 'psp_sindical']), tag + ': documentos da PSP: ' + ids);
+    ok((await p.evaluate(() => lgEstado().ecra.tipo)) === 'carreira', tag + ': não ficou na Carreira e disciplina');
+    ok(await p.locator('#lgRaiz .lg-lei').count() === 5 && await p.locator('#lgRaiz .lg-falta').count() === 1, tag + ': lista da Carreira (PSP)');
+    await p.fill('#lgQc', 'pena de suspensão'); await p.waitForTimeout(500);
+    const rc = await p.evaluate(() => [...document.querySelectorAll('#lgResC .lg-r b')].map((x) => x.textContent));
+    ok(rc.length > 0 && rc.every((t) => /^(Lei 53\/2007|DL 243\/2015|Lei 37\/2019|Lei 14\/2002|LTFP) /.test(t)), tag + ': pesquisa da Carreira fora dos documentos: ' + rc.slice(0, 4));
+    await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_carreira.png`) });
+    await p.locator('#lgResC .lg-r').first().click(); await p.waitForTimeout(500);
+    ok(/^(psp_|ltfp)/.test((await p.evaluate(() => lgEstado().ecra.lei)) || ''), tag + ': resultado da Carreira não abriu o documento');
+    await p.evaluate(() => lgVoltar()); await p.waitForTimeout(300);
+    ok((await p.evaluate(() => lgEstado().ecra.tipo)) === 'carreira', tag + ': voltar do documento não regressou à Carreira');
+    // A pesquisa geral não mostra os documentos da Carreira
+    await p.evaluate(() => { lgVoltar(); }); await p.waitForTimeout(300);
+    await p.fill('#lgQ', 'pena disciplinar de suspensão'); await p.waitForTimeout(500);
+    const rg = await p.evaluate(() => [...document.querySelectorAll('#lgRes .lg-r b')].map((x) => x.textContent));
+    ok(!rg.some((t) => /Lei 37\/2019|LTFP|DL 243\/2015/.test(t)), tag + ': a pesquisa geral mostra documentos da Carreira: ' + rg.slice(0, 4));
+    await p.fill('#lgQ', ''); await p.evaluate(() => lgPesquisarTudo(''));
+    // Muda para a GNR: deixa de ter os documentos da PSP; mostra os que estão em preparação
+    await p.evaluate(() => { cfg.dadosProf.instituicao = 'GNR'; lgCarreira(); });
+    await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira (GNR) não abriu'));
+    await p.waitForTimeout(200);
+    ids = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
+    ok(ids.length === 0 && await p.locator('#lgRaiz .lg-falta').count() === 4, tag + ': Carreira (GNR): ' + ids);
+    ok(!/PSP/.test(await p.locator('#lgRaiz').textContent()), tag + ': a GNR vê nomes da PSP');
+    for (let i = 0; i < 10; i++) await p.evaluate(() => lgVoltar());
     // Conta sem acesso: não vê o botão nem abre o separador
     const r = await p.evaluate(() => { localStorage.setItem('sip_legislacao', '0'); atualizarMenuLegislacao(); abrirMenuMais(); const vis = getComputedStyle(document.getElementById('menuMaisLeg')).display !== 'none'; fecharMenuMais(); abrirAba('legislacao'); return { vis, aba: abaAtual() }; });
     ok(!r.vis && r.aba !== 'legislacao', tag + ': conta sem acesso vê a Legislação ' + JSON.stringify(r));

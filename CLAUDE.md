@@ -40,7 +40,7 @@
 
 ## 📚 Legislação — leis sempre certas e atualizadas
 - Cada lei tem o seu ficheiro (`leis/<id>.js`) e uma linha em `leis/lista.js`. Juntar ou atualizar uma lei **não mexe nas outras** nem no resto da app.
-- Texto tirado da versão consolidada (PGD Lisboa) com `node leis/gerar_lei.js <id>`; **nunca escrever o texto da lei à mão**.
+- Texto tirado da versão consolidada (PGD Lisboa) com `node leis/gerar_lei.js <id>`; **nunca escrever o texto da lei à mão**. Os documentos de «👮 Carreira e disciplina» estão em `leis/carreira/` (lista própria; `node leis/gerar_lei.js carreira`) e o `verificar.js` também os confere.
 - **Quando o dono pedir «verifica se as leis estão atualizadas»:** (1) `node leis/verificar.js` (compara cada lei com a versão consolidada atual, artigo a artigo, e diz quais estão desatualizadas e que artigos mudaram); (2) procurar no Diário da República diplomas publicados **depois** da última alteração de cada lei (a versão consolidada pode atrasar-se alguns dias); (3) mostrar ao dono o resultado, lei a lei (✅ atualizada / ⚠️ desatualizada, com os artigos que mudaram). **Só se atualiza com o «sim» do dono:** `node leis/verificar.js --gravar` (o Código da Estrada atualiza-se pelo PDF, como antes), correr `node testes/legislacao.js` e, se mudarem artigos que o Trânsito usa, rever as regras da calculadora.
 - Quando uma versão consolidada e o Diário da República não baterem certo, fica «a confirmar» e mostra-se ao dono lado a lado.
 

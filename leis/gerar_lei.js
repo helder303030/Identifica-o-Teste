@@ -6,11 +6,15 @@
      node leis/gerar_lei.js cp                 → vai buscar a versão atual ao site e escreve leis/cp.js
      node leis/gerar_lei.js cp pagina.html     → usa uma página já guardada (latin1 ou utf8)
      node leis/gerar_lei.js todas              → todas as leis da lista (menos o Código da Estrada)
+     node leis/gerar_lei.js carreira           → todos os documentos de «👮 Carreira e disciplina» (leis/carreira/)
 
    Cada lei fica num ficheiro só seu: gerar uma lei não mexe nas outras.
    Depois de gerar: conferir com o Diário da República (última alteração) e correr node testes/legislacao.js. */
 const fs = require('fs'), path = require('path'), https = require('https');
 const LISTA = require('./lista.js');
+// 👮 Carreira e disciplina: documentos à parte, em leis/carreira/
+const CARREIRA = require('./carreira/lista.js').LISTA.map((l) => Object.assign({ pasta: 'carreira' }, l));
+const TODAS = LISTA.concat(CARREIRA);
 
 function baixar(url) {
   return new Promise((res, rej) => {
@@ -106,12 +110,12 @@ function escrever(lei, dados, data) {
     nArtigos: arts.length, nAlteracoes: dados.meta.alteracoes.length }, dados.meta, { b: dados.b });
   const cab = `/* SIP — 📚 Legislação: ${lei.nome} (${dados.meta.diploma || ''}), texto da versão consolidada.\n   Gerado por leis/gerar_lei.js em ${data}; não editar à mão (para atualizar: node leis/gerar_lei.js ${lei.id}). */\n`;
   const js = cab + `(window.SIP_LEIS = window.SIP_LEIS || {})[${JSON.stringify(lei.id)}] = ${JSON.stringify(obj)};\n`;
-  fs.writeFileSync(path.join(__dirname, lei.id + '.js'), js);
+  fs.writeFileSync(path.join(__dirname, lei.pasta || '', lei.id + '.js'), js);
   return { artigos: arts.length, declarados: dados.meta.artigosDeclarados, ultima: dados.meta.ultima, kb: Math.round(js.length / 1024) };
 }
 
 async function gerar(id, ficheiro) {
-  const lei = LISTA.find((l) => l.id === id);
+  const lei = TODAS.find((l) => l.id === id);
   if (!lei || lei.ce) throw new Error('Lei desconhecida (ou sem ficheiro próprio): ' + id);
   const buf = ficheiro ? fs.readFileSync(ficheiro)
     : await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${lei.pgd}&nversao=&tabela=leis`);
@@ -125,9 +129,10 @@ async function gerar(id, ficheiro) {
 if (require.main === module) {
   (async () => {
     const [id, fich] = process.argv.slice(2);
-    if (!id) { console.log('Uso: node leis/gerar_lei.js <id|todas> [pagina.html]'); process.exit(1); }
-    const ids = id === 'todas' ? LISTA.filter((l) => !l.ce).map((l) => l.id) : [id];
-    for (const i of ids) { try { await gerar(i, id === 'todas' ? null : fich); } catch (e) { console.error(i + ': ERRO — ' + e.message); process.exitCode = 1; } }
+    if (!id) { console.log('Uso: node leis/gerar_lei.js <id|todas|carreira> [pagina.html]'); process.exit(1); }
+    const ids = id === 'todas' ? LISTA.filter((l) => !l.ce).map((l) => l.id) : id === 'carreira' ? CARREIRA.map((l) => l.id) : [id];
+    const varias = id === 'todas' || id === 'carreira';
+    for (const i of ids) { try { await gerar(i, varias ? null : fich); } catch (e) { console.error(i + ': ERRO — ' + e.message); process.exitCode = 1; } }
   })();
 }
-module.exports = { ler };
+module.exports = { ler, TODAS };

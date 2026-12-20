@@ -7,13 +7,14 @@
    Uso (na pasta do projeto):
      node leis/verificar.js              → relatório de todas as leis
      node leis/verificar.js cp cpp       → só estas
+     node leis/verificar.js carreira     → só os documentos da «👮 Carreira e disciplina» (leis/carreira/)
      node leis/verificar.js --gravar     → também gera de novo os ficheiros das leis desatualizadas (menos o Código da Estrada)
 
    Depois, confirmar no Diário da República se saiu alguma alteração ainda não incluída na versão consolidada
    (a versão consolidada pode demorar alguns dias a ser atualizada). */
 const fs = require('fs'), path = require('path'), https = require('https');
 const LISTA = require('./lista.js');
-const { ler } = require('./gerar_lei.js');
+const { ler, TODAS } = require('./gerar_lei.js');   // TODAS: leis + documentos da «👮 Carreira e disciplina»
 
 function baixar(url, tent = 4) {
   return new Promise((res, rej) => {
@@ -37,7 +38,7 @@ function artigos(obj) {
 function atual(info) {
   if (info.ce) { global.window = global; delete require.cache[require.resolve('../codigo_estrada.js')]; require('../codigo_estrada.js'); const ce = global.TR_CE; const b = ce.b.filter((x, i) => i > ce.ic); return { id: 'ce', b, ultima: ce.ultima, nAlteracoes: ce.nAlteracoes }; }
   global.window = global; global.SIP_LEIS = global.SIP_LEIS || {};
-  const f = path.join(__dirname, info.id + '.js'); if (!fs.existsSync(f)) return null;
+  const f = path.join(__dirname, info.pasta || '', info.id + '.js'); if (!fs.existsSync(f)) return null;
   delete require.cache[require.resolve(f)]; require(f);
   return global.SIP_LEIS[info.id];
 }
@@ -45,7 +46,7 @@ function atual(info) {
 (async () => {
   const args = process.argv.slice(2), gravar = args.includes('--gravar');
   const ids = args.filter((a) => !a.startsWith('--'));
-  const leis = LISTA.filter((l) => l.pgd && (!ids.length || ids.includes(l.id)));
+  const leis = TODAS.filter((l) => l.pgd && (!ids.length || ids.includes(l.id) || (ids.includes('carreira') && l.pasta === 'carreira')));
   const resumo = [];
   for (const info of leis) {
     process.stdout.write(`\n▶ ${info.nome} … `);

@@ -170,10 +170,11 @@
   const UNID = { 'capítulo': 'capitulo', 'secção': 'seccao', 'subsecção': 'subseccao', 'título': 'titulo', 'divisão': 'divisao' };
   // É um crime? (artigo com pena de prisão ou de multa, numa lei com crimes)
   M.eCrime = (B, a) => !!(B.leis[a.lei] && B.leis[a.lei].penal) && a.txt.some((l) => /\bpunid[oa]s?\b[^.;]{0,80}\b(?:pena de prisão|pena de multa|prisão até|prisão de)/i.test(l));
-  M.natureza = function (B, lei, k) {
+  M.natureza = function (B, lei, k, filtro) {   // filtro (opcional): função (id da lei) → true para as leis a considerar
     const a = M.artigo(B, lei, k); if (!a) return null;
     const itens = [], vistos = new Set();
     const juntar = (src, g, via) => {
+      if (filtro && !filtro(src.lei)) return;
       const id = src.lei + ':' + src.k + ':' + g.ini; if (vistos.has(id)) return; vistos.add(id);
       itens.push({ lei: src.lei, k: src.k, n: g.n, linhas: src.txt.slice(g.ini, g.fim + 1), via });
     };
@@ -203,23 +204,25 @@
   const raizP = (p) => p.length <= 4 ? p : p.slice(0, Math.max(4, p.length - (p.length > 6 ? 2 : 1)));
   M.palavras = (q) => dobrar(q).replace(/[^a-z0-9ºª\- ]/g, ' ').split(/\s+/).filter((p) => p.length > 1 && !VAZIAS.has(p));
   // «203 cp», «art. 143.º», «cpp 250», «artigo 152-A do código penal»
-  M.irArtigo = function (B, q) {
+  // filtro (opcional): função (id da lei) → true para as leis onde procurar
+  M.irArtigo = function (B, q, filtro) {
     const d = dobrar(q).replace(/\bart(?:igo)?s?\b\.?\s*/g, ' ').replace(/\s+/g, ' ').trim();
     const m = d.match(/^(?:(.*?)\s+)?(?:art(?:igo|\.)?\.?\s*)?(\d{1,4})\s*\.?\s*º?\s*(?:-\s*([a-z]{1,2}))?(?:\s+(?:do|da|no|na)?\s*(.*))?$/);
     if (!m) return [];
     const k = m[2] + (m[3] ? '-' + m[3].toUpperCase() : '');
     const nomeLei = (m[1] || m[4] || '').trim();
-    const ids = nomeLei ? B.ordem.filter((id) => { const i = B.leis[id].info; return [i.curto, i.nome, ...(i.nomes || [])].some((n) => { const x = dobrar(n); return x === nomeLei || (nomeLei.length >= 4 && x.length >= 4 && (x.startsWith(nomeLei) || nomeLei.startsWith(x))); }); }) : B.ordem;
+    const ordem = filtro ? B.ordem.filter(filtro) : B.ordem;
+    const ids = nomeLei ? ordem.filter((id) => { const i = B.leis[id].info; return [i.curto, i.nome, ...(i.nomes || [])].some((n) => { const x = dobrar(n); return x === nomeLei || (nomeLei.length >= 4 && x.length >= 4 && (x.startsWith(nomeLei) || nomeLei.startsWith(x))); }); }) : ordem;
     if (nomeLei && !ids.length) return [];
     return ids.map((id) => B.leis[id].porChave[k]).filter(Boolean);
   };
-  M.pesquisar = function (B, q, max) {
+  M.pesquisar = function (B, q, max, filtro) {
     max = max || 40;
     const frase = dobrar(q).replace(/\s+/g, ' ').trim(); if (frase.length < 2) return [];
     const ps = M.palavras(q); const rz = ps.map(raizP);
-    const diretos = M.irArtigo(B, q);
+    const diretos = M.irArtigo(B, q, filtro);
     const res = [];
-    B.ordem.forEach((id) => B.leis[id].arts.forEach((a) => {
+    (filtro ? B.ordem.filter(filtro) : B.ordem).forEach((id) => B.leis[id].arts.forEach((a) => {
       if (!a._d) { a._dt = dobrar(a.tit); a._d = dobrar(a.txt.join(' \n ')); }
       let s = 0, tem = 0;
       if (frase.length >= 3 && a._dt.includes(frase)) s += 60 + (a._dt.replace(/[^a-z0-9 ]/g, '').trim() === frase.replace(/[^a-z0-9 ]/g, '').trim() ? 40 : 0);
@@ -263,6 +266,9 @@
   css.textContent = `
   #panelLegislacao .lg-sub { font-size: .84rem; color: #475569; margin: 2px 0 8px; }
   #panelLegislacao .lg-leis { display: grid; gap: 8px; margin: 10px 0; }
+  #panelLegislacao .lg-carr { border-color: #93c5fd; background: #eff6ff; }
+  #panelLegislacao .lg-falta { padding: 9px 12px; border-radius: 12px; border: 1px dashed #cbd5e1; color: #475569; font-size: .9rem; }
+  #panelLegislacao .lg-falta small { display: block; color: #64748b; font-size: .8rem; }
   #panelLegislacao .lg-grupo { font-weight: 800; font-size: .82rem; color: #475569; text-transform: uppercase; letter-spacing: .04em; margin: 8px 2px 0; }
   #panelLegislacao .lg-lei { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; padding: 11px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
   #panelLegislacao .lg-lei b { display: block; color: #0f172a; font-size: .98rem; }
@@ -307,9 +313,15 @@
   #panelLegislacao .lg-topo { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }`;
   document.head.appendChild(css);
 
+  // 👮 Carreira e disciplina: só os documentos da instituição escolhida nos Dados profissionais
+  const instAtual = () => { try { return (typeof cfg !== 'undefined' && cfg && cfg.dadosProf && cfg.dadosProf.instituicao) || ''; } catch (_) { return ''; } };
+  const NOME_INST = { 'Polícia': 'PSP', 'GNR': 'GNR', 'Polícia Judiciária': 'Polícia Judiciária', 'Polícia Marítima': 'Polícia Marítima', 'Guarda Prisional': 'Guarda Prisional', 'Polícia Municipal': 'Polícia Municipal', 'Polícia Municipal (Lisboa / Porto)': 'Polícia Municipal de Lisboa / Porto', 'Polícia Florestal': 'Guarda Florestal', 'ASAE': 'ASAE' };
+  let INST = null, CFALTA = [];
+  const eCarr = (id) => !!(B && B.leis[id] && B.leis[id].info.carreira);
+  const naoCarr = (id) => !eCarr(id);
   let LISTA = null, B = null, estado = 'parado';     // estado: parado | a carregar | ok | erro
   let erroTxt = '';
-  const ecra = { tipo: 'inicio', lei: null, alvo: null, q: '', pilha: [] };   // tipo: inicio | lei | cadeia
+  const ecra = { tipo: 'inicio', lei: null, alvo: null, q: '', qc: '', pilha: [] };   // tipo: inicio | lei | cadeia | carreira
   const pesq = { q: '', i: 0, todas: [], el: null, txt: null, dobra: null, marcas: [] };
   const raizEl = () => document.getElementById('lgRaiz');
 
@@ -331,15 +343,24 @@
     (async () => {
       await script('leis/lista.js', () => !!window.SIP_LEIS_LISTA);
       LISTA = window.SIP_LEIS_LISTA;
+      // Carreira e disciplina: lista à parte; descarregam-se só os documentos da instituição do utilizador
+      const inst = instAtual(); let carr = [];
+      try {
+        await script('leis/carreira/lista.js', () => !!window.SIP_CARREIRA_LISTA);
+        carr = window.SIP_CARREIRA_LISTA.filter((l) => inst && l.inst.includes(inst)).map((l) => Object.assign({ carreira: true, pasta: 'carreira/' }, l));
+        CFALTA = (window.SIP_CARREIRA_FALTA || []).filter((l) => inst && l.inst.includes(inst));
+      } catch (_) { carr = []; CFALTA = []; }
+      INST = inst;
+      const todas = LISTA.concat(carr);
       const leis = {}; const falhou = [];
-      await Promise.all(LISTA.map(async (info) => {
+      await Promise.all(todas.map(async (info) => {
         try {
           if (info.ce) { const ce = await textoCE(); if (ce) leis.ce = Object.assign({}, ce, { id: 'ce' }); else falhou.push(info.nome); return; }
-          await script('leis/' + info.id + '.js', () => !!(window.SIP_LEIS && window.SIP_LEIS[info.id]));
+          await script('leis/' + (info.pasta || '') + info.id + '.js', () => !!(window.SIP_LEIS && window.SIP_LEIS[info.id]));
           leis[info.id] = window.SIP_LEIS[info.id];
         } catch (_) { falhou.push(info.nome); }
       }));
-      B = M.indexar(leis, LISTA);
+      B = M.indexar(leis, todas);
       estado = B.ordem.length ? 'ok' : 'erro';
       erroTxt = falhou.length ? 'Não foi possível abrir: ' + falhou.join(', ') + '. Abra a app uma vez com Internet e tente de novo.' : '';
       desenhar();
@@ -371,25 +392,48 @@
     // As leis aparecem por grupos (campo «grupo» de leis/lista.js)
     const GRUPOS = [['', 'Códigos e leis principais'], ['complementar', 'Leis complementares'], ['patrulha', 'Dia a dia (patrulha)']];
     const leis = GRUPOS.map(([g, nome]) => {
-      const ids = B.ordem.filter((id) => (B.leis[id].info.grupo || '') === g);
+      const ids = B.ordem.filter((id) => naoCarr(id) && (B.leis[id].info.grupo || '') === g);
       return ids.length ? `<div class="lg-grupo">${esc(nome)}</div>` + ids.map(botao).join('') : '';
-    }).join('') + B.ordem.filter((id) => !GRUPOS.some(([g]) => (B.leis[id].info.grupo || '') === g)).map(botao).join('');
+    }).join('') + B.ordem.filter((id) => naoCarr(id) && !GRUPOS.some(([g]) => (B.leis[id].info.grupo || '') === g)).map(botao).join('');
     return `<div class="card-title" style="margin:0 0 4px 0;">📚 Legislação</div>
       <div class="lg-sub">Texto das leis em vigor (versão consolidada), com pesquisa e remissões entre artigos. Funciona sem Internet.</div>
       <input id="lgQ" class="lg-q" type="search" placeholder="🔎 Pesquisar em todas as leis (ex.: furto, flagrante delito, 203 CP)" value="${esc(ecra.q)}" oninput="lgPesquisarTudo(this.value)" autocomplete="off" enterkeyhint="search">
       <div id="lgRes" class="lg-res">${htmlResultados()}</div>
       ${erroTxt ? `<div class="lg-aviso">${esc(erroTxt)}</div>` : ''}
-      <div class="lg-leis">${leis}</div>
+      <div class="lg-leis"><button type="button" class="lg-lei lg-carr" onclick="lgCarreira()"><span class="lg-ic">👮</span><span><b>Carreira e disciplina</b><small>${esc(INST ? NOME_INST[INST] + ' · ' : '')}lei orgânica, estatuto e disciplina (conforme os Dados profissionais)</small></span></button>${leis}</div>
       <div class="lg-aviso">⚖️ Textos da versão consolidada, conferidos com o Diário da República. Quadros e imagens podem não aparecer. As remissões e as normas sobre a natureza são encontradas automaticamente: confirme sempre no texto da lei.</div>`;
   }
-  function htmlResultados() {
-    const q = ecra.q.trim(); if (dobrar(q).length < 2) return '';
-    const R = M.pesquisar(B, q, 40);
+  function htmlResultados(carreira) {
+    const q = (carreira ? ecra.qc : ecra.q).trim(); if (dobrar(q).length < 2) return '';
+    const R = M.pesquisar(B, q, 40, carreira ? eCarr : naoCarr);
     if (!R.length) return '<div class="lg-sub">Sem resultados. Experimente outras palavras ou menos palavras.</div>';
     return `<div class="lg-sub">${R.length === 40 ? 'Os 40 artigos mais próximos' : R.length + ' artigo' + (R.length > 1 ? 's' : '')}:</div>` + R.map((r) =>
       `<button type="button" class="lg-r" onclick="lgIr('${r.a.lei}','${esc(r.a.k)}')"><b>${esc(info(r.a.lei).curto)} · Art.º ${esc(r.a.num)}</b> ${marcar(r.a.tit, q)}<small>${marcar(M.trecho(r.a, q), q)}</small></button>`).join('');
   }
   let tempoQ = null;
+  window.lgPesquisarCarreira = function (v) {
+    ecra.qc = v; clearTimeout(tempoQ);
+    tempoQ = setTimeout(() => { const el = document.getElementById('lgResC'); if (el && B) el.innerHTML = htmlResultados(true); }, 250);
+  };
+  // ---------- 👮 Carreira e disciplina ----------
+  function htmlCarreira() {
+    const ids = B.ordem.filter(eCarr);
+    const cab = `<div class="card-title" style="margin:0 0 4px 0;">👮 Carreira e disciplina</div>`;
+    const voltar = `<div class="lg-topo"><button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button></div>`;
+    if (!INST) return cab + `<div class="lg-aviso">Para ver a lei orgânica, o estatuto e o regime disciplinar, escolha a instituição em <b>Definições → Dados profissionais</b>. Só aparecem os documentos da instituição escolhida.</div>` + voltar;
+    const TIPOS = ['Lei orgânica', 'Estatuto', 'Disciplina', 'Regime geral', 'Outros'];
+    const botao = (id) => { const L = B.leis[id], m = L.meta; return `<button type="button" class="lg-lei" onclick="lgAbrirLei('${id}')"><span class="lg-ic">${esc(L.info.ic || '📄')}</span><span><b>${esc(L.info.nome)}</b><small>${esc([L.info.curto, L.arts.length + ' artigos', m.ultima ? 'última alteração: ' + m.ultima : 'sem alterações'].join(' · '))}</small></span></button>`; };
+    const lista = TIPOS.concat(ids.map((id) => B.leis[id].info.tipo).filter((t) => !TIPOS.includes(t))).filter((t, i, a) => a.indexOf(t) === i).map((t) => {
+      const d = ids.filter((id) => (B.leis[id].info.tipo || 'Outros') === t); return d.length ? `<div class="lg-grupo">${esc(t)}</div>` + d.map(botao).join('') : '';
+    }).join('');
+    const falta = CFALTA.length ? `<div class="lg-grupo">Em preparação</div>` + CFALTA.map((f) => `<div class="lg-falta">⏳ <b>${esc(f.nome)}</b>${f.curto ? ' (' + esc(f.curto) + ')' : ''}<small>Ainda sem texto na app: consulte o Diário da República.</small></div>`).join('') : '';
+    return cab + `<div class="lg-sub">Documentos de: <b>${esc(NOME_INST[INST] || INST)}</b> (escolhida em Definições → Dados profissionais). Texto da versão consolidada, com pesquisa e remissões.</div>
+      ${ids.length ? `<input id="lgQc" class="lg-q" type="search" placeholder="🔎 Pesquisar nestes documentos (ex.: férias, pena de suspensão)" value="${esc(ecra.qc)}" oninput="lgPesquisarCarreira(this.value)" autocomplete="off" enterkeyhint="search"><div id="lgResC" class="lg-res">${htmlResultados(true)}</div>` : ''}
+      ${erroTxt ? `<div class="lg-aviso">${esc(erroTxt)}</div>` : ''}
+      <div class="lg-leis">${lista}${falta}</div>
+      <div class="lg-aviso">⚖️ Textos da versão consolidada, conferidos com o Diário da República. Quadros e imagens podem não aparecer: confirme sempre no texto oficial.</div>${voltar}`;
+  }
+  window.lgCarreira = function () { guardar(); ecra.tipo = 'carreira'; desenhar(); window.scrollTo(0, 0); };
   window.lgPesquisarTudo = function (v) {
     ecra.q = v; clearTimeout(tempoQ);
     tempoQ = setTimeout(() => { const el = document.getElementById('lgRes'); if (el && B) el.innerHTML = htmlResultados(); }, 250);
@@ -408,12 +452,12 @@
   }
   function chipsInv(a) {
     const vistos = new Set(), L = [];
-    a.inv.forEach((r) => { const id = r.lei + ':' + r.k; if (vistos.has(id)) return; vistos.add(id); L.push(`<button type="button" onclick="lgIr('${r.lei}','${esc(r.k)}')">${esc((r.lei !== a.lei ? info(r.lei).curto + ' ' : '') + 'art.º ' + numTexto(r.k))}</button>`); });
+    a.inv.forEach((r) => { const id = r.lei + ':' + r.k; if (vistos.has(id) || (eCarr(r.lei) && !eCarr(a.lei))) return; vistos.add(id); L.push(`<button type="button" onclick="lgIr('${r.lei}','${esc(r.k)}')">${esc((r.lei !== a.lei ? info(r.lei).curto + ' ' : '') + 'art.º ' + numTexto(r.k))}</button>`); });
     return L;
   }
   function htmlNatureza(a) {
     if (!M.eCrime(B, a)) return '';
-    const N = M.natureza(B, a.lei, a.k); if (!N) return '';
+    const N = M.natureza(B, a.lei, a.k, naoCarr(a.lei) ? naoCarr : null); if (!N) return '';
     const tit = N.tipo === 'nenhuma' ? 'não se encontrou norma que exija queixa ou acusação particular' : 'há normas sobre ' + N.tipos.join(' e ');
     const corpo = N.itens.length
       ? N.itens.map((i) => `<div class="lg-natit"><button type="button" class="lg-chip" onclick="lgIr('${i.lei}','${esc(i.k)}')">${esc(rotulo(i.lei, i.k))}${i.n ? ', n.º ' + esc(i.n) : ''}</button>${i.via === 'unidade' ? ' <i>(norma para todo o capítulo ou secção)</i>' : ''}${i.linhas.map((l) => `<div>${esc(l)}</div>`).join('')}</div>`).join('')
@@ -533,7 +577,8 @@
 
   // ---------- 🧭 Seguir as remissões: o artigo e todos os artigos a que a cadeia de remissões leva ----------
   function htmlCadeia() {
-    const C = M.cadeia(B, ecra.lei, ecra.alvo, 3);
+    // Nas outras leis não aparecem os documentos da Carreira e disciplina (secção à parte)
+    const C = M.cadeia(B, ecra.lei, ecra.alvo, 3).filter((c) => eCarr(ecra.lei) || naoCarr(c.a.lei));
     if (!C.length) return htmlInicio();
     const a0 = C[0].a;
     const nat = M.eCrime(B, a0) ? htmlNatureza(a0).replace('<details class="lg-det lg-nat">', '<details class="lg-det lg-nat" open>') : '';
@@ -552,12 +597,17 @@
   // ---------- Desenhar e navegar ----------
   function desenhar() {
     const r = raizEl(); if (!r) return;
+    // Mudou a instituição nos Dados profissionais: abre de novo, com os documentos da nova instituição
+    if (estado === 'ok' && INST !== instAtual()) {
+      estado = 'parado'; B = null; Object.keys(htmlLeiCache).forEach((k) => delete htmlLeiCache[k]);
+      ecra.pilha = []; ecra.qc = ''; if (ecra.tipo !== 'carreira') ecra.tipo = 'inicio';
+    }
     if (estado !== 'ok') {
       r.innerHTML = `<div class="card-title" style="margin:0 0 4px 0;">📚 Legislação</div><div class="lg-sub">${estado === 'erro' ? esc(erroTxt || 'Não foi possível abrir a legislação.') : 'A abrir as leis…'}</div>`;
       if (estado === 'parado') carregar();
       return;
     }
-    r.innerHTML = ecra.tipo === 'lei' ? htmlLeitor() : ecra.tipo === 'cadeia' ? htmlCadeia() : htmlInicio();
+    r.innerHTML = ecra.tipo === 'lei' ? htmlLeitor() : ecra.tipo === 'cadeia' ? htmlCadeia() : ecra.tipo === 'carreira' ? htmlCarreira() : htmlInicio();
     if (ecra.tipo === 'lei') depoisLeitor();
   }
   const guardar = () => ecra.pilha.push({ tipo: ecra.tipo, lei: ecra.lei, alvo: ecra.alvo, y: window.scrollY });

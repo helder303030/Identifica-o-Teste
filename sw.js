@@ -13,7 +13,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v399';
+const VERSAO_CACHE = 'sip-cache-v400';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const FICHEIROS_APP = [
   './codigo_estrada.js',
   './legislacao.js',
   './leis/lista.js',
+  './leis/carreira/lista.js',   // os documentos da Carreira e disciplina não vão aqui: cada telemóvel só descarrega os da sua instituição
   './leis/crp.js',
   './leis/cp.js',
   './leis/cpp.js',
@@ -284,7 +285,7 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(paginaRedePrimeiro(pedido));
     return;
   }
-  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?|rvd2|legislacao)\.js$/.test(url.pathname) || /\/leis\/[a-z0-9_]+\.js$/.test(url.pathname)) {
+  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?|rvd2|legislacao)\.js$/.test(url.pathname) || /\/leis\/(carreira\/)?[a-z0-9_]+\.js$/.test(url.pathname)) {
     ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }
