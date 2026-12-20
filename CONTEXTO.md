@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 19-12-2026 (app na **v390**).
+Última atualização: 20-12-2026 (app na **v397**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -18,6 +18,8 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 | `codigo_estrada.js` | Texto completo do Código da Estrada incluído na app (gerado do PDF; 199 artigos; Lei n.º 24/2025). |
 | `codigo_estrada_pdf.js` | Lê o PDF do Código (no telemóvel e no computador): texto, verificação, diferenças, artigos usados pela calculadora. |
 | `rvd2.js` | Ficha RVD-2L (reavaliação): ecrã, regras, prazos, avisos, PDF. Só lê a RVD-1L (no index.html), nunca a muda. |
+| `legislacao.js` | 📚 Legislação: ecrã, pesquisa, remissões, natureza do procedimento (motor `LEG`, que o chat vai usar). |
+| `leis/` | Uma lei por ficheiro (`leis/cp.js`, `leis/cpp.js`…), a lista (`leis/lista.js`) e o gerador (`node leis/gerar_lei.js <id>|todas`). Atualizar uma lei não mexe nas outras. |
 | `testes/` | Testes automáticos (ver `testes/README.md`). |
 
 ## 2. Regras mais importantes (resumo; o texto completo está no `CLAUDE.md`)
@@ -38,6 +40,14 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **Painel → separador «📖 Código» (v360/v361):** o administrador carrega o PDF novo do Código. A app lê-o, verifica, mostra os artigos que mudaram e publica para todos. Também há «↩️ Voltar ao PDF anterior», «↩️ Repor o texto incluído na app» (o texto carregado fica como anterior) e «🗑️ Apagar tudo» (v362).
   - **Importante:** o PDF só atualiza **o texto da lei**. As **regras da calculadora** (coimas, gravidades, procedimentos) **só mudam com o Claude, no código**. Por isso, ao carregar o PDF, o Painel avisa «⚠️ Regras da calculadora a rever» com os artigos alterados que a calculadora ou as perguntas usam. O dono traz essa lista para uma conversa e revêem-se essas regras.
 - Documentos do dono já lidos: Módulos de Rodoviária, Acessórios, Classificação, Inspeções, Seguro, Resumo LSR, casos práticos, Manual LSR, ecrãs de procedimentos, codificação ANSR de 2021 (50 páginas, 223 códigos), PDF do Código da Estrada (DL 114/94, versão da Lei n.º 24/2025). A lista completa está no `PENDENTES.md` e no `TRANSITO_REGRAS.md`.
+
+## 4-E. 📚 Legislação e chat de pesquisa (v397, 20-12-2026)
+- **Pedido do dono:** juntar legislação à app (Código Penal, Processo Penal, complementar) e um chat que responde **só com base nesses textos**: lê o artigo, segue as remissões (alíneas que remetem para outros artigos, ida e volta), filtra para o caso, **junta sempre a natureza** do crime e, se faltar um facto, pergunta primeiro ao utilizador. Informação correta de procedimentos. Depois: ajudar a pôr textos de expediente mais formais.
+- **Decisões do dono:** separador próprio «📚 Legislação» no «Mais» (atalho no Início fica para depois); **o mais separado possível** (cada lei no seu ficheiro; mudar uma lei não mexe nas outras nem no que já funciona); sempre **a versão mais atualizada**; o dono dá só a lista das leis (o Claude vai buscar o texto); Internet pode ser precisa para o chat; **trocar os dados pessoais por marcas** antes de enviar à inteligência artificial.
+- **Fase 1 (v397, feita):** grupo 1 (CRP, CP, CPP, RGCO, DL 15/93, Lei 30/2000, Lei 5/2006, Lei 112/2009) + o Código da Estrada do Trânsito. Fonte: versão consolidada da PGD Lisboa (página de impressão, todos os artigos); conferido o n.º de artigos de cada lei e o CPP 85.º-A com o PDF da Lei 34/2026 no Diário da República. O site do Diário da República não deixa ler a versão consolidada daqui (página feita em JavaScript): conferem-se os diplomas alterantes em PDF (`files.diariodarepublica.pt`).
+- O que faz: pesquisa em todas as leis, leitor com ▲▼/índice/ir ao artigo, «🔗 Remete para» / «↩️ Referido em» (entre leis), «🧭 Seguir as remissões», «⚖️ Natureza do procedimento» (no próprio artigo, nos que o referem e nas normas «do presente capítulo»; sem norma → crime público, CPP 48.º; indicação automática).
+- Permissão como o Trânsito: `sip_legislacao`, campo `legislacao` na conta, `legislacaoTodos` na configuração geral.
+- **Próximos passos:** ver o `PENDENTES.md` («📚 Legislação + chat de pesquisa»): Painel para atualizar as leis, grupos 2 e 3, fase 2 (chat) e fase 3 (texto formal).
 
 ## 4-D. Ficha RVD-2L (v388, 19-12-2026)
 - Modelo oficial RVD-2L enviado pelo dono (não fica no projeto; só as imagens das páginas em `modelos/rvd2-1..8.png`). Código à parte em `rvd2.js` (pedido do dono: «separar as RVD para não baralhar»).
@@ -109,6 +119,6 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - Para a app trazer o texto novo de origem (sem o Painel), gera-se o `codigo_estrada.js` a partir do PDF: `node codigo_estrada_pdf.js Codigo.pdf AAAA-MM-DD > codigo_estrada.js` (precisa do `pdfjs-dist@3.11.174` instalado fora do projeto).
 
 ## 6. Notas técnicas rápidas
-- Testes habituais: `node testes/classico.js`, `erros.js`, `fichas.js`; no trânsito também `transito.js`, `codigo.js`, `listatel.js`, `tatica.js` (este demora mais de 2 minutos). `testes/boletim-modelos.js` já falhava antes da v360 (não é das mudanças do trânsito).
+- Testes habituais: `node testes/classico.js`, `erros.js`, `fichas.js`; na Legislação `legislacao.js`; no trânsito também `transito.js`, `codigo.js`, `listatel.js`, `tatica.js` (este demora mais de 2 minutos). `testes/boletim-modelos.js` já falhava antes da v360 (não é das mudanças do trânsito).
 - Código da Estrada no Firebase: `codigoEstrada/meta` + `p0`…`p9` (partes de 250 000 caracteres), versão em `config/geral.codigoEstradaV`; no telemóvel fica no IndexedDB (`codigo_estrada`).
 - Envio: trabalhar no ramo da sessão, juntar `origin/claude/index-code-changes-k8cjg3` e enviar com `git push origin HEAD:claude/index-code-changes-k8cjg3`.

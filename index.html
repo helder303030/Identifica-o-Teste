@@ -3444,6 +3444,7 @@
     <div class="menu-mais" id="menuMais">
       <button type="button" id="menuMaisTat" onclick="fecharMenuMais(); abrirAbaComMemoria('tatica')">🎯 Área Tática</button>
       <button type="button" id="menuMaisTr" style="display:none" onclick="fecharMenuMais(); abrirAbaComMemoria('transito')">🚦 Trânsito</button>
+      <button type="button" id="menuMaisLeg" style="display:none" onclick="fecharMenuMais(); abrirAbaComMemoria('legislacao')">📚 Legislação</button>
       <button type="button" id="menuMaisFerr" onclick="fecharMenuMais(); abrirAbaComMemoria('ferramentas')">📇 Contactos úteis</button>
       <button type="button" id="menuMaisArq" onclick="fecharMenuMais(); abrirAbaComMemoria('arquivo')">🗄️ Arquivo</button>
       <button type="button" id="menuMaisAjuda" onclick="fecharMenuMais(); abrirAjuda()">❓ Ajuda e perguntas frequentes</button>
@@ -4807,6 +4808,10 @@
   <!-- 🚦 TRÂNSITO (os dois aspetos): calculadora de procedimentos. Todo o conteúdo está em transito.js -->
   <div id="panelTransito" class="panel">
     <div class="card" id="trRaiz"><div class="card-title" style="margin:0 0 4px 0;">🚦 Trânsito</div><div class="admin-sub">A carregar…</div></div>
+  </div>
+  <!-- 📚 LEGISLAÇÃO (os dois aspetos): leis com pesquisa e remissões. Todo o conteúdo está em legislacao.js e na pasta leis/ -->
+  <div id="panelLegislacao" class="panel">
+    <div class="card" id="lgRaiz"><div class="card-title" style="margin:0 0 4px 0;">📚 Legislação</div><div class="admin-sub">A carregar…</div></div>
   </div>
   <div class="modal-bg tat-ecra" id="modalTatica">
     <div class="tat-caixa">
@@ -9026,6 +9031,13 @@
       const b = document.getElementById('menuMaisTr'); if (b) b.style.display = ok ? '' : 'none';
       if (!ok) { const pt = document.getElementById('panelTransito'); if (pt && pt.classList.contains('active')) abrirAba(document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo'); }
     }
+    // 📚 Legislação: só aparece a quem o administrador deu acesso (ou a todos, se ligado para todos)
+    function legislacaoPermitida() { try { return localStorage.getItem('sip_legislacao') === '1'; } catch (_) { return false; } }
+    function atualizarMenuLegislacao() {
+      const ok = legislacaoPermitida();
+      const b = document.getElementById('menuMaisLeg'); if (b) b.style.display = ok ? '' : 'none';
+      if (!ok) { const pl = document.getElementById('panelLegislacao'); if (pl && pl.classList.contains('active')) abrirAba(document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo'); }
+    }
     function atualizarMenuArquivo() {
       const b = document.getElementById('menuMaisArq'); if (!b) return;
       b.style.display = (arqNovosPermitidos() || arqQtdGuardada() > 0) ? '' : 'none';
@@ -9638,6 +9650,13 @@
         { p: 'Voltar atrás e rever', r: '<b>↩️ Voltar</b> (ou o voltar do telemóvel) recua uma pergunta, com a resposta anterior já marcada. No resultado aparece a lista <b>«As suas respostas»</b>, para confirmar que tudo está certo, e o botão <b>📋 Copiar resumo</b>.' },
         { p: 'Atenção', r: 'É um <b>apoio à decisão</b>: confirme sempre com a lei em vigor e os procedimentos oficiais. As regras foram conferidas no Diário da República; o que vem de orientações aparece marcado <b>«Orientação»</b> e o que ainda falta confirmar aparece <b>«a confirmar»</b> (por exemplo, os códigos das infrações). Nos crimes (ex.: álcool a partir de 1,2 g/l, recusa do teste, condução sem carta) aparecem o auto de notícia e o auto de detenção; o resto segue os procedimentos oficiais em vigor.' }
       ] },
+      { ic: '📚', titulo: 'Legislação', legislacao: true, itens: [
+        { p: 'Onde fica e o que tem', r: '<b>☰ Mais → 📚 Legislação</b> (nos dois aspetos). Tem o texto em vigor (versão consolidada, conferida com o Diário da República) da <b>Constituição</b>, do <b>Código Penal</b>, do <b>Código de Processo Penal</b>, do <b>Regime Geral das Contraordenações</b>, da <b>Lei da Droga</b> (DL 15/93), do <b>consumo de droga</b> (Lei 30/2000), da <b>Lei das Armas</b> (Lei 5/2006), da <b>Violência Doméstica</b> (Lei 112/2009) e do <b>Código da Estrada</b>. Funciona <b>sem Internet</b>. Por baixo do nome de cada lei aparece a última alteração.' },
+        { p: 'Pesquisar', r: 'A caixa do topo pesquisa <b>em todas as leis</b> de uma vez, sem se preocupar com acentos (ex.: «furto», «detenção em flagrante», «arma branca»). Para ir a um artigo escreva o número e a lei (ex.: «203 CP», «CPP 250»). Dentro de uma lei, a barra de baixo pesquisa só nessa lei: as palavras ficam sombreadas e passa de uma para outra com <b>▲</b> e <b>▼</b>. Use o <b>📑 Índice</b> para ir a um livro, título ou capítulo.' },
+        { p: 'Remissões', r: 'Por baixo de cada artigo aparece <b>🔗 Remete para</b> (os artigos que ele refere, mesmo noutras leis) e <b>↩️ Referido em</b> (os artigos que o referem). Toque num para lá ir; o <b>↩️ Voltar</b> (ou o voltar do telemóvel) regressa onde estava. <b>🧭 Seguir as remissões</b> junta numa página o artigo, os artigos para onde remete (até 3 passos) e os que o referem, com o texto completo.' },
+        { p: 'Natureza do crime', r: 'Nos artigos que preveem crimes aparece <b>⚖️ Natureza do procedimento</b>: as normas que pedem <b>queixa</b> ou <b>acusação particular</b>, no próprio artigo, nos artigos que o referem (ex.: furto, art.º 203.º, e o art.º 207.º) ou numa norma para todo o capítulo (ex.: crimes contra a honra, art.º 188.º). Se não houver nenhuma, o crime é público. É uma <b>indicação automática</b>: leia sempre as normas e as exceções («salvo…»).' },
+        { p: 'Leis que faltam', r: 'Cada lei está num ficheiro próprio: juntar ou atualizar uma lei não mexe nas outras. Fale com o administrador se precisar de outra lei.' }
+      ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
       ] },
@@ -9701,7 +9720,7 @@
       const bate = it => !palavras.length || palavras.every(w => normPesquisa(it.p + ' ' + it.r.replace(/<[^>]+>/g, ' ')).includes(w));
       const item = (it, aberto) => `<details class="aj-item" ${aberto ? 'open' : ''}><summary>${marcarAjuda(escaparHtml(it.p), palavras)}</summary><div class="aj-r">${marcarAjuda(it.r, palavras)}</div></details>`;
       const faq = AJUDA_FAQ.filter(bate);
-      const temas = AJUDA_TEMAS.filter(t => (!t.admin || admin) && (!t.transito || transitoPermitido())).map(t => ({ ...t, itens: t.itens.filter(bate) })).filter(t => t.itens.length);
+      const temas = AJUDA_TEMAS.filter(t => (!t.admin || admin) && (!t.transito || transitoPermitido()) && (!t.legislacao || legislacaoPermitida())).map(t => ({ ...t, itens: t.itens.filter(bate) })).filter(t => t.itens.length);
       let html = '';
       if (faq.length) html += `<div class="aj-sec"><div class="aj-st">❓ Perguntas frequentes</div>${faq.map(it => item(it, !!palavras.length && faq.length <= 3)).join('')}</div>`;
       temas.forEach(t => {
@@ -11055,9 +11074,9 @@
     }
 
     // ---------- mudar de separador a deslizar o dedo na horizontal ----------
-    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'tatica', 'transito', 'arquivo', 'definicoes'];
+    const ORDEM_ABAS = ['registo', 'profissionais', 'fichas', 'notas', 'historico', 'ferramentas', 'tatica', 'transito', 'legislacao', 'arquivo', 'definicoes'];
     // No aspeto Novo há também a página Início (antes do Registo); no Clássico a ordem fica igual
-    function abasOrdem() { const O = ORDEM_ABAS.filter(k => k !== 'transito' || transitoPermitido()); return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...O] : O; }
+    function abasOrdem() { const O = ORDEM_ABAS.filter(k => (k !== 'transito' || transitoPermitido()) && (k !== 'legislacao' || legislacaoPermitida())); return document.documentElement.classList.contains('aspeto-novo') ? ['inicio', ...O] : O; }
     function abaAtual() {
       const pi = document.getElementById('panelInicio');
       if (pi && pi.classList.contains('active')) return 'inicio';
@@ -11288,6 +11307,7 @@
       const aba = abaAtual();
       if (aba === 'fichas' && typeof fichaTipoAberto !== 'undefined' && fichaTipoAberto) { voltarFichasInicio(); return true; }
       if (aba === 'transito' && typeof trVoltar === 'function' && trVoltar()) return true;   // calculadora: volta uma pergunta
+      if (aba === 'legislacao' && typeof lgVoltar === 'function' && lgVoltar()) return true;   // legislação: volta ao ecrã anterior
       if (aba === 'arquivo' && arqPastaAberta) { arqAbrirPasta(null); return true; }
       if (aba === 'arquivo' && arqCaixaAberta === 'oco' && arqOcoTitulo) { arqAbrirCaixa('oco'); return true; }
       if (aba === 'arquivo' && arqCaixaAberta) { arqAbrirCaixa(null); return true; }
@@ -11353,6 +11373,7 @@
     function abrirAba(aba) {
       if (aba === 'inicio' && !document.documentElement.classList.contains('aspeto-novo')) aba = 'registo';
       if (aba === 'transito' && !transitoPermitido()) aba = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
+      if (aba === 'legislacao' && !legislacaoPermitida()) aba = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
       try {
         const raizNav = document.documentElement.classList.contains('aspeto-novo') ? 'inicio' : 'registo';
         const antes = abaAtual();
@@ -11368,7 +11389,7 @@
         document.getElementById('panel' + cap).classList.toggle('active', k === aba);
         const bt = document.getElementById('btnTab' + cap); if (bt) bt.classList.toggle('active', k === aba);
       });
-      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'tatica' || aba === 'transito' || aba === 'definicoes' || aba === 'arquivo');
+      document.getElementById('btnTabMais').classList.toggle('active', aba === 'ferramentas' || aba === 'tatica' || aba === 'transito' || aba === 'legislacao' || aba === 'definicoes' || aba === 'arquivo');
       if (aba === 'arquivo') renderizarArquivo();
       if (aba === 'notas') renderizarNotasLista();
       if (aba === 'fichas') renderizarFichas();
@@ -11376,6 +11397,7 @@
       if (aba === 'ferramentas') { renderizarFerramentas(); renderizarNotasLista(); }
       if (aba === 'tatica') renderizarTatica();
       if (aba === 'transito' && typeof trRenderizar === 'function') { try { trRenderizar(); } catch (e) { console.warn('Trânsito', e); } }
+      if (aba === 'legislacao' && typeof lgRenderizar === 'function') { try { lgRenderizar(); } catch (e) { console.warn('Legislação', e); } }
       setTimeout(atualizarBotaoFalta, 50);
       if (aba === 'profissionais') {
         atualizarDatalistEntidadesProf();
@@ -13859,10 +13881,12 @@
       document.getElementById('menuMaisFerr').classList.toggle('ativo', a === 'ferramentas');
       document.getElementById('menuMaisTat').classList.toggle('ativo', a === 'tatica');
       document.getElementById('menuMaisTr').classList.toggle('ativo', a === 'transito');
+      document.getElementById('menuMaisLeg').classList.toggle('ativo', a === 'legislacao');
       document.getElementById('menuMaisDef').classList.toggle('ativo', a === 'definicoes');
       document.getElementById('menuMaisArq').classList.toggle('ativo', a === 'arquivo');
       atualizarMenuArquivo();
       atualizarMenuTransito();
+      atualizarMenuLegislacao();
       bg.classList.add('open');
     }
     function fecharMenuMais() { document.getElementById('menuMaisBg').classList.remove('open'); }
@@ -32176,6 +32200,7 @@
   <script src="vendor/firebase/firebase-firestore-compat.js"></script>
   <script src="transito.js"></script>
   <script src="rvd2.js"></script>
+  <script src="legislacao.js"></script>
   <script>
     // =====================================================================
     // ACESSO COM CONTA (Firebase): entrada, verificação, administração e sugestões.
@@ -32183,7 +32208,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 396;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 397;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32873,6 +32898,9 @@
         // 🚦 Trânsito (em testes): só as contas escolhidas pelo administrador, os administradores, ou todos se estiver ligado para todos
         localStorage.setItem('sip_transito', (cfgRemota.transitoTodos === true || p.transito === true || p.admin === true) ? '1' : '0');
         atualizarMenuTransito();
+        // 📚 Legislação: só as contas escolhidas pelo administrador, os administradores, ou todos se estiver ligada para todos
+        localStorage.setItem('sip_legislacao', (cfgRemota.legislacaoTodos === true || p.legislacao === true || p.admin === true) ? '1' : '0');
+        atualizarMenuLegislacao();
         localStorage.setItem('sip_ver_atualizacao', cfgRemota.mostrarAtualizacao === true ? '1' : '0'); try { mostrarVersaoConta(); } catch (_) {}
         localStorage.setItem('sip_tranca_oco', cfgRemota.trancarOcorrencia === false ? '0' : '1');
         atualizarMenuArquivo();
@@ -36193,6 +36221,7 @@
             ${c.versao && c.versao.split(' @')[0] !== VERSAO_COMPLETA ? `<div class="admin-sub" style="color:#c2410c;"><strong>⚠️ Versão antiga (${escaparHtml(c.versao.split(' @')[0])}; a atual é ${VERSAO_COMPLETA}).</strong> Peça para abrir a app com internet e fechá-la e abri-la de novo; se continuar, reinstalar a partir de sip-registos.web.app (fazer antes o backup).</div>` : ''}
             ${c.trocarPasse ? '<div class="admin-sub">🔑 Ainda não trocou a palavra-passe provisória</div>' : ''}
             ${htmlTransitoConta(c, cfgContas)}
+            ${htmlLegislacaoConta(c, cfgContas)}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${htmlApagarConta(c, cfgContas)}
             ${htmlBloqueioConta(c, cfgContas)}
@@ -36360,6 +36389,16 @@
       return `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
         <div><div class="admin-nome" style="font-size:.9rem;">🚦 Trânsito (em testes)</div><div class="admin-sub">${tem ? 'Tem acesso: vê o Trânsito no menu «Mais».' : 'Sem acesso: não vê o Trânsito.'}</div></div>
         <input type="checkbox" ${tem ? 'checked' : ''} onchange="alterarConta('${c.id}', {transito: this.checked}, this.checked ? 'Trânsito ligado para esta conta. Recebe-o na próxima vez que abrir a app com internet.' : 'Trânsito desligado para esta conta. Deixa de o ver na próxima vez que abrir a app com internet.')" />
+      </div>`;
+    }
+    // 📚 Legislação: acesso desta conta
+    function htmlLegislacaoConta(c, cfg) {
+      if (cfg.legislacaoTodos === true) return '<div class="admin-sub">📚 Legislação: ligada para todos</div>';
+      if (c.admin) return '<div class="admin-sub">📚 Legislação: tem acesso (administrador)</div>';
+      const tem = c.legislacao === true;
+      return `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+        <div><div class="admin-nome" style="font-size:.9rem;">📚 Legislação</div><div class="admin-sub">${tem ? 'Tem acesso: vê a Legislação no menu «Mais».' : 'Sem acesso: não vê a Legislação.'}</div></div>
+        <input type="checkbox" ${tem ? 'checked' : ''} onchange="alterarConta('${c.id}', {legislacao: this.checked}, this.checked ? 'Legislação ligada para esta conta. Recebe-a na próxima vez que abrir a app com internet.' : 'Legislação desligada para esta conta. Deixa de a ver na próxima vez que abrir a app com internet.')" />
       </div>`;
     }
     let limiteTradEdicao = '';
@@ -36891,6 +36930,14 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">📚 Legislação</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Só para as contas escolhidas: só veem a Legislação as contas em que a ligar (em «Contas», em cada conta) e os administradores. Ligada para todos: todos os utilizadores a veem.</div>
+            <select id="cfgLegislacaoTodos" onchange="alterarLegislacaoAdmin(this.value === '1')" style="width:auto;">
+              <option value="0" ${c.legislacaoTodos !== true ? 'selected' : ''}>Só para as contas escolhidas</option>
+              <option value="1" ${c.legislacaoTodos === true ? 'selected' : ''}>Ligada para todos</option>
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">🗄️ Arquivo (emails e documentos)</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém pode guardar documentos novos. O que cada utilizador já guardou <b>continua sempre disponível</b> (ver, pesquisar, partilhar, exportar e apagar); nada é apagado nem escondido.</div>
             <select id="cfgArquivoNovos" onchange="alterarArquivoAdmin(this.value === '1')" style="width:auto;">
@@ -37015,6 +37062,9 @@
     }
     function alterarTransitoAdmin(lig) {
       guardarConfigGeral({ transitoTodos: !!lig }, (lig ? 'Trânsito ligado para todos os utilizadores.' : 'Trânsito só para as contas escolhidas.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
+    }
+    function alterarLegislacaoAdmin(lig) {
+      guardarConfigGeral({ legislacaoTodos: !!lig }, (lig ? 'Legislação ligada para todos os utilizadores.' : 'Legislação só para as contas escolhidas.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
     }
     function alterarArquivoAdmin(lig) {
       guardarConfigGeral({ arquivoNovos: !!lig }, (lig ? 'Arquivo ligado: podem guardar documentos.' : 'Arquivo desligado para novos documentos. O que já está guardado continua disponível.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');

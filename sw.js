@@ -7,12 +7,13 @@
  * - transito.js, transito_qa.js (perguntas e respostas), transito_lei.js (artigos
  *   da lei) e codigo_estrada.js (texto do Código da Estrada): também rede
  *   primeiro, para nunca ficar uma versão antiga do Trânsito com um index.html novo.
+ * - legislacao.js e as leis (leis/*.js, um ficheiro por lei): também rede primeiro.
  * - Restantes ficheiros (ícone, manifesto, biblioteca de PDF): cópia guardada
  *   primeiro, atualizada em segundo plano.
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v396';
+const VERSAO_CACHE = 'sip-cache-v397';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -21,6 +22,16 @@ const FICHEIROS_APP = [
   './transito_qa.js',
   './transito_lei.js',
   './codigo_estrada.js',
+  './legislacao.js',
+  './leis/lista.js',
+  './leis/crp.js',
+  './leis/cp.js',
+  './leis/cpp.js',
+  './leis/rgco.js',
+  './leis/droga.js',
+  './leis/consumo.js',
+  './leis/armas.js',
+  './leis/vd.js',
   './manifest.json',
   './images.png',
   './icone-192.png',
@@ -173,7 +184,10 @@ self.addEventListener('activate', (ev) => {
 // Trânsito: rede primeiro (com limite de tempo); sem rede, a cópia guardada
 async function ficheiroRedePrimeiro(pedido) {
   const cache = await caches.open(VERSAO_CACHE);
-  const chave = './' + new URL(pedido.url).pathname.split('/').pop();
+  // Chave pelo caminho dentro da app (ex.: ./transito.js, ./leis/cp.js)
+  const base = new URL(self.registration ? self.registration.scope : self.location.href).pathname;
+  const caminho = new URL(pedido.url).pathname;
+  const chave = './' + (caminho.startsWith(base) ? caminho.slice(base.length) : caminho.split('/').pop());
   const redePromessa = fetch(pedido, { cache: 'no-cache' }).then((resp) => {
     if (resp && resp.ok) cache.put(chave, resp.clone());
     return resp;
@@ -254,7 +268,7 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(paginaRedePrimeiro(pedido));
     return;
   }
-  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?|rvd2)\.js$/.test(url.pathname)) {
+  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?|rvd2|legislacao)\.js$/.test(url.pathname) || /\/leis\/[a-z0-9_]+\.js$/.test(url.pathname)) {
     ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }
