@@ -107,6 +107,14 @@ INSTS.forEach((i) => ok(CARR.LISTA.some((l) => l.inst.includes(i)) || CARR.FALTA
   ok(M.artigo(B2, 'psp_ferias', '1').refs.some((r) => r.lei === 'psp_estatuto' && r.k === '32'), 'Férias PSP: «artigo 32.º do EPPFPPSP» não abre o Estatuto');
   ok(!M.artigo(B2, 'psp_ferias', 'Despacho').refs.some((r) => r.lei === 'psp_ferias'), 'Férias PSP: «Artigo 1.º» do despacho lido como remissão');
   ok(M.pesquisar(B2, 'passaporte férias', 3, eC)[0].a.k === '4', 'Férias PSP: pesquisa «passaporte férias»');
+  // Prémios de desempenho da PSP (Despacho n.º 769/2026, tirado do PDF do Diário da República)
+  const pr = global.SIP_LEIS.psp_premios;
+  ok(pr && pr.artigosDeclarados === 6 && /769\/2026/.test(pr.diploma) && /n\.º 16/.test(pr.publicacao), 'Prémios PSP: diploma, publicação ou n.º de artigos');
+  ok(M.artigo(B2, 'psp_premios', '1').tit === 'Âmbito de aplicação' && /^1 — Este regulamento/.test(M.artigo(B2, 'psp_premios', '1').txt[0]), 'Prémios PSP: título e texto do art.º 1.º colados');
+  ok(M.artigo(B2, 'psp_premios', '5').tit === 'Prémios de desempenho' && M.artigo(B2, 'psp_premios', '5').txt.length === 5 && /mapa de férias/.test(M.artigo(B2, 'psp_premios', '5').txt[4]), 'Prémios PSP: art.º 5.º');
+  ok(/8 de janeiro de 2026/.test(M.artigo(B2, 'psp_premios', 'Despacho').txt.join(' ')), 'Prémios PSP: texto do despacho');
+  ok(M.pesquisar(B2, 'prémios de desempenho', 3, eC)[0].a.lei === 'psp_premios', 'Prémios PSP: pesquisa «prémios de desempenho»');
+  ok(M.pesquisar(B2, 'dias de não trabalho', 5, eC).some((r) => r.a.lei === 'psp_premios' && r.a.k === '5'), 'Prémios PSP: pesquisa «dias de não trabalho»');
 }
 // Pesquisa
 const P = (q) => M.pesquisar(B, q, 10).map((r) => r.a.lei + ':' + r.a.k);
@@ -225,12 +233,12 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira (PSP) não abriu'));
     await p.waitForTimeout(200);
     let ids = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
-    ok(JSON.stringify(ids.sort()) === JSON.stringify(['ltfp', 'psp_disciplinar', 'psp_estatuto', 'psp_ferias', 'psp_organica', 'psp_sindical']), tag + ': documentos da PSP: ' + ids);
+    ok(JSON.stringify(ids.sort()) === JSON.stringify(['ltfp', 'psp_disciplinar', 'psp_estatuto', 'psp_ferias', 'psp_organica', 'psp_premios', 'psp_sindical']), tag + ': documentos da PSP: ' + ids);
     ok((await p.evaluate(() => lgEstado().ecra.tipo)) === 'carreira', tag + ': não ficou na Carreira e disciplina');
-    ok(await p.locator('#lgRaiz .lg-lei').count() === 6 && await p.locator('#lgRaiz .lg-falta').count() === 1, tag + ': lista da Carreira (PSP)');
+    ok(await p.locator('#lgRaiz .lg-lei').count() === 7 && await p.locator('#lgRaiz .lg-falta').count() === 1, tag + ': lista da Carreira (PSP)');
     await p.fill('#lgQc', 'pena de suspensão'); await p.waitForTimeout(500);
     const rc = await p.evaluate(() => [...document.querySelectorAll('#lgResC .lg-r b')].map((x) => x.textContent));
-    ok(rc.length > 0 && rc.every((t) => /^(Lei 53\/2007|DL 243\/2015|Lei 37\/2019|Lei 14\/2002|Desp\. 6231\/2025|LTFP) /.test(t)), tag + ': pesquisa da Carreira fora dos documentos: ' + rc.slice(0, 4));
+    ok(rc.length > 0 && rc.every((t) => /^(Lei 53\/2007|DL 243\/2015|Lei 37\/2019|Lei 14\/2002|Desp\. 6231\/2025|Desp\. 769\/2026|LTFP) /.test(t)), tag + ': pesquisa da Carreira fora dos documentos: ' + rc.slice(0, 4));
     await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_carreira.png`) });
     await p.locator('#lgResC .lg-r').first().click(); await p.waitForTimeout(500);
     ok(/^(psp_|ltfp)/.test((await p.evaluate(() => lgEstado().ecra.lei)) || ''), tag + ': resultado da Carreira não abriu o documento');

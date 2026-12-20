@@ -36,7 +36,7 @@ function juntar(linhas) {
   let t = '';
   linhas.forEach((l) => {
     l = l.trim(); if (!t) { t = l; return; }
-    const m = t.match(/([A-Za-zÀ-ÿ]+)-$/);
+    const m = t.match(/([A-Za-zÀ-ÿ]+)[-\u2011]$/);
     if (m) {
       const prox = (l.match(/^[A-Za-zÀ-ÿ]+/) || [''])[0];
       if (/^[a-zà-ÿ]/.test(l) && !CLITICOS.has(prox.toLowerCase())) { juntados.push(m[1] + '-|' + prox); t = t.slice(0, -1) + l; }
@@ -62,10 +62,16 @@ function ler(txt, dr) {
   // Parágrafos: linhas seguidas, separadas por linhas em branco. Indentação da primeira linha:
   // ≥ 10 espaços = linha centrada (títulos); 0 = continuação do parágrafo anterior (mudança de página)
   const pars = []; let cur = null;
+  // Nem sempre há linha em branco entre parágrafos: começa também um parágrafo novo quando, depois de um título
+  // centrado, vem texto normal, ou quando uma linha com margem (3 a 9 espaços) vem a seguir a texto normal
+  // (o «Sumário:» pode continuar na linha seguinte com margem)
+  let antInd = 0;
   linhas.forEach((l) => {
     if (!l.trim()) { cur = null; return; }
-    if (!cur) { cur = { ind: l.match(/^\s*/)[0].length, l: [] }; pars.push(cur); }
-    cur.l.push(l);
+    const ind = l.match(/^\s*/)[0].length;
+    if (cur && ind >= 3 && ind < 10 && !/^Sumário:/.test(cur.l[0].trim())) cur = null;
+    if (!cur) { cur = { ind, l: [] }; pars.push(cur); }
+    cur.l.push(l); antInd = ind;
   });
   const P = [];
   pars.forEach((p, i) => {
@@ -86,7 +92,8 @@ function ler(txt, dr) {
     if (/^Sumário:/.test(t)) { meta.sumario = t.replace(/^Sumário:\s*/, ''); meta.titulo = meta.sumario.replace(/\.$/, ''); return; }
     if (centrado(p) && /^ANEXO\b/.test(t)) { emAnexo = true; art = null; esperaTitAnexo = true; b.push(['c', [t]]); return; }
     if (emAnexo && centrado(p) && /^Artigo \d+\.º(-[A-Z])?$/.test(t)) { esperaTitAnexo = false; art = ['a', t.replace(/^Artigo\s+/, ''), '', []]; b.push(art); meta.artigosDeclarados++; esperaTitulo = true; return; }
-    if (emAnexo && esperaTitAnexo && centrado(p)) { b[b.length - 1][1].push(t); esperaTitAnexo = false; return; }
+    // título do anexo: o parágrafo logo a seguir a «ANEXO» (pode ocupar várias linhas e não estar bem centrado)
+    if (emAnexo && esperaTitAnexo) { b[b.length - 1][1].push(p.l.map((x) => x.trim()).join(' ')); esperaTitAnexo = false; return; }
     if (art && esperaTitulo && centrado(p) && !/^\d/.test(t)) { art[2] = t; esperaTitulo = false; return; }
     esperaTitulo = false;
     if (art) art[3].push(t); else desp.push(t);

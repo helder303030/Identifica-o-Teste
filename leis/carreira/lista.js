@@ -25,6 +25,10 @@
       dr: { pdf: 'https://files.diariodarepublica.pt/gratuitos/2s/2025/06/2S106A0000S00.pdf', inicio: 'Despacho (extrato) n.º 6231/2025',
         diploma: 'Despacho (extrato) n.º 6231/2025, de 3 de junho', publicacao: '2.ª série, n.º 106, de 3 de junho de 2025' },
       nomes: ['Despacho (extrato) n.º 6231/2025', 'regulamento relativo ao direito a férias'] },
+    { id: 'psp_premios', inst: [PSP], tipo: 'Regulamentos', nome: 'Regulamento da distinção do mérito e prémios de desempenho', curto: 'Desp. 769/2026', ic: '🏅',
+      dr: { pdf: 'https://files.diariodarepublica.pt/gratuitos/2s/2026/01/2S016A0000S00.pdf', inicio: 'Despacho n.º 769/2026',
+        diploma: 'Despacho n.º 769/2026, de 23 de janeiro', publicacao: '2.ª série, n.º 16, de 23 de janeiro de 2026' },
+      nomes: ['Despacho n.º 769/2026'] },
     { id: 'psp_sindical', inst: [PSP], tipo: 'Outros', nome: 'Liberdade sindical do pessoal da PSP', curto: 'Lei 14/2002', ic: '🤝', pgd: 3236,
       nomes: ['Lei n.º 14/2002'] },
     // ---- Polícia Judiciária ----
