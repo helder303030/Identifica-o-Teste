@@ -64,7 +64,16 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(/prisão de 1 ano, 7 meses e 6 dias a 10 anos e 8 meses/.test(tent('131', '')), 'Tentativa do homicídio (131.º): ' + tent('131', ''));
   ok(/não é punível/.test(tent('143', '')) && /prisão de 1 mês a 2 anos/.test(tent('203', '')), 'Tentativa: 143.º não punível; 203.º punível (n.º 2) até 2 anos: ' + tent('143', '') + ' | ' + tent('203', ''));
   ok(C.extrasCaso('levou uma coluna de 110 euros').includes('CP 202.º') && C.extrasCaso('o rapaz de 15 anos partiu o vidro').includes('CP 19.º') && C.extrasCaso('chamou-lhe nomes').length === 0, 'Casos: valor / idade não juntam os artigos 202.º / 19.º e 113.º');
+  ok(/reiterado ou não/.test(IA.INSTRUCOES) && /dependência económica/.test(IA.INSTRUCOES) && /CP 145\.º/.test(IA.INSTRUCOES) && /não perguntes se houve queixa/.test(IA.INSTRUCOES), 'Servidor: regras dos elementos do crime / formas qualificadas / queixa');
   ok(/IDADE/.test(IA.INSTRUCOES) && /VALOR/.test(IA.INSTRUCOES), 'Servidor: regras do valor e da idade');
+  // Agressão entre familiares (caso do print do dono): ofensa simples, qualificada (145.º → 132.º) e violência doméstica
+  const ag = 'o filho que vive junto com a mãe bateu nela\nNão, a mãe é saudável e tem 40 anos. A agressão foi só hoje';
+  const agIds = ids(ag, nc, C.extrasCaso(ag));
+  ok(['cp:143', 'cp:145', 'cp:132', 'cp:152'].every((x) => agIds.includes(x)), 'Agressão em família: faltam artigos (143, 145, 132, 152): ' + agIds.join(' '));
+  ok(nat('145').cls === 'publico' && nat('152').cls === 'publico', 'Natureza (app): 145.º e 152.º deviam ser públicos');
+  const cfa = C.conferir({ B, M, eCarr: (id) => !nc(id), naoCarr: nc }, [{ crime: 'Ofensa à integridade física simples', artigo: 'CP 143.º', natureza: 'semipúblico — depende de queixa (CP 143.º, n.º 3)' }], ag);
+  ok(cfa[0].some((c) => /violência doméstica/.test(c.x) && /dependência económica/.test(c.x) && /145/.test(c.x)), 'Conferência: ofensa simples entre familiares sem o aviso da violência doméstica / ofensa qualificada');
+  ok(C.refsNoTexto(B, M, 'Os artigos fornecidos nao contem o crime de ofensa simples (CP 143.o)', nc).map((a) => a.lei + ':' + a.k).join() === 'cp:143', 'Artigos citados num «não encontrei» mal lidos');
   ok(C.RX_TENT.test('saltaram o muro mas fugiram sem levar nada') && C.RX_TENT.test('tentou furtar') && !C.RX_TENT.test('levou a coluna'), 'Tentativa: deteção no texto');
   ok(ids('tentou furtar uma coluna', nc, ['CP 22.º', 'CP 23.º', 'CP 73.º']).filter((x) => ['cp:22', 'cp:23', 'cp:73'].includes(x)).length === 3, 'Tentativa: artigos 22.º, 23.º e 73.º não entram');
   // Conferência da resposta (casos dos prints do dono, com dados inventados)
@@ -196,6 +205,17 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     // Nova conversa
     await p.locator('#lgRaiz button', { hasText: 'Nova conversa' }).click(); await p.waitForTimeout(300);
     ok(await p.evaluate(() => LegChat.estado().msgs.length === 0 && !LegChat.estado().id), tag + ': «Nova conversa» não limpou');
+    // «Não encontrei» a citar um artigo que não foi enviado: a app junta-o e pergunta outra vez
+    const ne = await p.evaluate(async () => {
+      window.__pedidos = [];
+      LegChat.pedir = async (c) => { window.__pedidos.push(JSON.parse(JSON.stringify(c)));
+        return window.__pedidos.length === 1 ? { tipo: 'nao_encontrei', texto: 'Os artigos fornecidos não contêm o crime de ofensa à integridade física (CP 143.o).', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [] }
+          : { tipo: 'resposta', texto: 'Dano.', perguntas: [], enquadramento: [], procedimento: [], artigos: ['cp:143'], precisa: [] }; };
+      await LegChat.enviar('Ele riscou a porta da vizinha com uma chave');
+      const r = { n: window.__pedidos.length, primeiro: window.__pedidos[1] && window.__pedidos[1].artigos[0].id };
+      LegChat.limpar(); lgRenderizar(); return r;
+    });
+    ok(ne.n === 2 && ne.primeiro === 'cp:143', tag + ': «não encontrei» com artigo citado devia pedir o artigo: ' + JSON.stringify(ne));
     // 📁 Conversas guardadas: mudar o nome, abrir e continuar, apagar
     await p.locator('#lgRaiz button', { hasText: '📁 Conversas guardadas (1)' }).click(); await p.waitForTimeout(400);
     ok(await p.locator('#lgRaiz .lgc-g').count() === 1, tag + ': a lista das conversas guardadas não mostra a conversa');

@@ -170,7 +170,9 @@
   const RX_UNID = /(?:presente|neste|deste|nesta|desta)\s+(capítulo|secção|subsecção|título|divisão)/i;
   const UNID = { 'capítulo': 'capitulo', 'secção': 'seccao', 'subsecção': 'subseccao', 'título': 'titulo', 'divisão': 'divisao' };
   // É um crime? (artigo com pena de prisão ou de multa, numa lei com crimes)
-  M.eCrime = (B, a) => !!(B.leis[a.lei] && B.leis[a.lei].penal) && a.txt.some((l) => /\bpunid[oa]s?\b[^.;]{0,80}\b(?:pena de prisão|pena de multa|prisão até|prisão de)/i.test(l));
+  // (também quando a pena vem nas alíneas: «é punido: a) Com pena de prisão até 4 anos…», ex.: CP 145.º)
+  M.eCrime = (B, a) => !!(B.leis[a.lei] && B.leis[a.lei].penal) && (a.txt.some((l) => /\bpunid[oa]s?\b[^.;]{0,80}\b(?:pena de prisão|pena de multa|prisão até|prisão de)/i.test(l))
+    || /\bpunid[oa]s?\s*:\s*a\)\s*com pena de (?:prisão|multa)/i.test(a.txt.join(' ')));
   M.natureza = function (B, lei, k, filtro) {   // filtro (opcional): função (id da lei) → true para as leis a considerar
     const a = M.artigo(B, lei, k); if (!a) return null;
     const itens = [], vistos = new Set();
