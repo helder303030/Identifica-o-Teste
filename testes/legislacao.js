@@ -113,7 +113,7 @@ INSTS.forEach((i) => ok(CARR.LISTA.some((l) => l.inst.includes(i)) || CARR.FALTA
   ok(M.artigo(B2, 'psp_premios', '1').tit === 'Âmbito de aplicação' && /^1 — Este regulamento/.test(M.artigo(B2, 'psp_premios', '1').txt[0]), 'Prémios PSP: título e texto do art.º 1.º colados');
   ok(M.artigo(B2, 'psp_premios', '5').tit === 'Prémios de desempenho' && M.artigo(B2, 'psp_premios', '5').txt.length === 5 && /mapa de férias/.test(M.artigo(B2, 'psp_premios', '5').txt[4]), 'Prémios PSP: art.º 5.º');
   ok(/8 de janeiro de 2026/.test(M.artigo(B2, 'psp_premios', 'Despacho').txt.join(' ')), 'Prémios PSP: texto do despacho');
-  ok(M.pesquisar(B2, 'prémios de desempenho', 3, eC)[0].a.lei === 'psp_premios', 'Prémios PSP: pesquisa «prémios de desempenho»');
+  ok(M.pesquisar(B2, 'prémios de desempenho', 3, eC).slice(0, 2).some((r) => r.a.lei === 'psp_premios' && r.a.k === '5'), 'Prémios PSP: pesquisa «prémios de desempenho»');   // o Estatuto (art.º 143.º) tem o mesmo título
   ok(M.pesquisar(B2, 'dias de não trabalho', 5, eC).some((r) => r.a.lei === 'psp_premios' && r.a.k === '5'), 'Prémios PSP: pesquisa «dias de não trabalho»');
 }
 // Pesquisa
