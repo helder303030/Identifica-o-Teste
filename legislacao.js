@@ -263,6 +263,7 @@
   css.textContent = `
   #panelLegislacao .lg-sub { font-size: .84rem; color: #475569; margin: 2px 0 8px; }
   #panelLegislacao .lg-leis { display: grid; gap: 8px; margin: 10px 0; }
+  #panelLegislacao .lg-grupo { font-weight: 800; font-size: .82rem; color: #475569; text-transform: uppercase; letter-spacing: .04em; margin: 8px 2px 0; }
   #panelLegislacao .lg-lei { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; padding: 11px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
   #panelLegislacao .lg-lei b { display: block; color: #0f172a; font-size: .98rem; }
   #panelLegislacao .lg-lei small { display: block; color: #64748b; font-size: .78rem; margin-top: 2px; }
@@ -362,11 +363,17 @@
 
   // ---------- Início: pesquisa em todas as leis e lista ----------
   function htmlInicio() {
-    const leis = B.ordem.map((id) => {
+    const botao = (id) => {
       const L = B.leis[id], m = L.meta;
       const ult = m.ultima ? 'última alteração: ' + m.ultima : '';
       return `<button type="button" class="lg-lei" onclick="lgAbrirLei('${id}')"><span class="lg-ic">${esc(L.info.ic || '📄')}</span><span><b>${esc(L.info.nome)}</b><small>${esc([L.info.curto !== L.info.nome ? L.info.curto : '', L.arts.length + ' artigos', ult].filter(Boolean).join(' · '))}</small></span></button>`;
-    }).join('');
+    };
+    // As leis aparecem por grupos (campo «grupo» de leis/lista.js)
+    const GRUPOS = [['', 'Códigos e leis principais'], ['complementar', 'Leis complementares'], ['patrulha', 'Dia a dia (patrulha)']];
+    const leis = GRUPOS.map(([g, nome]) => {
+      const ids = B.ordem.filter((id) => (B.leis[id].info.grupo || '') === g);
+      return ids.length ? `<div class="lg-grupo">${esc(nome)}</div>` + ids.map(botao).join('') : '';
+    }).join('') + B.ordem.filter((id) => !GRUPOS.some(([g]) => (B.leis[id].info.grupo || '') === g)).map(botao).join('');
     return `<div class="card-title" style="margin:0 0 4px 0;">📚 Legislação</div>
       <div class="lg-sub">Texto das leis em vigor (versão consolidada), com pesquisa e remissões entre artigos. Funciona sem Internet.</div>
       <input id="lgQ" class="lg-q" type="search" placeholder="🔎 Pesquisar em todas as leis (ex.: furto, flagrante delito, 203 CP)" value="${esc(ecra.q)}" oninput="lgPesquisarTudo(this.value)" autocomplete="off" enterkeyhint="search">

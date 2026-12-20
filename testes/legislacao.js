@@ -18,14 +18,16 @@ const leis = Object.assign({}, global.SIP_LEIS, { ce: Object.assign({}, global.T
 const B = M.indexar(leis, LISTA);
 
 // Cada lei: ficheiro próprio, todos os artigos que a página oficial diz ter, sem repetidos, com texto
-const MIN = { crp: 290, cp: 430, cpp: 570, rgco: 100, droga: 80, consumo: 25, armas: 140, vd: 95, ce: 190 };
+const MIN = { crp: 290, cp: 430, cpp: 570, rgco: 100, droga: 80, consumo: 25, armas: 140, vd: 95, ce: 190,
+  lsi: 40, loic: 20, ident: 5, lpcjp: 130, lte: 230, vitima: 28, vigilancia: 40, estrangeiros: 300, mde: 40,
+  ruido: 35, alcool: 15, desporto: 65, jogo: 160, segpriv: 80, ciber: 40, testemunhas: 30 };
 LISTA.forEach((l) => {
   const L = B.leis[l.id]; ok(L, 'lei em falta: ' + l.id); if (!L) return;
-  ok(L.arts.length >= MIN[l.id], `${l.id}: só ${L.arts.length} artigos`);
+  ok(MIN[l.id] && L.arts.length >= MIN[l.id], `${l.id}: só ${L.arts.length} artigos (ou sem mínimo no teste)`);
   if (!l.ce) {
     const o = global.SIP_LEIS[l.id];
     ok(o.artigosDeclarados === o.b.filter((x) => x[0] === 'a').length, `${l.id}: a página diz ${o.artigosDeclarados} artigos e o ficheiro tem ${o.b.filter((x) => x[0] === 'a').length}`);
-    ok(o.ultima && /\d{4}/.test(o.ultima), `${l.id}: sem a última alteração`);
+    ok(o.ultima && /[\dA-Z-]+\/\d{2,4}/.test(o.ultima), `${l.id}: sem a última alteração`);
     ok(o.b.filter((x) => x[0] === 'a').every((x) => x[3].length), `${l.id}: artigo sem texto`);
   }
 });
@@ -83,6 +85,15 @@ ok(P('arma branca')[0] === 'armas:86', 'pesquisa «arma branca»: ' + P('arma br
 ok(JSON.stringify(P('203 cp').slice(0, 1)) === '["cp:203"]' && !P('203 cp').includes('cpp:203'), '«203 cp»: ' + P('203 cp').slice(0, 3));
 ok(P('cpp 250')[0] === 'cpp:250' && !P('cpp 250').includes('cp:250'), '«cpp 250»: ' + P('cpp 250').slice(0, 3));
 ok(P('art. 152.º-A do código penal')[0] === 'cp:152-A', '«art. 152.º-A do código penal»: ' + P('art. 152.º-A do código penal').slice(0, 3));
+// Grupos 2 e 3 (leis complementares e do dia a dia)
+ok(LISTA.filter((l) => l.grupo === 'complementar').length === 9 && LISTA.filter((l) => l.grupo === 'patrulha').length === 7, 'grupos 2 e 3: número de leis');
+ok(P('ruído de vizinhança')[0] === 'ruido:24', 'pesquisa «ruído de vizinhança»: ' + P('ruído de vizinhança').slice(0, 3));
+ok(P('auxílio à imigração ilegal')[0] === 'estrangeiros:183', 'pesquisa «auxílio à imigração ilegal»: ' + P('auxílio à imigração ilegal').slice(0, 3));
+ok(P('acesso ilegítimo')[0] === 'ciber:6', 'pesquisa «acesso ilegítimo»: ' + P('acesso ilegítimo').slice(0, 3));
+ok(P('obrigatoriedade de porte de documento de identificação')[0] === 'ident:2', 'pesquisa do documento de identificação: ' + P('obrigatoriedade de porte de documento de identificação').slice(0, 3));
+ok(nat('estrangeiros', '183').tipo === 'nenhuma', 'auxílio à imigração ilegal devia ser sem norma de queixa');
+ok(nat('ciber', '6').tipos.includes('queixa'), 'acesso ilegítimo (Lei 109/2009, 6.º) sem queixa');
+ok(art('ruido', 'ANEXO II') && /Quadro em imagem/.test(art('ruido', 'ANEXO II').txt.join(' ')), 'Regulamento do Ruído: Anexo II sem o aviso do quadro em imagem');
 ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
 
 // ---------------- 2) Ecrã ----------------
@@ -106,7 +117,8 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     ok(await p.evaluate(() => abaAtual() === 'legislacao'), tag + ': o menu não abriu a Legislação');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': as leis não abriram'));
     const nLeis = await p.locator('#lgRaiz .lg-lei').count();
-    ok(nLeis === 9, tag + ': lista com ' + nLeis + ' leis (esperadas 9)');
+    ok(nLeis === 25, tag + ': lista com ' + nLeis + ' leis (esperadas 25)');
+    ok(await p.locator('#lgRaiz .lg-grupo').count() === 3, tag + ': faltam os títulos dos grupos');
     await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_inicio.png`) });
     // Pesquisa em todas as leis
     await p.fill('#lgQ', 'furto'); await p.waitForTimeout(500);

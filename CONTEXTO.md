@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 20-12-2026 (app na **v398**).
+Última atualização: 20-12-2026 (app na **v399**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -48,7 +48,8 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - O que faz: pesquisa em todas as leis, leitor com ▲▼/índice/ir ao artigo, «🔗 Remete para» / «↩️ Referido em» (entre leis), «🧭 Seguir as remissões», «⚖️ Natureza do procedimento» (no próprio artigo, nos que o referem e nas normas «do presente capítulo»; sem norma → crime público, CPP 48.º; indicação automática).
 - Permissão como o Trânsito: `sip_legislacao`, campo `legislacao` na conta, `legislacaoTodos` na configuração geral.
 - **v398:** `node leis/verificar.js` compara todas as leis com a versão consolidada atual, artigo a artigo (pedido do dono: «verifica se está tudo atualizado» — procedimento no CLAUDE.md). Verificação de 20-12-2026: tudo atualizado. O dono aprovou a secção «👮 Carreira e disciplina» (só a instituição escolhida pelo utilizador; exceção no CLAUDE.md).
-- **Próximos passos:** ver o `PENDENTES.md` («📚 Legislação + chat de pesquisa»): Painel para atualizar as leis, grupos 2 e 3, fase 2 (chat) e fase 3 (texto formal).
+- **v399:** grupos 2 e 3 (16 leis; lista por grupos «Códigos e leis principais», «Leis complementares», «Dia a dia (patrulha)» — campo `grupo` em `leis/lista.js`). Artigos com quadro em imagem mostram aviso (ex.: Ruído, Anexo II; CE 27.º). Verificação de 20-12-2026: 25 de 25 atualizadas. Código Deontológico → «Carreira e disciplina».
+- **Próximos passos:** ver o `PENDENTES.md` («📚 Legislação + chat de pesquisa»): «👮 Carreira e disciplina», Painel para atualizar as leis, fase 2 (chat) e fase 3 (texto formal).
 
 ## 4-D. Ficha RVD-2L (v388, 19-12-2026)
 - Modelo oficial RVD-2L enviado pelo dono (não fica no projeto; só as imagens das páginas em `modelos/rvd2-1..8.png`). Código à parte em `rvd2.js` (pedido do dono: «separar as RVD para não baralhar»).

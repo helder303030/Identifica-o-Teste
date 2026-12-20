@@ -82,6 +82,11 @@ function ler(html) {
       let corpo = m[3]; const adit = corpo.match(/<div[^>]*>\s*<i>\s*(Aditad[\s\S]*?)<\/div>/i);
       if (adit) { corpo = corpo.replace(adit[0], ''); notaPend = ['x', [limpar(adit[1]).replace(/:\s*/, ': ')], []]; b.push(notaPend); }
       ultimoArt[3] = linhas(corpo);
+      // Quadros que o site só tem em imagem: fica um aviso no lugar do texto
+      if (/<img/i.test(corpo)) {
+        meta.imagens = (meta.imagens || 0) + 1;
+        ultimoArt[3].push(ultimoArt[3].length ? '(Este artigo tem também um quadro ou imagem que a app não consegue mostrar: consulte o texto oficial no Diário da República.)' : '(Quadro em imagem, que a app não consegue mostrar: consulte o texto oficial no Diário da República.)');
+      }
     } else if (m[4] != null) {
       const ls = linhas(m[4]).map((l) => l.replace(/^-\s*/, ''));
       if (!ls.length) continue;
@@ -113,7 +118,7 @@ async function gerar(id, ficheiro) {
   const dados = ler(paraTexto(buf));
   if (!dados.b.some((x) => x[0] === 'a')) throw new Error('Não encontrei artigos na página de ' + id);
   const r = escrever(lei, dados, new Date().toISOString().slice(0, 10));
-  const aviso = r.declarados && r.declarados !== r.artigos ? `  ⚠️ a página diz ${r.declarados}` : '';
+  const aviso = (r.declarados && r.declarados !== r.artigos ? `  ⚠️ a página diz ${r.declarados}` : '') + (dados.meta.imagens ? `  · ${dados.meta.imagens} artigo(s) com quadro em imagem` : '');
   console.log(`${id}: ${r.artigos} artigos${aviso} · última alteração: ${r.ultima} · ${r.kb} KB`);
 }
 

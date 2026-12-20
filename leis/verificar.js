@@ -27,9 +27,11 @@ function baixar(url, tent = 4) {
 const texto = (b) => { const u = b.toString('utf8'); return u.includes('\uFFFD') ? b.toString('latin1') : u; };
 const dobra = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const chave = (n) => { const m = String(n).match(/^\s*(\d+)\s*\.?\s*º?\s*(?:-\s*([A-Z]{1,2}))?\s*$/); return m ? m[1] + (m[2] ? '-' + m[2] : '') : String(n).trim().toUpperCase(); };
+// O aviso dos quadros em imagem (posto por gerar_lei.js) não é texto da lei: não conta na comparação
+const AVISO_IMG = /^\((Quadro em imagem|Este artigo tem também um quadro)/;
 function artigos(obj) {
   const M = {}; const ini = obj.ic != null && !obj.formato ? 0 : 0;
-  obj.b.forEach((b, i) => { if (b[0] === 'a' && (obj.ic == null || i > obj.ic || obj.id !== 'ce')) { const k = chave(b[1]); if (!M[k]) M[k] = { num: b[1], tit: b[2] || '', t: dobra((b[2] || '') + ' ' + (b[3] || []).join(' ')) }; } });
+  obj.b.forEach((b, i) => { if (b[0] === 'a' && (obj.ic == null || i > obj.ic || obj.id !== 'ce')) { const k = chave(b[1]); if (!M[k]) M[k] = { num: b[1], tit: b[2] || '', t: dobra((b[2] || '') + ' ' + (b[3] || []).filter((l) => !AVISO_IMG.test(l)).join(' ')) }; } });
   return M;
 }
 function atual(info) {
