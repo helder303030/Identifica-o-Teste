@@ -255,7 +255,7 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira (GNR) não abriu'));
     await p.waitForTimeout(200);
     ids = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
-    ok(ids.length === 0 && await p.locator('#lgRaiz .lg-falta').count() === 4, tag + ': Carreira (GNR): ' + ids);
+    ok(JSON.stringify(ids) === '["gnr_organica"]' && await p.locator('#lgRaiz .lg-falta').count() === 3, tag + ': Carreira (GNR): ' + ids);
     ok(!/PSP/.test(await p.locator('#lgRaiz').textContent()), tag + ': a GNR vê nomes da PSP');
     for (let i = 0; i < 10; i++) await p.evaluate(() => lgVoltar());
     // Conta sem acesso: não vê o botão nem abre o separador

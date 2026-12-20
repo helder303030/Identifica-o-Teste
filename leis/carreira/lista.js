@@ -31,6 +31,9 @@
       nomes: ['Despacho n.º 769/2026'] },
     { id: 'psp_sindical', inst: [PSP], tipo: 'Outros', nome: 'Liberdade sindical do pessoal da PSP', curto: 'Lei 14/2002', ic: '🤝', pgd: 3236,
       nomes: ['Lei n.º 14/2002'] },
+    // ---- GNR ----
+    { id: 'gnr_organica', inst: [GNR], tipo: 'Lei orgânica', nome: 'Lei Orgânica da GNR', curto: 'Lei 63/2007', ic: '🏛️', pgd: 939,
+      nomes: ['Lei n.º 63/2007', 'Lei Orgânica da GNR'] },
     // ---- Polícia Judiciária ----
     { id: 'pj_organica', inst: [PJ], tipo: 'Lei orgânica', nome: 'Estrutura organizacional da Polícia Judiciária', curto: 'DL 137/2019', ic: '🏛️', pgd: 3215,
       nomes: ['Decreto-Lei n.º 137/2019'] },
@@ -63,7 +66,6 @@
   ];
   const FALTA = [
     { inst: [PSP, GNR], nome: 'Código Deontológico do Serviço Policial', curto: 'RCM 37/2002' },
-    { inst: [GNR], nome: 'Lei Orgânica da GNR', curto: 'Lei 63/2007' },
     { inst: [GNR], nome: 'Estatuto dos Militares da GNR', curto: 'DL 30/2017' },
     { inst: [GNR], nome: 'Regulamento de Disciplina da GNR', curto: 'Lei 145/99' },
     { inst: [PMAR], nome: 'Regulamento disciplinar da Polícia Marítima', curto: '' }
