@@ -2,11 +2,11 @@
 const Module = require('module');
 const path = require('path');
 const RAIZ = path.join(__dirname, '..', 'functions');
-let geral = {}, escritas = [];
+let geral = {}, escritas = [], perfil = { ativo: true, chat: true, nome: 'Teste' };
 const doc = (p) => ({ get: async () => {
   if (p === 'config/segredos') return { exists: true, data: () => ({ iaChave: 'chave_teste' }) };
   if (p === 'config/geral') return { exists: true, data: () => geral };
-  if (p.startsWith('utilizadores/')) return { exists: true, data: () => ({ ativo: true, chat: true, nome: 'Teste' }) };
+  if (p.startsWith('utilizadores/')) return { exists: true, data: () => perfil };
   return { exists: false, data: () => ({}) };
 }, set: async (v) => { escritas.push([p, v]); } });
 const fakeAdmin = { initializeApp() {}, firestore: Object.assign(() => ({ doc }), { FieldValue: { serverTimestamp: () => 'TS', increment: (n) => ({ inc: n }) } }), auth: () => ({ verifyIdToken: async () => ({ uid: 'u1' }) }) };
@@ -53,9 +53,18 @@ const falhas = []; const ok = (c, m) => { if (!c) falhas.push(m); };
   geral = {}; google({ 'gemini-flash-latest': 400 }); o = await correr();
   ok(!o.c.ok && chamadas.length === 1, '400 não passa para a reserva');
   // ✍️ Tornar formal: o mesmo servidor, outro pedido
+  // acesso próprio: conta só com o chat → recusado; com «formal» ou «formalTodos» → aceite; só com «formal» o chat é recusado
+  geral = {}; o = await correr({ modo: 'formal', texto: 'fui ao local' });
+  ok(!o.c.ok && o.c.erro === 'semacesso', 'formal sem acesso devia ser recusado: ' + JSON.stringify(o));
+  perfil = { ativo: true, formal: true, nome: 'Teste' }; o = await correr();
+  ok(!o.c.ok && o.c.erro === 'semacesso', 'só com formal o chat devia ser recusado: ' + JSON.stringify(o));
+  perfil = { ativo: true, chat: true, formal: true, nome: 'Teste' };
   geral = {}; global.fetch = async (url) => { chamadas.push('f'); return { status: 200, ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ texto: 'Desloquei-me ao local.', alteracoes: ['x'] }) }] } }] }) }; };
   o = await correr({ modo: 'formal', texto: 'fui ao local' });
   ok(o.c.ok && o.c.resposta.texto === 'Desloquei-me ao local.' && escritas.length === 2, 'formal: ' + JSON.stringify(o));
+  perfil = { ativo: true, nome: 'Teste' }; geral = { formalTodos: true }; o = await correr({ modo: 'formal', texto: 'fui ao local' });
+  ok(o.c.ok, 'formal ligado para todos devia ser aceite: ' + JSON.stringify(o));
+  perfil = { ativo: true, chat: true, formal: true, nome: 'Teste' }; geral = {};
   o = await correr({ modo: 'formal', texto: '' });
   ok(!o.c.ok && o.s === 400, 'formal sem texto devia dar erro');
   console.log(falhas.length ? 'FALHAS:\n' + falhas.join('\n') : 'RESERVA: sem erros');

@@ -323,7 +323,8 @@
   C.pedir = async function (corpo) {
     let ligada = ''; try { ligada = localStorage.getItem('sip_ia_chave') || ''; } catch (_) {}
     if (!ligada) throw new Error('semchave');
-    if (typeof chatPermitido === 'function' && !chatPermitido()) throw new Error('semacesso');
+    if (corpo && corpo.modo === 'formal') { if (typeof formalPermitido === 'function' && !formalPermitido()) throw new Error('semacesso'); }
+    else if (typeof chatPermitido === 'function' && !chatPermitido()) throw new Error('semacesso');
     if (typeof extAtivo === 'function' && !extAtivo('ia')) throw new Error('desligado');
     if (!navigator.onLine) throw new Error('semrede');
     const user = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;

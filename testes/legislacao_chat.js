@@ -139,7 +139,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     const p = await (await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' })).newPage();
     p.on('pageerror', (e) => falhas.push(tag + ' pageerror: ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') falhas.push(tag + ' console: ' + m.text().slice(0, 150)); });
     await sessao(p);
-    await p.addInitScript((novo) => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_chat_marcas', '1'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
+    await p.addInitScript((novo) => { localStorage.setItem('sip_legislacao', '1'); localStorage.setItem('sip_ia_chave', '1'); localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_formal', '1'); localStorage.setItem('sip_chat_marcas', '1'); localStorage.setItem('sip_aviso_uso_ok', '1'); localStorage.setItem('sip_termos_aceites', JSON.stringify({ v: '1.0' })); localStorage.setItem('sip_dp_aviso', String(Date.now())); if (novo) localStorage.setItem('sip_aspeto', 'novo'); }, novo);
     await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1200);
     await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open')); fecharAvisoCentral(); });
     await p.evaluate(() => abrirAba('legislacao'));
@@ -333,10 +333,21 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     ok(await p.locator('#lgRaiz .lg-chat').count() === 0, 'Sem acesso: vê o botão do chat');
     const semFormal = await p.evaluate(() => { novaNota(); const v = getComputedStyle(document.getElementById('nbFormal')).display === 'none'; fecharEditorNota(true); return v; });
     ok(semFormal, 'Sem acesso: o botão ✍️ Tornar formal não devia aparecer nas Notas');
+    // Acesso próprio: com o chat ligado mas sem «formal», o botão ✍️ não aparece e o pedido formal é recusado; só com «formal» aparece
+    const sep = await p.evaluate(async () => {
+      localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_formal', '0');
+      novaNota(); const a = getComputedStyle(document.getElementById('nbFormal')).display === 'none'; fecharEditorNota(true);
+      localStorage.setItem('sip_chat', '0'); localStorage.setItem('sip_formal', '1');
+      novaNota(); const b = getComputedStyle(document.getElementById('nbFormal')).display !== 'none'; fecharEditorNota(true);
+      localStorage.setItem('sip_formal', '0'); return [a, b];
+    });
+    ok(sep[0] && sep[1], 'Acesso ao ✍️ Tornar formal devia ser separado do chat: ' + JSON.stringify(sep));
     const linha = await p.evaluate(() => { atualizarExt(); return /Perguntar à Legislação/.test((document.getElementById('linhasExt') || {}).textContent || ''); });
     ok(!linha, 'Sem acesso: vê a linha do chat nas Definições');
     const e = await p.evaluate(async () => { await new Promise((r) => { const s = document.createElement('script'); s.src = 'leg_chat.js'; s.onload = r; document.head.appendChild(s); }); try { await LegChat.pedir({}); return 'sem erro'; } catch (e) { return e.message; } });
     ok(e === 'semacesso', 'Sem acesso: o pedido devia ser recusado: ' + e);
+    const ef = await p.evaluate(async () => { localStorage.setItem('sip_chat', '1'); localStorage.setItem('sip_formal', '0'); try { await LegChat.pedir({ modo: 'formal', texto: 'x' }); return 'sem erro'; } catch (e) { return e.message; } finally { localStorage.setItem('sip_chat', '0'); } });
+    ok(ef === 'semacesso', 'Sem acesso ao formal: o pedido devia ser recusado: ' + ef);
     // Com acesso, a linha aparece também no aspeto Clássico
     const linhaCla = await p.evaluate(() => { localStorage.setItem('sip_chat', '1'); atualizarExt(); const l = [...document.querySelectorAll('#linhasExt label')].find((x) => /Perguntar à Legislação/.test(x.textContent)); return !!l && getComputedStyle(l).display !== 'none'; });
     ok(linhaCla, 'Com acesso: a linha do chat não aparece nas Definições do Clássico');

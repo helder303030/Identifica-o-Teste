@@ -9061,6 +9061,8 @@
     }
     // 📚 Legislação: só aparece a quem o administrador deu acesso (ou a todos, se ligado para todos)
     function chatPermitido() { try { return localStorage.getItem('sip_chat') === '1'; } catch (_) { return false; } }
+    // ✍️ Tornar formal (📝 Notas): acesso próprio, separado do chat (contas escolhidas, administradores ou todos)
+    function formalPermitido() { try { return localStorage.getItem('sip_formal') === '1'; } catch (_) { return false; } }
     function legislacaoPermitida() { try { return localStorage.getItem('sip_legislacao') === '1'; } catch (_) { return false; } }
     function atualizarMenuLegislacao() {
       const ok = legislacaoPermitida();
@@ -9690,7 +9692,7 @@
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
         { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' },
-        { p: '✍️ Tornar formal (Notas)', r: 'Na barra da nota, <b>✍️</b> reescreve o texto em linguagem de expediente, em português de Portugal: corrige a ortografia, a pontuação e o sentido, estrutura melhor as frases e evita repetir palavras, sem inventar nem tirar factos. Para mudar só uma parte, selecione-a antes de tocar em ✍️. Abre uma janela com <b>os dois textos</b> («O meu texto» e «Texto formal»), ambos editáveis, com 📋 Copiar, ✂️ Cortar e 📥 Colar para passar partes de um para o outro; «O que mudou» resume as melhorias. <b>✅ Usar o texto formal na nota</b> troca só o texto (as fotografias ficam); se não gostar, saia sem guardar. Antes de enviar, os nomes e dados pessoais são <b>sempre</b> trocados por marcas e voltam ao texto no fim. Precisa de Internet, conta para o limite diário do 💬 chat e só aparece às contas com acesso ao chat. Confirme sempre o texto antes de o usar.' }
+        { p: '✍️ Tornar formal (Notas)', r: 'Na barra da nota, <b>✍️</b> reescreve o texto em linguagem de expediente, em português de Portugal: corrige a ortografia, a pontuação e o sentido, estrutura melhor as frases e evita repetir palavras, sem inventar nem tirar factos. Para mudar só uma parte, selecione-a antes de tocar em ✍️. Abre uma janela com <b>os dois textos</b> («O meu texto» e «Texto formal»), ambos editáveis, com 📋 Copiar, ✂️ Cortar e 📥 Colar para passar partes de um para o outro; «O que mudou» resume as melhorias. <b>✅ Usar o texto formal na nota</b> troca só o texto (as fotografias ficam); se não gostar, saia sem guardar. Antes de enviar, os nomes e dados pessoais são <b>sempre</b> trocados por marcas e voltam ao texto no fim. Precisa de Internet, conta para o limite diário do 💬 chat e só aparece às contas a quem o administrador deu acesso ao ✍️ Tornar formal. Confirme sempre o texto antes de o usar.' }
       ] },
       { ic: '🗂️', titulo: 'Histórico', itens: [
         { p: 'Encontrar um registo', r: 'Pesquisa e filtro por data no topo. As ocorrências com vários intervenientes aparecem juntas num cartão.' },
@@ -19377,7 +19379,7 @@
       ed.querySelectorAll('.nota-pega').forEach(p => p.remove());
       mostrarAssocNota();
       document.getElementById('notaBarraFig').style.display = 'none';
-      try { document.getElementById('nbFormal').style.display = typeof chatPermitido === 'function' && chatPermitido() ? '' : 'none'; } catch (_) {}
+      try { document.getElementById('nbFormal').style.display = formalPermitido() ? '' : 'none'; } catch (_) {}
       document.getElementById('modalNota').classList.add('open');
       const corpo = document.querySelector('#modalNota .folha-corpo');
       corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
@@ -19791,7 +19793,7 @@
       return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'leg_chat.js'; sc.onload = () => (window.LegChat ? res(window.LegChat) : rej(new Error('chat'))); sc.onerror = () => rej(new Error('chat')); document.head.appendChild(sc); });
     }
     function abrirFormalNota() {
-      if (typeof chatPermitido === 'function' && !chatPermitido()) { mostrarToast('Esta conta não tem acesso (pode pedir ao administrador).'); return; }
+      if (!formalPermitido()) { mostrarToast('Esta conta não tem acesso ao ✍️ Tornar formal (pode pedir ao administrador).'); return; }
       if (recNota) pararDitadoNota();
       const ed = document.getElementById('notaEditor');
       const sel = window.getSelection();
@@ -19821,7 +19823,7 @@
         est.textContent = ''; btn.textContent = '🔁 Tornar formal outra vez';
       } catch (e) {
         est.style.color = '#b91c1c';
-        const C = window.LegChat; est.textContent = '⚠️ ' + ((C && C.ERROS && C.ERROS[e && e.message]) || 'Não foi possível tornar o texto formal. Tente de novo daqui a pouco.');
+        const C = window.LegChat; est.textContent = '⚠️ ' + ((e && e.message === 'semacesso') ? 'Esta conta não tem acesso ao ✍️ Tornar formal (pode pedir ao administrador).' : (C && C.ERROS && C.ERROS[e && e.message]) || 'Não foi possível tornar o texto formal. Tente de novo daqui a pouco.');
       } finally { btn.disabled = false; }
     }
     // 📋 Copiar / ✂️ Cortar / 📥 Colar entre os dois textos (e para fora da app)
@@ -32367,7 +32369,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 416;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 417;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -33063,6 +33065,7 @@
         // 📚 Legislação: só as contas escolhidas pelo administrador, os administradores, ou todos se estiver ligada para todos
         localStorage.setItem('sip_legislacao', (cfgRemota.legislacaoTodos === true || p.legislacao === true || p.admin === true) ? '1' : '0');
         localStorage.setItem('sip_chat', (cfgRemota.chatTodos === true || p.chat === true || p.admin === true) ? '1' : '0');
+        localStorage.setItem('sip_formal', (cfgRemota.formalTodos === true || p.formal === true || p.admin === true) ? '1' : '0');
         atualizarMenuLegislacao();
         localStorage.setItem('sip_ver_atualizacao', cfgRemota.mostrarAtualizacao === true ? '1' : '0'); try { mostrarVersaoConta(); } catch (_) {}
         localStorage.setItem('sip_tranca_oco', cfgRemota.trancarOcorrencia === false ? '0' : '1');
@@ -36390,6 +36393,7 @@
             ${htmlTransitoConta(c, cfgContas)}
             ${htmlLegislacaoConta(c, cfgContas)}
             ${htmlChatConta(c, cfgContas)}
+            ${htmlFormalConta(c, cfgContas)}
             ${htmlLimiteTradConta(c, usoTradConta[c.id] || 0, cfgContas)}
             ${htmlApagarConta(c, cfgContas)}
             ${htmlBloqueioConta(c, cfgContas)}
@@ -36567,6 +36571,16 @@
       return `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
         <div><div class="admin-nome" style="font-size:.9rem;">📚 Legislação</div><div class="admin-sub">${tem ? 'Tem acesso: vê a Legislação no menu «Mais».' : 'Sem acesso: não vê a Legislação.'}</div></div>
         <input type="checkbox" ${tem ? 'checked' : ''} onchange="alterarConta('${c.id}', {legislacao: this.checked}, this.checked ? 'Legislação ligada para esta conta. Recebe-a na próxima vez que abrir a app com internet.' : 'Legislação desligada para esta conta. Deixa de a ver na próxima vez que abrir a app com internet.')" />
+      </div>`;
+    }
+    // ✍️ Tornar formal (📝 Notas): acesso desta conta (conta para o mesmo limite diário do chat)
+    function htmlFormalConta(c, cfg) {
+      if (cfg.formalTodos === true) return '<div class="admin-sub">✍️ Tornar formal: ligado para todos</div>';
+      if (c.admin) return '<div class="admin-sub">✍️ Tornar formal: tem acesso (administrador)</div>';
+      const tem = c.formal === true;
+      return `<div class="interruptor" style="padding:6px 0; border:0; margin:0;">
+        <div><div class="admin-nome" style="font-size:.9rem;">✍️ Tornar formal (Notas)</div><div class="admin-sub">${tem ? 'Tem acesso: vê o botão ✍️ nas Notas.' : 'Sem acesso: não vê o botão ✍️ nas Notas.'}</div></div>
+        <input type="checkbox" ${tem ? 'checked' : ''} onchange="alterarConta('${c.id}', {formal: this.checked}, this.checked ? 'Tornar formal ligado para esta conta (o botão aparece na próxima vez que abrir a app com internet).' : 'Tornar formal desligado para esta conta (o servidor deixa logo de responder).')" />
       </div>`;
     }
     // 💬 Chat da Legislação: acesso e limite de perguntas por dia desta conta
@@ -37139,6 +37153,14 @@
             </select>
           </div>
           <div class="admin-item">
+            <div class="admin-nome">✍️ Tornar formal (Notas)</div>
+            <div class="admin-sub" style="margin-bottom:6px;">Só para as contas escolhidas: só veem o botão ✍️ nas Notas as contas em que o ligar (em «Contas», em cada conta) e os administradores; o servidor recusa os pedidos das outras. Ligado para todos: todos os utilizadores o podem usar. Conta para o mesmo limite diário do chat.</div>
+            <select id="cfgFormalTodos" onchange="alterarFormalAdmin(this.value === '1')" style="width:auto;">
+              <option value="0" ${c.formalTodos !== true ? 'selected' : ''}>Só para as contas escolhidas</option>
+              <option value="1" ${c.formalTodos === true ? 'selected' : ''}>Ligado para todos</option>
+            </select>
+          </div>
+          <div class="admin-item">
             <div class="admin-nome">🗄️ Arquivo (emails e documentos)</div>
             <div class="admin-sub" style="margin-bottom:6px;">Desligado: ninguém pode guardar documentos novos. O que cada utilizador já guardou <b>continua sempre disponível</b> (ver, pesquisar, partilhar, exportar e apagar); nada é apagado nem escondido.</div>
             <select id="cfgArquivoNovos" onchange="alterarArquivoAdmin(this.value === '1')" style="width:auto;">
@@ -37292,6 +37314,9 @@
     }
     function alterarTransitoAdmin(lig) {
       guardarConfigGeral({ transitoTodos: !!lig }, (lig ? 'Trânsito ligado para todos os utilizadores.' : 'Trânsito só para as contas escolhidas.') + ' Cada utilizador recebe a regra na próxima vez que abrir a app com internet.');
+    }
+    function alterarFormalAdmin(lig) {
+      guardarConfigGeral({ formalTodos: !!lig }, (lig ? 'Tornar formal ligado para todos os utilizadores.' : 'Tornar formal só para as contas escolhidas.') + ' O servidor aplica a regra logo; o botão muda na próxima vez que cada utilizador abrir a app com internet.');
     }
     function alterarChatAdmin(lig) {
       guardarConfigGeral({ chatTodos: !!lig }, (lig ? 'Chat ligado para todos os utilizadores.' : 'Chat só para as contas escolhidas.') + ' O servidor aplica a regra logo; o botão muda na próxima vez que cada utilizador abrir a app com internet.');
