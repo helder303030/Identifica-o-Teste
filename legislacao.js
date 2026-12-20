@@ -329,7 +329,13 @@
   #panelLegislacao .lgc-m { background: #fde68a; border-radius: 4px; padding: 0 3px; font-weight: 700; color: #422006; }
   #panelLegislacao .lgc-esp { font-size: .86rem; color: #3730a3; margin: 8px 0; }
   #panelLegislacao .lgc-q { min-height: 72px; resize: vertical; }
-  #panelLegislacao .lgc-prev { font-size: .76rem; color: #475569; margin: 2px 0 4px; }`;
+  #panelLegislacao .lgc-prev { font-size: .76rem; color: #475569; margin: 2px 0 4px; }
+  #panelLegislacao .lgc-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 8px; }
+  #panelLegislacao .lgc-gd { font-size: .8rem; color: #166534; }
+  #panelLegislacao .lgc-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; padding: 8px; border-radius: 10px; background: #f1f5f9; font-size: .86rem; }
+  #panelLegislacao .lgc-g { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #fff; }
+  #panelLegislacao .lgc-gt { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+  #panelLegislacao .lgc-gt small { display: block; font-size: .76rem; color: #475569; margin-top: 2px; }`;
   document.head.appendChild(css);
 
   // 👮 Carreira e disciplina: só os documentos da instituição escolhida nos Dados profissionais
@@ -640,6 +646,8 @@
     script('leg_chat.js', () => !!window.LegChat).then(() => desenhar()).catch(() => { chatErro = 'Não foi possível abrir o chat. Abra a app com Internet e tente de novo.'; desenhar(); });
     return `<div class="card-title" style="margin:0 0 4px 0;">💬 Perguntar à Legislação</div><div class="lg-sub">${esc(chatErro || 'A abrir…')}</div><div class="lg-topo"><button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button></div>`;
   }
+  // Ao abrir uma conversa guardada de outro tipo (Legislação / Carreira), o ecrã passa a esse tipo
+  window.lgChatModo = function (modo) { ecra.chatModo = modo === 'carreira' ? 'carreira' : 'geral'; };
   window.lgChat = function (modo) { guardar(); ecra.tipo = 'chat'; ecra.chatModo = modo === 'carreira' ? 'carreira' : 'geral'; chatErro = ''; desenhar(); window.scrollTo(0, 0); };
   // O que o chat precisa do motor das leis
   window.lgChatCtx = () => ({ B, M, eCarr, naoCarr, inst: INST, nomeInst: INST ? NOME_INST[INST] || INST : '' });

@@ -5,6 +5,7 @@
 // o leitor e voltam ao chat, segundo pedido com os artigos em falta, erros e Carreira e disciplina.
 // Tem de acabar em «LEGISLACAO_CHAT: sem erros». Uso: node testes/legislacao_chat.js
 const path = require('path');
+const fs = require('fs');
 const RAIZ = path.join(__dirname, '..');
 const falhas = [];
 const ok = (c, m) => { if (!c) falhas.push(m); };
@@ -127,9 +128,67 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     await p.locator('#lgRaiz button', { hasText: '📨 Enviar' }).click(); await p.waitForTimeout(500);
     ok(/limite de perguntas de hoje/.test(await p.locator('#lgRaiz').textContent()) && (await p.inputValue('#lgChatQ')) === 'E se a mala valia 50 euros?', tag + ': erro do limite / pergunta perdida');
     ok(await p.evaluate(() => LegChat.estado().msgs.length) === 2, tag + ': a pergunta falhada ficou na conversa');
+    // 💾 Guardar a conversa (só no telemóvel, encriptada)
+    await p.locator('#lgRaiz button', { hasText: '💾 Guardar conversa' }).click();
+    await p.waitForFunction(() => !!LegChat.estado().id, null, { timeout: 5000 }).catch(() => falhas.push(tag + ': a conversa não ficou guardada'));
+    const gd = await p.evaluate(async () => { const v = await idbLer('conversasChat'); const l = await carregarConversasChat(); return { env: eEnvelope(v), claro: JSON.stringify(v || '').includes('João'), n: l.length, tit: l[0] && l[0].titulo, msgs: l[0] && l[0].msgs.length }; });
+    ok(gd.env && !gd.claro, tag + ': a conversa guardada não está encriptada');
+    ok(gd.n === 1 && gd.msgs === 2 && /^O João Manuel Silva partiu/.test(gd.tit || ''), tag + ': conversa guardada errada: ' + JSON.stringify(gd));
+    ok(/Guardada: «O João/.test(await p.locator('#lgRaiz').textContent()) && await p.locator('#lgRaiz button', { hasText: '💾 Guardar conversa' }).count() === 0, tag + ': depois de guardar devia mostrar «Guardada»');
+    // Partilhar como texto (com os dados reais) e como PDF
+    await p.evaluate(() => { window.__part = null; window.partilharTextoSimples = async (t, x) => { window.__part = x; }; window.__pdf = null; window.entregarFicheiroGerado = async (b, n) => { window.__pdf = { tam: b.size, n }; }; });
+    await p.locator('#lgRaiz button', { hasText: '📤 Partilhar' }).click(); await p.waitForTimeout(200);
+    await p.locator('#lgRaiz .lgc-menu button', { hasText: 'Texto' }).click(); await p.waitForTimeout(300);
+    const pt = await p.evaluate(() => window.__part) || '';
+    ok(/O João Manuel Silva cometeu/.test(pt) && /Natureza: Semipúblico/.test(pt) && /CP 203\.º/.test(pt) && /confirmar sempre no texto da lei/.test(pt), tag + ': texto partilhado errado: ' + pt.slice(0, 200));
+    await p.locator('#lgRaiz button', { hasText: '📤 Partilhar' }).click(); await p.waitForTimeout(200);
+    await p.locator('#lgRaiz .lgc-menu button', { hasText: 'PDF' }).click();
+    await p.waitForFunction(() => !!window.__pdf, null, { timeout: 8000 }).catch(() => {});
+    const pdf = await p.evaluate(() => window.__pdf);
+    ok(pdf && pdf.tam > 1500 && /^conversa_legislacao_\d{4}-\d\d-\d\d\.pdf$/.test(pdf.n), tag + ': PDF da conversa: ' + JSON.stringify(pdf));
+    // Uma resposta nova numa conversa guardada também fica guardada
+    await p.evaluate(() => { LegChat.pedir = async () => ({ tipo: 'resposta', texto: 'Continua a ser furto.', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [] }); });
+    await p.fill('#lgChatQ', 'E se a mala valia 50 euros?');
+    await p.locator('#lgRaiz button', { hasText: '📨 Enviar' }).click();
+    await p.waitForFunction(async () => { const l = await carregarConversasChat(); return l[0] && l[0].msgs.length === 4; }, null, { timeout: 5000 }).catch(() => falhas.push(tag + ': a resposta nova não ficou guardada'));
+    // Cópia de segurança: leva as conversas guardadas
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.evaluate(() => exportarBackup())]);
+    if (!dl) falhas.push(tag + ': o backup não foi descarregado');
+    else {
+      const bk = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+      const nb = await p.evaluate(async (o) => { const d = await abrirBackupProtegido(o, 'Abc12345'); return (d.conversasChat || []).length; }, bk);
+      ok(nb === 1, tag + ': a cópia de segurança não tem a conversa guardada: ' + nb);
+    }
     // Nova conversa
     await p.locator('#lgRaiz button', { hasText: 'Nova conversa' }).click(); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => LegChat.estado().msgs.length === 0), tag + ': «Nova conversa» não limpou');
+    ok(await p.evaluate(() => LegChat.estado().msgs.length === 0 && !LegChat.estado().id), tag + ': «Nova conversa» não limpou');
+    // 📁 Conversas guardadas: mudar o nome, abrir e continuar, apagar
+    await p.locator('#lgRaiz button', { hasText: '📁 Conversas guardadas (1)' }).click(); await p.waitForTimeout(400);
+    ok(await p.locator('#lgRaiz .lgc-g').count() === 1, tag + ': a lista das conversas guardadas não mostra a conversa');
+    await p.locator('#lgRaiz .lgc-g button', { hasText: '✏️ Nome' }).click(); await p.waitForTimeout(200);
+    await p.fill('#lgcNome', 'Furto no carro'); await p.locator('#lgRaiz button', { hasText: 'Guardar nome' }).click(); await p.waitForTimeout(400);
+    ok(/Furto no carro/.test(await p.locator('#lgRaiz .lgc-g').textContent()), tag + ': o nome não mudou');
+    await p.screenshot({ path: path.join(SAIDA, `legislacao_chat_guardadas_${tag.toLowerCase()}.png`) });
+    await p.locator('#lgRaiz .lgc-g button', { hasText: 'Abrir e continuar' }).click(); await p.waitForTimeout(400);
+    const ab = await p.evaluate(() => ({ n: LegChat.estado().msgs.length, id: !!LegChat.estado().id, t: document.getElementById('lgRaiz').textContent }));
+    ok(ab.n === 4 && ab.id && /O João Manuel Silva cometeu/.test(ab.t) && /Guardada: «Furto no carro»/.test(ab.t), tag + ': abrir a conversa guardada falhou');
+    await p.locator('#lgRaiz button', { hasText: '📁 Conversas guardadas' }).click(); await p.waitForTimeout(300);
+    await p.locator('#lgRaiz .lgc-g button', { hasText: '🗑️ Apagar' }).click(); await p.waitForTimeout(300);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('.modal-bg.open button')].find((x) => /^Apagar$/.test(x.textContent.trim())); if (b) b.click(); });
+    await p.waitForTimeout(500);
+    ok(await p.evaluate(async () => (await carregarConversasChat()).length === 0), tag + ': a conversa não foi apagada');
+    // Regras de apagar: modo só preencher (prazo) e registos antigos (dias)
+    const ap = await p.evaluate(async () => {
+      const ag = Date.now();
+      await gravarConversasChat([{ id: 'a', titulo: 'A', msgs: [], criadoEm: ag, spAte: ag - 1000 }, { id: 'b', titulo: 'B', msgs: [], criadoEm: ag - 40 * 86400000 }, { id: 'c', titulo: 'C', msgs: [], criadoEm: ag - 5 * 86400000 }]);
+      localStorage.setItem('sip_apagar_regra', JSON.stringify({ modo: 'obrigatorio', max: 30 }));
+      const n = await limparConversasChat();
+      localStorage.removeItem('sip_apagar_regra');
+      const l = await carregarConversasChat(); await gravarConversasChat([]);
+      return { n, ficam: l.map((c) => c.id).join(',') };
+    });
+    ok(ap.n === 2 && ap.ficam === 'c', tag + ': regras de apagar nas conversas: ' + JSON.stringify(ap));
+    await p.locator('#lgRaiz button', { hasText: 'Voltar ao chat' }).click(); await p.waitForTimeout(300);
     // Carreira e disciplina: só os documentos da instituição
     await p.evaluate(() => { cfg.dadosProf = Object.assign({}, cfg.dadosProf, { instituicao: 'Polícia' }); lgVoltar(); lgCarreira(); });
     await p.waitForFunction(() => lgEstado().estado === 'ok' && lgEstado().ecra.tipo === 'carreira', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira não abriu'));

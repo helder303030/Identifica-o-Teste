@@ -6,7 +6,9 @@
       com a ordem de responder só com esses artigos e de juntar sempre a natureza do procedimento;
    4) se a resposta pedir artigos que faltam, a app junta-os e pergunta outra vez (uma vez);
    5) mostra a resposta com os dados reais repostos e os artigos lidos (abrem no leitor).
-   A conversa fica só na memória (não é guardada no telemóvel nem no servidor). */
+   A conversa fica só na memória, a não ser que o utilizador toque em «💾 Guardar conversa»: aí fica só no telemóvel,
+   protegida como os registos (funções carregarConversasChat / gravarConversasChat do index.html), entra na cópia de
+   segurança e segue as regras de apagar (modo só preencher e registos antigos). Nunca vai para o servidor. */
 (function (raiz) {
   'use strict';
   const C = {};
@@ -200,9 +202,10 @@
   };
 
   // ---------- Conversa ----------
-  const S = { modo: 'geral', msgs: [], mapa: C.novoMapa(), aEnviar: false, erro: '', rascunho: '' };
+  // id / titulo / criadoEm: conversa guardada aberta; vista: 'chat' | 'lista'; lista: conversas guardadas (null = por ler)
+  const S = { modo: 'geral', msgs: [], mapa: C.novoMapa(), aEnviar: false, erro: '', rascunho: '', id: null, titulo: '', criadoEm: 0, vista: 'chat', lista: null, bloqueado: false, menu: '', editar: '' };
   C.estado = () => S;
-  C.limpar = function (modo) { S.modo = modo || S.modo; S.msgs = []; S.mapa = C.novoMapa(); S.aEnviar = false; S.erro = ''; S.rascunho = ''; };
+  C.limpar = function (modo) { S.modo = modo || S.modo; S.msgs = []; S.mapa = C.novoMapa(); S.aEnviar = false; S.erro = ''; S.rascunho = ''; S.id = null; S.titulo = ''; S.criadoEm = 0; S.vista = 'chat'; S.menu = ''; S.editar = ''; };
   const ctx = () => window.lgChatCtx();
   const filtroDe = (X) => (S.modo === 'carreira' ? X.eCarr : X.naoCarr);
 
@@ -236,6 +239,7 @@
       // Na conversa que volta ao servidor, a resposta vai resumida (menos texto = mais rápido)
       const resumo = [r.texto, ...(r.perguntas || []).map((q) => 'Pergunta: ' + q), ...(r.enquadramento || []).map((e) => `${e.crime} (${e.artigo}) — natureza: ${e.natureza}`)].filter(Boolean).join('\n');
       S.msgs.push({ papel: 'ia', resp: r, env: resumo.slice(0, 2500) || '(sem texto)', lidos: arts.map((a) => a.lei + ':' + a.k) });
+      if (S.id) guardarAtual(true);   // conversa já guardada: a resposta nova também fica guardada
     } catch (e) {
       S.erro = ERROS[e && e.message] || ERROS.servico;
       S.msgs.pop(); S.rascunho = texto;   // a pergunta volta para a caixa, para tentar de novo
@@ -264,14 +268,19 @@
     return h;
   }
   C.html = function () {
+    if (S.lista === null) carregarLista();
+    if (S.vista === 'lista') return htmlLista();
     const X = ctx();
     const titulo = S.modo === 'carreira' ? `💬 Perguntar · Carreira e disciplina${X.nomeInst ? ' (' + esc(X.nomeInst) + ')' : ''}` : '💬 Perguntar à Legislação';
     const ex = S.modo === 'carreira' ? 'ex.: quantos dias de férias tenho? qual é o prazo para a defesa num processo disciplinar?' : 'ex.: um indivíduo partiu o vidro de um carro e levou uma mala que estava lá dentro. Que crime é e qual a natureza?';
     const conv = S.msgs.map((m) => m.papel === 'u'
       ? `<div class="lgc-u"><div>${esc(m.texto)}</div>${m.env !== m.texto ? `<small>🔒 Enviado assim: ${marcas(m.env)}</small>` : ''}</div>`
       : `<div class="lgc-ia">${htmlResp(m)}</div>`).join('');
+    const nG = (S.lista || []).length;
+    const temResp = S.msgs.some((m) => m.papel === 'ia');
     return `<div class="card-title" style="margin:0 0 4px 0;">${titulo}</div>
-      <div class="lg-aviso">🤖 Resposta de apoio, gerada automaticamente a partir dos artigos da app: <b>confirme sempre no texto da lei</b> (toque nos artigos). Antes de enviar, a app troca nomes, NIF, documentos, matrículas, moradas e telefones por marcas ([NOME 1]…); mesmo assim, evite escrever dados pessoais. O texto enviado (já com as marcas) pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. A conversa não fica guardada.</div>
+      ${nG || S.id ? `<div class="lgc-topo"><button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.verLista()">📁 Conversas guardadas (${nG})</button>${S.id ? `<span class="lgc-gd">💾 Guardada: «${esc(S.titulo)}»</span>` : ''}</div>` : ''}
+      <div class="lg-aviso">🤖 Resposta de apoio, gerada automaticamente a partir dos artigos da app: <b>confirme sempre no texto da lei</b> (toque nos artigos). Antes de enviar, a app troca nomes, NIF, documentos, matrículas, moradas e telefones por marcas ([NOME 1]…); mesmo assim, evite escrever dados pessoais. O texto enviado (já com as marcas) pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. A conversa só fica guardada se tocar em «💾 Guardar conversa» (só neste telemóvel, nunca no servidor).</div>
       <div class="lgc-conv">${conv || `<div class="lg-sub">Descreva o caso ou faça a pergunta. A resposta junta o crime, o artigo, a natureza, a pena e o procedimento, e diz se faltar algum facto.</div>`}</div>
       ${S.aEnviar ? '<div class="lgc-esp">⏳ A procurar nos artigos e a preparar a resposta (pode levar até 30 segundos)…</div>' : ''}
       ${S.erro ? `<div class="lg-aviso lgc-erro">⚠️ ${esc(S.erro)}</div>` : ''}
@@ -279,9 +288,173 @@
       <div id="lgChatPrev" class="lgc-prev">${htmlPrevia(S.rascunho)}</div>
       <div class="lg-topo lgc-bt">
         <button type="button" class="btn btn-primary" onclick="LegChat.enviar(document.getElementById('lgChatQ').value)" ${S.aEnviar ? 'disabled' : ''}>📨 Enviar</button>
+        ${temResp && !S.aEnviar ? (S.id ? '' : '<button type="button" class="btn btn-neutral" onclick="LegChat.guardar()">💾 Guardar conversa</button>')
+          + '<button type="button" class="btn btn-neutral" onclick="LegChat.abrirMenu(\'atual\')">📤 Partilhar</button>' : ''}
         ${S.msgs.length ? '<button type="button" class="btn btn-neutral" onclick="LegChat.limpar(); lgRenderizar();">🗑️ Nova conversa</button>' : ''}
         <button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button>
+      </div>
+      ${S.menu === 'atual' ? htmlMenu('') : ''}`;
+  };
+
+  // ---------- 💾 Conversas guardadas (só no telemóvel) ----------
+  const temArmazem = () => typeof window.carregarConversasChat === 'function' && typeof window.gravarConversasChat === 'function';
+  let aLer = null;
+  function carregarLista() {
+    if (aLer) return aLer;
+    if (!temArmazem()) { S.lista = []; return Promise.resolve(); }
+    aLer = window.carregarConversasChat().then((l) => {
+      S.bloqueado = l === null; S.lista = Array.isArray(l) ? l.slice() : [];
+      if (S.id && !S.lista.some((c) => c && c.id === S.id)) { S.id = null; S.titulo = ''; }   // foi apagada (prazo ou noutro sítio)
+    }).catch(() => { S.lista = []; }).finally(() => { aLer = null; desenhar(); });
+    return aLer;
+  }
+  C.recarregar = () => { S.lista = null; return carregarLista(); };
+  const tituloDe = (msgs) => { const u = (msgs.find((m) => m.papel === 'u') || {}).texto || 'Conversa'; const t = u.replace(/\s+/g, ' ').trim(); return t.length > 70 ? t.slice(0, 67) + '…' : t; };
+  const copia = (o) => JSON.parse(JSON.stringify(o));
+  async function gravarLista(lista) {
+    if (!temArmazem()) return false;
+    const ok = await window.gravarConversasChat(lista);
+    if (ok) S.lista = lista;
+    return ok;
+  }
+  async function guardarAtual(calado) {
+    if (!temArmazem() || !S.msgs.some((m) => m.papel === 'ia')) return false;
+    if (S.lista === null) await carregarLista();
+    if (S.bloqueado) { if (!calado && window.mostrarToast) window.mostrarToast('Abra primeiro os registos (impressão digital ou palavra-passe).'); return false; }
+    const agora = Date.now(), lista = (S.lista || []).slice();
+    const i = S.id ? lista.findIndex((c) => c && c.id === S.id) : -1;
+    const base = i >= 0 ? lista[i] : { id: 'cv_' + agora.toString(36) + Math.random().toString(36).slice(2, 6), titulo: S.titulo || tituloDe(S.msgs), criadoEm: agora,
+      spAte: typeof window.prazoConversaChat === 'function' ? window.prazoConversaChat() || undefined : undefined };
+    const c = Object.assign({}, base, { modo: S.modo, msgs: copia(S.msgs), mapa: copia(S.mapa), atualizadoEm: agora });
+    if (!c.spAte) delete c.spAte;
+    if (i >= 0) lista[i] = c; else lista.unshift(c);
+    const ok = await gravarLista(lista);
+    if (ok) { S.id = c.id; S.titulo = c.titulo; S.criadoEm = c.criadoEm; }
+    if (!calado && window.mostrarToast) window.mostrarToast(ok ? (c.spAte ? '💾 Conversa guardada neste telemóvel (modo só preencher: é apagada no fim do prazo).' : '💾 Conversa guardada neste telemóvel.') : 'Não foi possível guardar a conversa.');
+    desenhar();
+    return ok;
+  }
+  C.guardar = () => guardarAtual(false);
+  C.verLista = () => { S.vista = 'lista'; S.menu = ''; S.editar = ''; C.recarregar(); desenhar(); window.scrollTo && window.scrollTo(0, 0); };
+  C.voltarChat = () => { S.vista = 'chat'; S.menu = ''; S.editar = ''; desenhar(); };
+  C.abrir = function (id) {
+    const c = (S.lista || []).find((x) => x && x.id === id); if (!c || S.aEnviar) return;
+    S.modo = c.modo === 'carreira' ? 'carreira' : 'geral';
+    if (typeof window.lgChatModo === 'function') window.lgChatModo(S.modo);
+    S.msgs = copia(c.msgs || []); S.mapa = c.mapa ? copia(c.mapa) : C.novoMapa();
+    S.id = c.id; S.titulo = c.titulo || ''; S.criadoEm = c.criadoEm || 0;
+    S.erro = ''; S.rascunho = ''; S.vista = 'chat'; S.menu = ''; S.editar = '';
+    desenhar(); window.scrollTo && window.scrollTo(0, 0);
+  };
+  C.abrirMenu = (k) => { S.menu = S.menu === k ? '' : k; S.editar = ''; desenhar(); };
+  C.editarNome = (id) => { S.editar = S.editar === id ? '' : id; S.menu = ''; desenhar(); setTimeout(() => { const e = document.getElementById('lgcNome'); if (e) { e.focus(); e.select(); } }, 50); };
+  C.renomear = async function (id, valor) {
+    const t = String(valor || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (!t) { if (window.mostrarToast) window.mostrarToast('O nome não pode ficar vazio.'); return; }
+    const lista = (S.lista || []).map((c) => (c && c.id === id ? Object.assign({}, c, { titulo: t }) : c));
+    if (await gravarLista(lista)) { if (S.id === id) S.titulo = t; S.editar = ''; desenhar(); }
+  };
+  C.apagar = function (id) {
+    const c = (S.lista || []).find((x) => x && x.id === id); if (!c) return;
+    const fazer = async () => {
+      if (await gravarLista((S.lista || []).filter((x) => x && x.id !== id))) {
+        if (S.id === id) { S.id = null; S.titulo = ''; }
+        if (window.mostrarToast) window.mostrarToast('Conversa apagada deste telemóvel.');
+        desenhar();
+      }
+    };
+    if (typeof window.abrirModalConfirmar === 'function') window.abrirModalConfirmar('Apagar conversa', `A conversa «${c.titulo || 'Conversa'}» vai ser apagada deste telemóvel. Não é possível desfazer (só por cópia de segurança).`, 'Apagar', fazer);
+    else fazer();
+  };
+  const dataPT = (t) => { try { return new Date(t).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }); } catch (_) { return ''; } };
+  const nomeModo = (m) => (m === 'carreira' ? '👮 Carreira e disciplina' : '📚 Legislação');
+  function htmlMenu(id) {
+    return `<div class="lgc-menu">📤 Partilhar como:
+      <button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.partilhar('${esc(id)}','texto')">📝 Texto</button>
+      <button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.partilhar('${esc(id)}','pdf')">📄 PDF</button></div>`;
+  }
+  function htmlLista() {
+    const l = S.lista || [];
+    const falta = (c) => { if (!c.spAte) return ''; const min = Math.max(1, Math.ceil((c.spAte - Date.now()) / 60000)); return ` · ⏳ apagada daqui a ${min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '')}`; };
+    const itens = l.filter(Boolean).map((c) => {
+      const nP = (c.msgs || []).filter((m) => m.papel === 'u').length;
+      return `<div class="lgc-g">
+        ${S.editar === c.id
+          ? `<input id="lgcNome" class="lg-q" type="text" maxlength="120" value="${esc(c.titulo)}" onkeydown="if(event.key==='Enter')LegChat.renomear('${esc(c.id)}',this.value)" />
+             <div class="lg-topo lgc-bt"><button type="button" class="btn btn-primary btn-sm" onclick="LegChat.renomear('${esc(c.id)}',document.getElementById('lgcNome').value)">Guardar nome</button><button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.editarNome('')">Cancelar</button></div>`
+          : `<button type="button" class="lgc-gt" onclick="LegChat.abrir('${esc(c.id)}')"><b>${esc(c.titulo || 'Conversa')}</b><small>${nomeModo(c.modo)} · ${esc(dataPT(c.atualizadoEm || c.criadoEm))} · ${nP} pergunta(s)${falta(c)}</small></button>
+             <div class="lg-topo lgc-bt">
+               <button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.abrir('${esc(c.id)}')">▶️ Abrir e continuar</button>
+               <button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.editarNome('${esc(c.id)}')">✏️ Nome</button>
+               <button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.abrirMenu('${esc(c.id)}')">📤 Partilhar</button>
+               <button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.apagar('${esc(c.id)}')">🗑️ Apagar</button>
+             </div>${S.menu === c.id ? htmlMenu(c.id) : ''}`}
       </div>`;
+    }).join('');
+    return `<div class="card-title" style="margin:0 0 4px 0;">📁 Conversas guardadas</div>
+      <div class="lg-sub">Ficam só neste telemóvel (protegidas como os registos), entram na cópia de segurança e seguem as regras de apagar dos registos. Nunca vão para o servidor.</div>
+      ${S.bloqueado ? '<div class="lg-aviso">Abra primeiro os registos (impressão digital ou palavra-passe) para ver as conversas guardadas.</div>' : ''}
+      <div class="lgc-lista">${itens || (S.bloqueado ? '' : '<div class="lg-sub">Ainda não guardou nenhuma conversa. Depois de uma resposta, toque em «💾 Guardar conversa».</div>')}</div>
+      <div class="lg-topo lgc-bt"><button type="button" class="btn btn-neutral" onclick="LegChat.voltarChat()">↩️ Voltar ao chat</button></div>`;
+  }
+
+  // ---------- 📤 Partilhar (texto ou PDF), com os dados reais ----------
+  // Linhas da conversa: { t: texto, b: negrito, s: espaço antes }
+  function linhasConversa(c) {
+    const X = ctx(), mapa = c.mapa || C.novoMapa(), R = (t) => C.repor(t, mapa);
+    const ref = (id) => { const i = id.indexOf(':'); const lei = id.slice(0, i), a = i > 0 && X.B.leis[lei] && X.M.artigo(X.B, lei, id.slice(i + 1)); return a ? `${X.B.leis[lei].info.curto} ${a.num}` : id; };
+    const L = [{ t: `💬 Perguntar à Legislação — ${c.titulo || tituloDe(c.msgs || [])}`, b: 1 },
+      { t: `${nomeModo(c.modo)} · ${dataPT(c.atualizadoEm || c.criadoEm || Date.now())}` },
+      { t: '⚠️ Resposta de apoio, gerada automaticamente a partir dos artigos da app: confirmar sempre no texto da lei. A decisão é da responsabilidade do utilizador.' }];
+    (c.msgs || []).forEach((m) => {
+      if (m.papel === 'u') { L.push({ t: '👤 Pergunta', b: 1, s: 1 }, { t: m.texto }); return; }
+      const r = m.resp || {};
+      L.push({ t: '💬 Resposta', b: 1, s: 1 });
+      if (r.tipo === 'nao_encontrei') L.push({ t: '🔎 Não encontrei nos artigos da app uma resposta segura.' });
+      if (r.texto) L.push({ t: R(r.texto) });
+      if (r.perguntas && r.perguntas.length) { L.push({ t: '❓ Para responder, preciso de saber:', b: 1 }); r.perguntas.forEach((q) => L.push({ t: '• ' + R(q) })); }
+      (r.enquadramento || []).forEach((e) => {
+        L.push({ t: '⚖️ ' + R(e.crime) + (e.artigo ? ` (${R(e.artigo)})` : ''), b: 1 });
+        if (e.natureza) L.push({ t: 'Natureza: ' + R(e.natureza) });
+        if (e.pena) L.push({ t: 'Pena: ' + R(e.pena) });
+        if (e.notas) L.push({ t: R(e.notas) });
+      });
+      if (r.procedimento && r.procedimento.length) { L.push({ t: '📋 Procedimento', b: 1 }); r.procedimento.forEach((p, i) => L.push({ t: `${i + 1}. ${R(p)}` })); }
+      const arts = (r.artigos || []).filter((id) => id.indexOf(':') > 0);
+      if (arts.length) L.push({ t: '📖 Artigos em que se baseou: ' + arts.map(ref).join(', ') });
+    });
+    return L;
+  }
+  C.textoConversa = (c) => linhasConversa(c).map((l) => (l.s ? '\n' : '') + l.t).join('\n');
+  // O PDF usa as letras normais (sem emojis)
+  const semEmoji = (t) => String(t || '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '')
+    .replace(/[^\x00-\xFF‘’“”–—…€•]/g, '').replace(/^\s+/, '');
+  C.pdfConversa = function (c) {
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) throw new Error('pdf');
+    const doc = new J({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const W = 210, M = 18, LARG = W - 2 * M, BAIXO = 280;
+    let y = 20;
+    linhasConversa(c).forEach((l, i) => {
+      const tam = i === 0 ? 13 : l.b ? 10.5 : 10, alt = tam * 0.3528 * 1.45;
+      if (l.s) y += 3;
+      doc.setFont('helvetica', l.b ? 'bold' : 'normal'); doc.setFontSize(tam); doc.setTextColor(i === 1 || i === 2 ? 90 : 0);
+      doc.splitTextToSize(semEmoji(l.t), LARG).forEach((t) => { if (y > BAIXO) { doc.addPage(); y = 18; } doc.text(t, M, y); y += alt; });
+      if (i === 2) { y += 1; doc.setDrawColor(160); doc.setLineWidth(0.2); doc.line(M, y, W - M, y); y += 5; }
+    });
+    return doc.output('blob');
+  };
+  C.partilhar = async function (id, formato) {
+    const c = id ? (S.lista || []).find((x) => x && x.id === id) : { titulo: S.titulo || tituloDe(S.msgs), modo: S.modo, msgs: S.msgs, mapa: S.mapa, criadoEm: S.criadoEm || Date.now(), atualizadoEm: Date.now() };
+    if (!c) return;
+    S.menu = ''; desenhar();
+    const titulo = 'Perguntar à Legislação — ' + (c.titulo || 'Conversa');
+    try {
+      if (formato === 'pdf') {
+        const d = new Date(c.atualizadoEm || Date.now()), dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const blob = C.pdfConversa(c);
+        if (typeof window.entregarFicheiroGerado === 'function') await window.entregarFicheiroGerado(blob, `conversa_legislacao_${dia}.pdf`, 'application/pdf', titulo, 'share');
+      } else if (typeof window.partilharTextoSimples === 'function') await window.partilharTextoSimples(titulo, C.textoConversa(c));
+    } catch (e) { console.warn('Partilhar conversa', e); if (window.mostrarToast) window.mostrarToast('Não foi possível partilhar a conversa.'); }
   };
   // Mostra, enquanto escreve, o que vai ser enviado (com as marcas)
   function htmlPrevia(t) {
