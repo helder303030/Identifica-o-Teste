@@ -511,7 +511,7 @@
       <div class="lg-topo"><button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button></div>
       ${indice}
       <div id="lgTexto" class="lg-texto">${H.texto}</div>
-      <div class="lg-aviso">⚖️ ${meta.publicacao ? 'Texto do PDF oficial do Diário da República (sem versão consolidada): confirme se teve alterações.' : 'Texto da versão consolidada.'} Quadros e imagens podem não aparecer. Confirme sempre com a lei em vigor.</div>
+      <div class="lg-aviso">⚖️ ${/texto original/.test(meta.fonte || '') ? 'Texto original do Diário da República (sem alterações até à data do texto).' : /^Diário da República \(versão consolidada/.test(meta.fonte || '') ? 'Texto da versão consolidada do Diário da República.' : meta.publicacao ? 'Texto do PDF oficial do Diário da República (sem versão consolidada): confirme se teve alterações.' : 'Texto da versão consolidada.'} Quadros e imagens podem não aparecer. Confirme sempre com a lei em vigor.</div>
       <div class="lg-barra">
         <input id="lgLq" class="lg-q" type="search" placeholder="🔎 Pesquisar em: ${esc(L.info.curto)}…" value="${esc(pesq.q)}" oninput="lgPesquisarLei(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();lgMarca(event.shiftKey?-1:1);}" autocomplete="off" enterkeyhint="search">
         <div class="lg-nav"><span class="lg-n" id="lgN"></span><span id="lgIrArt"></span>

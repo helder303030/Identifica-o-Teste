@@ -8,6 +8,7 @@
      node leis/verificar.js              → relatório de todas as leis
      node leis/verificar.js cp cpp       → só estas
      node leis/verificar.js carreira     → só os documentos da «👮 Carreira e disciplina» (leis/carreira/)
+     (os documentos com o campo drweb são lidos da página do Diário da República, com o Chromium)
      node leis/verificar.js --gravar     → também gera de novo os ficheiros das leis desatualizadas (menos o Código da Estrada)
 
    Depois, confirmar no Diário da República se saiu alguma alteração ainda não incluída na versão consolidada
@@ -88,6 +89,32 @@ function atual(info) {
       console.log(`   ${info.dr.diploma} (${info.dr.publicacao}) · sem versão consolidada: confirmar no Diário da República se foi alterado ou revogado`);
       resumo.push([info, dif.length ? 'velha' : 'pdf']);
     } catch (e) { console.log('NÃO FOI POSSÍVEL LER O PDF (' + e.message + ')'); resumo.push([info, 'erro']); }
+  }
+  // Documentos tirados da página oficial do Diário da República (versão consolidada, ou o original se nunca foi alterado):
+  // lê a página de novo e compara a lista de alterações e o texto de cada artigo
+  const web = TODAS.filter((l) => l.drweb && (!ids.length || ids.includes(l.id) || (ids.includes('carreira') && l.pasta === 'carreira')));
+  if (web.length) {
+    const dw = require('./gerar_dr_web.js');
+    for (const info of web) {
+      process.stdout.write(`\n▶ ${info.nome} … `);
+      try {
+        const novo = dw.ler(await dw.lerPagina(info.drweb.pagina), info.drweb), app = atual(info);
+        if (!app) { console.log('sem ficheiro na app'); resumo.push([info, 'falta']); continue; }
+        const A = artigos(app), N = artigos({ b: novo.b });
+        const mud = Object.keys(N).filter((k) => A[k] && A[k].t !== N[k].t).map((k) => N[k].num), ent = Object.keys(N).filter((k) => !A[k]).map((k) => N[k].num), sai = Object.keys(A).filter((k) => !N[k]).map((k) => A[k].num);
+        const novas = (novo.meta.alteracoes || []).filter((x) => !(app.alteracoes || []).includes(x));
+        const igual = !mud.length && !ent.length && !sai.length && !novas.length;
+        console.log(igual ? '✅ ATUALIZADA (Diário da República)' : '⚠️  DESATUALIZADA');
+        console.log(`   ${info.drweb.diploma} · ${novo.meta.alteracoes.length ? 'última alteração ' + novo.meta.ultima : 'sem alterações na página do Diário da República'}`);
+        if (novas.length) console.log('   Diplomas novos: ' + novas.join('; '));
+        if (mud.length) console.log(`   Artigos com texto diferente (${mud.length}): ` + mud.slice(0, 40).join(', '));
+        if (ent.length) console.log(`   Artigos novos (${ent.length}): ` + ent.join(', '));
+        if (sai.length) console.log(`   Artigos que deixaram de existir (${sai.length}): ` + sai.join(', '));
+        if (!/legislacao-consolidada/.test(info.drweb.pagina)) console.log('   Texto original (sem versão consolidada): confirmar no separador «Modificações» da página se entretanto foi alterado');
+        resumo.push([info, igual ? 'ok' : 'velha']);
+        if (!igual && gravar) console.log('   ' + require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'gerar_dr_web.js'), info.id]).toString().trim());
+      } catch (e) { console.log('NÃO FOI POSSÍVEL LER A PÁGINA (' + e.message + ')'); resumo.push([info, 'erro']); }
+    }
   }
   const velhas = resumo.filter((r) => r[1] === 'velha'), erros = resumo.filter((r) => r[1] === 'erro' || r[1] === 'falta');
   console.log('\n==== RESUMO ====');

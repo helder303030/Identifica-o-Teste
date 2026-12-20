@@ -117,6 +117,7 @@ function escrever(lei, dados, data) {
 async function gerar(id, ficheiro) {
   const lei = TODAS.find((l) => l.id === id);
   if (!lei || lei.ce) throw new Error('Lei desconhecida (ou sem ficheiro próprio): ' + id);
+  if (lei.drweb) throw new Error('este documento vem da página do Diário da República: use node leis/gerar_dr_web.js ' + id);
   if (lei.dr) throw new Error('este documento vem do PDF do Diário da República: use node leis/gerar_dr.js ' + id);
   const buf = ficheiro ? fs.readFileSync(ficheiro)
     : await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${lei.pgd}&nversao=&tabela=leis`);

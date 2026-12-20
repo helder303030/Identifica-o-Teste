@@ -82,11 +82,26 @@ CARR.LISTA.concat(CARR.FALTA).forEach((l) => ok(l.inst.length && l.inst.every((i
 CARR.LISTA.forEach((l) => {
   require(path.join(RAIZ, 'leis', 'carreira', l.id + '.js'));
   const o = global.SIP_LEIS[l.id]; ok(o, 'Carreira: ficheiro em falta: ' + l.id); if (!o) return;
-  const n = o.b.filter((x) => x[0] === 'a' && x[1] !== 'Despacho').length;   // «Despacho»: texto do despacho antes do anexo (documentos tirados do PDF)
-  ok(o.artigosDeclarados === n && (n >= 15 || l.dr), `Carreira ${l.id}: a página diz ${o.artigosDeclarados} artigos e o ficheiro tem ${n}`);
+  // Sem o texto antes do anexo («Despacho», «Lei n.º…», «Introdução») nem os quadros dos documentos do Diário da República
+  const n = o.b.filter((x) => x[0] === 'a' && x[1] !== 'Despacho' && (!l.drweb || /^\d/.test(x[1]))).length;
+  ok(o.artigosDeclarados === n && (n >= 15 || l.dr || l.drweb), `Carreira ${l.id}: a página diz ${o.artigosDeclarados} artigos e o ficheiro tem ${n}`);
   ok(o.b.filter((x) => x[0] === 'a').every((x) => x[3].length), `Carreira ${l.id}: artigo sem texto`);
   ok(!LISTA.some((x) => x.id === l.id), 'Carreira: id repetido nas leis: ' + l.id);
 });
+// GNR (página do Diário da República): Estatuto (texto original, conferido com o PDF), Regulamento de Disciplina
+// (versão consolidada, com a Lei 66/2014) e Código Deontológico (PSP e GNR)
+{
+  const g = (id) => global.SIP_LEIS[id], A = (id, k) => g(id).b.find((x) => x[0] === 'a' && x[1] === k);
+  ok(g('gnr_estatuto').nArtigos === 263 && A('gnr_estatuto', '1.º')[2] === 'Objeto' && A('gnr_estatuto', '263.º')[2] === 'Entrada em vigor' && A('gnr_estatuto', '263.º')[3].length === 1, 'Estatuto GNR: 263 artigos, do 1.º ao 263.º (sem as assinaturas)');
+  ok(g('gnr_estatuto').alteracoes.length === 0 && g('gnr_estatuto').publicacao === '1.ª série, n.º 58, de 22 de março de 2017', 'Estatuto GNR: publicação');
+  ok(g('gnr_disciplina').artigosDeclarados >= 130 && g('gnr_disciplina').ultima === 'Lei n.º 66/2014 (28-08-2014)', 'Disciplina GNR: artigos e última alteração (Lei 66/2014)');
+  ok(g('gnr_disciplina').b.some((x) => x[0] === 'x' && /^Alterado pelo art\.º \d+\.º da Lei n\.º 66\/2014, de 28-08-2014/.test(x[1][0])), 'Disciplina GNR: notas «Alterado pelo…»');
+  ok(/^QUADRO ANEXO/.test(g('gnr_disciplina').b.filter((x) => x[0] === 'a').slice(-1)[0][1]) && /Quadro em imagem/.test(g('gnr_disciplina').b.filter((x) => x[0] === 'a').slice(-1)[0][3][0]), 'Disciplina GNR: quadros com o aviso de imagem');
+  ok(A('gnr_disciplina', 'Lei n.º 145/99') && !A('gnr_disciplina', 'Lei n.º 145/99')[3].some((l) => /^(Aprovada em|Promulgad|O Presidente)/.test(l)), 'Disciplina GNR: texto da lei sem assinaturas');
+  ok(g('codigo_deont').artigosDeclarados === 14 && A('codigo_deont', 'Introdução') && /qualidade do serviço policial/.test(A('codigo_deont', 'Introdução')[3][0]) && A('codigo_deont', '14.º')[2] === 'Preparação individual', 'Código Deontológico: introdução e 14 artigos');
+  ok(!JSON.stringify(g('codigo_deont').b.slice(-1)).includes('"A"'), 'Código Deontológico: restos da página no fim');
+  const cd = CARR.LISTA.find((l) => l.id === 'codigo_deont'); ok(cd.inst.includes('Polícia') && cd.inst.includes('GNR'), 'Código Deontológico: PSP e GNR');
+}
 INSTS.forEach((i) => ok(CARR.LISTA.some((l) => l.inst.includes(i)) || CARR.FALTA.some((l) => l.inst.includes(i)), 'Carreira: instituição sem documentos: ' + i));
 {
   const carr = CARR.LISTA.filter((l) => l.inst.includes('Polícia')).map((l) => Object.assign({ carreira: true }, l));
@@ -233,15 +248,15 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira (PSP) não abriu'));
     await p.waitForTimeout(200);
     let ids = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
-    ok(JSON.stringify(ids.sort()) === JSON.stringify(['ltfp', 'psp_disciplinar', 'psp_estatuto', 'psp_ferias', 'psp_organica', 'psp_premios', 'psp_sindical']), tag + ': documentos da PSP: ' + ids);
+    ok(JSON.stringify(ids.sort()) === JSON.stringify(['codigo_deont', 'ltfp', 'psp_disciplinar', 'psp_estatuto', 'psp_ferias', 'psp_organica', 'psp_premios', 'psp_sindical']), tag + ': documentos da PSP: ' + ids);
     ok((await p.evaluate(() => lgEstado().ecra.tipo)) === 'carreira', tag + ': não ficou na Carreira e disciplina');
-    ok(await p.locator('#lgRaiz .lg-lei').count() === 7 && await p.locator('#lgRaiz .lg-falta').count() === 1, tag + ': lista da Carreira (PSP)');
+    ok(await p.locator('#lgRaiz .lg-lei').count() === 8 && await p.locator('#lgRaiz .lg-falta').count() === 0, tag + ': lista da Carreira (PSP)');
     await p.fill('#lgQc', 'pena de suspensão'); await p.waitForTimeout(500);
     const rc = await p.evaluate(() => [...document.querySelectorAll('#lgResC .lg-r b')].map((x) => x.textContent));
-    ok(rc.length > 0 && rc.every((t) => /^(Lei 53\/2007|DL 243\/2015|Lei 37\/2019|Lei 14\/2002|Desp\. 6231\/2025|Desp\. 769\/2026|LTFP) /.test(t)), tag + ': pesquisa da Carreira fora dos documentos: ' + rc.slice(0, 4));
+    ok(rc.length > 0 && rc.every((t) => /^(Lei 53\/2007|DL 243\/2015|Lei 37\/2019|Lei 14\/2002|Desp\. 6231\/2025|Desp\. 769\/2026|LTFP|RCM 37\/2002) /.test(t)), tag + ': pesquisa da Carreira fora dos documentos: ' + rc.slice(0, 4));
     await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_carreira.png`) });
     await p.locator('#lgResC .lg-r').first().click(); await p.waitForTimeout(500);
-    ok(/^(psp_|ltfp)/.test((await p.evaluate(() => lgEstado().ecra.lei)) || ''), tag + ': resultado da Carreira não abriu o documento');
+    ok(/^(psp_|ltfp|codigo_deont)/.test((await p.evaluate(() => lgEstado().ecra.lei)) || ''), tag + ': resultado da Carreira não abriu o documento');
     await p.evaluate(() => lgVoltar()); await p.waitForTimeout(300);
     ok((await p.evaluate(() => lgEstado().ecra.tipo)) === 'carreira', tag + ': voltar do documento não regressou à Carreira');
     // A pesquisa geral não mostra os documentos da Carreira
@@ -255,7 +270,7 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira (GNR) não abriu'));
     await p.waitForTimeout(200);
     ids = await p.evaluate(() => lgEstado().B.ordem.filter((id) => lgEstado().B.leis[id].info.carreira));
-    ok(JSON.stringify(ids) === '["gnr_organica"]' && await p.locator('#lgRaiz .lg-falta').count() === 3, tag + ': Carreira (GNR): ' + ids);
+    ok(JSON.stringify(ids.sort()) === '["codigo_deont","gnr_disciplina","gnr_estatuto","gnr_organica"]' && await p.locator('#lgRaiz .lg-falta').count() === 0, tag + ': Carreira (GNR): ' + ids);
     ok(!/PSP/.test(await p.locator('#lgRaiz').textContent()), tag + ': a GNR vê nomes da PSP');
     for (let i = 0; i < 10; i++) await p.evaluate(() => lgVoltar());
     // Conta sem acesso: não vê o botão nem abre o separador

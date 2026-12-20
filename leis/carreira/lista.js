@@ -7,6 +7,7 @@
    - inst: valores da caixa «Instituição» dos Dados profissionais a que o documento se aplica
    - tipo: como aparece na lista (Lei orgânica, Estatuto, Disciplina, Regime geral…)
    - pgd: número do diploma no site da PGD Lisboa (gerado por leis/gerar_lei.js)
+   - drweb: não está na PGD: texto da página oficial do Diário da República (versão consolidada, ou o original se nunca foi alterado), gerado por leis/gerar_dr_web.js
    - dr: sem versão consolidada na PGD: o texto vem do PDF oficial do Diário da República (gerado por leis/gerar_dr.js)
    FALTA: documentos que ainda não entraram (sem versão consolidada que a app consiga ler); aparecem
    na lista como «em preparação», sem texto. */
@@ -34,6 +35,15 @@
     // ---- GNR ----
     { id: 'gnr_organica', inst: [GNR], tipo: 'Lei orgânica', nome: 'Lei Orgânica da GNR', curto: 'Lei 63/2007', ic: '🏛️', pgd: 939,
       nomes: ['Lei n.º 63/2007', 'Lei Orgânica da GNR'] },
+    { id: 'gnr_estatuto', inst: [GNR], tipo: 'Estatuto', nome: 'Estatuto dos Militares da GNR', curto: 'DL 30/2017', ic: '📗',
+      drweb: { pagina: 'https://diariodarepublica.pt/dr/detalhe/decreto-lei/30-2017-106642828', diploma: 'Decreto-Lei n.º 30/2017, de 22 de março' },
+      nomes: ['Decreto-Lei n.º 30/2017', 'Estatuto dos Militares da Guarda Nacional Republicana', 'Estatuto dos Militares da GNR'] },
+    { id: 'gnr_disciplina', inst: [GNR], tipo: 'Disciplina', nome: 'Regulamento de Disciplina da GNR', curto: 'Lei 145/99', ic: '⚖️',
+      drweb: { pagina: 'https://diariodarepublica.pt/dr/legislacao-consolidada/lei/1999-877342916', diploma: 'Lei n.º 145/99, de 1 de setembro', antes: 'Lei n.º 145/99' },
+      nomes: ['Lei n.º 145/99', 'Regulamento de Disciplina da Guarda Nacional Republicana', 'Regulamento de Disciplina da GNR'] },
+    { id: 'codigo_deont', inst: [PSP, GNR], tipo: 'Outros', nome: 'Código Deontológico do Serviço Policial', curto: 'RCM 37/2002', ic: '🧭',
+      drweb: { pagina: 'https://diariodarepublica.pt/dr/detalhe/resolucao-conselho-ministros/37-2002-254790', diploma: 'Resolução do Conselho de Ministros n.º 37/2002, de 28 de fevereiro', antes: 'Resolução' },
+      nomes: ['Resolução do Conselho de Ministros n.º 37/2002', 'Código Deontológico do Serviço Policial'] },
     // ---- Polícia Judiciária ----
     { id: 'pj_organica', inst: [PJ], tipo: 'Lei orgânica', nome: 'Estrutura organizacional da Polícia Judiciária', curto: 'DL 137/2019', ic: '🏛️', pgd: 3215,
       nomes: ['Decreto-Lei n.º 137/2019'] },
@@ -65,9 +75,6 @@
       nomes: ['Lei n.º 35/2014', 'LTFP', 'Lei Geral do Trabalho em Funções Públicas'] }
   ];
   const FALTA = [
-    { inst: [PSP, GNR], nome: 'Código Deontológico do Serviço Policial', curto: 'RCM 37/2002' },
-    { inst: [GNR], nome: 'Estatuto dos Militares da GNR', curto: 'DL 30/2017' },
-    { inst: [GNR], nome: 'Regulamento de Disciplina da GNR', curto: 'Lei 145/99' },
     { inst: [PMAR], nome: 'Regulamento disciplinar da Polícia Marítima', curto: '' }
   ];
   raiz.SIP_CARREIRA_LISTA = LISTA;
