@@ -75,9 +75,24 @@ function atual(info) {
     if (!igual && gravar && !info.ce) { require('./gerar_lei.js'); const { execFileSync } = require('child_process'); const tmp = path.join(require('os').tmpdir(), 'sip_' + info.id + '.html'); fs.writeFileSync(tmp, await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${info.pgd}&nversao=&tabela=leis`)); console.log('   ' + execFileSync(process.execPath, [path.join(__dirname, 'gerar_lei.js'), info.id, tmp]).toString().trim()); fs.unlinkSync(tmp); }
     await new Promise((r) => setTimeout(r, 1500));
   }
+  // Documentos sem versão consolidada (texto do PDF oficial do Diário da República): confere o ficheiro com o PDF
+  // e lembra que as alterações têm de ser procuradas no Diário da República
+  const dr = require('./gerar_dr.js');
+  for (const info of TODAS.filter((l) => l.dr && (!ids.length || ids.includes(l.id) || (ids.includes('carreira') && l.pasta === 'carreira')))) {
+    process.stdout.write(`\n▶ ${info.nome} … `);
+    try {
+      const novo = dr.ler(dr.pdfParaTexto(await dr.baixar(info.dr.pdf)), info.dr), app = atual(info);
+      const A = artigos(app), N = artigos({ b: novo.b });
+      const dif = Object.keys(N).filter((k) => !A[k] || A[k].t !== N[k].t).concat(Object.keys(A).filter((k) => !N[k]));
+      console.log(dif.length ? '⚠️  O FICHEIRO NÃO BATE CERTO COM O PDF: ' + dif.join(', ') : '📄 igual ao PDF do Diário da República');
+      console.log(`   ${info.dr.diploma} (${info.dr.publicacao}) · sem versão consolidada: confirmar no Diário da República se foi alterado ou revogado`);
+      resumo.push([info, dif.length ? 'velha' : 'pdf']);
+    } catch (e) { console.log('NÃO FOI POSSÍVEL LER O PDF (' + e.message + ')'); resumo.push([info, 'erro']); }
+  }
   const velhas = resumo.filter((r) => r[1] === 'velha'), erros = resumo.filter((r) => r[1] === 'erro' || r[1] === 'falta');
   console.log('\n==== RESUMO ====');
-  console.log(`Atualizadas: ${resumo.filter((r) => r[1] === 'ok').length} de ${resumo.length}`);
+  console.log(`Atualizadas: ${resumo.filter((r) => r[1] === 'ok').length} de ${resumo.filter((r) => r[1] !== 'pdf').length}`);
+  const pdfs = resumo.filter((r) => r[1] === 'pdf'); if (pdfs.length) console.log('Tirados do PDF do Diário da República (confirmar alterações à mão): ' + pdfs.map((r) => r[0].nome).join(', '));
   if (velhas.length) console.log('Desatualizadas: ' + velhas.map((r) => r[0].nome).join(', '));
   if (erros.length) console.log('Não verificadas: ' + erros.map((r) => r[0].nome).join(', '));
   console.log('Falta ainda: confirmar no Diário da República se há alterações publicadas depois da última alteração de cada lei.');

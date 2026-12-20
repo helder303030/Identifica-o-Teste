@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 20-12-2026 (app na **v400**).
+Última atualização: 20-12-2026 (app na **v401**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -50,7 +50,8 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v398:** `node leis/verificar.js` compara todas as leis com a versão consolidada atual, artigo a artigo (pedido do dono: «verifica se está tudo atualizado» — procedimento no CLAUDE.md). Verificação de 20-12-2026: tudo atualizado. O dono aprovou a secção «👮 Carreira e disciplina» (só a instituição escolhida pelo utilizador; exceção no CLAUDE.md).
 - **v399:** grupos 2 e 3 (16 leis; lista por grupos «Códigos e leis principais», «Leis complementares», «Dia a dia (patrulha)» — campo `grupo` em `leis/lista.js`). Artigos com quadro em imagem mostram aviso (ex.: Ruído, Anexo II; CE 27.º). Verificação de 20-12-2026: 25 de 25 atualizadas. Código Deontológico → «Carreira e disciplina».
 - **v400 — 👮 Carreira e disciplina:** botão no topo da Legislação; `leis/carreira/lista.js` (campo `inst` = valores da caixa «Instituição»; `FALTA` = «em preparação»); ficheiros em `leis/carreira/`; só se descarregam os da instituição do utilizador (`cfg.dadosProf.instituicao`); pesquisa própria; nas outras leis não aparecem (pesquisa, «referido em», cadeia, natureza). GNR e Código Deontológico em preparação (fonte por decidir com o dono).
-- **Próximos passos:** ver o `PENDENTES.md` («📚 Legislação + chat de pesquisa»): documentos da GNR, Painel para atualizar as leis, fase 2 (chat) e fase 3 (texto formal).
+- **v401:** `leis/gerar_dr.js` (diplomas sem versão consolidada, a partir do PDF oficial do Diário da República; campo `dr` em `leis/carreira/lista.js`). Regulamento de férias da PSP (Despacho (extrato) 6231/2025) na Carreira (PSP), grupo «Regulamentos».
+- **Próximos passos:** ver o `PENDENTES.md` («📚 Legislação + chat de pesquisa»): documentos da GNR (o dono envia os PDFs), Painel para atualizar as leis, fase 2 (chat) e fase 3 (texto formal).
 
 ## 4-D. Ficha RVD-2L (v388, 19-12-2026)
 - Modelo oficial RVD-2L enviado pelo dono (não fica no projeto; só as imagens das páginas em `modelos/rvd2-1..8.png`). Código à parte em `rvd2.js` (pedido do dono: «separar as RVD para não baralhar»).

@@ -117,6 +117,7 @@ function escrever(lei, dados, data) {
 async function gerar(id, ficheiro) {
   const lei = TODAS.find((l) => l.id === id);
   if (!lei || lei.ce) throw new Error('Lei desconhecida (ou sem ficheiro próprio): ' + id);
+  if (lei.dr) throw new Error('este documento vem do PDF do Diário da República: use node leis/gerar_dr.js ' + id);
   const buf = ficheiro ? fs.readFileSync(ficheiro)
     : await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${lei.pgd}&nversao=&tabela=leis`);
   const dados = ler(paraTexto(buf));
@@ -130,7 +131,7 @@ if (require.main === module) {
   (async () => {
     const [id, fich] = process.argv.slice(2);
     if (!id) { console.log('Uso: node leis/gerar_lei.js <id|todas|carreira> [pagina.html]'); process.exit(1); }
-    const ids = id === 'todas' ? LISTA.filter((l) => !l.ce).map((l) => l.id) : id === 'carreira' ? CARREIRA.map((l) => l.id) : [id];
+    const ids = id === 'todas' ? LISTA.filter((l) => !l.ce).map((l) => l.id) : id === 'carreira' ? CARREIRA.filter((l) => l.pgd).map((l) => l.id) : [id];
     const varias = id === 'todas' || id === 'carreira';
     for (const i of ids) { try { await gerar(i, varias ? null : fich); } catch (e) { console.error(i + ': ERRO — ' + e.message); process.exitCode = 1; } }
   })();

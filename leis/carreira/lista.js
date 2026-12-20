@@ -6,7 +6,8 @@
    versão consolidada (PGD Lisboa); para atualizar: node leis/gerar_lei.js carreira (ou o id).
    - inst: valores da caixa «Instituição» dos Dados profissionais a que o documento se aplica
    - tipo: como aparece na lista (Lei orgânica, Estatuto, Disciplina, Regime geral…)
-   - pgd: número do diploma no site da PGD Lisboa
+   - pgd: número do diploma no site da PGD Lisboa (gerado por leis/gerar_lei.js)
+   - dr: sem versão consolidada na PGD: o texto vem do PDF oficial do Diário da República (gerado por leis/gerar_dr.js)
    FALTA: documentos que ainda não entraram (sem versão consolidada que a app consiga ler); aparecem
    na lista como «em preparação», sem texto. */
 (function (raiz) {
@@ -17,9 +18,13 @@
     { id: 'psp_organica', inst: [PSP], tipo: 'Lei orgânica', nome: 'Lei Orgânica da PSP', curto: 'Lei 53/2007', ic: '🏛️', pgd: 1079,
       nomes: ['Lei n.º 53/2007', 'Lei Orgânica da PSP'] },
     { id: 'psp_estatuto', inst: [PSP], tipo: 'Estatuto', nome: 'Estatuto Profissional do Pessoal com Funções Policiais da PSP', curto: 'DL 243/2015', ic: '📗', pgd: 2471,
-      nomes: ['Decreto-Lei n.º 243/2015'] },
+      nomes: ['Decreto-Lei n.º 243/2015', 'EPPFPPSP'] },
     { id: 'psp_disciplinar', inst: [PSP], tipo: 'Disciplina', nome: 'Estatuto Disciplinar da PSP', curto: 'Lei 37/2019', ic: '⚖️', pgd: 3081,
       nomes: ['Lei n.º 37/2019', 'Estatuto Disciplinar da PSP', 'Estatuto Disciplinar da Polícia de Segurança Pública'] },
+    { id: 'psp_ferias', inst: [PSP], tipo: 'Regulamentos', nome: 'Regulamento do direito a férias do pessoal com funções policiais', curto: 'Desp. 6231/2025', ic: '🏖️',
+      dr: { pdf: 'https://files.diariodarepublica.pt/gratuitos/2s/2025/06/2S106A0000S00.pdf', inicio: 'Despacho (extrato) n.º 6231/2025',
+        diploma: 'Despacho (extrato) n.º 6231/2025, de 3 de junho', publicacao: '2.ª série, n.º 106, de 3 de junho de 2025' },
+      nomes: ['Despacho (extrato) n.º 6231/2025', 'regulamento relativo ao direito a férias'] },
     { id: 'psp_sindical', inst: [PSP], tipo: 'Outros', nome: 'Liberdade sindical do pessoal da PSP', curto: 'Lei 14/2002', ic: '🤝', pgd: 3236,
       nomes: ['Lei n.º 14/2002'] },
     // ---- Polícia Judiciária ----

@@ -97,6 +97,7 @@
     Object.values(B.leis).forEach((x) => (x.info.nomes || []).forEach((n) => nomes.push([dobrar(n), x.id])));
     nomes.sort((p, q) => q[0].length - p[0].length);
     a.txt.forEach((linha, li) => {
+      if (/^Artigo \d+\.º(-[A-Z])?$/.test(linha.trim())) return;   // linha que é só o título de um artigo (ex.: artigos de um despacho): não é remissão
       let ultExt = null, m;
       RX_REF.lastIndex = 0;
       while ((m = RX_REF.exec(linha))) {
@@ -421,7 +422,7 @@
     const cab = `<div class="card-title" style="margin:0 0 4px 0;">👮 Carreira e disciplina</div>`;
     const voltar = `<div class="lg-topo"><button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button></div>`;
     if (!INST) return cab + `<div class="lg-aviso">Para ver a lei orgânica, o estatuto e o regime disciplinar, escolha a instituição em <b>Definições → Dados profissionais</b>. Só aparecem os documentos da instituição escolhida.</div>` + voltar;
-    const TIPOS = ['Lei orgânica', 'Estatuto', 'Disciplina', 'Regime geral', 'Outros'];
+    const TIPOS = ['Lei orgânica', 'Estatuto', 'Disciplina', 'Regulamentos', 'Regime geral', 'Outros'];
     const botao = (id) => { const L = B.leis[id], m = L.meta; return `<button type="button" class="lg-lei" onclick="lgAbrirLei('${id}')"><span class="lg-ic">${esc(L.info.ic || '📄')}</span><span><b>${esc(L.info.nome)}</b><small>${esc([L.info.curto, L.arts.length + ' artigos', m.ultima ? 'última alteração: ' + m.ultima : 'sem alterações'].join(' · '))}</small></span></button>`; };
     const lista = TIPOS.concat(ids.map((id) => B.leis[id].info.tipo).filter((t) => !TIPOS.includes(t))).filter((t, i, a) => a.indexOf(t) === i).map((t) => {
       const d = ids.filter((id) => (B.leis[id].info.tipo || 'Outros') === t); return d.length ? `<div class="lg-grupo">${esc(t)}</div>` + d.map(botao).join('') : '';
@@ -502,7 +503,7 @@
     const L = B.leis[ecra.lei]; if (!L) return htmlInicio();
     const meta = L.meta, H = htmlLei(L);
     const quando = meta.obtido || meta.data || '';
-    const linhaMeta = [meta.diploma || '', L.arts.length + ' artigos', meta.ultima ? 'última alteração: ' + meta.ultima : '', quando ? 'texto de ' + quando.split('-').reverse().join('/') : '', meta.publicado ? 'carregado pelo administrador' : ''].filter(Boolean).join(' · ');
+    const linhaMeta = [meta.diploma || '', meta.publicacao ? 'Diário da República, ' + meta.publicacao : '', L.arts.length + ' artigos', meta.ultima ? 'última alteração: ' + meta.ultima : '', quando ? 'texto de ' + quando.split('-').reverse().join('/') : '', meta.publicado ? 'carregado pelo administrador' : ''].filter(Boolean).join(' · ');
     const notas = (meta.notas || []).map((n) => `<div class="lg-nota">${esc(n.replace(/^\[|\]$/g, '').trim())}</div>`).join('');
     const indice = H.indice.length ? `<details class="lg-det lg-ind"><summary>📑 Índice (${H.indice.length})</summary>${H.indice.map(([t, k]) => `<button type="button" onclick="lgIrAqui('${esc(k)}')">${esc(t)} <i>(art.º ${esc(numTexto(k))})</i></button>`).join('')}</details>` : '';
     return `<div class="card-title" style="margin:0 0 4px 0;">${esc(L.info.ic || '📄')} ${esc(L.info.nome)}</div>
@@ -510,7 +511,7 @@
       <div class="lg-topo"><button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button></div>
       ${indice}
       <div id="lgTexto" class="lg-texto">${H.texto}</div>
-      <div class="lg-aviso">⚖️ Texto da versão consolidada. Quadros e imagens podem não aparecer. Confirme sempre com a lei em vigor.</div>
+      <div class="lg-aviso">⚖️ ${meta.publicacao ? 'Texto do PDF oficial do Diário da República (sem versão consolidada): confirme se teve alterações.' : 'Texto da versão consolidada.'} Quadros e imagens podem não aparecer. Confirme sempre com a lei em vigor.</div>
       <div class="lg-barra">
         <input id="lgLq" class="lg-q" type="search" placeholder="🔎 Pesquisar em: ${esc(L.info.curto)}…" value="${esc(pesq.q)}" oninput="lgPesquisarLei(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();lgMarca(event.shiftKey?-1:1);}" autocomplete="off" enterkeyhint="search">
         <div class="lg-nav"><span class="lg-n" id="lgN"></span><span id="lgIrArt"></span>
