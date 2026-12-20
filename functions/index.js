@@ -248,6 +248,10 @@ const IA = require('./ia.js');
 const IA_LIMITE_TOTAL_PADRAO = 400;    // perguntas por dia, todas as contas juntas
 const IA_LIMITE_PESSOA_PADRAO = 30;    // perguntas por dia, cada pessoa
 const IA_MODELO_PADRAO = 'gemini-flash-latest';
+// Modelo de reserva: usado quando o principal responde «limite esgotado» (429) ou «sobrecarregado» (503).
+// O limite gratuito da Google é contado por modelo, por isso o de reserva tem o seu próprio limite.
+// config/geral.iaReserva: texto = nome do modelo; false = sem reserva; sem o campo = este padrão.
+const IA_RESERVA_PADRAO = 'gemini-flash-lite-latest';
 
 function diaLisboa() {
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -281,24 +285,40 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
 
   // Pedido ao Gemini (se o modelo escolhido não existir, tenta o padrão). Pede pouco «pensamento» ao modelo,
   // para a resposta não demorar; se o modelo não aceitar essa opção, repete sem ela.
-  const modelos = [String(geral.iaModelo || IA_MODELO_PADRAO).replace(/[^\w.-]/g, '')];
-  if (modelos[0] !== IA_MODELO_PADRAO) modelos.push(IA_MODELO_PADRAO);
-  let r, j, usado = '', pensar = true;
-  for (let i = 0; i < modelos.length; i++) {
-    const m = modelos[i];
-    try {
+  // Se o principal estiver sem limite (429) ou sobrecarregado (503), a mesma pergunta vai para o modelo de reserva.
+  const limpo = (m) => String(m || '').replace(/[^\w.-]/g, '');
+  const principal = limpo(geral.iaModelo || IA_MODELO_PADRAO) || IA_MODELO_PADRAO;
+  const reserva = geral.iaReserva === false ? '' : (limpo(geral.iaReserva) || IA_RESERVA_PADRAO);
+  const inicio = Date.now();
+  let r, j, usado = '', foiReserva = false;
+  const chamar = async (m) => {
+    let pensar = true;
+    for (;;) {
+      const resta = 140000 - (Date.now() - inicio);
+      if (resta < 15000) { const e = new Error('tempo'); e.name = 'AbortError'; throw e; }
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 120000);
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(IA.montarPedido(p, { pensarPouco: pensar })), signal: ctrl.signal
-      });
-      clearTimeout(tm);
+      const tm = setTimeout(() => ctrl.abort(), Math.min(120000, resta));
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(IA.montarPedido(p, { pensarPouco: pensar })), signal: ctrl.signal
+        });
+      } finally { clearTimeout(tm); }
       j = await r.json().catch(() => ({}));
       usado = m;
-    } catch (e) { responder(res, 200, { ok: false, erro: e && e.name === 'AbortError' ? 'tempo' : 'servico' }); return; }
-    if (r.status === 400 && pensar && /think/i.test(String((j && j.error && j.error.message) || ''))) { pensar = false; i--; continue; }
-    if (r.status !== 404) break;
-  }
+      if (r.status === 400 && pensar && /think/i.test(String((j && j.error && j.error.message) || ''))) { pensar = false; continue; }
+      return;
+    }
+  };
+  try {
+    await chamar(principal);
+    if (r.status === 404 && principal !== IA_MODELO_PADRAO) await chamar(IA_MODELO_PADRAO);
+    if ((r.status === 429 || r.status === 503) && reserva && reserva !== usado) {
+      const antes = r.status;
+      await chamar(reserva);
+      if (r.ok) foiReserva = true;
+      else if (r.status === 404) r = { status: antes, ok: false };   // reserva com nome errado: conta o erro do principal
+    }
+  } catch (e) { responder(res, 200, { ok: false, erro: e && e.name === 'AbortError' ? 'tempo' : 'servico' }); return; }
   if (!r.ok) {
     const ge = (j && j.error) || {};
     responder(res, 200, {
@@ -316,10 +336,10 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
   const inc = admin.firestore.FieldValue.increment(1);
   try {
     await Promise.all([
-      refTotal.set({ perguntas: inc, atualizado: agora }, { merge: true }),
-      refPessoa.set({ uid: perfil.uid, utilizador: String(perfil.nome || perfil.utilizador || '').slice(0, 100), dia, perguntas: inc, atualizado: agora }, { merge: true })
+      refTotal.set(Object.assign({ perguntas: inc, atualizado: agora }, foiReserva ? { reserva: inc } : {}), { merge: true }),
+      refPessoa.set(Object.assign({ uid: perfil.uid, utilizador: String(perfil.nome || perfil.utilizador || '').slice(0, 100), dia, perguntas: inc, atualizado: agora }, foiReserva ? { reserva: inc } : {}), { merge: true })
     ]);
   } catch (e) { console.error('Contador do chat', e); }
 
-  responder(res, 200, { ok: true, resposta, modelo: usado });
+  responder(res, 200, { ok: true, resposta, modelo: usado, reserva: foiReserva });
 });

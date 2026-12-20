@@ -1,0 +1,56 @@
+// Servidor do chat (função «perguntar»): modelo de reserva. Testa a passagem para o modelo de reserva no handler «perguntar», com o Firebase e a Google simulados
+const Module = require('module');
+const path = require('path');
+const RAIZ = path.join(__dirname, '..', 'functions');
+let geral = {}, escritas = [];
+const doc = (p) => ({ get: async () => {
+  if (p === 'config/segredos') return { exists: true, data: () => ({ iaChave: 'chave_teste' }) };
+  if (p === 'config/geral') return { exists: true, data: () => geral };
+  if (p.startsWith('utilizadores/')) return { exists: true, data: () => ({ ativo: true, chat: true, nome: 'Teste' }) };
+  return { exists: false, data: () => ({}) };
+}, set: async (v) => { escritas.push([p, v]); } });
+const fakeAdmin = { initializeApp() {}, firestore: Object.assign(() => ({ doc }), { FieldValue: { serverTimestamp: () => 'TS', increment: (n) => ({ inc: n }) } }), auth: () => ({ verifyIdToken: async () => ({ uid: 'u1' }) }) };
+const handlers = {};
+const fakeFns = { onRequest: (o, h) => h };
+const orig = Module._load;
+Module._load = function (req, ...r) {
+  if (req === 'firebase-admin') return fakeAdmin;
+  if (req === 'firebase-functions/v2/https') return fakeFns;
+  if (/firebase-functions/.test(req)) return {};
+  return orig.call(this, req, ...r);
+};
+const F = require(path.join(RAIZ, 'index.js'));
+const resposta = { candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'Ok', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [] }) }] } }] };
+let chamadas = [];
+function google(porModelo) {
+  global.fetch = async (url) => { const m = decodeURIComponent(url.match(/models\/([^:]+):/)[1]); chamadas.push(m); const st = porModelo[m] || 200;
+    return { status: st, ok: st === 200, json: async () => (st === 200 ? resposta : { error: { status: 'X', message: 'erro ' + st } }) }; };
+}
+async function correr() {
+  let out; const res = { set() {}, status(s) { return { json: (c) => { out = { s, c }; }, send() {} }; } };
+  const req = { method: 'POST', get: (h) => (h === 'authorization' ? 'Bearer x' : ''), body: { modo: 'geral', mensagens: [{ papel: 'u', texto: 'Pergunta de teste' }], artigos: [{ id: 'cp:203', ref: 'CP 203.º', tit: 'Furto', texto: 'Quem...' }], leis: ['CP'] } };
+  chamadas = []; escritas = [];
+  await F.perguntar(req, res);
+  return out;
+}
+const falhas = []; const ok = (c, m) => { if (!c) falhas.push(m); };
+(async () => {
+  google({}); let o = await correr();
+  ok(o.c.ok && !o.c.reserva && chamadas.join() === 'gemini-flash-latest', 'normal: ' + JSON.stringify([o, chamadas]));
+  google({ 'gemini-flash-latest': 429 }); o = await correr();
+  ok(o.c.ok && o.c.reserva && o.c.modelo === 'gemini-flash-lite-latest' && chamadas.join() === 'gemini-flash-latest,gemini-flash-lite-latest', '429 → reserva: ' + JSON.stringify([o, chamadas]));
+  ok(escritas.every(([, v]) => v.reserva && v.reserva.inc === 1 && v.perguntas.inc === 1), 'contador reserva: ' + JSON.stringify(escritas));
+  google({ 'gemini-flash-latest': 503 }); o = await correr();
+  ok(o.c.ok && o.c.reserva, '503 → reserva');
+  google({ 'gemini-flash-latest': 429, 'gemini-flash-lite-latest': 429 }); o = await correr();
+  ok(!o.c.ok && o.c.erro === 'ocupado', 'os dois sem limite → ocupado: ' + JSON.stringify(o));
+  geral = { iaReserva: false }; google({ 'gemini-flash-latest': 429 }); o = await correr();
+  ok(!o.c.ok && o.c.erro === 'ocupado' && chamadas.length === 1, 'reserva desligada: ' + JSON.stringify([o, chamadas]));
+  geral = { iaReserva: 'modelo-errado' }; google({ 'gemini-flash-latest': 429, 'modelo-errado': 404 }); o = await correr();
+  ok(!o.c.ok && o.c.erro === 'ocupado', 'reserva com nome errado → ocupado: ' + JSON.stringify(o));
+  geral = { iaModelo: 'outro' }; google({ outro: 404 }); o = await correr();
+  ok(o.c.ok && !o.c.reserva && chamadas.join() === 'outro,gemini-flash-latest', '404 → padrão: ' + JSON.stringify(chamadas));
+  geral = {}; google({ 'gemini-flash-latest': 400 }); o = await correr();
+  ok(!o.c.ok && chamadas.length === 1, '400 não passa para a reserva');
+  console.log(falhas.length ? 'FALHAS:\n' + falhas.join('\n') : 'RESERVA: sem erros');
+})();

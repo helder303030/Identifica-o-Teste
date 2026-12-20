@@ -147,10 +147,11 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     const pdf = await p.evaluate(() => window.__pdf);
     ok(pdf && pdf.tam > 1500 && /^conversa_legislacao_\d{4}-\d\d-\d\d\.pdf$/.test(pdf.n), tag + ': PDF da conversa: ' + JSON.stringify(pdf));
     // Uma resposta nova numa conversa guardada também fica guardada
-    await p.evaluate(() => { LegChat.pedir = async () => ({ tipo: 'resposta', texto: 'Continua a ser furto.', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [] }); });
+    await p.evaluate(() => { LegChat.pedir = async () => ({ tipo: 'resposta', texto: 'Continua a ser furto.', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [], reserva: true }); });
     await p.fill('#lgChatQ', 'E se a mala valia 50 euros?');
     await p.locator('#lgRaiz button', { hasText: '📨 Enviar' }).click();
     await p.waitForFunction(async () => { const l = await carregarConversasChat(); return l[0] && l[0].msgs.length === 4; }, null, { timeout: 5000 }).catch(() => falhas.push(tag + ': a resposta nova não ficou guardada'));
+    ok(/modo de reserva/.test(await p.locator('#lgRaiz .lgc-ia').last().textContent()), tag + ': falta a nota do modo de reserva');
     // Cópia de segurança: leva as conversas guardadas
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.evaluate(() => exportarBackup())]);
     if (!dl) falhas.push(tag + ': o backup não foi descarregado');

@@ -196,6 +196,7 @@
       if (r.status === 401) throw new Error('sessao');
       if (r.status === 403) throw new Error('conta');
       if (!j || !j.ok || !j.resposta) { const e = new Error((j && j.erro) || 'servico'); e.detalhe = j && j.detalhe; throw e; }
+      if (j.reserva) j.resposta.reserva = true;   // respondeu o modelo de reserva (o principal estava sem limite)
       return j.resposta;
     } catch (e) { if (e && e.name === 'AbortError') throw new Error('tempo'); throw e; }
     finally { clearTimeout(tm); }
@@ -265,6 +266,7 @@
     const outros = (m.lidos || []).filter((id) => !usados.includes(id));
     if (outros.length) h += `<details class="lg-det"><summary>Outros artigos enviados (${outros.length})</summary><div class="lg-chips">${outros.map(chip).join('')}</div></details>`;
     if (r.tipo === 'nao_encontrei') h = `<div class="lgc-nf">🔎 Não encontrei nos artigos da app uma resposta segura.</div>` + h;
+    if (r.reserva) h += `<div class="lgc-res">⚡ Resposta do modo de reserva (o limite de hoje do modo normal acabou): confirme com mais cuidado no texto da lei.</div>`;
     return h;
   }
   C.html = function () {
@@ -422,6 +424,7 @@
       if (r.procedimento && r.procedimento.length) { L.push({ t: '📋 Procedimento', b: 1 }); r.procedimento.forEach((p, i) => L.push({ t: `${i + 1}. ${R(p)}` })); }
       const arts = (r.artigos || []).filter((id) => id.indexOf(':') > 0);
       if (arts.length) L.push({ t: '📖 Artigos em que se baseou: ' + arts.map(ref).join(', ') });
+      if (r.reserva) L.push({ t: '⚡ Resposta do modo de reserva: confirmar com mais cuidado no texto da lei.' });
     });
     return L;
   }
