@@ -263,6 +263,15 @@
     const de = nUsado && G.length > 1 ? ` (pena do n.º ${nUsado})` : '';
     return { texto: `Na tentativa${de} (CP, art.º 23.º, n.º 2, e art.º 73.º, cálculo da app): prisão de ${fmtMeses(minA)} a ${fmtMeses(maxA)}${/multa/i.test(a.txt.join(' ')) ? ' (a multa, se prevista, também é atenuada: art.º 73.º, n.º 1, al. c))' : ''}.` };
   };
+  // Passos do caminho, com o artigo de cada um conferido: existe na app? foi enviado?
+  C.caminho = function (X, m) {
+    const r = m.resp || {}, filtro = S.modo === 'carreira' ? X.eCarr : X.naoCarr, lidos = new Set(m.lidos || []);
+    return (r.caminho || []).map((c) => {
+      const ra = c.artigo ? C.artigoDe(X.B, X.M, c.artigo, filtro) : null;
+      const aviso = !c.artigo ? '' : !ra ? '⚠️ Este artigo não foi encontrado nas leis da app: confirme.' : lidos.size && !lidos.has(ra.a.lei + ':' + ra.a.k) ? '⚠️ Este artigo não foi enviado com a pergunta: a resposta pode estar a citá-lo de memória — confirme.' : '';
+      return { artigo: c.artigo, passo: c.passo, a: ra && ra.a, aviso };
+    });
+  };
   // Devolve, para cada linha do enquadramento, os avisos da app
   C.conferir = function (X, enq, caso) {
     const { B, M } = X, filtro = S.modo === 'carreira' ? X.eCarr : X.naoCarr;
@@ -337,6 +346,16 @@
       return j.resposta;
     } catch (e) { if (e && e.name === 'AbortError') throw new Error('tempo'); throw e; }
     finally { clearTimeout(tm); }
+  };
+
+  // ---------- ✍️ Tornar formal (📝 Notas) ----------
+  // Aqui a troca por marcas está SEMPRE ligada (o expediente tem nomes e moradas reais); os dados voltam ao texto no fim.
+  C.formal = async function (texto) {
+    texto = String(texto || '').trim();
+    if (!texto) throw new Error('pedido');
+    const mapa = C.novoMapa(), env = C.anonimizar(texto, mapa);
+    const r = await C.pedir({ modo: 'formal', texto: env });
+    return { texto: C.repor(r.texto || '', mapa), alteracoes: (r.alteracoes || []).map((x) => C.repor(x, mapa)), reserva: !!r.reserva, enviado: env, trocados: Object.keys(mapa.porMarca).length };
   };
 
   // ---------- Conversa ----------
@@ -452,6 +471,10 @@
     if (usados.length) h += `<div class="lgc-h">📖 Artigos em que se baseou (toque para ler)</div><div class="lg-chips">${usados.map(chip).join('')}</div>`;
     const outros = (m.lidos || []).filter((id) => !usados.includes(id));
     if (outros.length) h += `<details class="lg-det"><summary>Outros artigos enviados (${outros.length})</summary><div class="lg-chips">${outros.map(chip).join('')}</div></details>`;
+    // 🧭 Caminho até à resposta (de artigo em artigo), com os artigos conferidos pela app
+    const cam = C.caminho(X, m);
+    if (cam.length) h += `<details class="lg-det lgc-cam"><summary>🧭 Como chegou à resposta (${cam.length} passo${cam.length === 1 ? '' : 's'})</summary><ol class="lgc-l">${cam.map((c) =>
+      `<li>${c.a ? `<button type="button" class="lg-chip" onclick="lgIr('${esc(c.a.lei)}','${esc(c.a.k)}')">${real(c.artigo) || esc(curtoDe(X.B, c.a))}</button>` : `<b>${real(c.artigo)}</b>`} ${real(c.passo)}${c.aviso ? `<div class="lgc-av">${esc(c.aviso)}</div>` : ''}</li>`).join('')}</ol></details>`;
     if (r.tipo === 'nao_encontrei') h = `<div class="lgc-nf">🔎 Não encontrei nos artigos da app uma resposta segura.</div>` + h;
     if (r.reserva) h += `<div class="lgc-res">⚡ Resposta do modo de reserva (o limite de hoje do modo normal acabou): confirme com mais cuidado no texto da lei.</div>`;
     return h;
@@ -614,6 +637,8 @@
       if (r.procedimento && r.procedimento.length) { L.push({ t: '📋 Procedimento', b: 1 }); r.procedimento.forEach((p, i) => L.push({ t: `${i + 1}. ${R(p)}` })); }
       const arts = (r.artigos || []).filter((id) => id.indexOf(':') > 0);
       if (arts.length) L.push({ t: '📖 Artigos em que se baseou: ' + arts.map(ref).join(', ') });
+      const cam = C.caminho(X, m);
+      if (cam.length) { L.push({ t: '🧭 Como chegou à resposta', b: 1 }); cam.forEach((c, i) => L.push({ t: `${i + 1}. ${R(c.artigo)}: ${R(c.passo)}${c.aviso ? ' ' + c.aviso : ''}` })); }
       if (r.reserva) L.push({ t: '⚡ Resposta do modo de reserva: confirmar com mais cuidado no texto da lei.' });
     });
     return L;

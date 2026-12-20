@@ -120,6 +120,11 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(/NATUREZA \(calculada pela app\): crime público/.test(IA.montarPedido(pn).contents[0].parts[0].text) && /CP 204\.º, que é crime público/.test(IA.INSTRUCOES) && /23\.º, n\.º 2, e 73\.º/.test(IA.INSTRUCOES) && /absorvida/.test(IA.INSTRUCOES), 'Servidor: natureza da app / regras novas não vão no pedido');
   const rl = IA.lerResposta({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'x', enquadramento: [{ crime: 'Furto', artigo: 'CP 204.º', natureza: 'Público', pena: 'Prisão de 2 a 8 anos e multa se aplicável. Corrigindo: pena de prisão de 2 a 8 anos. Atualizando notas.' }] }) }] } }] });
   ok(rl.enquadramento[0].pena === 'Prisão de 2 a 8 anos e multa se aplicável.', 'Servidor: rascunho no campo da pena não foi cortado: ' + rl.enquadramento[0].pena);
+  const rc = IA.lerResposta({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'x', caminho: [{ artigo: 'CP 143.º', passo: 'Bateu → ofensa' }, { artigo: 'CP 145.º' }] }) }] } }] });
+  ok(rc.caminho.length === 1 && rc.caminho[0].artigo === 'CP 143.º' && IA.ESQUEMA.required.includes('caminho') && /"caminho"/.test(IA.INSTRUCOES), 'Servidor: caminho até à resposta');
+  ok(IA.verificarFormal({ texto: 'x'.repeat(IA.MAX_FORMAL + 1) }).erro === 'grande' && IA.verificarFormal({}).erro === 'pedido' && /português de Portugal/.test(IA.INSTRUCOES_FORMAL) && /repetir palavras/.test(IA.INSTRUCOES_FORMAL) && /Não inventes factos/.test(IA.INSTRUCOES_FORMAL), 'Servidor: Tornar formal (verificação / regras)');
+  const lf = IA.lerFormal({ candidates: [{ content: { parts: [{ text: JSON.stringify({ texto: ' Texto formal. ', alteracoes: ['a', 'b'] }) }] } }] });
+  ok(lf && lf.texto === 'Texto formal.' && lf.alteracoes.length === 2 && IA.lerFormal({}) === null, 'Servidor: leitura do texto formal');
   ok(IA.lerResposta({}) === null && IA.lerResposta({ candidates: [{ content: { parts: [{ text: 'texto solto' }] } }] }).texto === 'texto solto', 'Servidor: resposta vazia ou sem JSON');
 }
 
@@ -150,7 +155,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
         window.__pedidos.push(JSON.parse(JSON.stringify(corpo)));
         if (window.__pedidos.length === 1) return { tipo: 'resposta', texto: '', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: ['CPP 255.º'] };
         return { tipo: 'resposta', texto: 'O [NOME 1] cometeu, em princípio, furto e dano.', perguntas: [], procedimento: ['Identificar o [NOME 1].', 'Informar a [NOME 2] do direito de queixa.'],
-          enquadramento: [{ crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico — depende de queixa (art.º 203.º, n.º 3)', pena: 'Prisão até 3 anos ou multa', notas: '' }], artigos: ['cp:203', 'cp:207', 'cp:999'], precisa: [] };
+          enquadramento: [{ crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico — depende de queixa (art.º 203.º, n.º 3)', pena: 'Prisão até 3 anos ou multa', notas: '' }], artigos: ['cp:203', 'cp:207', 'cp:999'], precisa: [], caminho: [{ artigo: 'CP 203.º', passo: 'Levou a mala que não era dele → furto.' }, { artigo: 'CP 999.º', passo: 'Passo inventado.' }] };
       };
     });
     // Pré-visualização das marcas enquanto escreve
@@ -169,6 +174,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     ok(/O João Manuel Silva cometeu/.test(txt) && /Informar a Maria Costa/.test(txt), tag + ': os dados reais não foram repostos na resposta');
     ok(/Natureza: Semipúblico/.test(txt) && /Prisão até 3 anos/.test(txt), tag + ': falta a natureza ou a pena');
     ok(/Enviado assim:/.test(txt), tag + ': falta «Enviado assim»');
+    ok(/Como chegou à resposta \(2 passos\)/.test(txt) && /Levou a mala que não era dele/.test(txt) && /não foi encontrado nas leis da app/.test(txt), tag + ': falta o caminho até à resposta ou o aviso do artigo que não existe');
     ok(await p.locator('#lgRaiz .lgc-ia .lg-chips').first().locator('.lg-chip').count() === 2, tag + ': artigos em que se baseou (2 existem; o cp:999 não existe)');
     await p.screenshot({ path: path.join(SAIDA, `legislacao_chat_${tag.toLowerCase()}.png`), fullPage: true });
     // Abrir o artigo e voltar ao chat (a conversa continua)
@@ -269,6 +275,38 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     });
     ok(ap.n === 2 && ap.ficam === 'c', tag + ': regras de apagar nas conversas: ' + JSON.stringify(ap));
     await p.locator('#lgRaiz button', { hasText: 'Voltar ao chat' }).click(); await p.waitForTimeout(300);
+    // ✍️ Tornar formal (📝 Notas): nomes trocados por marcas antes de enviar, repostos no fim; as fotografias ficam
+    const fm = await p.evaluate(async () => {
+      novaNota();
+      const ed = document.getElementById('notaEditor');
+      ed.innerHTML = '<p>fui ao local e o Rui Tavares disse que o vizinho la bateu-lhe, depois fui falar com o vizinho e depois fui embora</p><figure class="nota-fig" contenteditable="false"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></figure>';
+      const botao = getComputedStyle(document.getElementById('nbFormal')).display !== 'none';
+      window.__pf = null;
+      LegChat.pedir = async (c) => { window.__pf = JSON.parse(JSON.stringify(c)); return { texto: 'Desloquei-me ao local, onde o [NOME 1] referiu ter sido agredido pelo vizinho. De seguida, contactei o vizinho e, posteriormente, abandonei o local.', alteracoes: ['evitada a repetição de «depois»'] }; };
+      abrirFormalNota();
+      await new Promise((r) => { const t0 = Date.now(); (function v() { if (document.getElementById('fmNovo').value || Date.now() - t0 > 5000) r(); else setTimeout(v, 100); })(); });
+      const novo = document.getElementById('fmNovo').value, alt = document.getElementById('fmAlt').textContent, aberto = document.getElementById('modalFormalNota').classList.contains('open');
+      usarFormalNota();
+      const r = { botao, aberto, modo: window.__pf && window.__pf.modo, env: window.__pf && window.__pf.texto, novo, alt, html: ed.innerHTML };
+      fecharEditorNota(true); return r;
+    });
+    ok(fm.botao && fm.aberto, tag + ': Tornar formal: botão ✍️ ou janela não aparecem');
+    ok(fm.modo === 'formal' && /\[NOME 1\]/.test(fm.env || '') && !/Rui Tavares/.test(fm.env || ''), tag + ': Tornar formal: o nome devia ir trocado por marca: ' + fm.env);
+    ok(/onde o Rui Tavares referiu/.test(fm.novo) && /repetição/.test(fm.alt) && /trocados por marcas/.test(fm.alt), tag + ': Tornar formal: dados não repostos ou sem «o que mudou»');
+    ok(/<p>Desloquei-me ao local, onde o Rui Tavares/.test(fm.html) && /<figure class="nota-fig"/.test(fm.html) && !/fui ao local/.test(fm.html), tag + ': Tornar formal: o texto não foi trocado ou a fotografia perdeu-se: ' + fm.html.slice(0, 200));
+    await p.evaluate(async () => { novaNota(); document.getElementById('notaEditor').innerHTML = '<p>fui ao local e o Rui Tavares disse que o vizinho lhe bateu e depois fui embora</p>';
+      LegChat.pedir = async () => ({ texto: 'Desloquei-me ao local, onde o [NOME 1] referiu ter sido agredido pelo vizinho. Posteriormente, abandonei o local.', alteracoes: ['evitada a repetição de «depois»', 'corrigida a pontuação'] });
+      abrirFormalNota(); await new Promise((r) => setTimeout(r, 600)); });
+    await p.screenshot({ path: path.join(SAIDA, `legislacao_formal_${tag.toLowerCase()}.png`) });
+    await p.evaluate(() => { el('modalFormalNota').classList.remove('open'); fecharEditorNota(true); });
+    // 📋 Copiar / ✂️ Cortar / 📥 Colar entre os dois textos
+    const cl = await p.evaluate(async () => {
+      el('fmMeu').value = 'abc def'; el('fmNovo').value = 'XYZ';
+      const a = el('fmMeu'); a.setSelectionRange(4, 7); await fmClip('cortar', 'fmMeu');
+      const b = el('fmNovo'); b.setSelectionRange(3, 3); await fmClip('colar', 'fmNovo');
+      return { meu: el('fmMeu').value, novo: el('fmNovo').value };
+    });
+    ok(cl.meu === 'abc ' && cl.novo === 'XYZdef', tag + ': cortar / colar entre os textos: ' + JSON.stringify(cl));
     // Carreira e disciplina: só os documentos da instituição
     await p.evaluate(() => { cfg.dadosProf = Object.assign({}, cfg.dadosProf, { instituicao: 'Polícia' }); lgVoltar(); lgCarreira(); });
     await p.waitForFunction(() => lgEstado().estado === 'ok' && lgEstado().ecra.tipo === 'carreira', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': a Carreira não abriu'));
@@ -293,6 +331,8 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     await p.evaluate(async () => { await criarCofre('Abc12345'); desbloquearBio(); document.querySelectorAll('.modal-bg.open').forEach((m) => m.classList.remove('open')); fecharAvisoCentral(); abrirAba('legislacao'); });
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push('Sem acesso: as leis não abriram'));
     ok(await p.locator('#lgRaiz .lg-chat').count() === 0, 'Sem acesso: vê o botão do chat');
+    const semFormal = await p.evaluate(() => { novaNota(); const v = getComputedStyle(document.getElementById('nbFormal')).display === 'none'; fecharEditorNota(true); return v; });
+    ok(semFormal, 'Sem acesso: o botão ✍️ Tornar formal não devia aparecer nas Notas');
     const linha = await p.evaluate(() => { atualizarExt(); return /Perguntar à Legislação/.test((document.getElementById('linhasExt') || {}).textContent || ''); });
     ok(!linha, 'Sem acesso: vê a linha do chat nas Definições');
     const e = await p.evaluate(async () => { await new Promise((r) => { const s = document.createElement('script'); s.src = 'leg_chat.js'; s.onload = r; document.head.appendChild(s); }); try { await LegChat.pedir({}); return 'sem erro'; } catch (e) { return e.message; } });

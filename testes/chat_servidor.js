@@ -26,9 +26,9 @@ function google(porModelo) {
   global.fetch = async (url) => { const m = decodeURIComponent(url.match(/models\/([^:]+):/)[1]); chamadas.push(m); const st = porModelo[m] || 200;
     return { status: st, ok: st === 200, json: async () => (st === 200 ? resposta : { error: { status: 'X', message: 'erro ' + st } }) }; };
 }
-async function correr() {
+async function correr(corpo) {
   let out; const res = { set() {}, status(s) { return { json: (c) => { out = { s, c }; }, send() {} }; } };
-  const req = { method: 'POST', get: (h) => (h === 'authorization' ? 'Bearer x' : ''), body: { modo: 'geral', mensagens: [{ papel: 'u', texto: 'Pergunta de teste' }], artigos: [{ id: 'cp:203', ref: 'CP 203.º', tit: 'Furto', texto: 'Quem...' }], leis: ['CP'] } };
+  const req = { method: 'POST', get: (h) => (h === 'authorization' ? 'Bearer x' : ''), body: corpo || { modo: 'geral', mensagens: [{ papel: 'u', texto: 'Pergunta de teste' }], artigos: [{ id: 'cp:203', ref: 'CP 203.º', tit: 'Furto', texto: 'Quem...' }], leis: ['CP'] } };
   chamadas = []; escritas = [];
   await F.perguntar(req, res);
   return out;
@@ -52,5 +52,11 @@ const falhas = []; const ok = (c, m) => { if (!c) falhas.push(m); };
   ok(o.c.ok && !o.c.reserva && chamadas.join() === 'outro,gemini-flash-latest', '404 → padrão: ' + JSON.stringify(chamadas));
   geral = {}; google({ 'gemini-flash-latest': 400 }); o = await correr();
   ok(!o.c.ok && chamadas.length === 1, '400 não passa para a reserva');
+  // ✍️ Tornar formal: o mesmo servidor, outro pedido
+  geral = {}; global.fetch = async (url) => { chamadas.push('f'); return { status: 200, ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify({ texto: 'Desloquei-me ao local.', alteracoes: ['x'] }) }] } }] }) }; };
+  o = await correr({ modo: 'formal', texto: 'fui ao local' });
+  ok(o.c.ok && o.c.resposta.texto === 'Desloquei-me ao local.' && escritas.length === 2, 'formal: ' + JSON.stringify(o));
+  o = await correr({ modo: 'formal', texto: '' });
+  ok(!o.c.ok && o.s === 400, 'formal sem texto devia dar erro');
   console.log(falhas.length ? 'FALHAS:\n' + falhas.join('\n') : 'RESERVA: sem erros');
 })();

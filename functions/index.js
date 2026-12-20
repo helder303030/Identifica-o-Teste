@@ -263,7 +263,9 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
   const perfil = await prepararPedido(req, res);
   if (!perfil) return;
 
-  const p = IA.verificarPedido(req.body);
+  // modo «formal»: ✍️ Tornar formal (📝 Notas); senão, o chat da Legislação
+  const formal = !!(req.body && req.body.modo === 'formal');
+  const p = formal ? IA.verificarFormal(req.body) : IA.verificarPedido(req.body);
   if (p.erro) { responder(res, 400, { ok: false, erro: p.erro }); return; }
 
   const { chave, geral } = await lerChave('iaChave');
@@ -300,7 +302,7 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
       const tm = setTimeout(() => ctrl.abort(), Math.min(120000, resta));
       try {
         r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(IA.montarPedido(p, { pensarPouco: pensar })), signal: ctrl.signal
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(formal ? IA.montarFormal(p, { pensarPouco: pensar }) : IA.montarPedido(p, { pensarPouco: pensar })), signal: ctrl.signal
         });
       } finally { clearTimeout(tm); }
       j = await r.json().catch(() => ({}));
@@ -328,7 +330,7 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
     });
     return;
   }
-  const resposta = IA.lerResposta(j);
+  const resposta = formal ? IA.lerFormal(j) : IA.lerResposta(j);
   if (!resposta) { responder(res, 200, { ok: false, erro: 'vazia' }); return; }
 
   // Contar a pergunta (só números)

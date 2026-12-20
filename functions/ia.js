@@ -40,7 +40,8 @@ FORMATO: responde só com JSON, com os campos:
 - "enquadramento": lista de { "crime", "artigo", "natureza", "pena", "notas" } (um por crime ou infração possível; [] se não se aplicar)
 - "procedimento": lista de passos curtos ([] se não se aplicar)
 - "artigos": lista de identificadores dos artigos usados
-- "precisa": lista de artigos em falta (ex.: "CPP 255.º"); [] se tiver tudo`;
+- "precisa": lista de artigos em falta (ex.: "CPP 255.º"); [] se tiver tudo
+- "caminho": os passos do raciocínio, por ordem, de artigo em artigo (no máximo 10): { "artigo": o artigo desse passo (ex.: "CP 145.º, n.º 1, al. a)"), "passo": em 1 frase, o facto do caso e o que o artigo diz que leva ao passo seguinte (ex.: «o filho é descendente da vítima → o 145.º remete para o 132.º, n.º 2, al. a)») }. Inclui o crime base, as formas agravadas ou qualificadas que confirmaste ou afastaste, as remissões seguidas e a natureza. Só artigos de «ARTIGOS DA APP». [] se for só uma pergunta ao utilizador.`;
 
 const ESQUEMA = {
   type: 'OBJECT',
@@ -51,9 +52,10 @@ const ESQUEMA = {
     enquadramento: { type: 'ARRAY', items: { type: 'OBJECT', properties: { crime: { type: 'STRING' }, artigo: { type: 'STRING' }, natureza: { type: 'STRING', description: 'Só a natureza (público / semipúblico / particular) e a norma. Curto.' }, pena: { type: 'STRING', description: 'Só a moldura penal ou a coima, ex.: «Prisão de 2 a 8 anos». Sem comentários.' }, notas: { type: 'STRING' } }, required: ['crime', 'artigo', 'natureza'] } },
     procedimento: { type: 'ARRAY', items: { type: 'STRING' } },
     artigos: { type: 'ARRAY', items: { type: 'STRING' } },
-    precisa: { type: 'ARRAY', items: { type: 'STRING' } }
+    precisa: { type: 'ARRAY', items: { type: 'STRING' } },
+    caminho: { type: 'ARRAY', items: { type: 'OBJECT', properties: { artigo: { type: 'STRING' }, passo: { type: 'STRING' } }, required: ['artigo', 'passo'] } }
   },
-  required: ['tipo', 'texto', 'perguntas', 'enquadramento', 'procedimento', 'artigos', 'precisa']
+  required: ['tipo', 'texto', 'perguntas', 'enquadramento', 'procedimento', 'artigos', 'precisa', 'caminho']
 };
 
 const txt = (v, n) => (typeof v === 'string' ? v : '').slice(0, n);
@@ -121,8 +123,56 @@ function lerResposta(j) {
     enquadramento: lista(o.enquadramento, 8).filter((x) => x && typeof x === 'object').map((x) => ({ crime: txt(x.crime, 300), artigo: txt(x.artigo, 200), natureza: limparCampo(x.natureza, 300), pena: limparCampo(x.pena, 160), notas: limparCampo(x.notas, 600) })),
     procedimento: lista(o.procedimento, 15).map((x) => txt(x, 600)).filter(Boolean),
     artigos: lista(o.artigos, 40).map((x) => txt(x, 60)).filter(Boolean),
-    precisa: lista(o.precisa, 8).map((x) => txt(x, 80)).filter(Boolean)
+    precisa: lista(o.precisa, 8).map((x) => txt(x, 80)).filter(Boolean),
+    caminho: lista(o.caminho, 12).filter((x) => x && typeof x === 'object').map((x) => ({ artigo: txt(x.artigo, 120), passo: limparCampo(x.passo, 400) })).filter((x) => x.passo)
   };
 }
 
-module.exports = { limparCampo, INSTRUCOES, ESQUEMA, verificarPedido, montarPedido, lerResposta, MAX_MSG, MAX_CONTEXTO };
+// ---------- ✍️ Tornar formal (📝 Notas): reescrever um texto de expediente ----------
+const MAX_FORMAL = 8000;
+const INSTRUCOES_FORMAL = `És um revisor de textos de expediente policial em Portugal (relatos, informações, autos, participações), dentro da app SIP.
+Reescreves o texto do utilizador em português de Portugal (nunca do Brasil), num registo formal, claro e objetivo, próprio de expediente policial.
+
+REGRAS OBRIGATÓRIAS
+1. Corrige a ortografia (Acordo Ortográfico em vigor em Portugal), a gramática, a concordância e a pontuação.
+2. Constrói frases bem estruturadas e adequadas à situação, por ordem cronológica e lógica; podes dizer a mesma coisa de outra forma para ficar mais claro e mais formal.
+3. Evita repetir palavras e expressões: usa sinónimos e construções variadas próprias do expediente (ex.: «deslocou-se ao local», «foi possível apurar», «no local encontrava-se», «de seguida», «posteriormente», «o qual referiu que»), sem exageros nem linguagem rebuscada.
+4. Mantém TODOS os factos, horas, datas, números, locais, quantidades e a ordem dos acontecimentos. Não inventes factos, não acrescentes conclusões nem qualificações jurídicas que o texto não tenha (não chames «crime» ao que o texto não diz) e não tires informação.
+5. Mantém a pessoa gramatical em que o texto foi escrito (1.ª pessoa do singular ou do plural, ou 3.ª pessoa).
+6. Os dados pessoais vêm trocados por marcas entre parênteses retos ([NOME 1], [NIF 1], [MORADA 1]…). Mantém as marcas exatamente iguais, no sítio certo, e não tentes adivinhar os dados.
+7. Não acrescentes títulos, cabeçalhos, assinaturas nem fórmulas que o utilizador não escreveu. Mantém os parágrafos (separa-os por uma linha em branco).
+
+FORMATO: responde só com JSON, com os campos:
+- "texto": o texto reescrito
+- "alteracoes": lista curta (no máximo 6) das principais melhorias feitas (ex.: «corrigida a pontuação», «evitada a repetição de "depois"»)`;
+const ESQUEMA_FORMAL = {
+  type: 'OBJECT',
+  properties: { texto: { type: 'STRING' }, alteracoes: { type: 'ARRAY', items: { type: 'STRING' } } },
+  required: ['texto', 'alteracoes']
+};
+function verificarFormal(b) {
+  b = b || {};
+  const t = typeof b.texto === 'string' ? b.texto.trim() : '';
+  if (!t) return { erro: 'pedido' };
+  if (t.length > MAX_FORMAL) return { erro: 'grande' };
+  return { formal: true, texto: t };
+}
+function montarFormal(p, op) {
+  return {
+    systemInstruction: { parts: [{ text: INSTRUCOES_FORMAL }] },
+    contents: [{ role: 'user', parts: [{ text: 'TEXTO DO UTILIZADOR:\n' + p.texto }] }],
+    generationConfig: Object.assign({ temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: ESQUEMA_FORMAL },
+      op && op.pensarPouco ? { thinkingConfig: { thinkingBudget: 1024 } } : {})
+  };
+}
+function lerFormal(j) {
+  const c = j && j.candidates && j.candidates[0];
+  const t = c && c.content && Array.isArray(c.content.parts) ? c.content.parts.map((x) => x.text || '').join('') : '';
+  if (!t) return null;
+  let o; try { o = JSON.parse(t); } catch (_) { const m = t.match(/\{[\s\S]*\}/); try { o = m ? JSON.parse(m[0]) : null; } catch (_) { o = null; } }
+  const texto = o && typeof o.texto === 'string' ? o.texto.trim() : '';
+  if (!texto) return null;
+  return { texto: texto.slice(0, MAX_FORMAL * 2), alteracoes: (Array.isArray(o.alteracoes) ? o.alteracoes : []).slice(0, 6).map((x) => txt(x, 200)).filter(Boolean) };
+}
+
+module.exports = { verificarFormal, montarFormal, lerFormal, INSTRUCOES_FORMAL, MAX_FORMAL, limparCampo, INSTRUCOES, ESQUEMA, verificarPedido, montarPedido, lerResposta, MAX_MSG, MAX_CONTEXTO };

@@ -1128,6 +1128,10 @@
     .ver-doc-resp { padding-left: 14px; }
     .ver-doc-extra { padding-left: 14px; font-style: italic; color: #475569; font-size: 0.92em; }
     .nota-ferramentas { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 5px; margin-bottom: 8px; }
+    .fm-bloco { margin-top: 6px; }
+    .fm-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: 0.88rem; }
+    .fm-bt { display: flex; gap: 4px; flex-wrap: wrap; }
+    .fm-bt button { font: inherit; font-size: 0.78rem; padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; }
     .nota-ferramentas button { min-width: 36px; height: 36px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 16px; cursor: pointer; color: #1e293b; padding: 0 6px; }
     .nota-ferramentas button.ativo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
     .nota-prov { color: #94a3b8; font-style: italic; }
@@ -5939,6 +5943,7 @@
           <button type="button" title="Refazer" onclick="cmdNota('redo')">↷</button>
           <button type="button" id="nbMic" title="Ditar por voz" onclick="alternarDitadoNota()">🎤</button>
           <button type="button" title="Traduzir" onclick="abrirTraducaoNota()">🌐</button>
+          <button type="button" id="nbFormal" title="Tornar formal" onclick="abrirFormalNota()" style="display:none;">✍️</button>
           <button type="button" title="Tirar fotografia" onclick="document.getElementById('notaCamara').click()">📷</button>
           <button type="button" title="Fotografia da galeria" onclick="document.getElementById('notaGaleria').click()">🖼️</button>
         </div>
@@ -6248,6 +6253,27 @@
         </div>
       </div>
       <button type="button" class="btn btn-neutral" style="width:100%; margin-top:10px;" onclick="document.getElementById('modalTradNota').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+
+  <!-- ✍️ TORNAR FORMAL (📝 Notas; só contas com acesso ao chat) -->
+  <div id="modalFormalNota" class="modal-bg" style="z-index:7300;">
+    <div class="modal-card" style="max-height:92vh; overflow-y:auto;">
+      <h3 style="margin:0 0 6px 0;">✍️ Tornar formal</h3>
+      <p id="fmOrigem" style="margin:0 0 8px 0; font-size:0.82rem; color:#475569;"></p>
+      <div class="fm-bloco">
+        <div class="fm-cab"><b>📝 O meu texto</b><span class="fm-bt" onpointerdown="if (event.target.closest('button')) event.preventDefault()"><button type="button" onclick="fmClip('copiar','fmMeu')">📋 Copiar</button><button type="button" onclick="fmClip('cortar','fmMeu')">✂️ Cortar</button><button type="button" onclick="fmClip('colar','fmMeu')">📥 Colar</button></span></div>
+        <textarea id="fmMeu" rows="7" style="width:100%;"></textarea>
+      </div>
+      <div id="fmEstado" style="font-size:0.85rem; margin:8px 0; color:#475569;"></div>
+      <div id="fmNovoWrap" class="fm-bloco" style="display:none;">
+        <div class="fm-cab"><b>✍️ Texto formal</b><span class="fm-bt" onpointerdown="if (event.target.closest('button')) event.preventDefault()"><button type="button" onclick="fmClip('copiar','fmNovo')">📋 Copiar</button><button type="button" onclick="fmClip('cortar','fmNovo')">✂️ Cortar</button><button type="button" onclick="fmClip('colar','fmNovo')">📥 Colar</button></span></div>
+        <textarea id="fmNovo" rows="10" style="width:100%;"></textarea>
+        <div id="fmAlt" style="font-size:0.8rem; color:#475569; margin-top:4px;"></div>
+        <button type="button" class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="usarFormalNota()">✅ Usar o texto formal na nota</button>
+      </div>
+      <button type="button" class="btn btn-neutral" style="width:100%; margin-top:8px;" id="btnFmIr" onclick="tornarFormalNota()">✍️ Tornar formal</button>
+      <button type="button" class="btn btn-neutral" style="width:100%; margin-top:8px;" onclick="document.getElementById('modalFormalNota').classList.remove('open')">Fechar (a nota não muda)</button>
     </div>
   </div>
 
@@ -8935,6 +8961,7 @@
         <li>Partilhar, gerar PDF/TXT, fazer cópia de segurança ou "Enviar a outro utilizador" (código QR ou ficheiro protegido).</li>
         <li>Funções que usam a internet, só quando toca no botão: procurar a morada pelo GPS (OpenStreetMap), preencher a empresa pelo NIPC (NIF.pt), conversa traduzida (Google Tradutor), "Ditar ao vivo" (reconhecimento de voz do telemóvel, Google ou Apple) e os sites externos que a app abre (por exemplo SICAE, Racius, ASF, SIAC, Queixa Eletrónica).</li>
         <li>💬 Perguntar à Legislação (serviço externo de inteligência artificial), só quando toca em «Enviar»: o texto da pergunta e os artigos da lei escolhidos pela app são enviados para obter a resposta. O texto é enviado tal como foi escrito, pelo que não devem ser escritos dados pessoais na pergunta. Com a opção «🔒 Trocar nomes e dados pessoais por marcas» ligada (desligada por defeito), a app troca antes do envio, por marcas ([NOME 1], [NIF 1]…), os dados pessoais que reconhece (nomes, NIF, documentos, matrículas, moradas, códigos postais, telefones e emails); esta troca pode não reconhecer todos os dados. O texto enviado pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. A conversa só fica guardada se o utilizador tocar em «💾 Guardar conversa», e apenas no próprio telemóvel (protegida como os registos e incluída na cópia de segurança); nunca no servidor. As respostas são de apoio, geradas automaticamente, e devem ser sempre confirmadas no texto da lei; a decisão é da responsabilidade do utilizador.</li>
+        <li>✍️ Tornar formal (📝 Notas), só quando toca em «✍️»: o texto da nota (ou a parte escolhida) é enviado ao mesmo serviço externo de inteligência artificial para ser reescrito em linguagem formal. Antes do envio, a app troca sempre por marcas os dados pessoais que reconhece (nomes, NIF, documentos, matrículas, moradas, códigos postais, telefones e emails) e repõe-nos no fim; esta troca pode não reconhecer todos os dados. O texto enviado pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. O texto reescrito deve ser sempre revisto pelo utilizador antes de ser usado.</li>
       </ul>
       <p>Estas funções podem ser desligadas pelo administrador para todos, ou por cada utilizador para si, em <strong>☰ Mais → Definições</strong>. Com uma função desligada, nada é enviado para esse serviço e os campos preenchem-se à mão.</p>
       <p>Depois de partilhados ou enviados, os dados deixam de estar sob o controlo da aplicação e passam a ser da responsabilidade de quem os enviou e de quem os recebeu.</p>
@@ -9657,12 +9684,13 @@
         { p: 'Pesquisar', r: 'A caixa do topo pesquisa <b>em todas as leis</b> de uma vez, sem se preocupar com acentos (ex.: «furto», «detenção em flagrante», «arma branca»). Para ir a um artigo escreva o número e a lei (ex.: «203 CP», «CPP 250»). Dentro de uma lei, a barra de baixo pesquisa só nessa lei: as palavras ficam sombreadas e passa de uma para outra com <b>▲</b> e <b>▼</b>. Use o <b>📑 Índice</b> para ir a um livro, título ou capítulo.' },
         { p: 'Remissões', r: 'Por baixo de cada artigo aparece <b>🔗 Remete para</b> (os artigos que ele refere, mesmo noutras leis) e <b>↩️ Referido em</b> (os artigos que o referem). Toque num para lá ir; o <b>↩️ Voltar</b> (ou o voltar do telemóvel) regressa onde estava. <b>🧭 Seguir as remissões</b> junta numa página o artigo, os artigos para onde remete (até 3 passos) e os que o referem, com o texto completo.' },
         { p: 'Natureza do crime', r: 'Nos artigos que preveem crimes aparece <b>⚖️ Natureza do procedimento</b>: as normas que pedem <b>queixa</b> ou <b>acusação particular</b>, no próprio artigo, nos artigos que o referem (ex.: furto, art.º 203.º, e o art.º 207.º) ou numa norma para todo o capítulo (ex.: crimes contra a honra, art.º 188.º). Se não houver nenhuma, o crime é público. É uma <b>indicação automática</b>: leia sempre as normas e as exceções («salvo…»).' },
-        { p: '💬 Perguntar à Legislação', r: 'Botão no topo da 📚 Legislação (e na «👮 Carreira e disciplina», só com esses documentos). Descreva o caso por palavras suas: a app procura nas leis do telemóvel os artigos ligados (com as remissões e as normas da natureza) e a resposta junta o crime ou a infração, o artigo, a <b>natureza</b> (público, semipúblico, particular), a pena e o procedimento, só com base nesses artigos. Se faltar um facto, pergunta primeiro; se não encontrar, diz que não encontrou. <b>A app confere a resposta:</b> a natureza é calculada pelas normas da lei (queixa, acusação particular) e, se a resposta disser outra coisa, aparece um aviso ⚠️; na tentativa, a app calcula a pena especialmente atenuada (CP, art.º 23.º e 73.º); o valor e a idade, que podem mudar o crime ou a natureza, são sempre conferidos (ou perguntados); para cada crime, a app tira da lei o que é preciso confirmar (alíneas, formas agravadas, qualificadas ou privilegiadas, remissões e exceções da natureza) e, debaixo da resposta, mostra «🔎 Confirme também» com as formas que a resposta não tratou. A resposta tem em conta a conversa toda (o que já disse, o que já foi perguntado e os artigos já consultados). Toque nos artigos para ler o texto da lei e confirmar. <b>Dados pessoais:</b> não os escreva (use «o suspeito», «a vítima», «o filho»…): o texto é enviado tal como está. Se precisar, ligue o <b>🔒 Trocar nomes e dados pessoais por marcas</b> (por baixo da caixa; fica desligado por defeito): a app troca nomes, NIF, documentos, matrículas, moradas, códigos postais, telefones e emails por marcas ([NOME 1], [NIF 1]…), mostra o que vai ser enviado e, na resposta, volta a pôr os dados reais. Precisa de Internet e tem um limite de perguntas por dia; quando o limite do modo normal acaba, a resposta pode vir do <b>⚡ modo de reserva</b> (indicado na resposta: confirme com mais cuidado). <b>💾 Guardar conversa:</b> depois de uma resposta, guarda a conversa <b>só neste telemóvel</b> (protegida como os registos, nunca no servidor); em «📁 Conversas guardadas» pode abri-la e continuar, mudar o nome, partilhar (texto ou PDF, com os dados reais) e apagar. Entram na cópia de segurança e seguem as regras de apagar dos registos (modo só preencher e registos antigos, contados a partir do dia em que foi guardada). Só aparece às contas a que o administrador deu acesso; quem o tem pode desligá-lo para si em ☰ Mais → Definições → Serviços externos. É uma resposta de apoio, gerada automaticamente: a decisão é sempre da responsabilidade do utilizador.' },
+        { p: '💬 Perguntar à Legislação', r: 'Botão no topo da 📚 Legislação (e na «👮 Carreira e disciplina», só com esses documentos). Descreva o caso por palavras suas: a app procura nas leis do telemóvel os artigos ligados (com as remissões e as normas da natureza) e a resposta junta o crime ou a infração, o artigo, a <b>natureza</b> (público, semipúblico, particular), a pena e o procedimento, só com base nesses artigos. Se faltar um facto, pergunta primeiro; se não encontrar, diz que não encontrou. <b>A app confere a resposta:</b> a natureza é calculada pelas normas da lei (queixa, acusação particular) e, se a resposta disser outra coisa, aparece um aviso ⚠️; na tentativa, a app calcula a pena especialmente atenuada (CP, art.º 23.º e 73.º); o valor e a idade, que podem mudar o crime ou a natureza, são sempre conferidos (ou perguntados); para cada crime, a app tira da lei o que é preciso confirmar (alíneas, formas agravadas, qualificadas ou privilegiadas, remissões e exceções da natureza) e, debaixo da resposta, mostra «🔎 Confirme também» com as formas que a resposta não tratou. A resposta tem em conta a conversa toda (o que já disse, o que já foi perguntado e os artigos já consultados). Em cada resposta, <b>🧭 Como chegou à resposta</b> mostra os passos de artigo em artigo (com os botões para os ler); se um passo citar um artigo que não existe na app ou que não foi enviado, aparece ⚠️. Toque nos artigos para ler o texto da lei e confirmar. <b>Dados pessoais:</b> não os escreva (use «o suspeito», «a vítima», «o filho»…): o texto é enviado tal como está. Se precisar, ligue o <b>🔒 Trocar nomes e dados pessoais por marcas</b> (por baixo da caixa; fica desligado por defeito): a app troca nomes, NIF, documentos, matrículas, moradas, códigos postais, telefones e emails por marcas ([NOME 1], [NIF 1]…), mostra o que vai ser enviado e, na resposta, volta a pôr os dados reais. Precisa de Internet e tem um limite de perguntas por dia; quando o limite do modo normal acaba, a resposta pode vir do <b>⚡ modo de reserva</b> (indicado na resposta: confirme com mais cuidado). <b>💾 Guardar conversa:</b> depois de uma resposta, guarda a conversa <b>só neste telemóvel</b> (protegida como os registos, nunca no servidor); em «📁 Conversas guardadas» pode abri-la e continuar, mudar o nome, partilhar (texto ou PDF, com os dados reais) e apagar. Entram na cópia de segurança e seguem as regras de apagar dos registos (modo só preencher e registos antigos, contados a partir do dia em que foi guardada). Só aparece às contas a que o administrador deu acesso; quem o tem pode desligá-lo para si em ☰ Mais → Definições → Serviços externos. É uma resposta de apoio, gerada automaticamente: a decisão é sempre da responsabilidade do utilizador.' },
         { p: '👮 Carreira e disciplina', r: 'No topo da lista da Legislação. Mostra só os documentos que correspondem ao campo «Instituição» de <b>Definições → Dados profissionais</b> (lei orgânica, estatuto, regime disciplinar e a Lei Geral do Trabalho em Funções Públicas, quando se aplica), com pesquisa própria, remissões e o mesmo leitor das leis. O telemóvel só descarrega esses documentos; se mudar esse campo, a lista muda. Os documentos ainda sem texto aparecem como <b>⏳ em preparação</b>. Os regulamentos publicados só no Diário da República (ex.: os regulamentos de férias e dos prémios de desempenho da PSP, Despachos n.º 6231/2025 e 769/2026) têm o texto do PDF oficial e o aviso para confirmar se tiveram alterações. Os que não estão na versão consolidada da PGD Lisboa vêm da página oficial do Diário da República: a versão consolidada, quando existe (com as notas «Alterado pelo…» em cada artigo), ou o texto original, quando o diploma nunca foi alterado. Inclui o Código Deontológico do Serviço Policial.' },
         { p: 'Leis que faltam', r: 'Cada lei está num ficheiro próprio: juntar ou atualizar uma lei não mexe nas outras. Fale com o administrador se precisar de outra lei.' }
       ] },
       { ic: '🗒️', titulo: 'Apontamentos (Notas)', itens: [
-        { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' }
+        { p: 'Criar apontamento', r: 'Separador Notas → <b>➕ Criar apontamento</b>: texto, fotografias e voz. Pode ligar a uma ocorrência (menu ⋯ no Histórico). 🔍 pesquisa no título, texto, ocorrência e data.' },
+        { p: '✍️ Tornar formal (Notas)', r: 'Na barra da nota, <b>✍️</b> reescreve o texto em linguagem de expediente, em português de Portugal: corrige a ortografia, a pontuação e o sentido, estrutura melhor as frases e evita repetir palavras, sem inventar nem tirar factos. Para mudar só uma parte, selecione-a antes de tocar em ✍️. Abre uma janela com <b>os dois textos</b> («O meu texto» e «Texto formal»), ambos editáveis, com 📋 Copiar, ✂️ Cortar e 📥 Colar para passar partes de um para o outro; «O que mudou» resume as melhorias. <b>✅ Usar o texto formal na nota</b> troca só o texto (as fotografias ficam); se não gostar, saia sem guardar. Antes de enviar, os nomes e dados pessoais são <b>sempre</b> trocados por marcas e voltam ao texto no fim. Precisa de Internet, conta para o limite diário do 💬 chat e só aparece às contas com acesso ao chat. Confirme sempre o texto antes de o usar.' }
       ] },
       { ic: '🗂️', titulo: 'Histórico', itens: [
         { p: 'Encontrar um registo', r: 'Pesquisa e filtro por data no topo. As ocorrências com vários intervenientes aparecem juntas num cartão.' },
@@ -19349,6 +19377,7 @@
       ed.querySelectorAll('.nota-pega').forEach(p => p.remove());
       mostrarAssocNota();
       document.getElementById('notaBarraFig').style.display = 'none';
+      try { document.getElementById('nbFormal').style.display = typeof chatPermitido === 'function' && chatPermitido() ? '' : 'none'; } catch (_) {}
       document.getElementById('modalNota').classList.add('open');
       const corpo = document.querySelector('#modalNota .folha-corpo');
       corpo.scrollTop = 0; requestAnimationFrame(() => { corpo.scrollTop = 0; });
@@ -19753,6 +19782,85 @@
       document.getElementById('tradNotaEstado').textContent = '';
       document.getElementById('tradNotaResWrap').style.display = 'none';
       document.getElementById('modalTradNota').classList.add('open');
+    }
+    // ---------- ✍️ Tornar formal: o texto da nota (ou a parte escolhida) é reescrito em linguagem de expediente ----------
+    // Os nomes e dados pessoais são sempre trocados por marcas antes de enviar (LegChat.formal) e repostos no fim.
+    let formalRange = null, fmBuffer = '';
+    function carregarLegChat() {
+      if (window.LegChat) return Promise.resolve(window.LegChat);
+      return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'leg_chat.js'; sc.onload = () => (window.LegChat ? res(window.LegChat) : rej(new Error('chat'))); sc.onerror = () => rej(new Error('chat')); document.head.appendChild(sc); });
+    }
+    function abrirFormalNota() {
+      if (typeof chatPermitido === 'function' && !chatPermitido()) { mostrarToast('Esta conta não tem acesso (pode pedir ao administrador).'); return; }
+      if (recNota) pararDitadoNota();
+      const ed = document.getElementById('notaEditor');
+      const sel = window.getSelection();
+      formalRange = (sel && sel.rangeCount && !sel.isCollapsed && ed.contains(sel.anchorNode)) ? sel.getRangeAt(0).cloneRange() : null;
+      const texto = formalRange ? formalRange.toString() : textoDaNotaParaTraduzir();
+      if (!texto.trim()) { mostrarToast('A nota ainda não tem texto para tornar formal.'); return; }
+      el('fmOrigem').textContent = (formalRange ? 'Vai tornar formal só o texto que escolheu.' : 'Vai tornar formal o texto todo da nota (as fotografias não mudam). Para mudar só uma parte, selecione-a antes de tocar em ✍️.')
+        + ' Antes de enviar, os nomes e os dados pessoais são trocados por marcas e, no fim, voltam ao texto. Confirme sempre o texto antes de o usar.';
+      el('fmMeu').value = texto.trim();
+      el('fmNovo').value = ''; el('fmAlt').textContent = ''; el('fmNovoWrap').style.display = 'none'; el('fmEstado').textContent = '';
+      el('modalFormalNota').classList.add('open');
+      tornarFormalNota();
+    }
+    async function tornarFormalNota() {
+      const texto = el('fmMeu').value.trim(), est = el('fmEstado'), btn = el('btnFmIr');
+      if (!texto) { est.textContent = 'Escreva primeiro o texto.'; return; }
+      if (texto.length > 8000) { est.style.color = '#b91c1c'; est.textContent = 'O texto é demasiado longo (máximo 8000 letras). Escolha uma parte da nota de cada vez.'; return; }
+      est.style.color = '#475569'; est.textContent = '⏳ A tornar formal (pode levar até 30 segundos)…'; btn.disabled = true;
+      try {
+        const C = await carregarLegChat();
+        const r = await C.formal(texto);
+        el('fmNovo').value = r.texto;
+        el('fmAlt').innerHTML = (r.alteracoes.length ? '<b>O que mudou:</b> ' + r.alteracoes.map(escaparHtml).join(' · ') : '')
+          + (r.trocados ? `<div>🔒 ${r.trocados} nome(s) ou dado(s) foram trocados por marcas antes de enviar.</div>` : '')
+          + (r.reserva ? '<div>⚡ Feito pelo modo de reserva (o limite de hoje do modo normal acabou): reveja com mais cuidado.</div>' : '');
+        el('fmNovoWrap').style.display = '';
+        est.textContent = ''; btn.textContent = '🔁 Tornar formal outra vez';
+      } catch (e) {
+        est.style.color = '#b91c1c';
+        const C = window.LegChat; est.textContent = '⚠️ ' + ((C && C.ERROS && C.ERROS[e && e.message]) || 'Não foi possível tornar o texto formal. Tente de novo daqui a pouco.');
+      } finally { btn.disabled = false; }
+    }
+    // 📋 Copiar / ✂️ Cortar / 📥 Colar entre os dois textos (e para fora da app)
+    async function fmClip(op, id) {
+      const ta = el(id), a = ta.selectionStart, b = ta.selectionEnd, sel = ta.value.slice(a, b);
+      if (op === 'copiar' || op === 'cortar') {
+        if (op === 'cortar' && !sel) { mostrarToast('Selecione primeiro a parte a cortar.'); return; }
+        fmBuffer = sel || ta.value;
+        try { await navigator.clipboard.writeText(fmBuffer); } catch (_) {}
+        if (op === 'cortar') { ta.setRangeText('', a, b, 'end'); ta.focus(); }
+        mostrarToast(op === 'cortar' ? '✂️ Cortado.' : sel ? '📋 Copiado.' : '📋 Texto todo copiado.');
+        return;
+      }
+      let t = '';
+      try { t = await navigator.clipboard.readText(); } catch (_) {}
+      if (!t) t = fmBuffer;
+      if (!t) { mostrarToast('Não há nada copiado.'); return; }
+      ta.setRangeText(t, a, b, 'end'); ta.focus();
+    }
+    // Troca o texto da nota pelo texto formal; as fotografias ficam (no fim, pela mesma ordem)
+    function usarFormalNota() {
+      const t = el('fmNovo').value.trim();
+      if (!t) return;
+      const ed = document.getElementById('notaEditor');
+      el('modalFormalNota').classList.remove('open');
+      if (formalRange) {
+        ed.focus({ preventScroll: true });
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(formalRange);
+        document.execCommand('insertText', false, t);
+      } else {
+        const figs = [...ed.querySelectorAll('figure.nota-fig')];
+        figs.forEach(f => f.remove());
+        ed.innerHTML = '';
+        t.split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean).forEach(l => { const pp = document.createElement('p'); pp.textContent = l; ed.appendChild(pp); });
+        figs.forEach(f => ed.appendChild(f));
+        if (!ed.childNodes.length) ed.innerHTML = '<p><br></p>';
+      }
+      formalRange = null;
+      mostrarToast('✍️ Texto formal na nota. Se não gostar, saia sem guardar.', 4000);
     }
     function textoDaNotaParaTraduzir() {
       const ed = document.getElementById('notaEditor').cloneNode(true);
@@ -32259,7 +32367,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 415;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 416;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.

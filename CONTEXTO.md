@@ -62,6 +62,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v413:** caso «filho bateu na mãe» (ver GUIA_NOTAS): o dono quer que a resposta pergunte por todos os elementos da lei «para despistar» (ex.: 152.º al. d) com a dependência económica) antes de afastar um crime.
 - **v414:** a pedido do dono, a lista do que conferir em cada crime (alíneas, formas agravadas/qualificadas/privilegiadas, remissões, exceções da natureza) é tirada automaticamente da lei para todas as leis; «🔎 Confirme também» no ecrã; a conversa vai toda (até 30 mensagens) com os artigos já consultados.
 - **v415:** decisão do dono: no chat, por defeito o texto vai sem troca (é só para perceber o procedimento); o 🔒 fica como opção. Termos atualizados sem subir a versão. Ideias novas do dono: caminho dos artigos até à resposta; «Tornar formal» nas Notas com os dois textos (copiar/colar/cortar).
+- **v416:** feitos «🧭 Como chegou à resposta» e «✍️ Tornar formal» (decisões do dono: só contas com acesso ao chat; substitui só o texto e mantém as fotografias; deve estruturar melhor as frases e evitar repetições). Termos com a frase nova, sem subir a versão.
 - **Próximos passos:** ver o `PENDENTES.md` («📚 Legislação + chat de pesquisa»): Painel para atualizar as leis, fase 2 (chat) e fase 3 (texto formal).
 
 ## 4-D. Ficha RVD-2L (v388, 19-12-2026)
