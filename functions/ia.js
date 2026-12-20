@@ -7,7 +7,7 @@
  * os artigos encontrados nas leis da app e a lista das leis. As instruções ficam aqui, no servidor.
  */
 const MAX_MSG = 4000;            // caracteres por mensagem do utilizador
-const MAX_MSGS = 16;             // mensagens da conversa enviadas (as mais recentes)
+const MAX_MSGS = 8;             // mensagens da conversa enviadas (as mais recentes)
 const MAX_ARTIGOS = 40;
 const MAX_CONTEXTO = 90000;      // caracteres de texto das leis por pedido
 
@@ -65,7 +65,7 @@ function verificarPedido(b) {
 }
 
 // Corpo do pedido ao Gemini (generateContent)
-function montarPedido(p) {
+function montarPedido(p, op) {
   const docs = p.artigos.map((a) => `[${a.id}] ${a.ref}${a.tit ? ' — ' + a.tit : ''}\n${a.texto}`).join('\n\n');
   const extra = p.modo === 'carreira'
     ? '\nNesta conversa o utilizador pergunta sobre carreira, estatuto e disciplina (documentos da própria instituição). Não há crimes a enquadrar, salvo se a pergunta for sobre isso: "enquadramento" pode ficar vazio e "procedimento" deve indicar os passos e prazos do regime em causa.'
@@ -80,7 +80,8 @@ function montarPedido(p) {
   return {
     systemInstruction: { parts: [{ text: INSTRUCOES + extra }] },
     contents,
-    generationConfig: { temperature: 0.1, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: ESQUEMA }
+    generationConfig: Object.assign({ temperature: 0.1, maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: ESQUEMA },
+      op && op.pensarPouco ? { thinkingConfig: { thinkingBudget: 1024 } } : {})
   };
 }
 

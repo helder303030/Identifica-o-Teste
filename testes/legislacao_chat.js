@@ -28,6 +28,8 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(t2.startsWith('[NOME 3] bateu no [NOME 1].'), 'Marcas: o mesmo nome devia ter a mesma marca e o nome no início da frase devia ser trocado → ' + t2);
   ok(/chama-se \[NOME 4\]/.test(t2) && /\[MATRÍCULA 2\]/.test(t2), 'Marcas: nome a meio da frase / matrícula → ' + t2);
   const t3 = 'Furto de 200 euros numa loja em Setembro, segundo o Código Penal e o artigo 203.º. O Ministério Público e a Polícia Judiciária?';
+  const t4 = 'Um homem furtou no supermercado artigos no valor de 10 Euros e 3 Kg de carne.';
+  ok(C.anonimizar(t4, mapa) === t4, 'Marcas: «10 Euros» / «3 Kg» trocados por marcas → ' + C.anonimizar(t4, mapa));
   ok(C.anonimizar(t3, mapa) === t3, 'Marcas: trocou palavras que não são dados pessoais → ' + C.anonimizar(t3, mapa));
   ok(C.repor('O [NOME 1] e a [NOME 2] no [MATRÍCULA 1]; [NOME 99]', mapa) === 'O João Manuel Silva e a Maria Costa no AA-12-BB; [NOME 99]', 'Marcas: repor → ' + C.repor('O [NOME 1] e a [NOME 2] no [MATRÍCULA 1]; [NOME 99]', mapa));
 }
@@ -57,6 +59,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   const corpo = IA.montarPedido(p);
   ok(/natureza/i.test(corpo.systemInstruction.parts[0].text) && /APENAS/.test(corpo.systemInstruction.parts[0].text) && /português de Portugal/.test(corpo.systemInstruction.parts[0].text), 'Servidor: instruções sem as regras principais');
   ok(corpo.contents.length === 1 && /\[cp:203b\] CP art\.º 203\.º — Furto/.test(corpo.contents[0].parts[0].text) && /PERGUNTA DO UTILIZADOR:\nFurto\?/.test(corpo.contents[0].parts[0].text), 'Servidor: pedido mal montado');
+  ok(!corpo.generationConfig.thinkingConfig && IA.montarPedido(p, { pensarPouco: true }).generationConfig.thinkingConfig.thinkingBudget > 0, 'Servidor: opção de pouco «pensamento»');
   ok(corpo.generationConfig.responseMimeType === 'application/json' && corpo.generationConfig.responseSchema.required.includes('precisa'), 'Servidor: resposta não pedida em JSON');
   const r = IA.lerResposta({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'Furto simples.', enquadramento: [{ crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico' }], artigos: ['cp:203'] }) }] } }] });
   ok(r && r.tipo === 'resposta' && r.enquadramento[0].natureza === 'Semipúblico' && Array.isArray(r.precisa) && Array.isArray(r.perguntas), 'Servidor: leitura da resposta');

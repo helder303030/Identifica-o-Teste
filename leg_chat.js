@@ -29,7 +29,8 @@
     'Indivíduo Individuo Suspeito Suspeita Arguido Arguida Vítima Ofendido Ofendida Denunciante Testemunha Condutor Condutora Agente Agentes Senhor Senhora Sr Sra Dr Dra ' +
     'Rua Avenida Travessa Largo Praça Bairro Urbanização Lugar Concelho Distrito Lisboa Porto ' +
     'Polícia PSP GNR PJ SEF AIMA ASAE IMT ANSR ASF SCOR MP CP CPP CRP CE RGCO NUIPC TIR ' +
-    'Obrigado Obrigada Olá Bom Boa Dia Tarde Noite Pergunta Resposta Exemplo Nota Atenção').split(/\s+/));
+    'Obrigado Obrigada Olá Bom Boa Dia Tarde Noite Pergunta Resposta Exemplo Nota Atenção ' +
+    'Euro Euros Eur EUR Cêntimos Kg Km Cm Mm Gr Lda Unipessoal Multibanco MB WhatsApp Facebook Instagram TikTok Google Internet Supermercado Hipermercado Café Restaurante Loja Centro Comercial Shopping Natal Carnaval').split(/\s+/));
   // Nomes próprios frequentes: apanham-se também no início da frase («Pedro bateu…»)
   const NOMES = new Set(('Ana Maria Marta Joana Inês Beatriz Mariana Sofia Carolina Rita Catarina Leonor Matilde Francisca Margarida Laura Sara Patrícia Cláudia Sandra Susana Paula Teresa Isabel Helena Luísa Raquel Diana Andreia Vânia Filipa Daniela Mónica Sónia Fátima Rosa Lúcia Graça Conceição Fernanda Cristina Alice Clara Eva Lara Bruna Carla Vera Tânia ' +
     'João José António Manuel Francisco Pedro Luís Paulo Carlos Jorge Rui Miguel Tiago Nuno Ricardo Bruno Diogo Rodrigo Gonçalo Duarte Martim Tomás Afonso Henrique Santiago Gabriel Rafael Daniel André Hugo Fábio Sérgio Vítor Fernando Mário Joaquim Alberto Armando Artur Hélder Helder Filipe Marco Marcos Vasco Simão Lucas Leonardo Guilherme Dinis Samuel David Abel Adriano Álvaro Amadeu Américo Ivo Óscar Renato Rúben Sebastião Silva Santos Ferreira Pereira Oliveira Costa Rodrigues Martins Jesus Sousa Fernandes Gonçalves Gomes Lopes Marques Alves Almeida Ribeiro Pinto Carvalho Teixeira Moreira Correia Mendes Nunes Soares Vieira Monteiro Cardoso Rocha Raposo Neves Coelho Cruz Cunha Pires Ramos Reis Simões Antunes Matos Fonseca Machado Araújo Barbosa Tavares Lourenço Castro Figueiredo Azevedo Freitas Henriques').split(/\s+/));
@@ -75,6 +76,7 @@
       if (nome.length === 1) {
         const antes = todo.slice(0, pos + ws.slice(0, i).join(' ').length + (i ? 1 : 0)).replace(/\s+$/, '');
         const meio = antes && !/[.!?:;\n"«(]$/.test(antes);
+        if (/\d\s*$/.test(antes)) return seq;
         if (!NOMES.has(nome[0]) && !meio) return seq;
       }
       return [ws.slice(0, i).join(' '), marcaPara(mapa, 'NOME', nome.join(' ')), ws.slice(j).join(' ')].filter(Boolean).join(' ');
@@ -86,7 +88,7 @@
 
   // ---------- Artigos a enviar ----------
   const raizP = (p) => p.length <= 4 ? p : p.slice(0, Math.max(4, p.length - (p.length > 6 ? 2 : 1)));
-  const MAX_ART = 14, MAX_TXT = 5000, MAX_TOTAL = 80000;
+  const MAX_ART = 10, MAX_TXT = 4000, MAX_TOTAL = 45000;   // menos texto = resposta mais rápida
   function textoArt(a) { const t = a.txt.join('\n'); return t.length > MAX_TXT ? t.slice(0, MAX_TXT) + ' […]' : t; }
   // Palavras do dia a dia → termos da lei (só para procurar os artigos; não muda o texto enviado)
   const TERMOS = [
@@ -165,7 +167,7 @@
     chave: 'A chave do serviço não é válida (o administrador deve confirmar no Painel).',
     grande: 'A pergunta é demasiado longa. Escreva-a de forma mais curta.',
     vazia: 'O serviço não deu resposta. Tente de novo.',
-    tempo: 'O serviço demorou demasiado. Tente de novo.',
+    tempo: 'O serviço demorou demasiado. Tente de novo (se a conversa já for longa, toque em «Nova conversa»).',
     servico: 'Não foi possível obter resposta. Tente de novo daqui a pouco.'
   };
   C.ERROS = ERROS;
@@ -179,10 +181,15 @@
     const user = typeof fbAuth !== 'undefined' && fbAuth && fbAuth.currentUser;
     if (!user) throw new Error('sessao');
     const token = await user.getIdToken();
-    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 85000);
+    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 140000);
     try {
       const op = { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(corpo), signal: ctrl.signal };
-      const r = typeof pedirFuncao === 'function' ? await pedirFuncao('perguntar', URL_DIRETO, op) : await fetch(URL_DIRETO, op);
+      // Primeiro o endereço direto da função: o endereço da app (/api/…) corta os pedidos ao fim de 60 segundos,
+      // e uma resposta pode demorar mais. Só se o direto não der (bloqueio de rede) se usa o da app.
+      let r;
+      try { r = await fetch(URL_DIRETO, op); }
+      catch (e) { if (e && e.name === 'AbortError') throw e; if (!/^https:$/.test(location.protocol)) throw e; r = await fetch('/api/perguntar', op); }
+      if (r.status === 504 || r.status === 502) throw new Error('tempo');
       const j = await r.json().catch(() => ({}));
       if (r.status === 401) throw new Error('sessao');
       if (r.status === 403) throw new Error('conta');
@@ -209,10 +216,13 @@
     desenhar();
     try {
       // Os artigos procuram-se com o texto real (não sai do telemóvel) de toda a conversa do utilizador
-      const conversa = S.msgs.filter((m) => m.papel === 'u').map((m) => m.texto).join('\n');
+      // Os artigos procuram-se pela última pergunta; se for curta («e se fosse de noite?»), junta as anteriores
+      const us = S.msgs.filter((m) => m.papel === 'u').map((m) => m.texto);
+      const ultima = us[us.length - 1];
+      const conversa = ultima.split(/\s+/).length < 8 ? us.slice(-3).join('\n') : ultima;
       let arts = C.recolher(B, M, conversa, filtro, []);
       const leis = B.ordem.filter(filtro).map((id) => { const i = B.leis[id].info; return i.curto && i.curto !== i.nome ? `${i.curto} = ${i.nome}` : i.nome; });
-      const msgs = S.msgs.map((m) => ({ papel: m.papel, texto: m.papel === 'u' ? m.env : m.env }));
+      const msgs = S.msgs.slice(-7).map((m) => ({ papel: m.papel, texto: m.env }));
       const corpo = () => ({ modo: S.modo, mensagens: msgs, artigos: C.paraEnvio(B, M, arts), leis });
       let r = await C.pedir(corpo());
       // A resposta pediu artigos que não foram enviados: junta-os e pergunta outra vez (uma vez)
@@ -223,7 +233,9 @@
         const novos = pedidos.concat(mais.filter((a) => !pedidos.includes(a))).slice(0, 10);
         if (novos.length) { arts = novos.concat(arts).slice(0, 40); r = await C.pedir(corpo()); }
       }
-      S.msgs.push({ papel: 'ia', resp: r, env: JSON.stringify({ tipo: r.tipo, texto: r.texto, perguntas: r.perguntas, enquadramento: r.enquadramento, procedimento: r.procedimento }), lidos: arts.map((a) => a.lei + ':' + a.k) });
+      // Na conversa que volta ao servidor, a resposta vai resumida (menos texto = mais rápido)
+      const resumo = [r.texto, ...(r.perguntas || []).map((q) => 'Pergunta: ' + q), ...(r.enquadramento || []).map((e) => `${e.crime} (${e.artigo}) — natureza: ${e.natureza}`)].filter(Boolean).join('\n');
+      S.msgs.push({ papel: 'ia', resp: r, env: resumo.slice(0, 2500) || '(sem texto)', lidos: arts.map((a) => a.lei + ':' + a.k) });
     } catch (e) {
       S.erro = ERROS[e && e.message] || ERROS.servico;
       S.msgs.pop(); S.rascunho = texto;   // a pergunta volta para a caixa, para tentar de novo

@@ -255,7 +255,7 @@ function diaLisboa() {
   return `${v('year')}-${v('month')}-${v('day')}`;
 }
 
-exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeoutSeconds: 90, memory: '256MiB' }, async (req, res) => {
+exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeoutSeconds: 150, memory: '256MiB' }, async (req, res) => {
   const perfil = await prepararPedido(req, res);
   if (!perfil) return;
 
@@ -279,22 +279,24 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
     : (typeof geral.iaLimitePadrao === 'number' ? geral.iaLimitePadrao : IA_LIMITE_PESSOA_PADRAO);
   if (lim > 0 && (Number(pes.exists && pes.data().perguntas) || 0) >= lim) { responder(res, 200, { ok: false, erro: 'limitepessoal' }); return; }
 
-  // Pedido ao Gemini (se o modelo escolhido não existir, tenta o padrão)
-  const corpo = JSON.stringify(IA.montarPedido(p));
+  // Pedido ao Gemini (se o modelo escolhido não existir, tenta o padrão). Pede pouco «pensamento» ao modelo,
+  // para a resposta não demorar; se o modelo não aceitar essa opção, repete sem ela.
   const modelos = [String(geral.iaModelo || IA_MODELO_PADRAO).replace(/[^\w.-]/g, '')];
   if (modelos[0] !== IA_MODELO_PADRAO) modelos.push(IA_MODELO_PADRAO);
-  let r, j, usado = '';
-  for (const m of modelos) {
+  let r, j, usado = '', pensar = true;
+  for (let i = 0; i < modelos.length; i++) {
+    const m = modelos[i];
     try {
       const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 75000);
+      const tm = setTimeout(() => ctrl.abort(), 120000);
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: corpo, signal: ctrl.signal
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(IA.montarPedido(p, { pensarPouco: pensar })), signal: ctrl.signal
       });
       clearTimeout(tm);
       j = await r.json().catch(() => ({}));
       usado = m;
-    } catch (_) { responder(res, 200, { ok: false, erro: 'servico' }); return; }
+    } catch (e) { responder(res, 200, { ok: false, erro: e && e.name === 'AbortError' ? 'tempo' : 'servico' }); return; }
+    if (r.status === 400 && pensar && /think/i.test(String((j && j.error && j.error.message) || ''))) { pensar = false; i--; continue; }
     if (r.status !== 404) break;
   }
   if (!r.ok) {
