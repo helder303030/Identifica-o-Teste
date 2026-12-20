@@ -9655,6 +9655,7 @@
         { p: 'Pesquisar', r: 'A caixa do topo pesquisa <b>em todas as leis</b> de uma vez, sem se preocupar com acentos (ex.: «furto», «detenção em flagrante», «arma branca»). Para ir a um artigo escreva o número e a lei (ex.: «203 CP», «CPP 250»). Dentro de uma lei, a barra de baixo pesquisa só nessa lei: as palavras ficam sombreadas e passa de uma para outra com <b>▲</b> e <b>▼</b>. Use o <b>📑 Índice</b> para ir a um livro, título ou capítulo.' },
         { p: 'Remissões', r: 'Por baixo de cada artigo aparece <b>🔗 Remete para</b> (os artigos que ele refere, mesmo noutras leis) e <b>↩️ Referido em</b> (os artigos que o referem). Toque num para lá ir; o <b>↩️ Voltar</b> (ou o voltar do telemóvel) regressa onde estava. <b>🧭 Seguir as remissões</b> junta numa página o artigo, os artigos para onde remete (até 3 passos) e os que o referem, com o texto completo.' },
         { p: 'Natureza do crime', r: 'Nos artigos que preveem crimes aparece <b>⚖️ Natureza do procedimento</b>: as normas que pedem <b>queixa</b> ou <b>acusação particular</b>, no próprio artigo, nos artigos que o referem (ex.: furto, art.º 203.º, e o art.º 207.º) ou numa norma para todo o capítulo (ex.: crimes contra a honra, art.º 188.º). Se não houver nenhuma, o crime é público. É uma <b>indicação automática</b>: leia sempre as normas e as exceções («salvo…»).' },
+        { p: '💬 Perguntar à Legislação', r: 'Botão no topo da 📚 Legislação (e na «👮 Carreira e disciplina», só com esses documentos). Descreva o caso por palavras suas: a app procura nas leis do telemóvel os artigos ligados (com as remissões e as normas da natureza) e a resposta junta o crime ou a infração, o artigo, a <b>natureza</b> (público, semipúblico, particular), a pena e o procedimento, só com base nesses artigos. Se faltar um facto, pergunta primeiro; se não encontrar, diz que não encontrou. Toque nos artigos para ler o texto da lei e confirmar. <b>Dados pessoais:</b> antes de enviar, a app troca nomes, NIF, documentos, matrículas, moradas, códigos postais, telefones e emails por marcas ([NOME 1], [NIF 1]…) e mostra, enquanto escreve, o que vai ser enviado; na resposta volta a pôr os dados reais. Mesmo assim, evite escrever dados pessoais. Precisa de Internet, tem um limite de perguntas por dia e a conversa não fica guardada. É uma resposta de apoio, gerada automaticamente: a decisão é sempre da responsabilidade do utilizador.' },
         { p: '👮 Carreira e disciplina', r: 'No topo da lista da Legislação. Mostra só os documentos que correspondem ao campo «Instituição» de <b>Definições → Dados profissionais</b> (lei orgânica, estatuto, regime disciplinar e a Lei Geral do Trabalho em Funções Públicas, quando se aplica), com pesquisa própria, remissões e o mesmo leitor das leis. O telemóvel só descarrega esses documentos; se mudar esse campo, a lista muda. Os documentos ainda sem texto aparecem como <b>⏳ em preparação</b>. Os regulamentos publicados só no Diário da República (ex.: os regulamentos de férias e dos prémios de desempenho da PSP, Despachos n.º 6231/2025 e 769/2026) têm o texto do PDF oficial e o aviso para confirmar se tiveram alterações. Os que não estão na versão consolidada da PGD Lisboa vêm da página oficial do Diário da República: a versão consolidada, quando existe (com as notas «Alterado pelo…» em cada artigo), ou o texto original, quando o diploma nunca foi alterado. Inclui o Código Deontológico do Serviço Policial.' },
         { p: 'Leis que faltam', r: 'Cada lei está num ficheiro próprio: juntar ou atualizar uma lei não mexe nas outras. Fale com o administrador se precisar de outra lei.' }
       ] },
@@ -32209,7 +32210,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 405;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 406;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -32888,6 +32889,8 @@
         if (cfgRemota.tradLigada || cfgRemota.tradChave) localStorage.setItem('sip_trad_chave', '1');
         else localStorage.removeItem('sip_trad_chave');
         localStorage.setItem('sip_trad_limite', String(limiteTradDe(p, cfgRemota)));
+        if (cfgRemota.iaLigada) localStorage.setItem('sip_ia_chave', '1');
+        else localStorage.removeItem('sip_ia_chave');
         localStorage.setItem(CH_APAGAR_DIAS, String(diasApagarDe(p, cfgRemota)));
         localStorage.setItem(CH_BLOQUEIO_MIN, String(minBloqueioDe(p, cfgRemota)));
         localStorage.setItem(CH_OBRIG, JSON.stringify({ titulo: cfgRemota.obrigTitulo !== false, qualidade: cfgRemota.obrigQualidade !== false }));
@@ -35507,6 +35510,7 @@
       { k: 'nifpt', campo: 'extNifpt', ic: '🏢', nome: 'Dados de empresas', admin: 'NIF.pt', desc: 'Preencher os dados da empresa pelo NIPC.' },
       { k: 'trad', campo: 'extTrad', ic: '🌐', nome: 'Tradução automática', admin: 'Google Tradutor', desc: 'Tradução na conversa traduzida.' },
       { k: 'morada', campo: 'extMorada', ic: '📍', nome: 'Pesquisa de moradas', admin: 'Pesquisa de moradas (OpenStreetMap)', desc: 'Morada pelo GPS e código postal automático.' },
+      { k: 'ia', campo: 'extIa', ic: '💬', nome: 'Perguntar à Legislação', admin: 'Inteligência artificial (Google Gemini)', desc: 'Chat da 📚 Legislação (os dados pessoais são trocados por marcas antes de enviar).' },
       { k: 'ditar', campo: 'extDitar', ic: '🎙️', nome: 'Reconhecimento de voz', admin: 'Reconhecimento de voz (Google / Apple)', desc: 'Ditar ao vivo, ditado nas notas e nos campos, voz na conversa traduzida.' }
     ];
     function extCfgDe(cfg) { const o = { mostrar: !(cfg && cfg.extMostrar === false) }; SERVICOS_EXT.forEach(s => { o[s.k] = !(cfg && cfg[s.campo] === false); }); return o; }
@@ -35530,7 +35534,8 @@
       const lista = SERVICOS_EXT.filter(s => extAdminLigado(s.k)), meu = extMeu();
       box.style.display = lista.length && extMostrar() ? '' : 'none';
       box.innerHTML = `<div style="font-weight:800;">🔌 Serviços externos</div><small style="color:#475569;">Só são usados quando toca no botão respetivo. Desligado: nada é enviado para esse serviço e os campos preenchem-se à mão.</small>`
-        + lista.map(s => `<label class="interruptor" style="margin:8px 0 0;"><span><strong>${s.ic} ${escaparHtml(s.nome)}</strong><br><small style="color:#475569;">${escaparHtml(s.desc)}</small></span><input type="checkbox" ${meu[s.k] !== false ? 'checked' : ''} onchange="alternarExtMeu('${s.k}', this.checked)" /></label>`).join('');
+        // A linha do chat da Legislação (v406) só aparece no aspeto Novo: o Clássico fica igual à v215 (a pedir ao dono)
+        + lista.map(s => `<label class="interruptor${s.k === 'ia' ? ' so-novo' : ''}" style="margin:8px 0 0;"><span><strong>${s.ic} ${escaparHtml(s.nome)}</strong><br><small style="color:#475569;">${escaparHtml(s.desc)}</small></span><input type="checkbox" ${meu[s.k] !== false ? 'checked' : ''} onchange="alternarExtMeu('${s.k}', this.checked)" /></label>`).join('');
     }
     function alternarExtMeu(k, ligar) {
       const m = extMeu();
@@ -36841,7 +36846,7 @@
         let seg = {};
         try { const g = await comLimite(fbDb.doc('config/segredos').get({ source: 'server' }), 15000); seg = g.exists ? g.data() : {}; } catch (_) {}
         try { const pb = await comLimite(fbDb.doc('config/publica').get({ source: 'server' }), 15000); emailApoioAdmin = (pb.exists && pb.data().emailApoio) || ''; } catch (_) {}
-        c = { ...c, tradChave: seg.tradChave || c.tradChave, nifptChave: seg.nifptChave || c.nifptChave };
+        c = { ...c, tradChave: seg.tradChave || c.tradChave, nifptChave: seg.nifptChave || c.nifptChave, iaChave: seg.iaChave };
         el('adminCorpo').innerHTML = `
           <div class="interruptor">
             <div><div class="admin-nome">Aplicação ligada</div>
@@ -37005,8 +37010,31 @@
             </div>
             <div id="usoTradBox" class="admin-sub" style="margin-top:10px;">A carregar o uso deste mês…</div>
           </div>
+          <div class="admin-item">
+            <div class="admin-nome">Chave do Google Gemini (💬 Perguntar à Legislação)</div>
+            <div class="admin-sub" style="margin-bottom:8px;">Liga o chat da 📚 Legislação. Chave da API do Gemini, criada no Google AI Studio (aistudio.google.com → «Get API key»; gratuita). Fica guardada no servidor e nunca vai para os telemóveis. Os dados pessoais são trocados por marcas no telemóvel antes de enviar. A assinatura da aplicação Gemini não conta aqui: a API tem os seus próprios limites, que se veem no AI Studio.
+              ${c.iaChave ? `<br><strong style="color:#15803d;">✓ Configurada (termina em …${escaparHtml(String(c.iaChave).slice(-4))})</strong>` : '<br><strong>Não configurada.</strong>'}</div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="cfgIaChave" placeholder="Colar a chave aqui" autocomplete="off" spellcheck="false" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarChaveIa()">Guardar</button>
+            </div>
+            ${c.iaChave ? '<button type="button" class="btn btn-neutral btn-sm" style="margin-top:6px; width:auto;" onclick="removerChaveIa()">Remover chave</button>' : ''}
+            <div class="admin-sub" style="margin:10px 0 6px;"><strong>Perguntas por dia:</strong> cada pessoa ${typeof c.iaLimitePadrao === 'number' ? (c.iaLimitePadrao ? c.iaLimitePadrao : 'sem limite pessoal') : LIMITE_IA_PESSOA + ' (padrão)'} · toda a app ${typeof c.iaLimiteTotal === 'number' && c.iaLimiteTotal > 0 ? c.iaLimiteTotal : LIMITE_IA_TOTAL + ' (padrão)'}. Uma pergunta pode gastar 2 pedidos, quando a resposta precisa de mais artigos.</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="number" id="cfgIaLimPessoa" min="0" step="1" inputmode="numeric" placeholder="Por pessoa (0 = sem limite)" style="flex:1; min-width:140px;" />
+              <input type="number" id="cfgIaLimTotal" min="1" step="1" inputmode="numeric" placeholder="Toda a app" style="flex:1; min-width:110px;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarLimitesIa()">Guardar</button>
+            </div>
+            <div class="admin-sub" style="margin:10px 0 6px;"><strong>Modelo:</strong> ${escaparHtml(c.iaModelo || MODELO_IA_PADRAO + ' (padrão: o modelo Flash mais recente)')}. Só mude se a Google descontinuar o modelo (o servidor volta ao padrão se o nome não existir).</div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="cfgIaModelo" placeholder="ex.: gemini-flash-latest" autocomplete="off" spellcheck="false" style="flex:1;" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="guardarModeloIa()">Guardar</button>
+            </div>
+            <div id="usoIaBox" class="admin-sub" style="margin-top:10px;">A carregar o uso de hoje…</div>
+          </div>
           <div class="admin-sub" style="margin-top:10px;">Versão desta aplicação: ${VERSAO_APP} (${DATA_VERSAO}) · atualização ${ATUALIZACAO_APP}</div>`;
         carregarUsoTraducao();
+        carregarUsoIa();
       } catch (e) { adminErro(e); }
     }
     function alterarAppLigada(chk) {
@@ -37200,6 +37228,50 @@
         try { localStorage.removeItem('sip_trad_chave'); } catch (_) {}
         guardarSegredo('tradChave', null, 'tradLigada', 'Chave removida.');
       });
+    }
+    // 💬 Perguntar à Legislação (Gemini): chave, limites por dia e uso de hoje (quem conta é o servidor, função "perguntar")
+    const LIMITE_IA_PESSOA = 30, LIMITE_IA_TOTAL = 400, MODELO_IA_PADRAO = 'gemini-flash-latest';
+    function diaAtualIa() {
+      const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const v = t => p.find(x => x.type === t).value;
+      return `${v('year')}-${v('month')}-${v('day')}`;
+    }
+    async function carregarUsoIa() {
+      const box = el('usoIaBox');
+      if (!box) return;
+      try {
+        const dia = diaAtualIa();
+        const snap = await comLimite(fbDb.collection('usoIA').where('dia', '==', dia).get(), 15000);
+        const linhas = snap.docs.map(d => d.data()).sort((a, b) => (b.perguntas || 0) - (a.perguntas || 0));
+        const total = linhas.reduce((t, r) => t + (Number(r.perguntas) || 0), 0);
+        box.innerHTML = `<strong>Uso hoje:</strong> ${total} pedido${total === 1 ? '' : 's'}
+          ${linhas.length ? linhas.map(r => `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${escaparHtml(r.utilizador || 'Conta sem nome')}</span><span>${Number(r.perguntas) || 0}</span></div>`).join('') : '<div>Ainda ninguém usou o chat hoje.</div>'}
+          <div style="margin-top:4px;">Os contadores voltam a zero todos os dias. Só se contam os pedidos; o texto das perguntas não é guardado.</div>`;
+      } catch (_) { box.textContent = 'Não foi possível carregar o uso de hoje.'; }
+    }
+    function guardarChaveIa() {
+      const k = el('cfgIaChave').value.trim();
+      if (!/^[0-9A-Za-z_.-]{30,100}$/.test(k)) { mostrarToast('A chave não parece correta (copie-a do Google AI Studio, sem espaços).'); return; }
+      try { localStorage.setItem('sip_ia_chave', '1'); } catch (_) {}
+      guardarSegredo('iaChave', k, 'iaLigada', 'Chave do Gemini guardada.');
+    }
+    function removerChaveIa() {
+      abrirModalConfirmar('Remover chave', 'O chat da 📚 Legislação deixa de responder (as leis e a pesquisa continuam).', 'Remover', () => {
+        try { localStorage.removeItem('sip_ia_chave'); } catch (_) {}
+        guardarSegredo('iaChave', null, 'iaLigada', 'Chave removida.');
+      });
+    }
+    function guardarLimitesIa() {
+      const a = el('cfgIaLimPessoa').value.trim(), b = el('cfgIaLimTotal').value.trim(), d = {};
+      if (a !== '') { const n = Math.round(Number(a)); if (!(n >= 0 && n <= 1000)) { mostrarToast('Por pessoa: escreva 0 (sem limite) ou um número até 1000.'); return; } d.iaLimitePadrao = n; }
+      if (b !== '') { const n = Math.round(Number(b)); if (!(n >= 1 && n <= 100000)) { mostrarToast('Toda a app: escreva um número a partir de 1.'); return; } d.iaLimiteTotal = n; }
+      if (!Object.keys(d).length) { mostrarToast('Escreva pelo menos um dos limites.'); return; }
+      guardarConfigGeral(d, 'Limites guardados (valem logo, o servidor confere-os em cada pergunta).');
+    }
+    function guardarModeloIa() {
+      const m = el('cfgIaModelo').value.trim();
+      if (m && !/^[a-z0-9][a-z0-9.-]{3,60}$/.test(m)) { mostrarToast('O nome do modelo não parece correto (ex.: gemini-flash-latest).'); return; }
+      guardarConfigGeral({ iaModelo: m ? m : firebase.firestore.FieldValue.delete() }, m ? 'Modelo guardado.' : 'Volta ao modelo padrão.');
     }
     // Chaves: ficam em config/segredos; em config/geral fica só o sinal "ligada" (para os telemóveis)
     async function guardarSegredo(campo, valor, sinal, msg) {

@@ -255,6 +255,7 @@
     return (ini > 0 ? '…' : '') + t.slice(ini, ini + tam) + (ini + tam < t.length ? '…' : '');
   };
 
+  M.dobrar = dobrar;
   raiz.LEG = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   if (typeof document === 'undefined') return;
@@ -311,7 +312,24 @@
   #panelLegislacao .lg-ind button { display: block; width: 100%; text-align: left; font: inherit; font-size: .8rem; padding: 4px 6px; border: 0; background: none; color: #1e3a8a; cursor: pointer; }
   #panelLegislacao .lg-cad { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #fff; }
   #panelLegislacao .lg-cad .lg-via { font-size: .76rem; color: #64748b; }
-  #panelLegislacao .lg-topo { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }`;
+  #panelLegislacao .lg-topo { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  #panelLegislacao .lg-chat { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; padding: 10px 12px; margin: 0 0 8px; border-radius: 12px; border: 1px solid #a5b4fc; background: #eef2ff; color: #1e1b4b; cursor: pointer; }
+  #panelLegislacao .lg-chat small { display: block; font-size: .78rem; color: #475569; }
+  #panelLegislacao .lgc-conv { margin: 8px 0; }
+  #panelLegislacao .lgc-u { margin: 8px 0 8px 18%; padding: 8px 10px; border-radius: 12px 12px 2px 12px; background: #e0e7ff; color: #1e1b4b; font-size: .9rem; white-space: pre-wrap; }
+  #panelLegislacao .lgc-u small { display: block; margin-top: 4px; font-size: .74rem; color: #475569; white-space: normal; }
+  #panelLegislacao .lgc-ia { margin: 8px 12% 8px 0; padding: 8px 10px; border-radius: 12px 12px 12px 2px; background: #fff; border: 1px solid #e2e8f0; font-size: .9rem; }
+  #panelLegislacao .lgc-t { white-space: pre-wrap; margin-bottom: 6px; }
+  #panelLegislacao .lgc-h { font-weight: 700; font-size: .84rem; margin: 8px 0 2px; color: #334155; }
+  #panelLegislacao .lgc-l { margin: 2px 0 6px; padding-left: 20px; }
+  #panelLegislacao .lgc-e { border-left: 3px solid #6366f1; padding: 4px 0 4px 8px; margin: 6px 0; }
+  #panelLegislacao .lgc-nat { background: #fefce8; border: 1px solid #fde68a; border-radius: 8px; padding: 3px 7px; margin: 4px 0; color: #422006; }
+  #panelLegislacao .lgc-n { font-size: .82rem; color: #475569; }
+  #panelLegislacao .lgc-nf { font-weight: 700; color: #7c2d12; margin-bottom: 4px; }
+  #panelLegislacao .lgc-m { background: #fde68a; border-radius: 4px; padding: 0 3px; font-weight: 700; color: #422006; }
+  #panelLegislacao .lgc-esp { font-size: .86rem; color: #3730a3; margin: 8px 0; }
+  #panelLegislacao .lgc-q { min-height: 72px; resize: vertical; }
+  #panelLegislacao .lgc-prev { font-size: .76rem; color: #475569; margin: 2px 0 4px; }`;
   document.head.appendChild(css);
 
   // 👮 Carreira e disciplina: só os documentos da instituição escolhida nos Dados profissionais
@@ -322,7 +340,7 @@
   const naoCarr = (id) => !eCarr(id);
   let LISTA = null, B = null, estado = 'parado';     // estado: parado | a carregar | ok | erro
   let erroTxt = '';
-  const ecra = { tipo: 'inicio', lei: null, alvo: null, q: '', qc: '', pilha: [] };   // tipo: inicio | lei | cadeia | carreira
+  const ecra = { tipo: 'inicio', lei: null, alvo: null, q: '', qc: '', pilha: [], chatModo: 'geral' };   // tipo: inicio | lei | cadeia | carreira | chat
   const pesq = { q: '', i: 0, todas: [], el: null, txt: null, dobra: null, marcas: [] };
   const raizEl = () => document.getElementById('lgRaiz');
 
@@ -400,6 +418,7 @@
       <div class="lg-sub">Texto das leis em vigor (versão consolidada), com pesquisa e remissões entre artigos. Funciona sem Internet.</div>
       <input id="lgQ" class="lg-q" type="search" placeholder="🔎 Pesquisar em todas as leis (ex.: furto, flagrante delito, 203 CP)" value="${esc(ecra.q)}" oninput="lgPesquisarTudo(this.value)" autocomplete="off" enterkeyhint="search">
       <div id="lgRes" class="lg-res">${htmlResultados()}</div>
+      <button type="button" class="lg-chat" onclick="lgChat('geral')"><span class="lg-ic">💬</span><span><b>Perguntar à Legislação</b><small>Descreva o caso: a resposta junta o crime, o artigo, a natureza e o procedimento, só com base nas leis da app (precisa de Internet).</small></span></button>
       ${erroTxt ? `<div class="lg-aviso">${esc(erroTxt)}</div>` : ''}
       <div class="lg-leis"><button type="button" class="lg-lei lg-carr" onclick="lgCarreira()"><span class="lg-ic">👮</span><span><b>Carreira e disciplina</b><small>${esc(INST ? NOME_INST[INST] + ' · ' : '')}lei orgânica, estatuto e disciplina (conforme os Dados profissionais)</small></span></button>${leis}</div>
       <div class="lg-aviso">⚖️ Textos da versão consolidada, conferidos com o Diário da República. Quadros e imagens podem não aparecer. As remissões e as normas sobre a natureza são encontradas automaticamente: confirme sempre no texto da lei.</div>`;
@@ -429,7 +448,8 @@
     }).join('');
     const falta = CFALTA.length ? `<div class="lg-grupo">Em preparação</div>` + CFALTA.map((f) => `<div class="lg-falta">⏳ <b>${esc(f.nome)}</b>${f.curto ? ' (' + esc(f.curto) + ')' : ''}<small>Ainda sem texto na app: consulte o Diário da República.</small></div>`).join('') : '';
     return cab + `<div class="lg-sub">Documentos de: <b>${esc(NOME_INST[INST] || INST)}</b> (escolhida em Definições → Dados profissionais). Texto da versão consolidada, com pesquisa e remissões.</div>
-      ${ids.length ? `<input id="lgQc" class="lg-q" type="search" placeholder="🔎 Pesquisar nestes documentos (ex.: férias, pena de suspensão)" value="${esc(ecra.qc)}" oninput="lgPesquisarCarreira(this.value)" autocomplete="off" enterkeyhint="search"><div id="lgResC" class="lg-res">${htmlResultados(true)}</div>` : ''}
+      ${ids.length ? `<input id="lgQc" class="lg-q" type="search" placeholder="🔎 Pesquisar nestes documentos (ex.: férias, pena de suspensão)" value="${esc(ecra.qc)}" oninput="lgPesquisarCarreira(this.value)" autocomplete="off" enterkeyhint="search"><div id="lgResC" class="lg-res">${htmlResultados(true)}</div>
+      <button type="button" class="lg-chat" onclick="lgChat('carreira')"><span class="lg-ic">💬</span><span><b>Perguntar sobre estes documentos</b><small>Resposta só com base nos documentos desta lista (precisa de Internet).</small></span></button>` : ''}
       ${erroTxt ? `<div class="lg-aviso">${esc(erroTxt)}</div>` : ''}
       <div class="lg-leis">${lista}${falta}</div>
       <div class="lg-aviso">⚖️ Textos da versão consolidada, conferidos com o Diário da República. Quadros e imagens podem não aparecer: confirme sempre no texto oficial.</div>${voltar}`;
@@ -608,9 +628,19 @@
       if (estado === 'parado') carregar();
       return;
     }
-    r.innerHTML = ecra.tipo === 'lei' ? htmlLeitor() : ecra.tipo === 'cadeia' ? htmlCadeia() : ecra.tipo === 'carreira' ? htmlCarreira() : htmlInicio();
+    r.innerHTML = ecra.tipo === 'lei' ? htmlLeitor() : ecra.tipo === 'cadeia' ? htmlCadeia() : ecra.tipo === 'carreira' ? htmlCarreira() : ecra.tipo === 'chat' ? htmlChat() : htmlInicio();
     if (ecra.tipo === 'lei') depoisLeitor();
   }
+  // ---------- 💬 Perguntar à Legislação (ficheiro à parte: leg_chat.js, carregado só quando se abre) ----------
+  let chatErro = '';
+  function htmlChat() {
+    if (window.LegChat) { if (window.LegChat.estado().modo !== ecra.chatModo) window.LegChat.limpar(ecra.chatModo); return window.LegChat.html(); }
+    script('leg_chat.js', () => !!window.LegChat).then(() => desenhar()).catch(() => { chatErro = 'Não foi possível abrir o chat. Abra a app com Internet e tente de novo.'; desenhar(); });
+    return `<div class="card-title" style="margin:0 0 4px 0;">💬 Perguntar à Legislação</div><div class="lg-sub">${esc(chatErro || 'A abrir…')}</div><div class="lg-topo"><button type="button" class="btn btn-neutral" onclick="lgVoltar()">↩️ Voltar</button></div>`;
+  }
+  window.lgChat = function (modo) { guardar(); ecra.tipo = 'chat'; ecra.chatModo = modo === 'carreira' ? 'carreira' : 'geral'; chatErro = ''; desenhar(); window.scrollTo(0, 0); };
+  // O que o chat precisa do motor das leis
+  window.lgChatCtx = () => ({ B, M, eCarr, naoCarr, inst: INST, nomeInst: INST ? NOME_INST[INST] || INST : '' });
   const guardar = () => ecra.pilha.push({ tipo: ecra.tipo, lei: ecra.lei, alvo: ecra.alvo, y: window.scrollY });
   window.lgRenderizar = function () { desenhar(); };
   window.lgAbrirLei = function (id) { guardar(); ecra.tipo = 'lei'; ecra.lei = id; ecra.alvo = null; pesq.q = ''; pesq.i = 0; desenhar(); window.scrollTo(0, 0); };

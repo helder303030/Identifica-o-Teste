@@ -236,3 +236,86 @@ exports.cofre = onRequest({ region: 'europe-west1', maxInstances: 3, timeoutSeco
   }
   responder(res, 400, { ok: false, erro: 'acao' });
 });
+
+/**
+ * 💬 Perguntar à Legislação (chat da 📚 Legislação) pelo Gemini da Google.
+ * - Só contas ativas; a chave fica no servidor (config/segredos.iaChave).
+ * - A app já envia os dados pessoais trocados por marcas ([NOME 1]…) e só os artigos das leis da app;
+ *   as instruções (responder só com esses artigos, juntar sempre a natureza…) estão em ia.js.
+ * - Limites por dia (total e de cada pessoa), verificados aqui. Só se contam perguntas; o texto não é guardado.
+ */
+const IA = require('./ia.js');
+const IA_LIMITE_TOTAL_PADRAO = 400;    // perguntas por dia, todas as contas juntas
+const IA_LIMITE_PESSOA_PADRAO = 30;    // perguntas por dia, cada pessoa
+const IA_MODELO_PADRAO = 'gemini-flash-latest';
+
+function diaLisboa() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const v = (t) => p.find(x => x.type === t).value;
+  return `${v('year')}-${v('month')}-${v('day')}`;
+}
+
+exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeoutSeconds: 90, memory: '256MiB' }, async (req, res) => {
+  const perfil = await prepararPedido(req, res);
+  if (!perfil) return;
+
+  const p = IA.verificarPedido(req.body);
+  if (p.erro) { responder(res, 400, { ok: false, erro: p.erro }); return; }
+
+  const { chave, geral } = await lerChave('iaChave');
+  if (!chave) { responder(res, 200, { ok: false, erro: 'semchave' }); return; }
+  if (geral.extIa === false) { responder(res, 200, { ok: false, erro: 'desligado' }); return; }
+
+  // Limites do dia
+  const dia = diaLisboa();
+  const refTotal = db.doc(`usoIATotal/${dia}`);
+  const refPessoa = db.doc(`usoIA/${dia}_${perfil.uid}`);
+  const [tot, pes] = await Promise.all([refTotal.get(), refPessoa.get()]);
+  const limTotal = typeof geral.iaLimiteTotal === 'number' && geral.iaLimiteTotal > 0 ? geral.iaLimiteTotal : IA_LIMITE_TOTAL_PADRAO;
+  if ((Number(tot.exists && tot.data().perguntas) || 0) >= limTotal) { responder(res, 200, { ok: false, erro: 'limite' }); return; }
+  const lim = typeof perfil.limiteIa === 'number' ? perfil.limiteIa
+    : (typeof geral.iaLimitePadrao === 'number' ? geral.iaLimitePadrao : IA_LIMITE_PESSOA_PADRAO);
+  if (lim > 0 && (Number(pes.exists && pes.data().perguntas) || 0) >= lim) { responder(res, 200, { ok: false, erro: 'limitepessoal' }); return; }
+
+  // Pedido ao Gemini (se o modelo escolhido não existir, tenta o padrão)
+  const corpo = JSON.stringify(IA.montarPedido(p));
+  const modelos = [String(geral.iaModelo || IA_MODELO_PADRAO).replace(/[^\w.-]/g, '')];
+  if (modelos[0] !== IA_MODELO_PADRAO) modelos.push(IA_MODELO_PADRAO);
+  let r, j, usado = '';
+  for (const m of modelos) {
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 75000);
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: corpo, signal: ctrl.signal
+      });
+      clearTimeout(tm);
+      j = await r.json().catch(() => ({}));
+      usado = m;
+    } catch (_) { responder(res, 200, { ok: false, erro: 'servico' }); return; }
+    if (r.status !== 404) break;
+  }
+  if (!r.ok) {
+    const ge = (j && j.error) || {};
+    responder(res, 200, {
+      ok: false,
+      erro: r.status === 429 ? 'ocupado' : (r.status === 400 && /API key|API_KEY/i.test(ge.message || '')) || r.status === 403 ? 'chave' : 'servico',
+      detalhe: `${r.status} ${ge.status || ''} ${ge.message || ''}`.replace(/\s+/g, ' ').trim().slice(0, 300)
+    });
+    return;
+  }
+  const resposta = IA.lerResposta(j);
+  if (!resposta) { responder(res, 200, { ok: false, erro: 'vazia' }); return; }
+
+  // Contar a pergunta (só números)
+  const agora = admin.firestore.FieldValue.serverTimestamp();
+  const inc = admin.firestore.FieldValue.increment(1);
+  try {
+    await Promise.all([
+      refTotal.set({ perguntas: inc, atualizado: agora }, { merge: true }),
+      refPessoa.set({ uid: perfil.uid, utilizador: String(perfil.nome || perfil.utilizador || '').slice(0, 100), dia, perguntas: inc, atualizado: agora }, { merge: true })
+    ]);
+  } catch (e) { console.error('Contador do chat', e); }
+
+  responder(res, 200, { ok: true, resposta, modelo: usado });
+});
