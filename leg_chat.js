@@ -152,7 +152,98 @@
     return lista.filter(Boolean).filter((a) => (total += textoArt(a).length) <= MAX_TOTAL);
   };
   const refArt = (B, M, a) => `${B.leis[a.lei].info.curto} art.º ${a.num}`;
-  C.paraEnvio = (B, M, arts) => arts.map((a) => ({ id: a.lei + ':' + a.k, ref: refArt(B, M, a), tit: a.tit || '', texto: textoArt(a) }));
+  // Cada artigo vai com a natureza calculada pela app (normas de queixa / acusação particular), para a resposta não a deduzir
+  C.paraEnvio = (B, M, arts, filtro) => arts.map((a) => {
+    const o = { id: a.lei + ':' + a.k, ref: refArt(B, M, a), tit: a.tit || '', texto: textoArt(a) };
+    const n = C.natApp(B, M, a, filtro); if (n) o.nat = n.texto;
+    return o;
+  });
+
+  // ---------- Conferência da resposta pela app (natureza, tentativa, concurso) ----------
+  const refCurta = (B, lei, k, n) => `${B.leis[lei] ? B.leis[lei].info.curto : lei} ${(B.leis[lei] && B.leis[lei].porChave[k] ? B.leis[lei].porChave[k].num : k + '.º')}${n ? ', n.º ' + n : ''}`;
+  // Natureza segundo as normas da lei: 'publico' | 'semi' (queixa ou participação) | 'acusacao' (há norma de acusação particular)
+  C.natApp = function (B, M, a, filtro) {
+    if (!M.eCrime(B, a)) return null;
+    const N = M.natureza(B, a.lei, a.k, filtro || null); if (!N) return null;
+    const refs = N.itens.map((i) => refCurta(B, i.lei, i.k, i.n)).join('; ');
+    if (N.tipo === 'nenhuma') return { cls: 'publico', refs: '', texto: 'crime público — nenhuma norma da lei exige queixa ou acusação particular para este artigo (CPP, art.º 48.º); não usar a natureza de outro artigo' };
+    if (N.tipo === 'acusacao') return { cls: 'acusacao', refs, texto: `há normas de ${N.tipos.length > 2 ? N.tipos.slice(0, -1).join(', ') + ' e ' + N.tipos[N.tipos.length - 1] : N.tipos.join(' e ')} (${refs}): ver em que casos se aplicam` };
+    return { cls: 'semi', refs, texto: `semipúblico — depende de ${N.tipos.join(' ou ')} (${refs})` };
+  };
+  // Artigo citado no enquadramento («CP 204.º n.º 2 al. e)», «CP art.º 203.º») → { a, n }
+  C.artigoDe = function (B, M, texto, filtro) {
+    const t = String(texto || '');
+    const limpo = t.split(/,|;|\(|\bn\.?\s*º/)[0].replace(/\bart(?:igo|\.)?\s*\.?\s*º?\s*/gi, ' ').replace(/\s+/g, ' ').trim();
+    const n0 = (t.match(/\bn\.?\s*º\s*(\d+)/) || [])[1] || '';
+    const a0 = limpo && M.irArtigo(B, limpo, filtro || null)[0];
+    if (a0) return { a: a0, n: n0 };
+    const m = t.match(/\b([A-Za-zÀ-ú]{2,12})\s*(?:art(?:igo|\.)?\.?\s*º?\s*)?(\d{1,4})\s*\.?\s*º?(?:\s*-\s*([A-Z]{1,2})\b)?/);
+    if (!m) return null;
+    const a = M.irArtigo(B, m[1] + ' ' + m[2] + (m[3] ? '-' + m[3] : ''), filtro || null)[0];
+    if (!a) return null;
+    const n = (t.slice(m.index + m[0].length).match(/^[^A-Za-zÀ-ú]*n\.?\s*º\s*(\d+)/) || [])[1] || '';
+    return { a, n };
+  };
+  const classeDita = (t) => {
+    const d = String(t || '').toLowerCase().replace(/semi-?p[uú]blic\w*/g, ' SEMI ').replace(/n[ãa]o (?:é|e) (?:um )?(?:crime )?p[uú]blic\w*/g, ' ');
+    return { pub: /p[uú]blic/.test(d), semi: /SEMI|queixa|participa/.test(d), part: /particular/.test(d) };
+  };
+  // Moldura penal → meses; «dois», «três», «vinte e cinco», «8»
+  const NUMS = { um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14, quinze: 15, dezasseis: 16, dezassete: 17, dezoito: 18, dezanove: 19, vinte: 20, trinta: 30 };
+  const numPT = (w) => { if (/^\d+$/.test(w)) return +w; return String(w).toLowerCase().split(/\s+e\s+/).reduce((t, p) => (NUMS[p] != null && t != null ? t + NUMS[p] : null), 0); };
+  const mesesDe = (n, u) => (n == null ? null : /^m/i.test(u) ? n : n * 12);
+  const NUM = '(\\d+|[a-zêé]+(?: e [a-zêé]+)?)', UNI = '(meses|mês|anos|ano)';
+  const RX_DE_A = new RegExp(`prisão de ${NUM}\\s*${UNI}?\\s+a\\s+${NUM}\\s+${UNI}`, 'i');
+  const RX_ATE = new RegExp(`prisão até ${NUM}\\s+${UNI}`, 'i');
+  C.moldura = function (texto) {
+    let m = String(texto || '').match(RX_DE_A);
+    if (m) { const max = mesesDe(numPT(m[3]), m[4]), min = mesesDe(numPT(m[1]), m[2] || m[4]); return min != null && max != null ? { min, max } : null; }
+    m = String(texto || '').match(RX_ATE);
+    if (m) { const max = mesesDe(numPT(m[1]), m[2]); return max != null ? { min: 1, max } : null; }
+    return null;
+  };
+  const fmtMeses = (m) => {
+    const tot = Math.round(m * 30), anos = Math.floor(tot / 360), meses = Math.floor((tot % 360) / 30), dias = tot % 30;
+    const p = []; if (anos) p.push(anos + (anos === 1 ? ' ano' : ' anos')); if (meses) p.push(meses + (meses === 1 ? ' mês' : ' meses')); if (dias) p.push(dias + (dias === 1 ? ' dia' : ' dias'));
+    return p.length > 1 ? p.slice(0, -1).join(', ') + ' e ' + p[p.length - 1] : p[0] || '1 mês';
+  };
+  // Tentativa: pena do crime consumado especialmente atenuada (CP 23.º, n.º 2, e 73.º)
+  C.tentativa = function (M, a, n) {
+    const G = M.grupos(a);
+    const g = n ? G.find((x) => x.n === n) : null;
+    const textoG = (x) => a.txt.slice(x.ini, x.fim + 1).join(' ');
+    let mold = g ? C.moldura(textoG(g)) : null, nUsado = g && mold ? n : '';
+    // Sem número indicado: a pena do n.º 1 (o crime base); se não houver, a única pena do artigo
+    if (!mold && !n) { const g1 = G.find((x) => x.n === '1'); const m1 = g1 && C.moldura(textoG(g1)); if (m1) { mold = m1; nUsado = '1'; } }
+    if (!mold) { const ms = G.map((x) => C.moldura(textoG(x))).filter(Boolean); if (ms.length === 1 || (ms.length && ms.every((x) => x.min === ms[0].min && x.max === ms[0].max))) mold = ms[0]; }
+    if (!mold) return null;
+    const punivel = /tentativa é punível/i.test(a.txt.join(' '));
+    if (mold.max <= 36 && !punivel) return { texto: (nUsado && G.length > 1 ? `Pena do n.º ${nUsado}: até ${fmtMeses(mold.max)}. ` : '') + 'A tentativa só é punível se a pena for superior a 3 anos, salvo disposição em contrário (CP, art.º 23.º, n.º 1); neste artigo não se encontrou essa disposição: em princípio, a tentativa não é punível.' };
+    const maxA = mold.max * 2 / 3, minA = mold.min >= 36 ? mold.min / 5 : 1;
+    const de = nUsado && G.length > 1 ? ` (pena do n.º ${nUsado})` : '';
+    return { texto: `Na tentativa${de} (CP, art.º 23.º, n.º 2, e art.º 73.º, cálculo da app): prisão de ${fmtMeses(minA)} a ${fmtMeses(maxA)}${/multa/i.test(a.txt.join(' ')) ? ' (a multa, se prevista, também é atenuada: art.º 73.º, n.º 1, al. c))' : ''}.` };
+  };
+  // Devolve, para cada linha do enquadramento, os avisos da app
+  C.conferir = function (X, enq) {
+    const { B, M } = X, filtro = S.modo === 'carreira' ? X.eCarr : X.naoCarr;
+    const res = (enq || []).map((e) => ({ e, r: C.artigoDe(B, M, e.artigo, filtro) || C.artigoDe(B, M, e.crime, filtro) }));
+    const tem = (lei, k) => res.some((x) => x.r && x.r.a.lei === lei && x.r.a.k === k);
+    return res.map(({ e, r }) => {
+      const av = [];
+      if (!r) return av;
+      const a = r.a, ref = refCurta(B, a.lei, a.k, '');
+      const nat = C.natApp(B, M, a, filtro);
+      if (nat && e.natureza) {
+        const d = classeDita(e.natureza);
+        if (nat.cls === 'publico' && (d.semi || d.part) && !d.pub) av.push({ t: 'nat', x: `⚠️ Natureza segundo a lei: nenhuma norma exige queixa ou acusação particular para o ${ref}, por isso é, em princípio, crime público (CPP, art.º 48.º). A resposta diz outra coisa: confirme no texto da lei${a.lei === 'cp' && a.k === '204' ? ' (atenção: se a coisa for de valor diminuto, não há qualificação — CP, art.º 204.º, n.º 4 — e volta a ser furto simples, semipúblico)' : ''}.` });
+        else if (nat.cls === 'semi' && d.pub && !d.semi && !d.part) av.push({ t: 'nat', x: `⚠️ Natureza segundo a lei: o procedimento depende de queixa (${nat.refs}). A resposta diz «público»: confirme no texto da lei.` });
+        else if (nat.cls === 'acusacao' && d.pub && !d.semi && !d.part) av.push({ t: 'nat', x: `⚠️ Natureza segundo a lei: há normas de queixa ou de acusação particular (${nat.refs}). A resposta diz «público»: confirme no texto da lei.` });
+      }
+      if (/tentad|tentativa/i.test([e.crime, e.artigo, e.pena].join(' '))) { const t = C.tentativa(M, a, r.n); if (t) av.push({ t: 'tent', x: '📏 ' + t.texto }); }
+      if (a.lei === 'cp' && a.k === '190' && tem('cp', '204')) av.push({ t: 'conc', x: 'ℹ️ Há orientações que consideram a violação de domicílio absorvida pelo furto qualificado com introdução ou penetração em habitação (CP, art.º 204.º, n.º 1, al. f), e n.º 2, al. e)); confirmar.' });
+      return av;
+    });
+  };
 
   // ---------- Pedido ao servidor ----------
   const URL_DIRETO = 'https://europe-west1-sip-registos.cloudfunctions.net/perguntar';
@@ -208,6 +299,12 @@
   C.estado = () => S;
   C.limpar = function (modo) { S.modo = modo || S.modo; S.msgs = []; S.mapa = C.novoMapa(); S.aEnviar = false; S.erro = ''; S.rascunho = ''; S.id = null; S.titulo = ''; S.criadoEm = 0; S.vista = 'chat'; S.menu = ''; S.editar = ''; };
   const ctx = () => window.lgChatCtx();
+  const RX_TENT = /\btentativa\b|\btent(?:ou|aram|ar|ando|ado|ada)\b|sem (?:levar|conseguir|chegar)|n[ãa]o (?:chegou|chegaram|conseguiu|conseguiram)|fugi\w* sem/i;
+  C.RX_TENT = RX_TENT;
+  // Factos que mudam o crime ou a natureza: valor (CP 202.º), idade do agente (CP 19.º) e da vítima (CP 113.º), tentativa
+  const RX_PATR = /furt|roub|levou|levaram|subtra|apropri|burl|dano|partiu|estrag|€|euros?\b|valor/i;
+  const RX_IDADE = /\b\d{1,2}\s*anos\b|\bmenor|\bcrian[çc]a|\bjovem|\badolescente|\bidos[oa]|\bidade\b/i;
+  C.extrasCaso = (t) => [].concat(RX_TENT.test(t) ? ['CP 22.º', 'CP 23.º', 'CP 73.º'] : [], RX_PATR.test(t) ? ['CP 202.º'] : [], RX_IDADE.test(t) ? ['CP 19.º', 'CP 113.º'] : []);
   const filtroDe = (X) => (S.modo === 'carreira' ? X.eCarr : X.naoCarr);
 
   C.enviar = async function (texto) {
@@ -224,10 +321,12 @@
       const us = S.msgs.filter((m) => m.papel === 'u').map((m) => m.texto);
       const ultima = us[us.length - 1];
       const conversa = ultima.split(/\s+/).length < 8 ? us.slice(-3).join('\n') : ultima;
-      let arts = C.recolher(B, M, conversa, filtro, []);
+      // Tentativa: juntam-se sempre as normas da tentativa e da atenuação especial
+      const extraT = S.modo === 'carreira' ? [] : C.extrasCaso(conversa);
+      let arts = C.recolher(B, M, conversa, filtro, extraT);
       const leis = B.ordem.filter(filtro).map((id) => { const i = B.leis[id].info; return i.curto && i.curto !== i.nome ? `${i.curto} = ${i.nome}` : i.nome; });
       const msgs = S.msgs.slice(-7).map((m) => ({ papel: m.papel, texto: m.env }));
-      const corpo = () => ({ modo: S.modo, mensagens: msgs, artigos: C.paraEnvio(B, M, arts), leis });
+      const corpo = () => ({ modo: S.modo, mensagens: msgs, artigos: C.paraEnvio(B, M, arts, filtro), leis });
       let r = await C.pedir(corpo());
       // A resposta pediu artigos que não foram enviados: junta-os e pergunta outra vez (uma vez)
       if (r.precisa && r.precisa.length) {
@@ -243,6 +342,8 @@
       if (S.id) guardarAtual(true);   // conversa já guardada: a resposta nova também fica guardada
     } catch (e) {
       S.erro = ERROS[e && e.message] || ERROS.servico;
+      // Erro sem explicação: junta um código curto (para se perceber a causa)
+      if (!ERROS[e && e.message] || (e && e.message) === 'servico') { const cod = String((e && (e.detalhe || (ERROS[e.message] ? '' : e.message))) || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (cod) S.erro += ` (código: ${cod})`; }
       S.msgs.pop(); S.rascunho = texto;   // a pergunta volta para a caixa, para tentar de novo
     } finally { S.aEnviar = false; desenhar(); }
   };
@@ -255,8 +356,9 @@
     const X = ctx(), r = m.resp;
     let h = r.texto ? `<div class="lgc-t">${real(r.texto)}</div>` : '';
     if (r.perguntas && r.perguntas.length) h += `<div class="lgc-h">❓ Para responder, preciso de saber:</div><ul class="lgc-l">${r.perguntas.map((p) => `<li>${real(p)}</li>`).join('')}</ul>`;
-    if (r.enquadramento && r.enquadramento.length) h += r.enquadramento.map((e) => `<div class="lgc-e"><b>${real(e.crime)}</b>${e.artigo ? ` <small>(${real(e.artigo)})</small>` : ''}
-      ${e.natureza ? `<div class="lgc-nat">⚖️ Natureza: ${real(e.natureza)}</div>` : ''}${e.pena ? `<div>📏 ${real(e.pena)}</div>` : ''}${e.notas ? `<div class="lgc-n">${real(e.notas)}</div>` : ''}</div>`).join('');
+    const conf = r.enquadramento && r.enquadramento.length ? C.conferir(X, r.enquadramento) : [];
+    if (r.enquadramento && r.enquadramento.length) h += r.enquadramento.map((e, i) => `<div class="lgc-e"><b>${real(e.crime)}</b>${e.artigo ? ` <small>(${real(e.artigo)})</small>` : ''}
+      ${e.natureza ? `<div class="lgc-nat">⚖️ Natureza: ${real(e.natureza)}</div>` : ''}${(conf[i] || []).filter((c) => c.t === 'nat').map((c) => `<div class="lgc-av">${esc(c.x)}</div>`).join('')}${e.pena ? `<div>📏 ${real(e.pena)}</div>` : ''}${(conf[i] || []).filter((c) => c.t !== 'nat').map((c) => `<div class="lgc-av lgc-av-${c.t}">${esc(c.x)}</div>`).join('')}${e.notas ? `<div class="lgc-n">${real(e.notas)}</div>` : ''}</div>`).join('');
     if (r.procedimento && r.procedimento.length) h += `<div class="lgc-h">📋 Procedimento</div><ol class="lgc-l">${r.procedimento.map((p) => `<li>${real(p)}</li>`).join('')}</ol>`;
     // Artigos em que a resposta se baseou (só os que existem na app); os outros enviados ficam numa lista à parte
     const existe = (id) => { const i = id.indexOf(':'); return i > 0 && X.B.leis[id.slice(0, i)] && X.M.artigo(X.B, id.slice(0, i), id.slice(i + 1)); };
@@ -415,10 +517,12 @@
       if (r.tipo === 'nao_encontrei') L.push({ t: '🔎 Não encontrei nos artigos da app uma resposta segura.' });
       if (r.texto) L.push({ t: R(r.texto) });
       if (r.perguntas && r.perguntas.length) { L.push({ t: '❓ Para responder, preciso de saber:', b: 1 }); r.perguntas.forEach((q) => L.push({ t: '• ' + R(q) })); }
-      (r.enquadramento || []).forEach((e) => {
+      const conf = (r.enquadramento || []).length ? C.conferir(X, r.enquadramento) : [];
+      (r.enquadramento || []).forEach((e, i) => {
         L.push({ t: '⚖️ ' + R(e.crime) + (e.artigo ? ` (${R(e.artigo)})` : ''), b: 1 });
         if (e.natureza) L.push({ t: 'Natureza: ' + R(e.natureza) });
         if (e.pena) L.push({ t: 'Pena: ' + R(e.pena) });
+        (conf[i] || []).forEach((c) => L.push({ t: c.x }));
         if (e.notas) L.push({ t: R(e.notas) });
       });
       if (r.procedimento && r.procedimento.length) { L.push({ t: '📋 Procedimento', b: 1 }); r.procedimento.forEach((p, i) => L.push({ t: `${i + 1}. ${R(p)}` })); }

@@ -49,6 +49,35 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   const env = C.paraEnvio(B, M, C.recolher(B, M, 'um indivíduo partiu o vidro de um carro e levou uma mala', null, []));
   ok(env.length >= 8 && env.reduce((t, a) => t + a.texto.length, 0) <= 80000 && env.every((a) => a.id && a.ref && a.texto), 'Artigos: envio sem artigos, demasiado grande ou incompleto');
   ok(env.some((a) => a.id === 'cp:203' && /^CP art\.º 203\.º$/.test(a.ref) && /coisa móvel/.test(a.texto)), 'Artigos: CP 203.º mal preparado para envio');
+  // Natureza calculada pela app e enviada junto do artigo
+  const nc = (id) => !B.leis[id].info.carreira;
+  const nat = (k) => C.natApp(B, M, M.artigo(B, 'cp', k), nc);
+  ok(nat('204').cls === 'publico' && nat('190').cls === 'semi' && /198/.test(nat('190').refs) && nat('203').cls === 'acusacao' && nat('143').cls === 'semi', 'Natureza (app): 204 público, 190 semipúblico (198), 203 com acusação particular, 143 semipúblico');
+  const env2 = C.paraEnvio(B, M, [M.artigo(B, 'cp', '204'), M.artigo(B, 'cp', '2')], nc);
+  ok(/crime público/.test(env2[0].nat || '') && !env2[1].nat, 'Natureza (app): não vai com o artigo para envio');
+  // Artigos citados na resposta
+  const ad = (t) => { const r = C.artigoDe(B, M, t, nc); return r ? r.a.lei + ':' + r.a.k + '/' + r.n : ''; };
+  ok(ad('CP 204.º n.º 2 al. e)') === 'cp:204/2' && ad('CP art.º 203.º') === 'cp:203/' && ad('artigo 143.º do Código Penal') === 'cp:143/' && ad('CP 190.º n.º 3') === 'cp:190/3', 'Artigo citado na resposta mal lido');
+  // Tentativa: pena especialmente atenuada (23.º, n.º 2, e 73.º)
+  const tent = (k, n) => (C.tentativa(M, M.artigo(B, 'cp', k), n) || {}).texto || '';
+  ok(/prisão de 1 mês a 5 anos e 4 meses/.test(tent('204', '2')), 'Tentativa do 204.º n.º 2: ' + tent('204', '2'));
+  ok(/prisão de 1 ano, 7 meses e 6 dias a 10 anos e 8 meses/.test(tent('131', '')), 'Tentativa do homicídio (131.º): ' + tent('131', ''));
+  ok(/não é punível/.test(tent('143', '')) && /prisão de 1 mês a 2 anos/.test(tent('203', '')), 'Tentativa: 143.º não punível; 203.º punível (n.º 2) até 2 anos: ' + tent('143', '') + ' | ' + tent('203', ''));
+  ok(C.extrasCaso('levou uma coluna de 110 euros').includes('CP 202.º') && C.extrasCaso('o rapaz de 15 anos partiu o vidro').includes('CP 19.º') && C.extrasCaso('chamou-lhe nomes').length === 0, 'Casos: valor / idade não juntam os artigos 202.º / 19.º e 113.º');
+  ok(/IDADE/.test(IA.INSTRUCOES) && /VALOR/.test(IA.INSTRUCOES), 'Servidor: regras do valor e da idade');
+  ok(C.RX_TENT.test('saltaram o muro mas fugiram sem levar nada') && C.RX_TENT.test('tentou furtar') && !C.RX_TENT.test('levou a coluna'), 'Tentativa: deteção no texto');
+  ok(ids('tentou furtar uma coluna', nc, ['CP 22.º', 'CP 23.º', 'CP 73.º']).filter((x) => ['cp:22', 'cp:23', 'cp:73'].includes(x)).length === 3, 'Tentativa: artigos 22.º, 23.º e 73.º não entram');
+  // Conferência da resposta (casos dos prints do dono, com dados inventados)
+  global.lgChatCtx = () => ({ B, M, eCarr: (id) => !nc(id), naoCarr: nc });
+  const cf = C.conferir(lgChatCtx(), [
+    { crime: 'Furto qualificado (tentado)', artigo: 'CP 204.º n.º 2 al. e)', natureza: 'Semipúblico (depende de queixa)', pena: 'Prisão de 2 a 8 anos' },
+    { crime: 'Violação de domicílio agravada', artigo: 'CP 190.º n.º 3', natureza: 'Depende de queixa ou participação (CP 198.º)' },
+    { crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico (depende de queixa)' }]);
+  ok(cf[0].some((c) => c.t === 'nat' && /crime público/.test(c.x)) && cf[0].some((c) => c.t === 'tent' && /5 anos e 4 meses/.test(c.x)), 'Conferência: 204.º semipúblico sem aviso ou sem a pena da tentativa');
+  ok(cf[1].length === 1 && cf[1][0].t === 'conc' && /absorvida/.test(cf[1][0].x), 'Conferência: 190.º com o 204.º sem a nota do concurso (ou com aviso a mais)');
+  ok(cf[2].length === 0, 'Conferência: aviso a mais no 203.º semipúblico');
+  ok(C.conferir(lgChatCtx(), [{ crime: 'Ofensa à integridade física simples', artigo: 'CP 143.º', natureza: 'Público' }])[0].some((c) => c.t === 'nat'), 'Conferência: 143.º «público» sem aviso');
+  ok(C.conferir(lgChatCtx(), [{ crime: 'Furto qualificado', artigo: 'CP 204.º', natureza: 'Público' }])[0].length === 0, 'Conferência: aviso a mais no 204.º público');
 }
 
 // ---------------- 3) Servidor (ia.js) ----------------
@@ -64,6 +93,10 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(corpo.generationConfig.responseMimeType === 'application/json' && corpo.generationConfig.responseSchema.required.includes('precisa'), 'Servidor: resposta não pedida em JSON');
   const r = IA.lerResposta({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'Furto simples.', enquadramento: [{ crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico' }], artigos: ['cp:203'] }) }] } }] });
   ok(r && r.tipo === 'resposta' && r.enquadramento[0].natureza === 'Semipúblico' && Array.isArray(r.precisa) && Array.isArray(r.perguntas), 'Servidor: leitura da resposta');
+  const pn = IA.verificarPedido({ mensagens: [{ papel: 'u', texto: 'x' }], artigos: [{ id: 'cp:204', ref: 'CP 204.º', texto: 'Quem...', nat: 'crime público' }] });
+  ok(/NATUREZA \(calculada pela app\): crime público/.test(IA.montarPedido(pn).contents[0].parts[0].text) && /CP 204\.º, que é crime público/.test(IA.INSTRUCOES) && /23\.º, n\.º 2, e 73\.º/.test(IA.INSTRUCOES) && /absorvida/.test(IA.INSTRUCOES), 'Servidor: natureza da app / regras novas não vão no pedido');
+  const rl = IA.lerResposta({ candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'x', enquadramento: [{ crime: 'Furto', artigo: 'CP 204.º', natureza: 'Público', pena: 'Prisão de 2 a 8 anos e multa se aplicável. Corrigindo: pena de prisão de 2 a 8 anos. Atualizando notas.' }] }) }] } }] });
+  ok(rl.enquadramento[0].pena === 'Prisão de 2 a 8 anos e multa se aplicável.', 'Servidor: rascunho no campo da pena não foi cortado: ' + rl.enquadramento[0].pena);
   ok(IA.lerResposta({}) === null && IA.lerResposta({ candidates: [{ content: { parts: [{ text: 'texto solto' }] } }] }).texto === 'texto solto', 'Servidor: resposta vazia ou sem JSON');
 }
 
