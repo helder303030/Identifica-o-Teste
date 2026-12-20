@@ -336,6 +336,8 @@
   #panelLegislacao .lgc-gd { font-size: .8rem; color: #166534; }
   #panelLegislacao .lgc-av { margin: 4px 0; padding: 4px 7px; border-radius: 8px; font-size: .84rem; background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
   #panelLegislacao .lgc-av-tent { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+  #panelLegislacao .lgc-av-formas { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+  #panelLegislacao .lgc-av-formas .lg-chip { margin: 2px 2px 2px 0; }
   #panelLegislacao .lgc-av-conc { background: #f8fafc; border-color: #e2e8f0; color: #334155; }
   #panelLegislacao .lgc-res { margin-top: 6px; font-size: .78rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 4px 7px; }
   #panelLegislacao .lgc-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; padding: 8px; border-radius: 10px; background: #f1f5f9; font-size: .86rem; }

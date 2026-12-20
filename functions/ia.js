@@ -7,7 +7,7 @@
  * os artigos encontrados nas leis da app e a lista das leis. As instruções ficam aqui, no servidor.
  */
 const MAX_MSG = 4000;            // caracteres por mensagem do utilizador
-const MAX_MSGS = 8;             // mensagens da conversa enviadas (as mais recentes)
+const MAX_MSGS = 30;            // mensagens da conversa enviadas (as mais recentes: a conversa toda, na prática)
 const MAX_ARTIGOS = 40;
 const MAX_CONTEXTO = 90000;      // caracteres de texto das leis por pedido
 
@@ -25,6 +25,8 @@ REGRAS OBRIGATÓRIAS
 4-E. Lê os elementos do crime com as palavras da lei. Quando a lei diz «de modo reiterado ou não» (ex.: violência doméstica, CP 152.º), um só ato basta: não perguntes pela reiteração nem afastes o crime por ser «ato isolado». Quando o crime tiver alíneas ou elementos alternativos, pergunta por TODOS os que a lei indica antes de o afastar (ex.: CP 152.º, n.º 1, al. d): pessoa particularmente indefesa em razão da idade, deficiência, doença, gravidez OU dependência económica, que coabite com o agente).
 4-F. Antes de concluir pelo crime simples, confere as formas qualificadas ou agravadas e as normas para onde remetem (ex.: ofensa à integridade física qualificada, CP 145.º, com as circunstâncias do CP 132.º, n.º 2 — descendente ou ascendente, cônjuge, pessoa particularmente indefesa…; furto qualificado, CP 204.º). Se uma delas puder aplicar-se, indica-a (com a sua natureza) ou pergunta o facto que falta.
 4-G. A existência de queixa não muda o crime: não perguntes se houve queixa para enquadrar; diz qual é a natureza e, no procedimento, se é preciso recolher a queixa.
+4-H. Quando um artigo trouxer «CONFERIR», percorre cada ponto (elementos em alíneas, formas agravadas, qualificadas ou privilegiadas, remissões, condições da natureza). Para os factos do caso que ainda não se conhecem e que mudam o crime, a pena ou a natureza, pergunta (no máximo 4 perguntas, as mais importantes, com as palavras da lei) ou, se o caso já der para responder, indica as hipóteses. Nunca concluas pelo crime simples sem afastar as formas da lista, dizendo porquê.
+4-I. A conversa é toda enviada: tem em conta tudo o que o utilizador já disse (não perguntes de novo o que já foi respondido), as perguntas que já fizeste e os artigos já consultados.
 4-C. Em cada campo escreve só o que ele pede, de forma final e curta: "pena" = só a moldura (ex.: «Prisão de 2 a 8 anos»), "natureza" = só a natureza e a norma; sem comentários, sem rascunhos, sem correções a meio («corrigindo…») e sem repetir.
 5. Se os artigos enviados não chegarem para responder, usa "tipo": "nao_encontrei" e explica o que falta. Mais vale dizer que não encontraste do que inventar.
 6. Os dados pessoais vêm trocados por marcas entre parênteses retos ([NOME 1], [NIF 1], [MATRÍCULA 1], [MORADA 1]…). Usa as mesmas marcas na resposta, sem as alterar, e não tentes adivinhar os dados.
@@ -65,7 +67,7 @@ function verificarPedido(b) {
   if (ms.some((m) => m && m.papel !== 'ia' && typeof m.texto === 'string' && m.texto.length > MAX_MSG)) return { erro: 'grande' };
   let total = 0;
   const artigos = (Array.isArray(b.artigos) ? b.artigos : []).slice(0, MAX_ARTIGOS).map((a) => ({
-    id: txt(a && a.id, 60).replace(/[^\w:.-]/g, ''), ref: txt(a && a.ref, 120), tit: txt(a && a.tit, 300), texto: txt(a && a.texto, 8000), nat: txt(a && a.nat, 600)
+    id: txt(a && a.id, 60).replace(/[^\w:.-]/g, ''), ref: txt(a && a.ref, 120), tit: txt(a && a.tit, 300), texto: txt(a && a.texto, 8000), nat: txt(a && a.nat, 600), conferir: txt(a && a.conferir, 2400)
   })).filter((a) => a.id && a.texto).filter((a) => (total += a.texto.length) <= MAX_CONTEXTO);
   const leis = (Array.isArray(b.leis) ? b.leis : []).slice(0, 80).map((l) => txt(l, 200)).filter(Boolean);
   return { mensagens, artigos, leis, modo: b.modo === 'carreira' ? 'carreira' : 'geral' };
@@ -73,7 +75,7 @@ function verificarPedido(b) {
 
 // Corpo do pedido ao Gemini (generateContent)
 function montarPedido(p, op) {
-  const docs = p.artigos.map((a) => `[${a.id}] ${a.ref}${a.tit ? ' — ' + a.tit : ''}${a.nat ? '\nNATUREZA (calculada pela app): ' + a.nat : ''}\n${a.texto}`).join('\n\n');
+  const docs = p.artigos.map((a) => `[${a.id}] ${a.ref}${a.tit ? ' — ' + a.tit : ''}${a.nat ? '\nNATUREZA (calculada pela app): ' + a.nat : ''}${a.conferir ? '\nCONFERIR (lista da app, tirada da lei):\n' + a.conferir : ''}\n${a.texto}`).join('\n\n');
   const extra = p.modo === 'carreira'
     ? '\nNesta conversa o utilizador pergunta sobre carreira, estatuto e disciplina (documentos da própria instituição). Não há crimes a enquadrar, salvo se a pergunta for sobre isso: "enquadramento" pode ficar vazio e "procedimento" deve indicar os passos e prazos do regime em causa.'
     : '';

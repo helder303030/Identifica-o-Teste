@@ -156,8 +156,48 @@
   C.paraEnvio = (B, M, arts, filtro) => arts.map((a) => {
     const o = { id: a.lei + ':' + a.k, ref: refArt(B, M, a), tit: a.tit || '', texto: textoArt(a) };
     const n = C.natApp(B, M, a, filtro); if (n) o.nat = n.texto;
+    const v = C.verificar(B, M, a, filtro); if (v) o.conferir = v.texto;
     return o;
   });
+
+  // ---------- O que conferir em cada crime (tirado do texto da lei, para todas as leis) ----------
+  const curtoDe = (B, a) => `${B.leis[a.lei].info.curto} ${a.num}`;
+  // Formas agravadas, qualificadas ou privilegiadas: artigos que remetem para este numa norma de agravação / qualificação,
+  // ou artigos da mesma lei com o mesmo nome e «qualificado», «agravado», «grave», «privilegiado», «menor gravidade»
+  const RX_FORMA = /qualificad|agravad|agravac|privilegiad|menor gravidade|\bgrave\b/;
+  C.formas = function (B, M, a, filtro) {
+    const res = [], vistos = new Set([a.lei + ':' + a.k]);
+    const base = M.dobrar(a.tit || '').replace(/\b(simples|comum)\b/g, '').replace(/\s+/g, ' ').trim();
+    const p5 = base.length >= 5 ? base.slice(0, 5) : '';
+    const pôr = (src) => { if (!src || vistos.has(src.lei + ':' + src.k) || (filtro && !filtro(src.lei))) return; if (/^\(?revogado/i.test(src.txt[0] || '')) return; vistos.add(src.lei + ':' + src.k); res.push(src); };
+    (a.inv || []).forEach((r) => {
+      const src = B.leis[r.lei] && B.leis[r.lei].porChave[r.k]; if (!src) return;
+      const tit = M.dobrar(src.tit || ''), linha = M.dobrar(src.txt[r.linha] || '');
+      // só formas do mesmo crime (o título começa pela mesma palavra) ou normas gerais de agravação («Agravação»…)
+      const mesmo = p5 && tit.slice(0, 5) === p5, geral = /^(agravac|qualificac|atenuac)/.test(tit);
+      if ((mesmo || geral) && (RX_FORMA.test(tit) || /agravad|qualificad|(?:pena|limites)[^.;]{0,40}elevad/.test(linha))) pôr(src);
+    });
+    if (base.length >= 5) B.leis[a.lei].arts.forEach((src) => { const t = M.dobrar(src.tit || ''); if (src !== a && t.startsWith(base) && RX_FORMA.test(t.slice(base.length))) pôr(src); });
+    return res.slice(0, 6);
+  };
+  C.verificar = function (B, M, a, filtro) {
+    if (!M.eCrime(B, a)) return null;
+    const partes = [];
+    // Elementos em alíneas (cada uma pode mudar o crime)
+    const G = M.grupos(a), als = [];
+    G.forEach((g) => { const ls = a.txt.slice(g.ini, g.fim + 1).filter((l) => /^[a-z]\)\s/.test(l)); if (ls.length >= 2) als.push(`${g.n ? 'n.º ' + g.n + ': ' : ''}${ls.map((l) => (l.length > 150 ? l.slice(0, 148) + '…' : l)).join(' | ')}`); });
+    if (als.length) partes.push('Elementos (alíneas) — confirmar qual se verifica: ' + als.join(' || '));
+    const f = C.formas(B, M, a, filtro);
+    if (f.length) partes.push('Formas agravadas, qualificadas ou privilegiadas a afastar ou confirmar: ' + f.map((x) => `${curtoDe(B, x)} (${x.tit || ''})`).join('; '));
+    const rem = (a.refs || []).filter((r) => r.lei && (!filtro || filtro(r.lei)) && B.leis[r.lei].porChave[r.k]).map((r) => refCurta(B, r.lei, r.k, r.n));
+    if (rem.length) partes.push('Remete para: ' + [...new Set(rem)].slice(0, 6).join('; '));
+    const N = M.natureza(B, a.lei, a.k, filtro || null);
+    const exc = N ? N.itens.map((i) => ({ i, t: i.linhas.join(' ') })).filter((x) => /\b(salvo|exceto|excepto|quando|se o|se a|se for|desde que)\b/i.test(x.t)) : [];
+    if (exc.length) partes.push('Condições que mudam a natureza: ' + exc.map((x) => `${refCurta(B, x.i.lei, x.i.k, x.i.n)}: «${x.t.length > 230 ? x.t.slice(0, 228) + '…' : x.t}»`).join(' || '));
+    if (!partes.length) return null;
+    const texto = partes.join('\n');
+    return { texto: texto.length > 2400 ? texto.slice(0, 2398) + '…' : texto, formas: f };
+  };
 
   // ---------- Conferência da resposta pela app (natureza, tentativa, concurso) ----------
   const refCurta = (B, lei, k, n) => `${B.leis[lei] ? B.leis[lei].info.curto : lei} ${(B.leis[lei] && B.leis[lei].porChave[k] ? B.leis[lei].porChave[k].num : k + '.º')}${n ? ', n.º ' + n : ''}`;
@@ -243,6 +283,9 @@
       // Agressão entre familiares / pessoas que vivem juntas enquadrada só como ofensa simples
       if (a.lei === 'cp' && a.k === '143' && caso && RX_FAM.test(caso) && !tem('cp', '152') && !tem('cp', '145'))
         av.push({ t: 'conc', x: 'ℹ️ Confirme também: violência doméstica (CP, art.º 152.º — basta um só ato: «de modo reiterado ou não»; veja as alíneas do n.º 1, ex.: pessoa particularmente indefesa em razão da idade, deficiência, doença, gravidez ou dependência económica, que coabite) e ofensa à integridade física qualificada (CP, art.º 145.º, com o art.º 132.º, n.º 2 — ex.: ser descendente ou ascendente da vítima), que são crimes públicos.' });
+      // Formas agravadas / qualificadas / privilegiadas da lei que a resposta não tratou
+      const nf = C.formas(B, M, a, filtro).filter((x) => !tem(x.lei, x.k));
+      if (nf.length) av.push({ t: 'formas', x: '🔎 Confirme também: ' + nf.map((x) => `${curtoDe(B, x)} (${x.tit || ''})`).join(' · '), arts: nf });
       if (a.lei === 'cp' && a.k === '190' && tem('cp', '204')) av.push({ t: 'conc', x: 'ℹ️ Há orientações que consideram a violação de domicílio absorvida pelo furto qualificado com introdução ou penetração em habitação (CP, art.º 204.º, n.º 1, al. f), e n.º 2, al. e)); confirmar.' });
       return av;
     });
@@ -304,6 +347,7 @@
   const ctx = () => window.lgChatCtx();
   const RX_TENT = /\btentativa\b|\btent(?:ou|aram|ar|ando|ado|ada)\b|sem (?:levar|conseguir|chegar)|n[ãa]o (?:chegou|chegaram|conseguiu|conseguiram)|fugi\w* sem/i;
   C.RX_TENT = RX_TENT;
+  C.MAX_CONV = 30;
   // Factos que mudam o crime ou a natureza: valor (CP 202.º), idade do agente (CP 19.º) e da vítima (CP 113.º), tentativa
   const RX_PATR = /furt|roub|levou|levaram|subtra|apropri|burl|dano|partiu|estrag|€|euros?\b|valor/i;
   const RX_IDADE = /\b\d{1,2}\s*anos\b|\bmenor|\bcrian[çc]a|\bjovem|\badolescente|\bidos[oa]|\bidade\b/i;
@@ -348,10 +392,13 @@
       const extraT = S.modo === 'carreira' ? [] : C.extrasCaso(conversa);
       // e os artigos em que a resposta anterior se baseou (a conversa continua sobre o mesmo caso)
       const antIa = [...S.msgs].reverse().find((m) => m.papel === 'ia');
-      const usadosAnt = antIa && antIa.resp ? (antIa.resp.artigos || []).map((id) => { const i = id.indexOf(':'); return i > 0 && B.leis[id.slice(0, i)] ? `${B.leis[id.slice(0, i)].info.curto} ${id.slice(i + 1)}` : ''; }).filter(Boolean).slice(0, 4) : [];
+      void antIa;
+      const usadosAnt = [...new Set(S.msgs.filter((m) => m.papel === 'ia' && m.resp).slice(-2).reverse().flatMap((m) => m.resp.artigos || []))]
+        .map((id) => { const i = id.indexOf(':'); return i > 0 && B.leis[id.slice(0, i)] ? `${B.leis[id.slice(0, i)].info.curto} ${id.slice(i + 1)}` : ''; }).filter(Boolean).slice(0, 6);
       let arts = C.recolher(B, M, conversa, filtro, extraT.concat(usadosAnt));
       const leis = B.ordem.filter(filtro).map((id) => { const i = B.leis[id].info; return i.curto && i.curto !== i.nome ? `${i.curto} = ${i.nome}` : i.nome; });
-      const msgs = S.msgs.slice(-7).map((m) => ({ papel: m.papel, texto: m.env }));
+      // A conversa toda (até 30 mensagens): o que o utilizador já disse, o que a resposta já perguntou e os artigos já consultados
+      const msgs = S.msgs.slice(-C.MAX_CONV).map((m) => ({ papel: m.papel, texto: m.env }));
       const corpo = () => ({ modo: S.modo, mensagens: msgs, artigos: C.paraEnvio(B, M, arts, filtro), leis });
       let r = await C.pedir(corpo());
       // «Não encontrei» a citar artigos que não foram enviados («os artigos não contêm o CP 143.º»): pede-os
@@ -368,7 +415,8 @@
         if (novos.length) { arts = novos.concat(arts).slice(0, 40); r = await C.pedir(corpo()); }
       }
       // Na conversa que volta ao servidor, a resposta vai resumida (menos texto = mais rápido)
-      const resumo = [r.texto, ...(r.perguntas || []).map((q) => 'Pergunta: ' + q), ...(r.enquadramento || []).map((e) => `${e.crime} (${e.artigo}) — natureza: ${e.natureza}`)].filter(Boolean).join('\n');
+      const resumo = [r.texto, ...(r.perguntas || []).map((q) => 'Perguntei: ' + q), ...(r.enquadramento || []).map((e) => `${e.crime} (${e.artigo}) — natureza: ${e.natureza}${e.pena ? ' — pena: ' + e.pena : ''}`),
+        (r.artigos || []).length ? 'Artigos consultados: ' + r.artigos.join(', ') : ''].filter(Boolean).join('\n');
       S.msgs.push({ papel: 'ia', resp: r, env: resumo.slice(0, 2500) || '(sem texto)', lidos: arts.map((a) => a.lei + ':' + a.k), caso: conversa });
       if (S.id) guardarAtual(true);   // conversa já guardada: a resposta nova também fica guardada
     } catch (e) {
@@ -389,7 +437,9 @@
     if (r.perguntas && r.perguntas.length) h += `<div class="lgc-h">❓ Para responder, preciso de saber:</div><ul class="lgc-l">${r.perguntas.map((p) => `<li>${real(p)}</li>`).join('')}</ul>`;
     const conf = r.enquadramento && r.enquadramento.length ? C.conferir(X, r.enquadramento, m.caso) : [];
     if (r.enquadramento && r.enquadramento.length) h += r.enquadramento.map((e, i) => `<div class="lgc-e"><b>${real(e.crime)}</b>${e.artigo ? ` <small>(${real(e.artigo)})</small>` : ''}
-      ${e.natureza ? `<div class="lgc-nat">⚖️ Natureza: ${real(e.natureza)}</div>` : ''}${(conf[i] || []).filter((c) => c.t === 'nat').map((c) => `<div class="lgc-av">${esc(c.x)}</div>`).join('')}${e.pena ? `<div>📏 ${real(e.pena)}</div>` : ''}${(conf[i] || []).filter((c) => c.t !== 'nat').map((c) => `<div class="lgc-av lgc-av-${c.t}">${esc(c.x)}</div>`).join('')}${e.notas ? `<div class="lgc-n">${real(e.notas)}</div>` : ''}</div>`).join('');
+      ${e.natureza ? `<div class="lgc-nat">⚖️ Natureza: ${real(e.natureza)}</div>` : ''}${(conf[i] || []).filter((c) => c.t === 'nat').map((c) => `<div class="lgc-av">${esc(c.x)}</div>`).join('')}${e.pena ? `<div>📏 ${real(e.pena)}</div>` : ''}${(conf[i] || []).filter((c) => c.t !== 'nat').map((c) => c.t === 'formas'
+        ? `<div class="lgc-av lgc-av-formas">🔎 Confirme também: ${c.arts.map((x) => `<button type="button" class="lg-chip" onclick="lgIr('${esc(x.lei)}','${esc(x.k)}')">${esc(curtoDe(X.B, x))}</button> <small>${esc(x.tit || '')}</small>`).join(' ')}</div>`
+        : `<div class="lgc-av lgc-av-${c.t}">${esc(c.x)}</div>`).join('')}${e.notas ? `<div class="lgc-n">${real(e.notas)}</div>` : ''}</div>`).join('');
     if (r.procedimento && r.procedimento.length) h += `<div class="lgc-h">📋 Procedimento</div><ol class="lgc-l">${r.procedimento.map((p) => `<li>${real(p)}</li>`).join('')}</ol>`;
     // Artigos em que a resposta se baseou (só os que existem na app); os outros enviados ficam numa lista à parte
     const existe = (id) => { const i = id.indexOf(':'); return i > 0 && X.B.leis[id.slice(0, i)] && X.M.artigo(X.B, id.slice(0, i), id.slice(i + 1)); };

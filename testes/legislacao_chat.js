@@ -65,6 +65,8 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(/não é punível/.test(tent('143', '')) && /prisão de 1 mês a 2 anos/.test(tent('203', '')), 'Tentativa: 143.º não punível; 203.º punível (n.º 2) até 2 anos: ' + tent('143', '') + ' | ' + tent('203', ''));
   ok(C.extrasCaso('levou uma coluna de 110 euros').includes('CP 202.º') && C.extrasCaso('o rapaz de 15 anos partiu o vidro').includes('CP 19.º') && C.extrasCaso('chamou-lhe nomes').length === 0, 'Casos: valor / idade não juntam os artigos 202.º / 19.º e 113.º');
   ok(/reiterado ou não/.test(IA.INSTRUCOES) && /dependência económica/.test(IA.INSTRUCOES) && /CP 145\.º/.test(IA.INSTRUCOES) && /não perguntes se houve queixa/.test(IA.INSTRUCOES), 'Servidor: regras dos elementos do crime / formas qualificadas / queixa');
+  const p30 = IA.verificarPedido({ mensagens: Array.from({ length: 31 }, (_, i) => ({ papel: i % 2 ? 'ia' : 'u', texto: 'm' + i })), artigos: [{ id: 'cp:143', ref: 'CP 143.º', texto: 'Quem...', conferir: 'Formas agravadas: CP 145.º' }] });
+  ok(p30.mensagens.length === 30 && /CONFERIR \(lista da app, tirada da lei\):\nFormas agravadas: CP 145\.º/.test(IA.montarPedido(p30).contents[29].parts[0].text) && /4-H/.test(IA.INSTRUCOES) && /4-I/.test(IA.INSTRUCOES), 'Servidor: conversa toda (30) / lista CONFERIR / regras 4-H e 4-I');
   ok(/IDADE/.test(IA.INSTRUCOES) && /VALOR/.test(IA.INSTRUCOES), 'Servidor: regras do valor e da idade');
   // Agressão entre familiares (caso do print do dono): ofensa simples, qualificada (145.º → 132.º) e violência doméstica
   const ag = 'o filho que vive junto com a mãe bateu nela\nNão, a mãe é saudável e tem 40 anos. A agressão foi só hoje';
@@ -74,6 +76,18 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   const cfa = C.conferir({ B, M, eCarr: (id) => !nc(id), naoCarr: nc }, [{ crime: 'Ofensa à integridade física simples', artigo: 'CP 143.º', natureza: 'semipúblico — depende de queixa (CP 143.º, n.º 3)' }], ag);
   ok(cfa[0].some((c) => /violência doméstica/.test(c.x) && /dependência económica/.test(c.x) && /145/.test(c.x)), 'Conferência: ofensa simples entre familiares sem o aviso da violência doméstica / ofensa qualificada');
   ok(C.refsNoTexto(B, M, 'Os artigos fornecidos nao contem o crime de ofensa simples (CP 143.o)', nc).map((a) => a.lei + ':' + a.k).join() === 'cp:143', 'Artigos citados num «não encontrei» mal lidos');
+  // O que conferir, tirado da lei (todas as leis): alíneas, formas agravadas / qualificadas / privilegiadas, remissões, natureza
+  const fo = (l, k) => C.formas(B, M, M.artigo(B, l, k), nc).map((a) => a.lei + ':' + a.k);
+  ok(fo('cp', '143').includes('cp:145') && fo('cp', '143').includes('cp:146'), 'Formas: 143.º sem 145.º / 146.º: ' + fo('cp', '143'));
+  ok(fo('cp', '203').includes('cp:204') && fo('cp', '131').includes('cp:132') && fo('cp', '131').includes('cp:133') && fo('cp', '153').includes('cp:155') && fo('cp', '181').includes('cp:184'), 'Formas: 203→204, 131→132/133, 153→155, 181→184');
+  ok(fo('droga', '21').includes('droga:24') && fo('droga', '21').includes('droga:25'), 'Formas: tráfico (DL 15/93, 21.º) sem 24.º / 25.º: ' + fo('droga', '21'));
+  const v152 = C.verificar(B, M, M.artigo(B, 'cp', '152'), nc).texto;
+  ok(/dependência económica, que com ele coabite/.test(v152), 'Conferir: 152.º sem a al. d) inteira');
+  ok(/207\.º, n\.º 2/.test(C.verificar(B, M, M.artigo(B, 'cp', '203'), nc).texto), 'Conferir: 203.º sem as condições do 207.º');
+  ok(C.paraEnvio(B, M, [M.artigo(B, 'cp', '143')], nc)[0].conferir.includes('CP 145.º'), 'Conferir: não vai com o artigo para envio');
+  const cff = C.conferir({ B, M, eCarr: (id) => !nc(id), naoCarr: nc }, [{ crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico' }]);
+  ok(cff[0].some((c) => c.t === 'formas' && c.arts.some((a) => a.k === '204')), 'Conferência: furto simples sem «Confirme também: CP 204.º»');
+  ok(C.MAX_CONV === 30, 'Conversa: devia enviar até 30 mensagens');
   ok(C.RX_TENT.test('saltaram o muro mas fugiram sem levar nada') && C.RX_TENT.test('tentou furtar') && !C.RX_TENT.test('levou a coluna'), 'Tentativa: deteção no texto');
   ok(ids('tentou furtar uma coluna', nc, ['CP 22.º', 'CP 23.º', 'CP 73.º']).filter((x) => ['cp:22', 'cp:23', 'cp:73'].includes(x)).length === 3, 'Tentativa: artigos 22.º, 23.º e 73.º não entram');
   // Conferência da resposta (casos dos prints do dono, com dados inventados)
@@ -83,7 +97,7 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     { crime: 'Violação de domicílio agravada', artigo: 'CP 190.º n.º 3', natureza: 'Depende de queixa ou participação (CP 198.º)' },
     { crime: 'Furto', artigo: 'CP 203.º', natureza: 'Semipúblico (depende de queixa)' }]);
   ok(cf[0].some((c) => c.t === 'nat' && /crime público/.test(c.x)) && cf[0].some((c) => c.t === 'tent' && /5 anos e 4 meses/.test(c.x)), 'Conferência: 204.º semipúblico sem aviso ou sem a pena da tentativa');
-  ok(cf[1].length === 1 && cf[1][0].t === 'conc' && /absorvida/.test(cf[1][0].x), 'Conferência: 190.º com o 204.º sem a nota do concurso (ou com aviso a mais)');
+  ok(cf[1].some((c) => c.t === 'conc' && /absorvida/.test(c.x)) && !cf[1].some((c) => c.t === 'nat'), 'Conferência: 190.º com o 204.º sem a nota do concurso (ou com aviso a mais)');
   ok(cf[2].length === 0, 'Conferência: aviso a mais no 203.º semipúblico');
   ok(C.conferir(lgChatCtx(), [{ crime: 'Ofensa à integridade física simples', artigo: 'CP 143.º', natureza: 'Público' }])[0].some((c) => c.t === 'nat'), 'Conferência: 143.º «público» sem aviso');
   ok(C.conferir(lgChatCtx(), [{ crime: 'Furto qualificado', artigo: 'CP 204.º', natureza: 'Público' }])[0].length === 0, 'Conferência: aviso a mais no 204.º público');
