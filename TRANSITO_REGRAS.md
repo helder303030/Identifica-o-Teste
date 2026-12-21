@@ -846,6 +846,10 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v425 — Textos cortados do RHLC e do TVDE (dono: «corrige o RHLC e o TVDE também»)
+- `codificacao/lei_texto.js` (antes `rst_texto.js`) atualiza um diploma de `transito_lei.js` pela versão consolidada do Diário da República: RST, RHLC (anexo do DL 138/2012) e TVDE (Lei 45/2018). Só mudam os artigos desse diploma; as «Notas» do Diário da República não entram.
+- RHLC art.º 3.º e TVDE art.º 10.º estavam cortados (limite antigo de 6000 letras); ficam inteiros. O resto do RHLC e do TVDE já estava igual ao Diário da República (o TVDE já tinha a Lei n.º 59/2026; o RHLC o DL n.º 114/2026). TVDE art.º 33.º sem as assinaturas.
+
 ## v424 — Codificação do RST (dono: «faz igual à outra codificação, deixa separado»; «avança com tudo e corrige o texto do RST»)
 - **Separada:** tabela `transito_codigos_rst.js` (`window.TR_COD_RST`), gerada por `codificacao/gerar_rst.js documento.pdf --gravar`; a do Código da Estrada não muda. A calculadora e o 🔎 Procurar código juntam as duas (`tabCod`); cada infração sabe de que tabela é. O nome da entidade do documento não entra na app nem no projeto.
 - **Conferência:** 150 códigos lidos do resumo do documento; 143 também no texto anotado, iguais. Gravidade, 1.º algarismo e sanção acessória coerentes em todos. Coimas conferidas com o texto atual do RST e do art.º 4.º do CE (agente: €500–€2500, n.º 3).
@@ -855,7 +859,7 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - **Carros de mão (C3j):** equiparados a peões (art.º 104.º a) do CE) → coima dos peões, €10–€50 (art.º 26.º n.º 2 do RST), como na codificação.
 - **Sentido proibido (C1):** a codificação usa o RST (art.º 26.º n.º 1, €60–€300, grave pelo art.º 145.º n.º 1 a)), como a app.
 - **Autoestrada:** códigos próprios quando a codificação os tem (B1, C10, C11a, C14a, C14b, C14c: autoestrada e via equiparada); sem código próprio (B5, C11b, C12, C1 e D4 em vias com mais de uma via) fica «código a confirmar».
-- **Texto do RST:** `codificacao/rst_texto.js` lê a versão consolidada do Diário da República e substitui só os artigos do RST em `transito_lei.js` (107 artigos, sem cortes; os art.os 1.º a 3.º passam a ser os do Regulamento e não os do decreto que o aprova).
+- **Texto do RST:** `codificacao/lei_texto.js RST` lê a versão consolidada do Diário da República e substitui só os artigos do RST em `transito_lei.js` (107 artigos, sem cortes; os art.os 1.º a 3.º passam a ser os do Regulamento e não os do decreto que o aprova).
 
 ## v423 — 🛣️ Posição de marcha e vias de trânsito e ↪️ Mudança de direção (pedido do dono)
 - Conferido com o texto atual dos art.os 13.º a 17.º, 35.º, 43.º, 44.º, 103.º n.º 3, 145.º n.º 1 a), f) e i) e 146.º f), g) e h), e com a codificação (todos os códigos existem, com a mesma gravidade e coima).

@@ -604,6 +604,12 @@ const CASOS = [
     const RA = ctxL.TR_LEI.arts.filter(a => a[0] === 'RST'), g = (k) => RA.find(a => a[1] === k);
     if (RA.length !== 107) f('o RST devia ter 107 artigos (tem ' + RA.length + ')');
     if (RA.some(a => /\[…\]$/.test(a[3]))) f('há artigos do RST cortados');
+    // v425: nenhum artigo cortado em nenhum diploma (RHLC art.º 3.º e TVDE art.º 10.º estavam) e sem as «Notas» do Diário da República
+    const cort = ctxL.TR_LEI.arts.filter(a => /\[…\]$/.test(a[3]) || /\nNotas\n/.test(a[3])).map(a => a[0] + ' ' + a[1]);
+    if (cort.length) f('artigos cortados ou com notas em transito_lei.js: ' + cort.join(', '));
+    const ah = (d, k) => ctxL.TR_LEI.arts.find(a => a[0] === d && a[1] === k);
+    if (!/'Trator agrícola ou florestal'/.test((ah('RHLC', '3.º') || [])[3] || '') || ((ah('RHLC', '3.º') || [])[3] || '').length < 6500) f('o art.º 3.º do RHLC não está completo');
+    if (((ah('TVDE', '10.º') || [])[3] || '').length < 6100 || /Presidente da República/.test((ah('TVDE', '33.º') || [])[3] || '')) f('o TVDE (art.os 10.º e 33.º) não está como no Diário da República');
     if (!g('1.º') || !/€?\(euro\) 250 a \(euro\) 1 250/.test(g('1.º')[3])) f('falta o art.º 1.º do Regulamento');
     if (!g('3.º') || g('3.º')[2] !== 'Competência para a instalação dos sinais') f('o art.º 3.º não é o do Regulamento');
     if (!/C15a - pictograma de autocaravana/.test((g('24.º') || [])[3] || '')) f('o art.º 24.º não tem o sinal C15a (Lei n.º 66/2021)');
