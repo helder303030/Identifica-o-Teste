@@ -846,6 +846,15 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v423 — 🛣️ Posição de marcha e vias de trânsito e ↪️ Mudança de direção (pedido do dono)
+- Conferido com o texto atual dos art.os 13.º a 17.º, 35.º, 43.º, 44.º, 103.º n.º 3, 145.º n.º 1 a), f) e i) e 146.º f), g) e h), e com a codificação (todos os códigos existem, com a mesma gravidade e coima).
+- **Gravidade pela lei:** posição de marcha (art.º 13.º n.os 1 e 3), mudança de via (art.º 14.º n.º 2 e art.º 15.º) e mudança de direção (art.os 43.º e 44.º): graves (art.º 145.º n.º 1 f)). Sentido oposto (art.º 13.º n.º 5): grave pela alínea a); muito grave em autoestrada, vias equiparadas e vias com mais de uma via de trânsito em cada sentido (art.º 146.º g)). Placas e ilhéus (art.º 16.º) e bermas e passeios (art.º 17.º): leves (não estão na lista do art.º 145.º; os art.os 11.º a 20.º são todos «Regras gerais», e a alínea f) nomeia a «posição de marcha», que é o título do art.º 13.º). Berma em autoestrada: muito grave (art.º 146.º f)), 3.86.017.01.03.
+- **Peões ao mudar de direção (art.º 103.º n.º 3):** dentro das localidades grave (art.º 145.º n.º 1 i)), fora leve — como na codificação.
+- **Autoestrada:** o mesmo mecanismo da ultrapassagem; sem código «3.» na codificação, o código fica «a confirmar» (art.º 13.º n.º 1, art.º 15.º, art.º 35.º).
+- **Código a confirmar:** «não seguia pelo lado direito» (art.º 13.º n.º 1) — a codificação só tem o código da distância da berma ou do passeio (2.86.013.01.01).
+- **Velocípedes:** códigos próprios e coima a metade; nas bermas podem circular sem pôr em perigo os peões (art.º 17.º n.º 2), crianças até 10 anos também nos passeios (n.º 3) — em nota.
+- Não se repetiu o que já existe: rotundas (art.º 14.º-A) nas «↩️ Manobras»; pisca (art.º 21.º) nas «↩️ Manobras»; sinais C1, D1 a D4, linha contínua e BUS nos «🛑 Sinais».
+
 ## v422 — art.º 29.º n.º 2 e art.º 32.º n.º 4 graves pela lei (dono: «tens de esclarecer isso na lei mais atualizada»)
 - **Lei é lei:** o art.º 145.º n.º 1 f) torna graves «o desrespeito das regras e sinais relativos a … cedência de passagem». Os art.os 29.º a 34.º formam a Secção IV «Cedência de passagem» do Código; o n.º 2 do art.º 29.º (quem tem prioridade deve observar as cautelas necessárias) e o n.º 4 do art.º 32.º (colunas, escoltas e veículos sobre carris, com prioridade, tomam as precauções) são regras dessa secção, e a lei não separa quem cede de quem tem prioridade.
 - A própria codificação dá como graves outros deveres da mesma secção que não são «ceder»: o velocípede que atravessa a passagem sem se certificar (art.º 32.º n.º 5), os veículos grandes que não facilitam o cruzamento (art.º 34.º) e quem recua (art.º 33.º n.º 2). Só o 29.º n.º 2 e o 32.º n.º 4 estavam como leves.

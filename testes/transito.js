@@ -488,7 +488,46 @@ const CASOS = [
   ['lomba e não voltou à direita → dois autos, 2.86.041.01.01 e 2.86.038.04.01; auto sem marcas por preencher do programa', { ...L, infs: ['ultrapassagem'], usit: ['u41a', 'u38_4n'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).length === 2 && co(x).map(i => i.cod).join() === '2.86.038.04.01,2.86.041.01.01' && co(x).every(i => !/\{/.test(i.auto) && !i.codNota)],
   ['aumentou a velocidade ao ser ultrapassado em autoestrada → 3.86.039.01.08', { ...L, infs: ['ultrapassagem'], usit: ['u39v'], uae: 'ae' },
-    x => co(x)[0].cod === '3.86.039.01.08' && co(x)[0].grav === 'mg' && !co(x)[0].codNota]
+    x => co(x)[0].cod === '3.86.039.01.08' && co(x)[0].grav === 'mg' && !co(x)[0].codNota],
+  // --- v423: posição de marcha e vias de trânsito (art.os 13.º a 17.º), mudança de direção (43.º, 44.º, 35.º, 103.º n.º 3) ---
+  ['sentido oposto sem dizer onde → pergunta pae (autoestrada / via com mais de uma via / outra)', { ...L, infs: ['posicao'], psit2: ['p13_5'] },
+    x => x.perg.includes('pae') && !co(x).length],
+  ['sentido oposto → grave (145.º n.º 1 a), €250–1250, 2.86.013.05.01', { ...L, infs: ['posicao'], psit2: ['p13_5'], pae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /145\.º n\.º 1 a\)/.test(co(x)[0].gravTxt) && co(x)[0].min === 250 && co(x)[0].max === 1250 && co(x)[0].cod === '2.86.013.05.01' && !co(x)[0].codNota],
+  ['sentido oposto em via com mais de uma via em cada sentido → muito grave (146.º g), 3.86.013.05.03', { ...L, infs: ['posicao'], psit2: ['p13_5'], pae: 'vias2', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.013.05.03' && !co(x)[0].codNota && /^Em via com mais de uma via/.test(co(x)[0].auto)],
+  ['sentido oposto em autoestrada → muito grave (146.º g), 3.86.013.05.03', { ...L, infs: ['posicao'], psit2: ['p13_5'], pae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.013.05.03'],
+  ['bicicleta em sentido oposto, via com mais de uma via → €125–625, 3.86.013.05.04; sem a opção autoestrada', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['posicao'], psit2: ['p13_5'], pae: 'vias2' },
+    x => co(x)[0].grav === 'mg' && co(x)[0].min === 125 && co(x)[0].max === 625 && co(x)[0].cod === '3.86.013.05.04' && !co(x)[0].codNota && !x.ops.pae.includes('ae') && x.ops.pae.includes('vias2')],
+  ['bicicleta em sentido oposto, outra via → 2.86.013.05.02', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['posicao'], psit2: ['p13_5'], pae: 'outra' },
+    x => co(x)[0].grav === 'grave' && co(x)[0].cod === '2.86.013.05.02' && co(x)[0].min === 125 && !co(x)[0].codNota],
+  ['não seguia na via da direita em autoestrada → muito grave (146.º h), 3.86.013.03.03', { ...L, infs: ['posicao'], psit2: ['p13_3'], pae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.013.03.03' && co(x)[0].min === 60 && !co(x)[0].codNota],
+  ['berma: leve, 1.86.017.01.01; em autoestrada muito grave (146.º f), 3.86.017.01.03', { ...L, infs: ['posicao'], psit2: ['p17'], pae: 'outra' },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.017.01.01' && !co(x)[0].codNota],
+  ['berma em autoestrada → muito grave (146.º f), 3.86.017.01.03', { ...L, infs: ['posicao'], psit2: ['p17'], pae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º f\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.017.01.03' && !co(x)[0].codNota],
+  ['dentro da localidade, via mais conveniente → grave, 2.86.014.02.01, sem perguntar a autoestrada', { ...L, infs: ['posicao'], psit2: ['p14a', 'p16_1'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => !x.perg.includes('pae') && co(x).length === 2 && co(x)[0].cod === '2.86.014.02.01' && co(x)[0].grav === 'grave' && co(x)[1].cod === '1.86.016.01.01' && co(x)[1].grav === 'leve' && co(x).every(i => !i.codNota)],
+  ['filas paralelas: saiu para a direita → grave €120–600, 2.86.015.01.01', { ...L, infs: ['posicao'], psit2: ['p15'], pae: 'outra' },
+    x => co(x)[0].min === 120 && co(x)[0].max === 600 && co(x)[0].cod === '2.86.015.01.01' && !co(x)[0].codNota],
+  ['não seguia pelo lado direito → código a confirmar', { ...L, infs: ['posicao'], psit2: ['p13_1e'], pae: 'outra' },
+    x => co(x)[0].grav === 'grave' && /a confirmar/.test(co(x)[0].cod)],
+  ['virou à direita sem se aproximar do limite direito → grave €60–300, 2.86.043.01.01', { ...L, infs: ['direcao'], dsit: ['d43'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => !x.perg.includes('dae') && co(x)[0].grav === 'grave' && co(x)[0].min === 60 && co(x)[0].cod === '2.86.043.01.01' && !co(x)[0].codNota],
+  ['virou à esquerda numa via de dois sentidos sem se aproximar do eixo → 2.86.044.01.03', { ...L, infs: ['direcao'], dsit: ['d44a'], d44q: 'dois' },
+    x => co(x)[0].cod === '2.86.044.01.03' && /eixo/.test(co(x)[0].auto) && !co(x)[0].codNota],
+  ['bicicleta cortou a curva à esquerda → €30–150, 2.86.044.02.02', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['direcao'], dsit: ['d44_2'] },
+    x => co(x)[0].min === 30 && co(x)[0].max === 150 && co(x)[0].cod === '2.86.044.02.02' && !co(x)[0].codNota],
+  ['mudou de direção sem deixar passar peões, dentro da localidade → grave (145.º n.º 1 i), 2.86.103.03.03', { ...L, infs: ['direcao'], dsit: ['d103'], d103q: 'dentro', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /145\.º n\.º 1 i\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '2.86.103.03.03' && co(x)[0].min === 120 && !co(x)[0].codNota],
+  ['o mesmo fora das localidades → leve, 1.86.103.03.01', { ...L, infs: ['direcao'], dsit: ['d103'], d103q: 'fora' },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.103.03.01' && !co(x)[0].codNota],
+  ['mudança de via com perigo sem dizer onde → pergunta dae; em autoestrada muito grave, código a confirmar', { ...L, infs: ['direcao'], dsit: ['d35'] },
+    x => x.perg.includes('dae') && !co(x).length],
+  ['mudança de via com perigo em autoestrada → muito grave (146.º h), código a confirmar', { ...L, infs: ['direcao'], dsit: ['d35'], dae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && /a confirmar/.test(co(x)[0].cod)]
 ];
 
 (async () => {
@@ -536,7 +575,7 @@ const CASOS = [
     if (!novo) {
       await p.evaluate(() => new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'transito_codigos.js'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); }));
       for (const [desc, r, f] of CASOS) {
-        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [] } }; }, r);
+        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [], pae: trOpcoes(r, 'pae') || [] } }; }, r);
         let res; try { res = f(x); } catch (e) { res = false; }
         ok(res, `regra errada: ${desc} → ${JSON.stringify({ it: x.it.map(i => [i.tipo, i.min, i.grav, i.violado]), F: x.F.map(s => s.slice(0, 90)), dep: x.dep })}`);
       }
@@ -624,7 +663,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 22, 'ao voltar ao separador não aparecem as 22 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 24, 'ao voltar ao separador não aparecem as 24 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
