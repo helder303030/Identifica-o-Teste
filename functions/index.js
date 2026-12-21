@@ -248,6 +248,8 @@ const IA = require('./ia.js');
 const IA_LIMITE_TOTAL_PADRAO = 400;    // perguntas por dia, todas as contas juntas
 const IA_LIMITE_PESSOA_PADRAO = 30;    // perguntas por dia, cada pessoa
 const IA_MODELO_PADRAO = 'gemini-flash-latest';
+// Tempo de espera antes de repetir um pedido que a Google recusou por sobrecarga (503); nos testes é 0.
+const ESPERA_503 = Number(process.env.SIP_ESPERA_503 || 2500);
 // Modelo de reserva: usado quando o principal responde «limite esgotado» (429) ou «sobrecarregado» (503).
 // O limite gratuito da Google é contado por modelo, por isso o de reserva tem o seu próprio limite.
 // config/geral.iaReserva: texto = nome do modelo; false = sem reserva; sem o campo = este padrão.
@@ -313,21 +315,26 @@ exports.perguntar = onRequest({ region: 'europe-west1', maxInstances: 5, timeout
       return;
     }
   };
+  // Sobrecarga momentânea da Google (503): espera uns segundos e tenta outra vez o mesmo modelo (uma vez)
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const outraVez503 = async (m) => { if (r.status === 503 && 140000 - (Date.now() - inicio) > 30000) { await espera(ESPERA_503); await chamar(m); } };
   try {
     await chamar(principal);
     if (r.status === 404 && principal !== IA_MODELO_PADRAO) await chamar(IA_MODELO_PADRAO);
+    await outraVez503(usado);
     if ((r.status === 429 || r.status === 503) && reserva && reserva !== usado) {
-      const antes = r.status;
+      const antes = r.status, jAntes = j;
       await chamar(reserva);
+      await outraVez503(reserva);
       if (r.ok) foiReserva = true;
-      else if (r.status === 404) r = { status: antes, ok: false };   // reserva com nome errado: conta o erro do principal
+      else if (r.status === 404) { r = { status: antes, ok: false }; j = jAntes; }   // reserva com nome errado: conta o erro do principal
     }
   } catch (e) { responder(res, 200, { ok: false, erro: e && e.name === 'AbortError' ? 'tempo' : 'servico' }); return; }
   if (!r.ok) {
     const ge = (j && j.error) || {};
     responder(res, 200, {
       ok: false,
-      erro: r.status === 429 ? 'ocupado' : (r.status === 400 && /API key|API_KEY/i.test(ge.message || '')) || r.status === 403 ? 'chave' : 'servico',
+      erro: r.status === 429 ? 'ocupado' : r.status === 503 ? 'sobrecarregado' : (r.status === 400 && /API key|API_KEY/i.test(ge.message || '')) || r.status === 403 ? 'chave' : 'servico',
       detalhe: `${r.status} ${ge.status || ''} ${ge.message || ''}`.replace(/\s+/g, ' ').trim().slice(0, 300)
     });
     return;

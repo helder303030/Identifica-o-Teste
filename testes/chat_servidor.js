@@ -2,6 +2,7 @@
 const Module = require('module');
 const path = require('path');
 const RAIZ = path.join(__dirname, '..', 'functions');
+process.env.SIP_ESPERA_503 = '1';
 let geral = {}, escritas = [], perfil = { ativo: true, chat: true, nome: 'Teste' };
 const doc = (p) => ({ get: async () => {
   if (p === 'config/segredos') return { exists: true, data: () => ({ iaChave: 'chave_teste' }) };
@@ -23,7 +24,7 @@ const F = require(path.join(RAIZ, 'index.js'));
 const resposta = { candidates: [{ content: { parts: [{ text: JSON.stringify({ tipo: 'resposta', texto: 'Ok', perguntas: [], enquadramento: [], procedimento: [], artigos: [], precisa: [] }) }] } }] };
 let chamadas = [];
 function google(porModelo) {
-  global.fetch = async (url) => { const m = decodeURIComponent(url.match(/models\/([^:]+):/)[1]); chamadas.push(m); const st = porModelo[m] || 200;
+  global.fetch = async (url) => { const m = decodeURIComponent(url.match(/models\/([^:]+):/)[1]); chamadas.push(m); const v = porModelo[m]; const st = Array.isArray(v) ? (v.length > 1 ? v.shift() : v[0]) : (v || 200);
     return { status: st, ok: st === 200, json: async () => (st === 200 ? resposta : { error: { status: 'X', message: 'erro ' + st } }) }; };
 }
 async function correr(corpo) {
@@ -41,7 +42,15 @@ const falhas = []; const ok = (c, m) => { if (!c) falhas.push(m); };
   ok(o.c.ok && o.c.reserva && o.c.modelo === 'gemini-flash-lite-latest' && chamadas.join() === 'gemini-flash-latest,gemini-flash-lite-latest', '429 → reserva: ' + JSON.stringify([o, chamadas]));
   ok(escritas.every(([, v]) => v.reserva && v.reserva.inc === 1 && v.perguntas.inc === 1), 'contador reserva: ' + JSON.stringify(escritas));
   google({ 'gemini-flash-latest': 503 }); o = await correr();
-  ok(o.c.ok && o.c.reserva, '503 → reserva');
+  ok(o.c.ok && o.c.reserva && chamadas.join() === 'gemini-flash-latest,gemini-flash-latest,gemini-flash-lite-latest', '503 → repete uma vez e passa à reserva: ' + JSON.stringify(chamadas));
+  google({ 'gemini-flash-latest': [503, 200] }); o = await correr();
+  ok(o.c.ok && !o.c.reserva && chamadas.join() === 'gemini-flash-latest,gemini-flash-latest', '503 momentâneo → a 2.ª tentativa responde: ' + JSON.stringify(chamadas));
+  google({ 'gemini-flash-latest': 503, 'gemini-flash-lite-latest': [503, 200] }); o = await correr();
+  ok(o.c.ok && o.c.reserva && chamadas.length === 4, 'reserva com 503 momentâneo → repete a reserva: ' + JSON.stringify(chamadas));
+  google({ 'gemini-flash-latest': 503, 'gemini-flash-lite-latest': 503 }); o = await correr();
+  ok(!o.c.ok && o.c.erro === 'sobrecarregado' && chamadas.length === 4, 'os dois sobrecarregados → «sobrecarregado»: ' + JSON.stringify([o, chamadas]));
+  google({ 'gemini-flash-latest': 429, 'gemini-flash-lite-latest': 503 }); o = await correr();
+  ok(!o.c.ok && o.c.erro === 'sobrecarregado' && chamadas.length === 3, '429 + reserva 503 → «sobrecarregado»: ' + JSON.stringify([o, chamadas]));
   google({ 'gemini-flash-latest': 429, 'gemini-flash-lite-latest': 429 }); o = await correr();
   ok(!o.c.ok && o.c.erro === 'ocupado', 'os dois sem limite → ocupado: ' + JSON.stringify(o));
   geral = { iaReserva: false }; google({ 'gemini-flash-latest': 429 }); o = await correr();

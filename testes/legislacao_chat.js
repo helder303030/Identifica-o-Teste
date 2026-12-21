@@ -200,6 +200,16 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
     await p.locator('#lgRaiz button', { hasText: '📨 Enviar' }).click(); await p.waitForTimeout(500);
     ok(/limite de perguntas de hoje/.test(await p.locator('#lgRaiz').textContent()) && (await p.inputValue('#lgChatQ')) === 'E se a mala valia 50 euros?', tag + ': erro do limite / pergunta perdida');
     ok(await p.evaluate(() => LegChat.estado().msgs.length) === 2, tag + ': a pergunta falhada ficou na conversa');
+    ok(!(await p.locator('#lgRaiz button', { hasText: '🔁 Tentar de novo' }).count()), tag + ': limite pessoal não devia mostrar «Tentar de novo»');
+    // Serviço sobrecarregado (v428): mensagem em português, sem código em inglês, e «🔁 Tentar de novo» envia a mesma pergunta
+    await p.evaluate(() => { window.__rep = []; LegChat.pedir = async () => { throw Object.assign(new Error('sobrecarregado'), { detalhe: '503 UNAVAILABLE high demand' }); }; });
+    await p.locator('#lgRaiz button', { hasText: '📨 Enviar' }).click(); await p.waitForTimeout(500);
+    { const t = await p.locator('#lgRaiz').textContent();
+      ok(/sobrecarregado neste momento \(não é um problema da app\)/.test(t) && !/UNAVAILABLE|código:/.test(t), tag + ': mensagem do serviço sobrecarregado'); }
+    await p.evaluate(() => { LegChat.pedir = async (c) => { window.__rep.push(c.mensagens[c.mensagens.length - 1].texto); throw new Error('limitepessoal'); }; });
+    await p.locator('#lgRaiz button', { hasText: '🔁 Tentar de novo' }).click(); await p.waitForTimeout(500);
+    ok((await p.evaluate(() => window.__rep.join('|'))) === 'E se a mala valia 50 euros?' && /limite de perguntas de hoje/.test(await p.locator('#lgRaiz').textContent())
+      && (await p.evaluate(() => LegChat.estado().msgs.length)) === 2, tag + ': «Tentar de novo» não enviou a mesma pergunta');
     // 💾 Guardar a conversa (só no telemóvel, encriptada)
     await p.locator('#lgRaiz button', { hasText: '💾 Guardar conversa' }).click();
     await p.waitForFunction(() => !!LegChat.estado().id, null, { timeout: 5000 }).catch(() => falhas.push(tag + ': a conversa não ficou guardada'));

@@ -313,6 +313,7 @@
     limite: 'Chegou-se ao limite de perguntas de hoje para toda a app. Volte a tentar amanhã.',
     limitepessoal: 'Chegou ao limite de perguntas de hoje. Volte a tentar amanhã.',
     ocupado: 'O serviço está ocupado (demasiados pedidos por minuto). Tente de novo daqui a um minuto.',
+    sobrecarregado: 'O serviço de respostas está sobrecarregado neste momento (não é um problema da app). Tente de novo daqui a 1 ou 2 minutos.',
     sessao: 'A sessão terminou. Entre de novo na app.',
     conta: 'Esta conta não está ativa.',
     chave: 'A chave do serviço não é válida (o administrador deve confirmar no Painel).',
@@ -322,6 +323,8 @@
     servico: 'Não foi possível obter resposta. Tente de novo daqui a pouco.'
   };
   C.ERROS = ERROS;
+  // Erros passageiros: o aviso mostra «🔁 Tentar de novo» (envia outra vez a mesma pergunta)
+  const REPETIVEIS = ['sobrecarregado', 'ocupado', 'servico', 'tempo', 'vazia', 'semrede'];
   // Pode ser trocado nos testes
   C.pedir = async function (corpo) {
     let ligada = ''; try { ligada = localStorage.getItem('sip_ia_chave') || ''; } catch (_) {}
@@ -405,6 +408,7 @@
   };
   const filtroDe = (X) => (S.modo === 'carreira' ? X.eCarr : X.naoCarr);
 
+  C.tentarDeNovo = function () { const q = document.getElementById('lgChatQ'); return C.enviar((q && q.value) || S.rascunho); };
   C.enviar = async function (texto) {
     texto = String(texto || '').trim();
     if (!texto || S.aEnviar) return;
@@ -455,6 +459,7 @@
       if (S.id) guardarAtual(true);   // conversa já guardada: a resposta nova também fica guardada
     } catch (e) {
       S.erro = ERROS[e && e.message] || ERROS.servico;
+      S.repetir = REPETIVEIS.includes((e && e.message) || 'servico') || !ERROS[e && e.message];
       // Erro sem explicação: junta um código curto (para se perceber a causa)
       if (!ERROS[e && e.message] || (e && e.message) === 'servico') { const cod = String((e && (e.detalhe || (ERROS[e.message] ? '' : e.message))) || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (cod) S.erro += ` (código: ${cod})`; }
       S.msgs.pop(); S.rascunho = texto;   // a pergunta volta para a caixa, para tentar de novo
@@ -506,7 +511,7 @@
       <div class="lg-aviso">🤖 Resposta de apoio, gerada automaticamente a partir dos artigos da app: <b>confirme sempre no texto da lei</b> (toque nos artigos). <b>Não escreva dados pessoais</b> (use «o suspeito», «a vítima», «o filho»…): o texto é enviado tal como está e pode ser usado pelo fornecedor do serviço para melhorar os seus produtos. Se precisar de escrever dados, ligue o 🔒 (a app troca nomes, NIF, documentos, matrículas, moradas e telefones por marcas antes de enviar). A conversa só fica guardada se tocar em «💾 Guardar conversa» (só neste telemóvel, nunca no servidor).</div>
       <div class="lgc-conv">${conv || `<div class="lg-sub">Descreva o caso ou faça a pergunta. A resposta junta o crime, o artigo, a natureza, a pena e o procedimento, e diz se faltar algum facto.</div>`}</div>
       ${S.aEnviar ? '<div class="lgc-esp">⏳ A procurar nos artigos e a preparar a resposta (pode levar até 30 segundos)…</div>' : ''}
-      ${S.erro ? `<div class="lg-aviso lgc-erro">⚠️ ${esc(S.erro)}</div>` : ''}
+      ${S.erro ? `<div class="lg-aviso lgc-erro">⚠️ ${esc(S.erro)}${S.repetir && S.rascunho && !S.aEnviar ? '<div style="margin-top:8px;"><button type="button" class="btn btn-neutral btn-sm" onclick="LegChat.tentarDeNovo()">🔁 Tentar de novo</button></div>' : ''}</div>` : ''}
       <textarea id="lgChatQ" class="lg-q lgc-q" rows="3" placeholder="${esc(ex)}" oninput="LegChat.escrever(this.value)" ${S.aEnviar ? 'disabled' : ''}>${esc(S.rascunho)}</textarea>
       <label class="lgc-cad"><input type="checkbox" ${C.marcasLigadas() ? 'checked' : ''} onchange="LegChat.alternarMarcas(this.checked)" /> 🔒 Trocar nomes e dados pessoais por marcas antes de enviar</label>
       <div id="lgChatPrev" class="lgc-prev">${htmlPrevia(S.rascunho)}</div>
