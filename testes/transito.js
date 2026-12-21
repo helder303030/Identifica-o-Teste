@@ -200,6 +200,35 @@ const CASOS = [
     x => co(x).some(i => /112\.º n\.º 6/.test(i.violado) && i.min === 60 && i.max === 300 && i.grav === 'grave' && /145\.º n\.º 2 b\)/.test(i.gravTxt)) && tem(x.F, /^Auto de apreensão do veículo.*112\.º n\.º 7/) && !x.perg.includes('apfis_div') && !x.perg.includes('apfis_carta') && tem(x.extra, /Velocípede sem carta/)],
   ['bicicleta com motor acima dos limites → art.º 112.º n.º 8 (com o n.º 6)', { veic: 'bici_motor', vtec: 'nao', hab: 'valida', infs: ['telemovel'], tmarcha: 'nao' },
     x => co(x).some(i => /112\.º n\.º 8/.test(i.violado) && i.min === 60)],
+  // v426: fora dos limites — código pelo tipo e pelo motivo, sem «a confirmar» do seguro/matrícula/carta, autos para a ANSR em 48 h
+  ['v426 autoequilibrado a mais de 25 km/h → 2.90.112.06.06, só auto do 112.º e apreensão, autos à ANSR em 48 h', { veic: 'trotineta', vtec: 'nao', vtipo: 'autoeq', vmot: 'vel', hab: 'nao_precisa', infs: ['seguro'] },
+    x => co(x).some(i => i.cod === '2.90.112.06.06' && i.notas.some(n => /48 horas/.test(n) && /ANSR/.test(n)) && !i.notas.some(n => /seguro, matrícula, carta\) e se/.test(n)))
+      && x.it.some(i => i.tipo === 'nada' && i.notas.some(n => /sem auto de seguro/.test(n))) && x.perg.includes('vtipo') && x.perg.includes('vmot')],
+  ['v426 bicicleta com motor que não corta ao deixar de pedalar → 2.90.112.08.02', { veic: 'bici_motor', vtec: 'nao', vmot: 'ped', hab: 'valida', infs: ['telemovel'], tmarcha: 'nao' },
+    x => co(x).some(i => i.cod === '2.90.112.08.02') && !x.perg.includes('vtipo')],
+  ['v426 trotineta dentro dos limites → não pergunta o tipo nem o motivo', { veic: 'trotineta', vtec: 'sim', hab: 'nao_precisa', infs: ['telemovel'], tmarcha: 'nao' },
+    x => !x.perg.includes('vtipo') && !x.perg.includes('vmot')],
+  // v426: tacógrafo (DL 84/2026, art.º 16.º e 61.º) — lei especial: sem depósito do art.º 173.º, sem inibição nem pontos, auto para o IMT
+  ['v426 tacógrafo manipulado + cartão de outro + cartão substituído → 3 autos para o IMT, apreensões do art.º 61.º, pagamento voluntário', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['t16_2b', 't16_4b', 't16_5c'] },
+    x => x.it.filter(i => i.tipo === 'coe').length === 3 && x.it.some(i => i.punido === 'Art.º 16.º n.º 2 b) do DL 84/2026' && /€1500 a €4500.*€1500 a €7500/.test(i.coimaTxt) && /empresa/.test(i.respTxt) && /IMT/.test(i.ent))
+      && x.it.some(i => i.punido === 'Art.º 16.º n.º 4 b) do DL 84/2026' && i.min === 750 && i.max === 2250 && /condutor/.test(i.respTxt))
+      && conta(x.F, /^Auto de notícia por contraordenação \|/) === 3 && conta(x.F, /^Auto de apreensão do cartão tacográfico/) === 1 && tem(x.F, /^Auto de apreensão dos documentos do veículo/)
+      && tem(x.D, /art\.º 61\.º n\.º 7/) && x.dep === 0 && !x.perg.includes('paga')],
+  ['v426 tacógrafo + velocidade → o depósito é só o da velocidade', { ...L, veic: 'pesado_merc', infs: ['velocidade', 'tacografo'], vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5', tsit: ['t16_5d'] },
+    x => x.dep === 120 && x.it.some(i => i.tipo === 'coe' && i.min === 600) && x.perg.includes('paga')],
+  // v426: táxi (DL 101/2023, Lei 6/2013, Lei 37/2007)
+  ['v426 táxi sem licença a bordo + CMT não afixado + fumar → notificações de 8 dias, entidades certas, sem depósito', { ...L, infs: ['taxis'], xsit: ['tx35h', 'mt22', 'tb_fumar'] },
+    x => x.it.filter(i => i.tipo === 'coe').length === 3 && x.it.some(i => /36\.º n\.º 3/.test(i.coimaTxt) && /[Aa]utoridade de transportes/.test(i.ent) && /alvará/.test(i.respTxt))
+      && x.it.some(i => i.punido === 'Art.º 22.º da Lei 6/2013' && /IMT/.test(i.ent)) && x.it.some(i => /25\.º n\.º 1 a\) da Lei 37\/2007/.test(i.punido) && i.min === 150 && i.max === 500 && /ASAE/.test(i.ent))
+      && tem(x.F, /^Notificação do motorista para apresentar a licença de táxi no prazo de 8 dias/) && tem(x.F, /CMT \(8 dias úteis\)/) && tem(x.D, /^Táxi e TVDE: não se aplica o depósito/) && x.dep === 0],
+  ['v426 táxi: recusa de serviço do motorista (Lei 6/2013) avisa que a mesma conduta está no DL 101/2023', { ...L, infs: ['taxis'], xsit: ['mt2a'] },
+    x => x.it.some(i => i.min === 50 && i.max === 150 && i.notas.some(n => /35\.º n\.º 1 q\)/.test(n)))],
+  ['v426 táxi sem dístico de proibição de fumar → grave (RJCE), operador', { ...L, infs: ['taxis'], xsit: ['tb_distico'] },
+    x => x.it.some(i => /25\.º n\.º 2 a\)/.test(i.punido) && i.min === 650 && /operador/.test(i.respTxt))],
+  // v426: TVDE (Lei 45/2018 com a Lei 59/2026)
+  ['v426 TVDE sem dístico + sem certificado a bordo → art.º 25.º n.º 2 o) e m), dístico atual até à portaria', { ...L, infs: ['tvde'], vsit: ['tv25o', 'tv25m'] },
+    x => x.it.some(i => i.punido === 'Art.º 25.º n.º 2 o) da Lei 45/2018' && /€250 a €4500.*€5000 a €44 000/.test(i.coimaTxt) && i.notas.some(n => /1205-A\/2018/.test(n) && /interdição/.test(n)))
+      && x.it.some(i => i.punido === 'Art.º 25.º n.º 2 m) da Lei 45/2018' && /motorista/.test(i.respTxt)) && x.dep === 0],
   ['bicicleta sem documento de identificação → art.º 85.º n.º 3, €60–300 (a confirmar), só se pergunta o documento de identificação', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['documentos'], docs: ['id'], dsit_id: 'nao_traz' },
     x => co(x).length === 1 && /85\.º n\.º 3/.test(x.it[0].violado) && x.it[0].min === 60 && window_opcoes_docs(x)],
   ['bicicleta com seguro, cinto e inspeção marcados → «não se aplica», sem autos', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['seguro', 'cinto', 'inspecao', 'cintos_inst'] },
@@ -604,6 +633,13 @@ const CASOS = [
     const RA = ctxL.TR_LEI.arts.filter(a => a[0] === 'RST'), g = (k) => RA.find(a => a[1] === k);
     if (RA.length !== 107) f('o RST devia ter 107 artigos (tem ' + RA.length + ')');
     if (RA.some(a => /\[…\]$/.test(a[3]))) f('há artigos do RST cortados');
+    // v426: DL 84/2026 (tacógrafos) e Lei 6/2013 (motorista de táxi) inteiros; coimas do art.º 16.º iguais às da lei
+    const TA = ctxL.TR_LEI.arts.filter(a => a[0] === 'TACO'), MT = ctxL.TR_LEI.arts.filter(a => a[0] === 'MTAXI');
+    if (TA.length !== 66 || MT.length !== 34) f('o DL 84/2026 devia ter 66 artigos e a Lei 6/2013 34 (têm ' + TA.length + ' e ' + MT.length + ')');
+    const a16 = (TA.find(a => a[1] === '16.º') || [])[3] || '';
+    [['2', '1500 a € 4500 ou de € 1500 a € 7500'], ['3', '1200 a € 3600 ou de € 1200 a € 6000'], ['4', '750 a € 2250'], ['5', '600 a € 1800'], ['6', '400 a € 1200 ou € 400 a € 2000'], ['7', '200 a € 600'], ['8', '100 a € 300']]
+      .forEach(([n, c]) => { if (!new RegExp('\\n' + n + ' - [^\\n]*' + c.replace(/ /g, '\\s')).test('\n' + a16)) f('DL 84/2026 art.º 16.º n.º ' + n + ': a coima não é ' + c); });
+    if (!/€?\(euro\) 25 a \(euro\) 75/.test((MT.find(a => a[1] === '23.º') || [])[3] || '')) f('Lei 6/2013 art.º 23.º sem a coima de €25 a €75');
     // v425: nenhum artigo cortado em nenhum diploma (RHLC art.º 3.º e TVDE art.º 10.º estavam) e sem as «Notas» do Diário da República
     const cort = ctxL.TR_LEI.arts.filter(a => /\[…\]$/.test(a[3]) || /\nNotas\n/.test(a[3])).map(a => a[0] + ' ' + a[1]);
     if (cort.length) f('artigos cortados ou com notas em transito_lei.js: ' + cort.join(', '));
@@ -720,11 +756,11 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 24, 'ao voltar ao separador não aparecem as 24 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 27, 'ao voltar ao separador não aparecem as 27 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
-    ok(cat.length >= 80 && cat.every(e => e.tipo === 'crime' || (e.min > 0 && e.grav)), 'o catálogo da consulta tem entradas sem coima ou gravidade (' + cat.length + ')');
+    ok(cat.length >= 80 && cat.every(e => e.tipo === 'crime' || (e.min > 0 && (e.grav || (e.tipo === 'coe' && e.gravTxt)))), 'o catálogo da consulta tem entradas sem coima ou gravidade (' + cat.length + ')');
     ok(cat.some(e => e.cod === '2.89.024.01.38'), 'o catálogo não mostra o código do C11b');
     const pr = await p.evaluate(() => [trProcurar('stop'), trProcurar('mota capacete'), trProcurar('drogas'), trProcurar('sem seguro trator')]);
     ok(pr[0].C.some(s => /STOP/.test(s)) && pr[1].C.some(s => /capacete/i.test(s)) && pr[2].C.some(s => /Estupefacientes/.test(s)) && pr[3].C.length === 1, 'a pesquisa da consulta não encontra o que devia');

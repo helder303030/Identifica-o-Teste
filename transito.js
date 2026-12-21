@@ -105,6 +105,7 @@
   #panelTransito .tr-inf.crime { border-left-color: #7f1d1d; background: #fef2f2; }
   #panelTransito .tr-inf.nada { border-left-color: #0ea5e9; background: #f0f9ff; }
   #panelTransito .tr-inf.aviso { border-left-color: #ca8a04; background: #fefce8; }
+  #panelTransito .tr-inf.coe { border-left-color: #7c3aed; }
   #panelTransito .tr-tab { width: 100%; border-collapse: collapse; font-size: .86rem; }
   #panelTransito .tr-tab td { padding: 5px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
   #panelTransito .tr-tab td:first-child { color: #64748b; width: 42%; }
@@ -189,7 +190,10 @@
     { v: 'posicao', ic: '🛣️', t: 'Posição de marcha e vias de trânsito' },
     { v: 'direcao', ic: '↪️', t: 'Mudança de direção' },
     { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' },
-    { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' }
+    { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' },
+    { v: 'tacografo', ic: '⏱️', t: 'Tacógrafo' },
+    { v: 'taxis', ic: '🚕', t: 'Táxi (licença, motorista, taxímetro, tabaco)' },
+    { v: 'tvde', ic: '📲', t: 'TVDE (dístico, certificado, veículo)' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -573,6 +577,172 @@
   // Situações da habilitação em que não há carta válida para apreender (a carta não se pede na lista de documentos)
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
+
+  // ---------- v426: infrações de leis especiais (tacógrafo, táxi, TVDE) ----------
+  // Não são contraordenações do Código da Estrada: não há depósito do art.º 173.º, inibição de conduzir nem pontos.
+  // Cada uma dá um «Auto de notícia por contraordenação» que segue para a entidade que decide (IMT, AMT, autoridade de transportes, ACT, ASAE).
+  // Tipo de item: 'coe' (as contas do Código da Estrada, que usam 'co', ficam iguais).
+  const cSC = (a, b, c, d) => `${eur(a)} a ${eur(b)} (pessoa singular) ou ${eur(c)} a ${eur(d)} (pessoa coletiva)`;
+  // --- ⏱️ Tacógrafo: DL 84/2026, art.º 16.º (processo do IMT, art.º 14.º n.º 1) ---
+  const TACO_N = {
+    2: { g: 'Máxima gravidade', c: cSC(1500, 4500, 1500, 7500), min: 1500, max: 7500, q: 'emp' },
+    3: { g: 'Muito grave', c: cSC(1200, 3600, 1200, 6000), min: 1200, max: 6000, q: 'emp' },
+    4: { g: 'Máxima gravidade', c: '€750 a €2250', min: 750, max: 2250, q: 'cond' },
+    5: { g: 'Muito grave', c: '€600 a €1800', min: 600, max: 1800, q: 'cond' },
+    6: { g: 'Grave', c: cSC(400, 1200, 400, 2000), min: 400, max: 2000, q: 'emp' },
+    7: { g: 'Grave', c: '€200 a €600', min: 200, max: 600, q: 'cond' },
+    8: { g: 'Leve', c: '€100 a €300', min: 100, max: 300 }
+  };
+  const TACO_EMP = 'A empresa que efetua o transporte (DL 84/2026, art.º 16.º)';
+  const TACO_COND = 'O condutor (DL 84/2026, art.º 16.º)';
+  const GRUPOS_TACO = [['emp', '🏢 Da empresa que faz o transporte'], ['cond', '👤 Do condutor']];
+  const APR_CARTAO = { t: 'Auto de apreensão do cartão tacográfico', d: 'DL 84/2026, art.º 61.º n.º 1.' };
+  const TACO = [
+    [2, 'a', 'Veículo de transporte de passageiros ou de mercadorias sem tacógrafo, sendo obrigatório', 'Art.º 3.º n.º 1 do Regulamento (UE) 165/2014'],
+    [2, 'b', 'Tacógrafo manipulado, ou com dispositivo instalado que falseia os dados ou altera o funcionamento', 'Art.º 32.º n.º 3 do Regulamento (UE) 165/2014', { crime: true,
+      fazer: [{ t: 'Auto de apreensão dos documentos do veículo', d: 'DL 84/2026, art.º 61.º n.º 2, com as regras do Código da Estrada sobre a apreensão dos documentos de identificação do veículo.' }] }],
+    [2, 'c', 'Destruição ou supressão de dados registados no tacógrafo ou no cartão do condutor', 'Art.º 32.º n.º 3 do Regulamento (UE) 165/2014'],
+    [2, 'd', 'Tacógrafo (analógico ou digital) não homologado, não verificado ou não ativado', 'Art.º 13.º n.º 1 do DL 84/2026'],
+    [3, 'a', 'Tacógrafo sem a marca do instalador nas selagens, sem selagem, sem documento da selagem ou sem chapa de instalação, ou selagens abertas sem justificação', 'Art.º 13.º n.º 1 a) do DL 84/2026'],
+    [3, 'b', 'Veículo com o tacógrafo avariado ou a funcionar mal', 'Art.º 37.º n.º 1 do Regulamento (UE) 165/2014'],
+    [3, 'c', 'Tacógrafo instalado, inspecionado ou reparado por entidade não reconhecida', 'Art.º 13.º n.º 1 b) do DL 84/2026'],
+    [3, 'd', 'Tacógrafo sem a inspeção (inicial ou periódica, no máximo de 2 em 2 anos)', 'Art.º 13.º n.º 2 do DL 84/2026'],
+    [3, 'e', 'Tacógrafo analógico em veículo que tem de ter tacógrafo digital', 'Art.º 16.º n.º 3 e) do DL 84/2026'],
+    [6, 'a', 'Folha de registo que não é do modelo homologado', 'Art.º 16.º n.º 6 a) do DL 84/2026'],
+    [6, 'b', 'Falta de folhas de registo (tacógrafo analógico)', 'Art.º 16.º n.º 6 b) do DL 84/2026'],
+    [8, 'a', 'Sem papel de impressão suficiente (tacógrafo digital)', 'Art.º 16.º n.º 8 a) do DL 84/2026', { q: 'emp' }],
+    [4, 'a', 'Sem cartão de condutor, ou com o cartão caducado (tacógrafo digital), em qualquer membro da tripulação que conduza', 'Art.º 16.º n.º 4 a) do DL 84/2026'],
+    [4, 'b', 'Usa o cartão de condutor de outra pessoa', 'Art.º 16.º n.º 4 b) do DL 84/2026', { crime: true, fazer: [APR_CARTAO] }],
+    [4, 'c', 'Usa um cartão de condutor falsificado ou obtido com falsas declarações', 'Art.º 16.º n.º 4 c) do DL 84/2026', { crime: true, fazer: [APR_CARTAO] }],
+    [4, 'd', 'Manipulou o cartão de condutor ou as folhas de registo (falseou nome, data ou km, ou alterou o funcionamento)', 'Art.º 16.º n.º 4 d) do DL 84/2026', { crime: true }],
+    [5, 'a', 'Recusou sujeitar-se ao controlo', 'Art.º 16.º n.º 5 a) do DL 84/2026'],
+    [5, 'b', 'Não apresentou o cartão de condutor, sendo titular', 'Art.º 16.º n.º 5 b) do DL 84/2026'],
+    [5, 'c', 'Usa o cartão de condutor antigo, depois de ter sido substituído', 'Art.º 16.º n.º 5 c) do DL 84/2026', { fazer: [APR_CARTAO] }],
+    [5, 'd', 'Conduz sem a folha de registo (analógico) ou sem o cartão de condutor (digital ou inteligente) inserido', 'Art.º 34.º n.º 1 do Regulamento (UE) 165/2014'],
+    [5, 'e', 'Cartão de condutor ou folha de registo sujo ou danificado, com dados ilegíveis', 'Art.º 34.º n.º 2 do Regulamento (UE) 165/2014'],
+    [5, 'f', 'Usou de forma incorreta as folhas de registo, o cartão de condutor ou o tacógrafo', 'Art.º 32.º n.º 1 do Regulamento (UE) 165/2014'],
+    [5, 'g', 'Com o tacógrafo avariado, não anotou a identificação do condutor (com assinatura) nem os períodos que não ficaram registados, na folha de registo ou numa folha à parte', 'Art.º 37.º n.º 2 do Regulamento (UE) 165/2014'],
+    [5, 'h', 'Usou a folha de registo ou o cartão por um período mais longo do que o previsto, com perda de dados', 'Art.º 34.º n.º 1 do Regulamento (UE) 165/2014'],
+    [5, 'i', 'Retirou sem autorização a folha de registo ou o cartão, com impacto no registo de dados importantes', 'Art.º 34.º n.º 1 do Regulamento (UE) 165/2014'],
+    [7, 'a', 'Usa o cartão tacográfico depois de os seus dados terem mudado, sem ter pedido a substituição em 30 dias', 'Art.º 16.º n.º 7 a) do DL 84/2026'],
+    [7, 'b', 'Cartão de condutor na ranhura errada (tripulação múltipla)', 'Art.º 16.º n.º 7 b) do DL 84/2026'],
+    [7, 'c', 'Não usou a folha de registo correta ou o símbolo «transbordador (ferry)/comboio»', 'Art.º 16.º n.º 7 c) do DL 84/2026'],
+    [7, 'd', 'Não indicou nos registos os símbolos dos países onde começou e acabou o período de trabalho diário', 'Art.º 16.º n.º 7 d) do DL 84/2026'],
+    [8, 'b', 'Cartão de condutor ou folhas de registo sujos ou danificados, mas com os dados legíveis', 'Art.º 16.º n.º 8 b) do DL 84/2026', { q: 'cond' }],
+    [8, 'c', 'Não comunicou formalmente a perda, o furto ou o roubo do cartão de condutor', 'Art.º 16.º n.º 8 c) do DL 84/2026', { q: 'cond' }]
+  ].map(([n, al, t, vi, o]) => {
+    o = o || {};
+    const N = TACO_N[n], q = o.q || N.q;
+    return { v: `t16_${n}${al}`, grp: q, t, vi, pu: `Art.º 16.º n.º ${n} ${al}) do DL 84/2026`, coima: N.c, min: N.min, max: N.max,
+      grav: `${N.g} (DL 84/2026, art.º 16.º n.º ${n})`, resp: q === 'emp' ? TACO_EMP : TACO_COND, ent: 'IMT, I. P. (DL 84/2026, art.º 14.º n.º 1)',
+      nota: o.crime ? 'Sem prejuízo da responsabilidade criminal (ex.: falsificação): se houver indícios de crime, segue também o procedimento do crime.' : '', fazer: o.fazer || [] };
+  });
+
+  // --- 🚕 Táxi: DL 101/2023 (art.º 35.º a 39.º), Lei 6/2013 (motorista, art.º 20.º a 26.º) e Lei 37/2007 (tabaco) ---
+  const TX_C = cSC(250, 3740, 5000, 15000);
+  const TX_ALV = 'A entidade detentora do alvará, o operador de táxi (DL 101/2023, art.º 38.º n.º 3)';
+  const TX_MOT = 'O motorista de táxi (DL 101/2023, art.º 38.º n.º 1)';
+  const TX_IMT = 'IMT, I. P. (DL 101/2023, art.º 37.º n.º 1 a)', TX_AUT = 'Autoridade de transportes (município ou área metropolitana) (DL 101/2023, art.º 37.º n.º 1 b)', TX_AMT = 'AMT (DL 101/2023, art.º 37.º n.º 1 c)';
+  const TX_SUSP = 'Pode ser decretada a sanção acessória de suspensão da licença do veículo ou do alvará, até 2 anos (DL 101/2023, art.º 39.º n.º 2 e n.º 4).';
+  const MT_IMT = 'IMT, I. P. (Lei 6/2013, art.º 27.º)', MT_MOT = 'O motorista de táxi (Lei 6/2013, art.º 2.º)';
+  const MT_DUP = (al) => `A mesma conduta também está no DL 101/2023 (art.º 35.º n.º 1 ${al}), com outra coima: qual se aplica fica a confirmar.` + CONF;
+  const GRUPOS_TX = [['tx', '🚕 Táxi: licença, veículo, taxímetro e serviço (DL 101/2023)'], ['mt', '🧑‍✈️ Motorista de táxi (Lei 6/2013)'], ['tb', '🚭 Tabaco no táxi (Lei 37/2007)']];
+  const txE = (v, t, vi, al, resp, ent, o) => Object.assign({ v, grp: 'tx', t, vi: vi + ' do DL 101/2023', pu: `Art.º 35.º n.º 1 ${al}) do DL 101/2023`, coima: TX_C, min: 250, max: 15000,
+    grav: 'Sem classificação de gravidade (DL 101/2023, art.º 35.º)', resp, ent, nota: '', fazer: [] }, o || {});
+  const mtE = (v, t, al, n, o) => Object.assign({ v, grp: 'mt', t, vi: `Art.º 2.º ${al}) da Lei 6/2013`, pu: `Art.º 23.º n.º ${n} da Lei 6/2013`,
+    coima: { 1: '€250 a €750', 2: '€50 a €150', 3: '€25 a €75' }[n], min: { 1: 250, 2: 50, 3: 25 }[n], max: { 1: 750, 2: 150, 3: 75 }[n],
+    grav: 'Sem classificação de gravidade (Lei 6/2013, art.º 23.º)', resp: MT_MOT, ent: MT_IMT, nota: '', fazer: [] }, o || {});
+  const TAXIS = [
+    txE('tx35a', 'Exerce a atividade de táxi sem o alvará de operador de táxi', 'Art.º 4.º n.º 1', 'a', TX_MOT, TX_IMT),
+    txE('tx35g', 'Veículo sem a licença de táxi da autoridade de transportes (veículo não licenciado)', 'Art.º 14.º n.º 1', 'g', TX_ALV, TX_IMT, { nota: TX_SUSP }),
+    txE('tx35h', 'Não tem a bordo a licença de táxi (em papel ou digital)', 'Art.º 14.º n.º 3', 'h', TX_ALV, TX_AUT, {
+      coima: `${eur(100)} a ${eur(250)} se apresentar a licença no prazo de 8 dias (DL 101/2023, art.º 36.º n.º 3); se não a apresentar: ${TX_C} (art.º 36.º n.º 2)`, min: 100,
+      nota: 'Se não apresentar a licença no prazo, a coima é a do art.º 35.º n.º 1 h) e pode ser decretada a suspensão da licença ou do alvará (art.º 39.º n.º 2).',
+      fazer: [{ t: 'Notificação do motorista para apresentar a licença de táxi no prazo de 8 dias', d: 'DL 101/2023, art.º 36.º n.º 1.' }] }),
+    txE('tx35e', 'Veículo sem as normas de identificação ou as características dos táxis (ex.: cor, distintivos, luminoso)', 'Art.º 9.º', 'e', TX_ALV, TX_IMT, { nota: TX_SUSP + ' As normas estão na portaria do art.º 9.º n.º 2.' }),
+    txE('tx35f', 'Sem taxímetro homologado e aferido, taxímetro fora do sítio previsto, ou sem faturação eletrónica ligada ao taxímetro', 'Art.º 11.º', 'f', TX_ALV, TX_IMT),
+    txE('tx35l', 'Sem o tarifário afixado no veículo, em local visível', 'Art.º 20.º n.º 4', 'l', TX_ALV, TX_AMT),
+    txE('tx35k', 'Não respeita o regime de tarifas', 'Art.º 20.º n.º 2', 'k', TX_ALV, TX_AUT),
+    txE('tx35p', 'Não cumpre as regras do livro de reclamações (físico ou eletrónico, e as indicações visíveis no veículo)', 'Art.º 23.º', 'p', TX_ALV, TX_AMT),
+    txE('tx35j', 'Não cumpre o regime de estacionamento fixado (livre, condicionado, fixo ou escala)', 'Art.º 19.º n.º 1', 'j', TX_MOT, TX_AUT),
+    txE('tx35q', 'Recusou um serviço, estando à disposição do público', 'Art.º 24.º n.º 3', 'q', TX_MOT, TX_IMT, {
+      nota: 'Pode recusar: vias manifestamente intransitáveis ou locais de notório perigo, e pessoas com comportamento suspeito de perigosidade (art.º 24.º n.º 4).' }),
+    txE('tx35w', 'Recusou sem justificação o transporte de bagagens ou de animais', 'Art.º 30.º', 'w', TX_MOT, TX_IMT, {
+      nota: 'As bagagens só podem ser recusadas se prejudicarem a conservação do veículo ou a segurança rodoviária; os cães de assistência, os carrinhos de crianças e, nos veículos para mobilidade reduzida, as cadeiras de rodas são obrigatórios (art.º 30.º).' }),
+    { v: 'mt21_1', grp: 'mt', t: 'Conduz o táxi em serviço sem certificado de motorista de táxi (CMT), CMT provisório ou comprovativo válido', vi: 'Art.º 3.º da Lei 6/2013', pu: 'Art.º 21.º n.º 1 da Lei 6/2013',
+      coima: '€625 a €1875', min: 625, max: 1875, grav: 'Sem classificação de gravidade (Lei 6/2013, art.º 21.º)', resp: 'O condutor do táxi (Lei 6/2013, art.º 21.º n.º 1)', ent: MT_IMT,
+      nota: 'Também pode responder quem o contratou sem CMT válido: €625 a €1875 (pessoa singular) ou €1250 a €3750 (pessoa coletiva) (art.º 21.º n.º 2). Esse auto é a quem contratou, não ao motorista.', fazer: [] },
+    { v: 'mt22', grp: 'mt', t: 'Não tem o CMT (ou o CMT provisório ou o comprovativo) colocado no lado superior direito do para-brisas, bem visível', vi: 'Art.º 2.º f) da Lei 6/2013', pu: 'Art.º 22.º da Lei 6/2013',
+      coima: '€50 a €150 se o apresentar no momento ou no prazo de 8 dias úteis à autoridade indicada; se não: €625 a €1875 (art.º 22.º, com o art.º 21.º n.º 1)', min: 50, max: 1875,
+      grav: 'Sem classificação de gravidade (Lei 6/2013, art.º 22.º)', resp: MT_MOT, ent: MT_IMT, nota: '',
+      fazer: [{ t: 'Indicar ao motorista onde e em que prazo apresenta o CMT (8 dias úteis)', d: 'Lei 6/2013, art.º 22.º. Se o mostrar no momento, a coima é de €50 a €150.' }] },
+    mtE('mt2e', 'Não acionou o taxímetro no início do serviço, ou o mostrador não está visível', 'e', 1),
+    mtE('mt2g', 'Não cumpre o regime de preços', 'g', 1, { nota: 'O operador também pode responder pelo regime de tarifas (DL 101/2023, art.º 35.º n.º 1 k)).' }),
+    mtE('mt2i', 'Não cumpre as condições do serviço contratado, sem causa justificativa', 'i', 1),
+    mtE('mt2m', 'Não emitiu e assinou o recibo do serviço, no pagamento', 'm', 1),
+    mtE('mt2a', 'Recusou um serviço de transporte que lhe foi pedido (motorista)', 'a', 2, { nota: MT_DUP('q') }),
+    mtE('mt2b', 'Estando livre, não parou ao sinal de um potencial cliente', 'b', 2),
+    mtE('mt2c', 'Faltou à correção e à urbanidade com os passageiros ou com terceiros', 'c', 2),
+    mtE('mt2d', 'Não ajudou a entrar ou a sair um passageiro com mobilidade reduzida', 'd', 2),
+    mtE('mt2h', 'Não seguiu o itinerário ou a velocidade pedidos pelo passageiro (dentro dos limites), ou não fez o percurso mais curto', 'h', 2),
+    mtE('mt2j', 'Não transportou as bagagens pessoais, ou não fez a carga e descarga (incluindo cadeiras de rodas)', 'j', 2, { nota: MT_DUP('w') }),
+    mtE('mt2k', 'Não transportou gratuitamente o cão de assistência de um passageiro com deficiência', 'k', 2, { nota: MT_DUP('w') }),
+    mtE('mt2l', 'Recusou, sem motivo atendível, o transporte de um animal de companhia acompanhado e acondicionado', 'l', 2, { nota: MT_DUP('w') }),
+    mtE('mt2n', 'Abordou os transeuntes para aceitarem os seus serviços', 'n', 2),
+    mtE('mt2p', 'Não entregou diligentemente à autoridade policial objetos deixados no veículo', 'p', 2),
+    mtE('mt2s', 'Fazia-se acompanhar por pessoas estranhas ao serviço', 's', 2),
+    mtE('mt2t', 'Não informou o passageiro da mudança de tarifa, em trajeto com várias tarifas', 't', 2),
+    mtE('mt2o', 'Não tem troco até €20 para facilitar o pagamento', 'o', 3),
+    mtE('mt2q', 'Não cuida da apresentação pessoal', 'q', 3),
+    mtE('mt2r', 'Não cuida do asseio interior e exterior do veículo', 'r', 3),
+    { v: 'tb_fumar', grp: 'tb', t: 'Condutor ou passageiro a fumar dentro do táxi (inclui tabaco aquecido e cigarro eletrónico com nicotina)', vi: 'Art.º 4.º n.º 2 e n.º 3 da Lei 37/2007', pu: 'Art.º 25.º n.º 1 a) da Lei 37/2007 (com o art.º 18.º a) i) do DL 9/2021)',
+      coima: '€150 a €500 (pessoa singular)', min: 150, max: 500, grav: 'Contraordenação económica leve (Lei 37/2007, art.º 25.º n.º 1)', resp: 'Quem fumou (condutor ou passageiro)',
+      ent: 'ASAE, a quem se envia o auto (Lei 37/2007, art.º 28.º n.º 2)', nota: 'A negligência também é punível (Lei 37/2007, art.º 25.º n.º 4).', fazer: [] },
+    { v: 'tb_distico', grp: 'tb', t: 'Táxi sem o dístico de proibição de fumar (fundo vermelho, modelo A)', vi: 'Art.º 6.º n.º 1 da Lei 37/2007', pu: 'Art.º 25.º n.º 2 a) da Lei 37/2007 (com o art.º 18.º b) do DL 9/2021)',
+      coima: '€650 a €1500 (pessoa singular); empresas: micro €1700 a €3000, pequena €4000 a €8000, média €8000 a €16 000, grande €12 000 a €24 000', min: 650, max: 24000,
+      grav: 'Contraordenação económica grave (Lei 37/2007, art.º 25.º n.º 2)', resp: 'O proprietário do táxi, o operador (Lei 37/2007, art.º 25.º n.º 2 a))',
+      ent: 'ASAE, a quem se envia o auto (Lei 37/2007, art.º 28.º n.º 2)', nota: 'Se não se souber o tamanho da empresa, aplica-se a coima das médias empresas (DL 9/2021, art.º 19.º n.º 3).', fazer: [] }
+  ];
+
+  // --- 📲 TVDE: Lei 45/2018, art.º 25.º n.º 2 (com a Lei 59/2026) ---
+  const TV_C = cSC(250, 4500, 5000, 44000);
+  const TV_MO = 'O motorista de TVDE e/ou o operador de TVDE, a quem o facto for imputável (Lei 45/2018, art.º 25.º-B n.os 1 e 2)';
+  const TV_M = 'O motorista de TVDE, quando o facto lhe for imputável (Lei 45/2018, art.º 25.º-B n.º 1)';
+  const TV_IMT = 'IMT, I. P. (Lei 45/2018, art.º 25.º-A n.º 1 a)', TV_AMT = 'AMT (Lei 45/2018, art.º 25.º-A n.º 1 b)', TV_ACT = 'ACT (Lei 45/2018, art.º 25.º-A n.º 1 c)';
+  const GRUPOS_TV = [['vd', '📲 Dístico, veículo e motorista'], ['sv', '🧾 Serviço']];
+  const tvE = (v, grp, t, vi, al, resp, ent, o) => Object.assign({ v, grp, t, vi: vi + ' da Lei 45/2018', pu: `Art.º 25.º n.º 2 ${al}) da Lei 45/2018`, coima: TV_C, min: 250, max: 44000,
+    grav: 'Sem classificação de gravidade (Lei 45/2018, art.º 25.º)', resp, ent, fazer: [] }, o || {},
+    { nota: [(o || {}).nota, 'Pode ser decretada a sanção acessória de interdição do exercício da atividade, até 2 anos (Lei 45/2018, art.º 26.º).'].filter(Boolean).join(' ') });
+  const TV_VEIC = 'Art.º 12.º';
+  const TVDE_L = [
+    tvE('tv25o', 'vd', 'Veículo sem o dístico identificador TVDE, ou com o dístico mal afixado, não visível do exterior ou inválido', 'Art.º 12.º n.os 10 e 13 a 15', 'o',
+      'O motorista, o operador de TVDE e/ou o gestor da plataforma, a quem o facto for imputável (Lei 45/2018, art.º 25.º-B n.os 1 a 3)', TV_IMT, {
+        nota: 'O dístico novo (inamovível, com elementos de segurança e código QR, emitido pelo IMT) depende de portaria (art.º 12.º n.º 15), ainda não publicada. Até lá continua obrigatório o dístico atual emitido pelo IMT (Deliberação n.º 1205-A/2018; CPA, art.º 145.º n.º 2), nos veículos novos e nos que já estão na atividade.' + CONF }),
+    tvE('tv25m', 'vd', 'O motorista não tem consigo o certificado de motorista de TVDE, a guia do IMT ou o certificado de motorista de táxi', 'Art.º 10.º n.º 15', 'm', TV_M, TV_IMT),
+    tvE('tv25l', 'vd', 'Motorista sem certificado de motorista de TVDE (ou de táxi), ou não inscrito na plataforma eletrónica', 'Art.º 10.º n.º 1', 'l', TV_MO, TV_IMT),
+    tvE('tv25n1', 'vd', 'Veículo não registado no IMT ou não inscrito na plataforma pelo operador', 'Art.º 12.º n.º 1', 'n', TV_MO, TV_IMT),
+    tvE('tv25n6', 'vd', 'Veículo que não é ligeiro de passageiros, ou sem matrícula nacional, ou com mais de 9 lugares (com o condutor)', 'Art.º 12.º n.º 6', 'n', TV_MO, TV_IMT),
+    tvE('tv25n7', 'vd', 'Veículo com 10 anos ou mais desde a primeira matrícula (12 anos ou mais, se for exclusivamente elétrico)', 'Art.º 12.º n.º 7', 'n', TV_MO, TV_IMT),
+    tvE('tv25n8', 'vd', 'Veículo sem a inspeção anual (a primeira um ano depois da primeira matrícula)', 'Art.º 12.º n.º 8', 'n', TV_MO, TV_IMT, {
+      nota: 'A falta de inspeção periódica é também infração ao Código da Estrada (escolha também a infração «🔧 Inspeção»): se se levantam os dois autos, a confirmar.' + CONF }),
+    tvE('tv25n9', 'vd', 'Veículo sem seguro de responsabilidade civil que inclua os passageiros transportados', 'Art.º 12.º n.º 9', 'n', TV_MO, TV_IMT, {
+      nota: 'Se não tiver nenhum seguro válido, é também circulação sem seguro (escolha também a infração «🛡️ Seguro»).' }),
+    tvE('tv25p', 'vd', 'Publicidade no veículo fora das regras (as mesmas dos táxis)', 'Art.º 12.º n.º 11', 'p', TV_MO, TV_IMT),
+    tvE('tv25a', 'sv', 'Presta o serviço TVDE fora da plataforma eletrónica', 'Art.º 25.º n.º 2 a)', 'a', TV_MO, TV_IMT, { vi: 'Art.º 5.º n.º 1 da Lei 45/2018' }),
+    tvE('tv25f', 'sv', 'Recolheu passageiros na via pública a pedido no local, ou em praças de táxis ou de outros veículos', 'Art.º 5.º n.º 6', 'f', TV_M, TV_IMT),
+    tvE('tv25i', 'sv', 'Recusou um serviço fora dos casos permitidos', 'Art.º 8.º n.º 1', 'i', TV_M, TV_AMT, {
+      nota: 'Só pode recusar: vias manifestamente intransitáveis ou locais de notório perigo, pessoas com comportamento suspeito de perigosidade, ou pedidos feitos de forma incompatível com a lei (art.º 8.º n.º 1).' }),
+    tvE('tv25j', 'sv', 'Recusou sem motivo o transporte de um animal de companhia acompanhado e acondicionado', 'Art.º 8.º n.º 3', 'j', TV_M, TV_AMT),
+    tvE('tv25q', 'sv', 'O motorista operou veículos TVDE mais de 10 horas em 24 horas', 'Art.º 13.º n.º 1', 'q', TV_MO, TV_ACT)
+  ];
+  const ESP = {
+    tacografo: { id: 'tsit', L: TACO, gr: GRUPOS_TACO, lei: 'DL 84/2026 (tacógrafos)',
+      ajuda: 'Infrações ao uso e à instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014). O processo é do IMT. Os tempos de condução, pausas e repouso ainda não estão na calculadora.' },
+    taxis: { id: 'xsit', L: TAXIS, gr: GRUPOS_TX, lei: 'táxi',
+      ajuda: 'Licença e veículo (DL 101/2023), deveres do motorista (Lei 6/2013) e tabaco (Lei 37/2007). Cada uma segue para a entidade que decide, indicada no resultado.' },
+    tvde: { id: 'vsit', L: TVDE_L, gr: GRUPOS_TV, lei: 'Lei 45/2018 (TVDE)',
+      ajuda: 'TVDE (Lei 45/2018, com a Lei 59/2026). Os veículos TVDE não podem usar as vias BUS (art.º 12.º n.º 12): isso trata-se na infração «🛑 Sinais» (sinal D6).' }
+  };
   // Manobras: marcha-atrás (46.º, 47.º), inversão do sentido de marcha (45.º), perigo ou embaraço (35.º), autoestrada (72.º, 75.º), início de marcha (12.º), marcha lenta (26.º)
   const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['rot', '⭕ Rotundas'], ['sin', '💡 Sinalização das manobras (piscas)'], ['len', '🐢 Marcha lenta']];
   const GV = 'Art.º 145.º n.º 1 f)';
@@ -1154,6 +1324,18 @@
       { v: 'sim', t: 'Sim: motor até 1 kW, corta aos 25 km/h e quando se deixa de pedalar' },
       { v: 'nao', t: 'Não: mais de 1 kW, ou não corta ao deixar de pedalar, ou passa dos 25 km/h' }],
       ajuda: 'Fora destes limites deixa de ser equiparado a velocípede: coima de €60 a €300, grave, e apreensão imediata do veículo (art.º 112.º n.º 6 a 8).' });
+    // v426: o tipo e o motivo escolhem o código da codificação (2.90.112.06.xx / 2.90.112.08.xx)
+    if (comMotorVel(R.veic) && R.vtec === 'nao' && R.veic === 'trotineta') add({ id: 'vtipo', grupo: GV, p: 'Que veículo é, ao certo?', ops: [
+      { v: 'trot', t: 'Trotineta com motor elétrico' },
+      { v: 'autoeq', t: 'Dispositivo autoequilibrado e automotor', d: 'Ex.: hoverboard, monociclo elétrico.' },
+      { v: 'analogo', t: 'Outro meio de circulação análogo com motor' }] });
+    if (comMotorVel(R.veic) && R.vtec === 'nao') add({ id: 'vmot', grupo: GV, p: 'Qual é o limite que não respeita?', ops: R.veic === 'trotineta' ? [
+      { v: 'pot', t: 'O motor tem mais de 0,25 kW' },
+      { v: 'vel', t: 'Atinge mais de 25 km/h' }] : [
+      { v: 'pot', t: 'O motor tem mais de 1 kW' },
+      { v: 'ped', t: 'O motor não corta quando se deixa de pedalar' },
+      { v: 'vel', t: 'Atinge mais de 25 km/h' }],
+      ajuda: 'Se não respeitar mais do que um, escolha o que ficou comprovado. Serve para o código da infração.' });
     if (!vel && (tem(R, 'alcool') || tem(R, 'cinto'))) add({ id: 'uso', grupo: GV, p: 'O veículo estava num destes usos?', ops: USOS,
       ajuda: 'No álcool, estes condutores (e os de pesados) têm limites mais baixos (art.º 81.º n.º 3 e n.º 7). No táxi, TVDE, transporte público e de doentes as crianças têm regras próprias (art.º 55.º n.º 5).' });
     if (aus) { /* condutor ausente: não se pergunta pela carta nem pelo dono */ }
@@ -1540,6 +1722,13 @@
       }
     }
 
+    // --- v426: tacógrafo, táxi e TVDE (leis especiais) ---
+    Object.keys(ESP).forEach(k => {
+      if (!tem(R, k)) return;
+      const E = ESP[k];
+      add({ id: E.id, grupo: NOME_INF[k], multi: true, gr: E.gr, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: E.L.map(e => ({ v: e.v, t: e.t, grp: e.grp })), ajuda: E.ajuda });
+    });
+
     // --- Depósito (garantia de cumprimento, art.º 173.º): no ato é sempre depósito, nunca pagamento ---
     if (exigiveis(analisar(R), R).length) add({ id: 'paga', grupo: '💶 Depósito', p: 'O infrator presta o depósito agora?', ops: [
       { v: 'deposita', t: 'Sim, presta o depósito do valor mínimo' },
@@ -1677,15 +1866,19 @@
     const vel = ehVel(r.veic);
     if (comMotorVel(r.veic) && r.vtec === 'nao') {
       const trot = r.veic === 'trotineta';
+      const COD112 = trot ? ({ trot: { pot: '2.90.112.06.01', vel: '2.90.112.06.02' }, autoeq: { pot: '2.90.112.06.05', vel: '2.90.112.06.06' }, analogo: { pot: '2.90.112.06.09', vel: '2.90.112.06.10' } }[r.vtipo] || {})[r.vmot]
+        : { pot: '2.90.112.08.01', ped: '2.90.112.08.02', vel: '2.90.112.08.03' }[r.vmot];
       A.veiculo.push({ motivo: trot ? 'trotineta ou autoequilibrado com motor acima de 0,25 kW ou a mais de 25 km/h' : 'bicicleta com motor acima de 1 kW, que não corta ao deixar de pedalar ou a mais de 25 km/h', art: '112.º n.º 7', fiel: false });
-      add({ tipo: 'co', tit: trot ? 'Trotineta (ou autoequilibrado) acima dos limites: mais de 0,25 kW ou mais de 25 km/h' : 'Bicicleta com motor acima dos limites (mais de 1 kW, não corta ao deixar de pedalar, ou mais de 25 km/h)',
+      add({ tipo: 'co', cod: COD112, tit: trot ? 'Trotineta (ou autoequilibrado) acima dos limites: mais de 0,25 kW ou mais de 25 km/h' : 'Bicicleta com motor acima dos limites (mais de 1 kW, não corta ao deixar de pedalar, ou mais de 25 km/h)',
         curto: trot ? 'trotineta acima dos limites técnicos' : 'bicicleta com motor acima dos limites técnicos', violado: trot ? 'Art.º 112.º n.º 6' : 'Art.º 112.º n.º 8 (com o n.º 6)', punido: 'Art.º 112.º n.º 6',
         min: 60, max: 300, grav: 'grave', gravTxt: 'Art.º 145.º n.º 2 b)', resp: 'condutor', pontosMais: false, semMetade: true,
         info: ['O veículo é apreendido de imediato (art.º 112.º n.º 7).'],
         notas: ['O veículo é apreendido de imediato (art.º 112.º n.º 7).',
-          'Fora dos limites deixa de ser equiparado a velocípede. A confirmar: se, além deste auto, se aplicam as regras dos veículos a motor (seguro, matrícula, carta) e se as outras coimas deixam de ser a metade.' + CONF] });
+          'Fora dos limites deixa de ser equiparado a velocípede e não é admitido ao trânsito: faz-se este auto ao condutor e a apreensão do veículo, com o auto de apreensão. Não se levantam autos de seguro, matrícula ou carta.',
+          'O auto de contraordenação e o auto de apreensão seguem juntos para a ANSR no momento da infração ou no prazo de 48 horas, tenha ou não sido prestado o depósito (RGCO, art.os 22.º e 25.º).',
+          'A codificação tem também códigos para o «regime de circulação» (' + (trot ? '2.90.112.06.03, 04, 07, 08 e 11' : '2.90.112.08.04 a 06') + '); aqui usa-se o das características técnicas, porque é o veículo que não respeita os limites.' + CONF] });
     }
-    if (vel) Object.keys(NAO_VEL).forEach(k => { if (tem(r, k)) add({ tipo: 'nada', tit: NAO_VEL[k].split(':')[0] + ': não se aplica a velocípedes', notas: [NAO_VEL[k]] }); });
+    if (vel) Object.keys(NAO_VEL).forEach(k => { if (tem(r, k)) add({ tipo: 'nada', tit: NAO_VEL[k].split(':')[0] + ': não se aplica a velocípedes', notas: [k === 'seguro' && r.vtec === 'nao' ? 'Seguro: fora dos limites técnicos o veículo não é admitido ao trânsito; faz-se só o auto do art.º 112.º com a apreensão do veículo, sem auto de seguro.' : NAO_VEL[k]] }); });
 
     // --- infrações escolhidas ---
     if (tem(r, 'velocidade')) anVelocidade(r, add);
@@ -1711,6 +1904,7 @@
     if (tem(r, 'direcao')) anCedUlt(r, add, MDIR, r.dsit, 'dae');
     if (tem(r, 'agricola')) anAgricola(r, add, A);
     if (tem(r, 'moto')) anMoto(r, add);
+    Object.keys(ESP).forEach(k => { if (tem(r, k)) anEsp(r, add, ESP[k]); });
 
     // Condutor ausente (auto indireto): responde o titular; não há depósito nem apreensões no local (indicação do dono, v377)
     if (condAusente(r)) {
@@ -2170,6 +2364,17 @@
     });
   }
 
+  // v426: infrações de leis especiais (tacógrafo, táxi, TVDE): um auto por cada situação, para a entidade que decide
+  function anEsp(r, add, E) {
+    const sel = Array.isArray(r[E.id]) ? r[E.id] : [];
+    const feitos = new Set();
+    E.L.filter(e => sel.includes(e.v)).forEach(e => {
+      const fazer = (e.fazer || []).filter(f => !feitos.has(f.t)).map(f => { feitos.add(f.t); return Object.assign({}, f); });
+      add({ tipo: 'coe', esp: E.id, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, coimaTxt: e.coima, min: e.min, max: e.max,
+        gravTxt: e.grav, respTxt: e.resp, ent: e.ent, notas: [e.nota].filter(Boolean), fazer });
+    });
+  }
+
   // Detetor de radar (art.º 84.º n.º 3 e n.º 5)
   function anDetetor(r, add) {
     if (ehVel(r.veic) && !r.drem) r = Object.assign({}, r, { drem: 'sim' });   // velocípede: não há DIV, retira-se o aparelho
@@ -2509,6 +2714,8 @@
       F.push({ t: `Auto de notícia por contraordenação${condAusente(r) ? ' indireto' : ''}${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
         d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}${x.codNota ? ' (a confirmar)' : ''}` : ''}.` });
     });
+    A.itens.filter(x => x.tipo === 'coe').forEach(x => F.push({ t: 'Auto de notícia por contraordenação',
+      d: `${maiuscula(x.curto)} — infringido: ${x.violado}; pune: ${x.punido}; coima de ${x.coimaTxt}. Responde: ${x.respTxt}. Enviar a: ${x.ent}.` }));
     if (condAusente(r) && cos.length) {
       F.push({ t: 'Destacável deixado na viatura', d: 'Um auto de notícia por contraordenação indireto por cada infração, levantado ao titular do documento do veículo (art.º 171.º n.º 2). Deixa-se o destacável na viatura. Não há depósito nem apreensões no local.' });
       if (cos.some(x => (x.info || []).some(i => /removido/.test(i)))) F.push({ t: 'Remoção do veículo (reboque), se for necessário', d: 'Aciona-se o reboque e a viatura é removida (art.º 164.º; Portaria n.º 1424/2001).' });
@@ -2618,6 +2825,10 @@
     if (N.titularAusente && condAusente(r)) D.push('Condutor ausente: não há depósito nem apreensão no local. O auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2).');
     else if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
     if (contem(r, 'antigas', 'coimas')) D.push(r.antpaga === 'sim' ? 'Receber o pagamento das coimas antigas (art.º 174.º n.º 1).' : 'Coimas antigas: não pagou (art.º 174.º n.º 2).');
+    // v426: leis especiais
+    const esp = A.itens.filter(x => x.tipo === 'coe');
+    if (esp.some(x => x.esp === 'tsit')) D.push('Tacógrafo: o responsável pode pagar já, voluntariamente, pelo valor mínimo da coima (DL 84/2026, art.º 61.º n.º 7). Se a empresa não puder ser bem identificada e não pagar nem depositar o mínimo, apreendem-se provisoriamente os documentos (n.º 8 e n.º 9). Pagamento ou depósito por Multibanco ou transferência bancária (n.º 10). Infrator não domiciliado em Portugal: paga ou deposita o mínimo no ato; se não puder, ficam apreendidos os documentos do veículo e o cartão tacográfico; sem pagamento nem depósito, o veículo é apreendido (art.º 62.º).');
+    if (esp.some(x => x.esp !== 'tsit')) D.push('Táxi e TVDE: não se aplica o depósito do Código da Estrada (art.º 173.º). A coima é aplicada depois pela entidade indicada em cada auto.' + CONF);
 
     return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois, vel: ehVel(r.veic) };
   }
@@ -2645,7 +2856,7 @@
     return `<div class="card-title" style="margin:0 0 4px 0;">🚦 Trânsito</div>
       <div class="admin-sub">Calculadora de procedimentos: responde às perguntas e vê o que preencher (autos, apreensões, guias, avisos), os artigos, as coimas e o que dizer ao infrator.</div>
       <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações seguem a codificação em vigor, conferida com a lei; os que não batem certo aparecem <b>a confirmar</b>.</div>
-      <div class="tr-aviso" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">ℹ️ <b>Só abrange as infrações ao Código da Estrada e ao Regulamento de Sinalização do Trânsito (RST).</b> As infrações de outras leis (por exemplo transportes, mercadorias, táxi e TVDE) não estão incluídas.</div>
+      <div class="tr-aviso" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">ℹ️ <b>Só abrange as infrações ao Código da Estrada e ao Regulamento de Sinalização do Trânsito (RST).</b> As infrações de outras leis (por exemplo transportes, mercadorias, tacógrafo, táxi e TVDE) não têm código nesta tabela; as do tacógrafo, do táxi e do TVDE estão na calculadora.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e ❓ dúvidas rápidas</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trCodigo()">📖 Código da Estrada (com pesquisa)</button>
@@ -2696,6 +2907,9 @@
   function cartaoInfracao(x) {
     const cls = x.tipo === 'co' ? (x.grav || 'aviso') : x.tipo;
     let h = `<div class="tr-sec tr-inf ${cls}"><h4>${x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 '}${esc(x.tit)}</h4>`;
+    if (x.tipo === 'coe') h += '<table class="tr-tab">' + linha('Artigo violado', esc(x.violado)) + linha('Artigo que pune', esc(x.punido)) + linha('Coima', esc(x.coimaTxt))
+      + linha('Gravidade', esc(x.gravTxt)) + linha('Inibição e pontos', 'Não (não é contraordenação do Código da Estrada)') + linha('Responsável', esc(x.respTxt))
+      + linha('Quem decide', esc(x.ent)) + linha('Código da infração', 'Não tem (a codificação só abrange o Código da Estrada e o RST)') + '</table>';
     if (x.tipo === 'co' || x.tipo === 'crime') {
       h += '<table class="tr-tab">' + linha('Artigo violado', esc(doCE(x.violado))) + linha('Artigo que pune', esc(doCE(x.punido)));
       if (x.tipo === 'co') {
@@ -2749,6 +2963,8 @@
       S.push(`Levantar ${F.filter(f => /^Auto de notícia por contra/.test(f.t)).length > 1 || cos.some(x => x.nAutos > 1) ? 'os autos' : 'o auto'} de notícia: factos, dia, hora, local, circunstâncias, agente e, se possível, uma testemunha (art.º 170.º n.º 1 a).`);
       S.push(aus ? 'Deixar no veículo o destacável do auto. A contraordenação é depois enviada para a morada do titular do documento do veículo.' + DONO : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
     }
+    if (A.itens.some(x => x.tipo === 'coe')) S.push('Levantar o auto de notícia de cada infração de lei especial (tacógrafo, táxi, TVDE) e enviá-lo à entidade que decide, indicada em cada uma. A entidade notifica o infrator para se defender (RGCO, art.º 50.º).');
+    if (A.itens.some(x => x.esp === 'tsit')) S.push('Tacógrafo: se o condutor exceder os tempos máximos de condução ou não cumprir os períodos mínimos de repouso ou de pausa, impede-se de continuar a conduzir e imobiliza-se o veículo, salvo se houver substituição do condutor (DL 84/2026, art.º 61.º n.º 3 a 6). Os tempos de condução ainda não estão na calculadora.');
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
     h += `<div class="tr-sec"><h4>🧭 Passos e avisos</h4><ol>${S.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
@@ -2781,8 +2997,9 @@
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
     const varias = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1);
     // 1) Por cada infração
-    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'crime' || (x.tipo === 'aviso' && (x.info || []).length)).map(x => {
+    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'coe' || x.tipo === 'crime' || (x.tipo === 'aviso' && (x.info || []).length)).map(x => {
       const L = [];
+      if (x.tipo === 'coe') { L.push(`Coima de <b>${esc(x.coimaTxt)}</b>.`, `Quem decide: ${esc(x.ent)}. Não é contraordenação do Código da Estrada: não há inibição de conduzir nem perda de pontos.`, 'A entidade que decide notifica-o e dá-lhe prazo para se defender (RGCO, art.º 50.º).'); return { t: maiuscula(x.curto || x.tit), L }; }
       if (x.tipo === 'aviso') { (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
       if (x.tipo === 'crime') { L.push(`É crime: ${x.penaTxt}.`); (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
       const n = x.nAutos || 1;
@@ -3000,13 +3217,14 @@
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });
+    Object.keys(ESP).forEach(k => ESP[k].L.forEach(e => ent(NOME_INF[k], e.t, { infs: [k], [ESP[k].id]: [e.v] })));
     return E;
   }
   let CAT = null;
   function catalogo() {
     if (CAT) return CAT;
     CAT = entradasCatalogo().map((e, i) => {
-      const it = analisar(e.r).itens.find(x => x.tipo === 'co' || x.tipo === 'crime') || null;
+      const it = analisar(e.r).itens.find(x => x.tipo === 'co' || x.tipo === 'coe' || x.tipo === 'crime') || null;
       const texto = [e.t, e.grupo, it && it.tit, it && it.violado, it && it.punido, it && it.cod].filter(Boolean).join(' ');
       return Object.assign(e, { id: 'c' + i, it, busca: normal(texto) });
     }).filter(e => e.it);
@@ -3075,6 +3293,7 @@
   let consulta = null;   // { q, sel } quando a consulta está aberta
   function linhaCat(e) {
     const x = e.it;
+    if (x.tipo === 'coe') return `<button type="button" class="tr-op" onclick="trVer('${e.id}')">${esc(e.t)}<small>${eur(x.min)} a ${eur(x.max)} · ${esc(x.punido)}</small></button>`;
     const g = x.tipo === 'crime' ? 'Crime' : GRAV[x.grav] || '';
     const sn = e.r.snl && e.r.snl.length === 1 ? SINAIS.find(s => s.v === e.r.snl[0]) : null;
     if (sn && sn.d) return `<button type="button" class="tr-op tr-cons-sinal" onclick="trVer('${e.id}')">${svgSinal(sn.d)}<span>${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></span></button>`;
@@ -3111,7 +3330,7 @@
     sinais: 'sinais', seguro: 'seguro', inspecao: 'inspecao', alcool: 'alcool', velocidade: 'velocidade' };
   const marcarQ = (html, q) => window.TR_QA && q ? window.TR_QA.marcar(html, q) : html;
   const nomeLei = (k) => (window.TR_LEI && window.TR_LEI.leis[k] ? window.TR_LEI.leis[k].n : k);
-  const curtaLei = (k) => ({ CE: 'CE', RST: 'RST', RHLC: 'RHLC', SEG: 'Seguro (DL 291/2007)', IPO: 'Inspeções (DL 144/2012)', L25: 'Lei 25/2025', RGCO: 'RGCO', CP: 'Código Penal', DL2: 'DL 2/98', TAXI: 'Táxis (DL 101/2023)', TVDE: 'TVDE (Lei 45/2018)', BR: 'Decreto 4/2026' })[k] || k;
+  const curtaLei = (k) => ({ CE: 'CE', RST: 'RST', RHLC: 'RHLC', SEG: 'Seguro (DL 291/2007)', IPO: 'Inspeções (DL 144/2012)', L25: 'Lei 25/2025', RGCO: 'RGCO', CP: 'Código Penal', DL2: 'DL 2/98', TAXI: 'Táxis (DL 101/2023)', TVDE: 'TVDE (Lei 45/2018)', BR: 'Decreto 4/2026', TACO: 'Tacógrafos (DL 84/2026)', MTAXI: 'Motorista de táxi (Lei 6/2013)' })[k] || k;
   function linhaQA(i, q) {
     const x = window.TR_QA.QA[i];
     return `<button type="button" class="tr-qop" onclick="trVer('q${i}')">💬 ${marcarQ(esc(x.q), q)}${x.dif ? '<span class="tr-rev">a confirmar</span>' : ''}<small>${esc(window.TR_QA.TEMAS[x.t] || '')}</small></button>`;
@@ -3228,7 +3447,7 @@
   const textoAgente = (a) => a ? ([a.posto, a.nome].filter(Boolean).join(' ') + (a.matricula ? ` (M/${String(a.matricula).replace(/^M\//i, '')})` : '') + (a.subunidade ? ` · ${a.subunidade}` : '')).trim() : '';
   function tituloOco(o) {
     try {
-      const it = analisar(o.R).itens.filter(x => x.tipo === 'co' || x.tipo === 'crime');
+      const it = analisar(o.R).itens.filter(x => x.tipo === 'co' || x.tipo === 'coe' || x.tipo === 'crime');
       return it.length ? it.map(x => maiuscula(x.curto || x.tit)).join(' · ') : 'Sem infração';
     } catch (_) { return 'Ocorrência de trânsito'; }
   }
@@ -3255,6 +3474,8 @@
     P.D.forEach(d => bl.push({ t: 'extra', txt: '💶 ' + st(d) }));
     P.A.itens.forEach(x => {
       bl.push({ t: 'pergunta', txt: (x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 ') + st(x.tit) });
+      if (x.tipo === 'coe') [['Artigo violado', x.violado], ['Artigo que pune', x.punido], ['Coima', x.coimaTxt], ['Gravidade', x.gravTxt], ['Responsável', x.respTxt], ['Quem decide', x.ent]]
+        .forEach(([k, v]) => v && bl.push({ t: 'extra', txt: `${k}: ${st(v)}` }));
       if (x.tipo === 'co' || x.tipo === 'crime') {
         const L = [['Artigo violado', doCE(x.violado)], ['Artigo que pune', doCE(x.punido)]];
         if (x.tipo === 'co') L.push(['Coima', `${eur(x.min)} a ${eur(x.max)}`], ['Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${x.gravTxt})` : '') : 'A confirmar'], ['Sanção acessória', x.grav ? x.sancao : 'A confirmar'], ['Pontos', x.grav ? x.pontos : 'A confirmar'], ['Responsável', st(x.respTxt || RESP[x.resp])]);
