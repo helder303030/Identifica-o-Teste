@@ -147,10 +147,13 @@ function artigosMudados(vers) {
   return mud;
 }
 function coimasDaLei(A, pune) {
-  const m = pune.match(/art\.?\s*º?\s*(\d+)\s*\.?\s*º?\s*(?:-?\s*([A-Z]))?\s*n\.?\s*º\s*(\d+)/i);
+  const m = pune.match(/art\.?\s*º?\s*(\d+)\s*\.?\s*º?\s*(?:-?\s*([A-Z]))?\s*n\.?\s*º\s*(\d+)(?:\s*([a-z])\))?/i);
   if (!m) return null;
   const k = m[1] + '.º' + (m[2] ? '-' + m[2] : ''), t = A[k]; if (!t) return null;
-  const lin = t.split('\n').find((l) => l.startsWith(m[3] + ' - ')); if (!lin) return null;
+  const L = t.split('\n'), i0 = L.findIndex((l) => l.startsWith(m[3] + ' - ')); if (i0 < 0) return null;
+  let lin = L[i0];
+  // coima numa alínea do número (ex.: art.º 71.º n.º 2 b): lê-se a linha dessa alínea, se a linha do número não tiver valores
+  if (m[4] && !/\d\s*a\s*(?:\(euro\)|€)?\s*\d/.test(lin)) { for (let i = i0 + 1; i < L.length && !/^\d+ - /.test(L[i]); i++) if (L[i].startsWith(m[4] + ') ')) { lin = L[i]; break; } }
   const nume = (s) => Number(String(s).replace(/[.\s]/g, ''));
   const cs = [...lin.matchAll(/(?:\(euro\)|€)?\s*([\d.]+)\s*(?:€|\(euro\))?\s*a\s*(?:\(euro\))?\s*([\d.]+)\s*(?:€|\(euro\))?/g)].map((z) => [nume(z[1]), nume(z[2])]).filter((z) => z[0] && z[1] > z[0]);
   return { art: k, n: m[3], cs };
@@ -166,12 +169,72 @@ function conferir(inf, mud) {
   });
 }
 
+// ---------- Correções pela lei em vigor («lei é lei») ----------
+// Artigos alterados depois do documento e já conferidos com o texto atual: o que mudou no artigo que pune.
+// Só se aplica quando o artigo está na lista dos alterados depois do documento; a coima é sempre conferida de novo com a lei.
+const REVISTO = {
+  '70.º': { pune: [/n\.?\s*º\s*4\b/, 'n.º 5'], nota: 'o artigo que pune passou a ser o n.º 5' },
+  '71.º': {}, '117.º': {}, '119.º': {},
+  '77.º': { nota: 'os motociclos e os triciclos motorizados podem circular nestas vias (n.º 3)' }
+};
+const GRAV_T = { leve: 'leve', grave: 'grave', mg: 'muito grave' };
+// Gravidade e coima da velocidade pela lei: art.º 27.º n.º 2 (coima), 145.º n.º 1 b), c) e d) e 146.º i) (gravidade)
+function velPelaLei(v) {
+  const [, , tipo, zona, veic, de, ate] = v, dentro = zona !== 'fora', lm = veic === 'lm';
+  const t = dentro ? (lm ? [20, 40, 60] : [10, 20, 40]) : (lm ? [30, 60, 80] : [20, 40, 60]);
+  const ex = ate == null ? de + 1 : (de + ate) / 2, e = ex <= t[0] ? 1 : ex <= t[1] ? 2 : ex <= t[2] ? 3 : 4;
+  let g = e === 1 ? 0 : e === 2 ? 1 : 2, ref = g === 1 ? `art.º 145.º n.º 1 ${dentro ? 'c)' : 'b)'}` : g === 2 ? 'art.º 146.º i)' : '';
+  if (tipo === 'especial') { const gd = ex > 40 ? 2 : ex > 20 ? 1 : 0; if (gd > g) { g = gd; ref = gd === 1 ? 'art.º 145.º n.º 1 d)' : 'art.º 146.º i)'; } }
+  const C = [[60, 300], [120, 600], [300, 1500], [500, 2500]][e - 1];
+  return { grav: ['leve', 'grave', 'mg'][g], min: C[0], max: C[1], ref };
+}
+function corrigirPelaLei(inf, mud, op) {
+  const A = lei(), R = [], porCod = {}; inf.forEach((e) => { porCod[e.cod] = e; });
+  // 1) coima diferente da lei: vale a da lei (metade nos velocípedes, art.º 96.º)
+  inf.filter((e) => e.conf === 'dif').forEach((e) => {
+    const r = coimasDaLei(A, e.pune); if (!r || r.cs.length !== 1) return;
+    const k = /96\.?\s*º/.test(e.pune) ? 0.5 : 1, [mi, ma] = [r.cs[0][0] * k, r.cs[0][1] * k];
+    if (mi === e.min && ma === e.max) return;
+    e.lei = `coima corrigida pela lei; a codificação diz €${e.min} a €${e.max}`; R.push(`${e.cod}: coima €${e.min}–€${e.max} → €${mi}–€${ma} (lei)`); e.min = mi; e.max = ma;
+  });
+  // 2) artigos alterados depois do documento, já revistos: confere de novo a coima com o texto atual
+  inf.filter((e) => e.conf === 'mudou' && REVISTO[e.art] && mud[e.art]).forEach((e) => {
+    const rv = REVISTO[e.art], pune = rv.pune ? e.pune.replace(rv.pune[0], rv.pune[1]) : e.pune;
+    const r = coimasDaLei(A, pune); if (!r || !r.cs.length) return;
+    if (!r.cs.some(([a, b]) => (a === e.min && b === e.max) || (a === e.min * 2 && b === e.max * 2))) return;
+    if (pune !== e.pune) { e.coima = String(e.coima || '').replace(rv.pune[0], rv.pune[1]); e.pune = pune; }
+    e.conf = 'lei'; e.lei = 'conferido com a lei atual' + (rv.nota ? ': ' + rv.nota : ''); R.push(`${e.cod}: art.º ${e.art} conferido com a lei atual${rv.nota ? ' (' + rv.nota + ')' : ''}`);
+  });
+  if (op && op.soArtigos) return R;   // --conferir: a tabela gravada já traz as correções 3) e 4)
+  // 3) velocidade: gravidade e coima pela lei; se o quadro da codificação tiver o código com o algarismo da gravidade certa, usa-se esse
+  indiceVelocidade(inf).vel.forEach((v) => {
+    const e = porCod[v[0]], L = velPelaLei(v);
+    if (e.grav === L.grav && e.min === L.min && e.max === L.max) { if (e.quadro && e.quadro !== 'só no quadro') { R.push(`${e.cod}: a lei confirma a lista (${e.quadro} — erro do quadro)`); e.corr = ''; } return; }
+    const dig = { leve: '1', grave: '2', mg: '3' }[L.grav], alt = porCod[dig + e.cod.slice(1)];
+    const antes = `${GRAV_T[e.grav]} €${e.min}–€${e.max}`;
+    if (alt && alt !== e) {
+      Object.assign(alt, { doQuadro: true, grav: L.grav, min: L.min, max: L.max, desc: e.desc, quadro: '', digito: '', corr: `pela lei é ${GRAV_T[L.grav]} (${L.ref}); a lista da codificação diz ${GRAV_T[e.grav]}, com o código ${e.cod}; este é o código do quadro` });
+      e.velPor = alt.cod; e.corr = `pela lei é ${GRAV_T[L.grav]} (${L.ref}): o código deve ser o ${alt.cod} (o do quadro da codificação)`;
+      R.push(`${e.cod} (${antes}) → ${alt.cod} ${GRAV_T[L.grav]} €${L.min}–€${L.max} (${L.ref})`);
+    } else {
+      e.corr = `pela lei é ${GRAV_T[L.grav]} (${L.ref}); a codificação diz ${GRAV_T[e.grav]} e o código começa por ${e.cod[0]}: confirmar o código`;
+      R.push(`${e.cod} (${antes}) → ${GRAV_T[L.grav]} €${L.min}–€${L.max} (${L.ref}); código a confirmar`);
+    }
+    Object.assign(e, { grav: L.grav, min: L.min, max: L.max });
+  });
+  // 4) art.º 49.º n.º 2, fora das localidades, na faixa, a menos de 50 m de curvas ou lombas: muito grave pela lei (art.º 146.º a)
+  inf.filter((e) => e.digito && e.art === '49.º' && String(e.n) === '2' && e.grav === 'mg' && /fora de localidade, na faixa de rodagem,? a menos de 50 m/i.test(e.desc)).forEach((e) => {
+    e.corr = 'pela lei é muito grave (art.º 146.º a)); o código começa por 1, o algarismo das leves: confirmar o código'; R.push(`${e.cod}: muito grave confirmado pela lei (146.º a); código a confirmar`);
+  });
+  return R;
+}
+
 // ---------- Velocidade: índice para a calculadora ----------
 // [código, medição (inst | media), limite (regra | sinal | especial), zona (coex | dentro | fora), veículo (lm | outros), excesso de, até]
 function indiceVelocidade(inf, secs) {
   const vel = [], avisos = [];
   inf.forEach((e) => {
-    if (!/^\d\.86\.02[78]\./.test(e.cod) || e.quadro === 'só no quadro') return;
+    if (!/^\d\.86\.02[78]\./.test(e.cod) || e.quadro === 'só no quadro' || e.doQuadro) return;
     const sec = e.sec || '', d = e.desc;
     if (!/exced|excede/i.test(d)) return;                                   // velocidade mínima: fora do índice
     const med = /velocidade média/i.test(d) ? 'media' : 'inst';
@@ -182,7 +245,7 @@ function indiceVelocidade(inf, secs) {
     let de = 0, ate = null;
     if (m && /até/i.test(m[0])) { de = m[1] ? Number(m[1]) : 0; ate = Number(m[2]); } else if (m) { de = Number(m[1]); ate = null; }
     if (!zona || !veic || !m) { avisos.push(e.cod + ': não consegui ler a zona, o veículo ou o escalão'); return; }
-    vel.push([e.cod, med, tipo, zona, veic, de, ate]);
+    vel.push([e.velPor || e.cod, med, tipo, zona, veic, de, ate]);
   });
   // cada grupo tem de cobrir os escalões sem buracos nem sobreposições
   const g = {}; vel.forEach((v) => { const k = v.slice(1, 5).join('/'); (g[k] = g[k] || []).push(v); });
@@ -232,9 +295,10 @@ function relatorio(novo, velho) {
   const mud = novo.inf.filter((e) => e.conf === 'mudou'), dif = novo.inf.filter((e) => e.conf === 'dif');
   R.push(`Conferência com a lei em vigor: ${dif.length} coima(s) diferentes · ${mud.length} infração(ões) de artigos alterados depois do documento (${novo.mudados.join(', ') || 'nenhum'})`);
   dif.forEach((e) => R.push(`  ≠ ${e.cod} art.º ${e.art} n.º ${e.n}: tabela €${e.min}–€${e.max}, lei ${e.lei}`));
-  const inc = novo.inf.filter((e) => e.quadro || e.digito);
-  R.push(`Diferenças dentro do próprio documento: ${inc.length}`);
-  inc.forEach((e) => R.push(`  ! ${e.cod} (${e.grav} €${e.min}–€${e.max}, art.º ${e.art} n.º ${e.n}): ${[e.quadro, e.digito].filter(Boolean).join('; ')}`));
+  const av = (e) => (e.corr != null ? e.corr : [e.quadro, e.digito].filter(Boolean).join('; '));
+  const inc = novo.inf.filter((e) => av(e));
+  R.push(`Diferenças dentro do próprio documento (e correções pela lei): ${inc.length}`);
+  inc.forEach((e) => R.push(`  ! ${e.cod} (${e.grav} €${e.min}–€${e.max}, art.º ${e.art} n.º ${e.n}): ${av(e)}`));
   return { texto: R.join('\n'), troca };
 }
 
@@ -242,11 +306,12 @@ function gravar(t) {
   const cab = `/* SIP — 🚦 Trânsito: tabela de codificação das infrações (código, gravidade, coima, sanções).
    Gerada por codificacao/gerar.js em ${t.gerado}; não editar à mão (para trocar: node codificacao/gerar.js documento.pdf --gravar).
    inf: [código, artigo, número, descrição, gravidade (leve | grave | mg), coima mín., coima máx., coima (texto), artigo que pune,
-         sanções, outras medidas, secção (índice em secs), conferência com a lei ('' | 'mudou' | 'dif'), coima da lei quando é diferente,
-         diferenças dentro do próprio documento (quadro / 1.º algarismo do código)]
+         sanções, outras medidas, secção (índice em secs), conferência com a lei ('' | 'mudou' | 'dif' | 'lei'), nota da conferência,
+         diferenças dentro do próprio documento ou correções pela lei (gravidade, coima e código)]
+   Gravidade e coima seguem sempre a lei em vigor («lei é lei»): as correções aparecem no relatório e na nota de cada infração.
    troca: código antigo → código novo (para os códigos que a calculadora usa e que mudaram de número). */\n`;
   const secs = [...new Set(t.inf.map((e) => e.sec || ''))];
-  const inf = t.inf.map((e) => [e.cod, e.art, e.n, e.desc, e.grav, e.min, e.max, e.coima, e.pune, e.sancao, e.outras, secs.indexOf(e.sec || ''), e.conf || '', e.lei || '', [e.quadro, e.digito].filter(Boolean).join('; ')]);
+  const inf = t.inf.map((e) => [e.cod, e.art, e.n, e.desc, e.grav, e.min, e.max, e.coima, e.pune, e.sancao, e.outras, secs.indexOf(e.sec || ''), e.conf || '', e.lei || '', e.corr != null ? e.corr : [e.quadro, e.digito].filter(Boolean).join('; ')]);
   const iv = indiceVelocidade(t.inf);
   const obj = { vel: iv.vel, versao: t.versao, base: t.base, gerado: t.gerado, conhecidos: t.versoes, mudados: t.mudados, troca: t.troca || {}, secs, inf };
   fs.writeFileSync(SAIDA, cab + 'window.TR_COD = ' + JSON.stringify(obj) + ';\n');
@@ -259,7 +324,9 @@ if (require.main === module) {
     if (!velho) { console.log('Uso: node codificacao/gerar.js documento.pdf [--gravar]  |  --conferir'); process.exit(1); }
     // Confere a tabela atual com a lei em vigor (ex.: depois de atualizar o Código da Estrada)
     const t = { troca: velho.troca, inf: velho.inf.map((e) => Object.assign({}, e)) };
-    const mud = artigosMudados(velho.conhecidos || []); conferir(t.inf, mud); t.mudados = Object.keys(mud);
+    const mud = artigosMudados(velho.conhecidos || []); conferir(t.inf.filter((e) => !/^coima corrigida/.test(e.lei || '')), mud); t.mudados = Object.keys(mud);
+    const corr = corrigirPelaLei(t.inf, mud, { soArtigos: true });
+    console.log(`Conferidos com a lei atual: ${corr.length}`);
     const antes = new Set(velho.mudados), novos = t.mudados.filter((a) => !antes.has(a));
     console.log(relatorio(t, null).texto + (novos.length ? `\n⚠️ Artigos alterados desde a última geração da tabela: ${novos.join(', ')} — gerar de novo com --gravar (ou com o documento novo).` : ''));
     process.exit(0);
@@ -271,6 +338,7 @@ if (require.main === module) {
   r.inf = r.inf.filter((e) => { if (vistos.has(e.cod)) { rep.push(e.cod); return false; } vistos.set(e.cod, e); return true; });
   const mud = artigosMudados(r.versoes);
   conferir(r.inf, mud);
+  const corr = corrigirPelaLei(r.inf, mud);
   const ult = r.versoes[r.versoes.length - 1] || '';
   const ano = ((txt.match(/Edição\s+\S+\s*[–-]\s*(\d{4})/) || [])[1]) || '';
   const novo = { versoes: r.versoes, versao: 'Codificação ' + ano, base: 'Código da Estrada até ' + (txt.match(new RegExp('((?:Decreto-Lei|Lei)\\s+n\\.?\\s*º\\s*' + ult.replace(/[/-]/g, (c) => '\\' + c) + ')')) || [, ult])[1],
@@ -278,10 +346,11 @@ if (require.main === module) {
   console.log(`Lidas ${r.inf.length} infrações (${rep.length ? 'repetidas e ignoradas: ' + rep.join(', ') : 'sem repetidas'}) · ${novo.versao} · ${novo.base}`);
   const sem = r.inf.filter((e) => e.min == null); if (sem.length) console.log('Sem coima legível: ' + sem.map((e) => e.cod).join(', '));
   const rel = relatorio(novo, velho); console.log(rel.texto);
+  console.log(`Correções pela lei em vigor: ${corr.length}` + (corr.length ? '\n' + corr.map((c) => '  ✔ ' + c).join('\n') : ''));
   const iv = indiceVelocidade(novo.inf);
   console.log(`Velocidade: ${iv.vel.length} códigos em ${iv.grupos} grupos (medição / limite / zona / veículo)` + (iv.avisos.length ? '\n' + iv.avisos.map((a) => '  ! ' + a).join('\n') : ' — escalões completos'));
   if (iv.avisos.length) process.exitCode = 1;
   if (grava) { Object.assign(novo.troca, rel.troca); gravar(novo); console.log('Gravado: transito_codigos.js'); }
   else console.log('\n(Nada gravado. Para gravar, depois do «sim» do dono: acrescentar --gravar.)');
 }
-module.exports = { ler, linhas, conferir, artigosMudados };
+module.exports = { ler, linhas, conferir, artigosMudados, corrigirPelaLei, velPelaLei };

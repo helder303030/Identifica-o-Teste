@@ -436,6 +436,10 @@ const CASOS = [
     x => x.it[0].cod === '3.86.027.04.24' && /27\.º n\.º 4/.test(x.it[0].violado) && !x.it[0].codNota],
   ['velocidade: limite próprio, ligeiro, fora, 24,5 acima → 2.86.027.03.10 (grave, €60–300)', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'especial', vmed: 'inst', vlimite: 80, vreg: 110, vmar: '5' },
     x => x.it[0].cod === '2.86.027.03.10' && x.it[0].grav === 'grave' && x.it[0].min === 60 && !x.it[0].codNota],
+  ['velocidade: limite próprio, pesado, localidade, 15 km/h acima → grave pela lei (145.º n.º 1 c), código do quadro 2.86.027.03.20, a confirmar', { ...L, infs: ['velocidade'], veic: 'pesado_merc', vloc: 'dentro', vlim: 'especial', vmed: 'inst', vcoex: 'nao', vlimite: 50, vreg: 65, vmar: 'outra', vmarn: 0 },
+    x => x.it[0].cod === '2.86.027.03.20' && x.it[0].grav === 'grave' && x.it[0].min === 120 && /pela lei é grave/.test(x.it[0].codNota || '')],
+  ['estacionamento no lugar de outra categoria (art.º 71.º, alterado em 2025) → conferido com a lei, sem «a confirmar»', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e71c'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '1.86.071.01.04' && !co(x)[0].codNota],
   ['velocidade sem saber como foi medida → sem código (a confirmar)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
     x => !x.it[0].cod],
   ['rotunda: pesado na via da direita sem facultar a saída → leve, 1.86.014.06.03', { ...L, infs: ['manobras'], msit: ['r14_2'], paga: 'deposita', antigas: ['nenhuma'] },
@@ -671,7 +675,12 @@ const CASOS = [
     ok(/1\.86\.070\.01\.01/.test(txt) && /Leve/.test(txt) && /€30 a €150/.test(txt) && /foi alterado depois desta codificação/.test(txt), 'o detalhe do código não mostra gravidade, coima e o aviso do artigo alterado');
     await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigo.png`), fullPage: true });
     await p.evaluate(() => trCodVer('2.86.036.01.02')); await p.waitForTimeout(60);
-    ok(/não bate certo com a lei em vigor\. Pela lei: €250 a €1250/.test(await p.locator('#trRaiz').innerText()), 'o código com a coima errada na codificação não mostra a coima da lei');
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/€125 a €625/.test(txt) && /Coima corrigida pela lei em vigor \(a codificação diz €125 a €675\)/.test(txt), 'o código com a coima errada na codificação não mostra a coima da lei');
+    await p.evaluate(() => trCodVer('1.86.027.03.20')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/Grave/.test(txt) && /Pela lei é grave \(art\.º 145\.º n\.º 1 c\)\): o código deve ser o 2\.86\.027\.03\.20/.test(txt), 'o código da velocidade corrigido pela lei não mostra a correção');
+    await p.evaluate(() => trVoltar());
     await p.evaluate(() => { trVoltar(); trVoltar(); }); await p.waitForTimeout(60);
     ok(await p.locator('#trCodQ').count() === 1 && await p.locator('#trCodQ').inputValue() === 'passeio peões', 'voltar do detalhe não voltou à pesquisa');
     await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);

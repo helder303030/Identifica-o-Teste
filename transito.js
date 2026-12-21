@@ -1528,7 +1528,7 @@
     const c = codAtual(cods[0]), e = infCod(c), T = tabCod(), av = [];
     if (!e) { if (T._fam.has(c.slice(2, 4))) x.codNota = `não está na ${T.versao.toLowerCase()}`; return; }
     if (e[12] === 'mudou') av.push('artigo alterado depois da codificação');
-    if (e[12] === 'dif') av.push(`a coima da codificação não bate com a lei (${e[13]})`);
+    if (e[12] === 'dif' && !/^coima corrigida/.test(e[13])) av.push(`a coima da codificação não bate com a lei (${e[13]})`);   // 'lei' e coima já corrigida: conferidos com a lei atual
     if (e[14]) av.push(e[14]);
     if (x.grav && e[4] !== x.grav) av.push(`a codificação diz ${GRAV[e[4]].toLowerCase()}`);
     if (x.min != null && e[5] != null && (e[5] !== x.min || e[6] !== x.max)) av.push(`a codificação diz ${eur(e[5])} a ${eur(e[6])}`);
@@ -3168,9 +3168,16 @@
   function avisosCod(i) {
     const T = tabCod(), L = [];
     if (i[12] === 'mudou') L.push(`O art.º ${i[1]} foi alterado depois desta codificação: confirme a gravidade, a coima e a descrição com a lei em vigor.`);
-    if (i[12] === 'dif') L.push(`A coima desta codificação não bate certo com a lei em vigor. Pela lei: ${esc(i[13])}.`);
-    if (i[14]) L.push(`A própria codificação não é coerente neste código (${esc(i[14])}).`);
+    if (i[12] === 'dif' && !/^coima corrigida/.test(i[13])) L.push(`A coima desta codificação não bate certo com a lei em vigor. Pela lei: ${esc(i[13])}.`);
+    if (i[14]) L.push(/^pela lei/.test(i[14]) ? maiuscula(esc(i[14])) + '.' : `A própria codificação não é coerente neste código (${esc(i[14])}).`);
     if (i[0][0] !== { leve: '1', grave: '2', mg: '3' }[i[4]] && !i[14]) L.push('O primeiro algarismo do código não corresponde à gravidade.');
+    return L;
+  }
+  // Notas sem «a confirmar»: o que já foi conferido e corrigido pela lei em vigor
+  function notasCod(i) {
+    const L = [];
+    if (i[12] === 'lei') L.push(`O art.º ${esc(i[1])} foi alterado depois desta codificação; a gravidade e a coima foram conferidas com a lei atual${/: /.test(i[13]) ? ' (' + esc(i[13].replace(/^[^:]*: /, '')) + ')' : ''}.`);
+    if (i[12] === 'dif' && /^coima corrigida/.test(i[13])) L.push(`Coima corrigida pela lei em vigor (${esc(i[13].replace(/^coima corrigida pela lei; /, ''))}).`);
     return L;
   }
   function linhaCod(i, q) {
@@ -3192,6 +3199,7 @@
         <table class="tr-tab">${linha('Gravidade', GRAV[i[4]] || 'A confirmar')}${linha('Coima', coimaCod(i))}${linha('Artigo', esc(artCod(i)) + ' do Código da Estrada')}${i[8] ? linha('Artigo que pune', esc(i[8])) : ''}
         ${i[9].length ? linha('Sanção acessória', i[9].map(esc).join('<br>')) : ''}${i[10].length ? linha('Outras medidas', i[10].map(esc).join('<br>')) : ''}${sec ? linha('Matéria', esc(sec)) : ''}</table></div>
         ${av.map(a => `<div class="tr-dif">⚠️ <b>A confirmar:</b> ${a}</div>`).join('')}
+        ${notasCod(i).map(a => `<div class="tr-aviso" style="background:#f0fdf4;border-color:#86efac;color:#14532d;">✅ ${a}</div>`).join('')}
         <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
         <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCodCopiar('${i[0]}')">📋 Copiar o código</button>${temArt ? `<button type="button" class="btn btn-neutral" onclick="trCodigoArt('${esc(i[1])}')">📖 Ver o art.º ${esc(i[1])}</button>` : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
     }

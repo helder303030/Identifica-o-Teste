@@ -45,6 +45,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - O dono enviou um documento do Código da Estrada (2022) com a codificação. Decisões: fazer tudo de forma a trocar facilmente a codificação (o CE muda em 2027); rotunda do art.º 14.º-A n.º 2 = **leve**; no «🔢 Procurar código» a descrição é a **frase da tabela**.
 - Ficheiros: `transito_codigos.js` (gerado; nunca editar à mão), `codificacao/gerar.js` (relatório / `--gravar` / `--conferir`). O PDF não está no projeto.
 - Na calculadora: `conferirCodigo` confere cada código com a tabela; `codVelocidade` dá o código da velocidade; `troca` muda códigos antigos para novos.
+- v420 (dono: «corrige de acordo com as leis mais atualizadas»): o `gerar.js` corrige a tabela pela lei (`corrigirPelaLei`): velocidade com limite próprio, coima do 36.º, 49.º n.º 2, artigos alterados conferidos. A seguir: lista das infrações que faltam na calculadora e plano para as encaixar (à espera do «sim»).
 - Por esclarecer pelo dono: lista no `PENDENTES.md` («Codificação das infrações (v419)»): velocidade com limite próprio (outros veículos), erros do documento, artigos alterados, códigos preenchidos, 167 infrações ainda sem código.
 
 ## 4-E. 📚 Legislação e chat de pesquisa (v397, 20-12-2026)

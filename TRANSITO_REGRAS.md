@@ -846,3 +846,10 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v420 — correções da codificação pela lei em vigor (pedido do dono)
+- Velocidade, limite próprio do veículo ou do condutor (art.º 27.º n.º 3), outros veículos, dentro das localidades e coexistência (instantânea e média): pela lei é grave de 10 a 20 km/h e muito grave de 20 a 40 km/h (art.º 145.º n.º 1 c), aplicável «sem prejuízo» da alínea d), e art.º 146.º i)). Usa-se o código do quadro da codificação (1.º algarismo da gravidade certa); fica «a confirmar» porque a lista da codificação dá outro código.
+- 2.86.036.01.02 (ultrapassagem pela direita, velocípede): coima da lei €125–€625 (art.º 36.º n.º 2 e art.º 96.º).
+- Art.º 49.º n.º 2 (fora das localidades, na faixa, a menos de 50 m de curvas e lombas): muito grave (art.º 146.º a)); o código começa por 1 e fica «a confirmar».
+- Artigos alterados depois da codificação (70.º, 71.º, 77.º, 117.º, 119.º): conferidos com o texto atual (gravidade e coima iguais); 70.º pune pelo n.º 5.
+- As correções estão no `codificacao/gerar.js` (`corrigirPelaLei`): aplicam-se sozinhas quando se gerar a tabela de uma codificação nova, e aparecem no relatório.
+
