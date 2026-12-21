@@ -46,6 +46,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - Ficheiros: `transito_codigos.js` (gerado; nunca editar à mão), `codificacao/gerar.js` (relatório / `--gravar` / `--conferir`). O PDF não está no projeto.
 - Na calculadora: `conferirCodigo` confere cada código com a tabela; `codVelocidade` dá o código da velocidade; `troca` muda códigos antigos para novos.
 - v420 (dono: «corrige de acordo com as leis mais atualizadas»): o `gerar.js` corrige a tabela pela lei (`corrigirPelaLei`): velocidade com limite próprio, coima do 36.º, 49.º n.º 2, artigos alterados conferidos. A seguir: lista das infrações que faltam na calculadora e plano para as encaixar (à espera do «sim»).
+- v421 (dono: «começa pela ultrapassagem e cedência de passagem, confere tudo»): grupos novos na calculadora **🚦 Cedência de passagem** (`CED`, art.os 29.º–34.º) e **🚗 Ultrapassagem** (`ULT`, art.os 35.º–41.º), função `anCedUlt` (código do veículo / velocípede `cv` / autoestrada `ae`; sub-perguntas `SUB_CED` / `SUB_ULT`; pergunta `uae`). Regras em `TRANSITO_REGRAS.md` (v421). Próximos grupos (posição e distância, mudança de direção, luzes, autoestradas, peões, bicicletas…) só depois de o dono ver estes.
 - Por esclarecer pelo dono: lista no `PENDENTES.md` («Codificação das infrações (v419)»): velocidade com limite próprio (outros veículos), erros do documento, artigos alterados, códigos preenchidos, 167 infrações ainda sem código.
 
 ## 4-E. 📚 Legislação e chat de pesquisa (v397, 20-12-2026)

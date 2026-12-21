@@ -184,6 +184,8 @@
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
     { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
     { v: 'manobras', ic: '↩️', t: 'Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta' },
+    { v: 'cedencia', ic: '🚦', t: 'Cedência de passagem' },
+    { v: 'ultrapassagem', ic: '🚗', t: 'Ultrapassagem' },
     { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' },
     { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' }
   ];
@@ -606,6 +608,97 @@
       nota: 'A coima aplica-se «se sanção mais grave não for aplicável por força de outra disposição legal» (art.º 26.º n.º 2).' }
   ];
 
+  // v421 — 🚦 Cedência de passagem (art.os 29.º a 34.º) e 🚗 Ultrapassagem (art.os 36.º a 41.º).
+  // Cada opção: cod (condutor de veículo), cv (condutor de velocípede: coima a metade, art.º 96.º), ae (código em autoestrada
+  // ou via equiparada, muito grave pelo art.º 146.º h); sem ele, o código fica «a confirmar»). soVel / naoVel: só para velocípedes / nunca para eles.
+  // Sub-perguntas: sub = id da pergunta; subs = { resposta: [código, código do velocípede, violado, texto, auto] }.
+  const GR_ULT = 'Art.º 145.º n.º 1 f)';
+  const GRUPOS_CED = [['ger', '🚦 Regras gerais'], ['loc', '📍 Parques, autoestradas, rotundas e passagens de nível'], ['vei', '🚋 Certos veículos'], ['cru', '↔️ Via estreita ou obstruída e veículos grandes']];
+  const CED = [
+    { v: 'c29_1', grp: 'ger', t: 'Tinha de ceder a passagem e não o fez da forma devida: o outro condutor teve de mudar a velocidade ou a direção', vi: 'Art.º 29.º n.º 1', pu: 'Art.º 29.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT,
+      sub: 'c29q', subs: { abr: ['2.86.029.01.01', '2.86.029.01.02', '', 'não abrandou nem parou'], rec: ['2.86.029.01.03', '', '', 'no cruzamento de veículos, não recuou'] },
+      nota: 'Princípio geral da cedência de passagem. Quando o caso está noutra opção (pela direita, rotunda, parque, via estreita…), escolha essa.' },
+    { v: 'c29_2', grp: 'ger', t: 'Tinha prioridade, mas não teve as cautelas necessárias à segurança do trânsito', vi: 'Art.º 29.º n.º 2', pu: 'Art.º 29.º n.º 3', min: 120, max: 600, g: 'leve', cod: '1.86.029.02.01', cv: '1.86.029.02.02',
+      nota: 'Leve, como na codificação: quem tem prioridade não desrespeita a cedência de passagem. Há quem a considere grave (art.º 145.º n.º 1 f), «regras… relativos a… cedência de passagem»); confirmar.' + CONF },
+    { v: 'c30', grp: 'ger', t: 'Cruzamento ou entroncamento: não cedeu a passagem a quem vinha pela direita', vi: 'Art.º 30.º n.º 1', pu: 'Art.º 30.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.030.01.01', cv: '2.86.030.01.02' },
+    { v: 'c31a', grp: 'loc', t: 'Saiu de um parque de estacionamento, posto de abastecimento de combustível, prédio ou caminho particular sem ceder a passagem', vi: 'Art.º 31.º n.º 1 a)', pu: 'Art.º 31.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.031.01.01', cv: '2.86.031.01.02' },
+    { v: 'c31b', grp: 'loc', naoVel: true, t: 'Entrou em autoestrada ou em via reservada a automóveis e motociclos, pelo ramal de acesso, sem ceder a passagem', vi: 'Art.º 31.º n.º 1 b)', pu: 'Art.º 31.º n.º 3', min: 250, max: 1250, g: 'mg', gt: 'Art.º 146.º h)', cod: '3.86.031.01.03',
+      nota: 'Muito grave: é desrespeito da cedência de passagem praticado na autoestrada ou via equiparada (art.º 146.º h), com o art.º 145.º n.º 1 f). A coima é a do art.º 31.º n.º 3 para a alínea b): €250 a €1250.' },
+    { v: 'c31c', grp: 'loc', t: 'Entrou numa rotunda sem ceder a passagem a quem nela circulava', vi: 'Art.º 31.º n.º 1 c)', pu: 'Art.º 31.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.031.01.04', cv: '2.86.031.01.05' },
+    { v: 'c31_2', grp: 'loc', t: 'Não cedeu a passagem a um veículo que saía de uma passagem de nível', vi: 'Art.º 31.º n.º 2', pu: 'Art.º 31.º n.º 4', min: 250, max: 1250, g: 'grave', gt: GR_ULT, cod: '2.86.031.02.01', cv: '2.86.031.02.02' },
+    { v: 'c32_1', grp: 'vei', t: 'Não cedeu a passagem a uma coluna militar ou militarizada, ou a uma escolta policial', vi: 'Art.º 32.º n.º 1', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.01.01', cv: '2.86.032.01.02' },
+    { v: 'c32_2', grp: 'vei', t: 'Cruzamento ou entroncamento: não cedeu a passagem a um veículo sobre carris (ex.: elétrico)', vi: 'Art.º 32.º n.º 2', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.02.01', cv: '2.86.032.02.02' },
+    { v: 'c32_3', grp: 'vei', t: 'Não cedeu a passagem a um velocípede que atravessava a faixa na passagem assinalada', vi: 'Art.º 32.º n.º 3', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.03.01', cv: '2.86.032.03.02' },
+    { v: 'c32_5', grp: 'vei', soVel: true, t: 'Velocípede: atravessou a faixa na passagem assinalada sem se certificar de que o podia fazer sem perigo de acidente', vi: 'Art.º 32.º n.º 5', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.05.01', cv: '2.86.032.05.01' },
+    { v: 'c32_4c', grp: 'vei', naoVel: true, t: 'Coluna militar ou militarizada, ou escolta policial, com prioridade: não tomou as precauções para não embaraçar o trânsito e evitar acidentes', vi: 'Art.º 32.º n.º 4', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'leve', cod: '1.86.032.04.01',
+      nota: 'Leve, como na codificação (quem tem prioridade não desrespeita a cedência de passagem); confirmar.' + CONF },
+    { v: 'c32_4e', grp: 'vei', naoVel: true, t: 'Veículo sobre carris, com prioridade: não tomou as precauções para não embaraçar o trânsito e evitar acidentes', vi: 'Art.º 32.º n.º 4', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'leve', cod: '1.86.032.04.02',
+      nota: 'Leve, como na codificação (quem tem prioridade não desrespeita a cedência de passagem); confirmar.' + CONF },
+    { v: 'c32_6', grp: 'vei', naoVel: true, t: 'Condutor de veículo de tração animal ou de animais: não cedeu a passagem a um veículo a motor', vi: 'Art.º 32.º n.º 6', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.06.01',
+      nota: 'Não tem de ceder quando o veículo a motor sai de um parque, posto de combustível, prédio ou caminho particular, ou entra numa rotunda (art.º 32.º n.º 6, com o art.º 31.º n.º 1 a) e c).' },
+    { v: 'c33_1', grp: 'cru', t: 'Os dois veículos não conseguiam cruzar-se e não cedeu a passagem, quando era ele que tinha de ceder', pu: 'Art.º 33.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      sub: 'c33q', subs: { obst: ['2.86.033.01.01', '2.86.033.01.02', 'Art.º 33.º n.º 1 a)'], cheg: ['2.86.033.01.03', '2.86.033.01.04', 'Art.º 33.º n.º 1 b)'], desc: ['2.86.033.01.05', '2.86.033.01.06', 'Art.º 33.º n.º 1 b)'] } },
+    { v: 'c33_2', grp: 'cru', t: 'Os dois veículos não conseguiam cruzar-se e não fez marcha-atrás, quando era ele que tinha de recuar', pu: 'Art.º 33.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      sub: 'c33r', subs: { perto: ['2.86.033.02.01', '', 'Art.º 33.º n.º 2'], lig: ['2.86.033.02.02', '', 'Art.º 33.º n.º 2 a)'], merc: ['2.86.033.02.03', '', 'Art.º 33.º n.º 2 b)'],
+        conj: ['2.86.033.02.04', '', 'Art.º 33.º n.º 2 c)'], sobe: ['2.86.033.02.05', '', 'Art.º 33.º n.º 2 d)'], desce: ['2.86.033.02.06', '', 'Art.º 33.º n.º 2 d)'] } },
+    { v: 'c34', grp: 'cru', naoVel: true, t: 'Veículo com mais de 2 m de largura ou mais de 8 m de comprimento (com a carga): não abrandou nem parou para facilitar o cruzamento, quando a largura, o perfil ou o estado da via não deixavam cruzar com segurança', vi: 'Art.º 34.º n.º 1', pu: 'Art.º 34.º n.º 2', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.034.01.01' }
+  ];
+  const SUB_CED = {
+    c29q: { p: 'Como tinha de ceder a passagem?', ops: [{ v: 'abr', t: 'Abrandar ou, se preciso, parar' }, { v: 'rec', t: 'Recuar (cruzamento de veículos em sentidos opostos)' }] },
+    c33q: { p: 'Porque era ele que tinha de ceder a passagem?', ops: [
+      { v: 'obst', t: 'A faixa estava em parte obstruída e era ele que tinha de usar a parte esquerda para contornar o obstáculo' },
+      { v: 'cheg', t: 'A faixa era demasiado estreita (ou obstruída dos dois lados) e ele chegou depois ao troço' },
+      { v: 'desc', t: 'A faixa era demasiado estreita (ou obstruída dos dois lados), com forte inclinação, e ele ia a descer' }] },
+    c33r: { p: 'Porque era ele que tinha de fazer marcha-atrás?', ops: [
+      { v: 'perto', t: 'Estava mais perto do sítio onde era possível cruzar' },
+      { v: 'lig', t: 'À mesma distância: ligeiro perante um pesado' },
+      { v: 'merc', t: 'À mesma distância: pesado de mercadorias perante um pesado de passageiros' },
+      { v: 'conj', t: 'À mesma distância: um veículo perante um conjunto de veículos' },
+      { v: 'sobe', t: 'À mesma distância, veículos da mesma categoria: ia a subir' },
+      { v: 'desce', t: 'À mesma distância, veículos da mesma categoria: ia a descer e era-lhe manifestamente mais fácil recuar' }] }
+  };
+  const GRUPOS_ULT = [['lado', '↔️ Lado da ultrapassagem'], ['man', '🚗 Como fez a ultrapassagem'], ['proib', '🚫 Ultrapassagens proibidas'], ['fac', '🤝 Quem é ultrapassado']];
+  const ULT = [
+    { v: 'u36', grp: 'lado', t: 'Ultrapassou pela direita (fora dos casos em que a lei o permite)', vi: 'Art.º 36.º n.º 1', pu: 'Art.º 36.º n.º 2', min: 250, max: 1250, g: 'grave', gt: GR_ULT, cod: '2.86.036.01.01', cv: '2.86.036.01.02', ae: '3.86.036.01.03',
+      nota: 'Pela direita é obrigatório quando o da frente assinalou que ia virar à esquerda (ou, em via de sentido único, parar ou estacionar à esquerda) e deixou livre a parte da direita (art.º 37.º n.º 1); e pode fazer-se a veículos sobre carris nas condições do art.º 37.º n.º 2.' },
+    { v: 'u37a', grp: 'lado', t: 'Ultrapassou pela esquerda quem tinha assinalado que ia virar à esquerda e deixado livre a parte da direita', vi: 'Art.º 37.º n.º 1', pu: 'Art.º 37.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.037.01.01', cv: '2.86.037.01.02' },
+    { v: 'u37b', grp: 'lado', t: 'Via de sentido único: ultrapassou pela esquerda quem tinha assinalado que ia parar ou estacionar à esquerda e deixado livre a parte da direita', vi: 'Art.º 37.º n.º 1', pu: 'Art.º 37.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.037.01.03', cv: '2.86.037.01.04' },
+    { v: 'u35', grp: 'man', t: 'Ultrapassou num local ou de forma que causou perigo ou embaraço para o trânsito', vi: 'Art.º 35.º n.º 1', pu: 'Art.º 35.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.035.01.01', cv: '2.86.035.01.02' },
+    { v: 'u38_1', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que o podia fazer sem perigo de colidir com quem seguia no mesmo sentido ou em sentido contrário', vi: 'Art.º 38.º n.º 1', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.01.01', cv: '2.86.038.01.02', ae: '3.86.038.01.03' },
+    { v: 'u38a', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que a faixa estava livre na extensão e na largura necessárias', vi: 'Art.º 38.º n.º 2 a)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.01', cv: '2.86.038.02.02', ae: '3.86.038.02.03' },
+    { v: 'u38b', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que podia voltar à direita sem perigo para quem lá seguia', vi: 'Art.º 38.º n.º 2 b)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.04', cv: '2.86.038.02.05', ae: '3.86.038.02.06' },
+    { v: 'u38c', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que ninguém (na mesma via ou na da esquerda) já o estava a começar a ultrapassar', vi: 'Art.º 38.º n.º 2 c)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.07', cv: '2.86.038.02.08', ae: '3.86.038.02.09' },
+    { v: 'u38d', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que o da frente não tinha assinalado que ia ultrapassar outro ou contornar um obstáculo', vi: 'Art.º 38.º n.º 2 d)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.10', cv: '2.86.038.02.11', ae: '3.86.038.02.12' },
+    { v: 'u38e', grp: 'man', t: 'Ultrapassou um velocípede, ou passou por um peão na berma, sem abrandar ou sem deixar pelo menos 1,5 m de distância lateral', vi: 'Art.º 38.º n.º 2 e)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.13' },
+    { v: 'u38_3', grp: 'man', t: 'Ultrapassou sem ocupar o lado da faixa do sentido contrário (ou, havendo mais de uma via no mesmo sentido, a via à esquerda do ultrapassado)', vi: 'Art.º 38.º n.º 3', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.03.01', cv: '2.86.038.03.02', ae: '3.86.038.03.03' },
+    { v: 'u38_4n', grp: 'man', t: 'Acabou a ultrapassagem e não voltou à direita, podendo fazê-lo sem perigo', vi: 'Art.º 38.º n.º 4', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.04.01', cv: '2.86.038.04.02', ae: '3.86.038.04.03' },
+    { v: 'u38_4p', grp: 'man', t: 'Acabou a ultrapassagem e voltou à direita causando perigo a quem lá seguia', vi: 'Art.º 38.º n.º 4', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.04.04', cv: '2.86.038.04.05', ae: '3.86.038.04.06' },
+    { v: 'u41a', grp: 'proib', f41: true, t: 'Ultrapassou numa lomba', vi: 'Art.º 41.º n.º 1 a)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.01', cv: '2.86.041.01.02' },
+    { v: 'u41b', grp: 'proib', f41: true, t: 'Ultrapassou imediatamente antes ou numa passagem de nível', vi: 'Art.º 41.º n.º 1 b)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.03', cv: '2.86.041.01.04' },
+    { v: 'u41c', grp: 'proib', t: 'Ultrapassou imediatamente antes ou num cruzamento ou entroncamento', vi: 'Art.º 41.º n.º 1 c)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT,
+      sub: 'u41cq', subs: { uma: ['2.86.041.01.07', '2.86.041.01.08'], duas: ['2.86.041.01.05', '2.86.041.01.06'] },
+      nota: 'Não há infração se ultrapassou pela direita quem ia virar à esquerda (art.º 41.º n.º 4, com o art.º 37.º n.º 1).' },
+    { v: 'u41d', grp: 'proib', t: 'Ultrapassou imediatamente antes ou numa passagem assinalada para peões e velocípedes', vi: 'Art.º 41.º n.º 1 d)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.09', cv: '2.86.041.01.10',
+      nota: 'Esta proibição vale mesmo com duas ou mais filas no mesmo sentido (o art.º 41.º n.º 3 não fala da alínea d).' },
+    { v: 'u41e', grp: 'proib', f41: true, t: 'Ultrapassou numa curva de visibilidade reduzida', vi: 'Art.º 41.º n.º 1 e)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.11', cv: '2.86.041.01.12' },
+    { v: 'u41f', grp: 'proib', t: 'Ultrapassou num local de visibilidade insuficiente', vi: 'Art.º 41.º n.º 1 f)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.13', cv: '2.86.041.01.14' },
+    { v: 'u41g', grp: 'proib', t: 'Ultrapassou com a faixa de rodagem sem largura suficiente', vi: 'Art.º 41.º n.º 1 g)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.15', cv: '2.86.041.01.16' },
+    { v: 'u41_2', grp: 'proib', f41: true, t: 'Ultrapassou um veículo que estava a ultrapassar outro', vi: 'Art.º 41.º n.º 2', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.02.01', cv: '2.86.041.02.02' },
+    { v: 'u39d', grp: 'fac', t: 'Ia ser ultrapassado e não se desviou o mais possível para a direita, sem nada que o impedisse', vi: 'Art.º 39.º n.º 1', pu: 'Art.º 39.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.039.01.01', cv: '2.86.039.01.02', ae: '3.86.039.01.03' },
+    { v: 'u39e', grp: 'fac', t: 'Ia ser ultrapassado pela direita (ia virar à esquerda, ou parar ou estacionar à esquerda) e não se desviou o mais possível para a esquerda, sem nada que o impedisse', vi: 'Art.º 39.º n.º 1', pu: 'Art.º 39.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.039.01.04', cv: '2.86.039.01.05' },
+    { v: 'u39v', grp: 'fac', t: 'Aumentou a velocidade enquanto o estavam a ultrapassar', vi: 'Art.º 39.º n.º 1', pu: 'Art.º 39.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.039.01.06', cv: '2.86.039.01.07', ae: '3.86.039.01.08' },
+    { v: 'u40_1', grp: 'fac', naoVel: true, t: 'Pesado, veículo agrícola, máquina industrial, tração animal ou outro em marcha lenta: fora das localidades, numa via com uma só via de trânsito em cada sentido, seguia a menos de 50 m do veículo da frente', vi: 'Art.º 40.º n.º 1', pu: 'Art.º 40.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.040.01.01',
+      nota: 'Não se aplica quando se preparava para ultrapassar e o assinalou devidamente (art.º 40.º n.º 2). Não se aplica a velocípedes (art.º 40.º n.º 1).' },
+    { v: 'u40_3', grp: 'fac', naoVel: true, t: 'Pesado, veículo agrícola, máquina industrial, tração animal ou outro em marcha lenta: não abrandou nem parou para facilitar a ultrapassagem, quando a largura, o perfil ou o estado da via não a deixavam fazer em segurança', vi: 'Art.º 40.º n.º 3', pu: 'Art.º 40.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.040.03.01' }
+  ];
+  const SUB_ULT = {
+    u41cq: { p: 'Como era a faixa de rodagem, no sentido em que seguia?', ops: [
+      { v: 'uma', t: 'Só dava uma fila de trânsito nesse sentido' },
+      { v: 'duas', t: 'Dava duas ou mais filas nesse sentido, mas ultrapassou pela parte do sentido contrário' }],
+      ajuda: 'Com duas ou mais filas no mesmo sentido, sem usar a parte da faixa do sentido contrário, não há infração (art.º 41.º n.º 3).' }
+  };
+  const F41 = ', [só sendo possível uma fila de trânsito no mesmo sentido / utilizando a parte da faixa de rodagem destinada ao trânsito em sentido oposto]';
+
   // Tratores e máquinas agrícolas ou florestais (prints da codificação enviados pelo dono a 12-12-2026)
   const GRUPOS_AGR = [['circ', '🛣️ Circulação'], ['seg', '🦺 Segurança e equipamento'], ['mat', '🪪 Matrícula, licença e seguro']];
   const AGR = [
@@ -829,9 +922,58 @@
     o93: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo]{ae} sem as luzes de cruzamento acesas à frente e de presença acesas à retaguarda, não sendo imposta a utilização de outras luzes.',
     o95: 'O condutor do [motociclo / ciclomotor / triciclo / quadriciclo], equipado com luzes de mudança de direção, não fez uso das luzes avisadoras de perigo quando {s95}{ae}.',
     o95p: 'O condutor do [motociclo / ciclomotor / triciclo / quadriciclo] não fez uso das luzes de presença, em condições de funcionamento, quando {s95}{ae}, não sendo possível a utilização das luzes avisadoras de perigo.',
-    o62: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo], [entre o anoitecer e o amanhecer / em condições de visibilidade insuficiente], com avaria [nas luzes de cruzamento / na luz de travagem / em __], sem dispor dos dispositivos mínimos que lhe permitissem circular.'
+    o62: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo], [entre o anoitecer e o amanhecer / em condições de visibilidade insuficiente], com avaria [nas luzes de cruzamento / na luz de travagem / em __], sem dispor dos dispositivos mínimos que lhe permitissem circular.',
+    // Cedência de passagem (v421)
+    'c29_1:abr': 'O condutor, tendo o dever de ceder a passagem, não abrandou a marcha nem parou, obrigando o condutor do outro veículo a alterar [a velocidade / a direção].',
+    'c29_1:rec': 'O condutor, tendo o dever de ceder a passagem no cruzamento com outro veículo que transitava em sentido oposto, não recuou de forma a permitir a passagem deste.',
+    c29_2: 'O condutor, tendo prioridade de passagem, não observou as cautelas necessárias à segurança do trânsito, [descrever a situação].',
+    c30: 'O condutor, [no cruzamento / no entroncamento], não cedeu a passagem ao veículo que se lhe apresentava pela direita.',
+    c31a: 'O condutor, ao sair [de um parque de estacionamento / de uma zona de abastecimento de combustível / de um prédio / de um caminho particular], não cedeu a passagem ao veículo que transitava na via.',
+    c31b: 'O condutor, ao entrar [na autoestrada / na via reservada a automóveis e motociclos] pelo respetivo ramal de acesso, não cedeu a passagem ao veículo que nela transitava.',
+    c31c: 'O condutor, ao entrar na rotunda, não cedeu a passagem ao veículo que nela circulava.',
+    c31_2: 'O condutor não cedeu a passagem ao veículo que saía da passagem de nível.',
+    c32_1: 'O condutor não cedeu a passagem [à coluna militar / à coluna militarizada / à escolta policial].',
+    c32_2: 'O condutor, [no cruzamento / no entroncamento], não cedeu a passagem ao veículo que se deslocava sobre carris.',
+    c32_3: 'O condutor não cedeu a passagem ao velocípede que atravessava a faixa de rodagem na passagem assinalada para o efeito.',
+    c32_5: 'O condutor do velocípede atravessou a faixa de rodagem na passagem assinalada sem se certificar previamente, tendo em conta a distância e a velocidade dos veículos que nela transitavam, de que o podia fazer sem perigo de acidente.',
+    c32_4c: 'O condutor [da coluna militar / da coluna militarizada / da escolta policial], tendo prioridade de passagem, não tomou as precauções necessárias para não embaraçar o trânsito e para evitar acidentes.',
+    c32_4e: 'O condutor do veículo que se deslocava sobre carris, tendo prioridade de passagem, não tomou as precauções necessárias para não embaraçar o trânsito e para evitar acidentes.',
+    c32_6: 'O condutor [do veículo de tração animal / dos animais] não cedeu a passagem ao veículo a motor que transitava na via.',
+    'c33_1:obst': 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto, por a faixa de rodagem se encontrar parcialmente obstruída, o condutor, que tinha de utilizar a parte esquerda da faixa para contornar o obstáculo, não cedeu a passagem.',
+    'c33_1:cheg': 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto, por a faixa de rodagem ser demasiado estreita [/ se encontrar obstruída de ambos os lados], o condutor, que chegou ao troço depois do outro, não cedeu a passagem.',
+    'c33_1:desc': 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto, em via de forte inclinação cuja faixa de rodagem era demasiado estreita [/ se encontrava obstruída de ambos os lados], o condutor, que seguia a descer, não cedeu a passagem ao veículo que subia.',
+    c33_2: 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto e sendo necessária a manobra de marcha-atrás, o condutor não recuou, {r33}.',
+    c34: 'O condutor do [veículo / conjunto de veículos], com [largura superior a 2 metros / comprimento, incluindo a carga, superior a 8 metros], não diminuiu a velocidade nem parou para facilitar o cruzamento, quando [a largura livre da faixa de rodagem / o perfil transversal da via / o estado de conservação da via] não permitia que este se fizesse com a necessária segurança.',
+    // Ultrapassagem (v421)
+    u36: 'O condutor efetuou a ultrapassagem do veículo que o precedia pela direita.',
+    u37a: 'O condutor ultrapassou pela esquerda [o veículo / o animal] cujo condutor tinha assinalado a intenção de mudar de direção para a esquerda, deixando livre a parte mais à direita da faixa de rodagem.',
+    u37b: 'Em via de sentido único, o condutor ultrapassou pela esquerda [o veículo / o animal] cujo condutor tinha assinalado a intenção de [parar / estacionar] à esquerda, deixando livre a parte mais à direita da faixa de rodagem.',
+    u35: 'O condutor efetuou a ultrapassagem em local e de forma que da sua realização resultou [perigo / embaraço] para o trânsito.',
+    u38_1: 'O condutor iniciou a ultrapassagem sem se certificar de que a podia realizar sem perigo de colidir com veículo que transitava [no mesmo sentido / em sentido contrário].',
+    u38a: 'O condutor iniciou a ultrapassagem sem se certificar de que a faixa de rodagem se encontrava livre na extensão e na largura necessárias para a realizar com segurança.',
+    u38b: 'O condutor iniciou a ultrapassagem sem se certificar de que podia retomar a direita sem perigo para quem aí transitava.',
+    u38c: 'O condutor iniciou a ultrapassagem sem se certificar de que nenhum condutor que seguia [na mesma via / na via imediatamente à esquerda] tinha iniciado manobra para o ultrapassar.',
+    u38d: 'O condutor iniciou a ultrapassagem sem se certificar de que o condutor que o antecedia na mesma via não tinha assinalado a intenção de [ultrapassar outro veículo / contornar um obstáculo].',
+    u38e: 'O condutor, [ao ultrapassar o velocípede / ao passar pelo peão que se encontrava na berma], [não abrandou a velocidade / não guardou a distância lateral mínima de 1,5 metros].',
+    u38_3: 'O condutor efetuou a ultrapassagem sem ocupar [o lado da faixa de rodagem destinado à circulação em sentido contrário / a via de trânsito à esquerda daquela em que circulava o veículo ultrapassado].',
+    u38_4n: 'O condutor, concluída a ultrapassagem, não retomou a direita, podendo fazê-lo sem perigo.',
+    u38_4p: 'O condutor, concluída a ultrapassagem, retomou a direita causando perigo para quem aí transitava.',
+    u41a: 'O condutor efetuou uma ultrapassagem numa lomba{f41}.',
+    u41b: 'O condutor efetuou uma ultrapassagem [imediatamente antes da / na] passagem de nível{f41}.',
+    'u41c:uma': 'O condutor efetuou uma ultrapassagem [imediatamente antes do / no] [cruzamento / entroncamento], sendo possível só uma fila de trânsito no mesmo sentido.',
+    'u41c:duas': 'O condutor efetuou uma ultrapassagem [imediatamente antes do / no] [cruzamento / entroncamento], utilizando a parte da faixa de rodagem destinada ao trânsito em sentido oposto.',
+    u41d: 'O condutor efetuou uma ultrapassagem [imediatamente antes da / na] passagem assinalada para a travessia de [peões / velocípedes].',
+    u41e: 'O condutor efetuou uma ultrapassagem numa curva de visibilidade reduzida{f41}.',
+    u41f: 'O condutor efetuou uma ultrapassagem num local de visibilidade insuficiente.',
+    u41g: 'O condutor efetuou uma ultrapassagem sendo insuficiente a largura da faixa de rodagem.',
+    u41_2: 'O condutor ultrapassou um veículo que se encontrava a ultrapassar outro{f41}.',
+    u39d: 'O condutor, ao ser ultrapassado, não se desviou o mais possível para a direita, não existindo obstáculo que o impedisse.',
+    u39e: 'O condutor, ao ser ultrapassado pela direita depois de ter assinalado a intenção de [mudar de direção para a esquerda / parar ou estacionar à esquerda], não se desviou o mais possível para a esquerda, não existindo obstáculo que o impedisse.',
+    u39v: 'O condutor aumentou a velocidade enquanto era ultrapassado.',
+    u40_1: 'Fora de localidade, em faixa de rodagem com uma só via de trânsito afeta a cada sentido, o condutor [do automóvel pesado / do veículo agrícola / da máquina industrial / do veículo de tração animal / do veículo que transitava em marcha lenta] mantinha, em relação ao veículo que o precedia, uma distância inferior a 50 metros, não permitindo a sua ultrapassagem com segurança.',
+    u40_3: 'O condutor [do automóvel pesado / do veículo agrícola / da máquina industrial / do veículo de tração animal / do veículo que transitava em marcha lenta] não reduziu a velocidade nem parou para facilitar a ultrapassagem, quando [a largura livre da faixa de rodagem / o perfil da via / o estado de conservação da via] não permitia que esta se fizesse com a necessária segurança.',
   });
-  [ESTAC, PASS, PESOS, ACID, MAN, AGR, MOTO].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
+  [ESTAC, PASS, PESOS, ACID, MAN, AGR, MOTO, CED, ULT].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
   // Texto final da descrição para o auto
   function textoAuto(e, r) {
     if (!e.auto) return '';
@@ -1131,7 +1273,25 @@
 
     // --- Manobras ---
     if (tem(R, 'manobras')) add({ id: 'msit', grupo: NOME_INF.manobras, multi: true, gr: GRUPOS_MAN, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: MAN.map(e => ({ v: e.v, t: manT(e), grp: e.grp })),
-      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Entrar na rotunda sem ceder a passagem (art.º 14.º-A n.º 1 a) não tem coima neste artigo: veja os sinais de cedência de passagem. Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
+      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Entrar na rotunda sem ceder a passagem: veja «🚦 Cedência de passagem» (art.º 31.º n.º 1 c). Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
+
+    // --- Cedência de passagem e ultrapassagem (v421) ---
+    const opsCU = (L) => L.filter(e => !(e.soVel && !ehVel(R.veic)) && !(e.naoVel && ehVel(R.veic))).map(e => ({ v: e.v, t: e.t, grp: e.grp }));
+    if (tem(R, 'cedencia')) {
+      const g = NOME_INF.cedencia;
+      add({ id: 'csit', grupo: g, multi: true, gr: GRUPOS_CED, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: opsCU(CED),
+        ajuda: 'Os sinais (STOP, cedência de passagem, estreitamento), o agente e os semáforos estão na infração «🛑 Sinais». Velocípedes: a coima é reduzida a metade (art.º 96.º).' });
+      CED.filter(e => e.sub && contem(R, 'csit', e.v)).forEach(e => add(Object.assign({ id: e.sub, grupo: g }, SUB_CED[e.sub])));
+    }
+    if (tem(R, 'ultrapassagem')) {
+      const g = NOME_INF.ultrapassagem;
+      add({ id: 'usit', grupo: g, multi: true, gr: GRUPOS_ULT, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: opsCU(ULT),
+        ajuda: 'O sinal de proibição de ultrapassar (C14a) e a linha contínua estão na infração «🛑 Sinais». Lombas, passagens de nível, cruzamentos e entroncamentos, curvas de visibilidade reduzida e veículo que está a ultrapassar outro: não há infração se a faixa der duas ou mais filas no mesmo sentido e a ultrapassagem não se fizer pela parte do sentido contrário (art.º 41.º n.º 3).' });
+      ULT.filter(e => e.sub && contem(R, 'usit', e.v)).forEach(e => add(Object.assign({ id: e.sub, grupo: g }, SUB_ULT[e.sub])));
+      if (Array.isArray(R.usit) && R.usit.length && !ehVel(R.veic)) add({ id: 'uae', grupo: g, p: 'Onde foi a ultrapassagem?', ops: [
+        { v: 'ae', t: 'Em autoestrada ou via equiparada' }, { v: 'outra', t: 'Noutra via' }],
+        ajuda: 'Em autoestrada ou via equiparada, o desrespeito das regras da ultrapassagem é muito grave (art.º 146.º h), com o art.º 145.º n.º 1 f). A coima é a mesma.' });
+    }
 
     // --- Tratores e máquinas agrícolas ---
     if (tem(R, 'agricola')) {
@@ -1464,6 +1624,8 @@
     if (tem(r, 'pesos')) anPesos(r, add);
     if (tem(r, 'acidente')) anAcidente(r, add);
     if (tem(r, 'manobras')) anManobras(r, add);
+    if (tem(r, 'cedencia')) anCedUlt(r, add, CED, r.csit, false);
+    if (tem(r, 'ultrapassagem')) anCedUlt(r, add, ULT, r.usit, true);
     if (tem(r, 'agricola')) anAgricola(r, add, A);
     if (tem(r, 'moto')) anMoto(r, add);
 
@@ -1736,6 +1898,47 @@
     MAN.filter(e => r.msit.includes(e.v)).map(manItem).forEach(e => {
       add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
         grav: e.g || 'leve', gravTxt: e.gt, resp: 'condutor', notas: e.nota ? [e.nota] : [] });
+    });
+  }
+
+  // Cedência de passagem e ultrapassagem (v421): código do veículo, do velocípede ou da autoestrada
+  const R33 = { perto: 'estando mais próximo do local onde o cruzamento era possível', lig: 'estando ambos à mesma distância desse local e conduzindo um veículo ligeiro perante um veículo pesado',
+    merc: 'estando ambos à mesma distância desse local e conduzindo um automóvel pesado de mercadorias perante um automóvel pesado de passageiros', conj: 'estando ambos à mesma distância desse local e perante um conjunto de veículos',
+    sobe: 'estando ambos à mesma distância desse local, sendo os veículos da mesma categoria e seguindo ele a subir', desce: 'estando ambos à mesma distância desse local, sendo os veículos da mesma categoria e seguindo ele a descer, sendo-lhe a manobra manifestamente mais fácil' };
+  function anCedUlt(r, add, L, sel, ult) {
+    if (!Array.isArray(sel)) return;
+    const vel = ehVel(r.veic);
+    if (ult && sel.length && !vel && !r.uae) return;
+    const ae = ult && !vel && r.uae === 'ae';
+    L.filter(e => sel.includes(e.v)).forEach(e => {
+      if ((e.soVel && !vel) || (e.naoVel && vel)) return;
+      const notas = [];
+      let cod = e.cod, cv = e.cv, vi = e.vi, auto = AUTO_TXT[e.v] || '', t = e.t;
+      if (e.sub) {
+        const k = r[e.sub], x = k && e.subs[k];
+        if (!x) return;
+        cod = x[0]; cv = x[1]; vi = x[2] || vi; auto = AUTO_TXT[e.v + ':' + k] || auto;
+        const op = (SUB_CED[e.sub] || SUB_ULT[e.sub]).ops.find(o => o.v === k);
+        t += ' — ' + op.t.charAt(0).toLowerCase() + op.t.slice(1);
+        if (e.sub === 'c33r') auto = auto.replace('{r33}', R33[k]);
+      }
+      auto = auto.replace('{f41}', e.f41 ? F41 : '');
+      if (e.nota) notas.push(e.nota);
+      let grav = e.g, gravTxt = e.gt;
+      if (vel) {
+        if (cv) cod = cv;
+        else { cod = cod + ' (velocípede: código a confirmar)'; notas.push('A codificação não tem código próprio para velocípedes nesta infração.' + CONF); }
+      }
+      if (ae) {
+        grav = 'mg'; gravTxt = 'Art.º 146.º h)';
+        if (e.ae) cod = e.ae;
+        else { cod = cod + ' (em autoestrada, muito grave: código a confirmar)'; notas.push('Em autoestrada ou via equiparada é muito grave (art.º 146.º h). A codificação não tem código próprio para este caso.' + CONF); }
+        auto = 'Em [autoestrada / via reservada a automóveis e motociclos], ' + auto.charAt(0).toLowerCase() + auto.slice(1);
+      }
+      if (e.f41) notas.push('Não há infração se a faixa der duas ou mais filas no mesmo sentido e a ultrapassagem não se fizer pela parte do sentido contrário (art.º 41.º n.º 3).');
+      if (e.v === 'u41d' && grav === 'grave') notas.push('Ultrapassagem junto a passagem para peões ou velocípedes: −3 pontos (art.º 148.º n.º 1 a).');
+      add({ tipo: 'co', cod, auto: textoAuto({ auto }, r), tit: t, curto: t.charAt(0).toLowerCase() + t.slice(1), violado: vi, punido: e.pu, min: e.min, max: e.max,
+        grav, gravTxt, resp: 'condutor', notas, pontosMais: e.v === 'u41d' && grav === 'grave' });
     });
   }
 
@@ -2593,6 +2796,8 @@
     bici('Bicicleta ou trotineta: telemóvel na mão durante a marcha', { infs: ['telemovel'], veic: 'bicicleta', tmarcha: 'sim', tmodo: 'mao' });
     bici('Bicicleta ou trotineta: álcool de 0,5 g/l a menos de 0,8 g/l', { infs: ['alcool'], veic: 'bicicleta', ateste: 'fez', aunid: 'gl', avaln: 0.6 });
     bici('Bicicleta ou trotineta: álcool de 0,8 g/l a menos de 1,2 g/l', { infs: ['alcool'], veic: 'bicicleta', ateste: 'fez', aunid: 'gl', avaln: 1.0 });
+    bici('Bicicleta ou trotineta: não cedeu a passagem a quem vinha pela direita', { infs: ['cedencia'], veic: 'bicicleta', csit: ['c30'] });
+    bici('Bicicleta ou trotineta: ultrapassou pela direita', { infs: ['ultrapassagem'], veic: 'bicicleta', usit: ['u36'] });
     bici('Bicicleta ou trotineta: sem documento de identificação', { infs: ['documentos'], veic: 'bicicleta', docs: ['id'], dsit_id: 'nao_traz' });
     // Cinto, crianças e capacete
     ent('🪢 Cinto, crianças e capacete', 'Condutor sem cinto de segurança', { infs: ['cinto'], cquem: ['condutor'] });
@@ -2656,6 +2861,16 @@
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
     MAN.forEach(e => ent('↩️ Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
+    // Cedência de passagem e ultrapassagem (v421): cada resposta das sub-perguntas é uma entrada
+    const VELC = { veic: 'bicicleta', hab: 'nao_precisa', dono: undefined, prob: undefined, uso: undefined };
+    const cuEnt = (nome, inf, L, id, SUB, extra) => L.forEach(e => {
+      const base = Object.assign({ infs: [inf], [id]: [e.v] }, extra, e.soVel ? VELC : {});
+      if (e.sub) SUB[e.sub].ops.forEach(o => ent(nome, e.t + ' — ' + o.t.charAt(0).toLowerCase() + o.t.slice(1), Object.assign({}, base, { [e.sub]: o.v })));
+      else ent(nome, e.t, base);
+    });
+    cuEnt('🚦 Cedência de passagem', 'cedencia', CED, 'csit', SUB_CED, {});
+    cuEnt('🚗 Ultrapassagem', 'ultrapassagem', ULT, 'usit', SUB_ULT, { uae: 'outra' });
+    ULT.filter(e => e.ae).forEach(e => ent('🚗 Ultrapassagem', e.t + ' — em autoestrada ou via equiparada (muito grave)', { infs: ['ultrapassagem'], usit: [e.v], uae: 'ae' }));
     MOTO.forEach(e => ent('🏍️ Motociclos e ciclomotores', e.t, { infs: ['moto'], osit: [e.v], opista: 'nao', ocaixa: 'sem', o95s: 'perigo', o95ps: 'reb', oae: 'outra', ofacil: 'nao' }));
     ent('🏍️ Motociclos e ciclomotores', 'Sem médios acesos em autoestrada (muito grave)', { infs: ['moto'], osit: ['o93'], oae: 'ae' });
     ent('🏍️ Motociclos e ciclomotores', 'Avaria nas luzes de fácil reparação (guia de 8 dias, coima a metade)', { infs: ['moto'], osit: ['o62'], ofacil: 'sim' });

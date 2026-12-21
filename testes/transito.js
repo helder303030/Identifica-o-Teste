@@ -443,7 +443,50 @@ const CASOS = [
   ['velocidade sem saber como foi medida → sem código (a confirmar)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
     x => !x.it[0].cod],
   ['rotunda: pesado na via da direita sem facultar a saída → leve, 1.86.014.06.03', { ...L, infs: ['manobras'], msit: ['r14_2'], paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.014.06.03' && !co(x)[0].codNota]
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.014.06.03' && !co(x)[0].codNota],
+  // --- v421: cedência de passagem e ultrapassagem (art.os 29.º a 41.º, 145.º n.º 1 f), 146.º h) ---
+  ['cedência: não cedeu a quem vinha pela direita → grave €120–600, 2.86.030.01.01, −2 pontos', { ...L, infs: ['cedencia'], csit: ['c30'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 1 && co(x)[0].grav === 'grave' && co(x)[0].min === 120 && co(x)[0].max === 600 && co(x)[0].cod === '2.86.030.01.01' && !co(x)[0].codNota && /145\.º n\.º 1 f\)/.test(co(x)[0].gravTxt) && /−2/.test(co(x)[0].pontos) && /30\.º n\.º 1/.test(co(x)[0].violado) && /pela direita/.test(co(x)[0].auto)],
+  ['cedência de bicicleta pela direita → €60–300 (art.º 96.º), 2.86.030.01.02, sem diferenças', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['cedencia'], csit: ['c30'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].cod === '2.86.030.01.02' && /96\.º/.test(co(x)[0].punido) && !co(x)[0].codNota],
+  ['entrada em autoestrada pelo ramal sem ceder → muito grave €250–1250, 3.86.031.01.03, −4 pontos', { ...L, infs: ['cedencia'], csit: ['c31b'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && co(x)[0].min === 250 && co(x)[0].max === 1250 && co(x)[0].cod === '3.86.031.01.03' && !co(x)[0].codNota && /−4/.test(co(x)[0].pontos)],
+  ['rotunda: entrou sem ceder → art.º 31.º n.º 1 c), 2.86.031.01.04; passagem de nível → €250–1250', { ...L, infs: ['cedencia'], csit: ['c31c', 'c31_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x)[0].cod === '2.86.031.01.04' && /31\.º n\.º 1 c\)/.test(co(x)[0].violado) && co(x)[1].cod === '2.86.031.02.01' && co(x)[1].min === 250 && co(x).every(i => !i.codNota)],
+  ['princípio geral sem dizer como → pergunta c29q; «recuar» → 2.86.029.01.03', { ...L, infs: ['cedencia'], csit: ['c29_1'] },
+    x => x.perg.includes('c29q') && !co(x).length],
+  ['princípio geral: não recuou → 2.86.029.01.03, grave', { ...L, infs: ['cedencia'], csit: ['c29_1'], c29q: 'rec', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '2.86.029.01.03' && co(x)[0].grav === 'grave' && !co(x)[0].codNota && /recuou/.test(co(x)[0].auto)],
+  ['com prioridade sem cautelas → leve, 1.86.029.02.01, a confirmar', { ...L, infs: ['cedencia'], csit: ['c29_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.029.02.01' && !co(x)[0].codNota && co(x)[0].notas.some(n => /confirmar/.test(n))],
+  ['via estreita: não recuou, ia a subir → €60–300, 33.º n.º 2 d), 2.86.033.02.05', { ...L, infs: ['cedencia'], csit: ['c33_2'], c33r: 'sobe', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && /33\.º n\.º 2 d\)/.test(co(x)[0].violado) && co(x)[0].cod === '2.86.033.02.05' && !/\{/.test(co(x)[0].auto) && /a subir/.test(co(x)[0].auto)],
+  ['via estreita de bicicleta, não recuou → €30–150, código do velocípede a confirmar', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['cedencia'], csit: ['c33_2'], c33r: 'perto' },
+    x => co(x)[0].min === 30 && co(x)[0].max === 150 && /a confirmar/.test(co(x)[0].cod)],
+  ['velocípede a atravessar a passagem sem se certificar → só para velocípedes, €60–300, 2.86.032.05.01', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['cedencia'], csit: ['c32_5'] },
+    x => co(x)[0].min === 60 && co(x)[0].cod === '2.86.032.05.01' && !co(x)[0].codNota],
+  ['opção só de velocípedes num ligeiro → não conta', { ...L, infs: ['cedencia'], csit: ['c32_5'] },
+    x => !co(x).length],
+  ['ultrapassagem sem dizer onde foi → pergunta se foi em autoestrada', { ...L, infs: ['ultrapassagem'], usit: ['u36'] },
+    x => x.perg.includes('uae') && !co(x).length],
+  ['ultrapassagem pela direita → grave €250–1250, 2.86.036.01.01', { ...L, infs: ['ultrapassagem'], usit: ['u36'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && co(x)[0].min === 250 && co(x)[0].max === 1250 && co(x)[0].cod === '2.86.036.01.01' && !co(x)[0].codNota],
+  ['ultrapassagem pela direita em autoestrada → muito grave (146.º h), 3.86.036.01.03', { ...L, infs: ['ultrapassagem'], usit: ['u36'], uae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.036.01.03' && co(x)[0].min === 250 && !co(x)[0].codNota && /^Em \[autoestrada/.test(co(x)[0].auto)],
+  ['bicicleta ultrapassou pela direita → €125–625, 2.86.036.01.02; não pergunta a autoestrada', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['ultrapassagem'], usit: ['u36'] },
+    x => !x.perg.includes('uae') && co(x)[0].min === 125 && co(x)[0].max === 625 && co(x)[0].cod === '2.86.036.01.02' && !co(x)[0].codNota],
+  ['ultrapassagem antes da passadeira → grave, −3 pontos (148.º n.º 1 a), 2.86.041.01.09', { ...L, infs: ['ultrapassagem'], usit: ['u41d'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /−3/.test(co(x)[0].pontos) && co(x)[0].cod === '2.86.041.01.09' && !co(x)[0].codNota],
+  ['ultrapassagem antes da passadeira em via equiparada → muito grave, −4 pontos, código a confirmar', { ...L, infs: ['ultrapassagem'], usit: ['u41d'], uae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /−4/.test(co(x)[0].pontos) && /a confirmar/.test(co(x)[0].cod)],
+  ['cruzamento: uma fila → 2.86.041.01.07; duas filas pela parte contrária → 2.86.041.01.05', { ...L, infs: ['ultrapassagem'], usit: ['u41c'], u41cq: 'uma', uae: 'outra' },
+    x => co(x)[0].cod === '2.86.041.01.07' && /41\.º n\.º 1 c\)/.test(co(x)[0].violado)],
+  ['cruzamento com duas filas pela parte contrária → 2.86.041.01.05', { ...L, infs: ['ultrapassagem'], usit: ['u41c'], u41cq: 'duas', uae: 'outra' },
+    x => co(x)[0].cod === '2.86.041.01.05' && /sentido oposto/.test(co(x)[0].auto)],
+  ['lomba e não voltou à direita → dois autos, 2.86.041.01.01 e 2.86.038.04.01; auto sem marcas por preencher do programa', { ...L, infs: ['ultrapassagem'], usit: ['u41a', 'u38_4n'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x).map(i => i.cod).join() === '2.86.038.04.01,2.86.041.01.01' && co(x).every(i => !/\{/.test(i.auto) && !i.codNota)],
+  ['aumentou a velocidade ao ser ultrapassado em autoestrada → 3.86.039.01.08', { ...L, infs: ['ultrapassagem'], usit: ['u39v'], uae: 'ae' },
+    x => co(x)[0].cod === '3.86.039.01.08' && co(x)[0].grav === 'mg' && !co(x)[0].codNota]
 ];
 
 (async () => {
@@ -579,7 +622,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 20, 'ao voltar ao separador não aparecem as 20 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 22, 'ao voltar ao separador não aparecem as 22 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
@@ -636,6 +679,19 @@ const CASOS = [
     ok(await p.locator('#trRaiz .tr-dif').count() === 1, 'a resposta com diferença entre documento e lei não mostra «a confirmar»');
     await p.evaluate(() => { trVoltar(); trVoltar(); }); await p.waitForTimeout(40);
     ok(await p.locator('#trPesq').count() === 1, 'voltar do tema não voltou à lista');
+    await p.evaluate(() => trVoltar());
+
+    // v421: cedência de passagem e ultrapassagem pelo ecrã (grupos, sub-perguntas, autoestrada)
+    await p.evaluate(() => { trComecar(); trMarcar('cedencia'); trMarcar('ultrapassagem'); trConfirmarMulti(); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });
+    ok(await p.evaluate(() => trEstado().passo) === 'csit' && /Regras gerais/.test(await p.locator('#trRaiz').innerText()), 'a cedência de passagem não mostra as situações por grupos');
+    await p.evaluate(() => { trMarcar('c33_2'); trConfirmarMulti(); });
+    ok(await p.evaluate(() => trEstado().passo) === 'c33r', 'não perguntou porque era ele que tinha de recuar');
+    await p.evaluate(() => { trResponder('c33r', 'sobe'); trMarcar('u41c'); trConfirmarMulti(); });
+    ok(await p.evaluate(() => trEstado().passo) === 'u41cq', 'não perguntou como era a faixa no cruzamento');
+    await p.evaluate(() => trResponder('u41cq', 'uma'));
+    ok(await p.evaluate(() => trEstado().passo) === 'uae', 'não perguntou se a ultrapassagem foi em autoestrada');
+    await p.evaluate(() => { trResponder('uae', 'outra'); if (trEstado().passo === 'paga') trResponder('paga', 'deposita'); if (trEstado().passo === 'antigas') { trMarcar('nenhuma'); trConfirmarMulti(); } });
+    { const t = await p.locator('#trRaiz').innerText(); ok(/2\.86\.033\.02\.05/.test(t) && /2\.86\.041\.01\.07/.test(t) && !/\{/.test(t), 'o resultado da cedência e da ultrapassagem não tem os códigos certos'); }
     await p.evaluate(() => trVoltar());
 
     // Grelha dos sinais: desenhos por grupos, marcar sem voltar ao topo
