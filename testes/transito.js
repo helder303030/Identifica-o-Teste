@@ -214,6 +214,24 @@ const CASOS = [
       && x.it.some(i => i.punido === 'Art.º 16.º n.º 4 b) do DL 84/2026' && i.min === 750 && i.max === 2250 && /condutor/.test(i.respTxt))
       && conta(x.F, /^Auto de notícia por contraordenação \|/) === 3 && conta(x.F, /^Auto de apreensão do cartão tacográfico/) === 1 && tem(x.F, /^Auto de apreensão dos documentos do veículo/)
       && tem(x.D, /art\.º 61\.º n\.º 7/) && x.dep === 0 && !x.perg.includes('paga')],
+  // v427: tempos de condução, pausas e repouso (DL 84/2026, art.os 42.º a 60.º; processo da ACT)
+  ['v427 condução diária de 12 h (limite 9 h) → muito grave, art.º 43.º n.º 1 c), ACT, 20 UC a 300 UC, imobilização e apreensão das folhas', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a43_1'], tt_a43_1: 'c', tagr: 'nao' },
+    x => x.it.filter(i => i.tipo === 'coe').length === 1 && x.it[0].punido === 'Art.º 43.º n.º 1 c) do DL 84/2026' && /^Muito grave/.test(x.it[0].gravTxt) && x.it[0].min === 2040 && x.it[0].max === 61200
+      && /^20 UC a 300 UC \(€2040 a €30 600\) por negligência, ou 45 UC a 600 UC .* por dolo/.test(x.it[0].coimaTxt) && /ACT/.test(x.it[0].ent) && /empregador/.test(x.it[0].respTxt)
+      && tem(x.F, /^Impedir o condutor de continuar a conduzir e imobilizar o veículo/) && tem(x.F, /^Apreender as folhas de registo/) && x.dep === 0 && !x.perg.includes('paga')],
+  ['v427 condução diária de 14 h + mercadorias perigosas → agravada 30 % e 20 % (a confirmar a soma)', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a43_1'], tt_a43_1: 'd', tagr: 'sim' },
+    x => x.it[0].min === 3182.4 && x.it[0].notas.some(n => /30 %/.test(n)) && x.it[0].notas.some(n => /20 %/.test(n)) && x.it[0].notas.some(n => /um a seguir ao outro/.test(n))],
+  ['v427 pausa em falta (menos de 5 h) → leve, 2 UC a 9 UC; pesado de passageiros agrava sem perguntar', { ...L, veic: 'pesado_pass', infs: ['tacografo'], tsit: ['a45'], tt_a45: 'a' },
+    x => x.it[0].punido === 'Art.º 45.º a) do DL 84/2026' && /^Leve/.test(x.it[0].gravTxt) && x.it[0].min === 265.2 && !x.perg.includes('tagr')],
+  ['v427 condução noturna sem segundo condutor 4 h 30 → art.º 48.º n.º 3 b), muito grave', { ...L, veic: 'pesado_pass', infs: ['tacografo'], tsit: ['a48_3'], tt_a48_3: 'b' },
+    x => x.it[0].punido === 'Art.º 48.º n.º 3 b) do DL 84/2026' && /^Muito grave/.test(x.it[0].gravTxt)],
+  ['v427 sem as horas respondidas → pergunta as horas e ainda não há auto', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a46_1'] },
+    x => x.perg.includes('tt_a46_1') && x.perg.includes('tagr') && x.it.filter(i => i.tipo === 'coe').length === 0],
+  ['v427 não apresentou o cartão (ACT) + IMT → dois autos, nota da sobreposição, sem imobilização', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['t16_5b', 'a55_2b'], tagr: 'nao' },
+    x => x.it.filter(i => i.tipo === 'coe').length === 2 && x.it.some(i => i.punido === 'Art.º 55.º n.º 2 b) do DL 84/2026' && i.notas.some(n => /16\.º n\.º 5 b\)/.test(n)))
+      && !tem(x.F, /^Impedir o condutor/) && !tem(x.F, /^Apreender as folhas/)],
+  ['v427 repouso diário reduzido de 7 h 30 + comutação incorreta → grave e grave, uma só apreensão das folhas', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a46_2', 'a59'], tt_a46_2: 'b', tagr: 'nao' },
+    x => x.it.filter(i => /^Grave/.test(i.gravTxt || '')).length === 2 && conta(x.F, /^Apreender as folhas/) === 1 && conta(x.F, /^Impedir o condutor/) === 1],
   ['v426 tacógrafo + velocidade → o depósito é só o da velocidade', { ...L, veic: 'pesado_merc', infs: ['velocidade', 'tacografo'], vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5', tsit: ['t16_5d'] },
     x => x.dep === 120 && x.it.some(i => i.tipo === 'coe' && i.min === 600) && x.perg.includes('paga')],
   // v426: táxi (DL 101/2023, Lei 6/2013, Lei 37/2007)

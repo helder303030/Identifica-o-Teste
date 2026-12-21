@@ -638,6 +638,96 @@
       nota: o.crime ? 'Sem prejuízo da responsabilidade criminal (ex.: falsificação): se houver indícios de crime, segue também o procedimento do crime.' : '', fazer: o.fazer || [] };
   });
 
+
+  // --- ⏱️ Tacógrafo: tempos de condução, pausas e repouso e registos (DL 84/2026, art.os 35.º a 60.º; processo da ACT) ---
+  // Coima em UC, por gravidade e grau de culpa (art.º 38.º); agravamentos do art.º 39.º. A gravidade sai das horas (faixas).
+  const UC = 102;
+  const UC_G = { L: { n: [2, 9], d: [6, 15], nm: 'Leve', a: 2 }, G: { n: [6, 40], d: [13, 95], nm: 'Grave', a: 3 }, MG: { n: [20, 300], d: [45, 600], nm: 'Muito grave', a: 4 } };
+  const ucN = (x) => Number(x.toFixed(2)).toLocaleString('pt-PT', { maximumFractionDigits: 2 });
+  const ucTxt = (g, f) => { const G = UC_G[g], p = (a) => `${ucN(a[0] * f)} UC a ${ucN(a[1] * f)} UC (${eur(Math.round(a[0] * f * UC * 100) / 100)} a ${eur(Math.round(a[1] * f * UC * 100) / 100)})`;
+    return `${p(G.n)} por negligência, ou ${p(G.d)} por dolo (DL 84/2026, art.º 38.º n.º ${G.a})`; };
+  const ACT_ENT = 'ACT (DL 84/2026, art.º 35.º n.º 2), pelo processo das contraordenações laborais (Lei 107/2009)';
+  const ACT_EMP = 'O empregador (a empresa), mesmo pelo que o condutor fizer (DL 84/2026, art.º 36.º n.º 1). Responde o condutor se a empresa provar que organizou o trabalho de modo a ele poder cumprir (art.º 36.º n.os 2 e 3)';
+  const ACT_COND = 'O condutor (DL 84/2026, art.º 36.º n.º 3)';
+  const R561 = (n) => `Art.º ${n} do Regulamento (CE) 561/2006`;
+  const IMOB = { t: 'Impedir o condutor de continuar a conduzir e imobilizar o veículo', d: 'DL 84/2026, art.º 61.º n.os 3 a 6: não se imobiliza se outro condutor assegurar a condução. A imobilização acaba logo que a coima seja paga ou garantida; o impedimento do condutor acaba quando cumprir o repouso ou a pausa em falta. Para controlar, apreendem-se temporariamente os documentos do veículo e do condutor.' };
+  const FOLHAS = { t: 'Apreender as folhas de registo, impressões ou outros registos que mostram a infração e juntá-los ao auto', d: 'DL 84/2026, art.º 41.º: entrega-se ao condutor o documento comprovativo da apreensão.' };
+  const GRUPOS_ACT = [['tc', '⏰ Tempos de condução, pausas e repouso (ACT)'], ['tr', '📄 Registos, cartão, escala e idade (ACT)']];
+  // [v, grp, texto, violado, artigo que pune (sem a alínea), pergunta das horas, faixas [v, texto, gravidade, agravamento 20 %?] ou gravidade fixa, opções]
+  const ACT_L = [
+    ['a43_1', 'tc', 'Excedeu o tempo de condução diário (máximo de 9 horas)', R561('6.º n.º 1'), 'Art.º 43.º n.º 1', 'Quanto tempo conduziu nesse dia?',
+      [['a', 'Mais de 9 h e menos de 10 h', 'L'], ['b', 'De 10 h a menos de 11 h', 'G'], ['c', 'De 11 h a menos de 13 h 30 min', 'MG'], ['d', '13 h 30 min ou mais', 'MG', 1]]],
+    ['a43_2', 'tc', 'Excedeu o tempo de condução diário alargado (máximo de 10 horas, até 2 vezes por semana)', R561('6.º n.º 1'), 'Art.º 43.º n.º 2', 'Quanto tempo conduziu nesse dia?',
+      [['a', 'Mais de 10 h e menos de 11 h', 'L'], ['b', 'De 11 h a menos de 12 h', 'G'], ['c', 'De 12 h a menos de 15 h', 'MG'], ['d', '15 h ou mais', 'MG', 1]]],
+    ['a44_1', 'tc', 'Excedeu o tempo de condução semanal (máximo de 56 horas)', R561('6.º n.º 2'), 'Art.º 44.º n.º 1', 'Quanto tempo conduziu nessa semana?',
+      [['a', 'Mais de 56 h e menos de 60 h', 'L'], ['b', 'De 60 h a menos de 65 h', 'G'], ['c', 'De 65 h a menos de 70 h', 'MG'], ['d', '70 h ou mais', 'MG', 1]]],
+    ['a44_2', 'tc', 'Excedeu o tempo de condução em duas semanas seguidas (máximo de 90 horas)', R561('6.º n.º 3'), 'Art.º 44.º n.º 2', 'Quanto tempo conduziu nas duas semanas?',
+      [['a', 'Mais de 90 h e menos de 100 h', 'L'], ['b', 'De 100 h a menos de 105 h', 'G'], ['c', 'De 105 h a menos de 112 h 30 min', 'MG'], ['d', '112 h 30 min ou mais', 'MG', 1]]],
+    ['a45', 'tc', 'Não fez as pausas (45 minutos, ou 15 + 30 minutos, depois de 4 h 30 min de condução)', R561('7.º'), 'Art.º 45.º', 'Quanto tempo conduziu sem a pausa?',
+      [['a', 'Menos de 5 h', 'L'], ['b', 'De 5 h a menos de 6 h', 'G'], ['c', '6 h ou mais', 'MG']]],
+    ['a46_1', 'tc', 'Repouso diário normal mais curto do que o mínimo (11 horas)', R561('8.º n.º 1'), 'Art.º 46.º n.º 1', 'Quanto tempo repousou?',
+      [['a', 'De 10 h a menos de 11 h', 'L'], ['b', 'De 8 h 30 min a menos de 10 h', 'G'], ['c', 'Menos de 8 h 30 min', 'MG']]],
+    ['a46_2', 'tc', 'Repouso diário reduzido mais curto do que o mínimo (9 horas)', R561('8.º n.º 2'), 'Art.º 46.º n.º 2', 'Quanto tempo repousou?',
+      [['a', 'De 8 h a menos de 9 h', 'L'], ['b', 'De 7 h a menos de 8 h', 'G'], ['c', 'Menos de 7 h', 'MG']]],
+    ['a46_3', 'tc', 'Repouso diário em dois períodos, com o segundo mais curto do que o mínimo (3 h + 9 h)', R561('8.º n.º 1'), 'Art.º 46.º n.º 3', 'Quanto tempo faltou no segundo período?',
+      [['a', 'Uma hora ou menos', 'L'], ['b', 'Mais de 1 h e até 2 h', 'G'], ['c', 'Mais de 2 h', 'MG']]],
+    ['a46_4', 'tc', 'Tripulação múltipla: não fez o repouso diário de 9 horas nas 30 horas seguintes ao repouso anterior', R561('8.º n.º 5'), 'Art.º 46.º n.º 4 e n.º 2', 'Quanto tempo repousou?',
+      [['a', 'De 8 h a menos de 9 h', 'L'], ['b', 'De 7 h a menos de 8 h', 'G'], ['c', 'Menos de 7 h', 'MG']], { nota: 'Há orientações que indicam como norma violada o art.º 8.º n.º 2 do Regulamento (CE) 561/2006.' + CONF }],
+    ['a47_1', 'tc', 'Repouso semanal normal mais curto do que o mínimo (45 horas)', R561('8.º n.º 1'), 'Art.º 47.º n.º 1', 'Quanto tempo repousou?',
+      [['a', 'De 42 h a menos de 45 h', 'L'], ['b', 'De 36 h a menos de 42 h', 'G'], ['c', 'Menos de 36 h', 'MG']]],
+    ['a47_2', 'tc', 'Repouso semanal reduzido mais curto do que o mínimo (24 horas)', R561('8.º n.º 1 e n.º 6'), 'Art.º 47.º n.º 2', 'Quanto tempo repousou?',
+      [['a', 'De 22 h a menos de 24 h', 'L'], ['b', 'De 20 h a menos de 22 h', 'G'], ['c', 'Menos de 20 h', 'MG']]],
+    ['a47_3', 'tc', 'Começou o repouso semanal depois de seis períodos de 24 horas após o repouso semanal anterior', R561('8.º n.º 6'), 'Art.º 47.º n.º 3', 'Quanto tempo começou atrasado?',
+      [['a', 'Menos de 3 h', 'L'], ['b', 'De 3 h a menos de 12 h', 'G'], ['c', '12 h ou mais', 'MG']]],
+    ['a47_4', 'tc', 'Transporte internacional de mercadorias: dois repousos semanais reduzidos seguidos, sem nenhuma compensação', R561('8.º n.º 6-B'), 'Art.º 47.º n.º 4', '', 'MG', { semImob: true }],
+    ['a48_1', 'tc', 'Serviço ocasional único de passageiros (derrogação dos 12 dias): repouso semanal mais curto do que o mínimo (69 horas)', R561('8.º n.º 6-A'), 'Art.º 48.º n.º 1', 'Quanto tempo repousou?',
+      [['a', 'Mais de 67 h e menos de 69 h', 'L'], ['b', 'Mais de 65 h e até 67 h', 'G'], ['c', '65 h ou menos', 'MG']]],
+    ['a48_2', 'tc', 'Serviço ocasional único de passageiros: começou o repouso semanal depois de 12 períodos de 24 horas', R561('8.º n.º 6-A b) ii)'), 'Art.º 48.º n.º 2', 'Quanto tempo começou atrasado?',
+      [['a', 'Menos de 3 h', 'L'], ['b', 'De 3 h a menos de 12 h', 'G'], ['c', '12 h ou mais', 'MG']]],
+    ['a48_3', 'tc', 'Repouso semanal adiado (derrogação dos 12 dias): conduziu entre as 22 h e as 6 h sem outro condutor', R561('8.º n.º 6-A d)'), 'Art.º 48.º n.º 3', 'Quanto tempo conduziu entre as 22 h e as 6 h?',
+      [['a', 'Mais de 3 h e menos de 4 h 30 min', 'G'], ['b', '4 h 30 min ou mais', 'MG']], { nota: 'Até 3 horas de condução nesse período não há esta contraordenação (art.º 48.º n.º 3).' }],
+    ['a49_1', 'tc', 'Fez o repouso semanal no veículo por mais de 45 horas', R561('8.º n.º 8'), 'Art.º 49.º n.º 1', '', 'MG', { semImob: true }],
+    ['a42', 'tr', 'Condutor ou ajudante de condutor sem a idade mínima (18 anos)', 'Art.º 42.º do DL 84/2026 (art.º 5.º do Regulamento (CE) 561/2006)', 'Art.º 42.º', '', 'G', { semImob: true, semFolhas: true }],
+    ['a53_1', 'tr', 'Registo de condução no tacógrafo sem identificação do condutor (sem cartão)', 'Art.º 53.º n.º 1 do DL 84/2026', 'Art.º 53.º n.º 1', '', 'MG', { semImob: true }],
+    ['a53_2', 'tr', 'Registos «OUT» (fora do âmbito) sem estar numa das situações em que a lei o admite', 'Art.º 53.º n.º 2 do DL 84/2026', 'Art.º 53.º n.º 2', '', 'MG', { semImob: true }],
+    ['a55_2a', 'tr', 'Na estrada, não apresentou as folhas de registo, os registos manuais ou as impressões do período exigido', 'Art.º 36.º n.os 1 e 2 do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 2 a)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: 'Há uma situação parecida no art.º 16.º n.º 6 b) (falta de folhas de registo, processo do IMT): qual se aplica, ou se se aplicam as duas, fica a confirmar.' + CONF }],
+    ['a55_2b', 'tr', 'Na estrada, não apresentou o cartão de condutor, sendo titular', 'Art.º 36.º n.os 1 e 2 do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 2 b)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: 'A mesma conduta também está no art.º 16.º n.º 5 b) (processo do IMT, €600 a €1800): qual se aplica, ou se se aplicam as duas, fica a confirmar.' + CONF }],
+    ['a55_2c', 'tr', 'Na estrada, não apresentou a escala de serviço', 'Art.º 36.º n.os 1 e 2 do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 2 c)', '', 'MG', { semImob: true, semFolhas: true }],
+    ['a55_3', 'tr', 'Não apresentou documento que justifique a falta de registos (ex.: faltam as entradas manuais no tacógrafo digital ou inteligente)', 'Art.º 34.º n.º 3 b) do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 3', '', 'MG', { semImob: true, semFolhas: true }],
+    ['a59', 'tr', 'Acionou de forma incorreta o dispositivo de comutação (grupos de tempo: condução, outro trabalho, disponibilidade, repouso)', 'Art.º 59.º n.º 2 do DL 84/2026', 'Art.º 59.º n.º 2', '', 'G', { semImob: true }],
+    ['a60', 'tr', 'Não indicou nos registos os símbolos dos países cujas fronteiras atravessou durante o período de trabalho diário', 'Art.º 34.º n.º 7 do Regulamento (UE) 165/2014 e art.º 60.º do DL 84/2026', 'Art.º 60.º', '', 'G', { semImob: true }],
+    ['a52', 'tr', 'Transporte regular de passageiros sem tacógrafo (não obrigatório): o condutor não tem o horário e a escala de serviço', R561('16.º n.º 2'), 'Art.º 52.º', '', 'G', { semImob: true, semFolhas: true }]
+  ].map(([v, grp, t, vi, pu, pq, fx, o]) => {
+    o = o || {};
+    const fixa = typeof fx === 'string';
+    const fazer = [o.semImob ? null : IMOB, o.semFolhas ? null : FOLHAS].filter(Boolean);
+    const base = { v, grp, t, vi, pu0: pu, pu: `${pu} do DL 84/2026`, resp: ACT_EMP, ent: ACT_ENT, act: true, nota: o.nota || '', fazer };
+    if (fixa) return Object.assign(base, { g: fx, coima: ucTxt(fx, 1), min: UC_G[fx].n[0] * UC, max: UC_G[fx].d[1] * UC, grav: `${UC_G[fx].nm} (DL 84/2026, ${pu.replace('Art.º', 'art.º')})` });
+    return Object.assign(base, { pq, fx: fx.map(([fv, ft, g, ag]) => ({ v: fv, t: ft, g, ag: !!ag })),
+      coima: 'Depende das horas: leve, grave ou muito grave (DL 84/2026, art.º 38.º)', min: UC_G[fx[0][2]].n[0] * UC, max: UC_G.MG.d[1] * UC * 1.2, grav: 'Depende das horas' });
+  });
+  // Coima e gravidade de uma infração da ACT, com as respostas (faixa das horas e agravamento do art.º 39.º)
+  function calcAct(e, r) {
+    let g = e.g, ag20 = false, pu = e.pu;
+    if (e.fx) {
+      const f = e.fx.find(x => x.v === r['tt_' + e.v]);
+      if (!f) return null;
+      g = f.g; ag20 = f.ag;
+      pu = `${e.pu0} ${f.v === 'd' ? 'c' : f.v}) do DL 84/2026`;
+    }
+    const ag30 = r.tagr === 'sim' || r.veic === 'pesado_pass';
+    const f = (ag30 ? 1.3 : 1) * (ag20 ? 1.2 : 1);
+    const notas = [];
+    if (ag30) notas.push('Limites da coima agravados em 30 % (transporte de mercadorias perigosas ou transporte pesado de passageiros, art.º 39.º n.º 1).');
+    if (ag20) notas.push('Limites da coima agravados em 20 % (art.º 39.º n.º 2).');
+    if (ag30 && ag20) notas.push('Os dois agravamentos foram aplicados um a seguir ao outro (30 % e depois 20 %): a forma de os juntar fica a confirmar.' + CONF);
+    notas.push(`A ACT decide se houve negligência ou dolo; no auto descreve-se o que se verificou. 1 UC = ${eur(UC)} (Regulamento das Custas Processuais).` + CONF);
+    if (e.v === 'a42') notas.push('Responde o empregador (art.º 36.º n.º 1).');
+    return { coima: ucTxt(g, f), min: Math.round(UC_G[g].n[0] * f * UC * 100) / 100, max: Math.round(UC_G[g].d[1] * f * UC * 100) / 100,
+      grav: `${UC_G[g].nm} (DL 84/2026, ${pu.replace(' do DL 84/2026', '').replace('Art.º', 'art.º')})`, pu, notas };
+  }
   // --- 🚕 Táxi: DL 101/2023 (art.º 35.º a 39.º), Lei 6/2013 (motorista, art.º 20.º a 26.º) e Lei 37/2007 (tabaco) ---
   const TX_C = cSC(250, 3740, 5000, 15000);
   const TX_ALV = 'A entidade detentora do alvará, o operador de táxi (DL 101/2023, art.º 38.º n.º 3)';
@@ -736,8 +826,8 @@
     tvE('tv25q', 'sv', 'O motorista operou veículos TVDE mais de 10 horas em 24 horas', 'Art.º 13.º n.º 1', 'q', TV_MO, TV_ACT)
   ];
   const ESP = {
-    tacografo: { id: 'tsit', L: TACO, gr: GRUPOS_TACO, lei: 'DL 84/2026 (tacógrafos)',
-      ajuda: 'Infrações ao uso e à instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014). O processo é do IMT. Os tempos de condução, pausas e repouso ainda não estão na calculadora.' },
+    tacografo: { id: 'tsit', L: TACO.concat(ACT_L), gr: GRUPOS_TACO.concat(GRUPOS_ACT), lei: 'DL 84/2026 (tacógrafos)',
+      ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006): processo da ACT, com a gravidade conforme as horas.' },
     taxis: { id: 'xsit', L: TAXIS, gr: GRUPOS_TX, lei: 'táxi',
       ajuda: 'Licença e veículo (DL 101/2023), deveres do motorista (Lei 6/2013) e tabaco (Lei 37/2007). Cada uma segue para a entidade que decide, indicada no resultado.' },
     tvde: { id: 'vsit', L: TVDE_L, gr: GRUPOS_TV, lei: 'Lei 45/2018 (TVDE)',
@@ -1727,6 +1817,12 @@
       if (!tem(R, k)) return;
       const E = ESP[k];
       add({ id: E.id, grupo: NOME_INF[k], multi: true, gr: E.gr, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: E.L.map(e => ({ v: e.v, t: e.t, grp: e.grp })), ajuda: E.ajuda });
+      // Tempos de condução e repouso (ACT): horas de cada situação e agravamento do art.º 39.º n.º 1
+      const selE = E.L.filter(e => e.act && Array.isArray(R[E.id]) && R[E.id].includes(e.v));
+      selE.filter(e => e.fx).forEach(e => add({ id: 'tt_' + e.v, grupo: NOME_INF[k], p: `${e.t}: ${e.pq.charAt(0).toLowerCase() + e.pq.slice(1)}`, ops: e.fx.map(f => ({ v: f.v, t: f.t })),
+        ajuda: `A gravidade depende das horas (DL 84/2026, ${e.pu0.replace('Art.º', 'art.º')}).` }));
+      if (selE.length && R.veic !== 'pesado_pass') add({ id: 'tagr', grupo: NOME_INF[k], p: 'É transporte de mercadorias perigosas ou transporte pesado de passageiros?', ops: [
+        { v: 'sim', t: 'Sim' }, { v: 'nao', t: 'Não' }], ajuda: 'Nestes transportes os limites da coima são agravados em 30 % (DL 84/2026, art.º 39.º n.º 1).' });
     });
 
     // --- Depósito (garantia de cumprimento, art.º 173.º): no ato é sempre depósito, nunca pagamento ---
@@ -2369,9 +2465,11 @@
     const sel = Array.isArray(r[E.id]) ? r[E.id] : [];
     const feitos = new Set();
     E.L.filter(e => sel.includes(e.v)).forEach(e => {
+      const C = e.act ? calcAct(e, r) : null;
+      if (e.act && !C) return;   // falta a resposta das horas
       const fazer = (e.fazer || []).filter(f => !feitos.has(f.t)).map(f => { feitos.add(f.t); return Object.assign({}, f); });
-      add({ tipo: 'coe', esp: E.id, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, coimaTxt: e.coima, min: e.min, max: e.max,
-        gravTxt: e.grav, respTxt: e.resp, ent: e.ent, notas: [e.nota].filter(Boolean), fazer });
+      add({ tipo: 'coe', esp: E.id, act: !!e.act, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: C ? C.pu : e.pu, coimaTxt: C ? C.coima : e.coima,
+        min: C ? C.min : e.min, max: C ? C.max : e.max, gravTxt: C ? C.grav : e.grav, respTxt: e.resp, ent: e.ent, notas: [e.nota].filter(Boolean).concat(C ? C.notas : []), fazer });
     });
   }
 
@@ -2964,7 +3062,7 @@
       S.push(aus ? 'Deixar no veículo o destacável do auto. A contraordenação é depois enviada para a morada do titular do documento do veículo.' + DONO : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
     }
     if (A.itens.some(x => x.tipo === 'coe')) S.push('Levantar o auto de notícia de cada infração de lei especial (tacógrafo, táxi, TVDE) e enviá-lo à entidade que decide, indicada em cada uma. A entidade notifica o infrator para se defender (RGCO, art.º 50.º).');
-    if (A.itens.some(x => x.esp === 'tsit')) S.push('Tacógrafo: se o condutor exceder os tempos máximos de condução ou não cumprir os períodos mínimos de repouso ou de pausa, impede-se de continuar a conduzir e imobiliza-se o veículo, salvo se houver substituição do condutor (DL 84/2026, art.º 61.º n.º 3 a 6). Os tempos de condução ainda não estão na calculadora.');
+    if (A.itens.some(x => x.esp === 'tsit')) S.push('Tacógrafo: se o condutor exceder os tempos máximos de condução ou não cumprir os períodos mínimos de repouso ou de pausa, impede-se de continuar a conduzir e imobiliza-se o veículo, salvo se houver substituição do condutor (DL 84/2026, art.º 61.º n.º 3 a 6).');
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
     h += `<div class="tr-sec"><h4>🧭 Passos e avisos</h4><ol>${S.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
@@ -3217,7 +3315,12 @@
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });
-    Object.keys(ESP).forEach(k => ESP[k].L.forEach(e => ent(NOME_INF[k], e.t, { infs: [k], [ESP[k].id]: [e.v] })));
+    Object.keys(ESP).forEach(k => ESP[k].L.forEach(e => {
+      const base = { infs: [k], [ESP[k].id]: [e.v] };
+      if (e.act) base.tagr = 'nao';
+      if (e.fx) e.fx.forEach(f => ent(NOME_INF[k], e.t + ' — ' + f.t.charAt(0).toLowerCase() + f.t.slice(1), Object.assign({}, base, { ['tt_' + e.v]: f.v })));
+      else ent(NOME_INF[k], e.t, base);
+    }));
     return E;
   }
   let CAT = null;
