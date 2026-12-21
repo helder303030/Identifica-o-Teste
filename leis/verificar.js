@@ -15,7 +15,7 @@
    (a versão consolidada pode demorar alguns dias a ser atualizada). */
 const fs = require('fs'), path = require('path'), https = require('https');
 const LISTA = require('./lista.js');
-const { ler, TODAS } = require('./gerar_lei.js');   // TODAS: leis + documentos da «👮 Carreira e disciplina»
+const { ler, aparar, TODAS } = require('./gerar_lei.js');   // TODAS: leis + documentos da «👮 Carreira e disciplina»
 
 function baixar(url, tent = 4) {
   return new Promise((res, rej) => {
@@ -52,7 +52,7 @@ function atual(info) {
   for (const info of leis) {
     process.stdout.write(`\n▶ ${info.nome} … `);
     let novo;
-    try { novo = ler(texto(await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${info.pgd}&nversao=&tabela=leis`))); }
+    try { novo = aparar(info, ler(texto(await baixar(`https://www.pgdlisboa.pt/leis/lei_print_articulado.php?tabela=leis&artigo_id=&nid=${info.pgd}&nversao=&tabela=leis`)))); }
     catch (e) { console.log('NÃO FOI POSSÍVEL LER O SITE (' + e.message + ')'); resumo.push([info, 'erro']); continue; }
     const app = atual(info);
     if (!app) { console.log('sem ficheiro na app'); resumo.push([info, 'falta']); continue; }

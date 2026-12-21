@@ -13,7 +13,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v417';
+const VERSAO_CACHE = 'sip-cache-v418';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -44,6 +44,7 @@ const FICHEIROS_APP = [
   './leis/estrangeiros.js',
   './leis/mde.js',
   './leis/ruido.js',
+  './leis/dl2.js',
   './leis/alcool.js',
   './leis/desporto.js',
   './leis/jogo.js',

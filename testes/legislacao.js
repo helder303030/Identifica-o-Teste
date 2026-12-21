@@ -18,7 +18,7 @@ const leis = Object.assign({}, global.SIP_LEIS, { ce: Object.assign({}, global.T
 const B = M.indexar(leis, LISTA);
 
 // Cada lei: ficheiro próprio, todos os artigos que a página oficial diz ter, sem repetidos, com texto
-const MIN = { crp: 290, cp: 430, cpp: 570, rgco: 100, droga: 80, consumo: 25, armas: 140, vd: 95, ce: 190,
+const MIN = { crp: 290, cp: 430, cpp: 570, rgco: 100, droga: 80, consumo: 25, armas: 140, vd: 95, ce: 190, dl2: 22,
   lsi: 40, loic: 20, ident: 5, lpcjp: 130, lte: 230, vitima: 28, vigilancia: 40, estrangeiros: 300, mde: 40,
   ruido: 35, alcool: 15, desporto: 65, jogo: 160, segpriv: 80, ciber: 40, testemunhas: 30 };
 LISTA.forEach((l) => {
@@ -179,7 +179,7 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': as leis não abriram'));
     const nLeis = await p.locator('#lgRaiz .lg-lei:not(.lg-carr)').count();
     ok(await p.locator('#lgRaiz .lg-carr').count() === 1, tag + ': falta o botão «👮 Carreira e disciplina»');
-    ok(nLeis === 25, tag + ': lista com ' + nLeis + ' leis (esperadas 25)');
+    ok(nLeis === 26, tag + ': lista com ' + nLeis + ' leis (esperadas 26)');
     ok(await p.locator('#lgRaiz .lg-grupo').count() === 3, tag + ': faltam os títulos dos grupos');
     await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_inicio.png`) });
     // Pesquisa em todas as leis

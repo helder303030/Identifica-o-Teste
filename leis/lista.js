@@ -7,6 +7,7 @@
    - penal: tem crimes (mostra as normas sobre a natureza: queixa / acusação particular)
    - grupo: onde aparece na lista (sem grupo: leis principais; 'complementar'; 'patrulha')
    - pgd: número da lei no site da PGD Lisboa (para o gerador ir buscar a versão atualizada)
+   - semAnexo: o anexo do diploma é um texto antigo, já sem valor (fica só esta nota no lugar dele)
    - ce: o Código da Estrada não tem ficheiro aqui: usa o texto do Trânsito (codigo_estrada.js)
    Para saber se estão todas atualizadas: node leis/verificar.js (compara com a versão consolidada, artigo a artigo). */
 (function (raiz) {
@@ -29,6 +30,9 @@
       nomes: ['Lei n.º 112/2009'] },
     { id: 'ce', nome: 'Código da Estrada', curto: 'CE', ic: '🚗', ce: true, pgd: 349,
       nomes: ['Código da Estrada', 'Decreto-Lei n.º 114/94'] },
+    { id: 'dl2', nome: 'Condução sem habilitação legal', curto: 'DL 2/98', ic: '🪪', pgd: 351, penal: true,
+      semAnexo: '(O anexo deste diploma é o texto do Código da Estrada republicado em 1998, que já não está em vigor. O Código da Estrada atual está na lista das leis.)',
+      nomes: ['Decreto-Lei n.º 2/98'] },
     // ---- Grupo 2: leis complementares ----
     { id: 'lsi', grupo: 'complementar', nome: 'Lei de Segurança Interna', curto: 'Lei 53/2008', ic: '🚨', pgd: 1012,
       nomes: ['Lei n.º 53/2008', 'Lei de Segurança Interna'] },

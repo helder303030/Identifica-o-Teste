@@ -44,6 +44,16 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(ids('chamou-lhe ladrão em frente aos vizinhos').includes('cp:181'), 'Artigos: injúria sem o CP 181.º');
   ok(ids('encontrei uma navalha no bolso de um indivíduo')[0] === 'armas:86', 'Artigos: navalha sem a Lei das Armas 86.º em primeiro');
   ok(ids('o marido bateu na mulher em casa').includes('cp:152'), 'Artigos: violência doméstica sem o CP 152.º');
+  // Condução sem habilitação legal (DL 2/98) e quem facultou o veículo; «pai» sem agressão e «20 anos» não trazem a violência doméstica nem a idade
+  {
+    const q = 'Jovem com 20 anos apanhado a conduzir um carro ligeiro sem estar habilitado, o carro é do pai que vem ao lado no passageiro, qual o crime e natureza';
+    const ex = C.extrasCaso(q), r = ids(q, null, ex);
+    ok(ex.includes('DL 2/98 3.º') && ex.includes('CP 27.º') && !ex.includes('CP 152.º') && !ex.includes('CP 19.º'), 'Sem habilitação: extras errados: ' + ex.join(' '));
+    ok(r[0] === 'dl2:3' && r.includes('cp:27') && !r.includes('cp:152') && !r.some((x) => /^vd:/.test(x)) && !r.includes('cp:19'), 'Sem habilitação: artigos errados: ' + r.join(' '));
+    ok(B.leis.dl2 && !JSON.stringify(B.leis.dl2.arts.map((a) => a.txt)).includes('TÍTULO I'), 'DL 2/98: o anexo antigo (Código da Estrada de 1998) não devia estar no texto');
+    ok(C.semHab('o filho de 15 anos ia a conduzir a mota sem carta') && !C.semHab('conduzia com a carta válida'), 'Sem habilitação: deteção');
+    ok(C.extrasCaso('o filho bateu na mãe').includes('CP 152.º'), 'Violência doméstica deixou de ser detetada');
+  }
   ok(ids('o que diz o 255 do CPP?')[0] === 'cpp:255', 'Artigos: artigo citado («255 do CPP») não vem primeiro');
   ok(ids('um caso qualquer', null, ['CP 204.º'])[0] === 'cp:204', 'Artigos: artigo pedido pela resposta («CP 204.º») não entra');
   const env = C.paraEnvio(B, M, C.recolher(B, M, 'um indivíduo partiu o vidro de um carro e levou uma mala', null, []));

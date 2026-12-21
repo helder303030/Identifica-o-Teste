@@ -99,23 +99,24 @@
     [/\b(bateu|bateram|agred\w*|murro\w*|soco\w*|pontapé\w*|estalo\w*|bofetada\w*|esmurr\w*|feriu|feridos?)\b/i, 'ofensa integridade física'],
     [/\b(insult\w*|chamou|ofend\w*|ladrão|filho da|cabrão|puta)\b/i, 'injúria difamação honra'],
     [/\b(ameaç\w*|vou-te matar|vou te matar)\b/i, 'ameaça'],
-    [/\b(marido|mulher|esposa|companheir\w*|namorad\w*|ex-\w+|cônjuge|filhos?|pais|mãe|pai)\b/i, 'violência doméstica'],
+    // só com agressão, ameaça ou maus-tratos: «o carro é do pai» não é violência doméstica
+    [/\b(marido|mulher|esposa|companheir\w*|namorad\w*|ex-\w+|cônjuge|filhos?|pais|mãe|pai)\b/i, 'violência doméstica', /\bbat(?:eu|eram|er|e)\b|agred|agress|murr|soco|pontap|estalo|bofetad|empurr|maus[- ]tratos|amea[çc]|insult|humilh|viol[êe]ncia|obrig|proib|control|persegu/i],
     [/\b(álcool|alcool|bêbad\w*|embriag\w*|alcoolizad\w*|taxa|g\/l|alcoolímetro|sopr\w*)\b/i, 'condução estado embriaguez taxa alcool sangue'],
     [/\b(navalha|faca|canivete|soqueira|bastão|taser|arma|pistola|caçadeira|munições?)\b/i, 'arma branca proibida detenção uso porte'],
     [/\b(droga|haxixe|erva|canábis|cannabis|cocaína|heroína|liamba|pólen|ecstasy|mdma|estupefac\w*|traficante|dealer)\b/i, 'estupefacientes tráfico consumo'],
-    [/\b(carta|habilitação|habilitado|licença de condução)\b/i, 'condução sem habilitação legal'],
+    [/\b(carta|habilitação|habilitado|licença de condução)\b/i, 'condução sem habilitação legal conduzir veículo motor'],
     [/\b(matou|mataram|morto|morte|assassin\w*)\b/i, 'homicídio'],
     [/\b(fugiu|fuga|desobedec\w*|não parou|recusou)\b/i, 'desobediência'],
     [/\b(identific\w*|documentos?|cartão de cidadão|bilhete de identidade)\b/i, 'identificação suspeito'],
     [/\b(deten\w*|detid\w*|prend\w*|preso|algem\w*)\b/i, 'detenção flagrante delito'],
     [/\b(queixa|participação|participar)\b/i, 'queixa procedimento criminal depende'],
-    [/\b(menor|criança|jovem de \d+|anos de idade)\b/i, 'menor idade'],
+    [/\b(menor|criança|(?:[0-9]|1[0-5]) anos)\b/i, 'menor idade'],
     [/\b(casa|residência|entrou|invadiu|arrombou)\b/i, 'violação domicílio introdução lugar vedado'],
     [/\b(burla|enganou|esquema|fraude|mbway|mb way|phishing)\b/i, 'burla engano prejuízo patrimonial'],
     [/\b(barulho|ruído|música alta|festa)\b/i, 'ruído vizinhança'],
     [/\b(polícia|agente|militar|autoridade)\b/i, 'resistência coação funcionário autoridade pública']
   ];
-  C.expandir = (texto) => TERMOS.filter(([rx]) => rx.test(texto)).map(([, t]) => t).join(' ');
+  C.expandir = (texto) => TERMOS.filter(([rx, , cond]) => rx.test(texto) && (!cond || cond.test(texto))).map(([, t]) => t).join(' ');
   // Procura os artigos mais ligados ao texto (palavras raras pesam mais), mais os artigos citados («203 CP»),
   // as remissões e as normas da natureza dos primeiros
   C.recolher = function (B, M, texto, filtro, extra) {
@@ -295,6 +296,8 @@
       // Formas agravadas / qualificadas / privilegiadas da lei que a resposta não tratou
       const nf = C.formas(B, M, a, filtro).filter((x) => !tem(x.lei, x.k));
       if (nf.length) av.push({ t: 'formas', x: '🔎 Confirme também: ' + nf.map((x) => `${curtoDe(B, x)} (${x.tit || ''})`).join(' · '), arts: nf });
+      // Condução sem habilitação legal: o que muda o enquadramento
+      if (a.lei === 'dl2' && a.k === '3') av.push({ t: 'conc', x: 'ℹ️ Confirme também: o tipo de veículo (n.º 1, ou n.º 2 se for motociclo ou automóvel: prisão até 2 anos ou multa até 240 dias); se a carta está caducada, apreendida, suspensa, cassada ou é estrangeira (CE, art.os 125.º e 130.º); e quem facultou o veículo (CE, art.º 135.º, n.º 7, al. e)). Há orientações que consideram que quem facultou o veículo sabendo que o condutor não tem carta pode responder também pelo crime, como cúmplice (CP, art.º 27.º); confirmar.' });
       if (a.lei === 'cp' && a.k === '190' && tem('cp', '204')) av.push({ t: 'conc', x: 'ℹ️ Há orientações que consideram a violação de domicílio absorvida pelo furto qualificado com introdução ou penetração em habitação (CP, art.º 204.º, n.º 1, al. f), e n.º 2, al. e)); confirmar.' });
       return av;
     });
@@ -373,13 +376,20 @@
   C.alternarMarcas = (lig) => { try { localStorage.setItem(CH_MARCAS, lig ? '1' : '0'); } catch (_) {} desenhar(); };
   // Factos que mudam o crime ou a natureza: valor (CP 202.º), idade do agente (CP 19.º) e da vítima (CP 113.º), tentativa
   const RX_PATR = /furt|roub|levou|levaram|subtra|apropri|burl|dano|partiu|estrag|€|euros?\b|valor/i;
-  const RX_IDADE = /\b\d{1,2}\s*anos\b|\bmenor|\bcrian[çc]a|\bjovem|\badolescente|\bidos[oa]|\bidade\b/i;
+  // Idade: só quando pode mudar o crime ou a natureza (menos de 16 anos: CP 19.º; vítima menor: CP 113.º); «20 anos» ou «jovem» não chegam
+  const RX_IDADE = /\b(?:[0-9]|1[0-5])\s*anos\b|\bmenor|\bcrian[çc]a|\bbeb[ée]|\badolescente|\binimput/i;
+  // Condução sem habilitação legal (DL 2/98, art.º 3.º) e quem facultou o veículo (CE, art.º 135.º, n.º 7, al. e))
+  const RX_COND = /conduz|condu[çc][ãa]o|conduzi|ao volante|a guiar/i;
+  const RX_SEMHAB = /sem (?:a |ter |estar |possuir )?(?:carta|habilita|licen[çc]a|t[íi]tulo)|n[ãa]o (?:tem|tinha|possui|possu[íi]a|est[aá]|estava|era|é) (?:carta|habilitad|encartad)|n[ãa]o habilitad|inabilitad|carta (?:caducad|apreendid|cassad|suspens|estrangeir)|n[ãa]o encartad/i;
+  const RX_DONO = /\bdono\b|propriet[áa]ri|\bdo pai\b|\bda m[ãa]e\b|empresta|emprest|facult|deixou conduzir|deixou-o conduzir|deixou-a conduzir|autoriz|cedeu|titular/i;
+  C.semHab = (t) => RX_COND.test(t) && RX_SEMHAB.test(t);
   // Agressões: o crime simples, o qualificado (145.º → 132.º, n.º 2) e, entre familiares ou pessoas que vivem juntas, a violência doméstica e os maus tratos
   const RX_AGR = /\bbat(?:eu|eram|er|ido|ida)\b|agred|agress|murr|soco|pontap|estalo|bofetad|empurr|esbofete|ofend\w* (?:o|a) corpo|ofensa/i;
   const RX_FAM = /\bm[ãa]e\b|\bpai\b|\bfilh[oa]s?\b|\bmarido\b|\bmulher\b|\besposa?\b|companheir|namorad|\bex[- ]|\bav[óô]s?\b|\birm[ãa]o?s?\b|\bnet[oa]s?\b|\bsogr|\bpadrast|\bmadrast|\benteado|coabit|vive(?:m)? (?:junt|com)|mesma casa/i;
   C.RX_FAM = RX_FAM;
   C.extrasCaso = (t) => [].concat(RX_TENT.test(t) ? ['CP 22.º', 'CP 23.º', 'CP 73.º'] : [], RX_PATR.test(t) ? ['CP 202.º'] : [], RX_IDADE.test(t) ? ['CP 19.º', 'CP 113.º'] : [],
-    RX_AGR.test(t) ? ['CP 143.º', 'CP 145.º', 'CP 132.º'] : [], RX_FAM.test(t) && (RX_AGR.test(t) || /maus[- ]tratos|amea[çc]|insult|humilh|viol[êe]ncia/i.test(t)) ? ['CP 152.º', 'CP 152.º-A'] : []);
+    RX_AGR.test(t) ? ['CP 143.º', 'CP 145.º', 'CP 132.º'] : [], RX_FAM.test(t) && (RX_AGR.test(t) || /maus[- ]tratos|amea[çc]|insult|humilh|viol[êe]ncia/i.test(t)) ? ['CP 152.º', 'CP 152.º-A'] : [],
+    C.semHab(t) ? ['DL 2/98 3.º', 'CE 121.º', 'CE 123.º', 'CE 135.º'].concat(RX_DONO.test(t) ? ['CP 26.º', 'CP 27.º'] : []) : []);
   // Artigos citados num texto da resposta («CP 143.o», «art.º 145.º do CP»)
   C.refsNoTexto = function (B, M, texto, filtro) {
     const res = [], vistos = new Set();

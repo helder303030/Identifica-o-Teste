@@ -104,7 +104,20 @@ function ler(html) {
   return { meta, b: b.filter((x) => x[0] !== 'x' || x[1].length || x[2].length) };
 }
 
+// semAnexo (na lista): o anexo do diploma é um texto antigo que já não está em vigor (ex.: o Código da Estrada republicado
+// pelo DL 2/98): fica só uma nota no lugar dele, para não aparecer na pesquisa nem no chat como se fosse lei atual
+function aparar(lei, dados) {
+  if (!lei || !lei.semAnexo) return dados;
+  const b = [];
+  for (const x of dados.b) {
+    if (x[0] === 'a' && /^ANEXO/i.test(x[1])) { b.push(['a', x[1], x[2], [lei.semAnexo]]); break; }
+    b.push(x);
+  }
+  return Object.assign({}, dados, { b });
+}
+
 function escrever(lei, dados, data) {
+  dados = aparar(lei, dados);
   const arts = dados.b.filter((x) => x[0] === 'a');
   const obj = Object.assign({ formato: 1, id: lei.id, nome: lei.nome, fonte: 'Versão consolidada (PGD Lisboa), conferida com o Diário da República', obtido: data,
     nArtigos: arts.length, nAlteracoes: dados.meta.alteracoes.length }, dados.meta, { b: dados.b });
@@ -137,4 +150,4 @@ if (require.main === module) {
     for (const i of ids) { try { await gerar(i, varias ? null : fich); } catch (e) { console.error(i + ': ERRO — ' + e.message); process.exitCode = 1; } }
   })();
 }
-module.exports = { ler, TODAS };
+module.exports = { ler, aparar, TODAS };

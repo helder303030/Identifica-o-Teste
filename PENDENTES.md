@@ -23,6 +23,13 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 4. **Textos à espera do «sim»:** 23 «Dúvidas rápidas» (`ok: false`); ~200 perguntas e respostas «em revisão»; triagem e informações ao infrator (`TRANSITO_REGRAS.md` secções 11 e 12); Termos pontos 11 e 12 e Guia.
 5. **Trabalho por fazer (quando o dono pedir):** «Descrição para o auto» nas infrações antigas (2.ª fase); apreensão do DUA nos motociclos (art.os 62.º e 161.º) no motor das apreensões; resto do RST; certificados profissionais (CAM, táxi, TVDE); códigos que faltam; atalho no Início.
 
+## Documento do Código da Estrada (enviado pelo dono a 21-12-2026) — à espera da decisão do dono
+- Documento de formação do Código da Estrada (5.ª edição, setembro de 2022; texto até ao DL 46/2022). Tem o texto do CE e, por artigo, ~1350 infrações com **código, gravidade, coima, sanções acessórias** e «legislação relacionada»; quadros da **velocidade** (por zona, tipo de veículo e escalão, com códigos) e textos-modelo de auto para cinemómetros.
+- **Conferido com a lei atual:** as coimas batem com o texto em vigor (as diferenças encontradas eram só das exceções «salvo se…»). Desde 2022 mudaram só os art.os **70.º, 71.º, 77.º** (Lei 24/2025) e **117.º, 119.º, 169.º** (DL 84-C/2022): nesses o documento pode estar desatualizado.
+- **Conferido com o Trânsito da app:** dos 102 códigos da app, 92 estão no documento, todos com a mesma gravidade e coima; os outros 10 são do RST e de outros diplomas (o documento só tem o CE).
+- **Divergência a mostrar:** rotunda, art.º 14.º-A n.º 2 (pesado/velocípede na via da direita sem facultar a saída): o documento dá **leve, código 1.86.014.06.03**; a app tem **grave** (art.º 145.º n.º 1 f), «posição de marcha») com o código «a confirmar».
+- **Propostas (por decidir):** (1) códigos da velocidade na calculadora (art.os 27.º e 28.º, instantânea e média, por zona e veículo); (2) preencher códigos «a confirmar» com os do documento; (3) «🔎 Procurar código» no Trânsito (todas as infrações do CE: código, gravidade, coima, sanção acessória), com descrição escrita por nós; (4) os textos dos cinemómetros não entram sem confirmar no Diário da República os despachos de aprovação atuais.
+
 ## Combinado (por fazer)
 
 - **Ideia futura: contas especiais** (sem ser administrador) com separadores/funções extra, marcados pelo administrador no Painel. Se o separador usar dados do servidor, ajustar também as regras do Firebase. Falta decidir que separadores.
