@@ -237,7 +237,7 @@ const CASOS = [
   ['guia de 15 dias do DIV (coimas do dono, que não conduz) → veículo apreendido', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['coimas'], antquem: 'dono', antpaga: 'nao', apfis_div: 'guia15' },
     x => tem(x.F, /^Auto de apreensão do veículo/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
   ['os artigos dos autos aparecem como do Código da Estrada (infringido e pune)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5', paga: 'deposita', antigas: ['nenhuma'] },
-    x => tem(x.F, /infringido: Art\.º 27\.º n\.º 1 do Código da Estrada \(ou o limite do sinal.*pune: Art\.º 27\.º n\.º 2 a\) 2\.º do Código da Estrada/)],
+    x => tem(x.F, /infringido: Art\.º 27\.º n\.º 1 do Código da Estrada.*pune: Art\.º 27\.º n\.º 2 a\) 2\.º do Código da Estrada/)],
   ['nenhum auto de contraordenação usa artigos de fora do Código da Estrada', { ...L, infs: ['inspecao', 'documentos', 'cinto'], uso: 'nenhum', isit: 'reinsp', docs: ['id'], dsit_id: 'nao_traz', cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1, paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).every(i => /^Art\.º/.test(i.violado) && /^Art\.º/.test(i.punido) && !/DL /.test(i.violado + i.punido))],
   ['informar o infrator: um bloco por infração (álcool grave: inibição, pontos, contraprova, impedimento; documentos: leve, arquivado)', { ...L, infs: ['alcool', 'documentos'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.6, docs: ['id'], dsit_id: 'nao_traz', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
@@ -424,12 +424,54 @@ const CASOS = [
   ['carga que pode cair → 56.º n.º 6, €120–600', { ...L, infs: ['passageiros'], psit: ['c56_3b'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].min === 120 && co(x)[0].max === 600 && /56\.º n\.º 3 b\)/.test(co(x)[0].violado)],
   ['excesso de largura → 57.º n.º 2, €600–3000, proprietário; sem P2 → 58.º n.º 7, €120–600', { ...L, infs: ['pesos'], wsit: ['w57_larg', 'w58_p2'], paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x)[0].min === 600 && co(x)[0].max === 3000 && /57\.º n\.º 2/.test(co(x)[0].punido) && /proprietário/.test(co(x)[0].respTxt) && co(x)[1].min === 120 && /58\.º n\.º 7/.test(co(x)[1].punido)]
+    x => co(x)[0].min === 600 && co(x)[0].max === 3000 && /57\.º n\.º 2/.test(co(x)[0].punido) && /proprietário/.test(co(x)[0].respTxt) && co(x)[1].min === 120 && /58\.º n\.º 7/.test(co(x)[1].punido)],
+  // --- Códigos da codificação (transito_codigos.js) ---
+  ['velocidade: ligeiro, localidade, 75 em 50 com 5, instantânea → 1.86.027.01.09', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vmed: 'inst', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
+    x => x.it[0].cod === '1.86.027.01.09' && !x.it[0].codNota],
+  ['velocidade: zona de coexistência, 45 km/h acima → 3.86.027.01.03', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vmed: 'inst', vcoex: 'sim', vlimite: 20, vreg: 70, vmar: '5' },
+    x => x.it[0].cod === '3.86.027.01.03' && x.it[0].grav === 'mg' && !x.it[0].codNota],
+  ['velocidade: limite do sinal, fora, 35 km/h acima → art.º 28.º, 2.86.028.01.11', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'sinal', vmed: 'inst', vlimite: 90, vreg: 125, vmar: 'outra', vmarn: 0 },
+    x => x.it[0].cod === '2.86.028.01.11' && /28\.º n\.º 1 b\)/.test(x.it[0].violado) && /28\.º n\.º 5/.test(x.it[0].punido) && !x.it[0].codNota],
+  ['velocidade média: pesado, fora, 70 km/h acima → 3.86.027.04.24', { ...L, infs: ['velocidade'], veic: 'pesado_merc', vloc: 'fora', vlim: 'via', vmed: 'media', vlimite: 80, vreg: 150, vmar: 'outra', vmarn: 0 },
+    x => x.it[0].cod === '3.86.027.04.24' && /27\.º n\.º 4/.test(x.it[0].violado) && !x.it[0].codNota],
+  ['velocidade: limite próprio, ligeiro, fora, 24,5 acima → 2.86.027.03.10 (grave, €60–300)', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'especial', vmed: 'inst', vlimite: 80, vreg: 110, vmar: '5' },
+    x => x.it[0].cod === '2.86.027.03.10' && x.it[0].grav === 'grave' && x.it[0].min === 60 && !x.it[0].codNota],
+  ['velocidade sem saber como foi medida → sem código (a confirmar)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
+    x => !x.it[0].cod],
+  ['rotunda: pesado na via da direita sem facultar a saída → leve, 1.86.014.06.03', { ...L, infs: ['manobras'], msit: ['r14_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.014.06.03' && !co(x)[0].codNota]
 ];
 
 (async () => {
   const b = await chromium.launch();
   const falhas = [];
+
+  // 0) Tabela da codificação (transito_codigos.js): integridade e códigos usados pela calculadora
+  {
+    const fs = require('fs'), vm = require('vm');
+    const ctxT = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'transito_codigos.js'), 'utf8'), ctxT);
+    const T = ctxT.window.TR_COD, f = (t) => falhas.push('CODIFICAÇÃO: ' + t);
+    const I = {}; T.inf.forEach(x => { if (I[x[0]]) f('código repetido ' + x[0]); I[x[0]] = x; });
+    if (T.inf.length < 1700) f('a tabela tem poucas infrações (' + T.inf.length + ')');
+    T.inf.forEach(x => {
+      if (!/^\d\.\d{2}\.\d{3}\.\d{2}\.\d{2,3}$/.test(x[0])) f('código mal escrito ' + x[0]);
+      if (!['leve', 'grave', 'mg'].includes(x[4])) f('sem gravidade ' + x[0]);
+      if (!(x[5] > 0 && x[6] > x[5])) f('sem coima ' + x[0]);
+      if (!x[3] || x[3].length < 15 || /©|Sebenta|Pereira/i.test(x[3])) f('descrição estranha ' + x[0]);
+      if (x[0][0] !== { leve: '1', grave: '2', mg: '3' }[x[4]] && !x[14]) f('o 1.º algarismo não bate com a gravidade e não está assinalado: ' + x[0]);
+    });
+    if (/António|Sebenta|COMETLIS|Pereira/.test(fs.readFileSync(path.join(__dirname, '..', 'transito_codigos.js'), 'utf8'))) f('a tabela tem nomes de pessoas ou do documento');
+    // velocidade: cada grupo cobre todo o excesso, sem buracos nem sobreposições, e os códigos existem
+    const G = {}; T.vel.forEach(v => { if (!I[v[0]]) f('código de velocidade sem infração ' + v[0]); (G[v.slice(1, 5).join('|')] = G[v.slice(1, 5).join('|')] || []).push(v); });
+    if (Object.keys(G).length !== 36) f('a velocidade devia ter 36 grupos (tem ' + Object.keys(G).length + ')');
+    Object.entries(G).forEach(([k, L]) => { L.sort((a, b) => a[5] - b[5]); let de = 0; L.forEach(v => { if (v[5] !== de) f('velocidade com buraco ' + k); de = v[6]; }); if (de != null) f('velocidade sem o último escalão ' + k); });
+    // códigos da calculadora: os do Código da Estrada existem na tabela (ou em «troca»)
+    const src = fs.readFileSync(path.join(__dirname, '..', 'transito.js'), 'utf8');
+    const fam = new Set(T.inf.map(x => x[0].slice(2, 4)));
+    [...new Set(src.match(/\b\d\.\d{2}\.\d{3}\.\d{2}\.\d{2,3}\b/g))].filter(c => fam.has(c.slice(2, 4)))
+      .forEach(c => { if (!I[c] && !(T.troca || {})[c]) f('a calculadora usa um código que não está na tabela: ' + c); });
+    if (!(T.mudados || []).includes('70.º')) f('falta a lista dos artigos alterados depois da codificação');
+  }
   for (const novo of [false, true]) {
     const nome = novo ? 'NOVO' : 'CLASSICO';
     const ctx = await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' });
@@ -443,6 +485,7 @@ const CASOS = [
 
     // 1) Regras e plano (só uma vez)
     if (!novo) {
+      await p.evaluate(() => new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'transito_codigos.js'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); }));
       for (const [desc, r, f] of CASOS) {
         const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [] } }; }, r);
         let res; try { res = f(x); } catch (e) { res = false; }
@@ -470,7 +513,7 @@ const CASOS = [
     await p.screenshot({ path: path.join(SAIDA, `transito_${n}_varias.png`) });
     await continuar();
     await op('Automóvel ligeiro de passageiros'); await op('Sim, tem carta portuguesa'); await op('Não'); await op('Sim, o condutor é o dono');
-    await op('Dentro de uma localidade'); await op('O limite da via'); await op('Não');
+    await op('Dentro de uma localidade'); await op('O limite geral'); await op('Velocidade instantânea'); await op('Não');
     await p.fill('#trC_vlimite', '50'); await p.fill('#trC_vreg', '76'); await continuar();
     await op('5 km/h ou 5 %');
     ok(await passo() === 'docs', 'depois da velocidade não perguntou os documentos');
@@ -608,6 +651,45 @@ const CASOS = [
     const antes = await p.evaluate(() => trEstado().passo);
     await p.evaluate(() => { trConsulta(); trVoltar(); });
     ok(await p.evaluate(() => trEstado().passo) === antes && await p.locator('#trPesq').count() === 0, 'sair da consulta não voltou à pergunta');
+
+    // 🔢 Procurar código da infração (tabela da codificação)
+    await p.evaluate(() => { for (let k = 0; k < 50 && trVoltar(); k++); });
+    ok(await p.locator('#trRaiz button:has-text("Procurar código da infração")').count() === 1, 'falta o botão «Procurar código da infração» no início do Trânsito');
+    await p.evaluate(() => trCodigos()); await p.waitForFunction(() => document.getElementById('trCodQ'), null, { timeout: 8000 });
+    ok(await p.locator('#trCodRes .tr-qop').count() >= 30, 'sem pesquisa não aparece a lista por matéria');
+    const pc = await p.evaluate(() => ({ cod: trProcurarCodigos('027.01.0'), art: trProcurarCodigos('14.º-A n.º 2'), pal: trProcurarCodigos('estacionamento passeio peões'), tel: trProcurarCodigos('telemóvel'), nada: trProcurarCodigos('xyzxyz') }));
+    ok(pc.cod.length >= 9 && pc.cod.every(c => c.includes('027.01.0')), 'a pesquisa pelo código não está certa');
+    ok(pc.art.includes('1.86.014.06.03'), 'a pesquisa pelo artigo não encontra a rotunda (14.º-A n.º 2)');
+    ok(pc.pal.includes('1.90.049.01.311'), 'a pesquisa por palavras não encontra o estacionamento no passeio');
+    ok(pc.tel.includes('2.90.084.01.06'), 'a pesquisa «telemóvel» não encontra o aparelho radiotelefónico');
+    ok(pc.nada.length === 0, 'a pesquisa sem sentido encontrou infrações');
+    await p.fill('#trCodQ', 'passeio peões'); await p.waitForTimeout(350);
+    ok(/infrações/.test(await p.locator('#trCodRes').innerText()) && await p.locator('#trCodRes .tr-cod').count() >= 5, 'a pesquisa no ecrã não mostra resultados');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigos.png`) });
+    await p.evaluate(() => trCodVer('1.86.070.01.01')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/1\.86\.070\.01\.01/.test(txt) && /Leve/.test(txt) && /€30 a €150/.test(txt) && /foi alterado depois desta codificação/.test(txt), 'o detalhe do código não mostra gravidade, coima e o aviso do artigo alterado');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigo.png`), fullPage: true });
+    await p.evaluate(() => trCodVer('2.86.036.01.02')); await p.waitForTimeout(60);
+    ok(/não bate certo com a lei em vigor\. Pela lei: €250 a €1250/.test(await p.locator('#trRaiz').innerText()), 'o código com a coima errada na codificação não mostra a coima da lei');
+    await p.evaluate(() => { trVoltar(); trVoltar(); }); await p.waitForTimeout(60);
+    ok(await p.locator('#trCodQ').count() === 1 && await p.locator('#trCodQ').inputValue() === 'passeio peões', 'voltar do detalhe não voltou à pesquisa');
+    await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);
+    ok(await p.locator('#trRaiz button:has-text("Procurar código da infração")').count() === 1, 'voltar da pesquisa não voltou ao início');
+    // no resultado da calculadora, o código abre o detalhe e o voltar regressa ao resultado
+    await p.evaluate(() => { trCalcularInf('manobras'); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });
+    await p.evaluate(() => { trMarcar('r14_2'); trConfirmarMulti(); }); await p.waitForTimeout(60);
+    for (let k = 0; k < 6 && await p.locator('#trRaiz .tr-codver').count() === 0; k++) {
+      const ps = await p.evaluate(() => trEstado().passo);
+      if (ps === 'paga') await op('Sim, presta o depósito'); else if (ps === 'antigas') { await op('Nenhuma'); await continuar(); } else break;
+    }
+    ok(await p.locator('#trRaiz .tr-codver').count() >= 1, 'no resultado, o código da infração não tem o botão «ver»');
+    if (await p.locator('#trRaiz .tr-codver').count()) {
+      await p.evaluate(() => document.querySelector('#trRaiz .tr-codver').click()); await p.waitForTimeout(60);
+      ok(/1\.86\.014\.06\.03/.test(await p.locator('#trRaiz').innerText()), '«ver» não abriu o código da rotunda');
+      await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);
+      ok(await p.locator('#trRaiz .tr-codver').count() >= 1, 'voltar do código não regressou ao resultado');
+    }
 
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();

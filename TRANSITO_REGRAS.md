@@ -836,3 +836,13 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - «O condutor está presente?» aparece se houver estacionamento ou se todas as infrações forem verificáveis sem o condutor (estacionamento, seguro, inspeção).
 - Ausente: «Auto de notícia por contraordenação indireto» por cada infração, ao titular do documento do veículo (art.º 171.º n.º 2); destacável deixado na viatura; remoção (reboque) se for necessário (art.º 164.º). Sem depósito, sem apreensões (nem o veículo sem seguro: opção «a» do dono), sem perguntas da carta, do dono e das sanções antigas.
 - Seguro com condutor ausente: opções «Não existe seguro válido (ASF)» e «O condutor não se encontra no local» (sem auto; confirmar na ASF). Inspeção: sem a opção «não traz a ficha».
+
+## v419 — codificação das infrações (tabela) e rotunda
+- Tabela da codificação: `transito_codigos.js` (1716 infrações do Código da Estrada: código, gravidade, coima, sanções), gerada do PDF por `codificacao/gerar.js` (nada escrito à mão). Conferida com a lei em vigor: coimas iguais, salvo 2.86.036.01.02 (erro do documento). Artigos alterados depois (70.º, 71.º, 77.º, 117.º, 119.º, 169.º) → «a confirmar».
+- Cada código da calculadora é conferido com a tabela (`conferirCodigo`): não existe, artigo alterado, coima diferente da lei, incoerência do documento, gravidade ou coima diferentes da calculadora → «a confirmar» com o motivo. Com uma codificação nova, `troca` (código antigo → novo) muda os códigos sem mexer nas regras.
+- **Rotunda (art.º 14.º-A n.º 2), decisão do dono: leve**, código 1.86.014.06.03. O art.º 145.º é uma lista fechada; o n.º 2 deixa estes veículos andar na via da direita; a falta é não facultar a saída. Há orientações que a consideram grave (145.º n.º 1 f).
+- Velocidade: perguntas novas «Que limite?» (geral, art.º 27.º n.º 1 / do sinal, art.º 28.º / próprio, art.º 27.º n.º 3) e «Como foi medida?» (instantânea / média, art.º 27.º n.º 4). O código vem do índice da tabela (medição, limite, zona, veículo, escalão). Velocípedes: sem código (a codificação não os separa).
+- Divergência: limite próprio, «outros veículos» dentro/coexistência — a codificação dá leve (10–20) e grave (20–40); a app dá grave e muito grave (145.º n.º 1 c). Fica a app, com «a confirmar».
+- Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
+- «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
+
