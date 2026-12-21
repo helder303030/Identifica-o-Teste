@@ -328,8 +328,23 @@ const CASOS = [
     x => co(x)[0].min === 120 && /29\.º n\.º 1 do RST/.test(co(x)[0].punido) && co(x)[1].grav === 'grave' && /49\.º n\.º 3/.test(co(x)[1].punido)],
   ['distância (C10) → sanção do CE (18.º n.º 4), grave; luz vermelha intermitente (S8) → €120, muito grave', { ...L, infs: ['sinais'], snl: ['C10', 'S8'], sae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
     x => /18\.º n\.º 4/.test(co(x)[0].punido) && co(x)[0].grav === 'grave' && co(x)[1].min === 120 && co(x)[1].grav === 'mg'],
-  ['sentido obrigatório (D1) → grave a confirmar; em autoestrada → muito grave', { ...L, infs: ['sinais'], snl: ['D1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x)[0].grav === 'mg' && co(x)[0].min === 60],
+  ['sentido obrigatório (D1) → leve, como na codificação (v424), com os códigos D1a a D1e e a nota das orientações; sem pergunta da autoestrada', { ...L, infs: ['sinais'], snl: ['D1'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && /1\.89\.027\.01\.01 \(D1a\)/.test(co(x)[0].cod) && /1\.89\.027\.01\.05 \(D1e\)/.test(co(x)[0].cod) && tem(co(x)[0].notas, /Há orientações que a consideram grave/) && !x.perg.includes('sae')],
+  // --- v424: códigos da codificação do RST (tabela separada, transito_codigos_rst.js) ---
+  ['RST: STOP (B2) e sentido proibido (C1) → códigos do RST, sem «a confirmar»', { ...L, infs: ['sinais'], snl: ['B2', 'C1'], sae: 'outra', sc1exc: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '3.89.021.01.04' && co(x)[1].cod === '2.89.024.01.01' && co(x).every(i => !i.codNota)],
+  ['RST: cedência (B1) em autoestrada → muito grave, códigos da autoestrada e da via equiparada', { ...L, infs: ['sinais'], snl: ['B1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && /3\.89\.021\.01\.02 \(autoestrada\)/.test(co(x)[0].cod) && /3\.89\.021\.01\.03 \(via equiparada\)/.test(co(x)[0].cod)],
+  ['RST: proibido virar à esquerda (C11b) em autoestrada → muito grave, código a confirmar (a codificação não o tem)', { ...L, infs: ['sinais'], snl: ['C11b'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /^2\.89\.024\.01\.38 \(em autoestrada, muito grave: código a confirmar\)$/.test(co(x)[0].cod) && tem(co(x)[0].notas, /não tem código próprio/)],
+  ['RST: sentido proibido (C1) em via com 2 vias em cada sentido → 146.º g), código a confirmar', { ...L, infs: ['sinais'], snl: ['C1'], sae: 'vias2', sc1exc: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && /nesta via, muito grave: código a confirmar/.test(co(x)[0].cod)],
+  ['RST: carros de mão (C3j) → equiparado a peão, €10–50 (art.º 26.º n.º 2)', { ...L, infs: ['sinais'], snl: ['C3j'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 10 && co(x)[0].max === 50 && /26\.º n\.º 2/.test(co(x)[0].punido) && co(x)[0].cod === '1.89.024.01.13' && !co(x)[0].codNota],
+  ['RST: raias oblíquas (M17) → €60–300 pela lei (art.º 65.º b), código 1.89.064.01.01 sem «a confirmar»', { ...L, infs: ['sinais'], snl: ['M17'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].cod === '1.89.064.01.01' && !co(x)[0].codNota && !tem(co(x)[0].notas, /a confirmar/)],
+  ['RST: semáforo vermelho (S1) e seta verde (S2/S4) → muito grave com código; seta leve como na codificação', { ...L, infs: ['sinais'], snl: ['S1v', 'S2d'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '3.89.069.01.01' && !co(x)[0].codNota && co(x)[1].grav === 'leve' && co(x)[1].min === 120 && /1\.89\.070\.01\.01/.test(co(x)[1].cod) && tem(co(x)[1].notas, /Há orientações/)],
   ['crime (sem carta) → auto de notícia por detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por detenção pelo crime de/) && !tem(x.F, /^Auto de detenção/) && tem(x.F, /TIR/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)],
   // --- v364: paragem e estacionamento ---
@@ -560,6 +575,39 @@ const CASOS = [
       .forEach(c => { if (!I[c] && !(T.troca || {})[c]) f('a calculadora usa um código que não está na tabela: ' + c); });
     if (!(T.mudados || []).includes('70.º')) f('falta a lista dos artigos alterados depois da codificação');
   }
+  // 0-B) Tabela da codificação do RST (transito_codigos_rst.js, separada da do Código da Estrada)
+  {
+    const fs = require('fs'), vm = require('vm');
+    const txtR = fs.readFileSync(path.join(__dirname, '..', 'transito_codigos_rst.js'), 'utf8');
+    const ctxT = { window: {} }; vm.runInNewContext(txtR, ctxT);
+    const T = ctxT.window.TR_COD_RST, f = (t) => falhas.push('CODIFICAÇÃO RST: ' + t);
+    const I = {}; T.inf.forEach(x => { if (I[x[0]]) f('código repetido ' + x[0]); I[x[0]] = x; });
+    if (T.inf.length !== 150) f('a tabela devia ter 150 infrações (tem ' + T.inf.length + ')');
+    T.inf.forEach(x => {
+      if (!/^\d\.89\.\d{3}\.\d{2}\.\d{2}$/.test(x[0])) f('código mal escrito ' + x[0]);
+      if (!['leve', 'grave', 'mg'].includes(x[4])) f('sem gravidade ' + x[0]);
+      if (!(x[5] > 0 && x[6] > x[5])) f('sem coima ' + x[0]);
+      if (!x[3] || x[3].length < 15) f('descrição estranha ' + x[0]);
+      if (x[0][0] !== { leve: '1', grave: '2', mg: '3' }[x[4]]) f('o 1.º algarismo não bate com a gravidade: ' + x[0]);
+      if (x[14]) f('diferença por resolver ' + x[0] + ': ' + x[14]);
+    });
+    if (/Polícia|PSP|Direção Nacional|Departamento de Operações|COMETLIS/i.test(txtR)) f('a tabela tem o nome da entidade do documento');
+    const ve = (c, mi, ma, rx) => { const x = I[c]; if (!x || x[5] !== mi || x[6] !== ma || (rx && !rx.test(x[13] + ' ' + x[8]))) f('correção pela lei em falta: ' + c); };
+    ve('1.89.027.01.18', 60, 300, /coima corrigida/); ve('1.89.027.01.22', 10, 50, /n\.º 2/); ve('1.89.064.01.01', 60, 300, /65\.º b\)/); ve('1.89.001.02.01', 250, 1250); ve('3.89.103.01.01', 500, 2500);
+    if (!/orientações/.test((I['1.89.027.01.03'] || [])[15] || '')) f('falta a nota das orientações nas setas (D1c)');
+    if (T.versao !== 'Codificação RST 2021') f('versão estranha: ' + T.versao);
+    // os códigos do RST que a calculadora usa existem na tabela
+    const src = fs.readFileSync(path.join(__dirname, '..', 'transito.js'), 'utf8');
+    [...new Set(src.match(/\b\d\.89\.\d{3}\.\d{2}\.\d{2,3}\b/g))].forEach(c => { if (!I[c]) f('a calculadora usa um código do RST que não está na tabela: ' + c); });
+    // texto do RST (transito_lei.js): artigos do Regulamento completos, sem cortes
+    const ctxL = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'transito_lei.js'), 'utf8'), { window: ctxL });
+    const RA = ctxL.TR_LEI.arts.filter(a => a[0] === 'RST'), g = (k) => RA.find(a => a[1] === k);
+    if (RA.length !== 107) f('o RST devia ter 107 artigos (tem ' + RA.length + ')');
+    if (RA.some(a => /\[…\]$/.test(a[3]))) f('há artigos do RST cortados');
+    if (!g('1.º') || !/€?\(euro\) 250 a \(euro\) 1 250/.test(g('1.º')[3])) f('falta o art.º 1.º do Regulamento');
+    if (!g('3.º') || g('3.º')[2] !== 'Competência para a instalação dos sinais') f('o art.º 3.º não é o do Regulamento');
+    if (!/C15a - pictograma de autocaravana/.test((g('24.º') || [])[3] || '')) f('o art.º 24.º não tem o sinal C15a (Lei n.º 66/2021)');
+  }
   for (const novo of [false, true]) {
     const nome = novo ? 'NOVO' : 'CLASSICO';
     const ctx = await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' });
@@ -573,7 +621,10 @@ const CASOS = [
 
     // 1) Regras e plano (só uma vez)
     if (!novo) {
-      await p.evaluate(() => new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'transito_codigos.js'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); }));
+      for (const f of ['transito_codigos.js', 'transito_codigos_rst.js']) await p.evaluate((f) => new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = f; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); }), f);
+      // v424: todos os sinais da calculadora com código do RST batem certo com a tabela (gravidade e coima), fora da autoestrada
+      const semNota = await p.evaluate(() => trSinaisCodigos().filter(x => x.nota).map(x => x.v + ': ' + x.nota));
+      ok(!semNota.length, 'sinais com código que não bate com a codificação do RST: ' + semNota.join(' | '));
       for (const [desc, r, f] of CASOS) {
         const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [], pae: trOpcoes(r, 'pae') || [] } }; }, r);
         let res; try { res = f(x); } catch (e) { res = false; }
@@ -767,6 +818,24 @@ const CASOS = [
     await p.fill('#trCodQ', 'passeio peões'); await p.waitForTimeout(350);
     ok(/infrações/.test(await p.locator('#trCodRes').innerText()) && await p.locator('#trCodRes .tr-cod').count() >= 5, 'a pesquisa no ecrã não mostra resultados');
     await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigos.png`) });
+    // v424: a tabela do RST também entra na pesquisa
+    await p.waitForFunction(() => !!window.TR_COD_RST, null, { timeout: 8000 });
+    const prs = await p.evaluate(() => ({ cod: trProcurarCodigos('89.024'), art: trProcurarCodigos('24.º'), pal: trProcurarCodigos('sentido proibido') }));
+    ok(prs.cod.length === 55, 'a pesquisa pelo código do RST (89.024) não está certa: ' + prs.cod.length);
+    ok(prs.art.includes('2.89.024.01.01') && prs.art.some(c => /\.86\.024\./.test(c)), 'a pesquisa pelo artigo 24.º não junta o RST e o Código da Estrada');
+    ok(prs.pal.includes('2.89.024.01.01'), 'a pesquisa «sentido proibido» não encontra o sinal C1');
+    await p.evaluate(() => trCodVer('1.89.027.01.18')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/€60 a €300/.test(txt) && /Coima corrigida pela lei/.test(txt) && /Regulamento de Sinalização do Trânsito/.test(txt) && /Codificação RST 2021/.test(txt) && !/A confirmar/.test(txt), 'o detalhe do código do RST (D7a) não mostra a coima da lei');
+    ok(await p.locator('#trRaiz button:has-text("Ver o art.º 27.º do RST")').count() === 1, 'falta o botão para ver o artigo do RST');
+    await p.click('#trRaiz button:has-text("Ver o art.º 27.º do RST")'); await p.waitForTimeout(80);
+    ok(/RST — art\.º 27\.º/i.test(await p.locator('#trRaiz').innerText()), 'o botão não abriu o art.º 27.º do RST');
+    await p.evaluate(() => trVoltar());
+    await p.evaluate(() => trCodVer('1.89.027.01.03')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/há orientações que a consideram grave/.test(txt) && !/A confirmar/.test(txt), 'a seta obrigatória (D1c) não mostra a nota das orientações');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigo_rst.png`), fullPage: true });
+    await p.evaluate(() => { trVoltar(); trVoltar(); });
     await p.evaluate(() => trCodVer('1.86.070.01.01')); await p.waitForTimeout(60);
     txt = await p.locator('#trRaiz').innerText();
     ok(/1\.86\.070\.01\.01/.test(txt) && /Leve/.test(txt) && /€30 a €150/.test(txt) && /foi alterado depois desta codificação/.test(txt), 'o detalhe do código não mostra gravidade, coima e o aviso do artigo alterado');

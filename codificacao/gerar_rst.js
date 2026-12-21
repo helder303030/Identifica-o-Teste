@@ -38,11 +38,12 @@ const ALTERACOES = {
     '34.º': { nota: 'Lei n.º 66/2021 acrescentou os sinais H14d e H14e (autocaravanas); sinais de informação, sem coima no regulamento', revisto: true }
   }
 };
-// Artigos que faltam no texto da lei da app (transito_lei.js): coima conferida na versão consolidada do Diário da República
-const FORA_DO_TEXTO = {
-  '1.º': { 4: [[250, 1250]], nota: 'art.º 1.º n.º 4 do regulamento' },
-  '3.º': { 3: [[700, 3500]], nota: 'art.º 3.º n.º 3 do regulamento' }
-};
+// Leituras diferentes da gravidade (decisão do dono, v424): segue-se a codificação e mostra-se a nota
+const NOTAS = [
+  // setas: sinais de obrigação D1, D2 e D3, setas de seleção M15 e setas dos semáforos S2 e S4
+  [/^1\.89\.027\.01\.(0[1-9]|1[0-2])$|^1\.89\.063\.01\.01$|^1\.89\.069\.02\.0[36]$|^1\.89\.070\.01\.0[1-4]$/,
+    'leve na codificação; há orientações que a consideram grave (art.º 145.º n.º 1 f), sinais relativos à mudança de direção ou à posição de marcha)']
+];
 // Secções do regulamento (pelo número do artigo)
 const SECS = [[1, 20, 'Disposições gerais e sinais de perigo'], [21, 23, 'Sinais de cedência de passagem'], [24, 26, 'Sinais de proibição'],
   [27, 29, 'Sinais de obrigação'], [30, 59, 'Sinais de indicação, informação e sinalização temporária'], [60, 65, 'Marcas rodoviárias'],
@@ -127,7 +128,9 @@ function lei() {
   ctx.TR_LEI.arts.forEach((a) => { if (A[a[0]]) A[a[0]][a[1]] = a.slice(3).join('\n'); });
   return A;
 }
-const valores = (lin) => [...String(lin).matchAll(/(?:\(euro\)|€)?\s*([\d.]+)\s*(?:€|\(euro\))?\s*a\s*(?:\(euro\)|€)?\s*([\d.]+)/g)]
+// valores «(euro) 250 a (euro) 1 250» (o milhar pode vir separado por espaço ou por ponto)
+const VAL = '(\\d{1,3}(?:[ .]\\d{3})+|\\d+)';
+const valores = (lin) => [...String(lin).matchAll(new RegExp(`(?:\\(euro\\)|€)?\\s*${VAL}\\s*(?:€|\\(euro\\))?\\s*a\\s*(?:\\(euro\\)|€)?\\s*${VAL}`, 'g'))]
   .map((z) => [nume(z[1]), nume(z[2])]).filter((z) => z[0] && z[1] > z[0]);
 // Texto do número / alínea / subalínea citados («art.º 26.º n.º 1», «art.º 65.º c)», «art.º 76.º a), ii)», «art.º 4.º n.º 2 conjugado com o n.º 3, do C.E.»)
 function trechoDaLei(A, pune) {
@@ -135,8 +138,6 @@ function trechoDaLei(A, pune) {
   const m = pune.match(/art\.?\s*º?\s*(\d+)\s*\.?\s*º?(?:\s*n\.?\s*º\s*(\d+))?(?:\s*([a-z])\))?(?:,?\s*([ivx]+)\))?/i);
   if (!m) return null;
   const dip = doCE ? 'CE' : 'RST', k = m[1] + '.º', t = A[dip][k];
-  // o art.º 1.º a 3.º do regulamento têm o número dos artigos do decreto que o aprova: não estão no texto da app
-  if (dip === 'RST' && FORA_DO_TEXTO[k]) { const f = FORA_DO_TEXTO[k]; return f[m[2]] ? { dip, art: k, n: m[2], al: '', sub: '', cs: f[m[2]], texto: '', dr: f.nota } : { dip, art: k, falta: true }; }
   if (!t) return { dip, art: k, falta: true };
   let L = t.split('\n'), n = m[2];
   // «n.º 2 conjugado com o n.º 3»: a coima está no número que a tiver
@@ -148,9 +149,9 @@ function trechoDaLei(A, pune) {
     L = ok[0];
   }
   if (m[3]) { const i0 = L.findIndex((l) => l.startsWith(m[3] + ') ')); if (i0 >= 0) { let j = i0 + 1; while (j < L.length && !/^(?![ivx]+\) )[a-z]\) /.test(L[j])) j++; L = L.slice(i0, j); } }
+  const coima = valores(L.join(' '));
   // «… as marcas referidas na alínea anterior»: a alínea anterior também conta
   if (m[3] && /alínea anterior/.test(L.join(' '))) { const an = String.fromCharCode(m[3].charCodeAt(0) - 1), i0 = t.split('\n').findIndex((l) => l.startsWith(an + ') ')); if (i0 >= 0) L = L.concat(t.split('\n')[i0]); }
-  const coima = valores(L.join(' '));
   if (m[4]) { const i0 = L.findIndex((l) => l.startsWith(m[4] + ') ')); if (i0 >= 0) { let j = i0 + 1; while (j < L.length && !/^[ivx]+\) /.test(L[j])) j++; L = L.slice(i0, j); } }
   return { dip, art: k, n: ns[ns.length - 1] || '', al: m[3] || '', sub: m[4] || '', cs: coima, texto: L.join(' ') };
 }
@@ -185,8 +186,18 @@ function conferir(inf) {
       e.conf = 'dif'; e.lei = `coima corrigida pela lei (art.º ${r.art}${r.n ? ' n.º ' + r.n : ''}); a codificação diz €${e.min} a €${e.max}`;
       e.min = esp[0]; e.max = esp[1]; return;
     }
-    if (ok && r.dr) { e.conf = 'lei'; e.lei = `coima conferida no Diário da República (${r.dr})`; }
     if (!ok) { e.conf = 'dif'; e.lei = `pela lei (art.º ${r.art}${r.n ? ' n.º ' + r.n : ''}${r.al ? ' ' + r.al + ')' : ''}) a coima é ${esp ? '€' + esp[0] + ' a €' + esp[1] : r.cs.map((z) => '€' + z[0] + ' a €' + z[1]).join(' / ') || '(sem valores)'}`; return; }
+    // art.º 65.º b): as marcas M7a, M8, M8a, M17, M17a e M17b apostas em vias de trânsito delimitadas por linhas contínuas
+    if (r.dip === 'RST' && r.art === '65.º' && r.al !== 'b') {
+      const mk = (e.desc.match(/\bM(7a|8a?|17[ab]?)\b/) || [])[0];
+      if (mk && /via de trânsito delimitada por linhas? contínuas?/i.test(e.desc)) {
+        const rb = trechoDaLei(A, 'art.º 65.º b)');
+        if (rb && rb.cs.length === 1 && new RegExp('\\b' + mk + '\\b').test(rb.texto)) {
+          e.conf = 'dif'; e.lei = `coima corrigida pela lei (art.º 65.º b), marca ${mk} em via de trânsito delimitada por linhas contínuas); a codificação diz €${e.min} a €${e.max} (alínea ${r.al}))`;
+          e.min = rb.cs[0][0]; e.max = rb.cs[0][1]; e.pune = 'art.º 65.º b)'; e.coima = e.coima.replace(/art\.?\s*º\s*65\s*\.?\s*º\s*[a-z]\)/, 'art.º 65.º b)'); return;
+        }
+      }
+    }
     // a alínea / subalínea citada tem de falar da marca (art.º 65.º) ou do artigo da infração (art.º 76.º)
     if (r.dip === 'RST' && r.art === '65.º') {
       const ms = (e.desc.match(/\bM\d+[a-z]?\b/g) || []);
@@ -200,10 +211,11 @@ function conferir(inf) {
 function atual() {
   if (!fs.existsSync(SAIDA)) return null;
   const ctx = {}; new Function('window', fs.readFileSync(SAIDA, 'utf8'))(ctx); const T = ctx.TR_COD_RST;
-  T.inf = T.inf.map((x) => ({ cod: x[0], art: x[1], n: x[2], desc: x[3], grav: x[4], min: x[5], max: x[6], coima: x[7], pune: x[8], sancao: x[9], outras: x[10], sec: T.secs[x[11]], conf: x[12], lei: x[13], avisos: x[14] }));
+  T.inf = T.inf.map((x) => ({ cod: x[0], art: x[1], n: x[2], desc: x[3], grav: x[4], min: x[5], max: x[6], coima: x[7], pune: x[8], sancao: x[9], outras: x[10], sec: T.secs[x[11]], conf: x[12], lei: x[13], avisos: x[14], nota: x[15] || '' }));
   return T;
 }
 const avisos = (e) => (e.avisos != null ? e.avisos : [e.anotado, e.digito, e.sanc, e.aviso].filter(Boolean).join('; '));
+const nota = (e) => (e.nota != null ? e.nota : NOTAS.filter(([rx]) => rx.test(e.cod)).map((x) => x[1]).join('; '));
 
 function relatorio(novo, velho) {
   const R = [], idx = (t) => { const m = {}; t.inf.forEach((e) => { m[e.cod] = e; }); return m; }, N = idx(novo);
@@ -221,10 +233,14 @@ function relatorio(novo, velho) {
   R.push(`Códigos do RST usados pela calculadora: ${usados.length}` + (falta.length ? ` · que não estão na tabela: ${falta.join(', ')}` : ' · todos na tabela'));
   Object.entries(ALTERACOES.depois).forEach(([a, x]) => R.push(`Alterado depois do documento: art.º ${a} — ${x.nota}${x.revisto ? ' (revisto)' : ' (a confirmar)'}`));
   const dif = novo.inf.filter((e) => e.conf), inc = novo.inf.filter((e) => avisos(e));
-  R.push(`Conferência com a lei em vigor: ${dif.filter((e) => e.conf !== 'lei').length} a confirmar · ${dif.filter((e) => e.conf === 'lei').length} conferidos ou corrigidos pela lei`);
-  dif.forEach((e) => R.push(`  ${e.conf === 'lei' ? '✔' : '≠'} ${e.cod} art.º ${e.art} (${e.grav} €${e.min}–€${e.max}, ${e.pune}): ${e.lei}`));
+  const corrigido = (e) => e.conf === 'lei' || /^coima corrigida/.test(e.lei || '');
+  R.push(`Conferência com a lei em vigor: ${dif.filter((e) => !corrigido(e)).length} a confirmar · ${dif.filter(corrigido).length} conferidos ou corrigidos pela lei`);
+  dif.forEach((e) => R.push(`  ${corrigido(e) ? '✔' : '≠'} ${e.cod} art.º ${e.art} (${e.grav} €${e.min}–€${e.max}, ${e.pune}): ${e.lei}`));
   R.push(`Diferenças dentro do próprio documento: ${inc.length}`);
   inc.forEach((e) => R.push(`  ! ${e.cod} (${e.grav} €${e.min}–€${e.max}, art.º ${e.art}): ${avisos(e)}`));
+  const nt = novo.inf.filter((e) => nota(e));
+  R.push(`Notas informativas (decisões do dono): ${nt.length}`);
+  nt.forEach((e) => R.push(`  ℹ ${e.cod} (${e.grav}, art.º ${e.art}): ${nota(e)}`));
   return R.join('\n');
 }
 
@@ -234,10 +250,10 @@ function gravar(t) {
    Gerada por codificacao/gerar_rst.js em ${t.gerado}; não editar à mão (para trocar: node codificacao/gerar_rst.js documento.pdf --gravar).
    inf: [código, artigo, número, descrição, gravidade (leve | grave | mg), coima mín., coima máx., coima (texto), artigo que pune,
          sanções, outras medidas, secção (índice em secs), conferência com a lei ('' | 'mudou' | 'dif'), nota da conferência,
-         diferenças dentro do próprio documento]
+         diferenças dentro do próprio documento («a confirmar»), nota informativa (decisão do dono; não é «a confirmar»)]
    O que não bate certo com a lei em vigor fica «a confirmar» na app, com a nota. */\n`;
   const secs = [...new Set(t.inf.map((e) => e.sec || ''))];
-  const inf = t.inf.map((e) => [e.cod, e.art, e.n, e.desc, e.grav, e.min, e.max, e.coima, e.pune, e.sancao, e.outras, secs.indexOf(e.sec || ''), e.conf || '', e.lei || '', avisos(e)]);
+  const inf = t.inf.map((e) => [e.cod, e.art, e.n, e.desc, e.grav, e.min, e.max, e.coima, e.pune, e.sancao, e.outras, secs.indexOf(e.sec || ''), e.conf || '', e.lei || '', avisos(e), nota(e)]);
   const obj = { vel: [], versao: t.versao, base: t.base, gerado: t.gerado, conhecidos: t.conhecidos, mudados: t.mudados, troca: t.troca || {}, secs, inf };
   fs.writeFileSync(SAIDA, cab + 'window.TR_COD_RST = ' + JSON.stringify(obj) + ';\n');
 }
@@ -247,7 +263,8 @@ if (require.main === module) {
   const velho = atual();
   if (!pdf) {
     if (!velho) { console.log('Uso: node codificacao/gerar_rst.js documento.pdf [--gravar]  |  --conferir'); process.exit(1); }
-    const t = Object.assign({}, velho, { inf: velho.inf.map((e) => Object.assign({}, e)) }); conferir(t.inf);
+    // as correções já gravadas (coima corrigida pela lei, artigo que pune corrigido) não se conferem de novo
+    const t = Object.assign({}, velho, { inf: velho.inf.map((e) => Object.assign({}, e)) }); conferir(t.inf.filter((e) => !/^coima corrigida/.test(e.lei || '') && e.conf !== 'lei'));
     console.log(relatorio(t, null)); process.exit(0);
   }
   const txt = textoDoPdf(pdf), r = ler(txt);

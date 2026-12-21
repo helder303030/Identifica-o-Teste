@@ -325,28 +325,28 @@
   ];
   // Sinais (RST). vi: infringido; pu: pune; g: gravidade fora de autoestrada; ae: muda em autoestrada ('mg') ou também com mais de uma via em cada sentido ('mg2')
   const SINAIS = [
-    { v: 'B2', t: 'STOP (sinal B2): não parou', vi: 'Art.º 21.º do RST (sinal B2)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º n)' },
-    { v: 'B1', t: 'Cedência de passagem (sinal B1): não cedeu a passagem', vi: 'Art.º 21.º do RST (sinal B1)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
-    { v: 'B5', t: 'Estreitamento (sinal B5): não cedeu a passagem a quem vinha em sentido contrário', vi: 'Art.º 21.º do RST (sinal B5)', pu: 'Art.º 23.º b) do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
-    { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
+    { v: 'B2', t: 'STOP (sinal B2): não parou', vi: 'Art.º 21.º do RST (sinal B2)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.021.01.04', gt: 'Art.º 146.º n)' },
+    { v: 'B1', t: 'Cedência de passagem (sinal B1): não cedeu a passagem', vi: 'Art.º 21.º do RST (sinal B1)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'grave', cod: '2.89.021.01.01', codAe: '3.89.021.01.02 (autoestrada) / 3.89.021.01.03 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'B5', t: 'Estreitamento (sinal B5): não cedeu a passagem a quem vinha em sentido contrário', vi: 'Art.º 21.º do RST (sinal B5)', pu: 'Art.º 23.º b) do RST', min: 60, max: 300, g: 'grave', cod: '2.89.021.01.05', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.01', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
       nota: 'Trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a): grave.' + DONO + ' Com painel adicional «exceto…» é leve.' },
-    { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'C11a', t: 'Proibido virar à direita (sinal C11a)', vi: 'Art.º 24.º do RST (sinal C11a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+    { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve', cod: '1.89.024.01.03' },
+    { v: 'C11a', t: 'Proibido virar à direita (sinal C11a)', vi: 'Art.º 24.º do RST (sinal C11a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.37', codAe: '3.89.024.01.39 (autoestrada) / 3.89.024.01.40 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
     { v: 'C11b', t: 'Proibido virar à esquerda (sinal C11b)', vi: 'Art.º 24.º do RST (sinal C11b)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', cod: '2.89.024.01.38',
       nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
     { v: 'C12', t: 'Proibida a inversão do sentido de marcha (sinal C12)', vi: 'Art.º 24.º do RST (sinal C12)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', cod: '2.89.024.01.41', nota: 'Grave.' + DONO },
-    { v: 'C14', t: 'Proibição de ultrapassar (sinal C14a)', vi: 'Art.º 24.º do RST (sinal C14a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+    { v: 'C14', t: 'Proibição de ultrapassar (sinal C14a)', vi: 'Art.º 24.º do RST (sinal C14a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.42', codAe: '3.89.024.01.45 (autoestrada) / 3.89.024.01.48 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Não proíbe ultrapassar velocípedes, ciclomotores de duas rodas e motociclos de duas rodas sem carro lateral.' },
-    { v: 'M1t', t: 'Linha contínua a separar os sentidos (M1): passou para o outro lado ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º o)',
+    { v: 'M1t', t: 'Linha contínua a separar os sentidos (M1): passou para o outro lado ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.060.01.04 (M1) / 3.89.060.01.10 (M3)', gt: 'Art.º 146.º o)',
       nota: 'Também a linha mista com o mesmo significado (M3) e as duas linhas contínuas (art.º 60.º n.º 2).' },
-    { v: 'M1p', t: 'Linha contínua a separar os sentidos (M1): só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', nota: 'Só pisar é leve.' + DONO },
+    { v: 'M1p', t: 'Linha contínua a separar os sentidos (M1): só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.060.01.03', nota: 'Só pisar é leve.' + DONO },
     { v: 'M3p', t: 'Linha mista a separar os sentidos (M3), com a contínua do lado do condutor: só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M3)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.060.01.09', nota: 'Só pisar é leve.' + DONO },
-    { v: 'M1v', t: 'Linha contínua entre vias do mesmo sentido (M1): pisou ou passou', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'S1v', t: 'Semáforo: passou com luz vermelha', vi: 'Art.º 69.º n.º 1 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
+    { v: 'M1v', t: 'Linha contínua entre vias do mesmo sentido (M1): pisou ou passou', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.060.01.01 (pisou) / 1.89.060.01.02 (transpôs)' },
+    { v: 'S1v', t: 'Semáforo: passou com luz vermelha', vi: 'Art.º 69.º n.º 1 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.069.01.01', gt: 'Art.º 146.º l)',
       nota: 'Seta vermelha (sinal S2): art.º 69.º n.º 2 a), mesma coima.' },
-    { v: 'S1a', t: 'Semáforo: entrou com luz amarela, podendo parar em segurança', vi: 'Art.º 69.º n.º 1 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'AGp', t: 'Agente a regular o trânsito: não parou ao sinal de paragem', vi: 'Art.º 103.º a), b) ou c) do RST', pu: 'Art.º 4.º n.º 3 do Código da Estrada (por remissão do art.º 104.º do RST)', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)',
+    { v: 'S1a', t: 'Semáforo: entrou com luz amarela, podendo parar em segurança', vi: 'Art.º 69.º n.º 1 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.069.01.02' },
+    { v: 'AGp', t: 'Agente a regular o trânsito: não parou ao sinal de paragem', vi: 'Art.º 103.º a), b) ou c) do RST', pu: 'Art.º 4.º n.º 3 do Código da Estrada (por remissão do art.º 104.º do RST)', min: 500, max: 2500, g: 'mg', cod: '3.89.103.01.01 (de frente) / 3.89.103.01.02 (da retaguarda) / 3.89.103.01.03 (de frente e da retaguarda)', gt: 'Art.º 146.º l)',
       nota: 'O art.º 104.º do RST manda aplicar o n.º 2 do art.º 4.º (€120 a €600); o n.º 3 do art.º 4.º e as orientações dão €500 a €2500 para o sinal de paragem, e o art.º 146.º l) dá muito grave.' + CONF },
     { v: 'AGa', t: 'Agente a regular o trânsito: desrespeitou o gesto para avançar', vi: 'Art.º 4.º n.º 1 do Código da Estrada (art.º 103.º d), e) ou f) do RST)', pu: 'Art.º 4.º n.º 2 do Código da Estrada', min: 120, max: 600, g: 'leve' },
     { v: 'AGf', t: 'Fiscalização: não parou ao sinal de paragem do agente', vi: 'Art.º 4.º n.º 1 do Código da Estrada', pu: 'Art.º 4.º n.º 3 do Código da Estrada', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)' }
@@ -356,84 +356,85 @@
   const P26 = 'Art.º 26.º n.º 1 do RST', P29 = 'Art.º 29.º n.º 1 do RST';
   const proib = (v, t, extra) => Object.assign({ v, t, vi: `Art.º 24.º do RST (sinal ${v})`, pu: P26, min: 60, max: 300, g: 'leve' }, extra || {});
   const obrig = (v, t, extra) => Object.assign({ v, t, vi: `Art.º 27.º do RST (sinal ${v})`, pu: P29, min: 60, max: 300, g: 'leve' }, extra || {});
-  const DIR = { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'Grave por ser desrespeito de sinal relativo à mudança de direção ou à posição de marcha (art.º 145.º n.º 1 f), como no C11.' + CONF };
+  // Setas (D1, D2, D3, M15, S2 e S4): leves, como na codificação (decisão do dono, v424)
+  const NOTA_SETA = 'Leve, como na codificação. Há orientações que a consideram grave (art.º 145.º n.º 1 f), sinais relativos à mudança de direção ou à posição de marcha).';
   SINAIS.push(
-    proib('C3a', 'Trânsito proibido a automóveis e motociclos com carro (sinal C3a)'),
-    proib('C3b', 'Trânsito proibido a automóveis pesados (sinal C3b)'),
-    proib('C3c', 'Trânsito proibido a automóveis de mercadorias (sinal C3c)'),
-    proib('C3d', 'Trânsito proibido a automóveis de mercadorias de peso total superior ao indicado (sinal C3d)'),
-    proib('C3e', 'Trânsito proibido a motociclos simples (sinal C3e)'),
-    proib('C3f', 'Trânsito proibido a ciclomotores e quadriciclos ligeiros (sinal C3f)'),
-    proib('C3g', 'Trânsito proibido a velocípedes (sinal C3g)'),
-    proib('C3h', 'Trânsito proibido a veículos agrícolas (sinal C3h)'),
-    proib('C3i', 'Trânsito proibido a veículos de tração animal (sinal C3i)'),
-    proib('C3j', 'Trânsito proibido a carros de mão (sinal C3j)'),
-    proib('C3m', 'Trânsito proibido a cavaleiros (sinal C3m)'),
-    proib('C3n', 'Trânsito proibido a veículos com reboque (sinal C3n)'),
-    proib('C3o', 'Trânsito proibido a veículos com reboque de dois ou mais eixos (sinal C3o)'),
-    proib('C3p', 'Trânsito proibido a veículos que transportam mercadorias perigosas (sinal C3p)'),
-    proib('C3q', 'Trânsito proibido a veículos que transportam produtos facilmente inflamáveis ou explosivos (sinal C3q)'),
-    proib('C3r', 'Trânsito proibido a veículos que transportam produtos que podem poluir as águas (sinal C3r)'),
-    proib('C4a', 'Trânsito proibido a automóveis e motociclos (sinal C4a)'),
-    proib('C4b', 'Trânsito proibido a automóveis de mercadorias e a veículos a motor com reboque (sinal C4b)'),
-    proib('C4c', 'Trânsito proibido a automóveis, motociclos e veículos de tração animal (sinal C4c)'),
-    proib('C4d', 'Trânsito proibido a automóveis de mercadorias e a veículos de tração animal (sinal C4d)'),
-    proib('C4e', 'Trânsito proibido a peões, animais e veículos que não sejam automóveis ou motociclos (sinal C4e)', { nota: 'Também ciclomotores, motociclos e triciclos até 50 cm³, quadriciclos, veículos agrícolas e veículos que não atinjam mais de 60 km/h (art.º 24.º do RST).' }),
-    proib('C4f', 'Trânsito proibido a veículos de duas rodas (sinal C4f)'),
-    proib('C5', 'Trânsito proibido a veículos de peso por eixo superior ao indicado (sinal C5)'),
-    proib('C6', 'Trânsito proibido a veículos de peso total superior ao indicado (sinal C6)'),
-    proib('C7', 'Trânsito proibido a veículos de comprimento superior ao indicado (sinal C7)'),
-    proib('C8', 'Trânsito proibido a veículos de largura superior à indicada (sinal C8)'),
-    proib('C9', 'Trânsito proibido a veículos de altura superior à indicada (sinal C9)'),
-    { v: 'C10', t: 'Transitou a menos da distância indicada do veículo da frente (sinal C10)', vi: 'Art.º 24.º do RST (sinal C10) e art.º 18.º n.º 1', pu: 'Art.º 18.º n.º 4', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+    proib('C3a', 'Trânsito proibido a automóveis e motociclos com carro (sinal C3a)', { cod: '1.89.024.01.04' }),
+    proib('C3b', 'Trânsito proibido a automóveis pesados (sinal C3b)', { cod: '1.89.024.01.05' }),
+    proib('C3c', 'Trânsito proibido a automóveis de mercadorias (sinal C3c)', { cod: '1.89.024.01.06' }),
+    proib('C3d', 'Trânsito proibido a automóveis de mercadorias de peso total superior ao indicado (sinal C3d)', { cod: '1.89.024.01.07' }),
+    proib('C3e', 'Trânsito proibido a motociclos simples (sinal C3e)', { cod: '1.89.024.01.08' }),
+    proib('C3f', 'Trânsito proibido a ciclomotores e quadriciclos ligeiros (sinal C3f)', { cod: '1.89.024.01.09' }),
+    proib('C3g', 'Trânsito proibido a velocípedes (sinal C3g)', { cod: '1.89.024.01.10' }),
+    proib('C3h', 'Trânsito proibido a veículos agrícolas (sinal C3h)', { cod: '1.89.024.01.11' }),
+    proib('C3i', 'Trânsito proibido a veículos de tração animal (sinal C3i)', { cod: '1.89.024.01.12' }),
+    proib('C3j', 'Trânsito proibido a carros de mão (sinal C3j)', { cod: '1.89.024.01.13', pu: 'Art.º 26.º n.º 2 do RST', min: 10, max: 50,
+      nota: 'Quem conduz um carro de mão é equiparado a peão (art.º 104.º a) do Código da Estrada): coima dos peões (art.º 26.º n.º 2 do RST).' }),
+    proib('C3m', 'Trânsito proibido a cavaleiros (sinal C3m)', { cod: '1.89.024.01.15' }),
+    proib('C3n', 'Trânsito proibido a veículos com reboque (sinal C3n)', { cod: '1.89.024.01.16' }),
+    proib('C3o', 'Trânsito proibido a veículos com reboque de dois ou mais eixos (sinal C3o)', { cod: '1.89.024.01.17' }),
+    proib('C3p', 'Trânsito proibido a veículos que transportam mercadorias perigosas (sinal C3p)', { cod: '1.89.024.01.18' }),
+    proib('C3q', 'Trânsito proibido a veículos que transportam produtos facilmente inflamáveis ou explosivos (sinal C3q)', { cod: '1.89.024.01.19' }),
+    proib('C3r', 'Trânsito proibido a veículos que transportam produtos que podem poluir as águas (sinal C3r)', { cod: '1.89.024.01.20' }),
+    proib('C4a', 'Trânsito proibido a automóveis e motociclos (sinal C4a)', { cod: '1.89.024.01.21' }),
+    proib('C4b', 'Trânsito proibido a automóveis de mercadorias e a veículos a motor com reboque (sinal C4b)', { cod: '1.89.024.01.22' }),
+    proib('C4c', 'Trânsito proibido a automóveis, motociclos e veículos de tração animal (sinal C4c)', { cod: '1.89.024.01.23' }),
+    proib('C4d', 'Trânsito proibido a automóveis de mercadorias e a veículos de tração animal (sinal C4d)', { cod: '1.89.024.01.24' }),
+    proib('C4e', 'Trânsito proibido a peões, animais e veículos que não sejam automóveis ou motociclos (sinal C4e)', { cod: '1.89.024.01.27 (veículos) / 1.89.024.01.26 (animais)', nota: 'Peão: €10 a €50 (art.º 26.º n.º 2 do RST), código 1.89.024.01.25. Também ciclomotores, motociclos e triciclos até 50 cm³, quadriciclos, veículos agrícolas e veículos que não atinjam mais de 60 km/h (art.º 24.º do RST).' }),
+    proib('C4f', 'Trânsito proibido a veículos de duas rodas (sinal C4f)', { cod: '1.89.024.01.28' }),
+    proib('C5', 'Trânsito proibido a veículos de peso por eixo superior ao indicado (sinal C5)', { cod: '1.89.024.01.29' }),
+    proib('C6', 'Trânsito proibido a veículos de peso total superior ao indicado (sinal C6)', { cod: '1.89.024.01.30' }),
+    proib('C7', 'Trânsito proibido a veículos de comprimento superior ao indicado (sinal C7)', { cod: '1.89.024.01.31' }),
+    proib('C8', 'Trânsito proibido a veículos de largura superior à indicada (sinal C8)', { cod: '1.89.024.01.32' }),
+    proib('C9', 'Trânsito proibido a veículos de altura superior à indicada (sinal C9)', { cod: '1.89.024.01.33' }),
+    { v: 'C10', t: 'Transitou a menos da distância indicada do veículo da frente (sinal C10)', vi: 'Art.º 24.º do RST (sinal C10) e art.º 18.º n.º 1', pu: 'Art.º 18.º n.º 4', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.34', codAe: '3.89.024.01.35 (autoestrada) / 3.89.024.01.36 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Distância entre veículos: o Código da Estrada tem sanção própria (art.º 18.º n.º 4), que se aplica em vez da do RST (art.º 26.º n.º 1 do RST: «se outra sanção não estiver prevista»).' },
-    proib('C14b', 'Ultrapassagem por automóvel pesado, proibida pelo sinal C14b', { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' }),
-    proib('C14c', 'Ultrapassagem por motociclo ou ciclomotor, proibida pelo sinal C14c', { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'O sinal C14c vale para motociclos, ciclomotores, triciclos, quadriciclos e velocípedes.' }),
-    proib('C17', 'Usou sinais sonoros onde são proibidos (sinal C17)'),
-    proib('C18', 'Não parou no posto da alfândega (sinal C18)'),
-    proib('C19', 'Não parou na paragem obrigatória indicada no sinal (portagem ou controlo de acesso, sinal C19)', { nota: 'Gravidade: não é o STOP dos cruzamentos (art.º 146.º n), por isso fica leve.' + CONF }),
-    proib('C15', 'Estacionou onde o estacionamento é proibido (sinal C15)', { min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
-    proib('C16', 'Parou ou estacionou onde a paragem e o estacionamento são proibidos (sinal C16)', { min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
+    proib('C14b', 'Ultrapassagem por automóvel pesado, proibida pelo sinal C14b', { cod: '2.89.024.01.43', codAe: '3.89.024.01.46 (autoestrada) / 3.89.024.01.49 (via equiparada)', g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' }),
+    proib('C14c', 'Ultrapassagem por motociclo ou ciclomotor, proibida pelo sinal C14c', { cod: '2.89.024.01.44', codAe: '3.89.024.01.47 (autoestrada) / 3.89.024.01.50 (via equiparada)', g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'O sinal C14c vale para motociclos, ciclomotores, triciclos, quadriciclos e velocípedes.' }),
+    proib('C17', 'Usou sinais sonoros onde são proibidos (sinal C17)', { cod: '1.89.024.01.53' }),
+    proib('C18', 'Não parou no posto da alfândega (sinal C18)', { cod: '1.89.024.01.54' }),
+    proib('C19', 'Não parou na paragem obrigatória indicada no sinal (portagem ou controlo de acesso, sinal C19)', { cod: '1.89.024.01.55', nota: 'Gravidade: não é o STOP dos cruzamentos (art.º 146.º n), por isso fica leve.' + CONF }),
+    proib('C15', 'Estacionou onde o estacionamento é proibido (sinal C15)', { cod: '1.89.024.01.51', min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
+    proib('C16', 'Parou ou estacionou onde a paragem e o estacionamento são proibidos (sinal C16)', { cod: '1.89.024.01.52', min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
     { v: 'Pdef', t: 'Parou ou estacionou em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 q)',
       nota: 'Lugar sinalizado com o símbolo de acessibilidade (DL 307/2003).' },
     { v: 'Pres', t: 'Estacionou em lugar reservado, por sinalização, a determinados veículos (ex.: polícia, táxis, motociclos, cargas e descargas)', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'leve',
       nota: 'Lugares de carregamento de veículos elétricos: se há regime próprio, a confirmar.' + CONF },
     { v: 'Pbus', t: 'Parou ou estacionou junto à paragem de transporte coletivo (a menos de 5 m para a frente e 25 m para trás; 6 m para trás se for elétrico)', vi: 'Art.º 49.º n.º 1 c)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'leve' },
-    obrig('D1', 'Não seguiu o sentido obrigatório (sinais D1a a D1e)', DIR),
-    obrig('D2', 'Não seguiu um dos sentidos obrigatórios possíveis (sinais D2a a D2c)', DIR),
-    obrig('D3', 'Não contornou a placa ou o obstáculo pelo lado indicado (sinais D3a e D3b)', DIR),
+    obrig('D1', 'Não seguiu o sentido obrigatório (sinais D1a a D1e)', { cod: '1.89.027.01.01 (D1a) / 1.89.027.01.02 (D1b) / 1.89.027.01.03 (D1c) / 1.89.027.01.04 (D1d) / 1.89.027.01.05 (D1e)', nota: NOTA_SETA }),
+    obrig('D2', 'Não seguiu um dos sentidos obrigatórios possíveis (sinais D2a a D2c)', { cod: '1.89.027.01.06 (D2a) / 1.89.027.01.07 (D2b) / 1.89.027.01.08 (D2c)', nota: NOTA_SETA }),
+    obrig('D3', 'Não contornou a placa ou o obstáculo pelo lado indicado (sinais D3a e D3b)', { cod: '1.89.027.01.09 (D3a, placa) / 1.89.027.01.10 (D3a, obstáculo) / 1.89.027.01.11 (D3b, placa) / 1.89.027.01.12 (D3b, obstáculo)', nota: NOTA_SETA }),
     obrig('D4', 'Rotunda: não circulou no sentido giratório (sinal D4)', { g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2', nota: 'Circular na rotunda ao contrário é trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a).' + CONF }),
-    obrig('D5a', 'Automóvel de mercadorias fora da via obrigatória (sinal D5a)'),
-    obrig('D5b', 'Automóvel pesado fora da via obrigatória (sinal D5b)'),
-    obrig('D5c', 'Motociclo fora da via obrigatória (sinal D5c)'),
-    obrig('D6', 'Circulou na via reservada a transportes públicos (BUS) sem poder (sinal D6)', { min: 120, max: 600, nota: 'Podem usar a via BUS: transporte público regular de passageiros, táxis, veículos em socorro ou serviço urgente assinalando a marcha e veículos em missão de polícia (art.º 27.º do RST). O Código também permite motociclos e triciclos (art.º 77.º n.º 3) e a entrada, na extensão estritamente necessária, para garagens, propriedades e estacionamento (n.º 2).' }),
-    obrig('D6a', 'Circulou na via reservada a veículos com duas ou mais pessoas, só com o condutor (sinal D6a)', { min: 120, max: 600 }),
-    obrig('D8', 'Circulou abaixo da velocidade mínima obrigatória (sinal D8)'),
-    obrig('D9', 'Circulou sem correntes de neve onde são obrigatórias (sinal D9)'),
-    obrig('D10', 'Circulou sem os médios acesos onde são obrigatórios (sinal D10)'),
-    { v: 'M2', t: 'Linha descontínua (M2): circulou sobre a linha ou transpô-la sem ser para fazer uma manobra', vi: 'Art.º 60.º n.º 1 do RST (marca M2)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M7', t: 'Corredor BUS delimitado por linha contínua larga (M7): pisou ou transpôs a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M7)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se a linha também separa sentidos de trânsito: €120 a €600 (art.º 65.º a).' },
-    { v: 'M8', t: 'Linha de paragem (M8 ou M8a «STOP»): não parou antes da linha', vi: 'Art.º 61.º do RST (marca M8)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se não parou de todo no STOP do cruzamento, é o sinal B2 (muito grave).' },
-    { v: 'M9', t: 'Linha de cedência de passagem (M9): não parou antes da linha, quando tinha de ceder', vi: 'Art.º 61.º do RST (marca M9)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', nota: 'Se não cedeu a passagem, é o sinal B1.' },
+    obrig('D5a', 'Automóvel de mercadorias fora da via obrigatória (sinal D5a)', { cod: '1.89.027.01.13' }),
+    obrig('D5b', 'Automóvel pesado fora da via obrigatória (sinal D5b)', { cod: '1.89.027.01.14' }),
+    obrig('D5c', 'Motociclo fora da via obrigatória (sinal D5c)', { cod: '1.89.027.01.15' }),
+    obrig('D6', 'Circulou na via reservada a transportes públicos (BUS) sem poder (sinal D6)', { cod: '1.89.027.01.16', min: 120, max: 600, nota: 'Podem usar a via BUS: transporte público regular de passageiros, táxis, veículos em socorro ou serviço urgente assinalando a marcha e veículos em missão de polícia (art.º 27.º do RST). O Código também permite motociclos e triciclos (art.º 77.º n.º 3) e a entrada, na extensão estritamente necessária, para garagens, propriedades e estacionamento (n.º 2).' }),
+    obrig('D6a', 'Circulou na via reservada a veículos com duas ou mais pessoas, só com o condutor (sinal D6a)', { cod: '1.89.027.01.17', min: 120, max: 600 }),
+    obrig('D8', 'Circulou abaixo da velocidade mínima obrigatória (sinal D8)', { cod: '1.89.027.01.26' }),
+    obrig('D9', 'Circulou sem correntes de neve onde são obrigatórias (sinal D9)', { cod: '1.89.027.01.27' }),
+    obrig('D10', 'Circulou sem os médios acesos onde são obrigatórios (sinal D10)', { cod: '1.89.027.01.28' }),
+    { v: 'M2', t: 'Linha descontínua (M2): circulou sobre a linha ou transpô-la sem ser para fazer uma manobra', vi: 'Art.º 60.º n.º 1 do RST (marca M2)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.060.01.05 (pisou) / 1.89.060.01.06 (transpôs)' },
+    { v: 'M7', t: 'Corredor BUS delimitado por linha contínua larga (M7): pisou ou transpôs a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M7)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.060.01.19 (pisou) / 1.89.060.01.20 (transpôs)', nota: 'Se a linha também separa sentidos de trânsito: €120 a €600 (art.º 65.º a).' },
+    { v: 'M8', t: 'Linha de paragem (M8 ou M8a «STOP»): não parou antes da linha', vi: 'Art.º 61.º do RST (marca M8)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.061.01.01 (M8) / 1.89.061.01.02 (M8a)', nota: 'Se não parou de todo no STOP do cruzamento, é o sinal B2 (muito grave).' },
+    { v: 'M9', t: 'Linha de cedência de passagem (M9): não parou antes da linha, quando tinha de ceder', vi: 'Art.º 61.º do RST (marca M9)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.061.01.03 (M9) / 1.89.061.01.04 (M9a)', nota: 'Se não cedeu a passagem, é o sinal B1.' },
     { v: 'M11', t: 'Parou ou estacionou na passagem assinalada para peões ou velocípedes, sem impedir a passagem de peões', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 o)',
       nota: 'Na passagem para peões, impedindo a passagem de peões: €60 a €300, grave. A menos de 5 m antes da passagem: €30 a €150, leve. Estes casos estão separados na infração «🅿️ Paragem e estacionamento».' + DONO },
     { v: 'M12', t: 'Linha amarela contínua junto ao limite da faixa ou no passeio (M12): parou ou estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M12)', pu: 'Art.º 65.º do RST', min: 30, max: 150, g: 'leve', nota: 'O art.º 65.º do RST não refere a marca M12: a coima fica a confirmar.' + CONF },
-    { v: 'M13', t: 'Linha amarela descontínua (M13): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M13)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M14', t: 'Linha amarela em ziguezague (M14): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M14)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M14a', t: 'Lugar de cargas e descargas (M14a): parou ou estacionou sem estar a carregar ou descarregar', vi: 'Art.º 62.º n.º 1 do RST (marca M14a)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M15', t: 'Setas de seleção (M15), em via delimitada por linhas contínuas: não seguiu o sentido indicado', vi: 'Art.º 63.º n.º 1 do RST (marca M15)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
-      nota: 'Grave por ser desrespeito de regra relativa à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
-    { v: 'M17', t: 'Raias oblíquas delimitadas por linha contínua (M17): entrou na área', vi: 'Art.º 64.º n.º 1 do RST (marca M17)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve',
-      nota: 'O art.º 65.º põe a M17 na alínea b) (€60 a €300) e também na c) (€30 a €150): qual se aplica, a confirmar.' + CONF },
-    { v: 'M17b', t: 'Cruzamento facilmente congestionável (quadrícula amarela, M17b): entrou e ficou parado dentro da área', vi: 'Art.º 64.º n.º 1 do RST (marca M17b)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'S2v', t: 'Semáforo com seta: passou com a seta vermelha (sinal S2)', vi: 'Art.º 69.º n.º 2 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)' },
-    { v: 'S2a', t: 'Semáforo com seta: entrou com a seta amarela, podendo parar em segurança (sinal S2)', vi: 'Art.º 69.º n.º 2 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'S2d', t: 'Semáforo com seta verde (S2 ou S4): não seguiu a direção da seta', vi: 'Art.º 69.º n.º 2 c) e art.º 70.º n.º 1 do RST', pu: 'Art.º 76.º a) ii) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)',
-      nota: 'Grave por ser desrespeito de sinal relativo à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
-    { v: 'S5', t: 'Luz amarela intermitente (S5, S6 ou S7): passou sem especial prudência', vi: 'Art.º 71.º n.º 1 do RST', pu: 'Art.º 76.º b) ii) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'M13', t: 'Linha amarela descontínua (M13): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M13)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.062.01.01 (M13) / 1.89.062.01.02 (M13a)' },
+    { v: 'M14', t: 'Linha amarela em ziguezague (M14): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M14)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.062.01.03' },
+    { v: 'M14a', t: 'Lugar de cargas e descargas (M14a): parou ou estacionou sem estar a carregar ou descarregar', vi: 'Art.º 62.º n.º 1 do RST (marca M14a)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.062.01.04 (paragem) / 1.89.062.01.05 (estacionamento)' },
+    { v: 'M15', t: 'Setas de seleção (M15), em via delimitada por linhas contínuas: não seguiu o sentido indicado', vi: 'Art.º 63.º n.º 1 do RST (marca M15)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.063.01.01', nota: NOTA_SETA },
+    { v: 'M17', t: 'Raias oblíquas delimitadas por linha contínua (M17): entrou na área', vi: 'Art.º 64.º n.º 1 do RST (marca M17)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.064.01.01',
+      nota: 'Em via de trânsito delimitada por linhas contínuas: €60 a €300 (art.º 65.º b); a codificação diz €30 a €150, mas a lei põe esta marca na alínea b). Fora dessas vias: €30 a €150 (art.º 65.º c), sem código próprio na codificação.' },
+    { v: 'M17b', t: 'Cruzamento facilmente congestionável (quadrícula amarela, M17b): entrou e ficou parado dentro da área', vi: 'Art.º 64.º n.º 1 do RST (marca M17b)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.064.01.02' },
+    { v: 'S2v', t: 'Semáforo com seta: passou com a seta vermelha (sinal S2)', vi: 'Art.º 69.º n.º 2 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.069.02.01 (seta negra em fundo vermelho) / 3.89.069.02.04 (seta vermelha em fundo negro)', gt: 'Art.º 146.º l)' },
+    { v: 'S2a', t: 'Semáforo com seta: entrou com a seta amarela, podendo parar em segurança (sinal S2)', vi: 'Art.º 69.º n.º 2 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.069.02.02 (seta negra em fundo amarelo) / 1.89.069.02.05 (seta amarela em fundo negro)' },
+    { v: 'S2d', t: 'Semáforo com seta verde (S2 ou S4): não seguiu a direção da seta', vi: 'Art.º 69.º n.º 2 c) e art.º 70.º n.º 1 do RST', pu: 'Art.º 76.º a) ii) do RST', min: 120, max: 600, g: 'leve',
+      cod: '1.89.069.02.03 ou 1.89.069.02.06 (S2) / 1.89.070.01.01 a 1.89.070.01.04 (S4)', nota: NOTA_SETA },
+    { v: 'S5', t: 'Luz amarela intermitente (S5, S6 ou S7): passou sem especial prudência', vi: 'Art.º 71.º n.º 1 do RST', pu: 'Art.º 76.º b) ii) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.071.01.01 (S5) / 1.89.071.01.02 ou 1.89.071.01.03 (S6) / 1.89.071.01.04 (S7)' },
     { v: 'S8', t: 'Luz vermelha intermitente (S8: passagem de nível, ponte móvel, bombeiros ou ambulâncias): não parou', vi: 'Art.º 71.º n.º 2 e n.º 3 do RST', pu: 'Art.º 76.º a) iii) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
       nota: 'Muito grave por ser luz vermelha de regulação do trânsito (art.º 146.º l).' + CONF },
-    { v: 'S16', t: 'Sinal para transportes coletivos (S16): o autocarro passou com a barra horizontal (passagem proibida)', vi: 'Art.º 73.º n.º 1 b) do RST', pu: 'Art.º 76.º a) iv) do RST', min: 120, max: 600, g: 'leve' }
+    { v: 'S16', t: 'Sinal para transportes coletivos (S16): o autocarro passou com a barra horizontal (passagem proibida)', vi: 'Art.º 73.º n.º 1 b) do RST', pu: 'Art.º 76.º a) iv) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.073.01.01' }
   );
 
   // Grelha dos sinais: grupo, nome curto e desenho de cada um
@@ -1752,17 +1753,35 @@
     return A;
   }
 
-  // ---------- 🔢 Codificação das infrações (transito_codigos.js, gerado por codificacao/gerar.js) ----------
+  // ---------- 🔢 Codificação das infrações ----------
+  // Duas tabelas separadas, cada uma com o seu gerador (trocar uma não mexe na outra):
+  //   transito_codigos.js     (window.TR_COD)     — Código da Estrada, gerada por codificacao/gerar.js
+  //   transito_codigos_rst.js (window.TR_COD_RST) — Regulamento de Sinalização do Trânsito, gerada por codificacao/gerar_rst.js
+  // A calculadora e o 🔎 Procurar código usam as duas juntas (tabCod); cada infração sabe de que tabela é (e.t: 0 CE, 1 RST).
   // A calculadora guarda os códigos como estão na codificação em vigor; se a codificação mudar, a tabela nova traz
   // «troca» (código antigo → novo) e cada código é conferido com a tabela: gravidade e coima diferentes, artigos
   // alterados depois da codificação ou códigos que deixaram de existir ficam «a confirmar».
   const RX_CODI = /\b\d\.\d{2}\.\d{3}\.\d{2}\.\d{2,3}\b/g;
-  const tabCod = () => window.TR_COD || null;
-  function infCod(c) {
-    const T = tabCod(); if (!T) return null;
-    if (!T._i) { T._i = {}; T._fam = new Set(); T.inf.forEach(x => { T._i[x[0]] = x; T._fam.add(x[0].slice(2, 4)); }); }
-    return T._i[c] || null;
+  const COD_TABS = [{ k: 'TR_COD', dip: 'CE', nome: 'Código da Estrada', curto: 'do Código da Estrada' }, { k: 'TR_COD_RST', dip: 'RST', nome: 'Regulamento de Sinalização do Trânsito', curto: 'do RST' }];
+  let TC = null;
+  function tabCod() {
+    const tabs = COD_TABS.map(d => window[d.k] || null);
+    if (!tabs.some(Boolean)) return null;
+    if (TC && tabs.every((t, k) => TC._de[k] === t)) return TC;
+    const inf = [], secs = [], troca = {}, fam = {}, partes = [];
+    tabs.forEach((T, k) => {
+      if (!T) return;
+      const o = secs.length; secs.push(...T.secs); Object.assign(troca, T.troca || {});
+      T.inf.forEach(x => { const e = x.slice(); e[11] = x[11] + o; e.t = k; inf.push(e); fam[x[0].slice(2, 4)] = T; });
+      partes.push({ k, T, d: COD_TABS[k], secs: T.secs.map((_, j) => j + o), n: T.inf.length });
+    });
+    const A = tabs[0] || tabs.find(Boolean);
+    TC = { _de: tabs, inf, secs, troca, vel: (tabs[0] && tabs[0].vel) || [], versao: A.versao, base: A.base, partes, _fam: fam };
+    TC._i = {}; inf.forEach(e => { TC._i[e[0]] = e; });
+    return TC;
   }
+  function infCod(c) { const T = tabCod(); return T ? T._i[c] || null : null; }
+  const tabDe = (i) => COD_TABS[i && i.t ? i.t : 0];
   const codAtual = (c) => { const T = tabCod(); return (T && T.troca && T.troca[c]) || c; };
   function conferirCodigo(x) {
     if (x.tipo !== 'co' || !x.cod || !tabCod()) return;
@@ -1770,10 +1789,11 @@
     x.cod = String(x.cod).replace(RX_CODI, c => codAtual(c));
     if (cods.length !== 1 || x.cod.trim() !== codAtual(cods[0])) return;          // vários códigos ou com texto: fica como está
     const c = codAtual(cods[0]), e = infCod(c), T = tabCod(), av = [];
-    if (!e) { if (T._fam.has(c.slice(2, 4))) x.codNota = `não está na ${T.versao.toLowerCase()}`; return; }
+    if (!e) { const F = T._fam[c.slice(2, 4)]; if (F) x.codNota = `não está na ${F.versao.replace(/^C/, 'c')}`; return; }
     if (e[12] === 'mudou') av.push('artigo alterado depois da codificação');
     if (e[12] === 'dif' && !/^coima corrigida/.test(e[13])) av.push(`a coima da codificação não bate com a lei (${e[13]})`);   // 'lei' e coima já corrigida: conferidos com a lei atual
     if (e[14]) av.push(e[14]);
+    // e[15] (só no RST): nota informativa, decidida pelo dono; não é «a confirmar»
     if (x.grav && e[4] !== x.grav) av.push(`a codificação diz ${GRAV[e[4]].toLowerCase()}`);
     if (x.min != null && e[5] != null && (e[5] !== x.min || e[6] !== x.max)) av.push(`a codificação diz ${eur(e[5])} a ${eur(e[6])}`);
     if (av.length) x.codNota = av.join('; ');
@@ -1915,10 +1935,16 @@
     const S = Array.isArray(r.snl) ? SINAIS.filter(s => r.snl.includes(s.v)) : [];
     S.forEach(s => {
       if (s.v === 'C1' && r.sc1exc === 'sim') s = Object.assign({}, s, { t: 'Sentido proibido com painel adicional «exceto…» (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1 com painel adicional)', g: 'leve', gt: null, ae: null, cod: '1.89.024.01.02', nota: 'Com painel adicional de exceção, para quem não está na exceção: leve.' + DONO });
-      let grav = s.g, gravTxt = s.gt;
-      if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) { grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)'; }
-      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod: s.cod,
-        notas: s.nota ? [s.nota] : [] });
+      let grav = s.g, gravTxt = s.gt, cod = s.cod;
+      const notas = s.nota ? [s.nota] : [];
+      if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) {
+        const av = r.sae === 'ae';
+        grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)';
+        // códigos próprios da autoestrada e da via equiparada, quando a codificação os tem
+        if (av && s.codAe) cod = s.codAe;
+        else if (cod) { cod = cod + ' (' + (av ? 'em autoestrada' : 'nesta via') + ', muito grave: código a confirmar)'; notas.push((av ? 'Em autoestrada ou via equiparada' : 'Nesta via') + ' é muito grave (' + gravTxt.toLowerCase() + '). A codificação não tem código próprio para este caso.' + CONF); }
+      }
+      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod, notas });
     });
   }
 
@@ -3056,7 +3082,7 @@
   }
   // ---------- 💬 Perguntas e respostas (transito_qa.js) e 📖 artigos da lei (transito_lei.js) ----------
   // Carregados só quando se abre a consulta (ficam guardados no telemóvel pelo service worker, funcionam sem Internet).
-  const qaEst = { qa: '', lei: '', cod: '' };            // '' | 'a carregar' | 'ok' | 'erro'
+  const qaEst = { qa: '', lei: '', cod: '', codr: '' };            // '' | 'a carregar' | 'ok' | 'erro'
   function carregarScript(src, pronto, k) {
     if (pronto()) { qaEst[k] = 'ok'; return; }
     if (qaEst[k] === 'a carregar' || qaEst[k] === 'ok') return;
@@ -3068,9 +3094,9 @@
   }
   function carregarQA() { carregarScript('transito_qa.js', () => !!window.TR_QA, 'qa'); carregarScript('transito_lei.js', () => !!window.TR_LEI, 'lei'); }
   // 🔢 Codificação das infrações: carrega-se ao abrir o Trânsito (também fica guardada no telemóvel)
-  function carregarCod() { carregarScript('transito_codigos.js', () => !!window.TR_COD, 'cod'); }
+  function carregarCod() { carregarScript('transito_codigos.js', () => !!window.TR_COD, 'cod'); carregarScript('transito_codigos_rst.js', () => !!window.TR_COD_RST, 'codr'); }
   function aposCarregar() {
-    if (!consulta) { if (window.TR_COD && document.getElementById('panelTransito')) desenhar(); return; }
+    if (!consulta) { if ((window.TR_COD || window.TR_COD_RST) && document.getElementById('panelTransito')) desenhar(); return; }
     if (!consulta.sel) { const el = document.getElementById('trRes'); if (el) { el.innerHTML = resultadosConsulta(consulta.q); return; } }
     desenhar();
   }
@@ -3475,7 +3501,7 @@
   }
   const coimaCod = (i) => (i[5] != null ? `${eur(i[5])} a ${eur(i[6])}` : esc(i[7] || 'a confirmar'));
   const tagGrav = (g) => `<span class="tr-tag cg ${g}">${GRAV[g] || 'a confirmar'}</span>`;
-  const artCod = (i) => `art.º ${i[1]}${i[2] ? ' n.º ' + i[2] : ''}`;
+  const artCod = (i) => `art.º ${i[1]}${i[2] ? ' n.º ' + i[2] : ''}${i.t === 1 ? ' do RST' : ''}`;
   function avisosCod(i) {
     const T = tabCod(), L = [];
     if (i[12] === 'mudou') L.push(`O art.º ${i[1]} foi alterado depois desta codificação: confirme a gravidade, a coima e a descrição com a lei em vigor.`);
@@ -3487,8 +3513,9 @@
   // Notas sem «a confirmar»: o que já foi conferido e corrigido pela lei em vigor
   function notasCod(i) {
     const L = [];
-    if (i[12] === 'lei') L.push(`O art.º ${esc(i[1])} foi alterado depois desta codificação; a gravidade e a coima foram conferidas com a lei atual${/: /.test(i[13]) ? ' (' + esc(i[13].replace(/^[^:]*: /, '')) + ')' : ''}.`);
-    if (i[12] === 'dif' && /^coima corrigida/.test(i[13])) L.push(`Coima corrigida pela lei em vigor (${esc(i[13].replace(/^coima corrigida pela lei; /, ''))}).`);
+    if (i[12] === 'lei' && i.t === 1) L.push(`Conferido com a lei atual: ${esc(i[13])}.`);
+    else if (i[12] === 'lei') L.push(`O art.º ${esc(i[1])} foi alterado depois desta codificação; a gravidade e a coima foram conferidas com a lei atual${/: /.test(i[13]) ? ' (' + esc(i[13].replace(/^[^:]*: /, '')) + ')' : ''}.`);
+    if (i[12] === 'dif' && /^coima corrigida/.test(i[13])) L.push(i.t === 1 ? maiuscula(esc(i[13])) + '.' : `Coima corrigida pela lei em vigor (${esc(i[13].replace(/^coima corrigida pela lei; /, ''))}).`);
     return L;
   }
   function linhaCod(i, q) {
@@ -3500,32 +3527,35 @@
     const T = tabCod(), voltar = `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
     const tit = '<div class="card-title" style="margin:0 0 4px 0;">🔢 Procurar código da infração</div>';
     if (!T) return `${tit}<div class="tr-ajuda">${qaEst.cod === 'erro' ? 'Não foi possível abrir a tabela dos códigos. Abra a app uma vez com Internet e tente de novo.' : 'A abrir a tabela dos códigos…'}</div>${voltar}`;
-    const sub = `<div class="admin-sub">${esc(T.versao)} · ${T.inf.length} infrações do Código da Estrada · ${esc(T.base)}</div>`;
+    const sub = `<div class="admin-sub">${T.partes.map(x => `${esc(x.T.versao)} · ${x.n} infrações ${x.d.curto} · ${esc(x.T.base)}`).join('<br>')}</div>`;
     if (s.startsWith('cods:c')) {
       const i = infCod(s.slice(6)); if (!i) return `${tit}<div class="tr-ajuda">Código não encontrado.</div>${voltar}`;
       const av = avisosCod(i), sec = T.secs[i[11]] || '';
-      const temArt = window.TR_LEI ? window.TR_LEI.arts.some(a => a[0] === 'CE' && a[1] === i[1]) : true;
+      const d = tabDe(i), iLei = window.TR_LEI ? window.TR_LEI.arts.findIndex(a => a[0] === d.dip && a[1] === i[1]) : -1;
+      const temArt = d.dip === 'CE' ? (window.TR_LEI ? iLei >= 0 : true) : iLei >= 0;
+      const verArt = d.dip === 'CE' ? `trCodigoArt('${esc(i[1])}')` : `trVer('a${iLei}')`;
       return `${tit}${sub}<div class="tr-sec tr-inf ${i[4]}"><h4>📄 <span class="tr-codn">${esc(i[0])}</span></h4>
         <div class="tr-resp" style="margin-bottom:8px;">${esc(i[3])}</div>
-        <table class="tr-tab">${linha('Gravidade', GRAV[i[4]] || 'A confirmar')}${linha('Coima', coimaCod(i))}${linha('Artigo', esc(artCod(i)) + ' do Código da Estrada')}${i[8] ? linha('Artigo que pune', esc(i[8])) : ''}
+        <table class="tr-tab">${linha('Gravidade', GRAV[i[4]] || 'A confirmar')}${linha('Coima', coimaCod(i))}${linha('Artigo', esc(`art.º ${i[1]}${i[2] ? ' n.º ' + i[2] : ''}`) + ' ' + esc(d.curto === 'do RST' ? 'do Regulamento de Sinalização do Trânsito' : d.curto))}${i[8] ? linha('Artigo que pune', esc(i[8])) : ''}
         ${i[9].length ? linha('Sanção acessória', i[9].map(esc).join('<br>')) : ''}${i[10].length ? linha('Outras medidas', i[10].map(esc).join('<br>')) : ''}${sec ? linha('Matéria', esc(sec)) : ''}</table></div>
         ${av.map(a => `<div class="tr-dif">⚠️ <b>A confirmar:</b> ${a}</div>`).join('')}
         ${notasCod(i).map(a => `<div class="tr-aviso" style="background:#f0fdf4;border-color:#86efac;color:#14532d;">✅ ${a}</div>`).join('')}
+        ${i[15] ? `<div class="tr-aviso">ℹ️ ${maiuscula(esc(i[15]))}.</div>` : ''}
         <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
-        <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCodCopiar('${i[0]}')">📋 Copiar o código</button>${temArt ? `<button type="button" class="btn btn-neutral" onclick="trCodigoArt('${esc(i[1])}')">📖 Ver o art.º ${esc(i[1])}</button>` : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+        <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCodCopiar('${i[0]}')">📋 Copiar o código</button>${temArt ? `<button type="button" class="btn btn-neutral" onclick="${verArt}">📖 Ver o art.º ${esc(i[1])}${d.dip === 'RST' ? ' do RST' : ''}</button>` : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
     }
     if (s.startsWith('cods:s')) {
       const k = +s.slice(6), L = T.inf.filter(i => i[11] === k);
       return `${tit}<div class="tr-gcat">${esc(T.secs[k] || '')}</div><div class="admin-sub">${L.length} infrações.</div><div class="tr-ops">${L.map(i => linhaCod(i, '')).join('')}</div>${voltar}`;
     }
     return `${tit}${sub}
-      <div class="admin-sub">Escreva palavras (ex.: «passeio peões»), o artigo (ex.: «49.º 1») ou o código (ex.: «1.86.027»). A descrição é a da codificação.</div>
+      <div class="admin-sub">Escreva palavras (ex.: «passeio peões»), o artigo (ex.: «49.º 1») ou o código (ex.: «1.86.027» ou «1.89.024»). A descrição é a da codificação.</div>
       <input id="trCodQ" class="tr-pesq" type="search" placeholder="🔎 Palavras, artigo ou código…" value="${esc(consulta.cq || '')}" oninput="trCodPesquisar(this.value)" autocomplete="off" enterkeyhint="search">
       <div id="trCodRes">${resultadosCods()}</div>${voltar}`;
   }
   function resultadosCods() {
     const T = tabCod(), q = consulta.cq || '';
-    if (!q.trim()) return `<div class="tr-gcat">Por matéria</div><div class="tr-ops">${T.secs.map((n, k) => [n, k, T.inf.filter(i => i[11] === k).length]).filter(x => x[2]).map(([n, k, c]) => `<button type="button" class="tr-qop" onclick="trCodSec(${k})">${esc(n)}<small>${c} infrações</small></button>`).join('')}</div>`;
+    if (!q.trim()) return T.partes.map(x => `<div class="tr-gcat">Por matéria — ${esc(x.d.nome)}</div><div class="tr-ops">${x.secs.map(k => [T.secs[k], k, T.inf.filter(i => i[11] === k).length]).filter(z => z[2]).map(([n, k, c]) => `<button type="button" class="tr-qop" onclick="trCodSec(${k})">${esc(n)}<small>${c} infrações</small></button>`).join('')}</div>`).join('');
     const L = procurarCodigos(q), n = consulta.cmax || COD_MAX;
     if (!L.length) return '<div class="tr-ajuda">Nada encontrado. Experimente outras palavras, só o número do artigo ou o início do código.</div>';
     return `<div class="admin-sub">${L.length} ${L.length === 1 ? 'infração' : 'infrações'}${L.length > n ? ` (mostra ${n})` : ''}</div><div class="tr-ops">${L.slice(0, n).map(i => linhaCod(i, q)).join('')}</div>`
@@ -3624,6 +3654,18 @@
   };
   window.trCodCopiar = function (c) { const ok = () => { if (typeof mostrarToast === 'function') mostrarToast('Código copiado.'); }; try { navigator.clipboard.writeText(c).then(ok, () => {}); } catch (_) {} };
   window.trProcurarCodigos = function (q) { return procurarCodigos(q).map(i => i[0]); };   // para os testes
+  // para os testes: cada sinal com código do RST tem de bater com a tabela (gravidade e coima; em autoestrada, muito grave)
+  window.trSinaisCodigos = function () {
+    return SINAIS.filter(x => x.cod || x.codAe).map(x => {
+      const L = [];
+      [[x.cod, x.g], [x.codAe, 'mg']].forEach(([c, g]) => (String(c || '').match(RX_CODI) || []).forEach(k => {
+        const e = infCod(k);
+        if (!e) L.push(k + ' não está na tabela');
+        else if (e[4] !== g || e[5] !== x.min || e[6] !== x.max) L.push(`${k}: a tabela diz ${e[4]} ${e[5]}–${e[6]}`);
+      }));
+      return { v: x.v, nota: L.join('; ') };
+    });
+  };
 
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
   window.trConsulta = function () { consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0); };

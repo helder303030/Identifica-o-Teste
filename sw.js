@@ -5,7 +5,7 @@
  * - index.html: tenta sempre a versão mais recente (rede primeiro, com limite
  *   de tempo); sem rede ou com rede muito lenta, usa a cópia guardada.
  * - transito.js, transito_qa.js (perguntas e respostas), transito_lei.js (artigos
- *   da lei), transito_codigos.js (codificação das infrações) e codigo_estrada.js
+ *   da lei), transito_codigos.js e transito_codigos_rst.js (codificação das infrações do CE e do RST) e codigo_estrada.js
  *   (texto do Código da Estrada): também rede
  *   primeiro, para nunca ficar uma versão antiga do Trânsito com um index.html novo.
  * - legislacao.js e as leis (leis/*.js, um ficheiro por lei): também rede primeiro.
@@ -14,7 +14,7 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v423';
+const VERSAO_CACHE = 'sip-cache-v424';
 const FICHEIROS_APP = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const FICHEIROS_APP = [
   './transito_qa.js',
   './transito_lei.js',
   './transito_codigos.js',
+  './transito_codigos_rst.js',
   './codigo_estrada.js',
   './legislacao.js',
   './leg_chat.js',
@@ -289,7 +290,7 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(paginaRedePrimeiro(pedido));
     return;
   }
-  if (/\/(transito(_qa|_lei|_codigos)?|codigo_estrada(_pdf)?|rvd2|legislacao|leg_chat)\.js$/.test(url.pathname) || /\/leis\/(carreira\/)?[a-z0-9_]+\.js$/.test(url.pathname)) {
+  if (/\/(transito(_qa|_lei|_codigos|_codigos_rst)?|codigo_estrada(_pdf)?|rvd2|legislacao|leg_chat)\.js$/.test(url.pathname) || /\/leis\/(carreira\/)?[a-z0-9_]+\.js$/.test(url.pathname)) {
     ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }
