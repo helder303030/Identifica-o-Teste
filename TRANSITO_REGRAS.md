@@ -846,6 +846,13 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v422 — art.º 29.º n.º 2 e art.º 32.º n.º 4 graves pela lei (dono: «tens de esclarecer isso na lei mais atualizada»)
+- **Lei é lei:** o art.º 145.º n.º 1 f) torna graves «o desrespeito das regras e sinais relativos a … cedência de passagem». Os art.os 29.º a 34.º formam a Secção IV «Cedência de passagem» do Código; o n.º 2 do art.º 29.º (quem tem prioridade deve observar as cautelas necessárias) e o n.º 4 do art.º 32.º (colunas, escoltas e veículos sobre carris, com prioridade, tomam as precauções) são regras dessa secção, e a lei não separa quem cede de quem tem prioridade.
+- A própria codificação dá como graves outros deveres da mesma secção que não são «ceder»: o velocípede que atravessa a passagem sem se certificar (art.º 32.º n.º 5), os veículos grandes que não facilitam o cruzamento (art.º 34.º) e quem recua (art.º 33.º n.º 2). Só o 29.º n.º 2 e o 32.º n.º 4 estavam como leves.
+- Não se encontrou jurisprudência que classifique expressamente o art.º 29.º n.º 2 como leve ou grave.
+- Fica: grave, −2 pontos, sanção acessória (art.º 147.º). O código da codificação começa por 1 (leves) e mostra «a confirmar: … a codificação diz leve».
+- Na tabela: `codificacao/gerar.js`, `corrigirPelaLei` regra 5 (1.86.029.02.01/02, 1.86.032.04.01/02).
+
 ## v421 — 🚦 Cedência de passagem e 🚗 Ultrapassagem (pedido do dono: «começa pela ultrapassagem e cedência de passagem, confere tudo»)
 - Conferido com o texto atual dos art.os 29.º a 41.º, 145.º n.º 1 f), 146.º h) e 148.º n.º 1 a), e com a codificação (todos os códigos usados existem, com a mesma gravidade e coima).
 - **Gravidade:** grave (art.º 145.º n.º 1 f), «cedência de passagem, ultrapassagem»). **Em autoestrada ou via equiparada** a ultrapassagem é **muito grave** (art.º 146.º h)), com a mesma coima; usa-se o código «3.» da codificação e, quando não há, o código fica «a confirmar» (ex.: art.º 41.º n.º 1 d), art.º 38.º n.º 2 e)). Entrar em autoestrada pelo ramal sem ceder (art.º 31.º n.º 1 b)) é sempre muito grave (3.86.031.01.03), €250–€1250.

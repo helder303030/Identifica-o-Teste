@@ -226,6 +226,12 @@ function corrigirPelaLei(inf, mud, op) {
   inf.filter((e) => e.digito && e.art === '49.º' && String(e.n) === '2' && e.grav === 'mg' && /fora de localidade, na faixa de rodagem,? a menos de 50 m/i.test(e.desc)).forEach((e) => {
     e.corr = 'pela lei é muito grave (art.º 146.º a)); o código começa por 1, o algarismo das leves: confirmar o código'; R.push(`${e.cod}: muito grave confirmado pela lei (146.º a); código a confirmar`);
   });
+  // 5) cedência de passagem: quem tem prioridade sem as cautelas (art.º 29.º n.º 2) e colunas, escoltas e veículos sobre carris sem as
+  //    precauções (art.º 32.º n.º 4) são regras da secção «Cedência de passagem»: graves pelo art.º 145.º n.º 1 f) (v422)
+  inf.filter((e) => e.grav === 'leve' && ((e.art === '29.º' && String(e.n) === '2') || (e.art === '32.º' && String(e.n) === '4'))).forEach((e) => {
+    e.corr = 'pela lei é grave (art.º 145.º n.º 1 f), regras da cedência de passagem); a codificação diz leve e o código começa por 1: confirmar o código';
+    R.push(`${e.cod}: leve → grave (145.º n.º 1 f), cedência de passagem); código a confirmar`); e.grav = 'grave';
+  });
   return R;
 }
 
