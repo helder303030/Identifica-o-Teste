@@ -243,6 +243,12 @@ const CASOS = [
     x => x.it.some(i => i.min === 50 && i.max === 150 && i.notas.some(n => /35\.º n\.º 1 q\)/.test(n)))],
   ['v426 táxi sem dístico de proibição de fumar → grave (RJCE), operador', { ...L, infs: ['taxis'], xsit: ['tb_distico'] },
     x => x.it.some(i => /25\.º n\.º 2 a\)/.test(i.punido) && i.min === 650 && /operador/.test(i.respTxt))],
+  // v429: extintor no táxi e no TVDE (RCE art.º 30.º n.º 1 b) e n.º 12; Lei 30/2006 art.º 35.º n.º 2)
+  ['v429 táxi sem extintor → RCE art.º 30.º, coima €4,99 a €24,94, quem responde e decide a confirmar, sem depósito', { ...L, infs: ['taxis'], xsit: ['txex_sem'] },
+    x => x.it.filter(i => i.tipo === 'coe').length === 1 && /30\.º n\.º 1 b\) do Regulamento do Código da Estrada/.test(x.it[0].violado) && /35\.º n\.º 2 da Lei 30\/2006/.test(x.it[0].punido)
+      && x.it[0].min === 4.99 && x.it[0].max === 24.94 && /^A confirmar/.test(x.it[0].ent) && x.it[0].notas.some(n => /a confirmar/.test(n)) && x.dep === 0],
+  ['v429 TVDE com extintor de 1 kg → Despacho 15680/2002 n.º 11, nota do transporte público', { ...L, infs: ['tvde'], vsit: ['tvex_kg'] },
+    x => /n\.º 11 do Despacho 15680\/2002/.test(x.it[0].violado) && x.it[0].notas.some(n => /transporte público de passageiros/.test(n))],
   // v426: TVDE (Lei 45/2018 com a Lei 59/2026)
   ['v426 TVDE sem dístico + sem certificado a bordo → art.º 25.º n.º 2 o) e m), dístico atual até à portaria', { ...L, infs: ['tvde'], vsit: ['tv25o', 'tv25m'] },
     x => x.it.some(i => i.punido === 'Art.º 25.º n.º 2 o) da Lei 45/2018' && /€250 a €4500.*€5000 a €44 000/.test(i.coimaTxt) && i.notas.some(n => /1205-A\/2018/.test(n) && /interdição/.test(n)))

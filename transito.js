@@ -192,8 +192,8 @@
     { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' },
     { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' },
     { v: 'tacografo', ic: '⏱️', t: 'Tacógrafo' },
-    { v: 'taxis', ic: '🚕', t: 'Táxi (licença, motorista, taxímetro, tabaco)' },
-    { v: 'tvde', ic: '📲', t: 'TVDE (dístico, certificado, veículo)' }
+    { v: 'taxis', ic: '🚕', t: 'Táxi (licença, motorista, taxímetro, tabaco, extintor)' },
+    { v: 'tvde', ic: '📲', t: 'TVDE (dístico, certificado, veículo, extintor)' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -736,7 +736,20 @@
   const TX_SUSP = 'Pode ser decretada a sanção acessória de suspensão da licença do veículo ou do alvará, até 2 anos (DL 101/2023, art.º 39.º n.º 2 e n.º 4).';
   const MT_IMT = 'IMT, I. P. (Lei 6/2013, art.º 27.º)', MT_MOT = 'O motorista de táxi (Lei 6/2013, art.º 2.º)';
   const MT_DUP = (al) => `A mesma conduta também está no DL 101/2023 (art.º 35.º n.º 1 ${al}), com outra coima: qual se aplica fica a confirmar.` + CONF;
-  const GRUPOS_TX = [['tx', '🚕 Táxi: licença, veículo, taxímetro e serviço (DL 101/2023)'], ['mt', '🧑‍✈️ Motorista de táxi (Lei 6/2013)'], ['tb', '🚭 Tabaco no táxi (Lei 37/2007)']];
+  const GRUPOS_TX = [['tx', '🚕 Táxi: licença, veículo, taxímetro e serviço (DL 101/2023)'], ['mt', '🧑‍✈️ Motorista de táxi (Lei 6/2013)'], ['tb', '🚭 Tabaco no táxi (Lei 37/2007)'], ['ex', '🧯 Extintor (Regulamento do Código da Estrada)']];
+  // --- 🧯 Extintor no táxi e no TVDE: Regulamento do Código da Estrada (Decreto 39987), art.º 30.º n.º 1 b) (alíneas a) e c) revogadas pela Portaria 56/2014);
+  // características: Despacho (DGV) n.º 15680/2002. Multa de 1000$ a 5000$ (art.º 30.º n.º 12), coima de igual valor pela Lei 30/2006, art.º 35.º n.º 2 (€1 = 200,482$).
+  const EXT_VI = 'Art.º 30.º n.º 1 b) do Regulamento do Código da Estrada (Decreto 39987)';
+  const EXT_NOTA = 'Contravenção convertida em contraordenação, com coima igual à multa (Lei 30/2006, art.º 35.º n.os 1 e 2): 1000$ a 5000$. O texto atual do art.º 30.º (redação da Portaria 464/82) não foi conferido no Diário da República.' + CONF;
+  const extintores = (pre, tvde) => [
+    ['sem', 'Não tem extintor de incêndio a bordo', EXT_VI],
+    ['kg', 'Tem extintor, mas com capacidade inferior a 2 kg (ou não adequado para fogos das classes A, B e C)', EXT_VI + ' e n.º 11 do Despacho 15680/2002'],
+    ['loc', 'Tem extintor, mas num local de difícil acesso (deve estar no habitáculo, em local facilmente acessível, ou na bagageira se no habitáculo for um risco)', EXT_VI + ' e Despacho 15680/2002'],
+    ['est', 'Tem extintor, mas descarregado, fora do prazo, danificado ou sem condições de imediato funcionamento', EXT_VI + ' e Despacho 15680/2002']
+  ].map(([k, t, vi]) => ({ v: pre + k, grp: 'ex', t: `Extintor: ${t.charAt(0).toLowerCase() + t.slice(1)}`, vi, pu: 'Art.º 30.º n.º 12 do Regulamento do Código da Estrada e art.º 35.º n.º 2 da Lei 30/2006',
+    coima: `${eur(4.99)} a ${eur(24.94)} (1000$ a 5000$)`, min: 4.99, max: 24.94, grav: 'Sem classificação de gravidade (Lei 30/2006, art.º 35.º)',
+    resp: 'A confirmar (o regulamento não diz quem responde)', ent: 'A confirmar: o serviço designado nos termos do art.º 34.º n.º 2 do RGCO (Lei 30/2006, art.º 35.º n.º 5)',
+    nota: EXT_NOTA + ' Quem responde e a entidade que decide ficam a confirmar.' + CONF + (tvde ? ' No TVDE: há orientações que o consideram transporte público de passageiros e, por isso, obrigado a ter extintor; a lei do TVDE não o diz expressamente.' + CONF : ''), fazer: [] }));
   const txE = (v, t, vi, al, resp, ent, o) => Object.assign({ v, grp: 'tx', t, vi: vi + ' do DL 101/2023', pu: `Art.º 35.º n.º 1 ${al}) do DL 101/2023`, coima: TX_C, min: 250, max: 15000,
     grav: 'Sem classificação de gravidade (DL 101/2023, art.º 35.º)', resp, ent, nota: '', fazer: [] }, o || {});
   const mtE = (v, t, al, n, o) => Object.assign({ v, grp: 'mt', t, vi: `Art.º 2.º ${al}) da Lei 6/2013`, pu: `Art.º 23.º n.º ${n} da Lei 6/2013`,
@@ -792,14 +805,14 @@
       coima: '€650 a €1500 (pessoa singular); empresas: micro €1700 a €3000, pequena €4000 a €8000, média €8000 a €16 000, grande €12 000 a €24 000', min: 650, max: 24000,
       grav: 'Contraordenação económica grave (Lei 37/2007, art.º 25.º n.º 2)', resp: 'O proprietário do táxi, o operador (Lei 37/2007, art.º 25.º n.º 2 a))',
       ent: 'ASAE, a quem se envia o auto (Lei 37/2007, art.º 28.º n.º 2)', nota: 'Se não se souber o tamanho da empresa, aplica-se a coima das médias empresas (DL 9/2021, art.º 19.º n.º 3).', fazer: [] }
-  ];
+  ].concat(extintores('txex_', false));
 
   // --- 📲 TVDE: Lei 45/2018, art.º 25.º n.º 2 (com a Lei 59/2026) ---
   const TV_C = cSC(250, 4500, 5000, 44000);
   const TV_MO = 'O motorista de TVDE e/ou o operador de TVDE, a quem o facto for imputável (Lei 45/2018, art.º 25.º-B n.os 1 e 2)';
   const TV_M = 'O motorista de TVDE, quando o facto lhe for imputável (Lei 45/2018, art.º 25.º-B n.º 1)';
   const TV_IMT = 'IMT, I. P. (Lei 45/2018, art.º 25.º-A n.º 1 a)', TV_AMT = 'AMT (Lei 45/2018, art.º 25.º-A n.º 1 b)', TV_ACT = 'ACT (Lei 45/2018, art.º 25.º-A n.º 1 c)';
-  const GRUPOS_TV = [['vd', '📲 Dístico, veículo e motorista'], ['sv', '🧾 Serviço']];
+  const GRUPOS_TV = [['vd', '📲 Dístico, veículo e motorista'], ['sv', '🧾 Serviço'], ['ex', '🧯 Extintor (Regulamento do Código da Estrada)']];
   const tvE = (v, grp, t, vi, al, resp, ent, o) => Object.assign({ v, grp, t, vi: vi + ' da Lei 45/2018', pu: `Art.º 25.º n.º 2 ${al}) da Lei 45/2018`, coima: TV_C, min: 250, max: 44000,
     grav: 'Sem classificação de gravidade (Lei 45/2018, art.º 25.º)', resp, ent, fazer: [] }, o || {},
     { nota: [(o || {}).nota, 'Pode ser decretada a sanção acessória de interdição do exercício da atividade, até 2 anos (Lei 45/2018, art.º 26.º).'].filter(Boolean).join(' ') });
@@ -824,7 +837,7 @@
       nota: 'Só pode recusar: vias manifestamente intransitáveis ou locais de notório perigo, pessoas com comportamento suspeito de perigosidade, ou pedidos feitos de forma incompatível com a lei (art.º 8.º n.º 1).' }),
     tvE('tv25j', 'sv', 'Recusou sem motivo o transporte de um animal de companhia acompanhado e acondicionado', 'Art.º 8.º n.º 3', 'j', TV_M, TV_AMT),
     tvE('tv25q', 'sv', 'O motorista operou veículos TVDE mais de 10 horas em 24 horas', 'Art.º 13.º n.º 1', 'q', TV_MO, TV_ACT)
-  ];
+  ].concat(extintores('tvex_', true));
   const ESP = {
     tacografo: { id: 'tsit', L: TACO.concat(ACT_L), gr: GRUPOS_TACO.concat(GRUPOS_ACT), lei: 'DL 84/2026 (tacógrafos)',
       ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006): processo da ACT, com a gravidade conforme as horas.' },

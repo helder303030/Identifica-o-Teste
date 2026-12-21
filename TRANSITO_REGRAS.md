@@ -846,6 +846,12 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v429 — 🧯 Extintor no táxi e no TVDE (dono: «avança com o extintor do táxi e do TVDE»)
+- **Norma:** Regulamento do Código da Estrada (Decreto 39987), art.º 30.º n.º 1 b), na redação da Portaria 464/82 (a Portaria 56/2014 só revogou as alíneas a) e c) — roda de reserva e ferramental; nenhum diploma posterior revogou a alínea b)). Características: Despacho (DGV) n.º 15680/2002 (n.º 11: ligeiros de transporte público, extintor para fogos A, B e C, pelo menos 2 kg; no habitáculo, em local acessível, ou na bagageira; carregado e em condições).
+- **Coima:** multa de 1000$ a 5000$ (art.º 30.º n.º 12) → coima de igual valor (Lei 30/2006, art.º 35.º n.º 2): **€4,99 a €24,94** (€1 = 200,482$). Sem gravidade, sem pontos, sem depósito do CE.
+- **Situações (grupo «🧯 Extintor»):** `txex_` / `tvex_` + sem, kg, loc, est.
+- **A confirmar (no `PENDENTES.md`):** texto atual do art.º 30.º (Portaria 464/82 não disponível em texto no Diário da República; a versão consolidada do DR para em 1975, com o extintor no art.º 29.º e multa de 500$); quem responde; entidade que decide (Lei 30/2006, art.º 35.º n.º 5 → RGCO art.º 34.º n.º 2); no TVDE, se há obrigação (há orientações que o consideram transporte público; a Lei 45/2018 não o diz).
+
 ## v427 — ⏱️ Tacógrafo: tempos de condução, pausas e repouso (dono: «avança com os tempos de condução»; «o que estiver por confirmar fica guardado para depois»)
 - **Onde:** na mesma infração ⏱️ Tacógrafo, dois grupos novos na lista (`ACT_L`): «⏰ Tempos de condução, pausas e repouso (ACT)» e «📄 Registos, cartão, escala e idade (ACT)». As 31 do art.º 16.º (IMT) não mudaram.
 - **Gravidade pelas horas:** pergunta `tt_<situação>` com intervalos tirados dos art.os 43.º a 48.º (leve / grave / muito grave); o artigo que pune leva a alínea certa (ex.: art.º 43.º n.º 1 c)). Sem a resposta, ainda não há auto.
