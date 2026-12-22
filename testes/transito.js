@@ -241,6 +241,15 @@ const CASOS = [
       && x.it.some(i => i.punido === 'Art.º 30.º n.º 6 c) do DL 84/2026' && i.notas.some(n => /32\.º n\.º 5 a\)/.test(n) && /tacógrafo inteligente/.test(n)))],
   ['v430 declaração de destacamento incompleta → grave, 6 UC a 40 UC', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a30_5a'], tagr: 'nao' },
     x => /^Grave/.test(x.it[0].gravTxt) && x.it[0].min === 612 && /^6 UC a 40 UC/.test(x.it[0].coimaTxt)],
+  // v431: organização do tempo de trabalho (DL 84/2026, art.os 18.º a 25.º; coimas do Código do Trabalho, art.os 554.º e 555.º)
+  ['v431 trabalho semanal de 72 h → art.º 21.º n.º 6 c), muito grave, escalões do Código do Trabalho (20 UC a 600 UC), apreensão dos registos, sem imobilização', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['o21'], tt_o21: 'c', tagr: 'nao' },
+    x => x.it.length === 1 && x.it[0].punido === 'Art.º 21.º n.º 6 c) do DL 84/2026' && /^Muito grave/.test(x.it[0].gravTxt) && x.it[0].min === 2040 && x.it[0].max === 61200
+      && /554\.º n\.º 4.*menos de €500 000: 20 a 40 UC por negligência, 45 a 95 UC por dolo.*€10 000 000 ou mais: 90 a 300 UC.*300 a 600 UC.*Sem trabalhadores ao serviço: 10 a 25 UC/.test(x.it[0].coimaTxt)
+      && x.it[0].notas.some(n => /volume de negócios/.test(n)) && tem(x.F, /^Apreender as folhas/) && !tem(x.F, /^Impedir o condutor/)],
+  ['v431 intervalo de 15 min em 10 h de trabalho → art.º 23.º n.º 5 c); leve do art.º 19.º n.º 4 com 2 UC a 15 UC', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['o23b', 'o19_4'], tt_o23b: 'c', tagr: 'nao' },
+    x => x.it.some(i => i.punido === 'Art.º 23.º n.º 5 c) do DL 84/2026' && /^Muito grave/.test(i.gravTxt)) && x.it.some(i => /^Leve/.test(i.gravTxt) && i.min === 204 && i.max === 1530)],
+  ['v431 pesado de passageiros sem suporte de registo → muito grave agravado 30 %', { ...L, veic: 'pesado_pass', infs: ['tacografo'], tsit: ['o19_6a'] },
+    x => x.it[0].min === 2652 && /26 a 52 UC por negligência/.test(x.it[0].coimaTxt)],
   ['v426 tacógrafo + velocidade → o depósito é só o da velocidade', { ...L, veic: 'pesado_merc', infs: ['velocidade', 'tacografo'], vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5', tsit: ['t16_5d'] },
     x => x.dep === 120 && x.it.some(i => i.tipo === 'coe' && i.min === 600) && x.perg.includes('paga')],
   // v426: táxi (DL 101/2023, Lei 6/2013, Lei 37/2007)

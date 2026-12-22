@@ -646,13 +646,25 @@
   const ucN = (x) => Number(x.toFixed(2)).toLocaleString('pt-PT', { maximumFractionDigits: 2 });
   const ucTxt = (g, f) => { const G = UC_G[g], p = (a) => `${ucN(a[0] * f)} UC a ${ucN(a[1] * f)} UC (${eur(Math.round(a[0] * f * UC * 100) / 100)} a ${eur(Math.round(a[1] * f * UC * 100) / 100)})`;
     return `${p(G.n)} por negligência, ou ${p(G.d)} por dolo (DL 84/2026, art.º 38.º n.º ${G.a})`; };
+  // Organização do tempo de trabalho (capítulo IV): coimas do Código do Trabalho, art.os 554.º e 555.º (DL 84/2026, art.º 37.º), conforme o volume de negócios
+  const CT_G = {
+    L: { n: 2, esc: [['menos de €10 000 000', [2, 5], [6, 9]], ['€10 000 000 ou mais', [6, 9], [10, 15]]], s: [[1, 2], [2, 3.5]] },
+    G: { n: 3, esc: [['menos de €500 000', [6, 12], [13, 26]], ['de €500 000 a menos de €2 500 000', [7, 14], [15, 40]], ['de €2 500 000 a menos de €5 000 000', [10, 20], [21, 45]],
+      ['de €5 000 000 a menos de €10 000 000', [12, 25], [26, 50]], ['€10 000 000 ou mais', [15, 40], [55, 95]]], s: [[3, 7], [7, 14]] },
+    MG: { n: 4, esc: [['menos de €500 000', [20, 40], [45, 95]], ['de €500 000 a menos de €2 500 000', [32, 80], [85, 190]], ['de €2 500 000 a menos de €5 000 000', [42, 120], [120, 280]],
+      ['de €5 000 000 a menos de €10 000 000', [55, 140], [145, 400]], ['€10 000 000 ou mais', [90, 300], [300, 600]]], s: [[10, 25], [25, 50]] }
+  };
+  const ctTxt = (g, f) => { const G = CT_G[g], u = (a) => `${ucN(a[0] * f)} a ${ucN(a[1] * f)} UC`;
+    return `Conforme o volume de negócios da empresa no ano anterior (Código do Trabalho, art.º 554.º n.º ${G.n}): ` + G.esc.map(([t, n, d]) => `${t}: ${u(n)} por negligência, ${u(d)} por dolo`).join('; ')
+      + `. Sem trabalhadores ao serviço: ${u(G.s[0])} por negligência, ${u(G.s[1])} por dolo (art.º 555.º). 1 UC = ${eur(UC)}.`; };
+  const ctMin = (g, f) => Math.round(CT_G[g].esc[0][1][0] * f * UC * 100) / 100, ctMax = (g, f) => Math.round(CT_G[g].esc[CT_G[g].esc.length - 1][2][1] * f * UC * 100) / 100;
   const ACT_ENT = 'ACT (DL 84/2026, art.º 35.º n.º 2), pelo processo das contraordenações laborais (Lei 107/2009)';
   const ACT_EMP = 'O empregador (a empresa), mesmo pelo que o condutor fizer (DL 84/2026, art.º 36.º n.º 1). Responde o condutor se a empresa provar que organizou o trabalho de modo a ele poder cumprir (art.º 36.º n.os 2 e 3)';
   const ACT_COND = 'O condutor (DL 84/2026, art.º 36.º n.º 3)';
   const R561 = (n) => `Art.º ${n} do Regulamento (CE) 561/2006`;
   const IMOB = { t: 'Impedir o condutor de continuar a conduzir e imobilizar o veículo', d: 'DL 84/2026, art.º 61.º n.os 3 a 6: não se imobiliza se outro condutor assegurar a condução. A imobilização acaba logo que a coima seja paga ou garantida; o impedimento do condutor acaba quando cumprir o repouso ou a pausa em falta. Para controlar, apreendem-se temporariamente os documentos do veículo e do condutor.' };
   const FOLHAS = { t: 'Apreender as folhas de registo, impressões ou outros registos que mostram a infração e juntá-los ao auto', d: 'DL 84/2026, art.º 41.º: entrega-se ao condutor o documento comprovativo da apreensão.' };
-  const GRUPOS_ACT = [['tc', '⏰ Tempos de condução, pausas e repouso (ACT)'], ['tr', '📄 Registos, cartão, escala e idade (ACT)'], ['ds', '🌍 Destacamento e AETR (ACT)']];
+  const GRUPOS_ACT = [['tc', '⏰ Tempos de condução, pausas e repouso (ACT)'], ['tr', '📄 Registos, cartão, escala e idade (ACT)'], ['ds', '🌍 Destacamento e AETR (ACT)'], ['ot', '🕘 Tempo de trabalho e registo dos tempos (ACT, Código do Trabalho)']];
   // Destacamento (DL 84/2026, art.os 28.º a 32.º): não se aplica a quem tem tacógrafo inteligente e só atravessa o país, faz transporte bilateral ou transporte combinado (art.º 28.º n.º 5)
   const DEST_N = 'O regime do destacamento só se aplica ao condutor destacado em Portugal; não se aplica a condutores com tacógrafo inteligente que só atravessam o país, fazem transporte bilateral (com as atividades adicionais permitidas) ou a viagem inicial ou final de transporte combinado (DL 84/2026, art.º 28.º n.º 5).';
   // [v, grp, texto, violado, artigo que pune (sem a alínea), pergunta das horas, faixas [v, texto, gravidade, agravamento 20 %?] ou gravidade fixa, opções]
@@ -714,13 +726,35 @@
     ['a30_6c', 'ds', 'O condutor não tem uma declaração de destacamento válida para apresentar (em papel ou eletrónica), ou a empresa não lha disponibilizou', 'Art.º 30.º n.º 6 c) e art.º 32.º n.º 1 a) do DL 84/2026', 'Art.º 30.º n.º 6 c)', '', 'MG', { semImob: true, semFolhas: true,
       nota: DEST_N + ' A mesma conduta também está no art.º 32.º n.º 5 a): fica um só auto pelo art.º 30.º n.º 6 c), a confirmar.' + CONF }],
     ['a30_6d', 'ds', 'A empresa não conservou durante 24 meses, no sistema IMI, as informações das declarações de destacamento', 'Art.º 30.º n.º 4 do DL 84/2026', 'Art.º 30.º n.º 6 d)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }],
-    ['a32_5b', 'ds', 'Depois do destacamento, a empresa não enviou pelo sistema IMI, em 8 semanas, os documentos pedidos (operações, registos, recibos, contrato, tempos de trabalho)', 'Art.º 32.º n.os 3 e 4 do DL 84/2026', 'Art.º 32.º n.º 5 b)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }]
+    ['a32_5b', 'ds', 'Depois do destacamento, a empresa não enviou pelo sistema IMI, em 8 semanas, os documentos pedidos (operações, registos, recibos, contrato, tempos de trabalho)', 'Art.º 32.º n.os 3 e 4 do DL 84/2026', 'Art.º 32.º n.º 5 b)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }],
+    // 🕘 Organização do tempo de trabalho dos trabalhadores móveis (DL 84/2026, art.os 18.º a 25.º; coimas do Código do Trabalho)
+    ['o21', 'ot', 'Excedeu a duração do trabalho semanal (máximo de 60 horas numa semana, ou de 48 horas em média em 4 meses), incluindo trabalho suplementar', 'Art.º 21.º n.º 1 do DL 84/2026', 'Art.º 21.º n.º 6', 'Quanto trabalhou?',
+      [['a', 'Mais de 60 h e menos de 65 h numa semana (ou média de mais de 48 h e menos de 56 h em 4 meses)', 'L'], ['b', 'De 65 h a menos de 70 h numa semana (ou média de 56 h a menos de 60 h)', 'G'], ['c', '70 h ou mais numa semana (ou média de 60 h ou mais)', 'MG']], { ct: true, semImob: true }],
+    ['o22', 'ot', 'Trabalho noturno (entre as 0 h e as 5 h): mais de 10 horas de trabalho em 24 horas', 'Art.º 22.º n.º 1 do DL 84/2026', 'Art.º 22.º n.º 4', 'Quanto trabalhou nessas 24 horas (sem o tempo de disponibilidade)?',
+      [['a', 'Mais de 10 h e menos de 11 h', 'L'], ['b', 'De 11 h a menos de 13 h', 'G'], ['c', '13 h ou mais', 'MG']], { ct: true, semImob: true }],
+    ['o23a', 'ot', 'Trabalhou de 6 a 9 horas sem o intervalo de descanso de 30 minutos (pode ser dividido em períodos de 15 minutos)', 'Art.º 23.º n.os 1 a 3 do DL 84/2026', 'Art.º 23.º n.º 5', 'Quanto tempo de intervalo fez?',
+      [['a', 'Mais de 20 min e menos de 30 min', 'L'], ['b', 'Mais de 10 min e até 20 min', 'G'], ['c', '10 min ou menos', 'MG']], { ct: true, semImob: true }],
+    ['o23b', 'ot', 'Trabalhou mais de 9 horas sem o intervalo de descanso de 45 minutos (pode ser dividido em períodos de 15 minutos)', 'Art.º 23.º n.os 1 a 3 do DL 84/2026', 'Art.º 23.º n.º 5', 'Quanto tempo de intervalo fez?',
+      [['a', 'Mais de 30 min e menos de 45 min', 'L'], ['b', 'Mais de 20 min e até 30 min', 'G'], ['c', '20 min ou menos', 'MG']], { ct: true, semImob: true }],
+    ['o19_6a', 'ot', 'Trabalhador móvel sem tacógrafo: não usa o suporte de registo dos tempos de trabalho (ou usa o tacógrafo sem cumprir as regras de instalação e utilização)', 'Art.º 19.º n.os 1, 2 e 8 do DL 84/2026', 'Art.º 19.º n.º 6 a)', '', 'MG', { ct: true, semImob: true, semFolhas: true }],
+    ['o19_6d', 'ot', 'Não apresentou o suporte de registo do dia e dos 56 dias anteriores', 'Art.º 19.º n.º 6 d) do DL 84/2026', 'Art.º 19.º n.º 6 d)', '', 'MG', { ct: true, semImob: true, semFolhas: true }],
+    ['o19_6c', 'ot', 'Alterou as indicações ou os registos do suporte de registo', 'Art.º 19.º n.º 6 c) do DL 84/2026', 'Art.º 19.º n.º 6 c)', '', 'MG', { ct: true, semImob: true }],
+    ['o19_6b', 'ot', 'Usou o suporte de registo por mais tempo do que aquele para que foi feito, e os registos ficaram ilegíveis', 'Art.º 19.º n.º 6 b) do DL 84/2026', 'Art.º 19.º n.º 6 b)', '', 'MG', { ct: true, semImob: true }],
+    ['o19_4', 'ot', 'Usou o suporte de registo por mais tempo do que aquele para que foi feito, mas os registos ainda se leem', 'Art.º 19.º n.º 4 do DL 84/2026', 'Art.º 19.º n.º 4', '', 'L', { ct: true, semImob: true }],
+    ['o19_5a', 'ot', 'Usa um suporte de registo que não cumpre os requisitos legais', 'Art.º 19.º n.º 5 a) do DL 84/2026', 'Art.º 19.º n.º 5 a)', '', 'G', { ct: true, semImob: true }],
+    ['o19_5b', 'ot', 'Registo incompleto, ou sem discriminar os períodos de tempo que têm de ser registados', 'Art.º 19.º n.º 5 b) do DL 84/2026', 'Art.º 19.º n.º 5 b)', '', 'G', { ct: true, semImob: true }],
+    ['o19_5c', 'ot', 'Faltam (ou estão incompletas) as indicações do início e do fim do período no suporte de registo', 'Art.º 19.º n.º 5 c) do DL 84/2026', 'Art.º 19.º n.º 5 c)', '', 'G', { ct: true, semImob: true }],
+    ['o18', 'ot', 'O empregador não informou o trabalhador móvel dos limites da duração do trabalho, dos intervalos de descanso e dos repousos', 'Art.º 18.º n.º 1 do DL 84/2026', 'Art.º 18.º n.º 2', '', 'G', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }],
+    ['o21_7', 'ot', 'Na admissão, o empregador não pediu por escrito ao trabalhador os períodos de trabalho prestados a outros empregadores', 'Art.º 21.º n.º 4 a) do DL 84/2026', 'Art.º 21.º n.º 7', '', 'G', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }],
+    ['o19_5d', 'ot', 'O empregador não entregou ao trabalhador, em 10 dias úteis, a cópia dos registos que ele pediu', 'Art.º 19.º n.º 3 b) do DL 84/2026', 'Art.º 19.º n.º 5 d)', '', 'G', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }],
+    ['o19_6e', 'ot', 'O empregador não conservou os suportes de registo durante 5 anos, legíveis, à disposição da fiscalização', 'Art.º 19.º n.º 3 a) do DL 84/2026', 'Art.º 19.º n.º 6 e)', '', 'MG', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }]
   ].map(([v, grp, t, vi, pu, pq, fx, o]) => {
     o = o || {};
     const fixa = typeof fx === 'string';
     const fazer = [o.semImob ? null : IMOB, o.semFolhas ? null : FOLHAS].filter(Boolean);
-    const base = { v, grp, t, vi, pu0: pu, pu: `${pu} do DL 84/2026`, resp: ACT_EMP, ent: ACT_ENT, act: true, nota: o.nota || '', fazer };
-    if (fixa) return Object.assign(base, { g: fx, coima: ucTxt(fx, 1), min: UC_G[fx].n[0] * UC, max: UC_G[fx].d[1] * UC, grav: `${UC_G[fx].nm} (DL 84/2026, ${pu.replace('Art.º', 'art.º')})` });
+    const base = { v, grp, t, vi, pu0: pu, pu: `${pu} do DL 84/2026`, resp: ACT_EMP, ent: ACT_ENT, act: true, ct: !!o.ct, nota: o.nota || '', fazer };
+    if (fixa) return Object.assign(base, { g: fx, coima: o.ct ? ctTxt(fx, 1) : ucTxt(fx, 1), min: o.ct ? ctMin(fx, 1) : UC_G[fx].n[0] * UC, max: o.ct ? ctMax(fx, 1) : UC_G[fx].d[1] * UC,
+      grav: `${UC_G[fx].nm} (DL 84/2026, ${pu.replace('Art.º', 'art.º')})` });
     return Object.assign(base, { pq, fx: fx.map(([fv, ft, g, ag]) => ({ v: fv, t: ft, g, ag: !!ag })),
       coima: 'Depende das horas: leve, grave ou muito grave (DL 84/2026, art.º 38.º)', min: UC_G[fx[0][2]].n[0] * UC, max: UC_G.MG.d[1] * UC * 1.2, grav: 'Depende das horas' });
   });
@@ -741,7 +775,8 @@
     if (ag30 && ag20) notas.push('Os dois agravamentos foram aplicados um a seguir ao outro (30 % e depois 20 %): a forma de os juntar fica a confirmar.' + CONF);
     notas.push(`A ACT decide se houve negligência ou dolo; no auto descreve-se o que se verificou. 1 UC = ${eur(UC)} (Regulamento das Custas Processuais).` + CONF);
     if (e.v === 'a42') notas.push('Responde o empregador (art.º 36.º n.º 1).');
-    return { coima: ucTxt(g, f), min: Math.round(UC_G[g].n[0] * f * UC * 100) / 100, max: Math.round(UC_G[g].d[1] * f * UC * 100) / 100,
+    if (e.ct) notas.push('Coima do Código do Trabalho (DL 84/2026, art.º 37.º): o escalão depende do volume de negócios da empresa no ano anterior (art.º 554.º n.º 5), que a ACT apura. Aplica-se também aos trabalhadores independentes, com as adaptações necessárias (DL 84/2026, art.º 25.º).');
+    return { coima: e.ct ? ctTxt(g, f) : ucTxt(g, f), min: e.ct ? ctMin(g, f) : Math.round(UC_G[g].n[0] * f * UC * 100) / 100, max: e.ct ? ctMax(g, f) : Math.round(UC_G[g].d[1] * f * UC * 100) / 100,
       grav: `${UC_G[g].nm} (DL 84/2026, ${pu.replace(' do DL 84/2026', '').replace('Art.º', 'art.º')})`, pu, notas };
   }
   // --- 🚕 Táxi: DL 101/2023 (art.º 35.º a 39.º), Lei 6/2013 (motorista, art.º 20.º a 26.º) e Lei 37/2007 (tabaco) ---
@@ -856,7 +891,7 @@
   ].concat(extintores('tvex_', true));
   const ESP = {
     tacografo: { id: 'tsit', L: TACO.concat(ACT_L), gr: GRUPOS_TACO.concat(GRUPOS_ACT), lei: 'DL 84/2026 (tacógrafos)',
-      ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006), destacamento e AETR (art.os 27.º a 32.º): processo da ACT, com a gravidade conforme as horas.' },
+      ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006), destacamento e AETR (art.os 27.º a 32.º) e organização do tempo de trabalho (art.os 18.º a 25.º, coimas do Código do Trabalho): processo da ACT, com a gravidade conforme as horas.' },
     taxis: { id: 'xsit', L: TAXIS, gr: GRUPOS_TX, lei: 'táxi',
       ajuda: 'Licença e veículo (DL 101/2023), deveres do motorista (Lei 6/2013) e tabaco (Lei 37/2007). Cada uma segue para a entidade que decide, indicada no resultado.' },
     tvde: { id: 'vsit', L: TVDE_L, gr: GRUPOS_TV, lei: 'Lei 45/2018 (TVDE)',

@@ -51,6 +51,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - v427 (dono: «avança com os tempos de condução»; «o que estiver por confirmar fica guardado para depois»): ⏱️ Tacógrafo com as situações da ACT (DL 84/2026, art.os 42.º–60.º), gravidade pelas horas, coima em UC (negligência/dolo) e agravamentos, imobilização e apreensão das folhas. Pormenores em `TRANSITO_REGRAS.md` (v427); dúvidas no `PENDENTES.md` (item 10).
 - v429 (dono: «avança com o extintor do táxi e do TVDE»): grupo «🧯 Extintor» no táxi e no TVDE (RCE art.º 30.º n.º 1 b) e n.º 12; Despacho 15680/2002; coima €4,99–€24,94 pela Lei 30/2006 art.º 35.º n.º 2). Quem responde, quem decide e o texto atual do art.º 30.º ficam a confirmar (`PENDENTES.md`, item 10 f)).
 - v430 (dono: «avança com o destacamento e o AETR do tacógrafo»): grupo «🌍 Destacamento e AETR (ACT)» no ⏱️ Tacógrafo (DL 84/2026, art.os 27.º a 32.º), 11 situações, regras da v427. Pormenores em `TRANSITO_REGRAS.md` (v430).
+- v431 (dono: «avança com a organização do tempo de trabalho do tacógrafo»): grupo «🕘 Tempo de trabalho e registo dos tempos» no ⏱️ Tacógrafo (DL 84/2026, art.os 18.º a 25.º), 16 situações, coimas do Código do Trabalho (art.os 554.º e 555.º, todos os escalões). Pormenores em `TRANSITO_REGRAS.md` (v431).
 - Por esclarecer pelo dono: lista no `PENDENTES.md` («Codificação das infrações (v419)»): velocidade com limite próprio (outros veículos), erros do documento, artigos alterados, códigos preenchidos, 167 infrações ainda sem código.
 
 ## 4-E. 📚 Legislação e chat de pesquisa (v397, 20-12-2026)

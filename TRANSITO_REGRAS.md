@@ -846,6 +846,12 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v431 — ⏱️ Tacógrafo: organização do tempo de trabalho (dono: «avança com a organização do tempo de trabalho do tacógrafo»)
+- Grupo novo «🕘 Tempo de trabalho e registo dos tempos (ACT, Código do Trabalho)» (`ACT_L`, grupo `ot`, campo `ct`). Responde o empregador (art.º 36.º; CT art.º 551.º); decide a ACT; aplica-se aos independentes com adaptações (art.º 25.º).
+- **Coima (DL 84/2026, art.º 37.º → CT art.os 554.º e 555.º, texto consolidado):** o valor depende do volume de negócios do ano anterior, que só a ACT apura; a app mostra todos os escalões (leve: 2 a 5 / 6 a 9 UC ou 6 a 9 / 10 a 15 UC; grave: 6–12/13–26 até 15–40/55–95 UC; muito grave: 20–40/45–95 até 90–300/300–600 UC) e o do art.º 555.º (sem trabalhadores: 1–2/2–3,5; 3–7/7–14; 10–25/25–50 UC). Mínimo para o pagamento voluntário: o do escalão mais baixo do art.º 554.º (a confirmar). Agravamento de 30 % (art.º 39.º n.º 1) também aqui.
+- **Gravidade pelas horas:** art.º 21.º n.º 6 (semana: <65 / 65–<70 / ≥70 h; média de 4 meses: <56 / 56–<60 / ≥60 h), art.º 22.º n.º 4 (>10–<11 / 11–<13 / ≥13 h), art.º 23.º n.º 5 (6 a 9 h: >20–<30 / >10–≤20 / ≤10 min; mais de 9 h: >30–<45 / >20–≤30 / ≤20 min).
+- **Registo (art.º 19.º):** n.º 4 leve; n.º 5 a) a d) graves; n.º 6 a) a e) muito graves (o tacógrafo usado sem cumprir as regras conta como não usar suporte de registo, n.º 8). Sem imobilização (não são tempos de condução nem repousos do Reg. 561/2006); apreensão dos registos (art.º 41.º) onde mostram a infração.
+
 ## v430 — ⏱️ Tacógrafo: destacamento e AETR (dono: «avança com o destacamento e o AETR do tacógrafo»)
 - Grupo novo «🌍 Destacamento e AETR (ACT)» na lista do tacógrafo (`ACT_L`, grupo `ds`), com as regras da v427 (coima em UC, art.º 38.º; agravamento de 30 %; responde o empregador, art.º 36.º; decide a ACT). Gravidade fixa, dada pela lei.
 - **AETR (art.º 27.º):** veículo pesado de país fora da UE, do Reino Unido e do AETR, sem tacógrafo conforme, sem registo manual em folha diária → muito grave (n.º 2).
