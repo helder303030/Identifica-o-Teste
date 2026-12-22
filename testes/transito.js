@@ -232,6 +232,15 @@ const CASOS = [
       && !tem(x.F, /^Impedir o condutor/) && !tem(x.F, /^Apreender as folhas/)],
   ['v427 repouso diário reduzido de 7 h 30 + comutação incorreta → grave e grave, uma só apreensão das folhas', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a46_2', 'a59'], tt_a46_2: 'b', tagr: 'nao' },
     x => x.it.filter(i => /^Grave/.test(i.gravTxt || '')).length === 2 && conta(x.F, /^Apreender as folhas/) === 1 && conta(x.F, /^Impedir o condutor/) === 1],
+  // v430: destacamento e AETR (DL 84/2026, art.os 27.º a 32.º; ACT)
+  ['v430 veículo de país terceiro sem registo manual (AETR) → art.º 27.º n.º 2, muito grave, ACT, sem imobilização', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a27'], tagr: 'nao' },
+    x => x.it.length === 1 && x.it[0].punido === 'Art.º 27.º n.º 2 do DL 84/2026' && /^Muito grave \(DL 84\/2026, art\.º 27\.º n\.º 2\)/.test(x.it[0].gravTxt) && x.it[0].min === 2040 && /ACT/.test(x.it[0].ent)
+      && !tem(x.F, /^Impedir o condutor/) && !tem(x.F, /^Apreender as folhas/)],
+  ['v430 sem declaração de destacamento válida + não apresentada → dois autos, nota das 48 horas e da sobreposição', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a30_6b', 'a30_6c'], tagr: 'nao' },
+    x => x.it.filter(i => i.tipo === 'coe').length === 2 && x.it.some(i => i.punido === 'Art.º 30.º n.º 6 b) do DL 84/2026' && i.notas.some(n => /48 horas.*20 %/.test(n)))
+      && x.it.some(i => i.punido === 'Art.º 30.º n.º 6 c) do DL 84/2026' && i.notas.some(n => /32\.º n\.º 5 a\)/.test(n) && /tacógrafo inteligente/.test(n)))],
+  ['v430 declaração de destacamento incompleta → grave, 6 UC a 40 UC', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a30_5a'], tagr: 'nao' },
+    x => /^Grave/.test(x.it[0].gravTxt) && x.it[0].min === 612 && /^6 UC a 40 UC/.test(x.it[0].coimaTxt)],
   ['v426 tacógrafo + velocidade → o depósito é só o da velocidade', { ...L, veic: 'pesado_merc', infs: ['velocidade', 'tacografo'], vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5', tsit: ['t16_5d'] },
     x => x.dep === 120 && x.it.some(i => i.tipo === 'coe' && i.min === 600) && x.perg.includes('paga')],
   // v426: táxi (DL 101/2023, Lei 6/2013, Lei 37/2007)

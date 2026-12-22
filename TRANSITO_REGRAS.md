@@ -846,6 +846,13 @@ Fontes: prints da codificação enviados pelo dono (coimas iguais às do texto a
 - Códigos preenchidos da tabela (iguais em artigo, gravidade e coima): ver lista no `PENDENTES.md` («Codificação das infrações (v419)»).
 - «🔢 Procurar código da infração»: pesquisa por palavras, artigo ou código; a descrição é a frase da codificação (decisão do dono).
 
+## v430 — ⏱️ Tacógrafo: destacamento e AETR (dono: «avança com o destacamento e o AETR do tacógrafo»)
+- Grupo novo «🌍 Destacamento e AETR (ACT)» na lista do tacógrafo (`ACT_L`, grupo `ds`), com as regras da v427 (coima em UC, art.º 38.º; agravamento de 30 %; responde o empregador, art.º 36.º; decide a ACT). Gravidade fixa, dada pela lei.
+- **AETR (art.º 27.º):** veículo pesado de país fora da UE, do Reino Unido e do AETR, sem tacógrafo conforme, sem registo manual em folha diária → muito grave (n.º 2).
+- **Destacamento:** art.º 28.º n.º 8 (condições do art.º 7.º do CT; registos de cargas/descargas e tomada/largada de passageiros) muito grave; art.º 29.º n.º 3 (formação) grave; art.º 30.º n.º 5 a) e b) (declaração incompleta ou incorreta; sem atualização no IMI) graves; art.º 30.º n.º 6 a) a d) (falsificada; não apresentada até ao início; sem declaração válida com o condutor; não conservada 24 meses) muito graves; art.º 32.º n.º 5 b) (documentos não enviados em 8 semanas) muito grave.
+- **Notas:** em todas, o art.º 28.º n.º 5 (não se aplica a quem tem tacógrafo inteligente e só atravessa, faz transporte bilateral ou combinado); no art.º 30.º n.º 6 b), as 48 horas para submeter a declaração, senão a coima é agravada em 20 % (art.º 32.º n.º 2); as que se verificam na empresa ou pelas autoridades, e não na estrada, dizem-no.
+- **A confirmar:** art.º 30.º n.º 6 c) e art.º 32.º n.º 5 a) punem a mesma conduta — fica um só auto pelo art.º 30.º n.º 6 c).
+
 ## v429 — 🧯 Extintor no táxi e no TVDE (dono: «avança com o extintor do táxi e do TVDE»)
 - **Norma:** Regulamento do Código da Estrada (Decreto 39987), art.º 30.º n.º 1 b), na redação da Portaria 464/82 (a Portaria 56/2014 só revogou as alíneas a) e c) — roda de reserva e ferramental; nenhum diploma posterior revogou a alínea b)). Características: Despacho (DGV) n.º 15680/2002 (n.º 11: ligeiros de transporte público, extintor para fogos A, B e C, pelo menos 2 kg; no habitáculo, em local acessível, ou na bagageira; carregado e em condições).
 - **Coima:** multa de 1000$ a 5000$ (art.º 30.º n.º 12) → coima de igual valor (Lei 30/2006, art.º 35.º n.º 2): **€4,99 a €24,94** (€1 = 200,482$). Sem gravidade, sem pontos, sem depósito do CE.

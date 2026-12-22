@@ -652,7 +652,9 @@
   const R561 = (n) => `Art.º ${n} do Regulamento (CE) 561/2006`;
   const IMOB = { t: 'Impedir o condutor de continuar a conduzir e imobilizar o veículo', d: 'DL 84/2026, art.º 61.º n.os 3 a 6: não se imobiliza se outro condutor assegurar a condução. A imobilização acaba logo que a coima seja paga ou garantida; o impedimento do condutor acaba quando cumprir o repouso ou a pausa em falta. Para controlar, apreendem-se temporariamente os documentos do veículo e do condutor.' };
   const FOLHAS = { t: 'Apreender as folhas de registo, impressões ou outros registos que mostram a infração e juntá-los ao auto', d: 'DL 84/2026, art.º 41.º: entrega-se ao condutor o documento comprovativo da apreensão.' };
-  const GRUPOS_ACT = [['tc', '⏰ Tempos de condução, pausas e repouso (ACT)'], ['tr', '📄 Registos, cartão, escala e idade (ACT)']];
+  const GRUPOS_ACT = [['tc', '⏰ Tempos de condução, pausas e repouso (ACT)'], ['tr', '📄 Registos, cartão, escala e idade (ACT)'], ['ds', '🌍 Destacamento e AETR (ACT)']];
+  // Destacamento (DL 84/2026, art.os 28.º a 32.º): não se aplica a quem tem tacógrafo inteligente e só atravessa o país, faz transporte bilateral ou transporte combinado (art.º 28.º n.º 5)
+  const DEST_N = 'O regime do destacamento só se aplica ao condutor destacado em Portugal; não se aplica a condutores com tacógrafo inteligente que só atravessam o país, fazem transporte bilateral (com as atividades adicionais permitidas) ou a viagem inicial ou final de transporte combinado (DL 84/2026, art.º 28.º n.º 5).';
   // [v, grp, texto, violado, artigo que pune (sem a alínea), pergunta das horas, faixas [v, texto, gravidade, agravamento 20 %?] ou gravidade fixa, opções]
   const ACT_L = [
     ['a43_1', 'tc', 'Excedeu o tempo de condução diário (máximo de 9 horas)', R561('6.º n.º 1'), 'Art.º 43.º n.º 1', 'Quanto tempo conduziu nesse dia?',
@@ -698,7 +700,21 @@
     ['a55_3', 'tr', 'Não apresentou documento que justifique a falta de registos (ex.: faltam as entradas manuais no tacógrafo digital ou inteligente)', 'Art.º 34.º n.º 3 b) do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 3', '', 'MG', { semImob: true, semFolhas: true }],
     ['a59', 'tr', 'Acionou de forma incorreta o dispositivo de comutação (grupos de tempo: condução, outro trabalho, disponibilidade, repouso)', 'Art.º 59.º n.º 2 do DL 84/2026', 'Art.º 59.º n.º 2', '', 'G', { semImob: true }],
     ['a60', 'tr', 'Não indicou nos registos os símbolos dos países cujas fronteiras atravessou durante o período de trabalho diário', 'Art.º 34.º n.º 7 do Regulamento (UE) 165/2014 e art.º 60.º do DL 84/2026', 'Art.º 60.º', '', 'G', { semImob: true }],
-    ['a52', 'tr', 'Transporte regular de passageiros sem tacógrafo (não obrigatório): o condutor não tem o horário e a escala de serviço', R561('16.º n.º 2'), 'Art.º 52.º', '', 'G', { semImob: true, semFolhas: true }]
+    ['a52', 'tr', 'Transporte regular de passageiros sem tacógrafo (não obrigatório): o condutor não tem o horário e a escala de serviço', R561('16.º n.º 2'), 'Art.º 52.º', '', 'G', { semImob: true, semFolhas: true }],
+    // 🌍 AETR (país terceiro) e destacamento
+    ['a27', 'ds', 'Veículo pesado de país fora da União Europeia, do Reino Unido e do AETR, sem tacógrafo conforme: o condutor não registou à mão, em folha diária, os tempos de condução, outras atividades, pausas e repouso', 'Art.º 27.º n.º 1 do DL 84/2026', 'Art.º 27.º n.º 2', '', 'MG', { semImob: true, semFolhas: true }],
+    ['a28_8r', 'ds', 'Faltam os registos das cargas e descargas de mercadorias, ou da tomada e largada de passageiros, em transporte internacional ou cabotagem', 'Art.º 28.º n.º 8 do DL 84/2026', 'Art.º 28.º n.º 8', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a28_1', 'ds', 'Condutor destacado sem as condições de trabalho a que tem direito (art.º 7.º do Código do Trabalho)', 'Art.º 28.º n.º 1 do DL 84/2026', 'Art.º 28.º n.º 8', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se normalmente nos documentos da empresa, e não na estrada.' }],
+    ['a29', 'ds', 'O empregador não deu formação nem informação aos condutores sobre os direitos e obrigações do destacamento', 'Art.º 29.º n.º 2 do DL 84/2026', 'Art.º 29.º n.º 3', '', 'G', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_5a', 'ds', 'Declaração de destacamento com informação incompleta ou incorreta (empresa, contacto, condutor, contrato, datas, matrículas ou tipo de transporte)', 'Art.º 30.º n.º 2 a) a g) do DL 84/2026', 'Art.º 30.º n.º 5 a)', '', 'G', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_5b', 'ds', 'A empresa não atualizou a declaração de destacamento no sistema IMI depois de uma alteração', 'Art.º 30.º n.º 3 do DL 84/2026', 'Art.º 30.º n.º 5 b)', '', 'G', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_6a', 'ds', 'Declaração de destacamento falsificada', 'Art.º 30.º n.º 6 a) do DL 84/2026', 'Art.º 30.º n.º 6 a)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_6b', 'ds', 'A empresa não apresentou a declaração de destacamento até ao início do destacamento', 'Art.º 30.º n.º 1 do DL 84/2026', 'Art.º 30.º n.º 6 b)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: DEST_N + ' A empresa deve submeter a declaração nas 48 horas seguintes à fiscalização; se não o fizer, a coima é agravada em 20 % (art.º 32.º n.º 2). Convém indicar no auto a data e a hora da fiscalização.' }],
+    ['a30_6c', 'ds', 'O condutor não tem uma declaração de destacamento válida para apresentar (em papel ou eletrónica), ou a empresa não lha disponibilizou', 'Art.º 30.º n.º 6 c) e art.º 32.º n.º 1 a) do DL 84/2026', 'Art.º 30.º n.º 6 c)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: DEST_N + ' A mesma conduta também está no art.º 32.º n.º 5 a): fica um só auto pelo art.º 30.º n.º 6 c), a confirmar.' + CONF }],
+    ['a30_6d', 'ds', 'A empresa não conservou durante 24 meses, no sistema IMI, as informações das declarações de destacamento', 'Art.º 30.º n.º 4 do DL 84/2026', 'Art.º 30.º n.º 6 d)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }],
+    ['a32_5b', 'ds', 'Depois do destacamento, a empresa não enviou pelo sistema IMI, em 8 semanas, os documentos pedidos (operações, registos, recibos, contrato, tempos de trabalho)', 'Art.º 32.º n.os 3 e 4 do DL 84/2026', 'Art.º 32.º n.º 5 b)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }]
   ].map(([v, grp, t, vi, pu, pq, fx, o]) => {
     o = o || {};
     const fixa = typeof fx === 'string';
@@ -840,7 +856,7 @@
   ].concat(extintores('tvex_', true));
   const ESP = {
     tacografo: { id: 'tsit', L: TACO.concat(ACT_L), gr: GRUPOS_TACO.concat(GRUPOS_ACT), lei: 'DL 84/2026 (tacógrafos)',
-      ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006): processo da ACT, com a gravidade conforme as horas.' },
+      ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006), destacamento e AETR (art.os 27.º a 32.º): processo da ACT, com a gravidade conforme as horas.' },
     taxis: { id: 'xsit', L: TAXIS, gr: GRUPOS_TX, lei: 'táxi',
       ajuda: 'Licença e veículo (DL 101/2023), deveres do motorista (Lei 6/2013) e tabaco (Lei 37/2007). Cada uma segue para a entidade que decide, indicada no resultado.' },
     tvde: { id: 'vsit', L: TVDE_L, gr: GRUPOS_TV, lei: 'Lei 45/2018 (TVDE)',
