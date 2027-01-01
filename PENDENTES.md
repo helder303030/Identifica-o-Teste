@@ -132,7 +132,6 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
-- **Teste `boletim-modelos.js`:** falha em «o separador «Boletim» não abriu» (Painel de Administração); já falhava antes da v435. Ver se é o teste que está desatualizado ou o painel.
 - **Relatório em Word (v435/v436) — para mais tarde, o dono não pode testar agora:** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
 ## Mais técnico, para mais tarde

@@ -158,6 +158,6 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - Para a app trazer o texto novo de origem (sem o Painel), gera-se o `codigo_estrada.js` a partir do PDF: `node codigo_estrada_pdf.js Codigo.pdf AAAA-MM-DD > codigo_estrada.js` (precisa do `pdfjs-dist@3.11.174` instalado fora do projeto).
 
 ## 6. Notas técnicas rápidas
-- Testes habituais: `node testes/classico.js`, `erros.js`, `fichas.js`; na Legislação `legislacao.js`; no trânsito também `transito.js`, `codigo.js`, `listatel.js`, `tatica.js` (este demora mais de 2 minutos). `testes/boletim-modelos.js` já falhava antes da v360 (não é das mudanças do trânsito).
+- Testes habituais: `node testes/classico.js`, `erros.js`, `fichas.js`; na Legislação `legislacao.js`; no trânsito também `transito.js`, `codigo.js`, `listatel.js`, `tatica.js` (este demora mais de 2 minutos). `testes/boletim-modelos.js` já passa (procurava o nome antigo do separador «📋 Relatório» do Painel).
 - Código da Estrada no Firebase: `codigoEstrada/meta` + `p0`…`p9` (partes de 250 000 caracteres), versão em `config/geral.codigoEstradaV`; no telemóvel fica no IndexedDB (`codigo_estrada`).
 - Envio: trabalhar no ramo da sessão, juntar `origin/claude/index-code-changes-k8cjg3` e enviar com `git push origin HEAD:claude/index-code-changes-k8cjg3`.

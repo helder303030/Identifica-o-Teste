@@ -49,7 +49,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok(lisboa === porto + 1, `Lisboa devia ter o brasão e o Porto não (imagens: ${lisboa} / ${porto})`);
   // Painel: criar um modelo para o Porto e os distritais de Faro
   await p.evaluate(() => { document.getElementById('modalAdmin').classList.add('open'); mudarAbaAdmin('relmod'); }); await p.waitForTimeout(500);
-  ok(await p.locator('#adminCorpo', { hasText: 'Modelos do boletim' }).count() === 1, 'o separador «Boletim» não abriu');
+  ok(await p.locator('#adminCorpo', { hasText: 'Modelos do relatório de serviço' }).count() === 1, 'o separador «Relatório» não abriu');
   await p.click('text=➕ Novo modelo'); await p.waitForTimeout(200);
   ok(await p.locator('.rmCmd').count() === 20, 'a lista de comandos do modelo devia ter 20');
   await p.click('text=Guardar e enviar a todos'); await p.waitForTimeout(200);
