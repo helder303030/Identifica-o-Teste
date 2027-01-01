@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 01-01-2027 (app na **v441**).
+Última atualização: 01-01-2027 (app na **v442**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -121,7 +121,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v437 (dono):** ao usar o GPS noutra rua, apaga-se o n.º da porta da rua anterior. O aviso do GPS fica como está: o dono não quer aviso de número em falta (o mapa raramente acerta e quase sempre se escreve à mão).
 - **v439 (dono):** quando o GPS dá a rua mas não o n.º da porta, a caixa do número fica a vermelho até se escrever (relatório e Local da Ocorrência).
 - **v440 (dono):** Local da Ocorrência das identificações com «🏠 Morada» / «🛣️ Via pública» (só no aspeto Novo). A referência (em frente ao n.º, junto ao n.º, cruzamento com, outra) fica por extenso no campo `ocoPorta` («via pública, em frente ao n.º 12»): assim sai igual em todo o lado. Sem andar e sem «morada igual». Caixa verde «Fica assim» nos dois casos. O relatório não mudou (escreve-se à mão).
-- **v441 (dono):** ocorrência de **apoio a outro meio** no Relatório Carro Patrulha: «Apoiar CSP 44.30, juntamente com Lima 44 e P.D. 26.3, à Rua X por haver notícia de…» / «Expediente a cargo do CSP 44.30» (NUIPC/NPP deles opcionais). «Juntamente com» = meios que também foram apoiar. A caixa do meio já traz «CSP » (apaga-se). CCCO por defeito. No apoio há também Morada / Via pública com as referências da v440 (nas ocorrências nossas escreve-se à mão). Campos da ocorrência: `apoio, meio, com[], via, vref, vtxt`; resultado `apo`.
+- **v441 (dono):** ocorrência de **apoio a outro meio** no Relatório Carro Patrulha: «Apoiar CSP 44.30, juntamente com Lima 44 e P.D. 26.3, à Rua X por haver notícia de…» / «Expediente a cargo do CSP 44.30» (NUIPC/NPP desse meio opcionais; desde a v442 a caixa diz «NUIPC CSP 44.30», nunca «deles»). «Juntamente com» = meios que também foram apoiar. A caixa do meio já traz «CSP » (apaga-se). CCCO por defeito. No apoio há também Morada / Via pública com as referências da v440 (nas ocorrências nossas escreve-se à mão). Campos da ocorrência: `apoio, meio, com[], via, vref, vtxt`; resultado `apo`.
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

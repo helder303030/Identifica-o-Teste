@@ -13,9 +13,11 @@ const { chromium, devices } = require('playwright'), path = require('path'), ses
   const bt = t => p.locator('#relCorpo button', { hasText: t }).first().click(), txt = () => p.inputValue('#relIt_textoPdf');
   await nova(); await bt('Apoio a outro meio');
   igual(await p.inputValue('#relIt_meio') + '|' + await p.getAttribute('#relIt_meio', 'placeholder') + '|' + await p.inputValue('#relIt_local') + '|' + await p.inputValue('#relIt_origem'), 'CSP |Ex.: CSP 44.30|à |CCCO', 'caixas do apoio');
+  const rot = () => p.evaluate(() => [...document.querySelectorAll('.relMeioRot')].map(s => s.parentElement.textContent.trim()).join('|')); igual(await rot(), 'NUIPC do meio apoiado (opcional)|NPP do meio apoiado (opcional)', 'caixas sem meio escrito');
   await p.click('#relIt_meio'); await p.keyboard.press('End'); await p.keyboard.type('44.28'); await p.fill('#relIt_local', 'à Rua Inventada'); await p.fill('#relIt_num', '10'); await p.fill('#relIt_motivo', 'por haver notícia de indivíduos em agressões'); await p.fill('#relIt_resumo', 'No local confirmou-se');
   const fim = ' por haver notícia de indivíduos em agressões. No local confirmou-se.';
   igual(await txt(), 'CCCO: Apoiar CSP 44.28, à Rua Inventada n.º 10' + fim + ' \nExpediente a cargo do CSP 44.28', 'um meio');
+  igual(await rot(), 'NUIPC CSP 44.28 (opcional)|NPP CSP 44.28 (opcional)', 'nome do meio nas caixas');
   await p.fill('#relIt_com', 'Lima 44'); igual((await txt()).split(', à')[0], 'CCCO: Apoiar CSP 44.28, juntamente com Lima 44', 'outro meio por juntar'); await bt('➕');
   await p.fill('#relIt_com', 'P.D. 26.3'); await bt('➕'); await p.fill('#relIt_nuipc', '1234/26.0XXXXX');
   igual(await txt(), 'CCCO: Apoiar CSP 44.28, juntamente com Lima 44 e P.D. 26.3, à Rua Inventada n.º 10' + fim + ' \nExpediente a cargo do CSP 44.28 - NUIPC 1234/26.0XXXXX', 'vários meios e NUIPC');
@@ -23,7 +25,7 @@ const { chromium, devices } = require('playwright'), path = require('path'), ses
   await bt('Lima 44 ✕'); await p.fill('#relIt_com', 'Lima 50'); await bt('Gravar'); await p.waitForTimeout(400);
   const g = await p.evaluate(() => { const o = rel.ocorr[0]; return JSON.stringify({ a: o.apoio, m: o.meio, c: o.com, n: o._comNovo, r: o.resultado, t: relTextoOcorrencia(o), l: relLinhasServico(rel).some(x => /Apoiar CSP 44\.28/.test(x.txt)) }); });
   igual(g, JSON.stringify({ a: true, m: 'CSP 44.28', c: ['P.D. 26.3', 'Lima 50'], r: 'apo', t: 'CCCO: Apoiar CSP 44.28, juntamente com P.D. 26.3 e Lima 50, à Rua Inventada n.º 10' + fim + ' \nExpediente a cargo do CSP 44.28 - NUIPC 1234/26.0XXXXX', l: true }), 'gravado');
-  igual(String(await p.locator('#relCorpo', { hasText: 'Apoio a CSP 44.28 · Rua Inventada n.º 10 · Expediente deles' }).count()), '1', 'linha na lista');
+  igual(String(await p.locator('#relCorpo', { hasText: 'Apoio a CSP 44.28 · Rua Inventada n.º 10 · Expediente a cargo do CSP 44.28' }).count()), '1', 'linha na lista');
   // Outro apoio: sugestões, GPS, CSP apagado, sem procedimento; e voltar a ocorrência nossa
   await nova('10:00', '10:30'); await bt('Apoio a outro meio'); await bt('CSP 44.28'); igual(await p.inputValue('#relIt_meio'), 'CSP 44.28', 'sugestão dos últimos');
   await p.fill('#relIt_meio', ''); await p.evaluate(() => relGpsLocal()); igual(await txt(), 'CCCO: Apoiar outro meio, ao Largo Inventado n.º 3. \nExpediente a cargo do meio apoiado', 'GPS e meio por escrever');

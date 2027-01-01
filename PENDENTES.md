@@ -148,6 +148,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório, apoio: «NUIPC CSP 44.28» em vez de «NUIPC deles» — v442.
 - 📋 Relatório Carro Patrulha: ocorrência de apoio a outro meio, também na via pública — v441.
 - Local da Ocorrência na via pública, com referência e caixa «Fica assim» — v440.
 - N.º de porta a vermelho quando o GPS não o dá (Relatório Carro Patrulha e Local da Ocorrência) — v439.
