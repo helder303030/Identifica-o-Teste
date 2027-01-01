@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 01-01-2027 (app na **v437**).
+Última atualização: 01-01-2027 (app na **v438**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |

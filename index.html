@@ -2699,6 +2699,8 @@
     .rel-ck-op button.sel { background: #0f172a; color: #fff; border-color: #0f172a; }
     .rel-det { margin-top: 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 8px 10px; }
     .rel-det summary { font-weight: 700; font-size: 0.88rem; cursor: pointer; color: #1e3a8a; } .rel-det summary small { font-weight: 400; color: #64748b; }
+    .rel-det.rel-sai { background: #dcfce7; border: 2px solid #16a34a; } .rel-det.rel-sai summary, .rel-det.rel-sai summary small { color: #14532d; }
+    .rel-corpo .rel-sai textarea { background: #f0fdf4 !important; border-color: #16a34a !important; color: #0f172a !important; }
     .rel-gravar { margin-top: 16px; }
     .rel-hora { display: flex; gap: 6px; } .rel-hora input { flex: 1; } .rel-hora button, .rel-gps button { border: 1px solid #1d4ed8; background: #eff6ff; color: #1d4ed8; border-radius: 10px; padding: 0 10px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .rel-gps { display: flex; gap: 6px; } .rel-gps input, .rel-gps textarea { flex: 1; min-width: 0; }
@@ -32370,7 +32372,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 437;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 438;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -34254,7 +34256,7 @@
           <div class="rel-seg"><button type="button" class="${x.resultado === 'sem' ? 'sel' : ''}" onclick="relEscolherResultado('sem')">Sem procedimento</button><button type="button" class="${x.resultado === 'reg' ? 'sel' : ''}" onclick="relEscolherResultado('reg')">Registado</button></div>
           ${x.resultado === 'reg' ? `<div class="grid-2"><div><label class="esc-rot">NUIPC</label><input id="relIt_nuipc" autocomplete="off" value="${relE(x.nuipc || '')}" placeholder="${relE(relPlaceholderProc('nuipc'))}"></div><div><label class="esc-rot">NPP</label><input id="relIt_npp" autocomplete="off" value="${relE(x.npp || '')}" placeholder="${relE(relPlaceholderProc('npp'))}"></div></div>` : ''}
           <label class="esc-rot">Freguesia <small style="font-weight:400;">(opcional; o GPS preenche)</small></label><input id="relIt_fregu" autocomplete="off" value="${relE(x.fregu)}">
-          <details class="rel-det" open ontoggle="relTextoAltura()"><summary>Texto que sai no relatório <small>(vai-se completando)</small></summary>
+          <details class="rel-det rel-sai" open ontoggle="relTextoAltura()"><summary>Texto que sai no relatório <small>(vai-se completando)</small></summary>
             <textarea id="relIt_textoPdf" rows="3" onchange="relTextoVivo()" data-auto="${relE(auto)}">${relE(x.textoPdf || auto)}</textarea>
             ${relNotaTexto(x)}</details>
           <div class="grid-2 rel-gravar">${del || '<span></span>'}<button type="button" class="btn btn-primary" onclick="relGravarItem()">💾 Gravar</button></div>`;
@@ -34275,7 +34277,7 @@
           <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div><div></div></div>
           <label class="esc-rot">Denominação do sítio</label><input id="relIt_den" autocomplete="off" value="${relE(x.den || '')}" placeholder="Ex.: Café Central, Supermercado…">
           <label class="esc-rot">O que foi fazer</label><textarea id="relIt_acao" rows="2" autocomplete="off">${relE(x.acao)}</textarea>
-          <details class="rel-det" open ontoggle="relTextoAltura()"><summary>Texto que sai no relatório <small>(vai-se completando)</small></summary>
+          <details class="rel-det rel-sai" open ontoggle="relTextoAltura()"><summary>Texto que sai no relatório <small>(vai-se completando)</small></summary>
             <textarea id="relIt_textoPdf" rows="3" onchange="relTextoVivo()" data-auto="${relE(auto)}">${relE(x.textoPdf || auto)}</textarea>
             ${relNotaTexto(x)}<div class="admin-sub">Sai em «Ocorrências ou observações durante o serviço».</div></details>
           <div class="grid-2 rel-gravar">${del || '<span></span>'}<button type="button" class="btn btn-primary" onclick="relGravarItem()">💾 Gravar</button></div>`;

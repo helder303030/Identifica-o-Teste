@@ -148,6 +148,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: «Texto que sai no relatório» sombreado a verde — v438.
 - 📋 Relatório Carro Patrulha: o GPS numa rua nova já não deixa o n.º da porta da rua anterior — v437.
 - 📋 Relatório Carro Patrulha: símbolos do PDF e do Word mais nítidos — v436.
 - 📋 Relatório Carro Patrulha: «Gerar em Word» (.docx que se edita) — v435.
