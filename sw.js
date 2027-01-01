@@ -14,12 +14,13 @@
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v434';
+const VERSAO_CACHE = 'sip-cache-v435';
 const FICHEIROS_APP = [
   './',
   './index.html',
   './transito.js',
   './rvd2.js',
+  './boletim_word.js',
   './transito_qa.js',
   './transito_lei.js',
   './transito_codigos.js',
@@ -68,6 +69,10 @@ const FICHEIROS_APP = [
   './vendor/qrcode.js',
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
+  './modelos/boletim-armas.png',
+  './modelos/boletim-lado.jpg',
+  './modelos/boletim-fundo.jpg',
+  './modelos/boletim-assin.png',
   './modelos/act-1.jpg',
   './modelos/act-2.jpg',
   './modelos/act-3.jpg',

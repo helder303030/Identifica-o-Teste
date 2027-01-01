@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 01-01-2027 (app na **v434**).
+Última atualização: 01-01-2027 (app na **v435**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -18,6 +18,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 | `codigo_estrada.js` | Texto completo do Código da Estrada incluído na app (gerado do PDF; 199 artigos; Lei n.º 24/2025). |
 | `codigo_estrada_pdf.js` | Lê o PDF do Código (no telemóvel e no computador): texto, verificação, diferenças, artigos usados pela calculadora. |
 | `rvd2.js` | Ficha RVD-2L (reavaliação): ecrã, regras, prazos, avisos, PDF. Só lê a RVD-1L (no index.html), nunca a muda. |
+| `boletim_word.js` | Relatório Carro Patrulha em Word (.docx): escreve o XML e o ZIP à mão; os dados vêm das funções `rel…` do index.html (`relLinhasServico`, `relObservacoes`), as mesmas do PDF. |
 | `legislacao.js` | 📚 Legislação: ecrã, pesquisa, remissões, natureza do procedimento (motor `LEG`, que o chat vai usar). |
 | `leis/` | Uma lei por ficheiro (`leis/cp.js`, `leis/cpp.js`…), a lista (`leis/lista.js`) e o gerador (`node leis/gerar_lei.js <id>|todas`). Atualizar uma lei não mexe nas outras. |
 | `testes/` | Testes automáticos (ver `testes/README.md`). |
@@ -115,6 +116,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v432 (dono):** as frases automáticas vêm já escritas nas caixas e podem ser apagadas / alteradas (o que lá estiver é o que sai; campo `livre` nos registos, `REL_LOCAL_INI`, `REL_VIS_INI`, `REL_NPI_ACAO`, `R.frase`); só a frase, sem morada, não sai. «No local confirmou-se…» fica só como exemplo a cinzento (para não sair uma coisa que não aconteceu). «Quem comunicou» é **sempre CCCO** por defeito (não fica o último usado).
 - **v433 (dono):** «Texto que sai no relatório» sempre aberto e a completar-se ao escrever (`relTextoVivo`); alterado à mão, fica como está até «↩️ Voltar ao automático».
 - **v434 (dono; muda a regra 1 da v391):** com os km finais o relatório sai de «em curso» (para as ocorrências do turno seguinte não irem lá parar), mas só fica «Terminado» com «Terminar e gerar o PDF»; com «💾 Guardar e completar depois» fica na lista «Por terminar · km finais já escritos».
+- **v435 (dono):** «📝 Gerar em Word», para enviar por email a quem não tem a app (abre, altera e guarda em PDF no Word). Feito a partir do PDF do modelo (o original em Word não está no projeto). **Falta o dono abrir no Word do computador e confirmar o aspeto** (daqui só se viu no LibreOffice e se validou o formato).
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

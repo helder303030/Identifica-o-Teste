@@ -132,6 +132,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
+- **Relatório em Word (v435):** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
 ## Mais técnico, para mais tarde
 - Dividir o código em ficheiros mais pequenos (o `index.html` tem ~30 000 linhas).
@@ -147,6 +148,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: «Gerar em Word» (.docx que se edita) — v435.
 - 📋 Relatório Carro Patrulha: «Fim de Turno: Terminar Relatório» e «Guardar e completar depois» (km finais sem gerar o PDF) — v434.
 - 📋 Relatório Carro Patrulha: «Texto que sai no relatório» aberto e a completar-se ao escrever, com «↩️ Voltar ao automático» — v433.
 - 📋 Relatório Carro Patrulha: frases já escritas nas caixas (local, visibilidade, preservação de imagens, 1.ª linha), GPS com «à» / «ao», «Quem comunicou» sempre CCCO — v432.
