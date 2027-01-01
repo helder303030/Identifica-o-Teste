@@ -408,3 +408,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **🤝 Apoio a outro meio (v442):** as caixas do processo passam a ter o nome do meio apoiado («NUIPC CSP 44.28», «NPP CSP 44.28») e mudam com ele.
 - **🛣️ Via pública nas ocorrências nossas (v443):** os botões «🏠 Morada / 🛣️ Via pública», com as referências, passam a aparecer em todas as ocorrências do Relatório Carro Patrulha («Deslocação à Rua X, via pública, em frente ao n.º 10»).
 - **📖 Código no Painel (v444):** ao carregar um PDF novo do Código da Estrada, o aviso dos artigos usados pela calculadora deixa de contar os artigos das leis do tacógrafo, do táxi e do TVDE.
+- **📚 Veículos na Legislação (v445):** juntaram-se o Código do Imposto sobre Veículos (quanto tempo circula um veículo com matrícula estrangeira), o Regulamento do Número e Chapa de Matrícula, o seguro obrigatório e as inspeções. O «💬 Perguntar à Legislação» passa a usar estas leis.

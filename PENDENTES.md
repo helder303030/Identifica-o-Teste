@@ -132,6 +132,8 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
+- **CISV art.º 51.º n.º 2 e):** a PGD Lisboa (texto na app) diz «Declaração emitida pelo Instituto da Conservação da Natureza e das Florestas…»; a versão consolidada do Diário da República repete ali o texto do n.º 1 e). Só interessa às isenções de bombeiros e sapadores. Os restantes artigos conferem.
+- **Ideia (dono a decidir): «Matrícula estrangeira» na calculadora do Trânsito** — prazos e notificação de 2 dias úteis (CISV 20.º, 22.º, 30.º, 31.º), chapa gasta ou ilegível (CE 118.º n.º 8, 161.º n.º 1 h)), seguro e inspeção de veículos estrangeiros (DL 291/2007 28.º; DL 144/2012 9.º n.º 4).
 - **Relatório em Word (v435/v436) — para mais tarde, o dono não pode testar agora:** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
 ## Mais técnico, para mais tarde
@@ -148,6 +150,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📚 Legislação: Código do ISV, matrículas, seguro e inspeções; o chat já responde sobre matrícula estrangeira — v445.
 - Painel → 📖 Código: o aviso dos artigos usados pela calculadora já não conta os das leis do tacógrafo, táxi e TVDE — v444.
 - 📋 Relatório: botões Morada / Via pública também nas ocorrências nossas — v443.
 - 📋 Relatório, apoio: «NUIPC CSP 44.28» em vez de «NUIPC deles» — v442.

@@ -6,16 +6,16 @@
    (Playwright) e lê o texto. Nada é escrito à mão.
 
    Uso (na pasta do projeto):
-     node leis/gerar_dr_web.js gnr_estatuto      → um documento (campo drweb em leis/carreira/lista.js)
+     node leis/gerar_dr_web.js gnr_estatuto      → um documento (campo drweb em leis/lista.js ou leis/carreira/lista.js)
      node leis/gerar_dr_web.js carreira          → todos os documentos com o campo drweb
      node leis/gerar_dr_web.js gnr_estatuto pagina.txt → usa o texto de uma página já guardada
 
-   Campo drweb: { pagina: endereço da versão consolidada ou do ato original no diariodarepublica.pt,
+   Campo drweb (em «anexo», o começo do título do regulamento aprovado, quando a página não escreve «ANEXO»): { pagina: endereço da versão consolidada ou do ato original no diariodarepublica.pt,
                   diploma: como aparece na app, antes: nome do bloco com o texto do diploma que aprova o anexo
                   (quando o diploma tem artigos próprios e um anexo com outra numeração; ex.: 'Lei n.º 145/99') }
    Depois de gerar: conferir o número de artigos com o PDF do Diário da República e correr node testes/legislacao.js. */
 const fs = require('fs'), path = require('path');
-const LISTA = require('./carreira/lista.js').LISTA;
+const LISTA = require('./gerar_lei.js').TODAS;   // leis + documentos da «👮 Carreira e disciplina»
 
 async function lerPagina(url) {
   const { chromium } = require('playwright');
@@ -72,8 +72,15 @@ function ler(txt, cfg) {
   for (const l of L.slice(ini + 1, fim)) {
     if (l === 'Ver alterações ao texto') continue;
     if (RX_ASSIN.test(l)) { ass = true; continue; }
-    if (ass && !/^ANEXO\b/.test(l) && !RX_ART.test(l) && !RX_ESTR.test(l)) continue;
+    if (ass && !(cfg.anexo && l.startsWith(cfg.anexo)) && !/^ANEXO\b/.test(l) && !RX_ART.test(l) && !RX_ESTR.test(l)) continue;
     ass = false; T.push(l);
+  }
+  // cfg.anexo: a página não escreve «ANEXO» antes do regulamento aprovado (só o título dele, em maiúsculas)
+  if (cfg.anexo) {
+    const k = T.findIndex((l) => l.startsWith(cfg.anexo)); if (k < 0) throw new Error('não encontrei o título do anexo');
+    const p = T.findIndex((l) => RX_ART.test(l));                                    // o preâmbulo fica de fora
+    const R = T.slice(p, k).map((l) => (RX_NOTA.test(l) ? '(' + notaAlt(l) + '.)' : l)).concat('ANEXO', T.slice(k)).filter((l) => l !== 'Notas').map((l) => (/^Anexo [IVX]+$/.test(l) ? l.toUpperCase() : l));
+    T.length = 0; T.push(...R);
   }
   while (T.length && T[T.length - 1].length <= 2) T.pop();   // restos da página (ex.: botões «A» de tamanho de letra)
   // Diploma que aprova um anexo com artigos próprios: o texto do diploma fica num bloco à parte
@@ -83,7 +90,7 @@ function ler(txt, cfg) {
     const l = T[i];
     // «ANEXO A», «ANEXO B»… depois dos artigos do anexo: quadros (o site não mostra o quadro)
     if (/^ANEXO [A-Z0-9]{1,4}$/.test(l) && emAnexo && b.some((x) => x[0] === 'a')) {
-      art = ['a', l, T[i + 1] && !/^\(ver /.test(T[i + 1]) ? T[++i] : '', []]; b.push(art); continue;
+      art = ['a', l, T[i + 1] && !/^\(ver |^Modelo /.test(T[i + 1]) ? T[++i] : '', []]; b.push(art); continue;
     }
     if (/^ANEXO\b/.test(l) && (temAnexoArt || comecou)) {
       emAnexo = true; art = null; comecou = true;
@@ -110,8 +117,9 @@ function ler(txt, cfg) {
     if (/^QUADRO ANEXO\b/i.test(l)) { comecou = true; art = ['a', l, T[i + 1] && !/^\(ver /.test(T[i + 1]) ? T[++i] : '', []]; b.push(art); continue; }
     if (!comecou) continue;                                   // preâmbulo (como nas versões da PGD, não entra)
     if (RX_NOTA.test(l)) { b.push(['x', [notaAlt(l)], []]); continue; }
+    if (cfg.anexo && /^Artigo \S+, .+ - Diário da República /.test(l)) { b.push(['x', ['Nota: ' + l], []]); continue; }
     if (!art) continue;
-    art[3].push(/^\(ver (quadro no )?documento original\)$/i.test(l) ? AVISO_IMG : l);
+    art[3].push(/^\(ver ((quadro|modelos) no )?documento original\)$/i.test(l) ? AVISO_IMG : l);
   }
   if (antes.length) b.unshift(['a', cfg.antes || 'Diploma', 'Texto do diploma que aprova o anexo', antes.filter((l) => !/^(Lei|Decreto-Lei|Resolução do Conselho de Ministros) n\.º [\d/-]+$/.test(l) && !/^de \d+ de [a-zç]+$/i.test(l))]);
   // Notas «Alterado pelo…» de um artigo do diploma que aprova (sem número no anexo) não se perdem: já ficam a seguir ao artigo
@@ -124,7 +132,7 @@ function escrever(info, dados, data) {
     nArtigos: arts.length, nAlteracoes: dados.meta.alteracoes.length }, dados.meta, { b: dados.b });
   const cab = `/* SIP — 📚 Legislação: ${info.nome} (${dados.meta.diploma}), texto da página oficial do Diário da República.\n   Gerado por leis/gerar_dr_web.js em ${data}; não editar à mão (para atualizar: node leis/gerar_dr_web.js ${info.id}). */\n`;
   const js = cab + `(window.SIP_LEIS = window.SIP_LEIS || {})[${JSON.stringify(info.id)}] = ${JSON.stringify(obj)};\n`;
-  fs.writeFileSync(path.join(__dirname, 'carreira', info.id + '.js'), js);
+  fs.writeFileSync(path.join(__dirname, info.pasta || '', info.id + '.js'), js);
   return { artigos: arts.length, kb: Math.round(js.length / 1024) };
 }
 
@@ -142,7 +150,7 @@ if (require.main === module) {
   (async () => {
     const [id, fich] = process.argv.slice(2);
     if (!id) { console.log('Uso: node leis/gerar_dr_web.js <id|carreira> [pagina.txt]'); process.exit(1); }
-    const ids = id === 'carreira' ? LISTA.filter((l) => l.drweb).map((l) => l.id) : [id];
+    const ids = id === 'carreira' ? LISTA.filter((l) => l.drweb && l.pasta === 'carreira').map((l) => l.id) : [id];
     for (const i of ids) { try { await gerar(i, id === 'carreira' ? null : fich); } catch (e) { console.error(i + ': ERRO — ' + e.message); process.exitCode = 1; } }
   })();
 }

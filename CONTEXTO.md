@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 01-01-2027 (app na **v444**).
+Última atualização: 01-01-2027 (app na **v445**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -122,6 +122,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v439 (dono):** quando o GPS dá a rua mas não o n.º da porta, a caixa do número fica a vermelho até se escrever (relatório e Local da Ocorrência).
 - **v440 (dono):** Local da Ocorrência das identificações com «🏠 Morada» / «🛣️ Via pública» (só no aspeto Novo). A referência (em frente ao n.º, junto ao n.º, cruzamento com, outra) fica por extenso no campo `ocoPorta` («via pública, em frente ao n.º 12»): assim sai igual em todo o lado. Sem andar e sem «morada igual». Caixa verde «Fica assim» nos dois casos. O relatório não mudou (escreve-se à mão).
 - **v441 (dono):** ocorrência de **apoio a outro meio** no Relatório Carro Patrulha: «Apoiar CSP 44.30, juntamente com Lima 44 e P.D. 26.3, à Rua X por haver notícia de…» / «Expediente a cargo do CSP 44.30» (NUIPC/NPP desse meio opcionais; desde a v442 a caixa diz «NUIPC CSP 44.30», nunca «deles»). «Juntamente com» = meios que também foram apoiar. A caixa do meio já traz «CSP » (apaga-se). CCCO por defeito. Morada / Via pública com as referências da v440: no apoio e, desde a **v443** (decisão do dono), também nas ocorrências nossas; as NPI continuam só com morada. Campos da ocorrência: `apoio, meio, com[], via, vref, vtxt`; resultado `apo`.
+- **v445 (dono: «avança com as quatro leis»):** grupo «Veículos» na 📚 Legislação: Código do ISV (só o anexo I da Lei 22-A/2007, campo `soAnexo`), Regulamento das matrículas (DL 54/2005, página do Diário da República, campos `drweb` e `anexo`), seguro (DL 291/2007) e inspeções (DL 144/2012); o chat junta estes artigos (`C.extrasVeic`). Conferidas com o Diário da República. Única divergência: CISV art.º 51.º n.º 2 e) (isenção para sapadores e bombeiros), ver PENDENTES.
 - **1-1-2027:** a app oficial passou da v396 para a **v444** (pull request 45, merge do dono). O dono pensava que já lá estava quase tudo: dizer sempre no fim de cada atualização a versão da de testes e a da oficial. Termos: ficam na versão 1.0 (decisão do dono).
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 

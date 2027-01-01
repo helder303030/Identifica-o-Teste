@@ -44,6 +44,14 @@ const B = M.indexar(Object.assign({}, global.SIP_LEIS), LISTA.filter((l) => !l.c
   ok(ids('chamou-lhe ladrão em frente aos vizinhos').includes('cp:181'), 'Artigos: injúria sem o CP 181.º');
   ok(ids('encontrei uma navalha no bolso de um indivíduo')[0] === 'armas:86', 'Artigos: navalha sem a Lei das Armas 86.º em primeiro');
   ok(ids('o marido bateu na mulher em casa').includes('cp:152'), 'Artigos: violência doméstica sem o CP 152.º');
+  // Veículos (v445): matrícula estrangeira, chapa gasta, seguro e inspeção
+  {
+    const q1 = 'Um carro com matrícula de importação pode andar quanto tempo em Portugal?', r1 = ids(q1, null, C.extrasCaso(q1));
+    ok(['cisv:30', 'cisv:31', 'cisv:22', 'cisv:20'].every((x) => r1.includes(x)), 'Matrícula estrangeira sem os artigos do CISV: ' + r1.join(' '));
+    const q2 = 'Carro com matrículas vermelhas quase não visíveis, muito desgastadas. O condutor não tinha prova da inspeção nem documento do seguro', r2 = ids(q2, null, C.extrasCaso(q2));
+    ok(['matriculas:5', 'matriculas:7', 'seguro:28', 'inspecoes:9'].every((x) => r2.includes(x)), 'Chapa gasta, seguro e inspeção: ' + r2.join(' '));
+    ok(!C.extrasCaso('o marido bateu na mulher em casa').some((x) => /CISV|DL 54|DL 291|DL 144/.test(x)) && !C.extrasVeic('burla com um seguro de saúde').length, 'Artigos de veículos sem motivo');
+  }
   // Condução sem habilitação legal (DL 2/98) e quem facultou o veículo; «pai» sem agressão e «20 anos» não trazem a violência doméstica nem a idade
   {
     const q = 'Jovem com 20 anos apanhado a conduzir um carro ligeiro sem estar habilitado, o carro é do pai que vem ao lado no passageiro, qual o crime e natureza';

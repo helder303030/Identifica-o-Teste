@@ -20,13 +20,15 @@ const B = M.indexar(leis, LISTA);
 // Cada lei: ficheiro próprio, todos os artigos que a página oficial diz ter, sem repetidos, com texto
 const MIN = { crp: 290, cp: 430, cpp: 570, rgco: 100, droga: 80, consumo: 25, armas: 140, vd: 95, ce: 190, dl2: 22,
   lsi: 40, loic: 20, ident: 5, lpcjp: 130, lte: 230, vitima: 28, vigilancia: 40, estrangeiros: 300, mde: 40,
-  ruido: 35, alcool: 15, desporto: 65, jogo: 160, segpriv: 80, ciber: 40, testemunhas: 30 };
+  ruido: 35, alcool: 15, desporto: 65, jogo: 160, segpriv: 80, ciber: 40, testemunhas: 30,
+  cisv: 69, matriculas: 28, seguro: 112, inspecoes: 32 };
 LISTA.forEach((l) => {
   const L = B.leis[l.id]; ok(L, 'lei em falta: ' + l.id); if (!L) return;
   ok(MIN[l.id] && L.arts.length >= MIN[l.id], `${l.id}: só ${L.arts.length} artigos (ou sem mínimo no teste)`);
   if (!l.ce) {
     const o = global.SIP_LEIS[l.id];
-    ok(o.artigosDeclarados === o.b.filter((x) => x[0] === 'a').length, `${l.id}: a página diz ${o.artigosDeclarados} artigos e o ficheiro tem ${o.b.filter((x) => x[0] === 'a').length}`);
+    // nas páginas do Diário da República só contam os artigos numerados (sem o diploma que aprova nem os anexos)
+    ok(o.artigosDeclarados === o.b.filter((x) => x[0] === 'a' && (!l.drweb || /^\d/.test(x[1]))).length, `${l.id}: a página diz ${o.artigosDeclarados} artigos e o ficheiro tem ${o.b.filter((x) => x[0] === 'a').length}`);
     ok(o.ultima && /[\dA-Z-]+\/\d{2,4}/.test(o.ultima), `${l.id}: sem a última alteração`);
     ok(o.b.filter((x) => x[0] === 'a').every((x) => x[3].length), `${l.id}: artigo sem texto`);
   }
@@ -35,6 +37,12 @@ const art = (l, k) => M.artigo(B, l, k);
 const temRef = (a, l, k) => a && a.refs.some((r) => r.lei === l && r.k === k);
 const temInv = (a, l, k) => a && a.inv.some((r) => r.lei === l && r.k === k);
 // Textos certos (conferidos com a lei)
+// Veículos (v445)
+ok(art('cisv', '30') && /prazo máximo de seis meses/.test(art('cisv', '30').txt[0]) && art('cisv', '57-A') && art('cisv', '66'), 'CISV: admissão temporária ou artigos em falta');
+ok(/dois dias úteis/.test(art('cisv', '22').txt[0]) && art('cisv', '22').tit === 'Circulação', 'CISV 22.º errado');
+ok(art('matriculas', '7').tit === 'Instalação de chapa de matrícula' && art('matriculas', '1').tit === 'Âmbito de aplicação', 'DL 54/2005: os artigos têm de ser os do regulamento, não os do diploma que o aprova');
+ok(/carta verde/.test(art('seguro', '28').txt.join(' ')) && /outro Estado membro/.test(art('inspecoes', '9').txt.join(' ')), 'Seguro 28.º ou inspeções 9.º errados');
+ok(LISTA.filter((l) => !l.ce).every((l) => require('fs').readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').includes(`'./leis/${l.id}.js'`)), 'lei que não está no sw.js (não abria sem Internet)');
 ok(/depende de queixa/.test(art('cp', '203').txt.join(' ')), 'CP 203.º: falta «depende de queixa»');
 ok(art('cp', '152').tit === 'Violência doméstica', 'CP 152.º: epígrafe errada');
 ok(art('cp', '152-A') && art('cp', '152-A').tit === 'Maus tratos', 'CP 152.º-A em falta');
@@ -179,9 +187,16 @@ ok(P('xyzwq').length === 0, 'pesquisa sem sentido devolveu resultados');
     await p.waitForFunction(() => lgEstado().estado === 'ok', null, { timeout: 15000 }).catch(() => falhas.push(tag + ': as leis não abriram'));
     const nLeis = await p.locator('#lgRaiz .lg-lei:not(.lg-carr)').count();
     ok(await p.locator('#lgRaiz .lg-carr').count() === 1, tag + ': falta o botão «👮 Carreira e disciplina»');
-    ok(nLeis === 26, tag + ': lista com ' + nLeis + ' leis (esperadas 26)');
-    ok(await p.locator('#lgRaiz .lg-grupo').count() === 3, tag + ': faltam os títulos dos grupos');
+    ok(nLeis === 30, tag + ': lista com ' + nLeis + ' leis (esperadas 30)');
+    ok(await p.locator('#lgRaiz .lg-grupo').count() === 4, tag + ': faltam os títulos dos grupos');
     await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_inicio.png`) });
+    // Grupo «Veículos» (v445)
+    await p.locator('#lgRaiz .lg-grupo', { hasText: 'Veículos' }).evaluate((e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_veiculos.png`) });
+    await p.evaluate(() => lgIr('cisv', '30')); await p.waitForTimeout(400);
+    ok(/prazo máximo de seis meses/.test(await p.textContent('#lgRaiz')), tag + ': o CISV 30.º não abriu');
+    await p.screenshot({ path: path.join(SAIDA, `legislacao_${tag.toLowerCase()}_cisv.png`) });
+    await p.evaluate(() => lgVoltar()); await p.waitForTimeout(300); await p.evaluate(() => window.scrollTo(0, 0));
     // Pesquisa em todas as leis
     await p.fill('#lgQ', 'furto'); await p.waitForTimeout(500);
     const r1 = await p.locator('#lgRes .lg-r').first().textContent();
