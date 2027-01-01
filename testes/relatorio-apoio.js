@@ -40,7 +40,13 @@ const { chromium, devices } = require('playwright'), path = require('path'), ses
   await bt('Junto ao n.º'); await via(', junto ao n.º 10', 'junto'); await bt('Cruzamento com'); await via('', 'cruzamento por escrever'); await p.fill('#relIt_vtxt', 'Largo Fictício'); await via(', no cruzamento com o Largo Fictício', 'cruzamento');
   await bt('Gravar'); await p.waitForTimeout(300); const idv = await p.evaluate(() => rel.ocorr[2].id); await p.evaluate(id => relEditarItem('ocorr', id), idv); await p.waitForTimeout(200); await via(', no cruzamento com o Largo Fictício', 'abrir outra vez'); igual(await p.inputValue('#relIt_vtxt'), 'Largo Fictício', 'caixa do cruzamento');
   await bt('Morada'); igual((await txt()).split('\n')[0].trim(), 'CCCO: Apoiar CSP 44.30, à Rua Inventada n.º 10.', 'de volta a morada');
-  await bt('Via pública'); await bt('Outra'); await p.fill('#relIt_vtxt', 'junto à paragem'); await via(', junto à paragem', 'outra'); await bt('Ocorrência nossa'); igual((await txt()).split('\n')[0].trim(), 'CCCO: Deslocação à Rua Inventada n.º 10.', 'a via pública é só do apoio');
-  await nova('12:00', '12:30'); igual(await p.inputValue('#relIt_origem') + '|' + await p.inputValue('#relIt_local'), 'CCCO|Deslocação à ', 'a seguinte volta ao normal');
+  await bt('Via pública'); await bt('Outra'); await p.fill('#relIt_vtxt', 'junto à paragem'); await via(', junto à paragem', 'outra'); await bt('Ocorrência nossa'); igual((await txt()).split('\n')[0].trim(), 'CCCO: Deslocação à Rua Inventada, via pública, junto à paragem.', 'via pública mantém-se na ocorrência nossa');
+  // Via pública numa ocorrência nossa (v443)
+  await nova('12:00', '12:30'); const l1 = async () => (await txt()).split('\n')[0].trim();
+  igual(String(await p.locator('#relIt_andar').count()), '1', 'vem em Morada'); await p.fill('#relIt_num', ''); await bt('Via pública'); igual(await l1(), 'CCCO: Deslocação à via pública.', 'via pública sem rua');
+  await p.evaluate(() => relGpsLocal()); igual(await l1(), 'CCCO: Deslocação ao Largo Inventado, via pública, em frente ao n.º 3.', 'GPS na via pública'); await p.fill('#relIt_motivo', 'por haver notícia de ruído');
+  await p.screenshot({ path: path.join(sessao.SAIDA, 'relatorio_via_nossa.png') }); await bt('Gravar'); await p.waitForTimeout(300);
+  const nv = await p.evaluate(() => { const o = rel.ocorr[rel.ocorr.length - 1]; return [o.via, o.vref, relLinhasServico(rel).some(x => x.txt.includes('Deslocação ao Largo Inventado, via pública, em frente ao n.º 3 por haver notícia de ruído'))].join(); }); igual(nv, 'true,frente,true', 'gravada e no relatório');
+  await nova('13:00', '13:30'); igual(await p.inputValue('#relIt_origem') + '|' + await p.inputValue('#relIt_local'), 'CCCO|Deslocação à ', 'a seguinte volta ao normal');
   await b.close(); console.log(falhas.length ? 'FALHAS:\n - ' + falhas.join('\n - ') : 'APOIO: sem erros'); process.exit(falhas.length ? 1 : 0);
 })().catch(e => { console.error(String(e.message).slice(0, 900)); process.exit(1); });
