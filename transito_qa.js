@@ -128,6 +128,8 @@
     if (/144\/2012|inspec/.test(t)) return 'IPO';
     if (/2\/98/.test(t)) return 'DL2';
     if (/45\/2018|tvde/.test(t)) return 'TVDE';
+    if (/84\/2026|tacograf/.test(t)) return 'TACO';
+    if (/6\/2013|motorista de taxi/.test(t)) return 'MTAXI';
     if (/101\/2023|taxi/.test(t)) return 'TAXI';
     if (/decreto n?\.?o? ?4\/2026|brasil/.test(t)) return 'BR';
     return null;

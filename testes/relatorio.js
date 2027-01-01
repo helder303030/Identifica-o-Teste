@@ -82,11 +82,11 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(await p.evaluate(() => relVista === 'item'), 'não abriu o formulário da ocorrência');
   // Morada pelo GPS (rua, número e freguesia)
   await p.click('.rel-gps button'); await p.waitForTimeout(1500);
-  ok(await p.inputValue('#relIt_local') === 'Rua Inventada' && await p.inputValue('#relIt_fregu') === 'Bairro Teste', 'morada pelo GPS: ' + await p.inputValue('#relIt_local'));
+  ok(await p.inputValue('#relIt_local') === 'Deslocação à Rua Inventada' && await p.inputValue('#relIt_fregu') === 'Bairro Teste', 'morada pelo GPS: ' + await p.inputValue('#relIt_local'));
   // Para o teste, a ocorrência fica às 18:45–19:15 (com texto longo: a linha cresce)
   await p.fill('#relIt_ini', '18:45'); await p.fill('#relIt_fim', '19:15');
   ok(await p.inputValue('#relIt_motivo') === 'por haver notícia de ', 'o motivo não vem com «por haver notícia de»: ' + await p.inputValue('#relIt_motivo'));
-  ok(await p.inputValue('#relIt_local') === 'Rua Inventada' && await p.inputValue('#relIt_num') === '12', 'o GPS devia separar a rua (Rua Inventada) e o número (12)');
+  ok(await p.inputValue('#relIt_local') === 'Deslocação à Rua Inventada' && await p.inputValue('#relIt_num') === '12', 'o GPS devia separar a rua (Rua Inventada) e o número (12)');
   await p.fill('#relIt_num', '106'); await p.fill('#relIt_andar', '2');
   await p.click(`button[onclick="relAlternarLado('Esquerdo')"]`); await p.click(`button[onclick="relAlternarLado('Frente')"]`); await p.click(`button[onclick="relAlternarLado('Direito')"]`);
   ok(await p.evaluate(() => relEd.lados.join(',') === 'Direito,Frente' && relEd.andar === '2'), 'lados: ' + await p.evaluate(() => relEd.lados.join(',')));
@@ -103,7 +103,7 @@ const SAIDA = path.join(__dirname, 'saida');
 
   // Policiamento de visibilidade com horas em comum com a ocorrência: não grava e avisa
   await p.evaluate(() => relNovoItemManual('visib')); await p.waitForTimeout(200);
-  await p.fill('#relIt_ini', '19:00'); await p.fill('#relIt_fim', '20:00'); await p.fill('#relIt_local', 'Praça Inventada');
+  await p.fill('#relIt_ini', '19:00'); await p.fill('#relIt_fim', '20:00'); await p.fill('#relIt_local', 'Policiamento de visibilidade - Praça Inventada');
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.getElementById('avisoCentral').classList.contains('open') && rel.visib.length === 0), 'visibilidade sobreposta à ocorrência foi gravada');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_sobreposto.png') });
@@ -162,7 +162,7 @@ const SAIDA = path.join(__dirname, 'saida');
   await p.evaluate(() => relNovaNpi()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => relVista === 'item' && relEd._tipo === 'npi' && rel.npi.length === 1 && !rel.npi[0].fim), 'a notificação não começou');
   // Nenhum período pode ter horas em comum: 21:15 coincide com a diligência (21:00–21:20); 21:20 (quando ela acaba) já pode
-  await p.fill('#relIt_ini', '21:15'); await p.fill('#relIt_fim', '21:45'); await p.fill('#relIt_local', 'Rua Inventada'); await p.fill('#relIt_num', '5'); await p.fill('#relIt_den', 'Café Exemplo');
+  await p.fill('#relIt_ini', '21:15'); await p.fill('#relIt_fim', '21:45'); await p.fill('#relIt_local', 'Deslocação à Rua Inventada'); await p.fill('#relIt_num', '5'); await p.fill('#relIt_den', 'Café Exemplo');
   await p.click('#relCorpo .rel-gravar .btn-primary'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('avisoCentral').classList.contains('open') && /diligência/.test(document.getElementById('avisoCentral').innerText) && !rel.npi[0].fim), 'a preservação de imagens sobreposta à diligência foi gravada');
   await p.evaluate(() => fecharAvisoCentral());
@@ -185,6 +185,88 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(/Completar/.test(await p.textContent('#inicioCorpo .ini-rel-q')) && await p.locator('#inicioCorpo .ini-rel-oc').count() === 1, 'Início sem "Completar relatório"');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_inicio_curso.png') });
 
+  // v437: o n.º da porta da rua anterior não passa para a rua nova do GPS
+  const gpsN = await p.evaluate(async () => {
+    const g = { ed: relEd, f: window.fetch, l: relLerFormItem, r: relRedesenhar }, out = []; let morada;
+    window.fetch = async () => ({ json: async () => ({ address: morada }) }); relLerFormItem = () => {}; relRedesenhar = () => {};
+    const ir = async (road, house_number) => { morada = { road, house_number }; await relGpsLocal(); out.push(relTextoOcorrencia(Object.assign({}, relEd, { origem: '' }))); };
+    const novo = x => { relEd = Object.assign({ _tipo: 'ocorr', livre: true, local: 'Deslocação à ' }, x); };
+    novo(); await ir('Rua A', '12'); await ir('Rua A', '14'); await ir('Rua B'); relEd.num = '7'; await ir('Rua B', '9'); await ir('Rua C');
+    novo({ local: 'Deslocação à Rua A', num: '12' }); await ir('Largo D', '3');                // ocorrência aberta outra vez
+    novo({ local: 'Passagem pela Rua A', num: '5' }); await ir('Rua A', '8');
+    window.fetch = g.f; relLerFormItem = g.l; relRedesenhar = g.r; relEd = g.ed; return out;
+  });
+  ok(JSON.stringify(gpsN.slice(0, 6)) === JSON.stringify(['Deslocação à Rua A n.º 12.', 'Deslocação à Rua A n.º 14.', 'Deslocação à Rua B.', 'Deslocação à Rua B n.º 7.', 'Deslocação à Rua C.', 'Deslocação ao Largo D n.º 3.']) && / n\.º 5\.$/.test(gpsN[6]), 'n.º da porta pelo GPS: ' + JSON.stringify(gpsN));
+  // v439: GPS sem n.º da porta → caixa do n.º a vermelho no Local da Ocorrência, até se escrever
+  const portaV = await p.evaluate(async () => {
+    const g = { n: pedidoNominatim, e: extAtivo, d: definirGeo }, e = el('ocoPorta'), v = [el('ocoRua').value, e.value], out = []; let num;
+    pedidoNominatim = async () => ({ address: Object.assign({ road: 'Rua A' }, num ? { house_number: num } : {}) }); extAtivo = () => true; definirGeo = async () => {};
+    const gps = async n => { num = n; preencherGPS('ocorrencia'); await new Promise(r => setTimeout(r, 400)); out.push(e.classList.contains('porta-falta')); };
+    await gps('12'); await gps(''); e.value = 'N.º 7'; e.dispatchEvent(new Event('input', { bubbles: true })); out.push(e.classList.contains('porta-falta'));
+    await gps(''); el('ocoRua').value = ''; avaliarCoresObrigatorios(); out.push(e.classList.contains('porta-falta'));
+    pedidoNominatim = g.n; extAtivo = g.e; definirGeo = g.d; el('ocoRua').value = v[0]; e.value = v[1]; guardarContexto(); return out.join();
+  });
+  ok(portaV === 'false,true,false,true,false', 'n.º da porta a vermelho no Local da Ocorrência: ' + portaV);
+  const relV = await p.evaluate(async () => {
+    const g = { ed: relEd, f: window.fetch, v: relVista }; relEd = { _tipo: 'ocorr', _novo: true, _rid: rel.id, id: 'gpsv', ini: '17:00', livre: true, local: 'Deslocação à ' }; relMostrar('item');
+    window.fetch = async () => ({ json: async () => ({ address: { road: 'Rua A' } }) }); await relGpsLocal(); window.fetch = g.f;
+    const e = document.getElementById('relIt_num'), cor = () => getComputedStyle(e).borderColor === 'rgb(220, 38, 38)', out = [cor()]; e.value = '7'; out.push(cor()); relEd = g.ed; relMostrar(g.v); return out.join();
+  });
+  ok(relV === 'true,false', 'n.º da porta a vermelho no relatório: ' + relV);
+  // v432: frases já escritas nas caixas, para completar ou alterar
+  const fr = await p.evaluate(() => {
+    const oc = (local, x) => relTextoOcorrencia(Object.assign({ livre: true, origem: 'CCCO', local, motivo: 'por haver notícia de ruído' }, x));
+    return {
+      largo: oc('Deslocação ao Largo Inventado', { num: '3' }), so: oc('Deslocação à '), vazia: oc(''), outra: oc('Passagem pela Rua X'), nada: oc('Deslocação à ', { motivo: 'por haver notícia de ' }),
+      antiga: oc('Rua X', { livre: undefined }), vis: [relTextoVisib({ livre: true, local: 'Policiamento de visibilidade - ' }), relTextoVisib({ livre: true, local: 'Policiamento de proximidade na Praça X' }), relTextoVisib({ local: 'Praça X' })],
+      npi: [relTextoNpi({ livre: true, local: 'Deslocação ao Largo X', den: 'Café', acao: 'recolher imagens.' }), relTextoNpi({ livre: true, local: 'Deslocação à ', acao: REL_NPI_ACAO })],
+      gps: [relLocalGps({ _tipo: 'ocorr', local: 'Deslocação à ' }, 'Largo X'), relLocalGps({ _tipo: 'ocorr', local: 'Deslocação ao Largo X' }, 'Rua Y'), relLocalGps({ _tipo: 'visib', local: 'Policiamento de visibilidade - ' }, 'Largo X'), relLocalGps({ _tipo: 'ocorr', local: 'Passagem pela Rua Y', _gps: 'Rua Y' }, 'Rua Z')],
+      pat: [relFrase1({ modo: 'auto', esquadra: '1.ª Esquadra' }), relFrase1({ modo: 'apeado', esquadra: 'Posto Inventado' }), relFrase1({ modo: 'auto', esquadra: 'X', frase: 'Patrulhamento Auto no Bairro Y' }), relFrase2({ modo: 'apeado', esquadra: 'X', frase: 'Patrulhamento Apeado no Bairro Y.' })]
+    };
+  });
+  const frOk = {
+    largo: 'CCCO: Deslocação ao Largo Inventado n.º 3 por haver notícia de ruído.', so: 'CCCO: Deslocação por haver notícia de ruído.', vazia: 'CCCO: por haver notícia de ruído.', outra: 'CCCO: Passagem pela Rua X por haver notícia de ruído.', nada: 'CCCO:',
+    antiga: 'CCCO: Deslocação à Rua X por haver notícia de ruído.', vis: ['Policiamento de visibilidade', 'Policiamento de proximidade na Praça X', 'Policiamento de visibilidade - Praça X'],
+    npi: ['Deslocação ao Largo X, Café, recolher imagens.', 'Efetuar Notificação de Preservação de Imagens.'],
+    gps: ['Deslocação ao Largo X', 'Deslocação à Rua Y', 'Policiamento de visibilidade - Largo X', 'Passagem pela Rua Z'],
+    pat: ['Patrulhamento Auto na área da 1.ª Esquadra.', 'Patrulhamento Apeado na área do Posto Inventado.', 'Patrulhamento Auto no Bairro Y.', 'Patrulhamento Auto no Bairro Y.']
+  };
+  for (const k of Object.keys(frOk)) ok(JSON.stringify(fr[k]) === JSON.stringify(frOk[k]), 'frases (' + k + '): ' + JSON.stringify(fr[k]));
+  // Nos formulários: frase à vista, CCCO sempre, o texto escrito à mão não se perde e a 1.ª linha acompanha o Auto / Apeado
+  const guardado = await p.evaluate(() => JSON.stringify(rel));
+  await p.evaluate(() => relNovoItemManual('ocorr')); await p.waitForTimeout(200);
+  ok(await p.inputValue('#relIt_local') === 'Deslocação à ' && await p.inputValue('#relIt_origem') === 'CCCO', 'a ocorrência nova não traz a frase / CCCO');
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_frases.png') });
+  await p.fill('#relIt_origem', 'Particular'); await p.click('.rel-chips button >> nth=0'); await p.waitForTimeout(100);
+  ok(await p.inputValue('#relIt_local') === 'Deslocação à ', 'perdeu-se o espaço no fim da frase');
+  await p.evaluate(() => { rel.ocorr = []; rel.visib = []; rel.npi = []; rel.outras = []; }); await p.fill('#relIt_ini', await p.evaluate(() => rel.tIni));
+  await p.evaluate(() => { document.querySelector('.rel-det').open = true; }); await p.fill('#relIt_textoPdf', 'Texto à mão.'); await p.evaluate(() => relGravarItem()); await p.waitForTimeout(200);
+  await p.evaluate(() => relEditarItem('ocorr', rel.ocorr[0].id)); await p.waitForTimeout(200); await p.evaluate(() => relGravarItem()); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => rel.ocorr.length === 1 && rel.ocorr[0].textoPdf === 'Texto à mão.'), 'o texto escrito à mão perdeu-se ao gravar de novo');
+  await p.evaluate(() => relNovoItemManual('ocorr')); await p.waitForTimeout(200);
+  ok(await p.inputValue('#relIt_origem') === 'CCCO', 'depois de mudar quem comunicou, a ocorrência seguinte devia trazer CCCO');
+  // v433: o texto que sai está aberto e acompanha o que se escreve; à mão fica como está até «Voltar ao automático»
+  const txt = () => p.inputValue('#relIt_textoPdf');
+  ok(await p.isVisible('#relIt_textoPdf'), 'o texto que sai devia estar aberto');
+  await p.fill('#relIt_local', 'Deslocação ao Largo X'); await p.fill('#relIt_num', '3'); await p.click('[data-nivel="Cave"]'); await p.fill('#relIt_resumo', 'Tudo calmo');
+  ok(await txt() === 'CCCO: Deslocação ao Largo X n.º 3, Cave. Tudo calmo.', 'o texto não acompanhou os campos: ' + await txt());
+  await p.fill('#relIt_andar', '2'); ok(/n\.º 3, 2\.º\./.test(await txt()) && !(await p.evaluate(() => document.querySelector('[data-nivel="Cave"]').classList.contains('sel'))), 'o andar não substituiu a Cave: ' + await txt());
+  await p.evaluate(() => relEscolherTitulo('Ruído')); ok(/por haver notícia de ruído\./.test(await txt()), 'o título não entrou no texto: ' + await txt());
+  await p.evaluate(() => relEscolherResultado('reg')); await p.fill('#relIt_npp', '45/2026'); ok(/Registado - NPP 45\/2026$/.test(await txt()), 'o NPP não entrou no texto: ' + await txt());
+  await p.locator('#relIt_textoPdf').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(SAIDA, 'relatorio_texto_vivo.png') });
+  await p.fill('#relIt_textoPdf', 'Só meu.'); await p.fill('#relIt_resumo', 'Outra coisa'); ok(await txt() === 'Só meu.' && await p.isVisible('#relTextoMao'), 'o texto à mão mudou: ' + await txt());
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_texto_mao.png') });
+  await p.click('#relTextoMao button'); ok(/Outra coisa\./.test(await txt()) && !(await p.isVisible('#relTextoMao')), 'não voltou ao automático: ' + await txt());
+  await p.evaluate(() => relNovoItemManual('visib')); await p.waitForTimeout(200);
+  ok(await p.inputValue('#relIt_local') === 'Policiamento de visibilidade - ', 'a visibilidade não traz a frase'); await p.screenshot({ path: path.join(SAIDA, 'relatorio_frases_visib.png') });
+  await p.evaluate(() => relNovoItemManual('npi')); await p.waitForTimeout(200);
+  await p.fill('#relIt_den', 'Café X'); ok(await txt() === 'Deslocação, Café X, efetuar Notificação de Preservação de Imagens.', 'preservação: o texto não acompanhou: ' + await txt());
+  ok(await p.inputValue('#relIt_acao') === 'efetuar Notificação de Preservação de Imagens', 'a preservação de imagens não traz a frase'); await p.screenshot({ path: path.join(SAIDA, 'relatorio_frases_npi.png') });
+  await p.evaluate(() => { relMostrar('curso'); relEditarDados(); }); await p.waitForTimeout(200);
+  const f0 = await p.inputValue('#relFrase'); ok(/^Patrulhamento Auto/.test(f0), 'a 1.ª linha não aparece nos dados: ' + f0); await p.screenshot({ path: path.join(SAIDA, 'relatorio_frases_dados.png') });
+  await p.evaluate(() => relEscolherModo('apeado')); ok(await p.inputValue('#relFrase') === f0.replace('Auto', 'Apeado') && await p.evaluate(() => !relEd.frase), 'a 1.ª linha não acompanhou o Apeado');
+  await p.fill('#relFrase', 'Patrulhamento Apeado no Bairro Y'); await p.evaluate(() => relEscolherModo('auto')); ok(await p.inputValue('#relFrase') === 'Patrulhamento Auto no Bairro Y.', 'a 1.ª linha alterada não ficou: ' + await p.inputValue('#relFrase'));
+  await p.evaluate(g => { relEd = null; rel = JSON.parse(g); relGuardar(); relMostrar('curso'); }, guardado); await p.waitForTimeout(200);
   // Pré-visualização do PDF dentro da app, com o botão Voltar
   await p.evaluate(() => { abrirRelatorio(); relMostrar('curso'); }); await p.waitForTimeout(300);
   await p.evaluate(() => relPreVer()); await p.waitForTimeout(3500);
@@ -340,15 +422,35 @@ const SAIDA = path.join(__dirname, 'saida');
   const idB = await p.evaluate(() => rel.id);
   await novoRel('2026-12-18', '16:00-00:00');
   ok(await p.evaluate(id => rel && rel.id === id && relArq.some(x => x.data === '2026-12-18' && x.estado === 'aberto'), idB), 'relatório de ontem devia ficar «Por terminar» sem mexer no em curso');
-  // Km finais escritos nos dados: o relatório fica terminado
+  // Km finais escritos nos dados: sai de «em curso» e fica na lista «Por terminar» (v434)
   await p.evaluate(() => { relMostrar('curso'); relEditarDados(); }); await p.waitForTimeout(300);
   await p.fill('#relKmFim', '130020'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(600);
-  ok(await p.evaluate(id => !rel && relArq.some(x => x.id === id && x.estado === 'terminado' && x.kmFim === '130020'), idB), 'com os km finais o relatório não ficou terminado');
+  ok(await p.evaluate(id => !rel && relArq.some(x => x.id === id && x.estado === 'aberto' && x.kmFim === '130020'), idB), 'com os km finais o relatório devia ficar na lista por terminar');
   // «Só gerar o PDF» com os km finais também termina
   await novoRel();
   await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(300);
   await p.fill('#relKmFim', '130050'); await p.evaluate(() => relConcluir(true)); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => !rel && relArq.some(x => x.kmFim === '130050' && x.estado === 'terminado')), '«Só gerar o PDF» com km finais devia terminar o relatório');
+  // v434: «Guardar e completar depois»: km finais sem gerar o PDF, sai de «em curso», pode mudar-se na lista e só termina com «Terminar»
+  await novoRel(); const idG = await p.evaluate(() => { window.__pdfs = []; return rel.id; });
+  ok(await p.locator('#relCorpo button', { hasText: 'Fim de Turno: Terminar Relatório' }).count() === 1, 'falta o botão «Fim de Turno: Terminar Relatório»');
+  await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_fecho_v434.png'), fullPage: true });
+  const estG = id => p.evaluate(i => { const x = relArq.find(r => r.id === i) || {}; return { rel: !!rel, estado: x.estado, km: x.kmFim, cond: x.condutor && x.condutor.nome, n: (x.ocorr || []).length, pdfs: window.__pdfs.length }; }, id);
+  await p.locator('#relCorpo button', { hasText: 'Guardar e completar depois' }).click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!rel && document.getElementById('modalConfirmar').classList.contains('open')), 'sem km finais devia perguntar antes de guardar');
+  await p.evaluate(() => document.getElementById('modalConfirmar').classList.remove('open'));
+  await p.fill('#relKmFim', '130060'); await p.locator('#relCorpo button', { hasText: 'Guardar e completar depois' }).click(); await p.waitForTimeout(600);
+  let g = await estG(idG); ok(!g.rel && g.estado === 'aberto' && g.km === '130060' && g.pdfs === 0, 'guardar e completar depois: ' + JSON.stringify(g));
+  ok((await p.evaluate(async i => (await relItensFichas()).find(x => /km finais já escritos/.test(x.sub)) ? 1 : 0)) === 1, 'a lista das Fichas não diz «km finais já escritos»');
+  await p.evaluate(() => relEditarDados()); await p.waitForTimeout(200); await p.fill('#relCondNome', 'Outro Fictício'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(500);
+  await p.evaluate(() => relNovoItemManual('ocorr')); await p.waitForTimeout(200); await p.fill('#relIt_ini', '03:00'); await p.fill('#relIt_fim', '03:10'); await p.evaluate(() => relGravarItem()); await p.waitForTimeout(500);
+  await novoRel(); const nN = await p.evaluate(() => rel.ocorr.length);
+  g = await estG(idG); ok(g.estado === 'aberto' && g.cond === 'Outro Fictício' && g.n === 1 && nN === 0, 'completar o relatório guardado (e o novo começa vazio): ' + JSON.stringify(g));
+  await p.evaluate(i => relAbrirAnterior(i), idG); await p.waitForTimeout(300); await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(200);
+  await p.locator('#relCorpo button', { hasText: 'Terminar e gerar o PDF' }).click(); await p.waitForTimeout(2500);
+  g = await estG(idG); ok(g.rel && g.estado === 'terminado' && g.pdfs === 1, 'terminar o relatório guardado: ' + JSON.stringify(g));
+  await p.evaluate(() => { rel = null; relGuardar(); });
   await p.evaluate(() => fecharRelatorio());
 
   // Turno proposto: a Escala só conta se o turno já decorre ou começa dentro de 2 h; senão, o turno de agora pelo relógio

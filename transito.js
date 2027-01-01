@@ -105,6 +105,7 @@
   #panelTransito .tr-inf.crime { border-left-color: #7f1d1d; background: #fef2f2; }
   #panelTransito .tr-inf.nada { border-left-color: #0ea5e9; background: #f0f9ff; }
   #panelTransito .tr-inf.aviso { border-left-color: #ca8a04; background: #fefce8; }
+  #panelTransito .tr-inf.coe { border-left-color: #7c3aed; }
   #panelTransito .tr-tab { width: 100%; border-collapse: collapse; font-size: .86rem; }
   #panelTransito .tr-tab td { padding: 5px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
   #panelTransito .tr-tab td:first-child { color: #64748b; width: 42%; }
@@ -117,6 +118,12 @@
   #panelTransito .tr-tag { display: inline-block; font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; vertical-align: 1px; }
   #panelTransito .tr-tag.ori { background: #e0e7ff; color: #3730a3; }
   #panelTransito .tr-tag.conf { background: #fef3c7; color: #92400e; }
+  #panelTransito .tr-tag.cg.leve { background: #dcfce7; color: #166534; }
+  #panelTransito .tr-tag.cg.grave { background: #ffedd5; color: #9a3412; }
+  #panelTransito .tr-tag.cg.mg { background: #fee2e2; color: #991b1b; }
+  #panelTransito .tr-codn { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+  #panelTransito .tr-codd { display: block; font-size: .86rem; color: #334155; margin-top: 4px; line-height: 1.4; }
+  #panelTransito .tr-codver { font: inherit; font-size: .74rem; font-weight: 700; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 1px 8px; cursor: pointer; }
   #panelTransito .tr-resp li { font-size: .82rem; color: #475569; }
   #panelTransito .tr-info-inf { margin: 6px 0 4px; font-size: .9rem; color: #0f172a; }
   #panelTransito .tr-pesq { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 4px; font: inherit; font-size: 1.05rem; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 12px; }
@@ -178,8 +185,15 @@
     { v: 'pesos', ic: '⚖️', t: 'Pesos, dimensões e transportes especiais' },
     { v: 'acidente', ic: '💥', t: 'Acidente, triângulo e colete' },
     { v: 'manobras', ic: '↩️', t: 'Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta' },
+    { v: 'cedencia', ic: '🚦', t: 'Cedência de passagem' },
+    { v: 'ultrapassagem', ic: '🚗', t: 'Ultrapassagem' },
+    { v: 'posicao', ic: '🛣️', t: 'Posição de marcha e vias de trânsito' },
+    { v: 'direcao', ic: '↪️', t: 'Mudança de direção' },
     { v: 'agricola', ic: '🚜', t: 'Tratores e máquinas agrícolas' },
-    { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' }
+    { v: 'moto', ic: '🏍️', t: 'Motociclos e ciclomotores (condução, passageiros, carga e luzes)' },
+    { v: 'tacografo', ic: '⏱️', t: 'Tacógrafo' },
+    { v: 'taxis', ic: '🚕', t: 'Táxi (licença, motorista, taxímetro, tabaco, extintor)' },
+    { v: 'tvde', ic: '📲', t: 'TVDE (dístico, certificado, veículo, extintor)' }
   ];
   // Acidente (art.º 89.º) e pré-sinalização de perigo (art.º 88.º)
   const GRUPOS_ACID = [['ac', '💥 Acidente (art.º 89.º)'], ['eq', '⚠️ Triângulo e colete (art.º 88.º)']];
@@ -215,8 +229,8 @@
     { v: 'p54_3s', grp: 'pess', t: 'Transportou pessoas de modo a comprometer a sua segurança ou a segurança da condução', vi: 'Art.º 54.º n.º 3', pu: 'Art.º 54.º n.º 6', min: 60, max: 300, quem: 'condutor', cont: 'pn_seg', cada: 'pessoa transportada indevidamente', imob: true },
     { v: 'p54_4', grp: 'pess', t: 'Passageiro transportado fora dos assentos', vi: 'Art.º 54.º n.º 4', pu: 'Art.º 54.º n.º 6', min: 60, max: 300, quem: 'passageiro', cont: 'pn_ass', cada: 'passageiro', imob: true,
       nota: 'Responde o passageiro, um auto por cada um.' + DONO + ' Salvo legislação especial ou condições excecionais do regulamento (n.º 4).' },
-    { v: 'c56_1', grp: 'carga', t: 'Carga ou descarga sem ser pela retaguarda ou pelo lado junto ao limite da faixa onde está parado ou estacionado', vi: 'Art.º 56.º n.º 1', pu: 'Art.º 56.º n.º 5', min: 60, max: 300, quem: 'condutor' },
-    { v: 'c56_2', grp: 'carga', t: 'Veículo carregado de forma a constituir perigo ou embaraço, ou a poder danificar o pavimento, obras ou imóveis', vi: 'Art.º 56.º n.º 2', pu: 'Art.º 56.º n.º 5', min: 60, max: 300, quem: 'condutor' },
+    { v: 'c56_1', grp: 'carga', t: 'Carga ou descarga sem ser pela retaguarda ou pelo lado junto ao limite da faixa onde está parado ou estacionado', vi: 'Art.º 56.º n.º 1', pu: 'Art.º 56.º n.º 5', min: 60, max: 300, cod: '1.86.056.01.01', quem: 'condutor' },
+    { v: 'c56_2', grp: 'carga', t: 'Veículo carregado de forma a constituir perigo ou embaraço, ou a poder danificar o pavimento, obras ou imóveis', vi: 'Art.º 56.º n.º 2', pu: 'Art.º 56.º n.º 5', min: 60, max: 300, cod: '1.86.056.02.01', quem: 'condutor' },
     { v: 'c56_3a', grp: 'carga', t: 'Carga que não assegura o equilíbrio do veículo', vi: 'Art.º 56.º n.º 3 a)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
     { v: 'c56_3b', grp: 'carga', t: 'Carga que pode cair ou oscilar, ou que projeta detritos na via', vi: 'Art.º 56.º n.º 3 b)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
     { v: 'c56_3c', grp: 'carga', t: 'Carga que reduz a visibilidade do condutor', vi: 'Art.º 56.º n.º 3 c)', pu: 'Art.º 56.º n.º 6', min: 120, max: 600, quem: 'condutor', imob56: true },
@@ -273,11 +287,11 @@
     { v: 'e49_2a_fx', grp: 'fora', t: 'Na faixa de rodagem, a menos de 50 m de cruzamento, entroncamento, rotunda, curva ou lomba de visibilidade reduzida', vi: 'Art.º 49.º n.º 2 a)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300, g: 'mg', gt: 'Art.º 146.º a)' },
     { v: 'e49_2a_bm', grp: 'fora', t: 'Fora da faixa (ex.: na berma), a menos de 50 m de cruzamento, entroncamento, rotunda, curva ou lomba de visibilidade reduzida', vi: 'Art.º 49.º n.º 2 a)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300 },
     { v: 'e49_2b', grp: 'fora', t: 'Estacionou na faixa de rodagem, de dia', vi: 'Art.º 49.º n.º 2 b)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300 },
-    { v: 'e49_2bn', grp: 'fora', t: 'Estacionou na faixa de rodagem, de noite', vi: 'Art.º 49.º n.º 2 b)', pu: 'Art.º 49.º n.º 4', min: 250, max: 1250, g: 'mg', gt: 'Art.º 146.º b)', rem: 'm)' },
+    { v: 'e49_2bn', grp: 'fora', t: 'Estacionou na faixa de rodagem, de noite', vi: 'Art.º 49.º n.º 2 b)', pu: 'Art.º 49.º n.º 4', min: 250, max: 1250, cod: '3.90.049.02.175', g: 'mg', gt: 'Art.º 146.º b)', rem: 'm)' },
     { v: 'e49_2c', grp: 'fora', t: 'Parou na faixa de rodagem, quando era possível parar fora dela', vi: 'Art.º 49.º n.º 2 c) (com o art.º 48.º n.º 3)', pu: 'Art.º 49.º n.º 4', min: 60, max: 300 },
-    { v: 'eae_bm', grp: 'ae', t: 'Parou ou estacionou fora da faixa (ex.: na berma), sem ser nos locais destinados', vi: 'Art.º 72.º n.º 2 b)', pu: 'Art.º 72.º n.º 3', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 g)', rem: 'n.º 1 b)',
+    { v: 'eae_bm', grp: 'ae', t: 'Parou ou estacionou fora da faixa (ex.: na berma), sem ser nos locais destinados', vi: 'Art.º 72.º n.º 2 b)', pu: 'Art.º 72.º n.º 3', min: 120, max: 600, cod: '2.86.072.02.08', g: 'grave', gt: 'Art.º 145.º n.º 1 g)', rem: 'n.º 1 b)',
       nota: 'Não se aplica à imobilização forçada por avaria ou acidente, com o veículo sinalizado (art.º 87.º e art.º 164.º n.º 2 m).' },
-    { v: 'eae_fx', grp: 'ae', t: 'Parou ou estacionou na faixa de rodagem', vi: 'Art.º 72.º n.º 2 b)', pu: 'Art.º 72.º n.º 3', min: 250, max: 1250, g: 'mg', gt: 'Art.º 146.º a)', rem: 'n)',
+    { v: 'eae_fx', grp: 'ae', t: 'Parou ou estacionou na faixa de rodagem', vi: 'Art.º 72.º n.º 2 b)', pu: 'Art.º 72.º n.º 3', min: 250, max: 1250, cod: '3.86.072.02.09', g: 'mg', gt: 'Art.º 146.º a)', rem: 'n)',
       nota: 'Não se aplica à imobilização forçada por avaria ou acidente, com o veículo sinalizado (art.º 87.º).' },
     { v: 'e50a', grp: 'e50', t: 'Impedindo o trânsito de veículos, ou obrigando a usar a parte da faixa do sentido contrário', vi: 'Art.º 50.º n.º 1 a)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150, rem: 'i)' },
     { v: 'e50b_fila', grp: 'e50', t: 'Em segunda fila', vi: 'Art.º 50.º n.º 1 b)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150, rem: 'j)' },
@@ -286,7 +300,7 @@
     { v: 'e50c', grp: 'e50', t: 'No acesso de pessoas ou veículos a propriedades, garagens, parques ou lugares de estacionamento', vi: 'Art.º 50.º n.º 1 c)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'f)' },
     { v: 'e50d', grp: 'e50', t: 'A menos de 10 m de uma passagem de nível', vi: 'Art.º 50.º n.º 1 d)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
     { v: 'e50e', grp: 'e50', t: 'A menos de 5 m de um posto de abastecimento de combustível', vi: 'Art.º 50.º n.º 1 e)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
-    { v: 'e50f_def', grp: 'e50', t: 'Em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 q)', rem: 'g)',
+    { v: 'e50f_def', grp: 'e50', t: 'Em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, cod: '2.90.050.01.107', g: 'grave', gt: 'Art.º 145.º n.º 1 q)', rem: 'g)',
       nota: 'O lugar é sempre de uso universal: não pode ser reservado a uma matrícula, e o cartão vale no veículo que transporta a pessoa com deficiência, seja ou não dela (Ofício 166/DTRS/CE/2019; DL 307/2003, art.º 9.º n.º 1).' + ORI },
     { v: 'e50f_res', grp: 'e50', t: 'Em lugar reservado, por sinalização, a determinados veículos (ex.: polícia, táxis, motociclos, cargas e descargas)', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g) ou h)' },
     { v: 'e50f_el', grp: 'e50', t: 'Em lugar reservado a veículos elétricos (painel com o veículo elétrico, sem «em carga»), sem ser elétrico', vi: 'Art.º 50.º n.º 1 f) (DL 93/2025, art.º 20.º n.os 7 e 8)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, rem: 'g)',
@@ -296,10 +310,10 @@
     { v: 'e50g', grp: 'e50', t: 'Veículo agrícola, máquina industrial, reboque ou semirreboque não atrelado, fora dos parques destinados', vi: 'Art.º 50.º n.º 1 g)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
     { v: 'e50h', grp: 'e50', t: 'Em zona de estacionamento de duração limitada, sem cumprir o regulamento', vi: 'Art.º 50.º n.º 1 h)', pu: 'Art.º 50.º n.º 2', min: 30, max: 150 },
     { v: 'e50i', grp: 'e50', t: 'Em parque de estacionamento, com informação de venda do veículo (ex.: «vende-se»)', vi: 'Art.º 50.º n.º 1 i)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300 },
-    { v: 'e70', grp: 'parque', t: 'Num local de estacionamento assinalado, transitou ou atravessou as linhas de demarcação para outro fim que não estacionar', vi: 'Art.º 70.º n.º 1', pu: 'Art.º 70.º n.º 5', min: 30, max: 150 },
-    { v: 'e71a', grp: 'parque', t: 'Estacionou veículo destinado à venda de artigos ou a publicidade', vi: 'Art.º 71.º n.º 1 a)', pu: 'Art.º 71.º n.º 2 b)', min: 60, max: 300 },
+    { v: 'e70', grp: 'parque', t: 'Num local de estacionamento assinalado, transitou ou atravessou as linhas de demarcação para outro fim que não estacionar', vi: 'Art.º 70.º n.º 1', pu: 'Art.º 70.º n.º 5', min: 30, max: 150, cod: '1.86.070.01.01' },
+    { v: 'e71a', grp: 'parque', t: 'Estacionou veículo destinado à venda de artigos ou a publicidade', vi: 'Art.º 71.º n.º 1 a)', pu: 'Art.º 71.º n.º 2 b)', min: 60, max: 300, cod: '1.86.071.01.01' },
     { v: 'e71b', grp: 'parque', t: 'Estacionou automóvel pesado de transporte público, fora de serviço', vi: 'Art.º 71.º n.º 1 b)', pu: 'Art.º 71.º n.º 2 a)', min: 30, max: 150, nota: 'Salvo as exceções dos regulamentos locais.' },
-    { v: 'e71c', grp: 'parque', t: 'Estacionou num parque, zona ou lugar afeto a outra categoria de veículos (ex.: lugar de motociclos)', vi: 'Art.º 71.º n.º 1 c)', pu: 'Art.º 71.º n.º 2 b)', min: 60, max: 300 },
+    { v: 'e71c', grp: 'parque', t: 'Estacionou num parque, zona ou lugar afeto a outra categoria de veículos (ex.: lugar de motociclos)', vi: 'Art.º 71.º n.º 1 c)', pu: 'Art.º 71.º n.º 2 b)', min: 60, max: 300, cod: '1.86.071.01.04' },
     { v: 'e71d', grp: 'parque', t: 'Passou do tempo permitido ou não pagou a taxa', vi: 'Art.º 71.º n.º 1 d)', pu: 'Art.º 71.º n.º 2 a)', min: 30, max: 150,
       nota: 'Pode ser removido se for estacionamento indevido ou abusivo: em zona paga, sem pagar ou mais de 2 horas além do tempo pago; em parque, 5 dias de taxas por pagar (art.º 163.º n.º 1 b) a d) e art.º 164.º n.º 1 a).' },
     { v: 'e78a', grp: 'coex', t: 'Estacionou numa zona de coexistência, fora dos locais autorizados por sinalização', vi: 'Art.º 78.º-A n.º 1 e)', pu: 'Art.º 78.º-A n.º 3', min: 60, max: 300 },
@@ -310,33 +324,33 @@
       nota: 'Pernoita: permanência com ocupantes entre as 22:00 e as 7:00. Aparcamento: ocupar mais espaço do que o perímetro do veículo (art.º 50.º-A n.º 3). O agravamento de 50 % do n.º 9 (registo na plataforma eletrónica) fica a confirmar, porque depende de a plataforma existir.' + CONF },
     { v: 'e50A_2', grp: 'auto', t: 'Autocaravana: pernoita por mais de 48 horas no mesmo município (onde não há regulamento municipal), fora dos locais autorizados', vi: 'Art.º 50.º-A n.º 2', pu: 'Art.º 50.º-A n.º 4', min: 60, max: 300,
       nota: 'Só vale onde não houver regulamento municipal para a pernoita; nos locais expressamente autorizados não há limite (art.º 50.º-A n.º 2).' },
-    { v: 'e164', grp: 'bloq', t: 'Desbloqueou o veículo sem ser pelas autoridades', vi: 'Art.º 164.º n.º 5', pu: 'Art.º 164.º n.º 5', min: 300, max: 1500, quem: true,
+    { v: 'e164', grp: 'bloq', t: 'Desbloqueou o veículo sem ser pelas autoridades', vi: 'Art.º 164.º n.º 5', pu: 'Art.º 164.º n.º 5', min: 300, max: 1500, cod: '1.86.164.05.01', quem: true,
       nota: 'Responde quem fez o desbloqueamento (art.º 164.º n.º 5). Se estragar o bloqueador, comete também o crime de dano (Código Penal, art.º 212.º).' + DONO }
   ];
   // Sinais (RST). vi: infringido; pu: pune; g: gravidade fora de autoestrada; ae: muda em autoestrada ('mg') ou também com mais de uma via em cada sentido ('mg2')
   const SINAIS = [
-    { v: 'B2', t: 'STOP (sinal B2): não parou', vi: 'Art.º 21.º do RST (sinal B2)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º n)' },
-    { v: 'B1', t: 'Cedência de passagem (sinal B1): não cedeu a passagem', vi: 'Art.º 21.º do RST (sinal B1)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
-    { v: 'B5', t: 'Estreitamento (sinal B5): não cedeu a passagem a quem vinha em sentido contrário', vi: 'Art.º 21.º do RST (sinal B5)', pu: 'Art.º 23.º b) do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
-    { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
+    { v: 'B2', t: 'STOP (sinal B2): não parou', vi: 'Art.º 21.º do RST (sinal B2)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.021.01.04', gt: 'Art.º 146.º n)' },
+    { v: 'B1', t: 'Cedência de passagem (sinal B1): não cedeu a passagem', vi: 'Art.º 21.º do RST (sinal B1)', pu: 'Art.º 23.º a) do RST', min: 120, max: 600, g: 'grave', cod: '2.89.021.01.01', codAe: '3.89.021.01.02 (autoestrada) / 3.89.021.01.03 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'B5', t: 'Estreitamento (sinal B5): não cedeu a passagem a quem vinha em sentido contrário', vi: 'Art.º 21.º do RST (sinal B5)', pu: 'Art.º 23.º b) do RST', min: 60, max: 300, g: 'grave', cod: '2.89.021.01.05', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' },
+    { v: 'C1', t: 'Sentido proibido (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.01', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2',
       nota: 'Trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a): grave.' + DONO + ' Com painel adicional «exceto…» é leve.' },
-    { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'C11a', t: 'Proibido virar à direita (sinal C11a)', vi: 'Art.º 24.º do RST (sinal C11a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+    { v: 'C2', t: 'Trânsito proibido nos dois sentidos (sinal C2)', vi: 'Art.º 24.º do RST (sinal C2)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'leve', cod: '1.89.024.01.03' },
+    { v: 'C11a', t: 'Proibido virar à direita (sinal C11a)', vi: 'Art.º 24.º do RST (sinal C11a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.37', codAe: '3.89.024.01.39 (autoestrada) / 3.89.024.01.40 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
     { v: 'C11b', t: 'Proibido virar à esquerda (sinal C11b)', vi: 'Art.º 24.º do RST (sinal C11b)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', cod: '2.89.024.01.38',
       nota: 'Desrespeito dos sinais relativos à mudança de direção (art.º 145.º n.º 1 f).' + DONO },
     { v: 'C12', t: 'Proibida a inversão do sentido de marcha (sinal C12)', vi: 'Art.º 24.º do RST (sinal C12)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', cod: '2.89.024.01.41', nota: 'Grave.' + DONO },
-    { v: 'C14', t: 'Proibição de ultrapassar (sinal C14a)', vi: 'Art.º 24.º do RST (sinal C14a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+    { v: 'C14', t: 'Proibição de ultrapassar (sinal C14a)', vi: 'Art.º 24.º do RST (sinal C14a)', pu: 'Art.º 26.º n.º 1 do RST', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.42', codAe: '3.89.024.01.45 (autoestrada) / 3.89.024.01.48 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Não proíbe ultrapassar velocípedes, ciclomotores de duas rodas e motociclos de duas rodas sem carro lateral.' },
-    { v: 'M1t', t: 'Linha contínua a separar os sentidos (M1): passou para o outro lado ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º o)',
+    { v: 'M1t', t: 'Linha contínua a separar os sentidos (M1): passou para o outro lado ou circulou em desrespeito', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.060.01.04 (M1) / 3.89.060.01.10 (M3)', gt: 'Art.º 146.º o)',
       nota: 'Também a linha mista com o mesmo significado (M3) e as duas linhas contínuas (art.º 60.º n.º 2).' },
-    { v: 'M1p', t: 'Linha contínua a separar os sentidos (M1): só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', nota: 'Só pisar é leve.' + DONO },
+    { v: 'M1p', t: 'Linha contínua a separar os sentidos (M1): só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.060.01.03', nota: 'Só pisar é leve.' + DONO },
     { v: 'M3p', t: 'Linha mista a separar os sentidos (M3), com a contínua do lado do condutor: só pisou a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M3)', pu: 'Art.º 65.º a) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.060.01.09', nota: 'Só pisar é leve.' + DONO },
-    { v: 'M1v', t: 'Linha contínua entre vias do mesmo sentido (M1): pisou ou passou', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'S1v', t: 'Semáforo: passou com luz vermelha', vi: 'Art.º 69.º n.º 1 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
+    { v: 'M1v', t: 'Linha contínua entre vias do mesmo sentido (M1): pisou ou passou', vi: 'Art.º 60.º n.º 1 do RST (marca M1)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.060.01.01 (pisou) / 1.89.060.01.02 (transpôs)' },
+    { v: 'S1v', t: 'Semáforo: passou com luz vermelha', vi: 'Art.º 69.º n.º 1 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.069.01.01', gt: 'Art.º 146.º l)',
       nota: 'Seta vermelha (sinal S2): art.º 69.º n.º 2 a), mesma coima.' },
-    { v: 'S1a', t: 'Semáforo: entrou com luz amarela, podendo parar em segurança', vi: 'Art.º 69.º n.º 1 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'AGp', t: 'Agente a regular o trânsito: não parou ao sinal de paragem', vi: 'Art.º 103.º a), b) ou c) do RST', pu: 'Art.º 4.º n.º 3 do Código da Estrada (por remissão do art.º 104.º do RST)', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)',
+    { v: 'S1a', t: 'Semáforo: entrou com luz amarela, podendo parar em segurança', vi: 'Art.º 69.º n.º 1 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.069.01.02' },
+    { v: 'AGp', t: 'Agente a regular o trânsito: não parou ao sinal de paragem', vi: 'Art.º 103.º a), b) ou c) do RST', pu: 'Art.º 4.º n.º 3 do Código da Estrada (por remissão do art.º 104.º do RST)', min: 500, max: 2500, g: 'mg', cod: '3.89.103.01.01 (de frente) / 3.89.103.01.02 (da retaguarda) / 3.89.103.01.03 (de frente e da retaguarda)', gt: 'Art.º 146.º l)',
       nota: 'O art.º 104.º do RST manda aplicar o n.º 2 do art.º 4.º (€120 a €600); o n.º 3 do art.º 4.º e as orientações dão €500 a €2500 para o sinal de paragem, e o art.º 146.º l) dá muito grave.' + CONF },
     { v: 'AGa', t: 'Agente a regular o trânsito: desrespeitou o gesto para avançar', vi: 'Art.º 4.º n.º 1 do Código da Estrada (art.º 103.º d), e) ou f) do RST)', pu: 'Art.º 4.º n.º 2 do Código da Estrada', min: 120, max: 600, g: 'leve' },
     { v: 'AGf', t: 'Fiscalização: não parou ao sinal de paragem do agente', vi: 'Art.º 4.º n.º 1 do Código da Estrada', pu: 'Art.º 4.º n.º 3 do Código da Estrada', min: 500, max: 2500, g: 'mg', gt: 'Art.º 146.º l)' }
@@ -346,84 +360,85 @@
   const P26 = 'Art.º 26.º n.º 1 do RST', P29 = 'Art.º 29.º n.º 1 do RST';
   const proib = (v, t, extra) => Object.assign({ v, t, vi: `Art.º 24.º do RST (sinal ${v})`, pu: P26, min: 60, max: 300, g: 'leve' }, extra || {});
   const obrig = (v, t, extra) => Object.assign({ v, t, vi: `Art.º 27.º do RST (sinal ${v})`, pu: P29, min: 60, max: 300, g: 'leve' }, extra || {});
-  const DIR = { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'Grave por ser desrespeito de sinal relativo à mudança de direção ou à posição de marcha (art.º 145.º n.º 1 f), como no C11.' + CONF };
+  // Setas (D1, D2, D3, M15, S2 e S4): leves, como na codificação (decisão do dono, v424)
+  const NOTA_SETA = 'Leve, como na codificação. Há orientações que a consideram grave (art.º 145.º n.º 1 f), sinais relativos à mudança de direção ou à posição de marcha).';
   SINAIS.push(
-    proib('C3a', 'Trânsito proibido a automóveis e motociclos com carro (sinal C3a)'),
-    proib('C3b', 'Trânsito proibido a automóveis pesados (sinal C3b)'),
-    proib('C3c', 'Trânsito proibido a automóveis de mercadorias (sinal C3c)'),
-    proib('C3d', 'Trânsito proibido a automóveis de mercadorias de peso total superior ao indicado (sinal C3d)'),
-    proib('C3e', 'Trânsito proibido a motociclos simples (sinal C3e)'),
-    proib('C3f', 'Trânsito proibido a ciclomotores e quadriciclos ligeiros (sinal C3f)'),
-    proib('C3g', 'Trânsito proibido a velocípedes (sinal C3g)'),
-    proib('C3h', 'Trânsito proibido a veículos agrícolas (sinal C3h)'),
-    proib('C3i', 'Trânsito proibido a veículos de tração animal (sinal C3i)'),
-    proib('C3j', 'Trânsito proibido a carros de mão (sinal C3j)'),
-    proib('C3m', 'Trânsito proibido a cavaleiros (sinal C3m)'),
-    proib('C3n', 'Trânsito proibido a veículos com reboque (sinal C3n)'),
-    proib('C3o', 'Trânsito proibido a veículos com reboque de dois ou mais eixos (sinal C3o)'),
-    proib('C3p', 'Trânsito proibido a veículos que transportam mercadorias perigosas (sinal C3p)'),
-    proib('C3q', 'Trânsito proibido a veículos que transportam produtos facilmente inflamáveis ou explosivos (sinal C3q)'),
-    proib('C3r', 'Trânsito proibido a veículos que transportam produtos que podem poluir as águas (sinal C3r)'),
-    proib('C4a', 'Trânsito proibido a automóveis e motociclos (sinal C4a)'),
-    proib('C4b', 'Trânsito proibido a automóveis de mercadorias e a veículos a motor com reboque (sinal C4b)'),
-    proib('C4c', 'Trânsito proibido a automóveis, motociclos e veículos de tração animal (sinal C4c)'),
-    proib('C4d', 'Trânsito proibido a automóveis de mercadorias e a veículos de tração animal (sinal C4d)'),
-    proib('C4e', 'Trânsito proibido a peões, animais e veículos que não sejam automóveis ou motociclos (sinal C4e)', { nota: 'Também ciclomotores, motociclos e triciclos até 50 cm³, quadriciclos, veículos agrícolas e veículos que não atinjam mais de 60 km/h (art.º 24.º do RST).' }),
-    proib('C4f', 'Trânsito proibido a veículos de duas rodas (sinal C4f)'),
-    proib('C5', 'Trânsito proibido a veículos de peso por eixo superior ao indicado (sinal C5)'),
-    proib('C6', 'Trânsito proibido a veículos de peso total superior ao indicado (sinal C6)'),
-    proib('C7', 'Trânsito proibido a veículos de comprimento superior ao indicado (sinal C7)'),
-    proib('C8', 'Trânsito proibido a veículos de largura superior à indicada (sinal C8)'),
-    proib('C9', 'Trânsito proibido a veículos de altura superior à indicada (sinal C9)'),
-    { v: 'C10', t: 'Transitou a menos da distância indicada do veículo da frente (sinal C10)', vi: 'Art.º 24.º do RST (sinal C10) e art.º 18.º n.º 1', pu: 'Art.º 18.º n.º 4', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
+    proib('C3a', 'Trânsito proibido a automóveis e motociclos com carro (sinal C3a)', { cod: '1.89.024.01.04' }),
+    proib('C3b', 'Trânsito proibido a automóveis pesados (sinal C3b)', { cod: '1.89.024.01.05' }),
+    proib('C3c', 'Trânsito proibido a automóveis de mercadorias (sinal C3c)', { cod: '1.89.024.01.06' }),
+    proib('C3d', 'Trânsito proibido a automóveis de mercadorias de peso total superior ao indicado (sinal C3d)', { cod: '1.89.024.01.07' }),
+    proib('C3e', 'Trânsito proibido a motociclos simples (sinal C3e)', { cod: '1.89.024.01.08' }),
+    proib('C3f', 'Trânsito proibido a ciclomotores e quadriciclos ligeiros (sinal C3f)', { cod: '1.89.024.01.09' }),
+    proib('C3g', 'Trânsito proibido a velocípedes (sinal C3g)', { cod: '1.89.024.01.10' }),
+    proib('C3h', 'Trânsito proibido a veículos agrícolas (sinal C3h)', { cod: '1.89.024.01.11' }),
+    proib('C3i', 'Trânsito proibido a veículos de tração animal (sinal C3i)', { cod: '1.89.024.01.12' }),
+    proib('C3j', 'Trânsito proibido a carros de mão (sinal C3j)', { cod: '1.89.024.01.13', pu: 'Art.º 26.º n.º 2 do RST', min: 10, max: 50,
+      nota: 'Quem conduz um carro de mão é equiparado a peão (art.º 104.º a) do Código da Estrada): coima dos peões (art.º 26.º n.º 2 do RST).' }),
+    proib('C3m', 'Trânsito proibido a cavaleiros (sinal C3m)', { cod: '1.89.024.01.15' }),
+    proib('C3n', 'Trânsito proibido a veículos com reboque (sinal C3n)', { cod: '1.89.024.01.16' }),
+    proib('C3o', 'Trânsito proibido a veículos com reboque de dois ou mais eixos (sinal C3o)', { cod: '1.89.024.01.17' }),
+    proib('C3p', 'Trânsito proibido a veículos que transportam mercadorias perigosas (sinal C3p)', { cod: '1.89.024.01.18' }),
+    proib('C3q', 'Trânsito proibido a veículos que transportam produtos facilmente inflamáveis ou explosivos (sinal C3q)', { cod: '1.89.024.01.19' }),
+    proib('C3r', 'Trânsito proibido a veículos que transportam produtos que podem poluir as águas (sinal C3r)', { cod: '1.89.024.01.20' }),
+    proib('C4a', 'Trânsito proibido a automóveis e motociclos (sinal C4a)', { cod: '1.89.024.01.21' }),
+    proib('C4b', 'Trânsito proibido a automóveis de mercadorias e a veículos a motor com reboque (sinal C4b)', { cod: '1.89.024.01.22' }),
+    proib('C4c', 'Trânsito proibido a automóveis, motociclos e veículos de tração animal (sinal C4c)', { cod: '1.89.024.01.23' }),
+    proib('C4d', 'Trânsito proibido a automóveis de mercadorias e a veículos de tração animal (sinal C4d)', { cod: '1.89.024.01.24' }),
+    proib('C4e', 'Trânsito proibido a peões, animais e veículos que não sejam automóveis ou motociclos (sinal C4e)', { cod: '1.89.024.01.27 (veículos) / 1.89.024.01.26 (animais)', nota: 'Peão: €10 a €50 (art.º 26.º n.º 2 do RST), código 1.89.024.01.25. Também ciclomotores, motociclos e triciclos até 50 cm³, quadriciclos, veículos agrícolas e veículos que não atinjam mais de 60 km/h (art.º 24.º do RST).' }),
+    proib('C4f', 'Trânsito proibido a veículos de duas rodas (sinal C4f)', { cod: '1.89.024.01.28' }),
+    proib('C5', 'Trânsito proibido a veículos de peso por eixo superior ao indicado (sinal C5)', { cod: '1.89.024.01.29' }),
+    proib('C6', 'Trânsito proibido a veículos de peso total superior ao indicado (sinal C6)', { cod: '1.89.024.01.30' }),
+    proib('C7', 'Trânsito proibido a veículos de comprimento superior ao indicado (sinal C7)', { cod: '1.89.024.01.31' }),
+    proib('C8', 'Trânsito proibido a veículos de largura superior à indicada (sinal C8)', { cod: '1.89.024.01.32' }),
+    proib('C9', 'Trânsito proibido a veículos de altura superior à indicada (sinal C9)', { cod: '1.89.024.01.33' }),
+    { v: 'C10', t: 'Transitou a menos da distância indicada do veículo da frente (sinal C10)', vi: 'Art.º 24.º do RST (sinal C10) e art.º 18.º n.º 1', pu: 'Art.º 18.º n.º 4', min: 60, max: 300, g: 'grave', cod: '2.89.024.01.34', codAe: '3.89.024.01.35 (autoestrada) / 3.89.024.01.36 (via equiparada)', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
       nota: 'Distância entre veículos: o Código da Estrada tem sanção própria (art.º 18.º n.º 4), que se aplica em vez da do RST (art.º 26.º n.º 1 do RST: «se outra sanção não estiver prevista»).' },
-    proib('C14b', 'Ultrapassagem por automóvel pesado, proibida pelo sinal C14b', { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' }),
-    proib('C14c', 'Ultrapassagem por motociclo ou ciclomotor, proibida pelo sinal C14c', { g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'O sinal C14c vale para motociclos, ciclomotores, triciclos, quadriciclos e velocípedes.' }),
-    proib('C17', 'Usou sinais sonoros onde são proibidos (sinal C17)'),
-    proib('C18', 'Não parou no posto da alfândega (sinal C18)'),
-    proib('C19', 'Não parou na paragem obrigatória indicada no sinal (portagem ou controlo de acesso, sinal C19)', { nota: 'Gravidade: não é o STOP dos cruzamentos (art.º 146.º n), por isso fica leve.' + CONF }),
-    proib('C15', 'Estacionou onde o estacionamento é proibido (sinal C15)', { min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
-    proib('C16', 'Parou ou estacionou onde a paragem e o estacionamento são proibidos (sinal C16)', { min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
+    proib('C14b', 'Ultrapassagem por automóvel pesado, proibida pelo sinal C14b', { cod: '2.89.024.01.43', codAe: '3.89.024.01.46 (autoestrada) / 3.89.024.01.49 (via equiparada)', g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg' }),
+    proib('C14c', 'Ultrapassagem por motociclo ou ciclomotor, proibida pelo sinal C14c', { cod: '2.89.024.01.44', codAe: '3.89.024.01.47 (autoestrada) / 3.89.024.01.50 (via equiparada)', g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg', nota: 'O sinal C14c vale para motociclos, ciclomotores, triciclos, quadriciclos e velocípedes.' }),
+    proib('C17', 'Usou sinais sonoros onde são proibidos (sinal C17)', { cod: '1.89.024.01.53' }),
+    proib('C18', 'Não parou no posto da alfândega (sinal C18)', { cod: '1.89.024.01.54' }),
+    proib('C19', 'Não parou na paragem obrigatória indicada no sinal (portagem ou controlo de acesso, sinal C19)', { cod: '1.89.024.01.55', nota: 'Gravidade: não é o STOP dos cruzamentos (art.º 146.º n), por isso fica leve.' + CONF }),
+    proib('C15', 'Estacionou onde o estacionamento é proibido (sinal C15)', { cod: '1.89.024.01.51', min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
+    proib('C16', 'Parou ou estacionou onde a paragem e o estacionamento são proibidos (sinal C16)', { cod: '1.89.024.01.52', min: 30, max: 150, nota: 'Se o local também for proibido pelo Código da Estrada (ex.: passeio, passadeira, lugar reservado), aplica-se o artigo do Código.' }),
     { v: 'Pdef', t: 'Parou ou estacionou em lugar reservado a pessoa com deficiência, sem estar autorizado', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'grave', gt: 'Art.º 145.º n.º 1 q)',
       nota: 'Lugar sinalizado com o símbolo de acessibilidade (DL 307/2003).' },
     { v: 'Pres', t: 'Estacionou em lugar reservado, por sinalização, a determinados veículos (ex.: polícia, táxis, motociclos, cargas e descargas)', vi: 'Art.º 50.º n.º 1 f)', pu: 'Art.º 50.º n.º 2', min: 60, max: 300, g: 'leve',
       nota: 'Lugares de carregamento de veículos elétricos: se há regime próprio, a confirmar.' + CONF },
     { v: 'Pbus', t: 'Parou ou estacionou junto à paragem de transporte coletivo (a menos de 5 m para a frente e 25 m para trás; 6 m para trás se for elétrico)', vi: 'Art.º 49.º n.º 1 c)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'leve' },
-    obrig('D1', 'Não seguiu o sentido obrigatório (sinais D1a a D1e)', DIR),
-    obrig('D2', 'Não seguiu um dos sentidos obrigatórios possíveis (sinais D2a a D2c)', DIR),
-    obrig('D3', 'Não contornou a placa ou o obstáculo pelo lado indicado (sinais D3a e D3b)', DIR),
+    obrig('D1', 'Não seguiu o sentido obrigatório (sinais D1a a D1e)', { cod: '1.89.027.01.01 (D1a) / 1.89.027.01.02 (D1b) / 1.89.027.01.03 (D1c) / 1.89.027.01.04 (D1d) / 1.89.027.01.05 (D1e)', nota: NOTA_SETA }),
+    obrig('D2', 'Não seguiu um dos sentidos obrigatórios possíveis (sinais D2a a D2c)', { cod: '1.89.027.01.06 (D2a) / 1.89.027.01.07 (D2b) / 1.89.027.01.08 (D2c)', nota: NOTA_SETA }),
+    obrig('D3', 'Não contornou a placa ou o obstáculo pelo lado indicado (sinais D3a e D3b)', { cod: '1.89.027.01.09 (D3a, placa) / 1.89.027.01.10 (D3a, obstáculo) / 1.89.027.01.11 (D3b, placa) / 1.89.027.01.12 (D3b, obstáculo)', nota: NOTA_SETA }),
     obrig('D4', 'Rotunda: não circulou no sentido giratório (sinal D4)', { g: 'grave', gt: 'Art.º 145.º n.º 1 a)', ae: 'mg2', nota: 'Circular na rotunda ao contrário é trânsito em sentido oposto ao estabelecido (art.º 145.º n.º 1 a).' + CONF }),
-    obrig('D5a', 'Automóvel de mercadorias fora da via obrigatória (sinal D5a)'),
-    obrig('D5b', 'Automóvel pesado fora da via obrigatória (sinal D5b)'),
-    obrig('D5c', 'Motociclo fora da via obrigatória (sinal D5c)'),
-    obrig('D6', 'Circulou na via reservada a transportes públicos (BUS) sem poder (sinal D6)', { min: 120, max: 600, nota: 'Podem usar a via BUS: transporte público regular de passageiros, táxis, veículos em socorro ou serviço urgente assinalando a marcha e veículos em missão de polícia (art.º 27.º do RST). O Código também permite motociclos e triciclos (art.º 77.º n.º 3) e a entrada, na extensão estritamente necessária, para garagens, propriedades e estacionamento (n.º 2).' }),
-    obrig('D6a', 'Circulou na via reservada a veículos com duas ou mais pessoas, só com o condutor (sinal D6a)', { min: 120, max: 600 }),
-    obrig('D8', 'Circulou abaixo da velocidade mínima obrigatória (sinal D8)'),
-    obrig('D9', 'Circulou sem correntes de neve onde são obrigatórias (sinal D9)'),
-    obrig('D10', 'Circulou sem os médios acesos onde são obrigatórios (sinal D10)'),
-    { v: 'M2', t: 'Linha descontínua (M2): circulou sobre a linha ou transpô-la sem ser para fazer uma manobra', vi: 'Art.º 60.º n.º 1 do RST (marca M2)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M7', t: 'Corredor BUS delimitado por linha contínua larga (M7): pisou ou transpôs a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M7)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se a linha também separa sentidos de trânsito: €120 a €600 (art.º 65.º a).' },
-    { v: 'M8', t: 'Linha de paragem (M8 ou M8a «STOP»): não parou antes da linha', vi: 'Art.º 61.º do RST (marca M8)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', nota: 'Se não parou de todo no STOP do cruzamento, é o sinal B2 (muito grave).' },
-    { v: 'M9', t: 'Linha de cedência de passagem (M9): não parou antes da linha, quando tinha de ceder', vi: 'Art.º 61.º do RST (marca M9)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', nota: 'Se não cedeu a passagem, é o sinal B1.' },
+    obrig('D5a', 'Automóvel de mercadorias fora da via obrigatória (sinal D5a)', { cod: '1.89.027.01.13' }),
+    obrig('D5b', 'Automóvel pesado fora da via obrigatória (sinal D5b)', { cod: '1.89.027.01.14' }),
+    obrig('D5c', 'Motociclo fora da via obrigatória (sinal D5c)', { cod: '1.89.027.01.15' }),
+    obrig('D6', 'Circulou na via reservada a transportes públicos (BUS) sem poder (sinal D6)', { cod: '1.89.027.01.16', min: 120, max: 600, nota: 'Podem usar a via BUS: transporte público regular de passageiros, táxis, veículos em socorro ou serviço urgente assinalando a marcha e veículos em missão de polícia (art.º 27.º do RST). O Código também permite motociclos e triciclos (art.º 77.º n.º 3) e a entrada, na extensão estritamente necessária, para garagens, propriedades e estacionamento (n.º 2).' }),
+    obrig('D6a', 'Circulou na via reservada a veículos com duas ou mais pessoas, só com o condutor (sinal D6a)', { cod: '1.89.027.01.17', min: 120, max: 600 }),
+    obrig('D8', 'Circulou abaixo da velocidade mínima obrigatória (sinal D8)', { cod: '1.89.027.01.26' }),
+    obrig('D9', 'Circulou sem correntes de neve onde são obrigatórias (sinal D9)', { cod: '1.89.027.01.27' }),
+    obrig('D10', 'Circulou sem os médios acesos onde são obrigatórios (sinal D10)', { cod: '1.89.027.01.28' }),
+    { v: 'M2', t: 'Linha descontínua (M2): circulou sobre a linha ou transpô-la sem ser para fazer uma manobra', vi: 'Art.º 60.º n.º 1 do RST (marca M2)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.060.01.05 (pisou) / 1.89.060.01.06 (transpôs)' },
+    { v: 'M7', t: 'Corredor BUS delimitado por linha contínua larga (M7): pisou ou transpôs a linha', vi: 'Art.º 60.º n.º 1 do RST (marca M7)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.060.01.19 (pisou) / 1.89.060.01.20 (transpôs)', nota: 'Se a linha também separa sentidos de trânsito: €120 a €600 (art.º 65.º a).' },
+    { v: 'M8', t: 'Linha de paragem (M8 ou M8a «STOP»): não parou antes da linha', vi: 'Art.º 61.º do RST (marca M8)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.061.01.01 (M8) / 1.89.061.01.02 (M8a)', nota: 'Se não parou de todo no STOP do cruzamento, é o sinal B2 (muito grave).' },
+    { v: 'M9', t: 'Linha de cedência de passagem (M9): não parou antes da linha, quando tinha de ceder', vi: 'Art.º 61.º do RST (marca M9)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.061.01.03 (M9) / 1.89.061.01.04 (M9a)', nota: 'Se não cedeu a passagem, é o sinal B1.' },
     { v: 'M11', t: 'Parou ou estacionou na passagem assinalada para peões ou velocípedes, sem impedir a passagem de peões', vi: 'Art.º 49.º n.º 1 d)', pu: 'Art.º 49.º n.º 3', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 o)',
       nota: 'Na passagem para peões, impedindo a passagem de peões: €60 a €300, grave. A menos de 5 m antes da passagem: €30 a €150, leve. Estes casos estão separados na infração «🅿️ Paragem e estacionamento».' + DONO },
     { v: 'M12', t: 'Linha amarela contínua junto ao limite da faixa ou no passeio (M12): parou ou estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M12)', pu: 'Art.º 65.º do RST', min: 30, max: 150, g: 'leve', nota: 'O art.º 65.º do RST não refere a marca M12: a coima fica a confirmar.' + CONF },
-    { v: 'M13', t: 'Linha amarela descontínua (M13): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M13)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M14', t: 'Linha amarela em ziguezague (M14): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M14)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M14a', t: 'Lugar de cargas e descargas (M14a): parou ou estacionou sem estar a carregar ou descarregar', vi: 'Art.º 62.º n.º 1 do RST (marca M14a)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve' },
-    { v: 'M15', t: 'Setas de seleção (M15), em via delimitada por linhas contínuas: não seguiu o sentido indicado', vi: 'Art.º 63.º n.º 1 do RST (marca M15)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'grave', gt: 'Art.º 145.º n.º 1 f)', ae: 'mg',
-      nota: 'Grave por ser desrespeito de regra relativa à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
-    { v: 'M17', t: 'Raias oblíquas delimitadas por linha contínua (M17): entrou na área', vi: 'Art.º 64.º n.º 1 do RST (marca M17)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve',
-      nota: 'O art.º 65.º põe a M17 na alínea b) (€60 a €300) e também na c) (€30 a €150): qual se aplica, a confirmar.' + CONF },
-    { v: 'M17b', t: 'Cruzamento facilmente congestionável (quadrícula amarela, M17b): entrou e ficou parado dentro da área', vi: 'Art.º 64.º n.º 1 do RST (marca M17b)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'S2v', t: 'Semáforo com seta: passou com a seta vermelha (sinal S2)', vi: 'Art.º 69.º n.º 2 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)' },
-    { v: 'S2a', t: 'Semáforo com seta: entrou com a seta amarela, podendo parar em segurança (sinal S2)', vi: 'Art.º 69.º n.º 2 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve' },
-    { v: 'S2d', t: 'Semáforo com seta verde (S2 ou S4): não seguiu a direção da seta', vi: 'Art.º 69.º n.º 2 c) e art.º 70.º n.º 1 do RST', pu: 'Art.º 76.º a) ii) do RST', min: 120, max: 600, g: 'grave', gt: 'Art.º 145.º n.º 1 f)',
-      nota: 'Grave por ser desrespeito de sinal relativo à mudança de direção (art.º 145.º n.º 1 f).' + CONF },
-    { v: 'S5', t: 'Luz amarela intermitente (S5, S6 ou S7): passou sem especial prudência', vi: 'Art.º 71.º n.º 1 do RST', pu: 'Art.º 76.º b) ii) do RST', min: 60, max: 300, g: 'leve' },
+    { v: 'M13', t: 'Linha amarela descontínua (M13): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M13)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.062.01.01 (M13) / 1.89.062.01.02 (M13a)' },
+    { v: 'M14', t: 'Linha amarela em ziguezague (M14): estacionou', vi: 'Art.º 62.º n.º 1 do RST (marca M14)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.062.01.03' },
+    { v: 'M14a', t: 'Lugar de cargas e descargas (M14a): parou ou estacionou sem estar a carregar ou descarregar', vi: 'Art.º 62.º n.º 1 do RST (marca M14a)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.062.01.04 (paragem) / 1.89.062.01.05 (estacionamento)' },
+    { v: 'M15', t: 'Setas de seleção (M15), em via delimitada por linhas contínuas: não seguiu o sentido indicado', vi: 'Art.º 63.º n.º 1 do RST (marca M15)', pu: 'Art.º 65.º c) do RST', min: 30, max: 150, g: 'leve', cod: '1.89.063.01.01', nota: NOTA_SETA },
+    { v: 'M17', t: 'Raias oblíquas delimitadas por linha contínua (M17): entrou na área', vi: 'Art.º 64.º n.º 1 do RST (marca M17)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.064.01.01',
+      nota: 'Em via de trânsito delimitada por linhas contínuas: €60 a €300 (art.º 65.º b); a codificação diz €30 a €150, mas a lei põe esta marca na alínea b). Fora dessas vias: €30 a €150 (art.º 65.º c), sem código próprio na codificação.' },
+    { v: 'M17b', t: 'Cruzamento facilmente congestionável (quadrícula amarela, M17b): entrou e ficou parado dentro da área', vi: 'Art.º 64.º n.º 1 do RST (marca M17b)', pu: 'Art.º 65.º b) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.064.01.02' },
+    { v: 'S2v', t: 'Semáforo com seta: passou com a seta vermelha (sinal S2)', vi: 'Art.º 69.º n.º 2 a) do RST', pu: 'Art.º 76.º a) i) do RST', min: 120, max: 600, g: 'mg', cod: '3.89.069.02.01 (seta negra em fundo vermelho) / 3.89.069.02.04 (seta vermelha em fundo negro)', gt: 'Art.º 146.º l)' },
+    { v: 'S2a', t: 'Semáforo com seta: entrou com a seta amarela, podendo parar em segurança (sinal S2)', vi: 'Art.º 69.º n.º 2 b) do RST', pu: 'Art.º 76.º b) i) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.069.02.02 (seta negra em fundo amarelo) / 1.89.069.02.05 (seta amarela em fundo negro)' },
+    { v: 'S2d', t: 'Semáforo com seta verde (S2 ou S4): não seguiu a direção da seta', vi: 'Art.º 69.º n.º 2 c) e art.º 70.º n.º 1 do RST', pu: 'Art.º 76.º a) ii) do RST', min: 120, max: 600, g: 'leve',
+      cod: '1.89.069.02.03 ou 1.89.069.02.06 (S2) / 1.89.070.01.01 a 1.89.070.01.04 (S4)', nota: NOTA_SETA },
+    { v: 'S5', t: 'Luz amarela intermitente (S5, S6 ou S7): passou sem especial prudência', vi: 'Art.º 71.º n.º 1 do RST', pu: 'Art.º 76.º b) ii) do RST', min: 60, max: 300, g: 'leve', cod: '1.89.071.01.01 (S5) / 1.89.071.01.02 ou 1.89.071.01.03 (S6) / 1.89.071.01.04 (S7)' },
     { v: 'S8', t: 'Luz vermelha intermitente (S8: passagem de nível, ponte móvel, bombeiros ou ambulâncias): não parou', vi: 'Art.º 71.º n.º 2 e n.º 3 do RST', pu: 'Art.º 76.º a) iii) do RST', min: 120, max: 600, g: 'mg', gt: 'Art.º 146.º l)',
       nota: 'Muito grave por ser luz vermelha de regulação do trânsito (art.º 146.º l).' + CONF },
-    { v: 'S16', t: 'Sinal para transportes coletivos (S16): o autocarro passou com a barra horizontal (passagem proibida)', vi: 'Art.º 73.º n.º 1 b) do RST', pu: 'Art.º 76.º a) iv) do RST', min: 120, max: 600, g: 'leve' }
+    { v: 'S16', t: 'Sinal para transportes coletivos (S16): o autocarro passou com a barra horizontal (passagem proibida)', vi: 'Art.º 73.º n.º 1 b) do RST', pu: 'Art.º 76.º a) iv) do RST', min: 120, max: 600, g: 'leve', cod: '1.89.073.01.01' }
   );
 
   // Grelha dos sinais: grupo, nome curto e desenho de cada um
@@ -562,6 +577,328 @@
   // Situações da habilitação em que não há carta válida para apreender (a carta não se pede na lista de documentos)
   const HAB_SEM_CARTA = ['sem', 'inibido', 'cassada', 'aprendizagem'];
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
+
+  // ---------- v426: infrações de leis especiais (tacógrafo, táxi, TVDE) ----------
+  /* FORA-DO-CE */ // até «FIM FORA-DO-CE» os artigos são de outras leis: não contam no aviso do Painel → 📖 Código
+  // Não são contraordenações do Código da Estrada: não há depósito do art.º 173.º, inibição de conduzir nem pontos.
+  // Cada uma dá um «Auto de notícia por contraordenação» que segue para a entidade que decide (IMT, AMT, autoridade de transportes, ACT, ASAE).
+  // Tipo de item: 'coe' (as contas do Código da Estrada, que usam 'co', ficam iguais).
+  const cSC = (a, b, c, d) => `${eur(a)} a ${eur(b)} (pessoa singular) ou ${eur(c)} a ${eur(d)} (pessoa coletiva)`;
+  // --- ⏱️ Tacógrafo: DL 84/2026, art.º 16.º (processo do IMT, art.º 14.º n.º 1) ---
+  const TACO_N = {
+    2: { g: 'Máxima gravidade', c: cSC(1500, 4500, 1500, 7500), min: 1500, max: 7500, q: 'emp' },
+    3: { g: 'Muito grave', c: cSC(1200, 3600, 1200, 6000), min: 1200, max: 6000, q: 'emp' },
+    4: { g: 'Máxima gravidade', c: '€750 a €2250', min: 750, max: 2250, q: 'cond' },
+    5: { g: 'Muito grave', c: '€600 a €1800', min: 600, max: 1800, q: 'cond' },
+    6: { g: 'Grave', c: cSC(400, 1200, 400, 2000), min: 400, max: 2000, q: 'emp' },
+    7: { g: 'Grave', c: '€200 a €600', min: 200, max: 600, q: 'cond' },
+    8: { g: 'Leve', c: '€100 a €300', min: 100, max: 300 }
+  };
+  const TACO_EMP = 'A empresa que efetua o transporte (DL 84/2026, art.º 16.º)';
+  const TACO_COND = 'O condutor (DL 84/2026, art.º 16.º)';
+  const GRUPOS_TACO = [['emp', '🏢 Da empresa que faz o transporte'], ['cond', '👤 Do condutor']];
+  const APR_CARTAO = { t: 'Auto de apreensão do cartão tacográfico', d: 'DL 84/2026, art.º 61.º n.º 1.' };
+  const TACO = [
+    [2, 'a', 'Veículo de transporte de passageiros ou de mercadorias sem tacógrafo, sendo obrigatório', 'Art.º 3.º n.º 1 do Regulamento (UE) 165/2014'],
+    [2, 'b', 'Tacógrafo manipulado, ou com dispositivo instalado que falseia os dados ou altera o funcionamento', 'Art.º 32.º n.º 3 do Regulamento (UE) 165/2014', { crime: true,
+      fazer: [{ t: 'Auto de apreensão dos documentos do veículo', d: 'DL 84/2026, art.º 61.º n.º 2, com as regras do Código da Estrada sobre a apreensão dos documentos de identificação do veículo.' }] }],
+    [2, 'c', 'Destruição ou supressão de dados registados no tacógrafo ou no cartão do condutor', 'Art.º 32.º n.º 3 do Regulamento (UE) 165/2014'],
+    [2, 'd', 'Tacógrafo (analógico ou digital) não homologado, não verificado ou não ativado', 'Art.º 13.º n.º 1 do DL 84/2026'],
+    [3, 'a', 'Tacógrafo sem a marca do instalador nas selagens, sem selagem, sem documento da selagem ou sem chapa de instalação, ou selagens abertas sem justificação', 'Art.º 13.º n.º 1 a) do DL 84/2026'],
+    [3, 'b', 'Veículo com o tacógrafo avariado ou a funcionar mal', 'Art.º 37.º n.º 1 do Regulamento (UE) 165/2014'],
+    [3, 'c', 'Tacógrafo instalado, inspecionado ou reparado por entidade não reconhecida', 'Art.º 13.º n.º 1 b) do DL 84/2026'],
+    [3, 'd', 'Tacógrafo sem a inspeção (inicial ou periódica, no máximo de 2 em 2 anos)', 'Art.º 13.º n.º 2 do DL 84/2026'],
+    [3, 'e', 'Tacógrafo analógico em veículo que tem de ter tacógrafo digital', 'Art.º 16.º n.º 3 e) do DL 84/2026'],
+    [6, 'a', 'Folha de registo que não é do modelo homologado', 'Art.º 16.º n.º 6 a) do DL 84/2026'],
+    [6, 'b', 'Falta de folhas de registo (tacógrafo analógico)', 'Art.º 16.º n.º 6 b) do DL 84/2026'],
+    [8, 'a', 'Sem papel de impressão suficiente (tacógrafo digital)', 'Art.º 16.º n.º 8 a) do DL 84/2026', { q: 'emp' }],
+    [4, 'a', 'Sem cartão de condutor, ou com o cartão caducado (tacógrafo digital), em qualquer membro da tripulação que conduza', 'Art.º 16.º n.º 4 a) do DL 84/2026'],
+    [4, 'b', 'Usa o cartão de condutor de outra pessoa', 'Art.º 16.º n.º 4 b) do DL 84/2026', { crime: true, fazer: [APR_CARTAO] }],
+    [4, 'c', 'Usa um cartão de condutor falsificado ou obtido com falsas declarações', 'Art.º 16.º n.º 4 c) do DL 84/2026', { crime: true, fazer: [APR_CARTAO] }],
+    [4, 'd', 'Manipulou o cartão de condutor ou as folhas de registo (falseou nome, data ou km, ou alterou o funcionamento)', 'Art.º 16.º n.º 4 d) do DL 84/2026', { crime: true }],
+    [5, 'a', 'Recusou sujeitar-se ao controlo', 'Art.º 16.º n.º 5 a) do DL 84/2026'],
+    [5, 'b', 'Não apresentou o cartão de condutor, sendo titular', 'Art.º 16.º n.º 5 b) do DL 84/2026'],
+    [5, 'c', 'Usa o cartão de condutor antigo, depois de ter sido substituído', 'Art.º 16.º n.º 5 c) do DL 84/2026', { fazer: [APR_CARTAO] }],
+    [5, 'd', 'Conduz sem a folha de registo (analógico) ou sem o cartão de condutor (digital ou inteligente) inserido', 'Art.º 34.º n.º 1 do Regulamento (UE) 165/2014'],
+    [5, 'e', 'Cartão de condutor ou folha de registo sujo ou danificado, com dados ilegíveis', 'Art.º 34.º n.º 2 do Regulamento (UE) 165/2014'],
+    [5, 'f', 'Usou de forma incorreta as folhas de registo, o cartão de condutor ou o tacógrafo', 'Art.º 32.º n.º 1 do Regulamento (UE) 165/2014'],
+    [5, 'g', 'Com o tacógrafo avariado, não anotou a identificação do condutor (com assinatura) nem os períodos que não ficaram registados, na folha de registo ou numa folha à parte', 'Art.º 37.º n.º 2 do Regulamento (UE) 165/2014'],
+    [5, 'h', 'Usou a folha de registo ou o cartão por um período mais longo do que o previsto, com perda de dados', 'Art.º 34.º n.º 1 do Regulamento (UE) 165/2014'],
+    [5, 'i', 'Retirou sem autorização a folha de registo ou o cartão, com impacto no registo de dados importantes', 'Art.º 34.º n.º 1 do Regulamento (UE) 165/2014'],
+    [7, 'a', 'Usa o cartão tacográfico depois de os seus dados terem mudado, sem ter pedido a substituição em 30 dias', 'Art.º 16.º n.º 7 a) do DL 84/2026'],
+    [7, 'b', 'Cartão de condutor na ranhura errada (tripulação múltipla)', 'Art.º 16.º n.º 7 b) do DL 84/2026'],
+    [7, 'c', 'Não usou a folha de registo correta ou o símbolo «transbordador (ferry)/comboio»', 'Art.º 16.º n.º 7 c) do DL 84/2026'],
+    [7, 'd', 'Não indicou nos registos os símbolos dos países onde começou e acabou o período de trabalho diário', 'Art.º 16.º n.º 7 d) do DL 84/2026'],
+    [8, 'b', 'Cartão de condutor ou folhas de registo sujos ou danificados, mas com os dados legíveis', 'Art.º 16.º n.º 8 b) do DL 84/2026', { q: 'cond' }],
+    [8, 'c', 'Não comunicou formalmente a perda, o furto ou o roubo do cartão de condutor', 'Art.º 16.º n.º 8 c) do DL 84/2026', { q: 'cond' }]
+  ].map(([n, al, t, vi, o]) => {
+    o = o || {};
+    const N = TACO_N[n], q = o.q || N.q;
+    return { v: `t16_${n}${al}`, grp: q, t, vi, pu: `Art.º 16.º n.º ${n} ${al}) do DL 84/2026`, coima: N.c, min: N.min, max: N.max,
+      grav: `${N.g} (DL 84/2026, art.º 16.º n.º ${n})`, resp: q === 'emp' ? TACO_EMP : TACO_COND, ent: 'IMT, I. P. (DL 84/2026, art.º 14.º n.º 1)',
+      nota: o.crime ? 'Sem prejuízo da responsabilidade criminal (ex.: falsificação): se houver indícios de crime, segue também o procedimento do crime.' : '', fazer: o.fazer || [] };
+  });
+
+
+  // --- ⏱️ Tacógrafo: tempos de condução, pausas e repouso e registos (DL 84/2026, art.os 35.º a 60.º; processo da ACT) ---
+  // Coima em UC, por gravidade e grau de culpa (art.º 38.º); agravamentos do art.º 39.º. A gravidade sai das horas (faixas).
+  const UC = 102;
+  const UC_G = { L: { n: [2, 9], d: [6, 15], nm: 'Leve', a: 2 }, G: { n: [6, 40], d: [13, 95], nm: 'Grave', a: 3 }, MG: { n: [20, 300], d: [45, 600], nm: 'Muito grave', a: 4 } };
+  const ucN = (x) => Number(x.toFixed(2)).toLocaleString('pt-PT', { maximumFractionDigits: 2 });
+  const ucTxt = (g, f) => { const G = UC_G[g], p = (a) => `${ucN(a[0] * f)} UC a ${ucN(a[1] * f)} UC (${eur(Math.round(a[0] * f * UC * 100) / 100)} a ${eur(Math.round(a[1] * f * UC * 100) / 100)})`;
+    return `${p(G.n)} por negligência, ou ${p(G.d)} por dolo (DL 84/2026, art.º 38.º n.º ${G.a})`; };
+  // Organização do tempo de trabalho (capítulo IV): coimas do Código do Trabalho, art.os 554.º e 555.º (DL 84/2026, art.º 37.º), conforme o volume de negócios
+  const CT_G = {
+    L: { n: 2, esc: [['menos de €10 000 000', [2, 5], [6, 9]], ['€10 000 000 ou mais', [6, 9], [10, 15]]], s: [[1, 2], [2, 3.5]] },
+    G: { n: 3, esc: [['menos de €500 000', [6, 12], [13, 26]], ['de €500 000 a menos de €2 500 000', [7, 14], [15, 40]], ['de €2 500 000 a menos de €5 000 000', [10, 20], [21, 45]],
+      ['de €5 000 000 a menos de €10 000 000', [12, 25], [26, 50]], ['€10 000 000 ou mais', [15, 40], [55, 95]]], s: [[3, 7], [7, 14]] },
+    MG: { n: 4, esc: [['menos de €500 000', [20, 40], [45, 95]], ['de €500 000 a menos de €2 500 000', [32, 80], [85, 190]], ['de €2 500 000 a menos de €5 000 000', [42, 120], [120, 280]],
+      ['de €5 000 000 a menos de €10 000 000', [55, 140], [145, 400]], ['€10 000 000 ou mais', [90, 300], [300, 600]]], s: [[10, 25], [25, 50]] }
+  };
+  const ctTxt = (g, f) => { const G = CT_G[g], u = (a) => `${ucN(a[0] * f)} a ${ucN(a[1] * f)} UC`;
+    return `Conforme o volume de negócios da empresa no ano anterior (Código do Trabalho, art.º 554.º n.º ${G.n}): ` + G.esc.map(([t, n, d]) => `${t}: ${u(n)} por negligência, ${u(d)} por dolo`).join('; ')
+      + `. Sem trabalhadores ao serviço: ${u(G.s[0])} por negligência, ${u(G.s[1])} por dolo (art.º 555.º). 1 UC = ${eur(UC)}.`; };
+  const ctMin = (g, f) => Math.round(CT_G[g].esc[0][1][0] * f * UC * 100) / 100, ctMax = (g, f) => Math.round(CT_G[g].esc[CT_G[g].esc.length - 1][2][1] * f * UC * 100) / 100;
+  const ACT_ENT = 'ACT (DL 84/2026, art.º 35.º n.º 2), pelo processo das contraordenações laborais (Lei 107/2009)';
+  const ACT_EMP = 'O empregador (a empresa), mesmo pelo que o condutor fizer (DL 84/2026, art.º 36.º n.º 1). Responde o condutor se a empresa provar que organizou o trabalho de modo a ele poder cumprir (art.º 36.º n.os 2 e 3)';
+  const ACT_COND = 'O condutor (DL 84/2026, art.º 36.º n.º 3)';
+  const R561 = (n) => `Art.º ${n} do Regulamento (CE) 561/2006`;
+  const IMOB = { t: 'Impedir o condutor de continuar a conduzir e imobilizar o veículo', d: 'DL 84/2026, art.º 61.º n.os 3 a 6: não se imobiliza se outro condutor assegurar a condução. A imobilização acaba logo que a coima seja paga ou garantida; o impedimento do condutor acaba quando cumprir o repouso ou a pausa em falta. Para controlar, apreendem-se temporariamente os documentos do veículo e do condutor.' };
+  const FOLHAS = { t: 'Apreender as folhas de registo, impressões ou outros registos que mostram a infração e juntá-los ao auto', d: 'DL 84/2026, art.º 41.º: entrega-se ao condutor o documento comprovativo da apreensão.' };
+  const GRUPOS_ACT = [['tc', '⏰ Tempos de condução, pausas e repouso (ACT)'], ['tr', '📄 Registos, cartão, escala e idade (ACT)'], ['ds', '🌍 Destacamento e AETR (ACT)'], ['ot', '🕘 Tempo de trabalho e registo dos tempos (ACT, Código do Trabalho)']];
+  // Destacamento (DL 84/2026, art.os 28.º a 32.º): não se aplica a quem tem tacógrafo inteligente e só atravessa o país, faz transporte bilateral ou transporte combinado (art.º 28.º n.º 5)
+  const DEST_N = 'O regime do destacamento só se aplica ao condutor destacado em Portugal; não se aplica a condutores com tacógrafo inteligente que só atravessam o país, fazem transporte bilateral (com as atividades adicionais permitidas) ou a viagem inicial ou final de transporte combinado (DL 84/2026, art.º 28.º n.º 5).';
+  // [v, grp, texto, violado, artigo que pune (sem a alínea), pergunta das horas, faixas [v, texto, gravidade, agravamento 20 %?] ou gravidade fixa, opções]
+  const ACT_L = [
+    ['a43_1', 'tc', 'Excedeu o tempo de condução diário (máximo de 9 horas)', R561('6.º n.º 1'), 'Art.º 43.º n.º 1', 'Quanto tempo conduziu nesse dia?',
+      [['a', 'Mais de 9 h e menos de 10 h', 'L'], ['b', 'De 10 h a menos de 11 h', 'G'], ['c', 'De 11 h a menos de 13 h 30 min', 'MG'], ['d', '13 h 30 min ou mais', 'MG', 1]]],
+    ['a43_2', 'tc', 'Excedeu o tempo de condução diário alargado (máximo de 10 horas, até 2 vezes por semana)', R561('6.º n.º 1'), 'Art.º 43.º n.º 2', 'Quanto tempo conduziu nesse dia?',
+      [['a', 'Mais de 10 h e menos de 11 h', 'L'], ['b', 'De 11 h a menos de 12 h', 'G'], ['c', 'De 12 h a menos de 15 h', 'MG'], ['d', '15 h ou mais', 'MG', 1]]],
+    ['a44_1', 'tc', 'Excedeu o tempo de condução semanal (máximo de 56 horas)', R561('6.º n.º 2'), 'Art.º 44.º n.º 1', 'Quanto tempo conduziu nessa semana?',
+      [['a', 'Mais de 56 h e menos de 60 h', 'L'], ['b', 'De 60 h a menos de 65 h', 'G'], ['c', 'De 65 h a menos de 70 h', 'MG'], ['d', '70 h ou mais', 'MG', 1]]],
+    ['a44_2', 'tc', 'Excedeu o tempo de condução em duas semanas seguidas (máximo de 90 horas)', R561('6.º n.º 3'), 'Art.º 44.º n.º 2', 'Quanto tempo conduziu nas duas semanas?',
+      [['a', 'Mais de 90 h e menos de 100 h', 'L'], ['b', 'De 100 h a menos de 105 h', 'G'], ['c', 'De 105 h a menos de 112 h 30 min', 'MG'], ['d', '112 h 30 min ou mais', 'MG', 1]]],
+    ['a45', 'tc', 'Não fez as pausas (45 minutos, ou 15 + 30 minutos, depois de 4 h 30 min de condução)', R561('7.º'), 'Art.º 45.º', 'Quanto tempo conduziu sem a pausa?',
+      [['a', 'Menos de 5 h', 'L'], ['b', 'De 5 h a menos de 6 h', 'G'], ['c', '6 h ou mais', 'MG']]],
+    ['a46_1', 'tc', 'Repouso diário normal mais curto do que o mínimo (11 horas)', R561('8.º n.º 1'), 'Art.º 46.º n.º 1', 'Quanto tempo repousou?',
+      [['a', 'De 10 h a menos de 11 h', 'L'], ['b', 'De 8 h 30 min a menos de 10 h', 'G'], ['c', 'Menos de 8 h 30 min', 'MG']]],
+    ['a46_2', 'tc', 'Repouso diário reduzido mais curto do que o mínimo (9 horas)', R561('8.º n.º 2'), 'Art.º 46.º n.º 2', 'Quanto tempo repousou?',
+      [['a', 'De 8 h a menos de 9 h', 'L'], ['b', 'De 7 h a menos de 8 h', 'G'], ['c', 'Menos de 7 h', 'MG']]],
+    ['a46_3', 'tc', 'Repouso diário em dois períodos, com o segundo mais curto do que o mínimo (3 h + 9 h)', R561('8.º n.º 1'), 'Art.º 46.º n.º 3', 'Quanto tempo faltou no segundo período?',
+      [['a', 'Uma hora ou menos', 'L'], ['b', 'Mais de 1 h e até 2 h', 'G'], ['c', 'Mais de 2 h', 'MG']]],
+    ['a46_4', 'tc', 'Tripulação múltipla: não fez o repouso diário de 9 horas nas 30 horas seguintes ao repouso anterior', R561('8.º n.º 5'), 'Art.º 46.º n.º 4 e n.º 2', 'Quanto tempo repousou?',
+      [['a', 'De 8 h a menos de 9 h', 'L'], ['b', 'De 7 h a menos de 8 h', 'G'], ['c', 'Menos de 7 h', 'MG']], { nota: 'Há orientações que indicam como norma violada o art.º 8.º n.º 2 do Regulamento (CE) 561/2006.' + CONF }],
+    ['a47_1', 'tc', 'Repouso semanal normal mais curto do que o mínimo (45 horas)', R561('8.º n.º 1'), 'Art.º 47.º n.º 1', 'Quanto tempo repousou?',
+      [['a', 'De 42 h a menos de 45 h', 'L'], ['b', 'De 36 h a menos de 42 h', 'G'], ['c', 'Menos de 36 h', 'MG']]],
+    ['a47_2', 'tc', 'Repouso semanal reduzido mais curto do que o mínimo (24 horas)', R561('8.º n.º 1 e n.º 6'), 'Art.º 47.º n.º 2', 'Quanto tempo repousou?',
+      [['a', 'De 22 h a menos de 24 h', 'L'], ['b', 'De 20 h a menos de 22 h', 'G'], ['c', 'Menos de 20 h', 'MG']]],
+    ['a47_3', 'tc', 'Começou o repouso semanal depois de seis períodos de 24 horas após o repouso semanal anterior', R561('8.º n.º 6'), 'Art.º 47.º n.º 3', 'Quanto tempo começou atrasado?',
+      [['a', 'Menos de 3 h', 'L'], ['b', 'De 3 h a menos de 12 h', 'G'], ['c', '12 h ou mais', 'MG']]],
+    ['a47_4', 'tc', 'Transporte internacional de mercadorias: dois repousos semanais reduzidos seguidos, sem nenhuma compensação', R561('8.º n.º 6-B'), 'Art.º 47.º n.º 4', '', 'MG', { semImob: true }],
+    ['a48_1', 'tc', 'Serviço ocasional único de passageiros (derrogação dos 12 dias): repouso semanal mais curto do que o mínimo (69 horas)', R561('8.º n.º 6-A'), 'Art.º 48.º n.º 1', 'Quanto tempo repousou?',
+      [['a', 'Mais de 67 h e menos de 69 h', 'L'], ['b', 'Mais de 65 h e até 67 h', 'G'], ['c', '65 h ou menos', 'MG']]],
+    ['a48_2', 'tc', 'Serviço ocasional único de passageiros: começou o repouso semanal depois de 12 períodos de 24 horas', R561('8.º n.º 6-A b) ii)'), 'Art.º 48.º n.º 2', 'Quanto tempo começou atrasado?',
+      [['a', 'Menos de 3 h', 'L'], ['b', 'De 3 h a menos de 12 h', 'G'], ['c', '12 h ou mais', 'MG']]],
+    ['a48_3', 'tc', 'Repouso semanal adiado (derrogação dos 12 dias): conduziu entre as 22 h e as 6 h sem outro condutor', R561('8.º n.º 6-A d)'), 'Art.º 48.º n.º 3', 'Quanto tempo conduziu entre as 22 h e as 6 h?',
+      [['a', 'Mais de 3 h e menos de 4 h 30 min', 'G'], ['b', '4 h 30 min ou mais', 'MG']], { nota: 'Até 3 horas de condução nesse período não há esta contraordenação (art.º 48.º n.º 3).' }],
+    ['a49_1', 'tc', 'Fez o repouso semanal no veículo por mais de 45 horas', R561('8.º n.º 8'), 'Art.º 49.º n.º 1', '', 'MG', { semImob: true }],
+    ['a42', 'tr', 'Condutor ou ajudante de condutor sem a idade mínima (18 anos)', 'Art.º 42.º do DL 84/2026 (art.º 5.º do Regulamento (CE) 561/2006)', 'Art.º 42.º', '', 'G', { semImob: true, semFolhas: true }],
+    ['a53_1', 'tr', 'Registo de condução no tacógrafo sem identificação do condutor (sem cartão)', 'Art.º 53.º n.º 1 do DL 84/2026', 'Art.º 53.º n.º 1', '', 'MG', { semImob: true }],
+    ['a53_2', 'tr', 'Registos «OUT» (fora do âmbito) sem estar numa das situações em que a lei o admite', 'Art.º 53.º n.º 2 do DL 84/2026', 'Art.º 53.º n.º 2', '', 'MG', { semImob: true }],
+    ['a55_2a', 'tr', 'Na estrada, não apresentou as folhas de registo, os registos manuais ou as impressões do período exigido', 'Art.º 36.º n.os 1 e 2 do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 2 a)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: 'Há uma situação parecida no art.º 16.º n.º 6 b) (falta de folhas de registo, processo do IMT): qual se aplica, ou se se aplicam as duas, fica a confirmar.' + CONF }],
+    ['a55_2b', 'tr', 'Na estrada, não apresentou o cartão de condutor, sendo titular', 'Art.º 36.º n.os 1 e 2 do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 2 b)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: 'A mesma conduta também está no art.º 16.º n.º 5 b) (processo do IMT, €600 a €1800): qual se aplica, ou se se aplicam as duas, fica a confirmar.' + CONF }],
+    ['a55_2c', 'tr', 'Na estrada, não apresentou a escala de serviço', 'Art.º 36.º n.os 1 e 2 do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 2 c)', '', 'MG', { semImob: true, semFolhas: true }],
+    ['a55_3', 'tr', 'Não apresentou documento que justifique a falta de registos (ex.: faltam as entradas manuais no tacógrafo digital ou inteligente)', 'Art.º 34.º n.º 3 b) do Regulamento (UE) 165/2014', 'Art.º 55.º n.º 3', '', 'MG', { semImob: true, semFolhas: true }],
+    ['a59', 'tr', 'Acionou de forma incorreta o dispositivo de comutação (grupos de tempo: condução, outro trabalho, disponibilidade, repouso)', 'Art.º 59.º n.º 2 do DL 84/2026', 'Art.º 59.º n.º 2', '', 'G', { semImob: true }],
+    ['a60', 'tr', 'Não indicou nos registos os símbolos dos países cujas fronteiras atravessou durante o período de trabalho diário', 'Art.º 34.º n.º 7 do Regulamento (UE) 165/2014 e art.º 60.º do DL 84/2026', 'Art.º 60.º', '', 'G', { semImob: true }],
+    ['a52', 'tr', 'Transporte regular de passageiros sem tacógrafo (não obrigatório): o condutor não tem o horário e a escala de serviço', R561('16.º n.º 2'), 'Art.º 52.º', '', 'G', { semImob: true, semFolhas: true }],
+    // 🌍 AETR (país terceiro) e destacamento
+    ['a27', 'ds', 'Veículo pesado de país fora da União Europeia, do Reino Unido e do AETR, sem tacógrafo conforme: o condutor não registou à mão, em folha diária, os tempos de condução, outras atividades, pausas e repouso', 'Art.º 27.º n.º 1 do DL 84/2026', 'Art.º 27.º n.º 2', '', 'MG', { semImob: true, semFolhas: true }],
+    ['a28_8r', 'ds', 'Faltam os registos das cargas e descargas de mercadorias, ou da tomada e largada de passageiros, em transporte internacional ou cabotagem', 'Art.º 28.º n.º 8 do DL 84/2026', 'Art.º 28.º n.º 8', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a28_1', 'ds', 'Condutor destacado sem as condições de trabalho a que tem direito (art.º 7.º do Código do Trabalho)', 'Art.º 28.º n.º 1 do DL 84/2026', 'Art.º 28.º n.º 8', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se normalmente nos documentos da empresa, e não na estrada.' }],
+    ['a29', 'ds', 'O empregador não deu formação nem informação aos condutores sobre os direitos e obrigações do destacamento', 'Art.º 29.º n.º 2 do DL 84/2026', 'Art.º 29.º n.º 3', '', 'G', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_5a', 'ds', 'Declaração de destacamento com informação incompleta ou incorreta (empresa, contacto, condutor, contrato, datas, matrículas ou tipo de transporte)', 'Art.º 30.º n.º 2 a) a g) do DL 84/2026', 'Art.º 30.º n.º 5 a)', '', 'G', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_5b', 'ds', 'A empresa não atualizou a declaração de destacamento no sistema IMI depois de uma alteração', 'Art.º 30.º n.º 3 do DL 84/2026', 'Art.º 30.º n.º 5 b)', '', 'G', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_6a', 'ds', 'Declaração de destacamento falsificada', 'Art.º 30.º n.º 6 a) do DL 84/2026', 'Art.º 30.º n.º 6 a)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N }],
+    ['a30_6b', 'ds', 'A empresa não apresentou a declaração de destacamento até ao início do destacamento', 'Art.º 30.º n.º 1 do DL 84/2026', 'Art.º 30.º n.º 6 b)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: DEST_N + ' A empresa deve submeter a declaração nas 48 horas seguintes à fiscalização; se não o fizer, a coima é agravada em 20 % (art.º 32.º n.º 2). Convém indicar no auto a data e a hora da fiscalização.' }],
+    ['a30_6c', 'ds', 'O condutor não tem uma declaração de destacamento válida para apresentar (em papel ou eletrónica), ou a empresa não lha disponibilizou', 'Art.º 30.º n.º 6 c) e art.º 32.º n.º 1 a) do DL 84/2026', 'Art.º 30.º n.º 6 c)', '', 'MG', { semImob: true, semFolhas: true,
+      nota: DEST_N + ' A mesma conduta também está no art.º 32.º n.º 5 a): fica um só auto pelo art.º 30.º n.º 6 c), a confirmar.' + CONF }],
+    ['a30_6d', 'ds', 'A empresa não conservou durante 24 meses, no sistema IMI, as informações das declarações de destacamento', 'Art.º 30.º n.º 4 do DL 84/2026', 'Art.º 30.º n.º 6 d)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }],
+    ['a32_5b', 'ds', 'Depois do destacamento, a empresa não enviou pelo sistema IMI, em 8 semanas, os documentos pedidos (operações, registos, recibos, contrato, tempos de trabalho)', 'Art.º 32.º n.os 3 e 4 do DL 84/2026', 'Art.º 32.º n.º 5 b)', '', 'MG', { semImob: true, semFolhas: true, nota: DEST_N + ' Verifica-se pelas autoridades competentes, e não na estrada.' }],
+    // 🕘 Organização do tempo de trabalho dos trabalhadores móveis (DL 84/2026, art.os 18.º a 25.º; coimas do Código do Trabalho)
+    ['o21', 'ot', 'Excedeu a duração do trabalho semanal (máximo de 60 horas numa semana, ou de 48 horas em média em 4 meses), incluindo trabalho suplementar', 'Art.º 21.º n.º 1 do DL 84/2026', 'Art.º 21.º n.º 6', 'Quanto trabalhou?',
+      [['a', 'Mais de 60 h e menos de 65 h numa semana (ou média de mais de 48 h e menos de 56 h em 4 meses)', 'L'], ['b', 'De 65 h a menos de 70 h numa semana (ou média de 56 h a menos de 60 h)', 'G'], ['c', '70 h ou mais numa semana (ou média de 60 h ou mais)', 'MG']], { ct: true, semImob: true }],
+    ['o22', 'ot', 'Trabalho noturno (entre as 0 h e as 5 h): mais de 10 horas de trabalho em 24 horas', 'Art.º 22.º n.º 1 do DL 84/2026', 'Art.º 22.º n.º 4', 'Quanto trabalhou nessas 24 horas (sem o tempo de disponibilidade)?',
+      [['a', 'Mais de 10 h e menos de 11 h', 'L'], ['b', 'De 11 h a menos de 13 h', 'G'], ['c', '13 h ou mais', 'MG']], { ct: true, semImob: true }],
+    ['o23a', 'ot', 'Trabalhou de 6 a 9 horas sem o intervalo de descanso de 30 minutos (pode ser dividido em períodos de 15 minutos)', 'Art.º 23.º n.os 1 a 3 do DL 84/2026', 'Art.º 23.º n.º 5', 'Quanto tempo de intervalo fez?',
+      [['a', 'Mais de 20 min e menos de 30 min', 'L'], ['b', 'Mais de 10 min e até 20 min', 'G'], ['c', '10 min ou menos', 'MG']], { ct: true, semImob: true }],
+    ['o23b', 'ot', 'Trabalhou mais de 9 horas sem o intervalo de descanso de 45 minutos (pode ser dividido em períodos de 15 minutos)', 'Art.º 23.º n.os 1 a 3 do DL 84/2026', 'Art.º 23.º n.º 5', 'Quanto tempo de intervalo fez?',
+      [['a', 'Mais de 30 min e menos de 45 min', 'L'], ['b', 'Mais de 20 min e até 30 min', 'G'], ['c', '20 min ou menos', 'MG']], { ct: true, semImob: true }],
+    ['o19_6a', 'ot', 'Trabalhador móvel sem tacógrafo: não usa o suporte de registo dos tempos de trabalho (ou usa o tacógrafo sem cumprir as regras de instalação e utilização)', 'Art.º 19.º n.os 1, 2 e 8 do DL 84/2026', 'Art.º 19.º n.º 6 a)', '', 'MG', { ct: true, semImob: true, semFolhas: true }],
+    ['o19_6d', 'ot', 'Não apresentou o suporte de registo do dia e dos 56 dias anteriores', 'Art.º 19.º n.º 6 d) do DL 84/2026', 'Art.º 19.º n.º 6 d)', '', 'MG', { ct: true, semImob: true, semFolhas: true }],
+    ['o19_6c', 'ot', 'Alterou as indicações ou os registos do suporte de registo', 'Art.º 19.º n.º 6 c) do DL 84/2026', 'Art.º 19.º n.º 6 c)', '', 'MG', { ct: true, semImob: true }],
+    ['o19_6b', 'ot', 'Usou o suporte de registo por mais tempo do que aquele para que foi feito, e os registos ficaram ilegíveis', 'Art.º 19.º n.º 6 b) do DL 84/2026', 'Art.º 19.º n.º 6 b)', '', 'MG', { ct: true, semImob: true }],
+    ['o19_4', 'ot', 'Usou o suporte de registo por mais tempo do que aquele para que foi feito, mas os registos ainda se leem', 'Art.º 19.º n.º 4 do DL 84/2026', 'Art.º 19.º n.º 4', '', 'L', { ct: true, semImob: true }],
+    ['o19_5a', 'ot', 'Usa um suporte de registo que não cumpre os requisitos legais', 'Art.º 19.º n.º 5 a) do DL 84/2026', 'Art.º 19.º n.º 5 a)', '', 'G', { ct: true, semImob: true }],
+    ['o19_5b', 'ot', 'Registo incompleto, ou sem discriminar os períodos de tempo que têm de ser registados', 'Art.º 19.º n.º 5 b) do DL 84/2026', 'Art.º 19.º n.º 5 b)', '', 'G', { ct: true, semImob: true }],
+    ['o19_5c', 'ot', 'Faltam (ou estão incompletas) as indicações do início e do fim do período no suporte de registo', 'Art.º 19.º n.º 5 c) do DL 84/2026', 'Art.º 19.º n.º 5 c)', '', 'G', { ct: true, semImob: true }],
+    ['o18', 'ot', 'O empregador não informou o trabalhador móvel dos limites da duração do trabalho, dos intervalos de descanso e dos repousos', 'Art.º 18.º n.º 1 do DL 84/2026', 'Art.º 18.º n.º 2', '', 'G', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }],
+    ['o21_7', 'ot', 'Na admissão, o empregador não pediu por escrito ao trabalhador os períodos de trabalho prestados a outros empregadores', 'Art.º 21.º n.º 4 a) do DL 84/2026', 'Art.º 21.º n.º 7', '', 'G', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }],
+    ['o19_5d', 'ot', 'O empregador não entregou ao trabalhador, em 10 dias úteis, a cópia dos registos que ele pediu', 'Art.º 19.º n.º 3 b) do DL 84/2026', 'Art.º 19.º n.º 5 d)', '', 'G', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }],
+    ['o19_6e', 'ot', 'O empregador não conservou os suportes de registo durante 5 anos, legíveis, à disposição da fiscalização', 'Art.º 19.º n.º 3 a) do DL 84/2026', 'Art.º 19.º n.º 6 e)', '', 'MG', { ct: true, semImob: true, semFolhas: true, nota: 'Verifica-se normalmente na empresa, e não na estrada.' }]
+  ].map(([v, grp, t, vi, pu, pq, fx, o]) => {
+    o = o || {};
+    const fixa = typeof fx === 'string';
+    const fazer = [o.semImob ? null : IMOB, o.semFolhas ? null : FOLHAS].filter(Boolean);
+    const base = { v, grp, t, vi, pu0: pu, pu: `${pu} do DL 84/2026`, resp: ACT_EMP, ent: ACT_ENT, act: true, ct: !!o.ct, nota: o.nota || '', fazer };
+    if (fixa) return Object.assign(base, { g: fx, coima: o.ct ? ctTxt(fx, 1) : ucTxt(fx, 1), min: o.ct ? ctMin(fx, 1) : UC_G[fx].n[0] * UC, max: o.ct ? ctMax(fx, 1) : UC_G[fx].d[1] * UC,
+      grav: `${UC_G[fx].nm} (DL 84/2026, ${pu.replace('Art.º', 'art.º')})` });
+    return Object.assign(base, { pq, fx: fx.map(([fv, ft, g, ag]) => ({ v: fv, t: ft, g, ag: !!ag })),
+      coima: 'Depende das horas: leve, grave ou muito grave (DL 84/2026, art.º 38.º)', min: UC_G[fx[0][2]].n[0] * UC, max: UC_G.MG.d[1] * UC * 1.2, grav: 'Depende das horas' });
+  });
+  // Coima e gravidade de uma infração da ACT, com as respostas (faixa das horas e agravamento do art.º 39.º)
+  function calcAct(e, r) {
+    let g = e.g, ag20 = false, pu = e.pu;
+    if (e.fx) {
+      const f = e.fx.find(x => x.v === r['tt_' + e.v]);
+      if (!f) return null;
+      g = f.g; ag20 = f.ag;
+      pu = `${e.pu0} ${f.v === 'd' ? 'c' : f.v}) do DL 84/2026`;
+    }
+    const ag30 = r.tagr === 'sim' || r.veic === 'pesado_pass';
+    const f = (ag30 ? 1.3 : 1) * (ag20 ? 1.2 : 1);
+    const notas = [];
+    if (ag30) notas.push('Limites da coima agravados em 30 % (transporte de mercadorias perigosas ou transporte pesado de passageiros, art.º 39.º n.º 1).');
+    if (ag20) notas.push('Limites da coima agravados em 20 % (art.º 39.º n.º 2).');
+    if (ag30 && ag20) notas.push('Os dois agravamentos foram aplicados um a seguir ao outro (30 % e depois 20 %): a forma de os juntar fica a confirmar.' + CONF);
+    notas.push(`A ACT decide se houve negligência ou dolo; no auto descreve-se o que se verificou. 1 UC = ${eur(UC)} (Regulamento das Custas Processuais).` + CONF);
+    if (e.v === 'a42') notas.push('Responde o empregador (art.º 36.º n.º 1).');
+    if (e.ct) notas.push('Coima do Código do Trabalho (DL 84/2026, art.º 37.º): o escalão depende do volume de negócios da empresa no ano anterior (art.º 554.º n.º 5), que a ACT apura. Aplica-se também aos trabalhadores independentes, com as adaptações necessárias (DL 84/2026, art.º 25.º).');
+    return { coima: e.ct ? ctTxt(g, f) : ucTxt(g, f), min: e.ct ? ctMin(g, f) : Math.round(UC_G[g].n[0] * f * UC * 100) / 100, max: e.ct ? ctMax(g, f) : Math.round(UC_G[g].d[1] * f * UC * 100) / 100,
+      grav: `${UC_G[g].nm} (DL 84/2026, ${pu.replace(' do DL 84/2026', '').replace('Art.º', 'art.º')})`, pu, notas };
+  }
+  // --- 🚕 Táxi: DL 101/2023 (art.º 35.º a 39.º), Lei 6/2013 (motorista, art.º 20.º a 26.º) e Lei 37/2007 (tabaco) ---
+  const TX_C = cSC(250, 3740, 5000, 15000);
+  const TX_ALV = 'A entidade detentora do alvará, o operador de táxi (DL 101/2023, art.º 38.º n.º 3)';
+  const TX_MOT = 'O motorista de táxi (DL 101/2023, art.º 38.º n.º 1)';
+  const TX_IMT = 'IMT, I. P. (DL 101/2023, art.º 37.º n.º 1 a)', TX_AUT = 'Autoridade de transportes (município ou área metropolitana) (DL 101/2023, art.º 37.º n.º 1 b)', TX_AMT = 'AMT (DL 101/2023, art.º 37.º n.º 1 c)';
+  const TX_SUSP = 'Pode ser decretada a sanção acessória de suspensão da licença do veículo ou do alvará, até 2 anos (DL 101/2023, art.º 39.º n.º 2 e n.º 4).';
+  const MT_IMT = 'IMT, I. P. (Lei 6/2013, art.º 27.º)', MT_MOT = 'O motorista de táxi (Lei 6/2013, art.º 2.º)';
+  const MT_DUP = (al) => `A mesma conduta também está no DL 101/2023 (art.º 35.º n.º 1 ${al}), com outra coima: qual se aplica fica a confirmar.` + CONF;
+  const GRUPOS_TX = [['tx', '🚕 Táxi: licença, veículo, taxímetro e serviço (DL 101/2023)'], ['mt', '🧑‍✈️ Motorista de táxi (Lei 6/2013)'], ['tb', '🚭 Tabaco no táxi (Lei 37/2007)'], ['ex', '🧯 Extintor (Regulamento do Código da Estrada)']];
+  // --- 🧯 Extintor no táxi e no TVDE: Regulamento do Código da Estrada (Decreto 39987), art.º 30.º n.º 1 b) (alíneas a) e c) revogadas pela Portaria 56/2014);
+  // características: Despacho (DGV) n.º 15680/2002. Multa de 1000$ a 5000$ (art.º 30.º n.º 12), coima de igual valor pela Lei 30/2006, art.º 35.º n.º 2 (€1 = 200,482$).
+  const EXT_VI = 'Art.º 30.º n.º 1 b) do Regulamento do Código da Estrada (Decreto 39987)';
+  const EXT_NOTA = 'Contravenção convertida em contraordenação, com coima igual à multa (Lei 30/2006, art.º 35.º n.os 1 e 2): 1000$ a 5000$. O texto atual do art.º 30.º (redação da Portaria 464/82) não foi conferido no Diário da República.' + CONF;
+  const extintores = (pre, tvde) => [
+    ['sem', 'Não tem extintor de incêndio a bordo', EXT_VI],
+    ['kg', 'Tem extintor, mas com capacidade inferior a 2 kg (ou não adequado para fogos das classes A, B e C)', EXT_VI + ' e n.º 11 do Despacho 15680/2002'],
+    ['loc', 'Tem extintor, mas num local de difícil acesso (deve estar no habitáculo, em local facilmente acessível, ou na bagageira se no habitáculo for um risco)', EXT_VI + ' e Despacho 15680/2002'],
+    ['est', 'Tem extintor, mas descarregado, fora do prazo, danificado ou sem condições de imediato funcionamento', EXT_VI + ' e Despacho 15680/2002']
+  ].map(([k, t, vi]) => ({ v: pre + k, grp: 'ex', t: `Extintor: ${t.charAt(0).toLowerCase() + t.slice(1)}`, vi, pu: 'Art.º 30.º n.º 12 do Regulamento do Código da Estrada e art.º 35.º n.º 2 da Lei 30/2006',
+    coima: `${eur(4.99)} a ${eur(24.94)} (1000$ a 5000$)`, min: 4.99, max: 24.94, grav: 'Sem classificação de gravidade (Lei 30/2006, art.º 35.º)',
+    resp: 'A confirmar (o regulamento não diz quem responde)', ent: 'A confirmar: o serviço designado nos termos do art.º 34.º n.º 2 do RGCO (Lei 30/2006, art.º 35.º n.º 5)',
+    nota: EXT_NOTA + ' Quem responde e a entidade que decide ficam a confirmar.' + CONF + (tvde ? ' No TVDE: há orientações que o consideram transporte público de passageiros e, por isso, obrigado a ter extintor; a lei do TVDE não o diz expressamente.' + CONF : ''), fazer: [] }));
+  const txE = (v, t, vi, al, resp, ent, o) => Object.assign({ v, grp: 'tx', t, vi: vi + ' do DL 101/2023', pu: `Art.º 35.º n.º 1 ${al}) do DL 101/2023`, coima: TX_C, min: 250, max: 15000,
+    grav: 'Sem classificação de gravidade (DL 101/2023, art.º 35.º)', resp, ent, nota: '', fazer: [] }, o || {});
+  const mtE = (v, t, al, n, o) => Object.assign({ v, grp: 'mt', t, vi: `Art.º 2.º ${al}) da Lei 6/2013`, pu: `Art.º 23.º n.º ${n} da Lei 6/2013`,
+    coima: { 1: '€250 a €750', 2: '€50 a €150', 3: '€25 a €75' }[n], min: { 1: 250, 2: 50, 3: 25 }[n], max: { 1: 750, 2: 150, 3: 75 }[n],
+    grav: 'Sem classificação de gravidade (Lei 6/2013, art.º 23.º)', resp: MT_MOT, ent: MT_IMT, nota: '', fazer: [] }, o || {});
+  const TAXIS = [
+    txE('tx35a', 'Exerce a atividade de táxi sem o alvará de operador de táxi', 'Art.º 4.º n.º 1', 'a', TX_MOT, TX_IMT),
+    txE('tx35g', 'Veículo sem a licença de táxi da autoridade de transportes (veículo não licenciado)', 'Art.º 14.º n.º 1', 'g', TX_ALV, TX_IMT, { nota: TX_SUSP }),
+    txE('tx35h', 'Não tem a bordo a licença de táxi (em papel ou digital)', 'Art.º 14.º n.º 3', 'h', TX_ALV, TX_AUT, {
+      coima: `${eur(100)} a ${eur(250)} se apresentar a licença no prazo de 8 dias (DL 101/2023, art.º 36.º n.º 3); se não a apresentar: ${TX_C} (art.º 36.º n.º 2)`, min: 100,
+      nota: 'Se não apresentar a licença no prazo, a coima é a do art.º 35.º n.º 1 h) e pode ser decretada a suspensão da licença ou do alvará (art.º 39.º n.º 2).',
+      fazer: [{ t: 'Notificação do motorista para apresentar a licença de táxi no prazo de 8 dias', d: 'DL 101/2023, art.º 36.º n.º 1.' }] }),
+    txE('tx35e', 'Veículo sem as normas de identificação ou as características dos táxis (ex.: cor, distintivos, luminoso)', 'Art.º 9.º', 'e', TX_ALV, TX_IMT, { nota: TX_SUSP + ' As normas estão na portaria do art.º 9.º n.º 2.' }),
+    txE('tx35f', 'Sem taxímetro homologado e aferido, taxímetro fora do sítio previsto, ou sem faturação eletrónica ligada ao taxímetro', 'Art.º 11.º', 'f', TX_ALV, TX_IMT),
+    txE('tx35l', 'Sem o tarifário afixado no veículo, em local visível', 'Art.º 20.º n.º 4', 'l', TX_ALV, TX_AMT),
+    txE('tx35k', 'Não respeita o regime de tarifas', 'Art.º 20.º n.º 2', 'k', TX_ALV, TX_AUT),
+    txE('tx35p', 'Não cumpre as regras do livro de reclamações (físico ou eletrónico, e as indicações visíveis no veículo)', 'Art.º 23.º', 'p', TX_ALV, TX_AMT),
+    txE('tx35j', 'Não cumpre o regime de estacionamento fixado (livre, condicionado, fixo ou escala)', 'Art.º 19.º n.º 1', 'j', TX_MOT, TX_AUT),
+    txE('tx35q', 'Recusou um serviço, estando à disposição do público', 'Art.º 24.º n.º 3', 'q', TX_MOT, TX_IMT, {
+      nota: 'Pode recusar: vias manifestamente intransitáveis ou locais de notório perigo, e pessoas com comportamento suspeito de perigosidade (art.º 24.º n.º 4).' }),
+    txE('tx35w', 'Recusou sem justificação o transporte de bagagens ou de animais', 'Art.º 30.º', 'w', TX_MOT, TX_IMT, {
+      nota: 'As bagagens só podem ser recusadas se prejudicarem a conservação do veículo ou a segurança rodoviária; os cães de assistência, os carrinhos de crianças e, nos veículos para mobilidade reduzida, as cadeiras de rodas são obrigatórios (art.º 30.º).' }),
+    { v: 'mt21_1', grp: 'mt', t: 'Conduz o táxi em serviço sem certificado de motorista de táxi (CMT), CMT provisório ou comprovativo válido', vi: 'Art.º 3.º da Lei 6/2013', pu: 'Art.º 21.º n.º 1 da Lei 6/2013',
+      coima: '€625 a €1875', min: 625, max: 1875, grav: 'Sem classificação de gravidade (Lei 6/2013, art.º 21.º)', resp: 'O condutor do táxi (Lei 6/2013, art.º 21.º n.º 1)', ent: MT_IMT,
+      nota: 'Também pode responder quem o contratou sem CMT válido: €625 a €1875 (pessoa singular) ou €1250 a €3750 (pessoa coletiva) (art.º 21.º n.º 2). Esse auto é a quem contratou, não ao motorista.', fazer: [] },
+    { v: 'mt22', grp: 'mt', t: 'Não tem o CMT (ou o CMT provisório ou o comprovativo) colocado no lado superior direito do para-brisas, bem visível', vi: 'Art.º 2.º f) da Lei 6/2013', pu: 'Art.º 22.º da Lei 6/2013',
+      coima: '€50 a €150 se o apresentar no momento ou no prazo de 8 dias úteis à autoridade indicada; se não: €625 a €1875 (art.º 22.º, com o art.º 21.º n.º 1)', min: 50, max: 1875,
+      grav: 'Sem classificação de gravidade (Lei 6/2013, art.º 22.º)', resp: MT_MOT, ent: MT_IMT, nota: '',
+      fazer: [{ t: 'Indicar ao motorista onde e em que prazo apresenta o CMT (8 dias úteis)', d: 'Lei 6/2013, art.º 22.º. Se o mostrar no momento, a coima é de €50 a €150.' }] },
+    mtE('mt2e', 'Não acionou o taxímetro no início do serviço, ou o mostrador não está visível', 'e', 1),
+    mtE('mt2g', 'Não cumpre o regime de preços', 'g', 1, { nota: 'O operador também pode responder pelo regime de tarifas (DL 101/2023, art.º 35.º n.º 1 k)).' }),
+    mtE('mt2i', 'Não cumpre as condições do serviço contratado, sem causa justificativa', 'i', 1),
+    mtE('mt2m', 'Não emitiu e assinou o recibo do serviço, no pagamento', 'm', 1),
+    mtE('mt2a', 'Recusou um serviço de transporte que lhe foi pedido (motorista)', 'a', 2, { nota: MT_DUP('q') }),
+    mtE('mt2b', 'Estando livre, não parou ao sinal de um potencial cliente', 'b', 2),
+    mtE('mt2c', 'Faltou à correção e à urbanidade com os passageiros ou com terceiros', 'c', 2),
+    mtE('mt2d', 'Não ajudou a entrar ou a sair um passageiro com mobilidade reduzida', 'd', 2),
+    mtE('mt2h', 'Não seguiu o itinerário ou a velocidade pedidos pelo passageiro (dentro dos limites), ou não fez o percurso mais curto', 'h', 2),
+    mtE('mt2j', 'Não transportou as bagagens pessoais, ou não fez a carga e descarga (incluindo cadeiras de rodas)', 'j', 2, { nota: MT_DUP('w') }),
+    mtE('mt2k', 'Não transportou gratuitamente o cão de assistência de um passageiro com deficiência', 'k', 2, { nota: MT_DUP('w') }),
+    mtE('mt2l', 'Recusou, sem motivo atendível, o transporte de um animal de companhia acompanhado e acondicionado', 'l', 2, { nota: MT_DUP('w') }),
+    mtE('mt2n', 'Abordou os transeuntes para aceitarem os seus serviços', 'n', 2),
+    mtE('mt2p', 'Não entregou diligentemente à autoridade policial objetos deixados no veículo', 'p', 2),
+    mtE('mt2s', 'Fazia-se acompanhar por pessoas estranhas ao serviço', 's', 2),
+    mtE('mt2t', 'Não informou o passageiro da mudança de tarifa, em trajeto com várias tarifas', 't', 2),
+    mtE('mt2o', 'Não tem troco até €20 para facilitar o pagamento', 'o', 3),
+    mtE('mt2q', 'Não cuida da apresentação pessoal', 'q', 3),
+    mtE('mt2r', 'Não cuida do asseio interior e exterior do veículo', 'r', 3),
+    { v: 'tb_fumar', grp: 'tb', t: 'Condutor ou passageiro a fumar dentro do táxi (inclui tabaco aquecido e cigarro eletrónico com nicotina)', vi: 'Art.º 4.º n.º 2 e n.º 3 da Lei 37/2007', pu: 'Art.º 25.º n.º 1 a) da Lei 37/2007 (com o art.º 18.º a) i) do DL 9/2021)',
+      coima: '€150 a €500 (pessoa singular)', min: 150, max: 500, grav: 'Contraordenação económica leve (Lei 37/2007, art.º 25.º n.º 1)', resp: 'Quem fumou (condutor ou passageiro)',
+      ent: 'ASAE, a quem se envia o auto (Lei 37/2007, art.º 28.º n.º 2)', nota: 'A negligência também é punível (Lei 37/2007, art.º 25.º n.º 4).', fazer: [] },
+    { v: 'tb_distico', grp: 'tb', t: 'Táxi sem o dístico de proibição de fumar (fundo vermelho, modelo A)', vi: 'Art.º 6.º n.º 1 da Lei 37/2007', pu: 'Art.º 25.º n.º 2 a) da Lei 37/2007 (com o art.º 18.º b) do DL 9/2021)',
+      coima: '€650 a €1500 (pessoa singular); empresas: micro €1700 a €3000, pequena €4000 a €8000, média €8000 a €16 000, grande €12 000 a €24 000', min: 650, max: 24000,
+      grav: 'Contraordenação económica grave (Lei 37/2007, art.º 25.º n.º 2)', resp: 'O proprietário do táxi, o operador (Lei 37/2007, art.º 25.º n.º 2 a))',
+      ent: 'ASAE, a quem se envia o auto (Lei 37/2007, art.º 28.º n.º 2)', nota: 'Se não se souber o tamanho da empresa, aplica-se a coima das médias empresas (DL 9/2021, art.º 19.º n.º 3).', fazer: [] }
+  ].concat(extintores('txex_', false));
+
+  // --- 📲 TVDE: Lei 45/2018, art.º 25.º n.º 2 (com a Lei 59/2026) ---
+  const TV_C = cSC(250, 4500, 5000, 44000);
+  const TV_MO = 'O motorista de TVDE e/ou o operador de TVDE, a quem o facto for imputável (Lei 45/2018, art.º 25.º-B n.os 1 e 2)';
+  const TV_M = 'O motorista de TVDE, quando o facto lhe for imputável (Lei 45/2018, art.º 25.º-B n.º 1)';
+  const TV_IMT = 'IMT, I. P. (Lei 45/2018, art.º 25.º-A n.º 1 a)', TV_AMT = 'AMT (Lei 45/2018, art.º 25.º-A n.º 1 b)', TV_ACT = 'ACT (Lei 45/2018, art.º 25.º-A n.º 1 c)';
+  const GRUPOS_TV = [['vd', '📲 Dístico, veículo e motorista'], ['sv', '🧾 Serviço'], ['ex', '🧯 Extintor (Regulamento do Código da Estrada)']];
+  const tvE = (v, grp, t, vi, al, resp, ent, o) => Object.assign({ v, grp, t, vi: vi + ' da Lei 45/2018', pu: `Art.º 25.º n.º 2 ${al}) da Lei 45/2018`, coima: TV_C, min: 250, max: 44000,
+    grav: 'Sem classificação de gravidade (Lei 45/2018, art.º 25.º)', resp, ent, fazer: [] }, o || {},
+    { nota: [(o || {}).nota, 'Pode ser decretada a sanção acessória de interdição do exercício da atividade, até 2 anos (Lei 45/2018, art.º 26.º).'].filter(Boolean).join(' ') });
+  const TV_VEIC = 'Art.º 12.º';
+  const TVDE_L = [
+    tvE('tv25o', 'vd', 'Veículo sem o dístico identificador TVDE, ou com o dístico mal afixado, não visível do exterior ou inválido', 'Art.º 12.º n.os 10 e 13 a 15', 'o',
+      'O motorista, o operador de TVDE e/ou o gestor da plataforma, a quem o facto for imputável (Lei 45/2018, art.º 25.º-B n.os 1 a 3)', TV_IMT, {
+        nota: 'O dístico novo (inamovível, com elementos de segurança e código QR, emitido pelo IMT) depende de portaria (art.º 12.º n.º 15), ainda não publicada. Até lá continua obrigatório o dístico atual emitido pelo IMT (Deliberação n.º 1205-A/2018; CPA, art.º 145.º n.º 2), nos veículos novos e nos que já estão na atividade.' + CONF }),
+    tvE('tv25m', 'vd', 'O motorista não tem consigo o certificado de motorista de TVDE, a guia do IMT ou o certificado de motorista de táxi', 'Art.º 10.º n.º 15', 'm', TV_M, TV_IMT),
+    tvE('tv25l', 'vd', 'Motorista sem certificado de motorista de TVDE (ou de táxi), ou não inscrito na plataforma eletrónica', 'Art.º 10.º n.º 1', 'l', TV_MO, TV_IMT),
+    tvE('tv25n1', 'vd', 'Veículo não registado no IMT ou não inscrito na plataforma pelo operador', 'Art.º 12.º n.º 1', 'n', TV_MO, TV_IMT),
+    tvE('tv25n6', 'vd', 'Veículo que não é ligeiro de passageiros, ou sem matrícula nacional, ou com mais de 9 lugares (com o condutor)', 'Art.º 12.º n.º 6', 'n', TV_MO, TV_IMT),
+    tvE('tv25n7', 'vd', 'Veículo com 10 anos ou mais desde a primeira matrícula (12 anos ou mais, se for exclusivamente elétrico)', 'Art.º 12.º n.º 7', 'n', TV_MO, TV_IMT),
+    tvE('tv25n8', 'vd', 'Veículo sem a inspeção anual (a primeira um ano depois da primeira matrícula)', 'Art.º 12.º n.º 8', 'n', TV_MO, TV_IMT, {
+      nota: 'A falta de inspeção periódica é também infração ao Código da Estrada (escolha também a infração «🔧 Inspeção»): se se levantam os dois autos, a confirmar.' + CONF }),
+    tvE('tv25n9', 'vd', 'Veículo sem seguro de responsabilidade civil que inclua os passageiros transportados', 'Art.º 12.º n.º 9', 'n', TV_MO, TV_IMT, {
+      nota: 'Se não tiver nenhum seguro válido, é também circulação sem seguro (escolha também a infração «🛡️ Seguro»).' }),
+    tvE('tv25p', 'vd', 'Publicidade no veículo fora das regras (as mesmas dos táxis)', 'Art.º 12.º n.º 11', 'p', TV_MO, TV_IMT),
+    tvE('tv25a', 'sv', 'Presta o serviço TVDE fora da plataforma eletrónica', 'Art.º 25.º n.º 2 a)', 'a', TV_MO, TV_IMT, { vi: 'Art.º 5.º n.º 1 da Lei 45/2018' }),
+    tvE('tv25f', 'sv', 'Recolheu passageiros na via pública a pedido no local, ou em praças de táxis ou de outros veículos', 'Art.º 5.º n.º 6', 'f', TV_M, TV_IMT),
+    tvE('tv25i', 'sv', 'Recusou um serviço fora dos casos permitidos', 'Art.º 8.º n.º 1', 'i', TV_M, TV_AMT, {
+      nota: 'Só pode recusar: vias manifestamente intransitáveis ou locais de notório perigo, pessoas com comportamento suspeito de perigosidade, ou pedidos feitos de forma incompatível com a lei (art.º 8.º n.º 1).' }),
+    tvE('tv25j', 'sv', 'Recusou sem motivo o transporte de um animal de companhia acompanhado e acondicionado', 'Art.º 8.º n.º 3', 'j', TV_M, TV_AMT),
+    tvE('tv25q', 'sv', 'O motorista operou veículos TVDE mais de 10 horas em 24 horas', 'Art.º 13.º n.º 1', 'q', TV_MO, TV_ACT)
+  ].concat(extintores('tvex_', true));
+  const ESP = {
+    tacografo: { id: 'tsit', L: TACO.concat(ACT_L), gr: GRUPOS_TACO.concat(GRUPOS_ACT), lei: 'DL 84/2026 (tacógrafos)',
+      ajuda: 'Uso e instalação do tacógrafo (DL 84/2026, art.º 16.º; Regulamento (UE) 165/2014): processo do IMT. Tempos de condução, pausas, repouso, registos, escala e idade (DL 84/2026, art.os 42.º a 60.º; Regulamento (CE) 561/2006), destacamento e AETR (art.os 27.º a 32.º) e organização do tempo de trabalho (art.os 18.º a 25.º, coimas do Código do Trabalho): processo da ACT, com a gravidade conforme as horas.' },
+    taxis: { id: 'xsit', L: TAXIS, gr: GRUPOS_TX, lei: 'táxi',
+      ajuda: 'Licença e veículo (DL 101/2023), deveres do motorista (Lei 6/2013) e tabaco (Lei 37/2007). Cada uma segue para a entidade que decide, indicada no resultado.' },
+    tvde: { id: 'vsit', L: TVDE_L, gr: GRUPOS_TV, lei: 'Lei 45/2018 (TVDE)',
+      ajuda: 'TVDE (Lei 45/2018, com a Lei 59/2026). Os veículos TVDE não podem usar as vias BUS (art.º 12.º n.º 12): isso trata-se na infração «🛑 Sinais» (sinal D6).' }
+  };
+  /* FIM FORA-DO-CE */
   // Manobras: marcha-atrás (46.º, 47.º), inversão do sentido de marcha (45.º), perigo ou embaraço (35.º), autoestrada (72.º, 75.º), início de marcha (12.º), marcha lenta (26.º)
   const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['rot', '⭕ Rotundas'], ['sin', '💡 Sinalização das manobras (piscas)'], ['len', '🐢 Marcha lenta']];
   const GV = 'Art.º 145.º n.º 1 f)';
@@ -591,14 +928,147 @@
     { v: 'r14c1', grp: 'rot', t: 'Rotunda: ocupou a via mais à direita antes de passar a saída imediatamente anterior àquela por onde ia sair', vi: 'Art.º 14.º-A n.º 1 c)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.02' },
     { v: 'r14c2', grp: 'rot', t: 'Rotunda: saiu sem se aproximar progressivamente da via mais à direita (ou sem as devidas precauções)', vi: 'Art.º 14.º-A n.º 1 c)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.03' },
     { v: 'r14d', grp: 'rot', t: 'Rotunda: não usou a via de trânsito mais conveniente ao seu destino', vi: 'Art.º 14.º-A n.º 1 d)', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV, cod: '2.86.014.05.04' },
-    { v: 'r14_2', grp: 'rot', t: 'Rotunda: pesado, velocípede ou veículo de tração animal na via da direita, sem facultar a saída aos outros condutores', vi: 'Art.º 14.º-A n.º 2', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'grave', gt: GV,
-      nota: 'Sem print da codificação: código e gravidade a confirmar.' + CONF },
+    { v: 'r14_2', grp: 'rot', t: 'Rotunda: pesado, velocípede ou veículo de tração animal na via da direita, sem facultar a saída aos outros condutores', vi: 'Art.º 14.º-A n.º 2', pu: 'Art.º 14.º-A n.º 3', min: 60, max: 300, g: 'leve', cod: '1.86.014.06.03',
+      nota: 'Leve: não está na lista das graves do art.º 145.º (a lei deixa estes veículos andar na via da direita; a falta é não facultar a saída). Há orientações que a consideram grave (art.º 145.º n.º 1 f), «posição de marcha»); confirmar.' + CONF },
     { v: 's21_1', grp: 'sin', t: 'Não assinalou com antecedência que ia reduzir a velocidade, parar, estacionar, mudar de direção ou de via, iniciar uma ultrapassagem ou inverter o sentido de marcha', vi: 'Art.º 21.º n.º 1', pu: 'Art.º 21.º n.º 3', min: 60, max: 300, cod: '1.86.021.01.01' },
     { v: 's21_2a', grp: 'sin', t: 'Não manteve o sinal enquanto fazia a manobra (mudança de direção ou de via, ultrapassagem ou inversão)', vi: 'Art.º 21.º n.º 2', pu: 'Art.º 21.º n.º 3', min: 60, max: 300, cod: '1.86.021.02.01' },
     { v: 's21_2b', grp: 'sin', t: 'Manteve o sinal (pisca) ligado depois de acabar a manobra', vi: 'Art.º 21.º n.º 2', pu: 'Art.º 21.º n.º 3', min: 60, max: 300, cod: '1.86.021.02.02' },
     { v: 'l26', grp: 'len', t: 'Marcha tão lenta que causou embaraço injustificado aos outros utentes da via', vi: 'Art.º 26.º n.º 1', pu: 'Art.º 26.º n.º 2', min: 60, max: 300, cod: '1.86.026.01.01',
       nota: 'A coima aplica-se «se sanção mais grave não for aplicável por força de outra disposição legal» (art.º 26.º n.º 2).' }
   ];
+
+  // v421 — 🚦 Cedência de passagem (art.os 29.º a 34.º) e 🚗 Ultrapassagem (art.os 36.º a 41.º).
+  // Cada opção: cod (condutor de veículo), cv (condutor de velocípede: coima a metade, art.º 96.º), ae (código em autoestrada
+  // ou via equiparada, muito grave pelo art.º 146.º h); sem ele, o código fica «a confirmar»). soVel / naoVel: só para velocípedes / nunca para eles.
+  // Sub-perguntas: sub = id da pergunta; subs = { resposta: [código, código do velocípede, violado, texto, auto] }.
+  const GR_ULT = 'Art.º 145.º n.º 1 f)';
+  const GRUPOS_CED = [['ger', '🚦 Regras gerais'], ['loc', '📍 Parques, autoestradas, rotundas e passagens de nível'], ['vei', '🚋 Certos veículos'], ['cru', '↔️ Via estreita ou obstruída e veículos grandes']];
+  const CED = [
+    { v: 'c29_1', grp: 'ger', t: 'Tinha de ceder a passagem e não o fez da forma devida: o outro condutor teve de mudar a velocidade ou a direção', vi: 'Art.º 29.º n.º 1', pu: 'Art.º 29.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT,
+      sub: 'c29q', subs: { abr: ['2.86.029.01.01', '2.86.029.01.02', '', 'não abrandou nem parou'], rec: ['2.86.029.01.03', '', '', 'no cruzamento de veículos, não recuou'] },
+      nota: 'Princípio geral da cedência de passagem. Quando o caso está noutra opção (pela direita, rotunda, parque, via estreita…), escolha essa.' },
+    { v: 'c29_2', grp: 'ger', t: 'Tinha prioridade, mas não teve as cautelas necessárias à segurança do trânsito', vi: 'Art.º 29.º n.º 2', pu: 'Art.º 29.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '1.86.029.02.01', cv: '1.86.029.02.02',
+      nota: 'Grave pela lei: o art.º 145.º n.º 1 f) abrange o desrespeito das «regras… relativos a… cedência de passagem», e o art.º 29.º está na secção «Cedência de passagem» do Código; a lei não separa quem cede de quem tem prioridade. A codificação diz leve (código começado por 1).' },
+    { v: 'c30', grp: 'ger', t: 'Cruzamento ou entroncamento: não cedeu a passagem a quem vinha pela direita', vi: 'Art.º 30.º n.º 1', pu: 'Art.º 30.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.030.01.01', cv: '2.86.030.01.02' },
+    { v: 'c31a', grp: 'loc', t: 'Saiu de um parque de estacionamento, posto de abastecimento de combustível, prédio ou caminho particular sem ceder a passagem', vi: 'Art.º 31.º n.º 1 a)', pu: 'Art.º 31.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.031.01.01', cv: '2.86.031.01.02' },
+    { v: 'c31b', grp: 'loc', naoVel: true, t: 'Entrou em autoestrada ou em via reservada a automóveis e motociclos, pelo ramal de acesso, sem ceder a passagem', vi: 'Art.º 31.º n.º 1 b)', pu: 'Art.º 31.º n.º 3', min: 250, max: 1250, g: 'mg', gt: 'Art.º 146.º h)', cod: '3.86.031.01.03',
+      nota: 'Muito grave: é desrespeito da cedência de passagem praticado na autoestrada ou via equiparada (art.º 146.º h), com o art.º 145.º n.º 1 f). A coima é a do art.º 31.º n.º 3 para a alínea b): €250 a €1250.' },
+    { v: 'c31c', grp: 'loc', t: 'Entrou numa rotunda sem ceder a passagem a quem nela circulava', vi: 'Art.º 31.º n.º 1 c)', pu: 'Art.º 31.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.031.01.04', cv: '2.86.031.01.05' },
+    { v: 'c31_2', grp: 'loc', t: 'Não cedeu a passagem a um veículo que saía de uma passagem de nível', vi: 'Art.º 31.º n.º 2', pu: 'Art.º 31.º n.º 4', min: 250, max: 1250, g: 'grave', gt: GR_ULT, cod: '2.86.031.02.01', cv: '2.86.031.02.02' },
+    { v: 'c32_1', grp: 'vei', t: 'Não cedeu a passagem a uma coluna militar ou militarizada, ou a uma escolta policial', vi: 'Art.º 32.º n.º 1', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.01.01', cv: '2.86.032.01.02' },
+    { v: 'c32_2', grp: 'vei', t: 'Cruzamento ou entroncamento: não cedeu a passagem a um veículo sobre carris (ex.: elétrico)', vi: 'Art.º 32.º n.º 2', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.02.01', cv: '2.86.032.02.02' },
+    { v: 'c32_3', grp: 'vei', t: 'Não cedeu a passagem a um velocípede que atravessava a faixa na passagem assinalada', vi: 'Art.º 32.º n.º 3', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.03.01', cv: '2.86.032.03.02' },
+    { v: 'c32_5', grp: 'vei', soVel: true, t: 'Velocípede: atravessou a faixa na passagem assinalada sem se certificar de que o podia fazer sem perigo de acidente', vi: 'Art.º 32.º n.º 5', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.05.01', cv: '2.86.032.05.01' },
+    { v: 'c32_4c', grp: 'vei', naoVel: true, t: 'Coluna militar ou militarizada, ou escolta policial, com prioridade: não tomou as precauções para não embaraçar o trânsito e evitar acidentes', vi: 'Art.º 32.º n.º 4', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '1.86.032.04.01',
+      nota: 'Grave pela lei: o art.º 145.º n.º 1 f) abrange o desrespeito das «regras… relativos a… cedência de passagem», e o art.º 32.º está na secção «Cedência de passagem» do Código; a lei não separa quem cede de quem tem prioridade. A codificação diz leve (código começado por 1).' },
+    { v: 'c32_4e', grp: 'vei', naoVel: true, t: 'Veículo sobre carris, com prioridade: não tomou as precauções para não embaraçar o trânsito e evitar acidentes', vi: 'Art.º 32.º n.º 4', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '1.86.032.04.02',
+      nota: 'Grave pela lei: o art.º 145.º n.º 1 f) abrange o desrespeito das «regras… relativos a… cedência de passagem», e o art.º 32.º está na secção «Cedência de passagem» do Código; a lei não separa quem cede de quem tem prioridade. A codificação diz leve (código começado por 1).' },
+    { v: 'c32_6', grp: 'vei', naoVel: true, t: 'Condutor de veículo de tração animal ou de animais: não cedeu a passagem a um veículo a motor', vi: 'Art.º 32.º n.º 6', pu: 'Art.º 32.º n.º 7', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.032.06.01',
+      nota: 'Não tem de ceder quando o veículo a motor sai de um parque, posto de combustível, prédio ou caminho particular, ou entra numa rotunda (art.º 32.º n.º 6, com o art.º 31.º n.º 1 a) e c).' },
+    { v: 'c33_1', grp: 'cru', t: 'Os dois veículos não conseguiam cruzar-se e não cedeu a passagem, quando era ele que tinha de ceder', pu: 'Art.º 33.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      sub: 'c33q', subs: { obst: ['2.86.033.01.01', '2.86.033.01.02', 'Art.º 33.º n.º 1 a)'], cheg: ['2.86.033.01.03', '2.86.033.01.04', 'Art.º 33.º n.º 1 b)'], desc: ['2.86.033.01.05', '2.86.033.01.06', 'Art.º 33.º n.º 1 b)'] } },
+    { v: 'c33_2', grp: 'cru', t: 'Os dois veículos não conseguiam cruzar-se e não fez marcha-atrás, quando era ele que tinha de recuar', pu: 'Art.º 33.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      sub: 'c33r', subs: { perto: ['2.86.033.02.01', '', 'Art.º 33.º n.º 2'], lig: ['2.86.033.02.02', '', 'Art.º 33.º n.º 2 a)'], merc: ['2.86.033.02.03', '', 'Art.º 33.º n.º 2 b)'],
+        conj: ['2.86.033.02.04', '', 'Art.º 33.º n.º 2 c)'], sobe: ['2.86.033.02.05', '', 'Art.º 33.º n.º 2 d)'], desce: ['2.86.033.02.06', '', 'Art.º 33.º n.º 2 d)'] } },
+    { v: 'c34', grp: 'cru', naoVel: true, t: 'Veículo com mais de 2 m de largura ou mais de 8 m de comprimento (com a carga): não abrandou nem parou para facilitar o cruzamento, quando a largura, o perfil ou o estado da via não deixavam cruzar com segurança', vi: 'Art.º 34.º n.º 1', pu: 'Art.º 34.º n.º 2', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.034.01.01' }
+  ];
+  const SUB_CED = {
+    c29q: { p: 'Como tinha de ceder a passagem?', ops: [{ v: 'abr', t: 'Abrandar ou, se preciso, parar' }, { v: 'rec', t: 'Recuar (cruzamento de veículos em sentidos opostos)' }] },
+    c33q: { p: 'Porque era ele que tinha de ceder a passagem?', ops: [
+      { v: 'obst', t: 'A faixa estava em parte obstruída e era ele que tinha de usar a parte esquerda para contornar o obstáculo' },
+      { v: 'cheg', t: 'A faixa era demasiado estreita (ou obstruída dos dois lados) e ele chegou depois ao troço' },
+      { v: 'desc', t: 'A faixa era demasiado estreita (ou obstruída dos dois lados), com forte inclinação, e ele ia a descer' }] },
+    c33r: { p: 'Porque era ele que tinha de fazer marcha-atrás?', ops: [
+      { v: 'perto', t: 'Estava mais perto do sítio onde era possível cruzar' },
+      { v: 'lig', t: 'À mesma distância: ligeiro perante um pesado' },
+      { v: 'merc', t: 'À mesma distância: pesado de mercadorias perante um pesado de passageiros' },
+      { v: 'conj', t: 'À mesma distância: um veículo perante um conjunto de veículos' },
+      { v: 'sobe', t: 'À mesma distância, veículos da mesma categoria: ia a subir' },
+      { v: 'desce', t: 'À mesma distância, veículos da mesma categoria: ia a descer e era-lhe manifestamente mais fácil recuar' }] }
+  };
+  const GRUPOS_ULT = [['lado', '↔️ Lado da ultrapassagem'], ['man', '🚗 Como fez a ultrapassagem'], ['proib', '🚫 Ultrapassagens proibidas'], ['fac', '🤝 Quem é ultrapassado']];
+  const ULT = [
+    { v: 'u36', grp: 'lado', t: 'Ultrapassou pela direita (fora dos casos em que a lei o permite)', vi: 'Art.º 36.º n.º 1', pu: 'Art.º 36.º n.º 2', min: 250, max: 1250, g: 'grave', gt: GR_ULT, cod: '2.86.036.01.01', cv: '2.86.036.01.02', ae: '3.86.036.01.03',
+      nota: 'Pela direita é obrigatório quando o da frente assinalou que ia virar à esquerda (ou, em via de sentido único, parar ou estacionar à esquerda) e deixou livre a parte da direita (art.º 37.º n.º 1); e pode fazer-se a veículos sobre carris nas condições do art.º 37.º n.º 2.' },
+    { v: 'u37a', grp: 'lado', t: 'Ultrapassou pela esquerda quem tinha assinalado que ia virar à esquerda e deixado livre a parte da direita', vi: 'Art.º 37.º n.º 1', pu: 'Art.º 37.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.037.01.01', cv: '2.86.037.01.02' },
+    { v: 'u37b', grp: 'lado', t: 'Via de sentido único: ultrapassou pela esquerda quem tinha assinalado que ia parar ou estacionar à esquerda e deixado livre a parte da direita', vi: 'Art.º 37.º n.º 1', pu: 'Art.º 37.º n.º 3', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.037.01.03', cv: '2.86.037.01.04' },
+    { v: 'u35', grp: 'man', t: 'Ultrapassou num local ou de forma que causou perigo ou embaraço para o trânsito', vi: 'Art.º 35.º n.º 1', pu: 'Art.º 35.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.035.01.01', cv: '2.86.035.01.02' },
+    { v: 'u38_1', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que o podia fazer sem perigo de colidir com quem seguia no mesmo sentido ou em sentido contrário', vi: 'Art.º 38.º n.º 1', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.01.01', cv: '2.86.038.01.02', ae: '3.86.038.01.03' },
+    { v: 'u38a', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que a faixa estava livre na extensão e na largura necessárias', vi: 'Art.º 38.º n.º 2 a)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.01', cv: '2.86.038.02.02', ae: '3.86.038.02.03' },
+    { v: 'u38b', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que podia voltar à direita sem perigo para quem lá seguia', vi: 'Art.º 38.º n.º 2 b)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.04', cv: '2.86.038.02.05', ae: '3.86.038.02.06' },
+    { v: 'u38c', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que ninguém (na mesma via ou na da esquerda) já o estava a começar a ultrapassar', vi: 'Art.º 38.º n.º 2 c)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.07', cv: '2.86.038.02.08', ae: '3.86.038.02.09' },
+    { v: 'u38d', grp: 'man', t: 'Começou a ultrapassar sem se certificar de que o da frente não tinha assinalado que ia ultrapassar outro ou contornar um obstáculo', vi: 'Art.º 38.º n.º 2 d)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.10', cv: '2.86.038.02.11', ae: '3.86.038.02.12' },
+    { v: 'u38e', grp: 'man', t: 'Ultrapassou um velocípede, ou passou por um peão na berma, sem abrandar ou sem deixar pelo menos 1,5 m de distância lateral', vi: 'Art.º 38.º n.º 2 e)', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.02.13' },
+    { v: 'u38_3', grp: 'man', t: 'Ultrapassou sem ocupar o lado da faixa do sentido contrário (ou, havendo mais de uma via no mesmo sentido, a via à esquerda do ultrapassado)', vi: 'Art.º 38.º n.º 3', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.03.01', cv: '2.86.038.03.02', ae: '3.86.038.03.03' },
+    { v: 'u38_4n', grp: 'man', t: 'Acabou a ultrapassagem e não voltou à direita, podendo fazê-lo sem perigo', vi: 'Art.º 38.º n.º 4', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.04.01', cv: '2.86.038.04.02', ae: '3.86.038.04.03' },
+    { v: 'u38_4p', grp: 'man', t: 'Acabou a ultrapassagem e voltou à direita causando perigo a quem lá seguia', vi: 'Art.º 38.º n.º 4', pu: 'Art.º 38.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.038.04.04', cv: '2.86.038.04.05', ae: '3.86.038.04.06' },
+    { v: 'u41a', grp: 'proib', f41: true, t: 'Ultrapassou numa lomba', vi: 'Art.º 41.º n.º 1 a)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.01', cv: '2.86.041.01.02' },
+    { v: 'u41b', grp: 'proib', f41: true, t: 'Ultrapassou imediatamente antes ou numa passagem de nível', vi: 'Art.º 41.º n.º 1 b)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.03', cv: '2.86.041.01.04' },
+    { v: 'u41c', grp: 'proib', t: 'Ultrapassou imediatamente antes ou num cruzamento ou entroncamento', vi: 'Art.º 41.º n.º 1 c)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT,
+      sub: 'u41cq', subs: { uma: ['2.86.041.01.07', '2.86.041.01.08'], duas: ['2.86.041.01.05', '2.86.041.01.06'] },
+      nota: 'Não há infração se ultrapassou pela direita quem ia virar à esquerda (art.º 41.º n.º 4, com o art.º 37.º n.º 1).' },
+    { v: 'u41d', grp: 'proib', t: 'Ultrapassou imediatamente antes ou numa passagem assinalada para peões e velocípedes', vi: 'Art.º 41.º n.º 1 d)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.09', cv: '2.86.041.01.10',
+      nota: 'Esta proibição vale mesmo com duas ou mais filas no mesmo sentido (o art.º 41.º n.º 3 não fala da alínea d).' },
+    { v: 'u41e', grp: 'proib', f41: true, t: 'Ultrapassou numa curva de visibilidade reduzida', vi: 'Art.º 41.º n.º 1 e)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.11', cv: '2.86.041.01.12' },
+    { v: 'u41f', grp: 'proib', t: 'Ultrapassou num local de visibilidade insuficiente', vi: 'Art.º 41.º n.º 1 f)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.13', cv: '2.86.041.01.14' },
+    { v: 'u41g', grp: 'proib', t: 'Ultrapassou com a faixa de rodagem sem largura suficiente', vi: 'Art.º 41.º n.º 1 g)', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.01.15', cv: '2.86.041.01.16' },
+    { v: 'u41_2', grp: 'proib', f41: true, t: 'Ultrapassou um veículo que estava a ultrapassar outro', vi: 'Art.º 41.º n.º 2', pu: 'Art.º 41.º n.º 5', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.041.02.01', cv: '2.86.041.02.02' },
+    { v: 'u39d', grp: 'fac', t: 'Ia ser ultrapassado e não se desviou o mais possível para a direita, sem nada que o impedisse', vi: 'Art.º 39.º n.º 1', pu: 'Art.º 39.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.039.01.01', cv: '2.86.039.01.02', ae: '3.86.039.01.03' },
+    { v: 'u39e', grp: 'fac', t: 'Ia ser ultrapassado pela direita (ia virar à esquerda, ou parar ou estacionar à esquerda) e não se desviou o mais possível para a esquerda, sem nada que o impedisse', vi: 'Art.º 39.º n.º 1', pu: 'Art.º 39.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.039.01.04', cv: '2.86.039.01.05' },
+    { v: 'u39v', grp: 'fac', t: 'Aumentou a velocidade enquanto o estavam a ultrapassar', vi: 'Art.º 39.º n.º 1', pu: 'Art.º 39.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.039.01.06', cv: '2.86.039.01.07', ae: '3.86.039.01.08' },
+    { v: 'u40_1', grp: 'fac', naoVel: true, t: 'Pesado, veículo agrícola, máquina industrial, tração animal ou outro em marcha lenta: fora das localidades, numa via com uma só via de trânsito em cada sentido, seguia a menos de 50 m do veículo da frente', vi: 'Art.º 40.º n.º 1', pu: 'Art.º 40.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.040.01.01',
+      nota: 'Não se aplica quando se preparava para ultrapassar e o assinalou devidamente (art.º 40.º n.º 2). Não se aplica a velocípedes (art.º 40.º n.º 1).' },
+    { v: 'u40_3', grp: 'fac', naoVel: true, t: 'Pesado, veículo agrícola, máquina industrial, tração animal ou outro em marcha lenta: não abrandou nem parou para facilitar a ultrapassagem, quando a largura, o perfil ou o estado da via não a deixavam fazer em segurança', vi: 'Art.º 40.º n.º 3', pu: 'Art.º 40.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.040.03.01' }
+  ];
+  ULT.forEach(e => { e.qae = true; });
+  const SUB_ULT = {
+    u41cq: { p: 'Como era a faixa de rodagem, no sentido em que seguia?', ops: [
+      { v: 'uma', t: 'Só dava uma fila de trânsito nesse sentido' },
+      { v: 'duas', t: 'Dava duas ou mais filas nesse sentido, mas ultrapassou pela parte do sentido contrário' }],
+      ajuda: 'Com duas ou mais filas no mesmo sentido, sem usar a parte da faixa do sentido contrário, não há infração (art.º 41.º n.º 3).' }
+  };
+  const F41 = ', [só sendo possível uma fila de trânsito no mesmo sentido / utilizando a parte da faixa de rodagem destinada ao trânsito em sentido oposto]';
+
+  // v423 — 🛣️ Posição de marcha e vias de trânsito (art.os 13.º a 17.º) e ↪️ Mudança de direção (art.os 43.º, 44.º, 35.º e 103.º n.º 3).
+  // Mesmos campos da cedência e da ultrapassagem; qae: pergunta-se se foi em autoestrada; aeG: alínea do art.º 146.º (por defeito h);
+  // v2: também muito grave em via com mais de uma via de trânsito em cada sentido (art.º 146.º g); aev: código do velocípede nesse caso.
+  const GRUPOS_POS = [['lado', '➡️ Lado da faixa e sentido de trânsito'], ['vias', '🛣️ Vias de trânsito'], ['obs', '🔵 Placas, ilhéus, bermas e passeios']];
+  const POS = [
+    { v: 'p13_1d', grp: 'lado', qae: true, t: 'Seguia pela direita, mas sem guardar da berma ou do passeio a distância suficiente para evitar acidentes', vi: 'Art.º 13.º n.º 1', pu: 'Art.º 13.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.013.01.01' },
+    { v: 'p13_1e', grp: 'lado', qae: true, t: 'Não seguia pelo lado direito da faixa de rodagem (sem ser para ultrapassar ou mudar de direção)', vi: 'Art.º 13.º n.º 1 (com o n.º 2)', pu: 'Art.º 13.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      cod: '2.86.013.01.01 (a confirmar)', nota: 'A codificação só tem, para o n.º 1, o código de quem segue pela direita sem guardar a distância da berma ou do passeio (2.86.013.01.01).' + CONF + ' Circular em sentido contrário ao estabelecido (contramão) é a opção «sentido oposto» (n.º 5).' },
+    { v: 'p13_5', grp: 'lado', qae: true, v2: true, t: 'Circulou em sentido oposto ao estabelecido (contramão)', vi: 'Art.º 13.º n.º 5', pu: 'Art.º 13.º n.º 5', min: 250, max: 1250, g: 'grave', gt: 'Art.º 145.º n.º 1 a)',
+      cod: '2.86.013.05.01', cv: '2.86.013.05.02', ae: '3.86.013.05.03', aev: '3.86.013.05.04', aeG: 'Art.º 146.º g)',
+      nota: 'Entrar contra o sinal de sentido proibido (C1) ou rodar ao contrário na rotunda (D4): veja também a infração «🛑 Sinais».' },
+    { v: 'p13_3', grp: 'vias', qae: true, t: 'Havendo duas ou mais vias no mesmo sentido, não seguia pela via mais à direita, havendo lugar nela (sem ser para ultrapassar ou mudar de direção)', vi: 'Art.º 13.º n.º 3', pu: 'Art.º 13.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      cod: '2.86.013.03.01', cv: '2.86.013.03.02', ae: '3.86.013.03.03',
+      nota: 'Dentro das localidades vale a regra da via mais conveniente ao destino (art.º 14.º n.º 2).' },
+    { v: 'p14a', grp: 'vias', t: 'Dentro da localidade: não usou a via de trânsito mais conveniente ao seu destino', vi: 'Art.º 14.º n.º 2', pu: 'Art.º 14.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.014.02.01', cv: '2.86.014.02.02' },
+    { v: 'p14b', grp: 'vias', t: 'Dentro da localidade: mudou de via de trânsito sem ser para mudar de direção, ultrapassar, parar ou estacionar', vi: 'Art.º 14.º n.º 2', pu: 'Art.º 14.º n.º 4', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.014.02.03', cv: '2.86.014.02.04' },
+    { v: 'p15', grp: 'vias', qae: true, t: 'Trânsito em filas paralelas (as filas ocupam toda a largura e cada um segue ao ritmo da sua fila): saiu da sua fila para uma mais à direita, sem ser para mudar de direção, parar ou estacionar', vi: 'Art.º 15.º n.º 1', pu: 'Art.º 15.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.015.01.01', cv: '2.86.015.01.02' },
+    { v: 'p16_1', grp: 'obs', t: 'Cruzamento, entroncamento ou rotunda: não deu a esquerda à parte central (ou à placa, poste ou ilhéu no eixo da faixa de onde vinha)', vi: 'Art.º 16.º n.º 1', pu: 'Art.º 16.º n.º 3', min: 60, max: 300, g: 'leve', cod: '1.86.016.01.01', cv: '1.86.016.01.02' },
+    { v: 'p16_2', grp: 'obs', t: 'Placa, poste ou ilhéu numa faixa de dois sentidos: não lhe deu a esquerda', vi: 'Art.º 16.º n.º 2', pu: 'Art.º 16.º n.º 3', min: 60, max: 300, g: 'leve', cod: '1.86.016.02.01', cv: '1.86.016.02.02' },
+    { v: 'p16_3', grp: 'obs', t: 'Placa, poste ou ilhéu em via de sentido único: passou pelo lado que não era o mais conveniente para o trânsito', vi: 'Art.º 16.º n.º 2', pu: 'Art.º 16.º n.º 3', min: 60, max: 300, g: 'leve', cod: '1.86.016.02.03', cv: '1.86.016.02.04',
+      nota: 'Em via de sentido único (ou na parte da faixa de um só sentido) pode passar-se pela esquerda ou pela direita, conforme for mais conveniente (art.º 16.º n.º 2): só há infração se o lado escolhido não era o conveniente.' },
+    { v: 'p17', grp: 'obs', qae: true, aeG: 'Art.º 146.º f)', t: 'Circulou na berma ou no passeio sem ser para aceder a um prédio', vi: 'Art.º 17.º n.º 1', pu: 'Art.º 17.º n.º 4', min: 60, max: 300, g: 'leve', cod: '1.86.017.01.01', cv: '1.86.017.01.02', ae: '3.86.017.01.03',
+      nota: 'Velocípedes: podem circular nas bermas, desde que não ponham em perigo nem perturbem os peões (art.º 17.º n.º 2); os conduzidos por crianças até 10 anos também nos passeios (n.º 3). Em autoestrada, o trânsito nas bermas é muito grave (art.º 146.º f).' }
+  ];
+  const GRUPOS_DIR = [['dir', '➡️ Para a direita'], ['esq', '⬅️ Para a esquerda'], ['ger', '⚠️ Perigo e peões']];
+  const MDIR = [
+    { v: 'd43', grp: 'dir', t: 'Virou à direita sem se aproximar a tempo do limite direito da faixa (ou sem fazer a manobra no trajeto mais curto)', vi: 'Art.º 43.º n.º 1', pu: 'Art.º 43.º n.º 2', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.043.01.01', cv: '2.86.043.01.02' },
+    { v: 'd44a', grp: 'esq', t: 'Virou à esquerda sem se aproximar a tempo do limite esquerdo (via de sentido único) ou do eixo da faixa (via de dois sentidos)', vi: 'Art.º 44.º n.º 1', pu: 'Art.º 44.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT,
+      sub: 'd44q', subs: { unico: ['2.86.044.01.01', '2.86.044.01.02'], dois: ['2.86.044.01.03', '2.86.044.01.04'] } },
+    { v: 'd44b', grp: 'esq', t: 'Virou à esquerda e entrou na outra via pelo lado que não é o do seu sentido de circulação', vi: 'Art.º 44.º n.º 1', pu: 'Art.º 44.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.044.01.05', cv: '2.86.044.01.06' },
+    { v: 'd44_2', grp: 'esq', t: 'Entre duas vias de dois sentidos, virou à esquerda sem dar a esquerda ao centro do cruzamento (virou antes do centro, «cortando» a curva)', vi: 'Art.º 44.º n.º 2', pu: 'Art.º 44.º n.º 3', min: 60, max: 300, g: 'grave', gt: GR_ULT, cod: '2.86.044.02.01', cv: '2.86.044.02.02' },
+    { v: 'd35', grp: 'ger', qae: true, t: 'Mudou de direção ou de via num local ou de forma que causou perigo ou embaraço para o trânsito', vi: 'Art.º 35.º n.º 1', pu: 'Art.º 35.º n.º 2', min: 120, max: 600, g: 'grave', gt: GR_ULT, cod: '2.86.035.01.01', cv: '2.86.035.01.02' },
+    { v: 'd103', grp: 'ger', t: 'Ao mudar de direção, não abrandou (nem parou) para deixar passar peões ou velocípedes que atravessavam a via em que ia entrar', vi: 'Art.º 103.º n.º 3', pu: 'Art.º 103.º n.º 4', min: 120, max: 600,
+      sub: 'd103q', subs: { dentro: ['2.86.103.03.03', '2.86.103.03.04', '', '', 'grave', 'Art.º 145.º n.º 1 i)'], fora: ['1.86.103.03.01', '1.86.103.03.02', '', '', 'leve', ''] },
+      nota: 'Vale mesmo sem passagem assinalada (art.º 103.º n.º 3). Dentro das localidades é grave (art.º 145.º n.º 1 i); fora delas é leve.' }
+  ];
+  const SUB_DIR = {
+    d44q: { p: 'Como era a via onde seguia?', ops: [{ v: 'unico', t: 'De sentido único (devia aproximar-se do limite esquerdo)' }, { v: 'dois', t: 'De dois sentidos (devia aproximar-se do eixo da faixa)' }] },
+    d103q: { p: 'Foi dentro ou fora de uma localidade?', ops: [{ v: 'dentro', t: 'Dentro da localidade' }, { v: 'fora', t: 'Fora das localidades' }] }
+  };
 
   // Tratores e máquinas agrícolas ou florestais (prints da codificação enviados pelo dono a 12-12-2026)
   const GRUPOS_AGR = [['circ', '🛣️ Circulação'], ['seg', '🦺 Segurança e equipamento'], ['mat', '🪪 Matrícula, licença e seguro']];
@@ -823,9 +1293,79 @@
     o93: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo]{ae} sem as luzes de cruzamento acesas à frente e de presença acesas à retaguarda, não sendo imposta a utilização de outras luzes.',
     o95: 'O condutor do [motociclo / ciclomotor / triciclo / quadriciclo], equipado com luzes de mudança de direção, não fez uso das luzes avisadoras de perigo quando {s95}{ae}.',
     o95p: 'O condutor do [motociclo / ciclomotor / triciclo / quadriciclo] não fez uso das luzes de presença, em condições de funcionamento, quando {s95}{ae}, não sendo possível a utilização das luzes avisadoras de perigo.',
-    o62: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo], [entre o anoitecer e o amanhecer / em condições de visibilidade insuficiente], com avaria [nas luzes de cruzamento / na luz de travagem / em __], sem dispor dos dispositivos mínimos que lhe permitissem circular.'
+    o62: 'O condutor transitava com o [motociclo / ciclomotor / triciclo / quadriciclo], [entre o anoitecer e o amanhecer / em condições de visibilidade insuficiente], com avaria [nas luzes de cruzamento / na luz de travagem / em __], sem dispor dos dispositivos mínimos que lhe permitissem circular.',
+    // Cedência de passagem (v421)
+    'c29_1:abr': 'O condutor, tendo o dever de ceder a passagem, não abrandou a marcha nem parou, obrigando o condutor do outro veículo a alterar [a velocidade / a direção].',
+    'c29_1:rec': 'O condutor, tendo o dever de ceder a passagem no cruzamento com outro veículo que transitava em sentido oposto, não recuou de forma a permitir a passagem deste.',
+    c29_2: 'O condutor, tendo prioridade de passagem, não observou as cautelas necessárias à segurança do trânsito, [descrever a situação].',
+    c30: 'O condutor, [no cruzamento / no entroncamento], não cedeu a passagem ao veículo que se lhe apresentava pela direita.',
+    c31a: 'O condutor, ao sair [de um parque de estacionamento / de uma zona de abastecimento de combustível / de um prédio / de um caminho particular], não cedeu a passagem ao veículo que transitava na via.',
+    c31b: 'O condutor, ao entrar [na autoestrada / na via reservada a automóveis e motociclos] pelo respetivo ramal de acesso, não cedeu a passagem ao veículo que nela transitava.',
+    c31c: 'O condutor, ao entrar na rotunda, não cedeu a passagem ao veículo que nela circulava.',
+    c31_2: 'O condutor não cedeu a passagem ao veículo que saía da passagem de nível.',
+    c32_1: 'O condutor não cedeu a passagem [à coluna militar / à coluna militarizada / à escolta policial].',
+    c32_2: 'O condutor, [no cruzamento / no entroncamento], não cedeu a passagem ao veículo que se deslocava sobre carris.',
+    c32_3: 'O condutor não cedeu a passagem ao velocípede que atravessava a faixa de rodagem na passagem assinalada para o efeito.',
+    c32_5: 'O condutor do velocípede atravessou a faixa de rodagem na passagem assinalada sem se certificar previamente, tendo em conta a distância e a velocidade dos veículos que nela transitavam, de que o podia fazer sem perigo de acidente.',
+    c32_4c: 'O condutor [da coluna militar / da coluna militarizada / da escolta policial], tendo prioridade de passagem, não tomou as precauções necessárias para não embaraçar o trânsito e para evitar acidentes.',
+    c32_4e: 'O condutor do veículo que se deslocava sobre carris, tendo prioridade de passagem, não tomou as precauções necessárias para não embaraçar o trânsito e para evitar acidentes.',
+    c32_6: 'O condutor [do veículo de tração animal / dos animais] não cedeu a passagem ao veículo a motor que transitava na via.',
+    'c33_1:obst': 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto, por a faixa de rodagem se encontrar parcialmente obstruída, o condutor, que tinha de utilizar a parte esquerda da faixa para contornar o obstáculo, não cedeu a passagem.',
+    'c33_1:cheg': 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto, por a faixa de rodagem ser demasiado estreita [/ se encontrar obstruída de ambos os lados], o condutor, que chegou ao troço depois do outro, não cedeu a passagem.',
+    'c33_1:desc': 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto, em via de forte inclinação cuja faixa de rodagem era demasiado estreita [/ se encontrava obstruída de ambos os lados], o condutor, que seguia a descer, não cedeu a passagem ao veículo que subia.',
+    c33_2: 'Não sendo possível o cruzamento com o veículo que transitava em sentido oposto e sendo necessária a manobra de marcha-atrás, o condutor não recuou, {r33}.',
+    c34: 'O condutor do [veículo / conjunto de veículos], com [largura superior a 2 metros / comprimento, incluindo a carga, superior a 8 metros], não diminuiu a velocidade nem parou para facilitar o cruzamento, quando [a largura livre da faixa de rodagem / o perfil transversal da via / o estado de conservação da via] não permitia que este se fizesse com a necessária segurança.',
+    // Ultrapassagem (v421)
+    u36: 'O condutor efetuou a ultrapassagem do veículo que o precedia pela direita.',
+    u37a: 'O condutor ultrapassou pela esquerda [o veículo / o animal] cujo condutor tinha assinalado a intenção de mudar de direção para a esquerda, deixando livre a parte mais à direita da faixa de rodagem.',
+    u37b: 'Em via de sentido único, o condutor ultrapassou pela esquerda [o veículo / o animal] cujo condutor tinha assinalado a intenção de [parar / estacionar] à esquerda, deixando livre a parte mais à direita da faixa de rodagem.',
+    u35: 'O condutor efetuou a ultrapassagem em local e de forma que da sua realização resultou [perigo / embaraço] para o trânsito.',
+    u38_1: 'O condutor iniciou a ultrapassagem sem se certificar de que a podia realizar sem perigo de colidir com veículo que transitava [no mesmo sentido / em sentido contrário].',
+    u38a: 'O condutor iniciou a ultrapassagem sem se certificar de que a faixa de rodagem se encontrava livre na extensão e na largura necessárias para a realizar com segurança.',
+    u38b: 'O condutor iniciou a ultrapassagem sem se certificar de que podia retomar a direita sem perigo para quem aí transitava.',
+    u38c: 'O condutor iniciou a ultrapassagem sem se certificar de que nenhum condutor que seguia [na mesma via / na via imediatamente à esquerda] tinha iniciado manobra para o ultrapassar.',
+    u38d: 'O condutor iniciou a ultrapassagem sem se certificar de que o condutor que o antecedia na mesma via não tinha assinalado a intenção de [ultrapassar outro veículo / contornar um obstáculo].',
+    u38e: 'O condutor, [ao ultrapassar o velocípede / ao passar pelo peão que se encontrava na berma], [não abrandou a velocidade / não guardou a distância lateral mínima de 1,5 metros].',
+    u38_3: 'O condutor efetuou a ultrapassagem sem ocupar [o lado da faixa de rodagem destinado à circulação em sentido contrário / a via de trânsito à esquerda daquela em que circulava o veículo ultrapassado].',
+    u38_4n: 'O condutor, concluída a ultrapassagem, não retomou a direita, podendo fazê-lo sem perigo.',
+    u38_4p: 'O condutor, concluída a ultrapassagem, retomou a direita causando perigo para quem aí transitava.',
+    u41a: 'O condutor efetuou uma ultrapassagem numa lomba{f41}.',
+    u41b: 'O condutor efetuou uma ultrapassagem [imediatamente antes da / na] passagem de nível{f41}.',
+    'u41c:uma': 'O condutor efetuou uma ultrapassagem [imediatamente antes do / no] [cruzamento / entroncamento], sendo possível só uma fila de trânsito no mesmo sentido.',
+    'u41c:duas': 'O condutor efetuou uma ultrapassagem [imediatamente antes do / no] [cruzamento / entroncamento], utilizando a parte da faixa de rodagem destinada ao trânsito em sentido oposto.',
+    u41d: 'O condutor efetuou uma ultrapassagem [imediatamente antes da / na] passagem assinalada para a travessia de [peões / velocípedes].',
+    u41e: 'O condutor efetuou uma ultrapassagem numa curva de visibilidade reduzida{f41}.',
+    u41f: 'O condutor efetuou uma ultrapassagem num local de visibilidade insuficiente.',
+    u41g: 'O condutor efetuou uma ultrapassagem sendo insuficiente a largura da faixa de rodagem.',
+    u41_2: 'O condutor ultrapassou um veículo que se encontrava a ultrapassar outro{f41}.',
+    u39d: 'O condutor, ao ser ultrapassado, não se desviou o mais possível para a direita, não existindo obstáculo que o impedisse.',
+    u39e: 'O condutor, ao ser ultrapassado pela direita depois de ter assinalado a intenção de [mudar de direção para a esquerda / parar ou estacionar à esquerda], não se desviou o mais possível para a esquerda, não existindo obstáculo que o impedisse.',
+    u39v: 'O condutor aumentou a velocidade enquanto era ultrapassado.',
+    u40_1: 'Fora de localidade, em faixa de rodagem com uma só via de trânsito afeta a cada sentido, o condutor [do automóvel pesado / do veículo agrícola / da máquina industrial / do veículo de tração animal / do veículo que transitava em marcha lenta] mantinha, em relação ao veículo que o precedia, uma distância inferior a 50 metros, não permitindo a sua ultrapassagem com segurança.',
+    u40_3: 'O condutor [do automóvel pesado / do veículo agrícola / da máquina industrial / do veículo de tração animal / do veículo que transitava em marcha lenta] não reduziu a velocidade nem parou para facilitar a ultrapassagem, quando [a largura livre da faixa de rodagem / o perfil da via / o estado de conservação da via] não permitia que esta se fizesse com a necessária segurança.',
+    // Posição de marcha e vias de trânsito (v423)
+    p13_1d: 'O condutor transitava pelo lado direito da faixa de rodagem sem conservar [da berma / do passeio] uma distância suficiente para evitar acidentes.',
+    p13_1e: 'O condutor não transitava pelo lado direito da faixa de rodagem, seguindo [pelo centro / pelo lado esquerdo] desta, sem que estivesse a ultrapassar ou a mudar de direção.',
+    p13_5: 'O condutor transitava em sentido oposto ao estabelecido, [descrever a via e o sentido em que seguia].',
+    p13_3: 'Existindo no mesmo sentido duas ou mais vias de trânsito, o condutor não transitava pela via mais à direita, havendo lugar nesta, sem que estivesse a ultrapassar ou a mudar de direção.',
+    p14a: 'Dentro de localidade, o condutor não utilizava a via de trânsito mais conveniente ao seu destino, [descrever a situação].',
+    p14b: 'Dentro de localidade, o condutor mudou de via de trânsito sem ser para mudar de direção, ultrapassar, parar ou estacionar.',
+    p15: 'Existindo mais de uma via de trânsito no mesmo sentido e ocupando os veículos, devido à intensidade da circulação, toda a largura da faixa de rodagem destinada a esse sentido, o condutor saiu da respetiva fila para outra mais à direita sem ser para mudar de direção, parar ou estacionar.',
+    p16_1: 'O condutor, [no cruzamento / no entroncamento / na rotunda], não deu a esquerda [à parte central / à placa / ao poste / ao ilhéu direcional] existente no eixo da faixa de rodagem de onde procedia.',
+    p16_2: 'O condutor não deu a esquerda [à placa / ao poste / ao ilhéu direcional] existente na faixa de rodagem afeta aos dois sentidos de trânsito.',
+    p16_3: 'Em via de sentido único, o condutor passou [pela esquerda / pela direita] [da placa / do poste / do ilhéu direcional], contra a conveniência do trânsito, [descrever a situação].',
+    p17: 'O condutor circulava [na berma / no passeio] sem que o acesso a prédio o exigisse.',
+    // Mudança de direção (v423)
+    d43: 'O condutor, pretendendo mudar de direção para a direita, [não se aproximou com a necessária antecedência e quanto possível do limite direito da faixa de rodagem / não efetuou a manobra no trajeto mais curto].',
+    'd44a:unico': 'O condutor, pretendendo mudar de direção para a esquerda em via afeta a um só sentido de trânsito, não se aproximou com a necessária antecedência e o mais possível do limite esquerdo da faixa de rodagem.',
+    'd44a:dois': 'O condutor, pretendendo mudar de direção para a esquerda em via afeta aos dois sentidos de trânsito, não se aproximou com a necessária antecedência e o mais possível do eixo da faixa de rodagem.',
+    d44b: 'O condutor, ao mudar de direção para a esquerda, entrou na via que pretendia tomar pelo lado não destinado ao seu sentido de circulação.',
+    d44_2: 'O condutor, ao mudar de direção para a esquerda, processando-se o trânsito nos dois sentidos tanto na via que abandonou como naquela em que entrou, não deu a esquerda ao centro da intersecção das duas vias.',
+    d35: 'O condutor efetuou a manobra de [mudança de direção / mudança de via de trânsito] em local e de forma que da sua realização resultou [perigo / embaraço] para o trânsito.',
+    'd103:dentro': 'Dentro de localidade, o condutor, ao mudar de direção, não reduziu a velocidade nem parou para deixar passar [os peões / os velocípedes] que atravessavam a faixa de rodagem da via em que ia entrar.',
+    'd103:fora': 'Fora de localidade, o condutor, ao mudar de direção, não reduziu a velocidade nem parou para deixar passar [os peões / os velocípedes] que atravessavam a faixa de rodagem da via em que ia entrar.',
   });
-  [ESTAC, PASS, PESOS, ACID, MAN, AGR, MOTO].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
+  [ESTAC, PASS, PESOS, ACID, MAN, AGR, MOTO, CED, ULT, POS, MDIR].forEach(L => L.forEach(e => { if (AUTO_TXT[e.v]) e.auto = AUTO_TXT[e.v]; }));
   // Texto final da descrição para o auto
   function textoAuto(e, r) {
     if (!e.auto) return '';
@@ -940,6 +1480,18 @@
       { v: 'sim', t: 'Sim: motor até 1 kW, corta aos 25 km/h e quando se deixa de pedalar' },
       { v: 'nao', t: 'Não: mais de 1 kW, ou não corta ao deixar de pedalar, ou passa dos 25 km/h' }],
       ajuda: 'Fora destes limites deixa de ser equiparado a velocípede: coima de €60 a €300, grave, e apreensão imediata do veículo (art.º 112.º n.º 6 a 8).' });
+    // v426: o tipo e o motivo escolhem o código da codificação (2.90.112.06.xx / 2.90.112.08.xx)
+    if (comMotorVel(R.veic) && R.vtec === 'nao' && R.veic === 'trotineta') add({ id: 'vtipo', grupo: GV, p: 'Que veículo é, ao certo?', ops: [
+      { v: 'trot', t: 'Trotineta com motor elétrico' },
+      { v: 'autoeq', t: 'Dispositivo autoequilibrado e automotor', d: 'Ex.: hoverboard, monociclo elétrico.' },
+      { v: 'analogo', t: 'Outro meio de circulação análogo com motor' }] });
+    if (comMotorVel(R.veic) && R.vtec === 'nao') add({ id: 'vmot', grupo: GV, p: 'Qual é o limite que não respeita?', ops: R.veic === 'trotineta' ? [
+      { v: 'pot', t: 'O motor tem mais de 0,25 kW' },
+      { v: 'vel', t: 'Atinge mais de 25 km/h' }] : [
+      { v: 'pot', t: 'O motor tem mais de 1 kW' },
+      { v: 'ped', t: 'O motor não corta quando se deixa de pedalar' },
+      { v: 'vel', t: 'Atinge mais de 25 km/h' }],
+      ajuda: 'Se não respeitar mais do que um, escolha o que ficou comprovado. Serve para o código da infração.' });
     if (!vel && (tem(R, 'alcool') || tem(R, 'cinto'))) add({ id: 'uso', grupo: GV, p: 'O veículo estava num destes usos?', ops: USOS,
       ajuda: 'No álcool, estes condutores (e os de pesados) têm limites mais baixos (art.º 81.º n.º 3 e n.º 7). No táxi, TVDE, transporte público e de doentes as crianças têm regras próprias (art.º 55.º n.º 5).' });
     if (aus) { /* condutor ausente: não se pergunta pela carta nem pelo dono */ }
@@ -1013,10 +1565,14 @@
       const g = NOME_INF.velocidade;
       add({ id: 'vloc', grupo: g, p: 'Onde foi?', ops: [{ v: 'dentro', t: 'Dentro de uma localidade' }, { v: 'fora', t: 'Fora das localidades' }] });
       add({ id: 'vlim', grupo: g, p: 'Que limite foi ultrapassado?', ops: [
-        { v: 'via', t: 'O limite da via', d: 'O limite geral ou o que está no sinal.' },
+        { v: 'via', t: 'O limite geral', d: 'Art.º 27.º n.º 1: os limites do quadro da lei, sem sinal que os mude.' },
+        { v: 'sinal', t: 'O limite do sinal', d: 'Art.º 28.º: limite imposto por sinalização (ex.: sinal C13).' },
         { v: 'especial', t: 'Um limite próprio do veículo ou do condutor', d: 'Art.º 27.º n.º 3: limite estabelecido para o condutor ou fixado especialmente para o veículo.' }] });
+      add({ id: 'vmed', grupo: g, p: 'Como foi medida a velocidade?', ops: [
+        { v: 'inst', t: 'Velocidade instantânea', d: 'Radar, lidar ou outro aparelho que mede a velocidade num ponto.' },
+        { v: 'media', t: 'Velocidade média num percurso', d: 'Art.º 27.º n.º 4: radar de troço (a infração é no fim do percurso controlado).' }] });
       if (R.vloc === 'dentro') add({ id: 'vcoex', grupo: g, p: 'Foi numa zona de coexistência?', ops: [{ v: 'nao', t: 'Não' }, { v: 'sim', t: 'Sim' }],
-        ajuda: 'Só muda os pontos: na zona de coexistência perde 3 pontos (grave) ou 5 (muito grave), em vez de 2 ou 4 (art.º 148.º).' });
+        ajuda: 'Na zona de coexistência perde 3 pontos (grave) ou 5 (muito grave), em vez de 2 ou 4 (art.º 148.º), e o código da infração é outro.' });
       add({ id: 'vnum', grupo: g, p: 'Velocidades', campos: [
         { k: 'vlimite', rot: 'Limite de velocidade (km/h)', min: 5, max: 200 },
         { k: 'vreg', rot: 'Velocidade registada pelo aparelho (km/h)', min: 1, max: 400 }],
@@ -1121,7 +1677,40 @@
 
     // --- Manobras ---
     if (tem(R, 'manobras')) add({ id: 'msit', grupo: NOME_INF.manobras, multi: true, gr: GRUPOS_MAN, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: MAN.map(e => ({ v: e.v, t: manT(e), grp: e.grp })),
-      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Entrar na rotunda sem ceder a passagem (art.º 14.º-A n.º 1 a) não tem coima neste artigo: veja os sinais de cedência de passagem. Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
+      ajuda: 'A marcha-atrás só é permitida como manobra auxiliar ou de recurso, devagar e no menor trajeto possível (art.º 46.º). Entrar na rotunda sem ceder a passagem: veja «🚦 Cedência de passagem» (art.º 31.º n.º 1 c). Em autoestrada e nas vias reservadas a automóveis e motociclos, a marcha-atrás e a inversão são muito graves (art.º 146.º h).' });
+
+    // --- Cedência de passagem e ultrapassagem (v421) ---
+    const perguntaAE = (add, g, id, L, sel, p, ajuda) => {
+      const ops = aeOps(L, sel, ehVel(R.veic));
+      if (ops.length > 1) add({ id, grupo: g, p, ops: ops.map(v => AE_OPS[v]), ajuda });
+    };
+    const opsCU = (L) => L.filter(e => !(e.soVel && !ehVel(R.veic)) && !(e.naoVel && ehVel(R.veic))).map(e => ({ v: e.v, t: e.t, grp: e.grp }));
+    if (tem(R, 'cedencia')) {
+      const g = NOME_INF.cedencia;
+      add({ id: 'csit', grupo: g, multi: true, gr: GRUPOS_CED, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: opsCU(CED),
+        ajuda: 'Os sinais (STOP, cedência de passagem, estreitamento), o agente e os semáforos estão na infração «🛑 Sinais». Velocípedes: a coima é reduzida a metade (art.º 96.º).' });
+      CED.filter(e => e.sub && contem(R, 'csit', e.v)).forEach(e => add(Object.assign({ id: e.sub, grupo: g }, SUB_CED[e.sub])));
+    }
+    if (tem(R, 'ultrapassagem')) {
+      const g = NOME_INF.ultrapassagem;
+      add({ id: 'usit', grupo: g, multi: true, gr: GRUPOS_ULT, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: opsCU(ULT),
+        ajuda: 'O sinal de proibição de ultrapassar (C14a) e a linha contínua estão na infração «🛑 Sinais». Lombas, passagens de nível, cruzamentos e entroncamentos, curvas de visibilidade reduzida e veículo que está a ultrapassar outro: não há infração se a faixa der duas ou mais filas no mesmo sentido e a ultrapassagem não se fizer pela parte do sentido contrário (art.º 41.º n.º 3).' });
+      ULT.filter(e => e.sub && contem(R, 'usit', e.v)).forEach(e => add(Object.assign({ id: e.sub, grupo: g }, SUB_ULT[e.sub])));
+      perguntaAE(add, g, 'uae', ULT, R.usit, 'Onde foi a ultrapassagem?', 'Em autoestrada ou via equiparada, o desrespeito das regras da ultrapassagem é muito grave (art.º 146.º h), com o art.º 145.º n.º 1 f). A coima é a mesma.');
+    }
+    if (tem(R, 'posicao')) {
+      const g = NOME_INF.posicao;
+      add({ id: 'psit2', grupo: g, multi: true, gr: GRUPOS_POS, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: opsCU(POS),
+        ajuda: 'Rotundas (art.º 14.º-A): veja «↩️ Manobras». A linha contínua e os sinais (sentido proibido, via obrigatória, BUS) estão na infração «🛑 Sinais». Mudar de via sem fazer o pisca: «↩️ Manobras» (sinalização).' });
+      perguntaAE(add, g, 'pae', POS, R.psit2, 'Onde foi?', 'Em autoestrada ou via equiparada, estas infrações são muito graves (art.º 146.º f) e h); o trânsito em sentido oposto é também muito grave nas vias com mais de uma via de trânsito em cada sentido (art.º 146.º g). A coima é a mesma.');
+    }
+    if (tem(R, 'direcao')) {
+      const g = NOME_INF.direcao;
+      add({ id: 'dsit', grupo: g, multi: true, gr: GRUPOS_DIR, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: opsCU(MDIR),
+        ajuda: 'Mudar de direção sem fazer o pisca (ou mantê-lo depois): veja «↩️ Manobras» (sinalização). Peões nas passadeiras sem mudar de direção (art.º 103.º n.os 1 e 2) e os sinais de mudança de direção obrigatória ou proibida: ainda noutras infrações («🛑 Sinais»).' });
+      MDIR.filter(e => e.sub && contem(R, 'dsit', e.v)).forEach(e => add(Object.assign({ id: e.sub, grupo: g }, SUB_DIR[e.sub])));
+      perguntaAE(add, g, 'dae', MDIR, R.dsit, 'Onde foi?', 'Em autoestrada ou via equiparada, o desrespeito das regras da mudança de direção ou de via é muito grave (art.º 146.º h). A coima é a mesma.');
+    }
 
     // --- Tratores e máquinas agrícolas ---
     if (tem(R, 'agricola')) {
@@ -1289,6 +1878,19 @@
       }
     }
 
+    // --- v426: tacógrafo, táxi e TVDE (leis especiais) ---
+    Object.keys(ESP).forEach(k => {
+      if (!tem(R, k)) return;
+      const E = ESP[k];
+      add({ id: E.id, grupo: NOME_INF[k], multi: true, gr: E.gr, p: 'O que aconteceu? Toque em todas as situações que se aplicam.', ops: E.L.map(e => ({ v: e.v, t: e.t, grp: e.grp })), ajuda: E.ajuda });
+      // Tempos de condução e repouso (ACT): horas de cada situação e agravamento do art.º 39.º n.º 1
+      const selE = E.L.filter(e => e.act && Array.isArray(R[E.id]) && R[E.id].includes(e.v));
+      selE.filter(e => e.fx).forEach(e => add({ id: 'tt_' + e.v, grupo: NOME_INF[k], p: `${e.t}: ${e.pq.charAt(0).toLowerCase() + e.pq.slice(1)}`, ops: e.fx.map(f => ({ v: f.v, t: f.t })),
+        ajuda: `A gravidade depende das horas (DL 84/2026, ${e.pu0.replace('Art.º', 'art.º')}).` }));
+      if (selE.length && R.veic !== 'pesado_pass') add({ id: 'tagr', grupo: NOME_INF[k], p: 'É transporte de mercadorias perigosas ou transporte pesado de passageiros?', ops: [
+        { v: 'sim', t: 'Sim' }, { v: 'nao', t: 'Não' }], ajuda: 'Nestes transportes os limites da coima são agravados em 30 % (DL 84/2026, art.º 39.º n.º 1).' });
+    });
+
     // --- Depósito (garantia de cumprimento, art.º 173.º): no ato é sempre depósito, nunca pagamento ---
     if (exigiveis(analisar(R), R).length) add({ id: 'paga', grupo: '💶 Depósito', p: 'O infrator presta o depósito agora?', ops: [
       { v: 'deposita', t: 'Sim, presta o depósito do valor mínimo' },
@@ -1426,15 +2028,19 @@
     const vel = ehVel(r.veic);
     if (comMotorVel(r.veic) && r.vtec === 'nao') {
       const trot = r.veic === 'trotineta';
+      const COD112 = trot ? ({ trot: { pot: '2.90.112.06.01', vel: '2.90.112.06.02' }, autoeq: { pot: '2.90.112.06.05', vel: '2.90.112.06.06' }, analogo: { pot: '2.90.112.06.09', vel: '2.90.112.06.10' } }[r.vtipo] || {})[r.vmot]
+        : { pot: '2.90.112.08.01', ped: '2.90.112.08.02', vel: '2.90.112.08.03' }[r.vmot];
       A.veiculo.push({ motivo: trot ? 'trotineta ou autoequilibrado com motor acima de 0,25 kW ou a mais de 25 km/h' : 'bicicleta com motor acima de 1 kW, que não corta ao deixar de pedalar ou a mais de 25 km/h', art: '112.º n.º 7', fiel: false });
-      add({ tipo: 'co', tit: trot ? 'Trotineta (ou autoequilibrado) acima dos limites: mais de 0,25 kW ou mais de 25 km/h' : 'Bicicleta com motor acima dos limites (mais de 1 kW, não corta ao deixar de pedalar, ou mais de 25 km/h)',
+      add({ tipo: 'co', cod: COD112, tit: trot ? 'Trotineta (ou autoequilibrado) acima dos limites: mais de 0,25 kW ou mais de 25 km/h' : 'Bicicleta com motor acima dos limites (mais de 1 kW, não corta ao deixar de pedalar, ou mais de 25 km/h)',
         curto: trot ? 'trotineta acima dos limites técnicos' : 'bicicleta com motor acima dos limites técnicos', violado: trot ? 'Art.º 112.º n.º 6' : 'Art.º 112.º n.º 8 (com o n.º 6)', punido: 'Art.º 112.º n.º 6',
         min: 60, max: 300, grav: 'grave', gravTxt: 'Art.º 145.º n.º 2 b)', resp: 'condutor', pontosMais: false, semMetade: true,
         info: ['O veículo é apreendido de imediato (art.º 112.º n.º 7).'],
         notas: ['O veículo é apreendido de imediato (art.º 112.º n.º 7).',
-          'Fora dos limites deixa de ser equiparado a velocípede. A confirmar: se, além deste auto, se aplicam as regras dos veículos a motor (seguro, matrícula, carta) e se as outras coimas deixam de ser a metade.' + CONF] });
+          'Fora dos limites deixa de ser equiparado a velocípede e não é admitido ao trânsito: faz-se este auto ao condutor e a apreensão do veículo, com o auto de apreensão. Não se levantam autos de seguro, matrícula ou carta.',
+          'O auto de contraordenação e o auto de apreensão seguem juntos para a ANSR no momento da infração ou no prazo de 48 horas, tenha ou não sido prestado o depósito (RGCO, art.os 22.º e 25.º).',
+          'A codificação tem também códigos para o «regime de circulação» (' + (trot ? '2.90.112.06.03, 04, 07, 08 e 11' : '2.90.112.08.04 a 06') + '); aqui usa-se o das características técnicas, porque é o veículo que não respeita os limites.' + CONF] });
     }
-    if (vel) Object.keys(NAO_VEL).forEach(k => { if (tem(r, k)) add({ tipo: 'nada', tit: NAO_VEL[k].split(':')[0] + ': não se aplica a velocípedes', notas: [NAO_VEL[k]] }); });
+    if (vel) Object.keys(NAO_VEL).forEach(k => { if (tem(r, k)) add({ tipo: 'nada', tit: NAO_VEL[k].split(':')[0] + ': não se aplica a velocípedes', notas: [k === 'seguro' && r.vtec === 'nao' ? 'Seguro: fora dos limites técnicos o veículo não é admitido ao trânsito; faz-se só o auto do art.º 112.º com a apreensão do veículo, sem auto de seguro.' : NAO_VEL[k]] }); });
 
     // --- infrações escolhidas ---
     if (tem(r, 'velocidade')) anVelocidade(r, add);
@@ -1454,8 +2060,13 @@
     if (tem(r, 'pesos')) anPesos(r, add);
     if (tem(r, 'acidente')) anAcidente(r, add);
     if (tem(r, 'manobras')) anManobras(r, add);
+    if (tem(r, 'cedencia')) anCedUlt(r, add, CED, r.csit, '');
+    if (tem(r, 'ultrapassagem')) anCedUlt(r, add, ULT, r.usit, 'uae');
+    if (tem(r, 'posicao')) anCedUlt(r, add, POS, r.psit2, 'pae');
+    if (tem(r, 'direcao')) anCedUlt(r, add, MDIR, r.dsit, 'dae');
     if (tem(r, 'agricola')) anAgricola(r, add, A);
     if (tem(r, 'moto')) anMoto(r, add);
+    Object.keys(ESP).forEach(k => { if (tem(r, k)) anEsp(r, add, ESP[k]); });
 
     // Condutor ausente (auto indireto): responde o titular; não há depósito nem apreensões no local (indicação do dono, v377)
     if (condAusente(r)) {
@@ -1475,7 +2086,7 @@
       if (ds.includes('seguro')) notas.push('O seguro em falta é sempre o art.º 85.º n.º 1 c), seja qual for o veículo.');
       if (ds.includes('seguro') || ds.includes('ficha')) notas.push('Se depois se verificar que o seguro ou a inspeção não existem: novo auto pela inexistência (art.º 150.º ou DL 144/2012), comunicado ao primeiro processo.' + ORI);
       if (vel) notas.push('Velocípede: coima de €60 a €300, como na codificação da ANSR (código 1.90.085.03.01). A confirmar: se se reduz a metade, €30 a €150 (art.º 96.º), porque o n.º 7 não é uma coima fixada só para velocípedes.' + CONF);
-      add({ tipo: 'co', tit: `Falta de documentos: ${lista}`, curto: `falta de documentos (${lista})`,
+      add({ tipo: 'co', cod: vel ? '1.90.085.03.01' : undefined, tit: `Falta de documentos: ${lista}`, curto: `falta de documentos (${lista})`,
         violado: vel ? 'Art.º 85.º n.º 3' : `Art.º 85.º ${juntar(ds.map(d => DOCS[d].al))}`, punido: 'Art.º 85.º n.º 7',
         min: 60, max: 300, grav: 'leve', resp: 'condutor', notas, semMetade: vel });
     }
@@ -1493,8 +2104,61 @@
         x.sancao = x.sancao != null ? x.sancao : (x.grav === 'leve' ? 'Só coima (leve, art.º 136.º n.º 2)' : x.grav ? inibicao(x.grav, r) : '');
         x.pontos = x.pontos != null ? x.pontos : (r.hab === 'nao_precisa' && (x.grav === 'grave' || x.grav === 'mg') ? 'Não perde pontos (não tem carta)' : pontos(x.grav, x.pontosMais));
       }
+      conferirCodigo(x);
     });
     return A;
+  }
+
+  // ---------- 🔢 Codificação das infrações ----------
+  // Duas tabelas separadas, cada uma com o seu gerador (trocar uma não mexe na outra):
+  //   transito_codigos.js     (window.TR_COD)     — Código da Estrada, gerada por codificacao/gerar.js
+  //   transito_codigos_rst.js (window.TR_COD_RST) — Regulamento de Sinalização do Trânsito, gerada por codificacao/gerar_rst.js
+  // A calculadora e o 🔎 Procurar código usam as duas juntas (tabCod); cada infração sabe de que tabela é (e.t: 0 CE, 1 RST).
+  // A calculadora guarda os códigos como estão na codificação em vigor; se a codificação mudar, a tabela nova traz
+  // «troca» (código antigo → novo) e cada código é conferido com a tabela: gravidade e coima diferentes, artigos
+  // alterados depois da codificação ou códigos que deixaram de existir ficam «a confirmar».
+  const RX_CODI = /\b\d\.\d{2}\.\d{3}\.\d{2}\.\d{2,3}\b/g;
+  const COD_TABS = [{ k: 'TR_COD', dip: 'CE', nome: 'Código da Estrada', curto: 'do Código da Estrada' }, { k: 'TR_COD_RST', dip: 'RST', nome: 'Regulamento de Sinalização do Trânsito', curto: 'do RST' }];
+  let TC = null;
+  function tabCod() {
+    const tabs = COD_TABS.map(d => window[d.k] || null);
+    if (!tabs.some(Boolean)) return null;
+    if (TC && tabs.every((t, k) => TC._de[k] === t)) return TC;
+    const inf = [], secs = [], troca = {}, fam = {}, partes = [];
+    tabs.forEach((T, k) => {
+      if (!T) return;
+      const o = secs.length; secs.push(...T.secs); Object.assign(troca, T.troca || {});
+      T.inf.forEach(x => { const e = x.slice(); e[11] = x[11] + o; e.t = k; inf.push(e); fam[x[0].slice(2, 4)] = T; });
+      partes.push({ k, T, d: COD_TABS[k], secs: T.secs.map((_, j) => j + o), n: T.inf.length });
+    });
+    const A = tabs[0] || tabs.find(Boolean);
+    TC = { _de: tabs, inf, secs, troca, vel: (tabs[0] && tabs[0].vel) || [], versao: A.versao, base: A.base, partes, _fam: fam };
+    TC._i = {}; inf.forEach(e => { TC._i[e[0]] = e; });
+    return TC;
+  }
+  function infCod(c) { const T = tabCod(); return T ? T._i[c] || null : null; }
+  const tabDe = (i) => COD_TABS[i && i.t ? i.t : 0];
+  const codAtual = (c) => { const T = tabCod(); return (T && T.troca && T.troca[c]) || c; };
+  function conferirCodigo(x) {
+    if (x.tipo !== 'co' || !x.cod || !tabCod()) return;
+    const cods = String(x.cod).match(RX_CODI) || [];
+    x.cod = String(x.cod).replace(RX_CODI, c => codAtual(c));
+    if (cods.length !== 1 || x.cod.trim() !== codAtual(cods[0])) return;          // vários códigos ou com texto: fica como está
+    const c = codAtual(cods[0]), e = infCod(c), T = tabCod(), av = [];
+    if (!e) { const F = T._fam[c.slice(2, 4)]; if (F) x.codNota = `não está na ${F.versao.replace(/^C/, 'c')}`; return; }
+    if (e[12] === 'mudou') av.push('artigo alterado depois da codificação');
+    if (e[12] === 'dif' && !/^coima corrigida/.test(e[13])) av.push(`a coima da codificação não bate com a lei (${e[13]})`);   // 'lei' e coima já corrigida: conferidos com a lei atual
+    if (e[14]) av.push(e[14]);
+    // e[15] (só no RST): nota informativa, decidida pelo dono; não é «a confirmar»
+    if (x.grav && e[4] !== x.grav) av.push(`a codificação diz ${GRAV[e[4]].toLowerCase()}`);
+    if (x.min != null && e[5] != null && (e[5] !== x.min || e[6] !== x.max)) av.push(`a codificação diz ${eur(e[5])} a ${eur(e[6])}`);
+    if (av.length) x.codNota = av.join('; ');
+  }
+  // Velocidade: [código, medição, limite, zona, veículo, excesso de, até]; o excesso fica no escalão (de, até]
+  function codVelocidade(q) {
+    const T = tabCod(); if (!T || !T.vel || !q.med || !q.veic) return '';
+    const L = T.vel.filter(v => v[1] === q.med && v[2] === q.tipo && v[3] === q.zona && v[4] === q.veic && q.ex > v[5] && (v[6] == null || q.ex <= v[6]));
+    return L.length === 1 ? L[0][0] : '';
   }
 
   function anVelocidade(r, add) {
@@ -1519,9 +2183,14 @@
       if (ordem[gd] > ordem[grav]) { grav = gd; gravTxt = gd === 'grave' ? 'Art.º 145.º n.º 1 d)' : 'Art.º 146.º i) (com o art.º 145.º n.º 1 d)'; }
     }
     const [mi, ma] = COIMAS[escalao - 1];
+    const media = r.vmed === 'media', sinal = r.vlim === 'sinal';
+    const violado = (r.vlim === 'especial' ? 'Art.º 27.º n.º 3' : sinal ? 'Art.º 28.º n.º 1 b) (limite imposto por sinalização)' : 'Art.º 27.º n.º 1') + (media ? ', com o art.º 27.º n.º 4 (velocidade média)' : '');
+    const punido = (sinal ? 'Art.º 28.º n.º 5 e art.º 27.º n.º 2 ' : 'Art.º 27.º n.º 2 ') + `${lm ? 'a)' : 'b)'} ${escalao}.º`;
+    // Código: pelo índice da velocidade da codificação (medição, limite, zona, veículo e escalão)
+    const cv = codVelocidade({ med: media ? 'media' : r.vmed === 'inst' ? 'inst' : '', tipo: r.vlim === 'especial' ? 'especial' : sinal ? 'sinal' : 'regra',
+      zona: dentro ? (r.vcoex === 'sim' ? 'coex' : 'dentro') : 'fora', veic: velo ? '' : lm ? 'lm' : 'outros', ex });
     add({ tipo: 'co', tit: `Excesso de velocidade: ${dec(ex, pct ? 1 : 0)} km/h acima do limite, ${dentro ? 'dentro da localidade' : 'fora das localidades'}`, curto: 'excesso de velocidade',
-      violado: r.vlim === 'especial' ? 'Art.º 27.º n.º 3' : 'Art.º 27.º n.º 1 (ou o limite do sinal, que se indica no auto)',
-      punido: `Art.º 27.º n.º 2 ${lm ? 'a)' : 'b)'} ${escalao}.º`, min: mi, max: ma, grav, gravTxt, resp: 'condutor', pontosMais: r.vcoex === 'sim',
+      violado, punido, min: mi, max: ma, grav, gravTxt, resp: 'condutor', pontosMais: r.vcoex === 'sim', cod: cv,
       notas: [contas, `Escalão para ${lm ? 'automóvel ligeiro ou motociclo' : 'outros veículos'}: ${['até', 'mais de ' + t[0] + ' e até', 'mais de ' + t[1] + ' e até', 'mais de'][escalao - 1]} ${escalao === 4 ? t[2] : t[escalao - 1]} km/h.`,
         'Arredondamento do valor depois de descontar a margem: a confirmar.'].concat(velo ? ['Velocípede: usam-se os escalões de «outros veículos» (art.º 27.º n.º 2 b). A confirmar.' + CONF] : []),
       info: [`Valor considerado: ${contas} Vale o valor apurado depois de descontar a margem de erro (art.º 170.º n.º 1 b).`],
@@ -1545,7 +2214,7 @@
     }
     if (r.ateste === 'naopode') A.impedimento = true, A.colheita = true;
     if (r.ateste === 'naopode' && r.acolh === 'med_sim') {
-      add({ tipo: 'co', tit: 'Condução sob influência de álcool: considerado influenciado em relatório médico', curto: 'condução sob influência de álcool (relatório médico)', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
+      add({ tipo: 'co', cod: ehVel(r.veic) ? (esp ? '' : '3.90.081.01.06') : esp ? '3.90.081.03.03' : '3.90.081.01.03', tit: 'Condução sob influência de álcool: considerado influenciado em relatório médico', curto: 'condução sob influência de álcool (relatório médico)', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
         punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º j)', resp: 'condutor', pontosMais: true,
         info: ['Não foi possível medir a taxa: vale o relatório médico, que o considera influenciado pelo álcool (art.º 81.º n.º 6 b).', IMPED],
         notas: ['Sem taxa quantificada, vale o relatório médico (art.º 81.º n.º 2 e n.º 3, e n.º 6 b).'] });
@@ -1576,7 +2245,7 @@
       return;
     }
     const mg = tas >= l2 - 1e-9;
-    add({ tipo: 'co', tit: `Condução sob influência de álcool: ${dec(tas, 2)} g/l`, curto: 'condução sob influência de álcool', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
+    add({ tipo: 'co', cod: ehVel(r.veic) ? (esp ? '' : mg ? '3.90.081.01.05' : '2.90.081.01.04') : esp ? (mg ? '3.90.081.03.02' : '2.90.081.03.01') : mg ? '3.90.081.01.02' : '2.90.081.01.01', tit: `Condução sob influência de álcool: ${dec(tas, 2)} g/l`, curto: 'condução sob influência de álcool', violado: `Art.º 81.º n.º 1 (com o n.º ${esp ? 3 : 2})`,
       punido: `Art.º 81.º n.º 6 ${mg ? 'b)' : 'a)'}${esp ? ' (limites do n.º 7)' : ''}`, min: mg ? 500 : 250, max: mg ? 2500 : 1250,
       grav: mg ? 'mg' : 'grave', gravTxt: mg ? 'Art.º 146.º j)' : 'Art.º 145.º n.º 1 l)', resp: 'condutor', pontosMais: true,
       passos: fez ? passosPos.concat(['No auto do álcool, escrever o valor registado e o valor apurado depois de descontar o erro máximo admissível (art.º 170.º n.º 1 b).']) : [],
@@ -1611,7 +2280,7 @@
         passos, info: [IMP48], notas: ['É crime quando não está em condições de conduzir com segurança por estar sob influência das substâncias (Código Penal, art.º 292.º n.º 2). Há orientações que tratam todo o relatório positivo como crime: a confirmar.' + CONF, CRIME_NOTA] });
       return;
     }
-    add({ tipo: 'co', tit: 'Condução sob influência de substâncias psicotrópicas', curto: 'condução sob influência de substâncias psicotrópicas', violado: 'Art.º 81.º n.º 1 (com o n.º 5)',
+    add({ tipo: 'co', cod: ehVel(r.veic) ? '3.90.081.01.08' : '3.90.081.01.07', tit: 'Condução sob influência de substâncias psicotrópicas', curto: 'condução sob influência de substâncias psicotrópicas', violado: 'Art.º 81.º n.º 1 (com o n.º 5)',
       punido: 'Art.º 81.º n.º 6 b)', min: 500, max: 2500, grav: 'mg', gravTxt: 'Art.º 146.º m)', resp: 'condutor', pontosMais: true, passos, info: [IMP48],
       notas: ['Considerado sob influência em relatório médico ou pericial (art.º 81.º n.º 5).', 'Se o relatório disser que não estava em condições de conduzir com segurança, é crime (Código Penal, art.º 292.º n.º 2).',
         'Há orientações que indicam o art.º 146.º j); no texto atual a alínea das substâncias psicotrópicas é a m) (a j) é a do álcool).' + CONF] });
@@ -1622,10 +2291,16 @@
     const S = Array.isArray(r.snl) ? SINAIS.filter(s => r.snl.includes(s.v)) : [];
     S.forEach(s => {
       if (s.v === 'C1' && r.sc1exc === 'sim') s = Object.assign({}, s, { t: 'Sentido proibido com painel adicional «exceto…» (sinal C1)', vi: 'Art.º 24.º do RST (sinal C1 com painel adicional)', g: 'leve', gt: null, ae: null, cod: '1.89.024.01.02', nota: 'Com painel adicional de exceção, para quem não está na exceção: leve.' + DONO });
-      let grav = s.g, gravTxt = s.gt;
-      if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) { grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)'; }
-      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod: s.cod,
-        notas: s.nota ? [s.nota] : [] });
+      let grav = s.g, gravTxt = s.gt, cod = s.cod;
+      const notas = s.nota ? [s.nota] : [];
+      if (s.ae && (r.sae === 'ae' || (s.ae === 'mg2' && r.sae === 'vias2'))) {
+        const av = r.sae === 'ae';
+        grav = 'mg'; gravTxt = s.ae === 'mg2' ? 'Art.º 146.º g)' : 'Art.º 146.º h)';
+        // códigos próprios da autoestrada e da via equiparada, quando a codificação os tem
+        if (av && s.codAe) cod = s.codAe;
+        else if (cod) { cod = cod + ' (' + (av ? 'em autoestrada' : 'nesta via') + ', muito grave: código a confirmar)'; notas.push((av ? 'Em autoestrada ou via equiparada' : 'Nesta via') + ' é muito grave (' + gravTxt.toLowerCase() + '). A codificação não tem código próprio para este caso.' + CONF); }
+      }
+      add({ tipo: 'co', tit: s.t, curto: s.t, violado: s.vi, punido: s.pu, min: s.min, max: s.max, grav, gravTxt, resp: 'condutor', pontosMais: false, cod, notas });
     });
   }
 
@@ -1687,6 +2362,57 @@
     MAN.filter(e => r.msit.includes(e.v)).map(manItem).forEach(e => {
       add({ tipo: 'co', cod: e.cod, auto: textoAuto(e, r), tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: e.pu, min: e.min, max: e.max,
         grav: e.g || 'leve', gravTxt: e.gt, resp: 'condutor', notas: e.nota ? [e.nota] : [] });
+    });
+  }
+
+  // Cedência de passagem e ultrapassagem (v421): código do veículo, do velocípede ou da autoestrada
+  const R33 = { perto: 'estando mais próximo do local onde o cruzamento era possível', lig: 'estando ambos à mesma distância desse local e conduzindo um veículo ligeiro perante um veículo pesado',
+    merc: 'estando ambos à mesma distância desse local e conduzindo um automóvel pesado de mercadorias perante um automóvel pesado de passageiros', conj: 'estando ambos à mesma distância desse local e perante um conjunto de veículos',
+    sobe: 'estando ambos à mesma distância desse local, sendo os veículos da mesma categoria e seguindo ele a subir', desce: 'estando ambos à mesma distância desse local, sendo os veículos da mesma categoria e seguindo ele a descer, sendo-lhe a manobra manifestamente mais fácil' };
+  // Pergunta «onde foi?»: autoestrada (não para velocípedes), via com mais de uma via em cada sentido (só no sentido oposto), outra via
+  const AE_OPS = { ae: { v: 'ae', t: 'Em autoestrada ou via equiparada' }, vias2: { v: 'vias2', t: 'Noutra via com mais de uma via de trânsito em cada sentido' }, outra: { v: 'outra', t: 'Noutra via' } };
+  const escolhidas = (L, sel, vel) => Array.isArray(sel) ? L.filter(e => sel.includes(e.v) && !(e.soVel && !vel) && !(e.naoVel && vel)) : [];
+  function aeOps(L, sel, vel) {
+    const E = escolhidas(L, sel, vel);
+    return [!vel && E.some(e => e.qae) && 'ae', E.some(e => e.v2) && 'vias2', 'outra'].filter(Boolean);
+  }
+  const SUBS = () => Object.assign({}, SUB_CED, SUB_ULT, SUB_DIR);
+  function anCedUlt(r, add, L, sel, aeId) {
+    if (!Array.isArray(sel)) return;
+    const vel = ehVel(r.veic);
+    if (aeId && aeOps(L, sel, vel).length > 1 && !r[aeId]) return;
+    const onde = aeId ? r[aeId] : '';
+    escolhidas(L, sel, vel).forEach(e => {
+      const notas = [];
+      let cod = e.cod, cv = e.cv, vi = e.vi, auto = AUTO_TXT[e.v] || '', t = e.t, grav = e.g, gravTxt = e.gt;
+      if (e.sub) {
+        const k = r[e.sub], x = k && e.subs[k];
+        if (!x) return;
+        cod = x[0]; cv = x[1]; vi = x[2] || vi; auto = AUTO_TXT[e.v + ':' + k] || auto;
+        if (x[4]) { grav = x[4]; gravTxt = x[5] || undefined; }
+        const op = SUBS()[e.sub].ops.find(o => o.v === k);
+        t += ' — ' + op.t.charAt(0).toLowerCase() + op.t.slice(1);
+        if (e.sub === 'c33r') auto = auto.replace('{r33}', R33[k]);
+      }
+      auto = auto.replace('{f41}', e.f41 ? F41 : '');
+      if (e.nota) notas.push(e.nota);
+      const muitoGrave = e.qae && ((onde === 'ae' && !vel) || (e.v2 && onde === 'vias2'));
+      if (vel && !muitoGrave) {
+        if (cv) cod = cv;
+        else { cod = cod + ' (velocípede: código a confirmar)'; notas.push('A codificação não tem código próprio para velocípedes nesta infração.' + CONF); }
+      }
+      if (muitoGrave) {
+        const av = onde === 'ae';
+        grav = 'mg'; gravTxt = av ? (e.aeG || 'Art.º 146.º h)') : 'Art.º 146.º g)';
+        const c = vel ? e.aev : e.ae;
+        if (c) cod = c;
+        else { cod = cod + ' (' + (av ? 'em autoestrada' : 'nesta via') + ', muito grave: código a confirmar)'; notas.push((av ? 'Em autoestrada ou via equiparada' : 'Nesta via') + ' é muito grave (' + gravTxt.toLowerCase() + '). A codificação não tem código próprio para este caso.' + CONF); }
+        auto = (av ? 'Em [autoestrada / via reservada a automóveis e motociclos], ' : 'Em via com mais de uma via de trânsito em cada sentido, ') + auto.charAt(0).toLowerCase() + auto.slice(1);
+      }
+      if (e.f41) notas.push('Não há infração se a faixa der duas ou mais filas no mesmo sentido e a ultrapassagem não se fizer pela parte do sentido contrário (art.º 41.º n.º 3).');
+      if (e.v === 'u41d' && grav === 'grave') notas.push('Ultrapassagem junto a passagem para peões ou velocípedes: −3 pontos (art.º 148.º n.º 1 a).');
+      add({ tipo: 'co', cod, auto: textoAuto({ auto }, r), tit: t, curto: t.charAt(0).toLowerCase() + t.slice(1), violado: vi, punido: e.pu, min: e.min, max: e.max,
+        grav, gravTxt, resp: 'condutor', notas, pontosMais: e.v === 'u41d' && grav === 'grave' });
     });
   }
 
@@ -1800,6 +2526,19 @@
     });
   }
 
+  // v426: infrações de leis especiais (tacógrafo, táxi, TVDE): um auto por cada situação, para a entidade que decide
+  function anEsp(r, add, E) {
+    const sel = Array.isArray(r[E.id]) ? r[E.id] : [];
+    const feitos = new Set();
+    E.L.filter(e => sel.includes(e.v)).forEach(e => {
+      const C = e.act ? calcAct(e, r) : null;
+      if (e.act && !C) return;   // falta a resposta das horas
+      const fazer = (e.fazer || []).filter(f => !feitos.has(f.t)).map(f => { feitos.add(f.t); return Object.assign({}, f); });
+      add({ tipo: 'coe', esp: E.id, act: !!e.act, tit: e.t, curto: e.t.charAt(0).toLowerCase() + e.t.slice(1), violado: e.vi, punido: C ? C.pu : e.pu, coimaTxt: C ? C.coima : e.coima,
+        min: C ? C.min : e.min, max: C ? C.max : e.max, gravTxt: C ? C.grav : e.grav, respTxt: e.resp, ent: e.ent, notas: [e.nota].filter(Boolean).concat(C ? C.notas : []), fazer });
+    });
+  }
+
   // Detetor de radar (art.º 84.º n.º 3 e n.º 5)
   function anDetetor(r, add) {
     if (ehVel(r.veic) && !r.drem) r = Object.assign({}, r, { drem: 'sim' });   // velocípede: não há DIV, retira-se o aparelho
@@ -1807,7 +2546,7 @@
     const fazer = [{ t: 'Auto de apreensão do aparelho (detetor ou perturbador)', d: r.drem === 'sim' ? 'Retirar e apreender de imediato (art.º 84.º n.º 5). Perda do objeto a favor do Estado; destino dos objetos: OP 1427/2004.' + ORI : 'Quando for retirado (art.º 84.º n.º 5).' }];
     if (r.drem === 'nao') fazer.unshift({ t: 'Auto de apreensão do documento do veículo (DIV), até à remoção e apreensão do aparelho', d: 'Art.º 84.º n.º 5; com o DIV apreendem-se os outros documentos do veículo (art.º 161.º n.º 2).' },
       { t: 'Guia de substituição do DIV: para os percursos necessários a retirar o aparelho', d: 'Art.º 161.º n.º 5 (aplicável pelo art.º 84.º n.º 5).' });
-    add({ tipo: 'co', tit: 'Detetor ou perturbador de radar instalado ou em uso', curto: 'detetor de radar', violado: 'Art.º 84.º n.º 3', punido: 'Art.º 84.º n.º 5',
+    add({ tipo: 'co', cod: '1.90.084.03.01', tit: 'Detetor ou perturbador de radar instalado ou em uso', curto: 'detetor de radar', violado: 'Art.º 84.º n.º 3', punido: 'Art.º 84.º n.º 5',
       min: 500, max: 2500, grav: 'leve', resp: 'condutor', fazer,
       info: ['O aparelho é apreendido e perdido a favor do Estado (art.º 84.º n.º 5).' + (r.drem === 'nao' ? ' O documento do veículo fica apreendido até o aparelho ser retirado; a guia serve só para os percursos necessários.' : '')],
       notas: ['Responde o condutor (art.º 135.º n.º 3 a); se a instalação for do dono, a confirmar.' + CONF] });
@@ -1933,7 +2672,7 @@
   function anSeguro(r, add, A) {
     if (r.sseg === 'nao_existe') {
       const am = automovelOuMoto(r.veic);
-      add({ tipo: 'co', cod: r.veic === 'trator' ? '2.86.150.01.01' : undefined, tit: 'Circulação sem seguro de responsabilidade civil', curto: 'circulação sem seguro', violado: 'Art.º 150.º n.º 1', punido: 'Art.º 150.º n.º 2',
+      add({ tipo: 'co', cod: am ? '2.86.150.01.02' : '2.86.150.01.01', tit: 'Circulação sem seguro de responsabilidade civil', curto: 'circulação sem seguro', violado: 'Art.º 150.º n.º 1', punido: 'Art.º 150.º n.º 2',
         min: am ? 500 : 250, max: am ? 2500 : 1250, grav: 'grave', gravTxt: 'Art.º 145.º n.º 2 a)', resp: 'titular',
         sancao: 'Inibição de conduzir de 1 mês a 1 ano, ou apreensão do veículo pelo mesmo tempo se o responsável não tiver carta ou for uma empresa (art.º 145.º n.º 2 a) e art.º 147.º n.º 2 e n.º 3)',
         pontos: 'Pontos: a confirmar (o responsável é o titular do documento do veículo)',
@@ -2137,8 +2876,10 @@
     cos.forEach(x => {
       const n = x.nAutos || 1;
       F.push({ t: `Auto de notícia por contraordenação${condAusente(r) ? ' indireto' : ''}${n > 1 ? ` (× ${n}, um por cada ${x.cada || 'passageiro'})` : ''}`,
-        d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}` : ''}.` });
+        d: `${maiuscula(x.curto || x.tit)} — infringido: ${doCE(x.violado)}; pune: ${doCE(x.punido)}; coima de ${eur(x.min)} a ${eur(x.max)}${n > 1 ? ' cada' : ''}${x.cod ? `; código ${x.cod}${x.codNota ? ' (a confirmar)' : ''}` : ''}.` });
     });
+    A.itens.filter(x => x.tipo === 'coe').forEach(x => F.push({ t: 'Auto de notícia por contraordenação',
+      d: `${maiuscula(x.curto)} — infringido: ${x.violado}; pune: ${x.punido}; coima de ${x.coimaTxt}. Responde: ${x.respTxt}. Enviar a: ${x.ent}.` }));
     if (condAusente(r) && cos.length) {
       F.push({ t: 'Destacável deixado na viatura', d: 'Um auto de notícia por contraordenação indireto por cada infração, levantado ao titular do documento do veículo (art.º 171.º n.º 2). Deixa-se o destacável na viatura. Não há depósito nem apreensões no local.' });
       if (cos.some(x => (x.info || []).some(i => /removido/.test(i)))) F.push({ t: 'Remoção do veículo (reboque), se for necessário', d: 'Aciona-se o reboque e a viatura é removida (art.º 164.º; Portaria n.º 1424/2001).' });
@@ -2248,6 +2989,10 @@
     if (N.titularAusente && condAusente(r)) D.push('Condutor ausente: não há depósito nem apreensão no local. O auto é levantado ao titular do documento do veículo (art.º 171.º n.º 2).');
     else if (N.titularAusente) D.push('Infrações do dono (que não conduz): não se exige depósito ao condutor nem se apreende (Instrução Técnica ANSR 2/2008, ponto 4).' + ORI + ' O dono pode ser notificado na pessoa do condutor (art.º 176.º n.º 10).');
     if (contem(r, 'antigas', 'coimas')) D.push(r.antpaga === 'sim' ? 'Receber o pagamento das coimas antigas (art.º 174.º n.º 1).' : 'Coimas antigas: não pagou (art.º 174.º n.º 2).');
+    // v426: leis especiais
+    const esp = A.itens.filter(x => x.tipo === 'coe');
+    if (esp.some(x => x.esp === 'tsit')) D.push('Tacógrafo: o responsável pode pagar já, voluntariamente, pelo valor mínimo da coima (DL 84/2026, art.º 61.º n.º 7). Se a empresa não puder ser bem identificada e não pagar nem depositar o mínimo, apreendem-se provisoriamente os documentos (n.º 8 e n.º 9). Pagamento ou depósito por Multibanco ou transferência bancária (n.º 10). Infrator não domiciliado em Portugal: paga ou deposita o mínimo no ato; se não puder, ficam apreendidos os documentos do veículo e o cartão tacográfico; sem pagamento nem depósito, o veículo é apreendido (art.º 62.º).');
+    if (esp.some(x => x.esp !== 'tsit')) D.push('Táxi e TVDE: não se aplica o depósito do Código da Estrada (art.º 173.º). A coima é aplicada depois pela entidade indicada em cada auto.' + CONF);
 
     return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois, vel: ehVel(r.veic) };
   }
@@ -2274,11 +3019,12 @@
   function ecraInicio() {
     return `<div class="card-title" style="margin:0 0 4px 0;">🚦 Trânsito</div>
       <div class="admin-sub">Calculadora de procedimentos: responde às perguntas e vê o que preencher (autos, apreensões, guias, avisos), os artigos, as coimas e o que dizer ao infrator.</div>
-      <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações ainda estão <b>a confirmar</b>.</div>
-      <div class="tr-aviso" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">ℹ️ <b>Só abrange as infrações ao Código da Estrada e ao Regulamento de Sinalização do Trânsito (RST).</b> As infrações de outras leis (por exemplo transportes, mercadorias, táxi e TVDE) não estão incluídas.</div>
+      <div class="tr-aviso">⚠️ <b>Apoio à decisão.</b> Confirme sempre com a lei em vigor e os procedimentos oficiais. Os códigos das infrações seguem a codificação em vigor, conferida com a lei; os que não batem certo aparecem <b>a confirmar</b>.</div>
+      <div class="tr-aviso" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">ℹ️ <b>Só abrange as infrações ao Código da Estrada e ao Regulamento de Sinalização do Trânsito (RST).</b> As infrações de outras leis (por exemplo transportes, mercadorias, tacógrafo, táxi e TVDE) não têm código nesta tabela; as do tacógrafo, do táxi e do TVDE estão na calculadora.</div>
       <button type="button" class="btn btn-primary" style="width:100%;" onclick="trComecar()">▶️ Começar</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trConsulta()">🔎 Consultar infrações e ❓ dúvidas rápidas</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trCodigo()">📖 Código da Estrada (com pesquisa)</button>
+      <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trCodigos()">🔢 Procurar código da infração</button>
       <button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trOcoAbrir()">🗂️ Ocorrências guardadas</button>
       <div class="tr-lista-inf"><b>Nesta fase</b> (pode juntar várias na mesma ocorrência): ${INFRACOES.map(i => i.ic + ' ' + esc(i.t)).join(' · ')}.</div>`;
   }
@@ -2325,6 +3071,9 @@
   function cartaoInfracao(x) {
     const cls = x.tipo === 'co' ? (x.grav || 'aviso') : x.tipo;
     let h = `<div class="tr-sec tr-inf ${cls}"><h4>${x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 '}${esc(x.tit)}</h4>`;
+    if (x.tipo === 'coe') h += '<table class="tr-tab">' + linha('Artigo violado', esc(x.violado)) + linha('Artigo que pune', esc(x.punido)) + linha('Coima', esc(x.coimaTxt))
+      + linha('Gravidade', esc(x.gravTxt)) + linha('Inibição e pontos', 'Não (não é contraordenação do Código da Estrada)') + linha('Responsável', esc(x.respTxt))
+      + linha('Quem decide', esc(x.ent)) + linha('Código da infração', 'Não tem (a codificação só abrange o Código da Estrada e o RST)') + '</table>';
     if (x.tipo === 'co' || x.tipo === 'crime') {
       h += '<table class="tr-tab">' + linha('Artigo violado', esc(doCE(x.violado))) + linha('Artigo que pune', esc(doCE(x.punido)));
       if (x.tipo === 'co') {
@@ -2334,7 +3083,8 @@
           + linha('Pontos', x.grav ? esc(x.pontos) : 'A confirmar' + CONF)
           + linha('Responsável', x.respTxt || RESP[x.resp]);
       } else h += linha('Pena', esc(x.penaTxt));
-      h += linha('Código da infração', x.cod ? esc(x.cod) + DONO : 'A confirmar' + CONF) + '</table>';
+      const cod1 = x.cod && infCod(x.cod) ? x.cod : '';
+      h += linha('Código da infração', x.cod ? esc(x.cod) + DONO + (x.codNota ? ` <span class="tr-tag conf">a confirmar: ${esc(x.codNota)}</span>` : '') + (cod1 ? ` <button type="button" class="tr-codver" onclick="trCodVer('${cod1}')">ver</button>` : '') : 'A confirmar' + CONF) + '</table>';
     }
     if (x.auto) h += `<div class="tr-auto"><div class="tr-auto-t">✍️ Descrição para o auto <span style="font-weight:400;color:#64748b;">(em revisão)</span></div><div class="tr-auto-x">${esc(x.auto)}</div>`
       + (/\[/.test(x.auto) ? '<div class="tr-auto-a">Entre [ ]: escolha a opção que se aplica e preencha os espaços [__].</div>' : '')
@@ -2377,6 +3127,8 @@
       S.push(`Levantar ${F.filter(f => /^Auto de notícia por contra/.test(f.t)).length > 1 || cos.some(x => x.nAutos > 1) ? 'os autos' : 'o auto'} de notícia: factos, dia, hora, local, circunstâncias, agente e, se possível, uma testemunha (art.º 170.º n.º 1 a).`);
       S.push(aus ? 'Deixar no veículo o destacável do auto. A contraordenação é depois enviada para a morada do titular do documento do veículo.' + DONO : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
     }
+    if (A.itens.some(x => x.tipo === 'coe')) S.push('Levantar o auto de notícia de cada infração de lei especial (tacógrafo, táxi, TVDE) e enviá-lo à entidade que decide, indicada em cada uma. A entidade notifica o infrator para se defender (RGCO, art.º 50.º).');
+    if (A.itens.some(x => x.esp === 'tsit')) S.push('Tacógrafo: se o condutor exceder os tempos máximos de condução ou não cumprir os períodos mínimos de repouso ou de pausa, impede-se de continuar a conduzir e imobiliza-se o veículo, salvo se houver substituição do condutor (DL 84/2026, art.º 61.º n.º 3 a 6).');
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
     h += `<div class="tr-sec"><h4>🧭 Passos e avisos</h4><ol>${S.map(s => `<li>${s}</li>`).join('')}</ol></div>`;
@@ -2409,8 +3161,9 @@
     const temSancao = ex.some(x => x.grav === 'grave' || x.grav === 'mg');
     const varias = ex.length > 1 || ex.some(x => (x.nAutos || 1) > 1);
     // 1) Por cada infração
-    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'crime' || (x.tipo === 'aviso' && (x.info || []).length)).map(x => {
+    const B = A.itens.filter(x => x.tipo === 'co' || x.tipo === 'coe' || x.tipo === 'crime' || (x.tipo === 'aviso' && (x.info || []).length)).map(x => {
       const L = [];
+      if (x.tipo === 'coe') { L.push(`Coima de <b>${esc(x.coimaTxt)}</b>.`, `Quem decide: ${esc(x.ent)}. Não é contraordenação do Código da Estrada: não há inibição de conduzir nem perda de pontos.`, 'A entidade que decide notifica-o e dá-lhe prazo para se defender (RGCO, art.º 50.º).'); return { t: maiuscula(x.curto || x.tit), L }; }
       if (x.tipo === 'aviso') { (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
       if (x.tipo === 'crime') { L.push(`É crime: ${x.penaTxt}.`); (x.info || []).forEach(s => L.push(s)); return { t: maiuscula(x.curto || x.tit), L }; }
       const n = x.nAutos || 1;
@@ -2514,7 +3267,7 @@
     const ent = (grupo, t, r, extra) => E.push(Object.assign({ grupo, t, r: Object.assign({}, BASE_C, r) }, extra || {}));
     // Velocidade (escalões do art.º 27.º n.º 2)
     const vel = (veic, vloc, lim, faixas, quem) => faixas.forEach(([exc, txt]) => ent('🏎️ Velocidade', `Velocidade: ${quem}, ${vloc === 'dentro' ? 'dentro da localidade' : 'fora das localidades'}, ${txt} acima do limite`,
-      { infs: ['velocidade'], veic, vloc, vlim: 'via', vcoex: 'nao', vlimite: lim, vreg: lim + exc, vmar: 'outra', vmarn: 0 }, { semNotas: true }));
+      { infs: ['velocidade'], veic, vloc, vlim: 'via', vmed: 'inst', vcoex: 'nao', vlimite: lim, vreg: lim + exc, vmar: 'outra', vmarn: 0 }, { semNotas: true }));
     vel('ligeiro_pass', 'dentro', 50, [[10, 'até 20 km/h'], [30, 'mais de 20 e até 40 km/h'], [50, 'mais de 40 e até 60 km/h'], [70, 'mais de 60 km/h']], 'ligeiro ou motociclo');
     vel('ligeiro_pass', 'fora', 90, [[20, 'até 30 km/h'], [50, 'mais de 30 e até 60 km/h'], [70, 'mais de 60 e até 80 km/h'], [90, 'mais de 80 km/h']], 'ligeiro ou motociclo');
     vel('pesado_merc', 'dentro', 50, [[5, 'até 10 km/h'], [15, 'mais de 10 e até 20 km/h'], [30, 'mais de 20 e até 40 km/h'], [50, 'mais de 40 km/h']], 'pesado e outros veículos');
@@ -2542,6 +3295,8 @@
     bici('Bicicleta ou trotineta: telemóvel na mão durante a marcha', { infs: ['telemovel'], veic: 'bicicleta', tmarcha: 'sim', tmodo: 'mao' });
     bici('Bicicleta ou trotineta: álcool de 0,5 g/l a menos de 0,8 g/l', { infs: ['alcool'], veic: 'bicicleta', ateste: 'fez', aunid: 'gl', avaln: 0.6 });
     bici('Bicicleta ou trotineta: álcool de 0,8 g/l a menos de 1,2 g/l', { infs: ['alcool'], veic: 'bicicleta', ateste: 'fez', aunid: 'gl', avaln: 1.0 });
+    bici('Bicicleta ou trotineta: não cedeu a passagem a quem vinha pela direita', { infs: ['cedencia'], veic: 'bicicleta', csit: ['c30'] });
+    bici('Bicicleta ou trotineta: ultrapassou pela direita', { infs: ['ultrapassagem'], veic: 'bicicleta', usit: ['u36'] });
     bici('Bicicleta ou trotineta: sem documento de identificação', { infs: ['documentos'], veic: 'bicicleta', docs: ['id'], dsit_id: 'nao_traz' });
     // Cinto, crianças e capacete
     ent('🪢 Cinto, crianças e capacete', 'Condutor sem cinto de segurança', { infs: ['cinto'], cquem: ['condutor'] });
@@ -2605,6 +3360,20 @@
     PASS.forEach(e => ent('🧍 Passageiros, portas e carga', e.t, Object.assign({ infs: ['passageiros'], psit: [e.v] }, e.cont ? { [e.cont]: 1 } : {})));
     PESOS.forEach(e => ent('⚖️ Pesos, dimensões e transportes especiais', e.t, { infs: ['pesos'], wsit: [e.v] }));
     MAN.forEach(e => ent('↩️ Manobras: marcha-atrás, inversão, rotundas, piscas, início e marcha lenta', manT(e), { infs: ['manobras'], msit: [e.v] }));
+    // Cedência de passagem e ultrapassagem (v421): cada resposta das sub-perguntas é uma entrada
+    const VELC = { veic: 'bicicleta', hab: 'nao_precisa', dono: undefined, prob: undefined, uso: undefined };
+    const cuEnt = (nome, inf, L, id, SUB, extra) => L.forEach(e => {
+      const base = Object.assign({ infs: [inf], [id]: [e.v] }, extra, e.soVel ? VELC : {});
+      if (e.sub) SUB[e.sub].ops.forEach(o => ent(nome, e.t + ' — ' + o.t.charAt(0).toLowerCase() + o.t.slice(1), Object.assign({}, base, { [e.sub]: o.v })));
+      else ent(nome, e.t, base);
+    });
+    cuEnt('🚦 Cedência de passagem', 'cedencia', CED, 'csit', SUB_CED, {});
+    cuEnt('🚗 Ultrapassagem', 'ultrapassagem', ULT, 'usit', SUB_ULT, { uae: 'outra' });
+    ULT.filter(e => e.ae).forEach(e => ent('🚗 Ultrapassagem', e.t + ' — em autoestrada ou via equiparada (muito grave)', { infs: ['ultrapassagem'], usit: [e.v], uae: 'ae' }));
+    cuEnt('🛣️ Posição de marcha e vias de trânsito', 'posicao', POS, 'psit2', {}, { pae: 'outra' });
+    POS.filter(e => e.ae).forEach(e => ent('🛣️ Posição de marcha e vias de trânsito', e.t + ' — em autoestrada ou via equiparada (muito grave)', { infs: ['posicao'], psit2: [e.v], pae: 'ae' }));
+    POS.filter(e => e.v2).forEach(e => ent('🛣️ Posição de marcha e vias de trânsito', e.t + ' — em via com mais de uma via de trânsito em cada sentido (muito grave)', { infs: ['posicao'], psit2: [e.v], pae: 'vias2' }));
+    cuEnt('↪️ Mudança de direção', 'direcao', MDIR, 'dsit', SUB_DIR, { dae: 'outra' });
     MOTO.forEach(e => ent('🏍️ Motociclos e ciclomotores', e.t, { infs: ['moto'], osit: [e.v], opista: 'nao', ocaixa: 'sem', o95s: 'perigo', o95ps: 'reb', oae: 'outra', ofacil: 'nao' }));
     ent('🏍️ Motociclos e ciclomotores', 'Sem médios acesos em autoestrada (muito grave)', { infs: ['moto'], osit: ['o93'], oae: 'ae' });
     ent('🏍️ Motociclos e ciclomotores', 'Avaria nas luzes de fácil reparação (guia de 8 dias, coima a metade)', { infs: ['moto'], osit: ['o62'], ofacil: 'sim' });
@@ -2612,13 +3381,19 @@
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });
+    Object.keys(ESP).forEach(k => ESP[k].L.forEach(e => {
+      const base = { infs: [k], [ESP[k].id]: [e.v] };
+      if (e.act) base.tagr = 'nao';
+      if (e.fx) e.fx.forEach(f => ent(NOME_INF[k], e.t + ' — ' + f.t.charAt(0).toLowerCase() + f.t.slice(1), Object.assign({}, base, { ['tt_' + e.v]: f.v })));
+      else ent(NOME_INF[k], e.t, base);
+    }));
     return E;
   }
   let CAT = null;
   function catalogo() {
     if (CAT) return CAT;
     CAT = entradasCatalogo().map((e, i) => {
-      const it = analisar(e.r).itens.find(x => x.tipo === 'co' || x.tipo === 'crime') || null;
+      const it = analisar(e.r).itens.find(x => x.tipo === 'co' || x.tipo === 'coe' || x.tipo === 'crime') || null;
       const texto = [e.t, e.grupo, it && it.tit, it && it.violado, it && it.punido, it && it.cod].filter(Boolean).join(' ');
       return Object.assign(e, { id: 'c' + i, it, busca: normal(texto) });
     }).filter(e => e.it);
@@ -2687,6 +3462,7 @@
   let consulta = null;   // { q, sel } quando a consulta está aberta
   function linhaCat(e) {
     const x = e.it;
+    if (x.tipo === 'coe') return `<button type="button" class="tr-op" onclick="trVer('${e.id}')">${esc(e.t)}<small>${eur(x.min)} a ${eur(x.max)} · ${esc(x.punido)}</small></button>`;
     const g = x.tipo === 'crime' ? 'Crime' : GRAV[x.grav] || '';
     const sn = e.r.snl && e.r.snl.length === 1 ? SINAIS.find(s => s.v === e.r.snl[0]) : null;
     if (sn && sn.d) return `<button type="button" class="tr-op tr-cons-sinal" onclick="trVer('${e.id}')">${svgSinal(sn.d)}<span>${esc(e.t)}<small>${x.tipo === 'crime' ? 'Crime' : `${eur(x.min)} a ${eur(x.max)} · ${g}`} · ${esc(doCE(x.violado))}</small></span></button>`;
@@ -2694,7 +3470,7 @@
   }
   // ---------- 💬 Perguntas e respostas (transito_qa.js) e 📖 artigos da lei (transito_lei.js) ----------
   // Carregados só quando se abre a consulta (ficam guardados no telemóvel pelo service worker, funcionam sem Internet).
-  const qaEst = { qa: '', lei: '' };            // '' | 'a carregar' | 'ok' | 'erro'
+  const qaEst = { qa: '', lei: '', cod: '', codr: '' };            // '' | 'a carregar' | 'ok' | 'erro'
   function carregarScript(src, pronto, k) {
     if (pronto()) { qaEst[k] = 'ok'; return; }
     if (qaEst[k] === 'a carregar' || qaEst[k] === 'ok') return;
@@ -2705,8 +3481,10 @@
     document.head.appendChild(el);
   }
   function carregarQA() { carregarScript('transito_qa.js', () => !!window.TR_QA, 'qa'); carregarScript('transito_lei.js', () => !!window.TR_LEI, 'lei'); }
+  // 🔢 Codificação das infrações: carrega-se ao abrir o Trânsito (também fica guardada no telemóvel)
+  function carregarCod() { carregarScript('transito_codigos.js', () => !!window.TR_COD, 'cod'); carregarScript('transito_codigos_rst.js', () => !!window.TR_COD_RST, 'codr'); }
   function aposCarregar() {
-    if (!consulta) return;
+    if (!consulta) { if ((window.TR_COD || window.TR_COD_RST) && document.getElementById('panelTransito')) desenhar(); return; }
     if (!consulta.sel) { const el = document.getElementById('trRes'); if (el) { el.innerHTML = resultadosConsulta(consulta.q); return; } }
     desenhar();
   }
@@ -2721,7 +3499,7 @@
     sinais: 'sinais', seguro: 'seguro', inspecao: 'inspecao', alcool: 'alcool', velocidade: 'velocidade' };
   const marcarQ = (html, q) => window.TR_QA && q ? window.TR_QA.marcar(html, q) : html;
   const nomeLei = (k) => (window.TR_LEI && window.TR_LEI.leis[k] ? window.TR_LEI.leis[k].n : k);
-  const curtaLei = (k) => ({ CE: 'CE', RST: 'RST', RHLC: 'RHLC', SEG: 'Seguro (DL 291/2007)', IPO: 'Inspeções (DL 144/2012)', L25: 'Lei 25/2025', RGCO: 'RGCO', CP: 'Código Penal', DL2: 'DL 2/98', TAXI: 'Táxis (DL 101/2023)', TVDE: 'TVDE (Lei 45/2018)', BR: 'Decreto 4/2026' })[k] || k;
+  const curtaLei = (k) => ({ CE: 'CE', RST: 'RST', RHLC: 'RHLC', SEG: 'Seguro (DL 291/2007)', IPO: 'Inspeções (DL 144/2012)', L25: 'Lei 25/2025', RGCO: 'RGCO', CP: 'Código Penal', DL2: 'DL 2/98', TAXI: 'Táxis (DL 101/2023)', TVDE: 'TVDE (Lei 45/2018)', BR: 'Decreto 4/2026', TACO: 'Tacógrafos (DL 84/2026)', MTAXI: 'Motorista de táxi (Lei 6/2013)' })[k] || k;
   function linhaQA(i, q) {
     const x = window.TR_QA.QA[i];
     return `<button type="button" class="tr-qop" onclick="trVer('q${i}')">💬 ${marcarQ(esc(x.q), q)}${x.dif ? '<span class="tr-rev">a confirmar</span>' : ''}<small>${esc(window.TR_QA.TEMAS[x.t] || '')}</small></button>`;
@@ -2779,6 +3557,7 @@
         <div class="tr-aviso">📝 <b>Em revisão:</b> esta resposta ainda não foi confirmada pelo administrador.</div>${apoio}
         <div class="tr-barra">${inf ? `<button type="button" class="btn btn-primary" onclick="trCalcularInf('${inf}')">▶️ Calcular o procedimento</button>` : x.c ? '<button type="button" class="btn btn-primary" onclick="trComecar()">▶️ Abrir a calculadora</button>' : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar à lista</button></div>`;
     }
+    if (s && s.startsWith('cods')) return ecraCods(s);
     if (s && s.startsWith('codigo')) return ecraCodigo();
     if (s && s[0] === 'a' && window.TR_LEI) {
       const a = window.TR_LEI.arts[+s.slice(1)], lei = window.TR_LEI.leis[a[0]] || {};
@@ -2837,7 +3616,7 @@
   const textoAgente = (a) => a ? ([a.posto, a.nome].filter(Boolean).join(' ') + (a.matricula ? ` (M/${String(a.matricula).replace(/^M\//i, '')})` : '') + (a.subunidade ? ` · ${a.subunidade}` : '')).trim() : '';
   function tituloOco(o) {
     try {
-      const it = analisar(o.R).itens.filter(x => x.tipo === 'co' || x.tipo === 'crime');
+      const it = analisar(o.R).itens.filter(x => x.tipo === 'co' || x.tipo === 'coe' || x.tipo === 'crime');
       return it.length ? it.map(x => maiuscula(x.curto || x.tit)).join(' · ') : 'Sem infração';
     } catch (_) { return 'Ocorrência de trânsito'; }
   }
@@ -2864,11 +3643,13 @@
     P.D.forEach(d => bl.push({ t: 'extra', txt: '💶 ' + st(d) }));
     P.A.itens.forEach(x => {
       bl.push({ t: 'pergunta', txt: (x.tipo === 'crime' ? '⛔ ' : x.tipo === 'nada' ? '✅ ' : x.tipo === 'aviso' ? '⚠️ ' : '📄 ') + st(x.tit) });
+      if (x.tipo === 'coe') [['Artigo violado', x.violado], ['Artigo que pune', x.punido], ['Coima', x.coimaTxt], ['Gravidade', x.gravTxt], ['Responsável', x.respTxt], ['Quem decide', x.ent]]
+        .forEach(([k, v]) => v && bl.push({ t: 'extra', txt: `${k}: ${st(v)}` }));
       if (x.tipo === 'co' || x.tipo === 'crime') {
         const L = [['Artigo violado', doCE(x.violado)], ['Artigo que pune', doCE(x.punido)]];
         if (x.tipo === 'co') L.push(['Coima', `${eur(x.min)} a ${eur(x.max)}`], ['Gravidade', x.grav ? GRAV[x.grav] + (x.gravTxt ? ` (${x.gravTxt})` : '') : 'A confirmar'], ['Sanção acessória', x.grav ? x.sancao : 'A confirmar'], ['Pontos', x.grav ? x.pontos : 'A confirmar'], ['Responsável', st(x.respTxt || RESP[x.resp])]);
         else L.push(['Pena', x.penaTxt]);
-        L.push(['Código da infração', x.cod || 'A confirmar']);
+        L.push(['Código da infração', x.cod ? x.cod + (x.codNota ? ` (a confirmar: ${x.codNota})` : '') : 'A confirmar']);
         if (x.auto) L.push(['Descrição para o auto', x.auto]);
         L.forEach(([k, v]) => v && bl.push({ t: 'extra', txt: `${k}: ${st(v)}` }));
       }
@@ -3078,6 +3859,99 @@
       return '';
     }).join('');
   }
+  // ---------- 🔢 Procurar código da infração (tabela transito_codigos.js; a frase é a da codificação) ----------
+  const COD_MAX = 60;
+  const COD_PAL = new Set('a o e de da do das dos em no na nos nas com sem por para ou os as um uma que ao aos se'.split(' '));
+  // palavras do dia a dia → palavras da codificação (sem acentos)
+  const COD_SIN = { telemovel: ['radiotelefon', 'telemovel', 'aparelho'], telemoveis: ['radiotelefon', 'telemovel', 'aparelho'], telefone: ['radiotelefon', 'telefon'],
+    peao: ['peao', 'peoes'], peoes: ['peao', 'peoes'], carta: ['carta', 'titulo de conducao', 'habilitacao'], droga: ['psicotropic', 'estupefac'], drogas: ['psicotropic', 'estupefac'],
+    radar: ['radar', 'detecao', 'perturbar o funcionamento'], mota: ['motociclo'], moto: ['motociclo'], carro: ['automovel'], bicicleta: ['velocipede', 'bicicleta'],
+    trotinete: ['trotineta'], trotinetes: ['trotineta'], semaforo: ['semaforo', 'luminos'], rotunda: ['rotunda'], cadeirinha: ['retencao'], crianca: ['crianca', 'retencao'] };
+  const raizPal = (w) => { for (const f of ['amento', 'imento', 'ados', 'adas', 'ado', 'ada', 'ou', 'ar', 'er', 'ir', 'oes', 'aes', 'es', 's']) if (w.endsWith(f) && w.length - f.length >= 4) return w.slice(0, -f.length); return w; };
+  function procurarCodigos(q) {
+    const T = tabCod(); if (!T) return [];
+    if (!T._n) T._n = T.inf.map(i => dobrar(`${i[3]} ${T.secs[i[11]] || ''}`));
+    const d = dobrar(String(q || '')).trim();
+    if (!d) return [];
+    // código (completo ou parte, ex.: «1.86.027» ou «027.01»)
+    if (/^\d[\d. ]*\.[\d. ]*$/.test(d)) { const c = d.replace(/\s+/g, ''); return T.inf.filter(i => i[0].includes(c)); }
+    // artigo (ex.: «49», «49.º», «art 49 2», «14.º-A n.º 2»)
+    const m = d.match(/^(?:art(?:igo)?s?\.?º?\s*)?(\d{1,3})\s*\.?\s*º?(?:\s*-\s*([a-z])\b)?(?:\s*(?:,|n\.?\s*º?)?\s*(\d{1,2}))?\s*$/);
+    if (m && (/^\d{1,3}$/.test(d) || /º|art|n\./.test(d) || m[3])) {
+      const art = m[1] + '.º' + (m[2] ? '-' + m[2].toUpperCase() : '');
+      return T.inf.filter(i => i[1] === art && (!m[3] || String(i[2]) === m[3]));
+    }
+    const P = d.split(/[^a-z0-9,]+/).filter(w => w.length > 1 && !COD_PAL.has(w)).map(w => COD_SIN[w] || [raizPal(w)]);
+    if (!P.length) return [];
+    // primeiro as que têm as palavras mais cedo na descrição (a matéria só conta no fim)
+    const pos = (k) => P.reduce((t, alt) => { const v = Math.min(...alt.map(w => { const j = T._n[k].indexOf(w); return j < 0 ? 1e6 : j; })); return t + (v >= T._d[k] ? 5000 : v); }, 0);
+    if (!T._d) T._d = T.inf.map(i => dobrar(i[3]).length);
+    return T.inf.map((i, k) => [i, k]).filter(([i, k]) => P.every(alt => alt.some(w => T._n[k].includes(w))))
+      .map(([i, k]) => [i, pos(k), k]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
+  }
+  const coimaCod = (i) => (i[5] != null ? `${eur(i[5])} a ${eur(i[6])}` : esc(i[7] || 'a confirmar'));
+  const tagGrav = (g) => `<span class="tr-tag cg ${g}">${GRAV[g] || 'a confirmar'}</span>`;
+  const artCod = (i) => `art.º ${i[1]}${i[2] ? ' n.º ' + i[2] : ''}${i.t === 1 ? ' do RST' : ''}`;
+  function avisosCod(i) {
+    const T = tabCod(), L = [];
+    if (i[12] === 'mudou') L.push(`O art.º ${i[1]} foi alterado depois desta codificação: confirme a gravidade, a coima e a descrição com a lei em vigor.`);
+    if (i[12] === 'dif' && !/^coima corrigida/.test(i[13])) L.push(`A coima desta codificação não bate certo com a lei em vigor. Pela lei: ${esc(i[13])}.`);
+    if (i[14]) L.push(/^pela lei/.test(i[14]) ? maiuscula(esc(i[14])) + '.' : `A própria codificação não é coerente neste código (${esc(i[14])}).`);
+    if (i[0][0] !== { leve: '1', grave: '2', mg: '3' }[i[4]] && !i[14]) L.push('O primeiro algarismo do código não corresponde à gravidade.');
+    return L;
+  }
+  // Notas sem «a confirmar»: o que já foi conferido e corrigido pela lei em vigor
+  function notasCod(i) {
+    const L = [];
+    if (i[12] === 'lei' && i.t === 1) L.push(`Conferido com a lei atual: ${esc(i[13])}.`);
+    else if (i[12] === 'lei') L.push(`O art.º ${esc(i[1])} foi alterado depois desta codificação; a gravidade e a coima foram conferidas com a lei atual${/: /.test(i[13]) ? ' (' + esc(i[13].replace(/^[^:]*: /, '')) + ')' : ''}.`);
+    if (i[12] === 'dif' && /^coima corrigida/.test(i[13])) L.push(i.t === 1 ? maiuscula(esc(i[13])) + '.' : `Coima corrigida pela lei em vigor (${esc(i[13].replace(/^coima corrigida pela lei; /, ''))}).`);
+    return L;
+  }
+  function linhaCod(i, q) {
+    const av = avisosCod(i).length;
+    return `<button type="button" class="tr-qop tr-cod" onclick="trCodVer('${i[0]}')"><b class="tr-codn">${esc(i[0])}</b> ${tagGrav(i[4])}${av ? ' <span class="tr-tag conf">a confirmar</span>' : ''}<small>${coimaCod(i)} · ${artCod(i)}</small><span class="tr-codd">${marcarQ(esc(i[3]), q)}</span></button>`;
+  }
+  function ecraCods(s) {
+    carregarCod(); carregarQA();
+    const T = tabCod(), voltar = `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+    const tit = '<div class="card-title" style="margin:0 0 4px 0;">🔢 Procurar código da infração</div>';
+    if (!T) return `${tit}<div class="tr-ajuda">${qaEst.cod === 'erro' ? 'Não foi possível abrir a tabela dos códigos. Abra a app uma vez com Internet e tente de novo.' : 'A abrir a tabela dos códigos…'}</div>${voltar}`;
+    const sub = `<div class="admin-sub">${T.partes.map(x => `${esc(x.T.versao)} · ${x.n} infrações ${x.d.curto} · ${esc(x.T.base)}`).join('<br>')}</div>`;
+    if (s.startsWith('cods:c')) {
+      const i = infCod(s.slice(6)); if (!i) return `${tit}<div class="tr-ajuda">Código não encontrado.</div>${voltar}`;
+      const av = avisosCod(i), sec = T.secs[i[11]] || '';
+      const d = tabDe(i), iLei = window.TR_LEI ? window.TR_LEI.arts.findIndex(a => a[0] === d.dip && a[1] === i[1]) : -1;
+      const temArt = d.dip === 'CE' ? (window.TR_LEI ? iLei >= 0 : true) : iLei >= 0;
+      const verArt = d.dip === 'CE' ? `trCodigoArt('${esc(i[1])}')` : `trVer('a${iLei}')`;
+      return `${tit}${sub}<div class="tr-sec tr-inf ${i[4]}"><h4>📄 <span class="tr-codn">${esc(i[0])}</span></h4>
+        <div class="tr-resp" style="margin-bottom:8px;">${esc(i[3])}</div>
+        <table class="tr-tab">${linha('Gravidade', GRAV[i[4]] || 'A confirmar')}${linha('Coima', coimaCod(i))}${linha('Artigo', esc(`art.º ${i[1]}${i[2] ? ' n.º ' + i[2] : ''}`) + ' ' + esc(d.curto === 'do RST' ? 'do Regulamento de Sinalização do Trânsito' : d.curto))}${i[8] ? linha('Artigo que pune', esc(i[8])) : ''}
+        ${i[9].length ? linha('Sanção acessória', i[9].map(esc).join('<br>')) : ''}${i[10].length ? linha('Outras medidas', i[10].map(esc).join('<br>')) : ''}${sec ? linha('Matéria', esc(sec)) : ''}</table></div>
+        ${av.map(a => `<div class="tr-dif">⚠️ <b>A confirmar:</b> ${a}</div>`).join('')}
+        ${notasCod(i).map(a => `<div class="tr-aviso" style="background:#f0fdf4;border-color:#86efac;color:#14532d;">✅ ${a}</div>`).join('')}
+        ${i[15] ? `<div class="tr-aviso">ℹ️ ${maiuscula(esc(i[15]))}.</div>` : ''}
+        <div class="tr-aviso">⚠️ Apoio à decisão. Confirme sempre com a lei em vigor e os procedimentos oficiais.</div>
+        <div class="tr-barra"><button type="button" class="btn btn-primary" onclick="trCodCopiar('${i[0]}')">📋 Copiar o código</button>${temArt ? `<button type="button" class="btn btn-neutral" onclick="${verArt}">📖 Ver o art.º ${esc(i[1])}${d.dip === 'RST' ? ' do RST' : ''}</button>` : ''}<button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
+    }
+    if (s.startsWith('cods:s')) {
+      const k = +s.slice(6), L = T.inf.filter(i => i[11] === k);
+      return `${tit}<div class="tr-gcat">${esc(T.secs[k] || '')}</div><div class="admin-sub">${L.length} infrações.</div><div class="tr-ops">${L.map(i => linhaCod(i, '')).join('')}</div>${voltar}`;
+    }
+    return `${tit}${sub}
+      <div class="admin-sub">Escreva palavras (ex.: «passeio peões»), o artigo (ex.: «49.º 1») ou o código (ex.: «1.86.027» ou «1.89.024»). A descrição é a da codificação.</div>
+      <input id="trCodQ" class="tr-pesq" type="search" placeholder="🔎 Palavras, artigo ou código…" value="${esc(consulta.cq || '')}" oninput="trCodPesquisar(this.value)" autocomplete="off" enterkeyhint="search">
+      <div id="trCodRes">${resultadosCods()}</div>${voltar}`;
+  }
+  function resultadosCods() {
+    const T = tabCod(), q = consulta.cq || '';
+    if (!q.trim()) return T.partes.map(x => `<div class="tr-gcat">Por matéria — ${esc(x.d.nome)}</div><div class="tr-ops">${x.secs.map(k => [T.secs[k], k, T.inf.filter(i => i[11] === k).length]).filter(z => z[2]).map(([n, k, c]) => `<button type="button" class="tr-qop" onclick="trCodSec(${k})">${esc(n)}<small>${c} infrações</small></button>`).join('')}</div>`).join('');
+    const L = procurarCodigos(q), n = consulta.cmax || COD_MAX;
+    if (!L.length) return '<div class="tr-ajuda">Nada encontrado. Experimente outras palavras, só o número do artigo ou o início do código.</div>';
+    return `<div class="admin-sub">${L.length} ${L.length === 1 ? 'infração' : 'infrações'}${L.length > n ? ` (mostra ${n})` : ''}</div><div class="tr-ops">${L.slice(0, n).map(i => linhaCod(i, q)).join('')}</div>`
+      + (L.length > n ? `<button type="button" class="btn btn-neutral" style="width:100%;margin-top:8px;" onclick="trCodMais()">Mostrar mais</button>` : '');
+  }
+
   function ecraCodigo() {
     carregarCE();
     const voltar = `<div class="tr-barra"><button type="button" class="btn btn-neutral" onclick="trVoltar()">↩️ Voltar</button></div>`;
@@ -3158,6 +4032,30 @@
   window.trCodigo = function () { consulta = { q: '', sel: 'codigo', de: inicio ? 'inicio' : 'calc', pilha: [], soCodigo: true }; desenhar(); window.scrollTo(0, 0); };
   window.trCodigoArt = function (n) { if (!consulta) return; (consulta.pilha = consulta.pilha || []).push(consulta.sel); consulta.sel = 'codigo:' + n; desenhar(); };
   window.trCodigoTexto = function () { return CE; };   // para os testes
+  // 🔢 Procurar código
+  window.trCodigos = function () { consulta = { q: '', sel: 'cods', de: inicio ? 'inicio' : 'calc', pilha: [], soCodigo: true, cq: '' }; desenhar(); window.scrollTo(0, 0); };
+  let codTempo = null;
+  window.trCodPesquisar = function (v) { if (!consulta) return; consulta.cq = v; consulta.cmax = 0; clearTimeout(codTempo); codTempo = setTimeout(() => { const el = document.getElementById('trCodRes'); if (el && tabCod()) el.innerHTML = resultadosCods(); }, 200); };
+  window.trCodMais = function () { if (!consulta) return; consulta.cmax = (consulta.cmax || COD_MAX) + COD_MAX; const el = document.getElementById('trCodRes'); if (el) el.innerHTML = resultadosCods(); };
+  window.trCodSec = function (k) { if (!consulta) return; (consulta.pilha = consulta.pilha || []).push(consulta.sel); consulta.sel = 'cods:s' + k; desenhar(); window.scrollTo(0, 0); };
+  window.trCodVer = function (c) {
+    if (!consulta) consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc', pilha: [], soCodigo: true, cq: '' };
+    (consulta.pilha = consulta.pilha || []).push(consulta.sel); consulta.sel = 'cods:c' + c; desenhar(); window.scrollTo(0, 0);
+  };
+  window.trCodCopiar = function (c) { const ok = () => { if (typeof mostrarToast === 'function') mostrarToast('Código copiado.'); }; try { navigator.clipboard.writeText(c).then(ok, () => {}); } catch (_) {} };
+  window.trProcurarCodigos = function (q) { return procurarCodigos(q).map(i => i[0]); };   // para os testes
+  // para os testes: cada sinal com código do RST tem de bater com a tabela (gravidade e coima; em autoestrada, muito grave)
+  window.trSinaisCodigos = function () {
+    return SINAIS.filter(x => x.cod || x.codAe).map(x => {
+      const L = [];
+      [[x.cod, x.g], [x.codAe, 'mg']].forEach(([c, g]) => (String(c || '').match(RX_CODI) || []).forEach(k => {
+        const e = infCod(k);
+        if (!e) L.push(k + ' não está na tabela');
+        else if (e[4] !== g || e[5] !== x.min || e[6] !== x.max) L.push(`${k}: a tabela diz ${e[4]} ${e[5]}–${e[6]}`);
+      }));
+      return { v: x.v, nota: L.join('; ') };
+    });
+  };
 
   // ---------- ações (globais, chamadas pelos botões e pelo index.html) ----------
   window.trConsulta = function () { consulta = { q: '', sel: null, de: inicio ? 'inicio' : 'calc' }; desenhar(); window.scrollTo(0, 0); };
@@ -3171,7 +4069,7 @@
     const e = catalogo().find(x => x.id === id); if (!e) return;
     consulta = null; inicio = false; R = { infs: e.r.infs.slice() }; H = [['infs']]; memoria = {}; marcados = { id: null, v: [] }; desenhar();
   };
-  window.trRenderizar = function () { desenhar(); };
+  window.trRenderizar = function () { carregarCod(); desenhar(); };
   window.trComecar = function () { editarId = null; ecraOco = null; inicio = false; R = {}; H = []; memoria = {}; marcados = { id: null, v: [] }; desenhar(); };
   window.trRecomecar = window.trComecar;
   window.trResponder = function (id, v) { R[id] = v; guardar([id]); };
@@ -3250,7 +4148,7 @@
   window.trPlano = function (r) { const P = planear(r); return { F: P.F.map(f => semTags(f.t + ' | ' + f.d)), D: P.D.map(semTags), extra: P.extra.map(semTags), dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois.map(f => semTags(f.t + ' | ' + f.d)), info: semTags(infoInfrator(P)) }; };
   window.trPerguntas = function (r) { return construirPassos(r).map(p => p.id); };
   window.trOpcoes = function (r, id) { const p = construirPassos(r).find(x => x.id === id); return p && p.ops ? p.ops.map(o => o.v) : null; };
-  window.trCatalogo = function () { return catalogo().map(e => ({ id: e.id, t: e.t, tipo: e.it.tipo, min: e.it.min, max: e.it.max, grav: e.it.grav, gravTxt: e.it.gravTxt, violado: e.it.violado, punido: e.it.punido, cod: e.it.cod })); };
+  window.trCatalogo = function () { return catalogo().map(e => ({ id: e.id, t: e.t, tipo: e.it.tipo, min: e.it.min, max: e.it.max, grav: e.it.grav, gravTxt: e.it.gravTxt, violado: e.it.violado, punido: e.it.punido, cod: e.it.cod, codNota: e.it.codNota || '' })); };
   window.trProcurar = function (q) { const r = procurar(q); return { D: r.D.map(d => d.q), C: r.C.map(e => e.t) }; };
   window.trDuvidas = function () { return DUVIDAS.map(d => ({ q: d.q, ok: d.ok })); };
   window.trEstado = function () { return { R: JSON.parse(JSON.stringify(R)), H: H.slice(), inicio, passo: (passoAtual() || {}).id || null }; };

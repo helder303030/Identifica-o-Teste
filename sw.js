@@ -5,22 +5,56 @@
  * - index.html: tenta sempre a versão mais recente (rede primeiro, com limite
  *   de tempo); sem rede ou com rede muito lenta, usa a cópia guardada.
  * - transito.js, transito_qa.js (perguntas e respostas), transito_lei.js (artigos
- *   da lei) e codigo_estrada.js (texto do Código da Estrada): também rede
+ *   da lei), transito_codigos.js e transito_codigos_rst.js (codificação das infrações do CE e do RST) e codigo_estrada.js
+ *   (texto do Código da Estrada): também rede
  *   primeiro, para nunca ficar uma versão antiga do Trânsito com um index.html novo.
+ * - legislacao.js e as leis (leis/*.js, um ficheiro por lei): também rede primeiro.
  * - Restantes ficheiros (ícone, manifesto, biblioteca de PDF): cópia guardada
  *   primeiro, atualizada em segundo plano.
  *
  * Ao alterar ficheiros que não sejam o index.html, aumentar a versão abaixo.
  */
-const VERSAO_CACHE = 'sip-cache-v396';
+const VERSAO_CACHE = 'sip-cache-v444';
 const FICHEIROS_APP = [
   './',
   './index.html',
   './transito.js',
   './rvd2.js',
+  './boletim_word.js',
   './transito_qa.js',
   './transito_lei.js',
+  './transito_codigos.js',
+  './transito_codigos_rst.js',
   './codigo_estrada.js',
+  './legislacao.js',
+  './leg_chat.js',
+  './leis/lista.js',
+  './leis/carreira/lista.js',   // os documentos da Carreira e disciplina não vão aqui: cada telemóvel só descarrega os da sua instituição
+  './leis/crp.js',
+  './leis/cp.js',
+  './leis/cpp.js',
+  './leis/rgco.js',
+  './leis/droga.js',
+  './leis/consumo.js',
+  './leis/armas.js',
+  './leis/vd.js',
+  './leis/lsi.js',
+  './leis/loic.js',
+  './leis/ident.js',
+  './leis/lpcjp.js',
+  './leis/lte.js',
+  './leis/vitima.js',
+  './leis/vigilancia.js',
+  './leis/estrangeiros.js',
+  './leis/mde.js',
+  './leis/ruido.js',
+  './leis/dl2.js',
+  './leis/alcool.js',
+  './leis/desporto.js',
+  './leis/jogo.js',
+  './leis/segpriv.js',
+  './leis/ciber.js',
+  './leis/testemunhas.js',
   './manifest.json',
   './images.png',
   './icone-192.png',
@@ -35,6 +69,10 @@ const FICHEIROS_APP = [
   './vendor/qrcode.js',
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
+  './modelos/boletim-armas.png',
+  './modelos/boletim-lado.jpg',
+  './modelos/boletim-fundo.jpg',
+  './modelos/boletim-assin.png',
   './modelos/act-1.jpg',
   './modelos/act-2.jpg',
   './modelos/act-3.jpg',
@@ -173,7 +211,10 @@ self.addEventListener('activate', (ev) => {
 // Trânsito: rede primeiro (com limite de tempo); sem rede, a cópia guardada
 async function ficheiroRedePrimeiro(pedido) {
   const cache = await caches.open(VERSAO_CACHE);
-  const chave = './' + new URL(pedido.url).pathname.split('/').pop();
+  // Chave pelo caminho dentro da app (ex.: ./transito.js, ./leis/cp.js)
+  const base = new URL(self.registration ? self.registration.scope : self.location.href).pathname;
+  const caminho = new URL(pedido.url).pathname;
+  const chave = './' + (caminho.startsWith(base) ? caminho.slice(base.length) : caminho.split('/').pop());
   const redePromessa = fetch(pedido, { cache: 'no-cache' }).then((resp) => {
     if (resp && resp.ok) cache.put(chave, resp.clone());
     return resp;
@@ -254,7 +295,7 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(paginaRedePrimeiro(pedido));
     return;
   }
-  if (/\/(transito(_qa|_lei)?|codigo_estrada(_pdf)?|rvd2)\.js$/.test(url.pathname)) {
+  if (/\/(transito(_qa|_lei|_codigos|_codigos_rst)?|codigo_estrada(_pdf)?|rvd2|legislacao|leg_chat)\.js$/.test(url.pathname) || /\/leis\/(carreira\/)?[a-z0-9_]+\.js$/.test(url.pathname)) {
     ev.respondWith(ficheiroRedePrimeiro(pedido));
     return;
   }

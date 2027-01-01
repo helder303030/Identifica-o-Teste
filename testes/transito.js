@@ -200,6 +200,77 @@ const CASOS = [
     x => co(x).some(i => /112\.º n\.º 6/.test(i.violado) && i.min === 60 && i.max === 300 && i.grav === 'grave' && /145\.º n\.º 2 b\)/.test(i.gravTxt)) && tem(x.F, /^Auto de apreensão do veículo.*112\.º n\.º 7/) && !x.perg.includes('apfis_div') && !x.perg.includes('apfis_carta') && tem(x.extra, /Velocípede sem carta/)],
   ['bicicleta com motor acima dos limites → art.º 112.º n.º 8 (com o n.º 6)', { veic: 'bici_motor', vtec: 'nao', hab: 'valida', infs: ['telemovel'], tmarcha: 'nao' },
     x => co(x).some(i => /112\.º n\.º 8/.test(i.violado) && i.min === 60)],
+  // v426: fora dos limites — código pelo tipo e pelo motivo, sem «a confirmar» do seguro/matrícula/carta, autos para a ANSR em 48 h
+  ['v426 autoequilibrado a mais de 25 km/h → 2.90.112.06.06, só auto do 112.º e apreensão, autos à ANSR em 48 h', { veic: 'trotineta', vtec: 'nao', vtipo: 'autoeq', vmot: 'vel', hab: 'nao_precisa', infs: ['seguro'] },
+    x => co(x).some(i => i.cod === '2.90.112.06.06' && i.notas.some(n => /48 horas/.test(n) && /ANSR/.test(n)) && !i.notas.some(n => /seguro, matrícula, carta\) e se/.test(n)))
+      && x.it.some(i => i.tipo === 'nada' && i.notas.some(n => /sem auto de seguro/.test(n))) && x.perg.includes('vtipo') && x.perg.includes('vmot')],
+  ['v426 bicicleta com motor que não corta ao deixar de pedalar → 2.90.112.08.02', { veic: 'bici_motor', vtec: 'nao', vmot: 'ped', hab: 'valida', infs: ['telemovel'], tmarcha: 'nao' },
+    x => co(x).some(i => i.cod === '2.90.112.08.02') && !x.perg.includes('vtipo')],
+  ['v426 trotineta dentro dos limites → não pergunta o tipo nem o motivo', { veic: 'trotineta', vtec: 'sim', hab: 'nao_precisa', infs: ['telemovel'], tmarcha: 'nao' },
+    x => !x.perg.includes('vtipo') && !x.perg.includes('vmot')],
+  // v426: tacógrafo (DL 84/2026, art.º 16.º e 61.º) — lei especial: sem depósito do art.º 173.º, sem inibição nem pontos, auto para o IMT
+  ['v426 tacógrafo manipulado + cartão de outro + cartão substituído → 3 autos para o IMT, apreensões do art.º 61.º, pagamento voluntário', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['t16_2b', 't16_4b', 't16_5c'] },
+    x => x.it.filter(i => i.tipo === 'coe').length === 3 && x.it.some(i => i.punido === 'Art.º 16.º n.º 2 b) do DL 84/2026' && /€1500 a €4500.*€1500 a €7500/.test(i.coimaTxt) && /empresa/.test(i.respTxt) && /IMT/.test(i.ent))
+      && x.it.some(i => i.punido === 'Art.º 16.º n.º 4 b) do DL 84/2026' && i.min === 750 && i.max === 2250 && /condutor/.test(i.respTxt))
+      && conta(x.F, /^Auto de notícia por contraordenação \|/) === 3 && conta(x.F, /^Auto de apreensão do cartão tacográfico/) === 1 && tem(x.F, /^Auto de apreensão dos documentos do veículo/)
+      && tem(x.D, /art\.º 61\.º n\.º 7/) && x.dep === 0 && !x.perg.includes('paga')],
+  // v427: tempos de condução, pausas e repouso (DL 84/2026, art.os 42.º a 60.º; processo da ACT)
+  ['v427 condução diária de 12 h (limite 9 h) → muito grave, art.º 43.º n.º 1 c), ACT, 20 UC a 300 UC, imobilização e apreensão das folhas', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a43_1'], tt_a43_1: 'c', tagr: 'nao' },
+    x => x.it.filter(i => i.tipo === 'coe').length === 1 && x.it[0].punido === 'Art.º 43.º n.º 1 c) do DL 84/2026' && /^Muito grave/.test(x.it[0].gravTxt) && x.it[0].min === 2040 && x.it[0].max === 61200
+      && /^20 UC a 300 UC \(€2040 a €30 600\) por negligência, ou 45 UC a 600 UC .* por dolo/.test(x.it[0].coimaTxt) && /ACT/.test(x.it[0].ent) && /empregador/.test(x.it[0].respTxt)
+      && tem(x.F, /^Impedir o condutor de continuar a conduzir e imobilizar o veículo/) && tem(x.F, /^Apreender as folhas de registo/) && x.dep === 0 && !x.perg.includes('paga')],
+  ['v427 condução diária de 14 h + mercadorias perigosas → agravada 30 % e 20 % (a confirmar a soma)', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a43_1'], tt_a43_1: 'd', tagr: 'sim' },
+    x => x.it[0].min === 3182.4 && x.it[0].notas.some(n => /30 %/.test(n)) && x.it[0].notas.some(n => /20 %/.test(n)) && x.it[0].notas.some(n => /um a seguir ao outro/.test(n))],
+  ['v427 pausa em falta (menos de 5 h) → leve, 2 UC a 9 UC; pesado de passageiros agrava sem perguntar', { ...L, veic: 'pesado_pass', infs: ['tacografo'], tsit: ['a45'], tt_a45: 'a' },
+    x => x.it[0].punido === 'Art.º 45.º a) do DL 84/2026' && /^Leve/.test(x.it[0].gravTxt) && x.it[0].min === 265.2 && !x.perg.includes('tagr')],
+  ['v427 condução noturna sem segundo condutor 4 h 30 → art.º 48.º n.º 3 b), muito grave', { ...L, veic: 'pesado_pass', infs: ['tacografo'], tsit: ['a48_3'], tt_a48_3: 'b' },
+    x => x.it[0].punido === 'Art.º 48.º n.º 3 b) do DL 84/2026' && /^Muito grave/.test(x.it[0].gravTxt)],
+  ['v427 sem as horas respondidas → pergunta as horas e ainda não há auto', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a46_1'] },
+    x => x.perg.includes('tt_a46_1') && x.perg.includes('tagr') && x.it.filter(i => i.tipo === 'coe').length === 0],
+  ['v427 não apresentou o cartão (ACT) + IMT → dois autos, nota da sobreposição, sem imobilização', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['t16_5b', 'a55_2b'], tagr: 'nao' },
+    x => x.it.filter(i => i.tipo === 'coe').length === 2 && x.it.some(i => i.punido === 'Art.º 55.º n.º 2 b) do DL 84/2026' && i.notas.some(n => /16\.º n\.º 5 b\)/.test(n)))
+      && !tem(x.F, /^Impedir o condutor/) && !tem(x.F, /^Apreender as folhas/)],
+  ['v427 repouso diário reduzido de 7 h 30 + comutação incorreta → grave e grave, uma só apreensão das folhas', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a46_2', 'a59'], tt_a46_2: 'b', tagr: 'nao' },
+    x => x.it.filter(i => /^Grave/.test(i.gravTxt || '')).length === 2 && conta(x.F, /^Apreender as folhas/) === 1 && conta(x.F, /^Impedir o condutor/) === 1],
+  // v430: destacamento e AETR (DL 84/2026, art.os 27.º a 32.º; ACT)
+  ['v430 veículo de país terceiro sem registo manual (AETR) → art.º 27.º n.º 2, muito grave, ACT, sem imobilização', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a27'], tagr: 'nao' },
+    x => x.it.length === 1 && x.it[0].punido === 'Art.º 27.º n.º 2 do DL 84/2026' && /^Muito grave \(DL 84\/2026, art\.º 27\.º n\.º 2\)/.test(x.it[0].gravTxt) && x.it[0].min === 2040 && /ACT/.test(x.it[0].ent)
+      && !tem(x.F, /^Impedir o condutor/) && !tem(x.F, /^Apreender as folhas/)],
+  ['v430 sem declaração de destacamento válida + não apresentada → dois autos, nota das 48 horas e da sobreposição', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a30_6b', 'a30_6c'], tagr: 'nao' },
+    x => x.it.filter(i => i.tipo === 'coe').length === 2 && x.it.some(i => i.punido === 'Art.º 30.º n.º 6 b) do DL 84/2026' && i.notas.some(n => /48 horas.*20 %/.test(n)))
+      && x.it.some(i => i.punido === 'Art.º 30.º n.º 6 c) do DL 84/2026' && i.notas.some(n => /32\.º n\.º 5 a\)/.test(n) && /tacógrafo inteligente/.test(n)))],
+  ['v430 declaração de destacamento incompleta → grave, 6 UC a 40 UC', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['a30_5a'], tagr: 'nao' },
+    x => /^Grave/.test(x.it[0].gravTxt) && x.it[0].min === 612 && /^6 UC a 40 UC/.test(x.it[0].coimaTxt)],
+  // v431: organização do tempo de trabalho (DL 84/2026, art.os 18.º a 25.º; coimas do Código do Trabalho, art.os 554.º e 555.º)
+  ['v431 trabalho semanal de 72 h → art.º 21.º n.º 6 c), muito grave, escalões do Código do Trabalho (20 UC a 600 UC), apreensão dos registos, sem imobilização', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['o21'], tt_o21: 'c', tagr: 'nao' },
+    x => x.it.length === 1 && x.it[0].punido === 'Art.º 21.º n.º 6 c) do DL 84/2026' && /^Muito grave/.test(x.it[0].gravTxt) && x.it[0].min === 2040 && x.it[0].max === 61200
+      && /554\.º n\.º 4.*menos de €500 000: 20 a 40 UC por negligência, 45 a 95 UC por dolo.*€10 000 000 ou mais: 90 a 300 UC.*300 a 600 UC.*Sem trabalhadores ao serviço: 10 a 25 UC/.test(x.it[0].coimaTxt)
+      && x.it[0].notas.some(n => /volume de negócios/.test(n)) && tem(x.F, /^Apreender as folhas/) && !tem(x.F, /^Impedir o condutor/)],
+  ['v431 intervalo de 15 min em 10 h de trabalho → art.º 23.º n.º 5 c); leve do art.º 19.º n.º 4 com 2 UC a 15 UC', { ...L, veic: 'pesado_merc', infs: ['tacografo'], tsit: ['o23b', 'o19_4'], tt_o23b: 'c', tagr: 'nao' },
+    x => x.it.some(i => i.punido === 'Art.º 23.º n.º 5 c) do DL 84/2026' && /^Muito grave/.test(i.gravTxt)) && x.it.some(i => /^Leve/.test(i.gravTxt) && i.min === 204 && i.max === 1530)],
+  ['v431 pesado de passageiros sem suporte de registo → muito grave agravado 30 %', { ...L, veic: 'pesado_pass', infs: ['tacografo'], tsit: ['o19_6a'] },
+    x => x.it[0].min === 2652 && /26 a 52 UC por negligência/.test(x.it[0].coimaTxt)],
+  ['v426 tacógrafo + velocidade → o depósito é só o da velocidade', { ...L, veic: 'pesado_merc', infs: ['velocidade', 'tacografo'], vloc: 'fora', vlim: 'via', vlimite: 80, vreg: 106, vmar: '5', tsit: ['t16_5d'] },
+    x => x.dep === 120 && x.it.some(i => i.tipo === 'coe' && i.min === 600) && x.perg.includes('paga')],
+  // v426: táxi (DL 101/2023, Lei 6/2013, Lei 37/2007)
+  ['v426 táxi sem licença a bordo + CMT não afixado + fumar → notificações de 8 dias, entidades certas, sem depósito', { ...L, infs: ['taxis'], xsit: ['tx35h', 'mt22', 'tb_fumar'] },
+    x => x.it.filter(i => i.tipo === 'coe').length === 3 && x.it.some(i => /36\.º n\.º 3/.test(i.coimaTxt) && /[Aa]utoridade de transportes/.test(i.ent) && /alvará/.test(i.respTxt))
+      && x.it.some(i => i.punido === 'Art.º 22.º da Lei 6/2013' && /IMT/.test(i.ent)) && x.it.some(i => /25\.º n\.º 1 a\) da Lei 37\/2007/.test(i.punido) && i.min === 150 && i.max === 500 && /ASAE/.test(i.ent))
+      && tem(x.F, /^Notificação do motorista para apresentar a licença de táxi no prazo de 8 dias/) && tem(x.F, /CMT \(8 dias úteis\)/) && tem(x.D, /^Táxi e TVDE: não se aplica o depósito/) && x.dep === 0],
+  ['v426 táxi: recusa de serviço do motorista (Lei 6/2013) avisa que a mesma conduta está no DL 101/2023', { ...L, infs: ['taxis'], xsit: ['mt2a'] },
+    x => x.it.some(i => i.min === 50 && i.max === 150 && i.notas.some(n => /35\.º n\.º 1 q\)/.test(n)))],
+  ['v426 táxi sem dístico de proibição de fumar → grave (RJCE), operador', { ...L, infs: ['taxis'], xsit: ['tb_distico'] },
+    x => x.it.some(i => /25\.º n\.º 2 a\)/.test(i.punido) && i.min === 650 && /operador/.test(i.respTxt))],
+  // v429: extintor no táxi e no TVDE (RCE art.º 30.º n.º 1 b) e n.º 12; Lei 30/2006 art.º 35.º n.º 2)
+  ['v429 táxi sem extintor → RCE art.º 30.º, coima €4,99 a €24,94, quem responde e decide a confirmar, sem depósito', { ...L, infs: ['taxis'], xsit: ['txex_sem'] },
+    x => x.it.filter(i => i.tipo === 'coe').length === 1 && /30\.º n\.º 1 b\) do Regulamento do Código da Estrada/.test(x.it[0].violado) && /35\.º n\.º 2 da Lei 30\/2006/.test(x.it[0].punido)
+      && x.it[0].min === 4.99 && x.it[0].max === 24.94 && /^A confirmar/.test(x.it[0].ent) && x.it[0].notas.some(n => /a confirmar/.test(n)) && x.dep === 0],
+  ['v429 TVDE com extintor de 1 kg → Despacho 15680/2002 n.º 11, nota do transporte público', { ...L, infs: ['tvde'], vsit: ['tvex_kg'] },
+    x => /n\.º 11 do Despacho 15680\/2002/.test(x.it[0].violado) && x.it[0].notas.some(n => /transporte público de passageiros/.test(n))],
+  // v426: TVDE (Lei 45/2018 com a Lei 59/2026)
+  ['v426 TVDE sem dístico + sem certificado a bordo → art.º 25.º n.º 2 o) e m), dístico atual até à portaria', { ...L, infs: ['tvde'], vsit: ['tv25o', 'tv25m'] },
+    x => x.it.some(i => i.punido === 'Art.º 25.º n.º 2 o) da Lei 45/2018' && /€250 a €4500.*€5000 a €44 000/.test(i.coimaTxt) && i.notas.some(n => /1205-A\/2018/.test(n) && /interdição/.test(n)))
+      && x.it.some(i => i.punido === 'Art.º 25.º n.º 2 m) da Lei 45/2018' && /motorista/.test(i.respTxt)) && x.dep === 0],
   ['bicicleta sem documento de identificação → art.º 85.º n.º 3, €60–300 (a confirmar), só se pergunta o documento de identificação', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['documentos'], docs: ['id'], dsit_id: 'nao_traz' },
     x => co(x).length === 1 && /85\.º n\.º 3/.test(x.it[0].violado) && x.it[0].min === 60 && window_opcoes_docs(x)],
   ['bicicleta com seguro, cinto e inspeção marcados → «não se aplica», sem autos', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['seguro', 'cinto', 'inspecao', 'cintos_inst'] },
@@ -237,7 +308,7 @@ const CASOS = [
   ['guia de 15 dias do DIV (coimas do dono, que não conduz) → veículo apreendido', { ...L, dono: 'nao', infs: ['telemovel'], tmarcha: 'sim', tmodo: 'mao', paga: 'deposita', antigas: ['coimas'], antquem: 'dono', antpaga: 'nao', apfis_div: 'guia15' },
     x => tem(x.F, /^Auto de apreensão do veículo/) && tem(x.F, /^Guia de substituição do DIV: só para o percurso/)],
   ['os artigos dos autos aparecem como do Código da Estrada (infringido e pune)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 76, vmar: '5', paga: 'deposita', antigas: ['nenhuma'] },
-    x => tem(x.F, /infringido: Art\.º 27\.º n\.º 1 do Código da Estrada \(ou o limite do sinal.*pune: Art\.º 27\.º n\.º 2 a\) 2\.º do Código da Estrada/)],
+    x => tem(x.F, /infringido: Art\.º 27\.º n\.º 1 do Código da Estrada.*pune: Art\.º 27\.º n\.º 2 a\) 2\.º do Código da Estrada/)],
   ['nenhum auto de contraordenação usa artigos de fora do Código da Estrada', { ...L, infs: ['inspecao', 'documentos', 'cinto'], uso: 'nenhum', isit: 'reinsp', docs: ['id'], dsit_id: 'nao_traz', cquem: ['crianca'], cprob: 'sem_sistema', cnumn: 1, paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x).every(i => /^Art\.º/.test(i.violado) && /^Art\.º/.test(i.punido) && !/DL /.test(i.violado + i.punido))],
   ['informar o infrator: um bloco por infração (álcool grave: inibição, pontos, contraprova, impedimento; documentos: leve, arquivado)', { ...L, infs: ['alcool', 'documentos'], uso: 'nenhum', ateste: 'fez', aunid: 'gl', avaln: 0.6, docs: ['id'], dsit_id: 'nao_traz', paga: 'nao', antigas: ['nenhuma'], apfis_carta: 'fisico', apfis_div: 'fisico' },
@@ -328,8 +399,23 @@ const CASOS = [
     x => co(x)[0].min === 120 && /29\.º n\.º 1 do RST/.test(co(x)[0].punido) && co(x)[1].grav === 'grave' && /49\.º n\.º 3/.test(co(x)[1].punido)],
   ['distância (C10) → sanção do CE (18.º n.º 4), grave; luz vermelha intermitente (S8) → €120, muito grave', { ...L, infs: ['sinais'], snl: ['C10', 'S8'], sae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
     x => /18\.º n\.º 4/.test(co(x)[0].punido) && co(x)[0].grav === 'grave' && co(x)[1].min === 120 && co(x)[1].grav === 'mg'],
-  ['sentido obrigatório (D1) → grave a confirmar; em autoestrada → muito grave', { ...L, infs: ['sinais'], snl: ['D1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x)[0].grav === 'mg' && co(x)[0].min === 60],
+  ['sentido obrigatório (D1) → leve, como na codificação (v424), com os códigos D1a a D1e e a nota das orientações; sem pergunta da autoestrada', { ...L, infs: ['sinais'], snl: ['D1'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].min === 60 && /1\.89\.027\.01\.01 \(D1a\)/.test(co(x)[0].cod) && /1\.89\.027\.01\.05 \(D1e\)/.test(co(x)[0].cod) && tem(co(x)[0].notas, /Há orientações que a consideram grave/) && !x.perg.includes('sae')],
+  // --- v424: códigos da codificação do RST (tabela separada, transito_codigos_rst.js) ---
+  ['RST: STOP (B2) e sentido proibido (C1) → códigos do RST, sem «a confirmar»', { ...L, infs: ['sinais'], snl: ['B2', 'C1'], sae: 'outra', sc1exc: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '3.89.021.01.04' && co(x)[1].cod === '2.89.024.01.01' && co(x).every(i => !i.codNota)],
+  ['RST: cedência (B1) em autoestrada → muito grave, códigos da autoestrada e da via equiparada', { ...L, infs: ['sinais'], snl: ['B1'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && /3\.89\.021\.01\.02 \(autoestrada\)/.test(co(x)[0].cod) && /3\.89\.021\.01\.03 \(via equiparada\)/.test(co(x)[0].cod)],
+  ['RST: proibido virar à esquerda (C11b) em autoestrada → muito grave, código a confirmar (a codificação não o tem)', { ...L, infs: ['sinais'], snl: ['C11b'], sae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /^2\.89\.024\.01\.38 \(em autoestrada, muito grave: código a confirmar\)$/.test(co(x)[0].cod) && tem(co(x)[0].notas, /não tem código próprio/)],
+  ['RST: sentido proibido (C1) em via com 2 vias em cada sentido → 146.º g), código a confirmar', { ...L, infs: ['sinais'], snl: ['C1'], sae: 'vias2', sc1exc: 'nao', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && /nesta via, muito grave: código a confirmar/.test(co(x)[0].cod)],
+  ['RST: carros de mão (C3j) → equiparado a peão, €10–50 (art.º 26.º n.º 2)', { ...L, infs: ['sinais'], snl: ['C3j'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 10 && co(x)[0].max === 50 && /26\.º n\.º 2/.test(co(x)[0].punido) && co(x)[0].cod === '1.89.024.01.13' && !co(x)[0].codNota],
+  ['RST: raias oblíquas (M17) → €60–300 pela lei (art.º 65.º b), código 1.89.064.01.01 sem «a confirmar»', { ...L, infs: ['sinais'], snl: ['M17'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].cod === '1.89.064.01.01' && !co(x)[0].codNota && !tem(co(x)[0].notas, /a confirmar/)],
+  ['RST: semáforo vermelho (S1) e seta verde (S2/S4) → muito grave com código; seta leve como na codificação', { ...L, infs: ['sinais'], snl: ['S1v', 'S2d'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '3.89.069.01.01' && !co(x)[0].codNota && co(x)[1].grav === 'leve' && co(x)[1].min === 120 && /1\.89\.070\.01\.01/.test(co(x)[1].cod) && tem(co(x)[1].notas, /Há orientações/)],
   ['crime (sem carta) → auto de notícia por detenção; não há carta para apreender', { ...L, infs: ['telemovel'], hab: 'sem', tmarcha: 'sim', tmodo: 'mao', paga: 'nao', antigas: ['nenhuma'] },
     x => tem(x.F, /^Auto de notícia por detenção pelo crime de/) && !tem(x.F, /^Auto de detenção/) && tem(x.F, /TIR/) && !x.perg.includes('apfis_carta') && tem(x.extra, /não há título de condução para apreender/)],
   // --- v364: paragem e estacionamento ---
@@ -424,12 +510,188 @@ const CASOS = [
   ['carga que pode cair → 56.º n.º 6, €120–600', { ...L, infs: ['passageiros'], psit: ['c56_3b'], paga: 'deposita', antigas: ['nenhuma'] },
     x => co(x)[0].min === 120 && co(x)[0].max === 600 && /56\.º n\.º 3 b\)/.test(co(x)[0].violado)],
   ['excesso de largura → 57.º n.º 2, €600–3000, proprietário; sem P2 → 58.º n.º 7, €120–600', { ...L, infs: ['pesos'], wsit: ['w57_larg', 'w58_p2'], paga: 'deposita', antigas: ['nenhuma'] },
-    x => co(x)[0].min === 600 && co(x)[0].max === 3000 && /57\.º n\.º 2/.test(co(x)[0].punido) && /proprietário/.test(co(x)[0].respTxt) && co(x)[1].min === 120 && /58\.º n\.º 7/.test(co(x)[1].punido)]
+    x => co(x)[0].min === 600 && co(x)[0].max === 3000 && /57\.º n\.º 2/.test(co(x)[0].punido) && /proprietário/.test(co(x)[0].respTxt) && co(x)[1].min === 120 && /58\.º n\.º 7/.test(co(x)[1].punido)],
+  // --- Códigos da codificação (transito_codigos.js) ---
+  ['velocidade: ligeiro, localidade, 75 em 50 com 5, instantânea → 1.86.027.01.09', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vmed: 'inst', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
+    x => x.it[0].cod === '1.86.027.01.09' && !x.it[0].codNota],
+  ['velocidade: zona de coexistência, 45 km/h acima → 3.86.027.01.03', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vmed: 'inst', vcoex: 'sim', vlimite: 20, vreg: 70, vmar: '5' },
+    x => x.it[0].cod === '3.86.027.01.03' && x.it[0].grav === 'mg' && !x.it[0].codNota],
+  ['velocidade: limite do sinal, fora, 35 km/h acima → art.º 28.º, 2.86.028.01.11', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'sinal', vmed: 'inst', vlimite: 90, vreg: 125, vmar: 'outra', vmarn: 0 },
+    x => x.it[0].cod === '2.86.028.01.11' && /28\.º n\.º 1 b\)/.test(x.it[0].violado) && /28\.º n\.º 5/.test(x.it[0].punido) && !x.it[0].codNota],
+  ['velocidade média: pesado, fora, 70 km/h acima → 3.86.027.04.24', { ...L, infs: ['velocidade'], veic: 'pesado_merc', vloc: 'fora', vlim: 'via', vmed: 'media', vlimite: 80, vreg: 150, vmar: 'outra', vmarn: 0 },
+    x => x.it[0].cod === '3.86.027.04.24' && /27\.º n\.º 4/.test(x.it[0].violado) && !x.it[0].codNota],
+  ['velocidade: limite próprio, ligeiro, fora, 24,5 acima → 2.86.027.03.10 (grave, €60–300)', { ...L, infs: ['velocidade'], vloc: 'fora', vlim: 'especial', vmed: 'inst', vlimite: 80, vreg: 110, vmar: '5' },
+    x => x.it[0].cod === '2.86.027.03.10' && x.it[0].grav === 'grave' && x.it[0].min === 60 && !x.it[0].codNota],
+  ['velocidade: limite próprio, pesado, localidade, 15 km/h acima → grave pela lei (145.º n.º 1 c), código do quadro 2.86.027.03.20, a confirmar', { ...L, infs: ['velocidade'], veic: 'pesado_merc', vloc: 'dentro', vlim: 'especial', vmed: 'inst', vcoex: 'nao', vlimite: 50, vreg: 65, vmar: 'outra', vmarn: 0 },
+    x => x.it[0].cod === '2.86.027.03.20' && x.it[0].grav === 'grave' && x.it[0].min === 120 && /pela lei é grave/.test(x.it[0].codNota || '')],
+  ['estacionamento no lugar de outra categoria (art.º 71.º, alterado em 2025) → conferido com a lei, sem «a confirmar»', { ...L, infs: ['estacionamento'], epres: 'sim', esit: ['e71c'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '1.86.071.01.04' && !co(x)[0].codNota],
+  ['velocidade sem saber como foi medida → sem código (a confirmar)', { ...L, infs: ['velocidade'], vloc: 'dentro', vlim: 'via', vcoex: 'nao', vlimite: 50, vreg: 75, vmar: '5' },
+    x => !x.it[0].cod],
+  ['rotunda: pesado na via da direita sem facultar a saída → leve, 1.86.014.06.03', { ...L, infs: ['manobras'], msit: ['r14_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.014.06.03' && !co(x)[0].codNota],
+  // --- v421: cedência de passagem e ultrapassagem (art.os 29.º a 41.º, 145.º n.º 1 f), 146.º h) ---
+  ['cedência: não cedeu a quem vinha pela direita → grave €120–600, 2.86.030.01.01, −2 pontos', { ...L, infs: ['cedencia'], csit: ['c30'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 1 && co(x)[0].grav === 'grave' && co(x)[0].min === 120 && co(x)[0].max === 600 && co(x)[0].cod === '2.86.030.01.01' && !co(x)[0].codNota && /145\.º n\.º 1 f\)/.test(co(x)[0].gravTxt) && /−2/.test(co(x)[0].pontos) && /30\.º n\.º 1/.test(co(x)[0].violado) && /pela direita/.test(co(x)[0].auto)],
+  ['cedência de bicicleta pela direita → €60–300 (art.º 96.º), 2.86.030.01.02, sem diferenças', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['cedencia'], csit: ['c30'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].cod === '2.86.030.01.02' && /96\.º/.test(co(x)[0].punido) && !co(x)[0].codNota],
+  ['entrada em autoestrada pelo ramal sem ceder → muito grave €250–1250, 3.86.031.01.03, −4 pontos', { ...L, infs: ['cedencia'], csit: ['c31b'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && co(x)[0].min === 250 && co(x)[0].max === 1250 && co(x)[0].cod === '3.86.031.01.03' && !co(x)[0].codNota && /−4/.test(co(x)[0].pontos)],
+  ['rotunda: entrou sem ceder → art.º 31.º n.º 1 c), 2.86.031.01.04; passagem de nível → €250–1250', { ...L, infs: ['cedencia'], csit: ['c31c', 'c31_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x)[0].cod === '2.86.031.01.04' && /31\.º n\.º 1 c\)/.test(co(x)[0].violado) && co(x)[1].cod === '2.86.031.02.01' && co(x)[1].min === 250 && co(x).every(i => !i.codNota)],
+  ['princípio geral sem dizer como → pergunta c29q; «recuar» → 2.86.029.01.03', { ...L, infs: ['cedencia'], csit: ['c29_1'] },
+    x => x.perg.includes('c29q') && !co(x).length],
+  ['princípio geral: não recuou → 2.86.029.01.03, grave', { ...L, infs: ['cedencia'], csit: ['c29_1'], c29q: 'rec', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].cod === '2.86.029.01.03' && co(x)[0].grav === 'grave' && !co(x)[0].codNota && /recuou/.test(co(x)[0].auto)],
+  ['com prioridade sem cautelas → grave pela lei (145.º n.º 1 f), código 1.86.029.02.01 com a diferença «a codificação diz leve»', { ...L, infs: ['cedencia'], csit: ['c29_2'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /145\.º n\.º 1 f\)/.test(co(x)[0].gravTxt) && /−2/.test(co(x)[0].pontos) && co(x)[0].cod === '1.86.029.02.01' && /a codificação diz leve/.test(co(x)[0].codNota || '')],
+  ['coluna ou escolta sem precauções → grave pela lei, 1.86.032.04.01 com a diferença', { ...L, infs: ['cedencia'], csit: ['c32_4c'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /a codificação diz leve/.test(co(x)[0].codNota || '')],
+  ['via estreita: não recuou, ia a subir → €60–300, 33.º n.º 2 d), 2.86.033.02.05', { ...L, infs: ['cedencia'], csit: ['c33_2'], c33r: 'sobe', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && /33\.º n\.º 2 d\)/.test(co(x)[0].violado) && co(x)[0].cod === '2.86.033.02.05' && !/\{/.test(co(x)[0].auto) && /a subir/.test(co(x)[0].auto)],
+  ['via estreita de bicicleta, não recuou → €30–150, código do velocípede a confirmar', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['cedencia'], csit: ['c33_2'], c33r: 'perto' },
+    x => co(x)[0].min === 30 && co(x)[0].max === 150 && /a confirmar/.test(co(x)[0].cod)],
+  ['velocípede a atravessar a passagem sem se certificar → só para velocípedes, €60–300, 2.86.032.05.01', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['cedencia'], csit: ['c32_5'] },
+    x => co(x)[0].min === 60 && co(x)[0].cod === '2.86.032.05.01' && !co(x)[0].codNota],
+  ['opção só de velocípedes num ligeiro → não conta', { ...L, infs: ['cedencia'], csit: ['c32_5'] },
+    x => !co(x).length],
+  ['ultrapassagem sem dizer onde foi → pergunta se foi em autoestrada', { ...L, infs: ['ultrapassagem'], usit: ['u36'] },
+    x => x.perg.includes('uae') && !co(x).length],
+  ['ultrapassagem pela direita → grave €250–1250, 2.86.036.01.01', { ...L, infs: ['ultrapassagem'], usit: ['u36'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && co(x)[0].min === 250 && co(x)[0].max === 1250 && co(x)[0].cod === '2.86.036.01.01' && !co(x)[0].codNota],
+  ['ultrapassagem pela direita em autoestrada → muito grave (146.º h), 3.86.036.01.03', { ...L, infs: ['ultrapassagem'], usit: ['u36'], uae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.036.01.03' && co(x)[0].min === 250 && !co(x)[0].codNota && /^Em \[autoestrada/.test(co(x)[0].auto)],
+  ['bicicleta ultrapassou pela direita → €125–625, 2.86.036.01.02; não pergunta a autoestrada', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['ultrapassagem'], usit: ['u36'] },
+    x => !x.perg.includes('uae') && co(x)[0].min === 125 && co(x)[0].max === 625 && co(x)[0].cod === '2.86.036.01.02' && !co(x)[0].codNota],
+  ['ultrapassagem antes da passadeira → grave, −3 pontos (148.º n.º 1 a), 2.86.041.01.09', { ...L, infs: ['ultrapassagem'], usit: ['u41d'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /−3/.test(co(x)[0].pontos) && co(x)[0].cod === '2.86.041.01.09' && !co(x)[0].codNota],
+  ['ultrapassagem antes da passadeira em via equiparada → muito grave, −4 pontos, código a confirmar', { ...L, infs: ['ultrapassagem'], usit: ['u41d'], uae: 'ae', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /−4/.test(co(x)[0].pontos) && /a confirmar/.test(co(x)[0].cod)],
+  ['cruzamento: uma fila → 2.86.041.01.07; duas filas pela parte contrária → 2.86.041.01.05', { ...L, infs: ['ultrapassagem'], usit: ['u41c'], u41cq: 'uma', uae: 'outra' },
+    x => co(x)[0].cod === '2.86.041.01.07' && /41\.º n\.º 1 c\)/.test(co(x)[0].violado)],
+  ['cruzamento com duas filas pela parte contrária → 2.86.041.01.05', { ...L, infs: ['ultrapassagem'], usit: ['u41c'], u41cq: 'duas', uae: 'outra' },
+    x => co(x)[0].cod === '2.86.041.01.05' && /sentido oposto/.test(co(x)[0].auto)],
+  ['lomba e não voltou à direita → dois autos, 2.86.041.01.01 e 2.86.038.04.01; auto sem marcas por preencher do programa', { ...L, infs: ['ultrapassagem'], usit: ['u41a', 'u38_4n'], uae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x).length === 2 && co(x).map(i => i.cod).join() === '2.86.038.04.01,2.86.041.01.01' && co(x).every(i => !/\{/.test(i.auto) && !i.codNota)],
+  ['aumentou a velocidade ao ser ultrapassado em autoestrada → 3.86.039.01.08', { ...L, infs: ['ultrapassagem'], usit: ['u39v'], uae: 'ae' },
+    x => co(x)[0].cod === '3.86.039.01.08' && co(x)[0].grav === 'mg' && !co(x)[0].codNota],
+  // --- v423: posição de marcha e vias de trânsito (art.os 13.º a 17.º), mudança de direção (43.º, 44.º, 35.º, 103.º n.º 3) ---
+  ['sentido oposto sem dizer onde → pergunta pae (autoestrada / via com mais de uma via / outra)', { ...L, infs: ['posicao'], psit2: ['p13_5'] },
+    x => x.perg.includes('pae') && !co(x).length],
+  ['sentido oposto → grave (145.º n.º 1 a), €250–1250, 2.86.013.05.01', { ...L, infs: ['posicao'], psit2: ['p13_5'], pae: 'outra', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /145\.º n\.º 1 a\)/.test(co(x)[0].gravTxt) && co(x)[0].min === 250 && co(x)[0].max === 1250 && co(x)[0].cod === '2.86.013.05.01' && !co(x)[0].codNota],
+  ['sentido oposto em via com mais de uma via em cada sentido → muito grave (146.º g), 3.86.013.05.03', { ...L, infs: ['posicao'], psit2: ['p13_5'], pae: 'vias2', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.013.05.03' && !co(x)[0].codNota && /^Em via com mais de uma via/.test(co(x)[0].auto)],
+  ['sentido oposto em autoestrada → muito grave (146.º g), 3.86.013.05.03', { ...L, infs: ['posicao'], psit2: ['p13_5'], pae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º g\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.013.05.03'],
+  ['bicicleta em sentido oposto, via com mais de uma via → €125–625, 3.86.013.05.04; sem a opção autoestrada', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['posicao'], psit2: ['p13_5'], pae: 'vias2' },
+    x => co(x)[0].grav === 'mg' && co(x)[0].min === 125 && co(x)[0].max === 625 && co(x)[0].cod === '3.86.013.05.04' && !co(x)[0].codNota && !x.ops.pae.includes('ae') && x.ops.pae.includes('vias2')],
+  ['bicicleta em sentido oposto, outra via → 2.86.013.05.02', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['posicao'], psit2: ['p13_5'], pae: 'outra' },
+    x => co(x)[0].grav === 'grave' && co(x)[0].cod === '2.86.013.05.02' && co(x)[0].min === 125 && !co(x)[0].codNota],
+  ['não seguia na via da direita em autoestrada → muito grave (146.º h), 3.86.013.03.03', { ...L, infs: ['posicao'], psit2: ['p13_3'], pae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.013.03.03' && co(x)[0].min === 60 && !co(x)[0].codNota],
+  ['berma: leve, 1.86.017.01.01; em autoestrada muito grave (146.º f), 3.86.017.01.03', { ...L, infs: ['posicao'], psit2: ['p17'], pae: 'outra' },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.017.01.01' && !co(x)[0].codNota],
+  ['berma em autoestrada → muito grave (146.º f), 3.86.017.01.03', { ...L, infs: ['posicao'], psit2: ['p17'], pae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º f\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '3.86.017.01.03' && !co(x)[0].codNota],
+  ['dentro da localidade, via mais conveniente → grave, 2.86.014.02.01, sem perguntar a autoestrada', { ...L, infs: ['posicao'], psit2: ['p14a', 'p16_1'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => !x.perg.includes('pae') && co(x).length === 2 && co(x)[0].cod === '2.86.014.02.01' && co(x)[0].grav === 'grave' && co(x)[1].cod === '1.86.016.01.01' && co(x)[1].grav === 'leve' && co(x).every(i => !i.codNota)],
+  ['filas paralelas: saiu para a direita → grave €120–600, 2.86.015.01.01', { ...L, infs: ['posicao'], psit2: ['p15'], pae: 'outra' },
+    x => co(x)[0].min === 120 && co(x)[0].max === 600 && co(x)[0].cod === '2.86.015.01.01' && !co(x)[0].codNota],
+  ['não seguia pelo lado direito → código a confirmar', { ...L, infs: ['posicao'], psit2: ['p13_1e'], pae: 'outra' },
+    x => co(x)[0].grav === 'grave' && /a confirmar/.test(co(x)[0].cod)],
+  ['virou à direita sem se aproximar do limite direito → grave €60–300, 2.86.043.01.01', { ...L, infs: ['direcao'], dsit: ['d43'], paga: 'deposita', antigas: ['nenhuma'] },
+    x => !x.perg.includes('dae') && co(x)[0].grav === 'grave' && co(x)[0].min === 60 && co(x)[0].cod === '2.86.043.01.01' && !co(x)[0].codNota],
+  ['virou à esquerda numa via de dois sentidos sem se aproximar do eixo → 2.86.044.01.03', { ...L, infs: ['direcao'], dsit: ['d44a'], d44q: 'dois' },
+    x => co(x)[0].cod === '2.86.044.01.03' && /eixo/.test(co(x)[0].auto) && !co(x)[0].codNota],
+  ['bicicleta cortou a curva à esquerda → €30–150, 2.86.044.02.02', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['direcao'], dsit: ['d44_2'] },
+    x => co(x)[0].min === 30 && co(x)[0].max === 150 && co(x)[0].cod === '2.86.044.02.02' && !co(x)[0].codNota],
+  ['mudou de direção sem deixar passar peões, dentro da localidade → grave (145.º n.º 1 i), 2.86.103.03.03', { ...L, infs: ['direcao'], dsit: ['d103'], d103q: 'dentro', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].grav === 'grave' && /145\.º n\.º 1 i\)/.test(co(x)[0].gravTxt) && co(x)[0].cod === '2.86.103.03.03' && co(x)[0].min === 120 && !co(x)[0].codNota],
+  ['o mesmo fora das localidades → leve, 1.86.103.03.01', { ...L, infs: ['direcao'], dsit: ['d103'], d103q: 'fora' },
+    x => co(x)[0].grav === 'leve' && co(x)[0].cod === '1.86.103.03.01' && !co(x)[0].codNota],
+  ['mudança de via com perigo sem dizer onde → pergunta dae; em autoestrada muito grave, código a confirmar', { ...L, infs: ['direcao'], dsit: ['d35'] },
+    x => x.perg.includes('dae') && !co(x).length],
+  ['mudança de via com perigo em autoestrada → muito grave (146.º h), código a confirmar', { ...L, infs: ['direcao'], dsit: ['d35'], dae: 'ae' },
+    x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && /a confirmar/.test(co(x)[0].cod)]
 ];
 
 (async () => {
   const b = await chromium.launch();
   const falhas = [];
+
+  // 0) Tabela da codificação (transito_codigos.js): integridade e códigos usados pela calculadora
+  {
+    const fs = require('fs'), vm = require('vm');
+    const ctxT = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'transito_codigos.js'), 'utf8'), ctxT);
+    const T = ctxT.window.TR_COD, f = (t) => falhas.push('CODIFICAÇÃO: ' + t);
+    const I = {}; T.inf.forEach(x => { if (I[x[0]]) f('código repetido ' + x[0]); I[x[0]] = x; });
+    if (T.inf.length < 1700) f('a tabela tem poucas infrações (' + T.inf.length + ')');
+    T.inf.forEach(x => {
+      if (!/^\d\.\d{2}\.\d{3}\.\d{2}\.\d{2,3}$/.test(x[0])) f('código mal escrito ' + x[0]);
+      if (!['leve', 'grave', 'mg'].includes(x[4])) f('sem gravidade ' + x[0]);
+      if (!(x[5] > 0 && x[6] > x[5])) f('sem coima ' + x[0]);
+      if (!x[3] || x[3].length < 15 || /©|Sebenta|Pereira/i.test(x[3])) f('descrição estranha ' + x[0]);
+      if (x[0][0] !== { leve: '1', grave: '2', mg: '3' }[x[4]] && !x[14]) f('o 1.º algarismo não bate com a gravidade e não está assinalado: ' + x[0]);
+    });
+    if (/António|Sebenta|COMETLIS|Pereira/.test(fs.readFileSync(path.join(__dirname, '..', 'transito_codigos.js'), 'utf8'))) f('a tabela tem nomes de pessoas ou do documento');
+    // velocidade: cada grupo cobre todo o excesso, sem buracos nem sobreposições, e os códigos existem
+    const G = {}; T.vel.forEach(v => { if (!I[v[0]]) f('código de velocidade sem infração ' + v[0]); (G[v.slice(1, 5).join('|')] = G[v.slice(1, 5).join('|')] || []).push(v); });
+    if (Object.keys(G).length !== 36) f('a velocidade devia ter 36 grupos (tem ' + Object.keys(G).length + ')');
+    Object.entries(G).forEach(([k, L]) => { L.sort((a, b) => a[5] - b[5]); let de = 0; L.forEach(v => { if (v[5] !== de) f('velocidade com buraco ' + k); de = v[6]; }); if (de != null) f('velocidade sem o último escalão ' + k); });
+    // códigos da calculadora: os do Código da Estrada existem na tabela (ou em «troca»)
+    const src = fs.readFileSync(path.join(__dirname, '..', 'transito.js'), 'utf8');
+    const fam = new Set(T.inf.map(x => x[0].slice(2, 4)));
+    [...new Set(src.match(/\b\d\.\d{2}\.\d{3}\.\d{2}\.\d{2,3}\b/g))].filter(c => fam.has(c.slice(2, 4)))
+      .forEach(c => { if (!I[c] && !(T.troca || {})[c]) f('a calculadora usa um código que não está na tabela: ' + c); });
+    if (!(T.mudados || []).includes('70.º')) f('falta a lista dos artigos alterados depois da codificação');
+  }
+  // 0-B) Tabela da codificação do RST (transito_codigos_rst.js, separada da do Código da Estrada)
+  {
+    const fs = require('fs'), vm = require('vm');
+    const txtR = fs.readFileSync(path.join(__dirname, '..', 'transito_codigos_rst.js'), 'utf8');
+    const ctxT = { window: {} }; vm.runInNewContext(txtR, ctxT);
+    const T = ctxT.window.TR_COD_RST, f = (t) => falhas.push('CODIFICAÇÃO RST: ' + t);
+    const I = {}; T.inf.forEach(x => { if (I[x[0]]) f('código repetido ' + x[0]); I[x[0]] = x; });
+    if (T.inf.length !== 150) f('a tabela devia ter 150 infrações (tem ' + T.inf.length + ')');
+    T.inf.forEach(x => {
+      if (!/^\d\.89\.\d{3}\.\d{2}\.\d{2}$/.test(x[0])) f('código mal escrito ' + x[0]);
+      if (!['leve', 'grave', 'mg'].includes(x[4])) f('sem gravidade ' + x[0]);
+      if (!(x[5] > 0 && x[6] > x[5])) f('sem coima ' + x[0]);
+      if (!x[3] || x[3].length < 15) f('descrição estranha ' + x[0]);
+      if (x[0][0] !== { leve: '1', grave: '2', mg: '3' }[x[4]]) f('o 1.º algarismo não bate com a gravidade: ' + x[0]);
+      if (x[14]) f('diferença por resolver ' + x[0] + ': ' + x[14]);
+    });
+    if (/Polícia|PSP|Direção Nacional|Departamento de Operações|COMETLIS/i.test(txtR)) f('a tabela tem o nome da entidade do documento');
+    const ve = (c, mi, ma, rx) => { const x = I[c]; if (!x || x[5] !== mi || x[6] !== ma || (rx && !rx.test(x[13] + ' ' + x[8]))) f('correção pela lei em falta: ' + c); };
+    ve('1.89.027.01.18', 60, 300, /coima corrigida/); ve('1.89.027.01.22', 10, 50, /n\.º 2/); ve('1.89.064.01.01', 60, 300, /65\.º b\)/); ve('1.89.001.02.01', 250, 1250); ve('3.89.103.01.01', 500, 2500);
+    if (!/orientações/.test((I['1.89.027.01.03'] || [])[15] || '')) f('falta a nota das orientações nas setas (D1c)');
+    if (T.versao !== 'Codificação RST 2021') f('versão estranha: ' + T.versao);
+    // os códigos do RST que a calculadora usa existem na tabela
+    const src = fs.readFileSync(path.join(__dirname, '..', 'transito.js'), 'utf8');
+    [...new Set(src.match(/\b\d\.89\.\d{3}\.\d{2}\.\d{2,3}\b/g))].forEach(c => { if (!I[c]) f('a calculadora usa um código do RST que não está na tabela: ' + c); });
+    // texto do RST (transito_lei.js): artigos do Regulamento completos, sem cortes
+    const ctxL = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'transito_lei.js'), 'utf8'), { window: ctxL });
+    const RA = ctxL.TR_LEI.arts.filter(a => a[0] === 'RST'), g = (k) => RA.find(a => a[1] === k);
+    if (RA.length !== 107) f('o RST devia ter 107 artigos (tem ' + RA.length + ')');
+    if (RA.some(a => /\[…\]$/.test(a[3]))) f('há artigos do RST cortados');
+    // v426: DL 84/2026 (tacógrafos) e Lei 6/2013 (motorista de táxi) inteiros; coimas do art.º 16.º iguais às da lei
+    const TA = ctxL.TR_LEI.arts.filter(a => a[0] === 'TACO'), MT = ctxL.TR_LEI.arts.filter(a => a[0] === 'MTAXI');
+    if (TA.length !== 66 || MT.length !== 34) f('o DL 84/2026 devia ter 66 artigos e a Lei 6/2013 34 (têm ' + TA.length + ' e ' + MT.length + ')');
+    const a16 = (TA.find(a => a[1] === '16.º') || [])[3] || '';
+    [['2', '1500 a € 4500 ou de € 1500 a € 7500'], ['3', '1200 a € 3600 ou de € 1200 a € 6000'], ['4', '750 a € 2250'], ['5', '600 a € 1800'], ['6', '400 a € 1200 ou € 400 a € 2000'], ['7', '200 a € 600'], ['8', '100 a € 300']]
+      .forEach(([n, c]) => { if (!new RegExp('\\n' + n + ' - [^\\n]*' + c.replace(/ /g, '\\s')).test('\n' + a16)) f('DL 84/2026 art.º 16.º n.º ' + n + ': a coima não é ' + c); });
+    if (!/€?\(euro\) 25 a \(euro\) 75/.test((MT.find(a => a[1] === '23.º') || [])[3] || '')) f('Lei 6/2013 art.º 23.º sem a coima de €25 a €75');
+    // v425: nenhum artigo cortado em nenhum diploma (RHLC art.º 3.º e TVDE art.º 10.º estavam) e sem as «Notas» do Diário da República
+    const cort = ctxL.TR_LEI.arts.filter(a => /\[…\]$/.test(a[3]) || /\nNotas\n/.test(a[3])).map(a => a[0] + ' ' + a[1]);
+    if (cort.length) f('artigos cortados ou com notas em transito_lei.js: ' + cort.join(', '));
+    const ah = (d, k) => ctxL.TR_LEI.arts.find(a => a[0] === d && a[1] === k);
+    if (!/'Trator agrícola ou florestal'/.test((ah('RHLC', '3.º') || [])[3] || '') || ((ah('RHLC', '3.º') || [])[3] || '').length < 6500) f('o art.º 3.º do RHLC não está completo');
+    if (((ah('TVDE', '10.º') || [])[3] || '').length < 6100 || /Presidente da República/.test((ah('TVDE', '33.º') || [])[3] || '')) f('o TVDE (art.os 10.º e 33.º) não está como no Diário da República');
+    if (!g('1.º') || !/€?\(euro\) 250 a \(euro\) 1 250/.test(g('1.º')[3])) f('falta o art.º 1.º do Regulamento');
+    if (!g('3.º') || g('3.º')[2] !== 'Competência para a instalação dos sinais') f('o art.º 3.º não é o do Regulamento');
+    if (!/C15a - pictograma de autocaravana/.test((g('24.º') || [])[3] || '')) f('o art.º 24.º não tem o sinal C15a (Lei n.º 66/2021)');
+  }
   for (const novo of [false, true]) {
     const nome = novo ? 'NOVO' : 'CLASSICO';
     const ctx = await b.newContext({ ...devices['Pixel 5'], viewport: { width: 393, height: 820 }, serviceWorkers: 'block' });
@@ -443,8 +705,12 @@ const CASOS = [
 
     // 1) Regras e plano (só uma vez)
     if (!novo) {
+      for (const f of ['transito_codigos.js', 'transito_codigos_rst.js']) await p.evaluate((f) => new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = f; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); }), f);
+      // v424: todos os sinais da calculadora com código do RST batem certo com a tabela (gravidade e coima), fora da autoestrada
+      const semNota = await p.evaluate(() => trSinaisCodigos().filter(x => x.nota).map(x => x.v + ': ' + x.nota));
+      ok(!semNota.length, 'sinais com código que não bate com a codificação do RST: ' + semNota.join(' | '));
       for (const [desc, r, f] of CASOS) {
-        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [] } }; }, r);
+        const x = await p.evaluate((r) => { const P = trPlano(r); return { it: trAnalisar(r), F: P.F, D: P.D, extra: P.extra, dep: P.dep, AP: P.AP, AV: P.AV, depois: P.depois, info: P.info, perg: trPerguntas(r), ops: { docs: trOpcoes(r, 'docs') || [], sseg: trOpcoes(r, 'sseg') || [], paga: trOpcoes(r, 'paga') || [], pae: trOpcoes(r, 'pae') || [] } }; }, r);
         let res; try { res = f(x); } catch (e) { res = false; }
         ok(res, `regra errada: ${desc} → ${JSON.stringify({ it: x.it.map(i => [i.tipo, i.min, i.grav, i.violado]), F: x.F.map(s => s.slice(0, 90)), dep: x.dep })}`);
       }
@@ -470,7 +736,7 @@ const CASOS = [
     await p.screenshot({ path: path.join(SAIDA, `transito_${n}_varias.png`) });
     await continuar();
     await op('Automóvel ligeiro de passageiros'); await op('Sim, tem carta portuguesa'); await op('Não'); await op('Sim, o condutor é o dono');
-    await op('Dentro de uma localidade'); await op('O limite da via'); await op('Não');
+    await op('Dentro de uma localidade'); await op('O limite geral'); await op('Velocidade instantânea'); await op('Não');
     await p.fill('#trC_vlimite', '50'); await p.fill('#trC_vreg', '76'); await continuar();
     await op('5 km/h ou 5 %');
     ok(await passo() === 'docs', 'depois da velocidade não perguntou os documentos');
@@ -532,11 +798,11 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 20, 'ao voltar ao separador não aparecem as 20 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 27, 'ao voltar ao separador não aparecem as 27 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
-    ok(cat.length >= 80 && cat.every(e => e.tipo === 'crime' || (e.min > 0 && e.grav)), 'o catálogo da consulta tem entradas sem coima ou gravidade (' + cat.length + ')');
+    ok(cat.length >= 80 && cat.every(e => e.tipo === 'crime' || (e.min > 0 && (e.grav || (e.tipo === 'coe' && e.gravTxt)))), 'o catálogo da consulta tem entradas sem coima ou gravidade (' + cat.length + ')');
     ok(cat.some(e => e.cod === '2.89.024.01.38'), 'o catálogo não mostra o código do C11b');
     const pr = await p.evaluate(() => [trProcurar('stop'), trProcurar('mota capacete'), trProcurar('drogas'), trProcurar('sem seguro trator')]);
     ok(pr[0].C.some(s => /STOP/.test(s)) && pr[1].C.some(s => /capacete/i.test(s)) && pr[2].C.some(s => /Estupefacientes/.test(s)) && pr[3].C.length === 1, 'a pesquisa da consulta não encontra o que devia');
@@ -591,6 +857,19 @@ const CASOS = [
     ok(await p.locator('#trPesq').count() === 1, 'voltar do tema não voltou à lista');
     await p.evaluate(() => trVoltar());
 
+    // v421: cedência de passagem e ultrapassagem pelo ecrã (grupos, sub-perguntas, autoestrada)
+    await p.evaluate(() => { trComecar(); trMarcar('cedencia'); trMarcar('ultrapassagem'); trConfirmarMulti(); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });
+    ok(await p.evaluate(() => trEstado().passo) === 'csit' && /Regras gerais/.test(await p.locator('#trRaiz').innerText()), 'a cedência de passagem não mostra as situações por grupos');
+    await p.evaluate(() => { trMarcar('c33_2'); trConfirmarMulti(); });
+    ok(await p.evaluate(() => trEstado().passo) === 'c33r', 'não perguntou porque era ele que tinha de recuar');
+    await p.evaluate(() => { trResponder('c33r', 'sobe'); trMarcar('u41c'); trConfirmarMulti(); });
+    ok(await p.evaluate(() => trEstado().passo) === 'u41cq', 'não perguntou como era a faixa no cruzamento');
+    await p.evaluate(() => trResponder('u41cq', 'uma'));
+    ok(await p.evaluate(() => trEstado().passo) === 'uae', 'não perguntou se a ultrapassagem foi em autoestrada');
+    await p.evaluate(() => { trResponder('uae', 'outra'); if (trEstado().passo === 'paga') trResponder('paga', 'deposita'); if (trEstado().passo === 'antigas') { trMarcar('nenhuma'); trConfirmarMulti(); } });
+    { const t = await p.locator('#trRaiz').innerText(); ok(/2\.86\.033\.02\.05/.test(t) && /2\.86\.041\.01\.07/.test(t) && !/\{/.test(t), 'o resultado da cedência e da ultrapassagem não tem os códigos certos'); }
+    await p.evaluate(() => trVoltar());
+
     // Grelha dos sinais: desenhos por grupos, marcar sem voltar ao topo
     await p.evaluate(() => { trComecar(); trMarcar('sinais'); trConfirmarMulti(); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });
     ok(await p.evaluate(() => trEstado().passo) === 'snl', 'não chegou à pergunta dos sinais');
@@ -608,6 +887,68 @@ const CASOS = [
     const antes = await p.evaluate(() => trEstado().passo);
     await p.evaluate(() => { trConsulta(); trVoltar(); });
     ok(await p.evaluate(() => trEstado().passo) === antes && await p.locator('#trPesq').count() === 0, 'sair da consulta não voltou à pergunta');
+
+    // 🔢 Procurar código da infração (tabela da codificação)
+    await p.evaluate(() => { for (let k = 0; k < 50 && trVoltar(); k++); });
+    ok(await p.locator('#trRaiz button:has-text("Procurar código da infração")').count() === 1, 'falta o botão «Procurar código da infração» no início do Trânsito');
+    await p.evaluate(() => trCodigos()); await p.waitForFunction(() => document.getElementById('trCodQ'), null, { timeout: 8000 });
+    ok(await p.locator('#trCodRes .tr-qop').count() >= 30, 'sem pesquisa não aparece a lista por matéria');
+    const pc = await p.evaluate(() => ({ cod: trProcurarCodigos('027.01.0'), art: trProcurarCodigos('14.º-A n.º 2'), pal: trProcurarCodigos('estacionamento passeio peões'), tel: trProcurarCodigos('telemóvel'), nada: trProcurarCodigos('xyzxyz') }));
+    ok(pc.cod.length >= 9 && pc.cod.every(c => c.includes('027.01.0')), 'a pesquisa pelo código não está certa');
+    ok(pc.art.includes('1.86.014.06.03'), 'a pesquisa pelo artigo não encontra a rotunda (14.º-A n.º 2)');
+    ok(pc.pal.includes('1.90.049.01.311'), 'a pesquisa por palavras não encontra o estacionamento no passeio');
+    ok(pc.tel.includes('2.90.084.01.06'), 'a pesquisa «telemóvel» não encontra o aparelho radiotelefónico');
+    ok(pc.nada.length === 0, 'a pesquisa sem sentido encontrou infrações');
+    await p.fill('#trCodQ', 'passeio peões'); await p.waitForTimeout(350);
+    ok(/infrações/.test(await p.locator('#trCodRes').innerText()) && await p.locator('#trCodRes .tr-cod').count() >= 5, 'a pesquisa no ecrã não mostra resultados');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigos.png`) });
+    // v424: a tabela do RST também entra na pesquisa
+    await p.waitForFunction(() => !!window.TR_COD_RST, null, { timeout: 8000 });
+    const prs = await p.evaluate(() => ({ cod: trProcurarCodigos('89.024'), art: trProcurarCodigos('24.º'), pal: trProcurarCodigos('sentido proibido') }));
+    ok(prs.cod.length === 55, 'a pesquisa pelo código do RST (89.024) não está certa: ' + prs.cod.length);
+    ok(prs.art.includes('2.89.024.01.01') && prs.art.some(c => /\.86\.024\./.test(c)), 'a pesquisa pelo artigo 24.º não junta o RST e o Código da Estrada');
+    ok(prs.pal.includes('2.89.024.01.01'), 'a pesquisa «sentido proibido» não encontra o sinal C1');
+    await p.evaluate(() => trCodVer('1.89.027.01.18')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/€60 a €300/.test(txt) && /Coima corrigida pela lei/.test(txt) && /Regulamento de Sinalização do Trânsito/.test(txt) && /Codificação RST 2021/.test(txt) && !/A confirmar/.test(txt), 'o detalhe do código do RST (D7a) não mostra a coima da lei');
+    ok(await p.locator('#trRaiz button:has-text("Ver o art.º 27.º do RST")').count() === 1, 'falta o botão para ver o artigo do RST');
+    await p.click('#trRaiz button:has-text("Ver o art.º 27.º do RST")'); await p.waitForTimeout(80);
+    ok(/RST — art\.º 27\.º/i.test(await p.locator('#trRaiz').innerText()), 'o botão não abriu o art.º 27.º do RST');
+    await p.evaluate(() => trVoltar());
+    await p.evaluate(() => trCodVer('1.89.027.01.03')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/há orientações que a consideram grave/.test(txt) && !/A confirmar/.test(txt), 'a seta obrigatória (D1c) não mostra a nota das orientações');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigo_rst.png`), fullPage: true });
+    await p.evaluate(() => { trVoltar(); trVoltar(); });
+    await p.evaluate(() => trCodVer('1.86.070.01.01')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/1\.86\.070\.01\.01/.test(txt) && /Leve/.test(txt) && /€30 a €150/.test(txt) && /foi alterado depois desta codificação/.test(txt), 'o detalhe do código não mostra gravidade, coima e o aviso do artigo alterado');
+    await p.screenshot({ path: path.join(SAIDA, `transito_${n}_codigo.png`), fullPage: true });
+    await p.evaluate(() => trCodVer('2.86.036.01.02')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/€125 a €625/.test(txt) && /Coima corrigida pela lei em vigor \(a codificação diz €125 a €675\)/.test(txt), 'o código com a coima errada na codificação não mostra a coima da lei');
+    await p.evaluate(() => trCodVer('1.86.027.03.20')); await p.waitForTimeout(60);
+    txt = await p.locator('#trRaiz').innerText();
+    ok(/Grave/.test(txt) && /Pela lei é grave \(art\.º 145\.º n\.º 1 c\)\): o código deve ser o 2\.86\.027\.03\.20/.test(txt), 'o código da velocidade corrigido pela lei não mostra a correção');
+    await p.evaluate(() => trVoltar());
+    await p.evaluate(() => { trVoltar(); trVoltar(); }); await p.waitForTimeout(60);
+    ok(await p.locator('#trCodQ').count() === 1 && await p.locator('#trCodQ').inputValue() === 'passeio peões', 'voltar do detalhe não voltou à pesquisa');
+    await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);
+    ok(await p.locator('#trRaiz button:has-text("Procurar código da infração")').count() === 1, 'voltar da pesquisa não voltou ao início');
+    // no resultado da calculadora, o código abre o detalhe e o voltar regressa ao resultado
+    await p.evaluate(() => { trCalcularInf('manobras'); for (const [k, v] of [['veic', 'ligeiro_pass'], ['hab', 'valida'], ['prob', 'nao'], ['dono', 'sim']]) if (trEstado().passo === k) trResponder(k, v); });
+    await p.evaluate(() => { trMarcar('r14_2'); trConfirmarMulti(); }); await p.waitForTimeout(60);
+    for (let k = 0; k < 6 && await p.locator('#trRaiz .tr-codver').count() === 0; k++) {
+      const ps = await p.evaluate(() => trEstado().passo);
+      if (ps === 'paga') await op('Sim, presta o depósito'); else if (ps === 'antigas') { await op('Nenhuma'); await continuar(); } else break;
+    }
+    ok(await p.locator('#trRaiz .tr-codver').count() >= 1, 'no resultado, o código da infração não tem o botão «ver»');
+    if (await p.locator('#trRaiz .tr-codver').count()) {
+      await p.evaluate(() => document.querySelector('#trRaiz .tr-codver').click()); await p.waitForTimeout(60);
+      ok(/1\.86\.014\.06\.03/.test(await p.locator('#trRaiz').innerText()), '«ver» não abriu o código da rotunda');
+      await p.evaluate(() => trVoltar()); await p.waitForTimeout(60);
+      ok(await p.locator('#trRaiz .tr-codver').count() >= 1, 'voltar do código não regressou ao resultado');
+    }
 
     ok(!erros.length, 'erros na página: ' + erros.join(' | '));
     await ctx.close();
