@@ -179,6 +179,7 @@
     { v: 'seguro', ic: '🛡️', t: 'Seguro' },
     { v: 'inspecao', ic: '🔧', t: 'Inspeção' },
     { v: 'documentos', ic: '🪪', t: 'Documentos em falta' },
+    { v: 'matricula', ic: '🌍', t: 'Matrícula estrangeira e chapas de matrícula' },
     { v: 'habilitacao', ic: '📜', t: 'Carta (habilitação legal para conduzir)' },
     { v: 'estacionamento', ic: '🅿️', t: 'Paragem e estacionamento' },
     { v: 'passageiros', ic: '🧍', t: 'Passageiros, portas e carga' },
@@ -1400,7 +1401,8 @@
     cinto: 'Cinto e crianças: não se aplica a velocípedes (o art.º 82.º n.º 1 e o art.º 55.º são para automóveis).',
     cintos_inst: 'Cintos instalados: não se aplica a velocípedes.',
     seguro: 'Seguro: os velocípedes (e os equiparados, até 0,25 kW e 25 km/h) não precisam de seguro obrigatório nem de certificado (art.º 85.º n.º 3 só pede o documento de identificação).',
-    inspecao: 'Inspeção: os velocípedes não têm inspeção periódica.'
+    inspecao: 'Inspeção: os velocípedes não têm inspeção periódica.',
+    matricula: 'Matrícula: os velocípedes e os equiparados não têm matrícula.'
   };
   const USOS = [
     { v: 'nenhum', t: 'Nenhum destes (uso normal)' },
@@ -1747,6 +1749,82 @@
       { v: 'nao', t: 'Não é possível retirá-lo no local' }],
       ajuda: 'Aparelhos, dispositivos ou produtos que revelem a presença ou perturbem os instrumentos de deteção ou registo das infrações (art.º 84.º n.º 3). O GPS não é proibido (OP 7284/09).' });
 
+    // --- Matrícula estrangeira e chapas (v446) ---
+    if (tem(R, 'matricula') && !vel) {
+      const g = NOME_INF.matricula;
+      const q = (id, p, ops, ajuda) => add({ id, grupo: g, p, ops, ajuda });
+      const snao = (s, n) => [{ v: 'sim', t: s || 'Sim' }, { v: 'nao', t: n || 'Não' }];
+      q('xmat', 'Que matrícula tem o veículo?', [
+        { v: 'ue', t: 'Definitiva, de um país da União Europeia' },
+        { v: 'prov', t: 'Provisória, temporária, de trânsito ou de exportação, de um país da União Europeia' },
+        { v: 'com', t: 'De comerciante ou de ensaio, de outro país', d: 'Chapas usadas por quem compra, vende ou experimenta veículos.' },
+        { v: 'fora', t: 'De um país fora da União Europeia', d: 'Ex.: Reino Unido, Suíça, Noruega, Ucrânia, Brasil, Estados Unidos.' },
+        { v: 'pt', t: 'Portuguesa: o problema é só a chapa' }],
+        'A cor da chapa não chega para saber o tipo: muda de país para país. Veja o documento do veículo e a data de validade.');
+      if (R.xmat && R.xmat !== 'pt') {
+        q('xval', 'A matrícula está válida e é deste veículo?', [
+          { v: 'sim', t: 'Sim, está válida' },
+          { v: 'caducada', t: 'Não: passou a validade ou foi cancelada' },
+          { v: 'outra', t: 'Não: não é deste veículo, ou parece falsa' },
+          { v: 'ns', t: 'Não foi possível confirmar' }]);
+        q('xres', 'Quem conduz vive em Portugal?', snao('Sim, vive em Portugal', 'Não, vive noutro país'),
+          'Conta como residente quem tem cá a residência normal: 185 dias ou mais por ano civil, por laços pessoais e profissionais (CISV, art.º 30.º n.º 6). Pode pedir-se prova (n.º 8).');
+        if (R.xres === 'sim') {
+          q('xrs', 'Porque é que está a usar este veículo?', [
+            { v: 'fica', t: 'O veículo foi trazido para ficar em Portugal', d: 'Comprado ou trazido, para usar ou para vender.' },
+            { v: 'guia', t: 'Tem guia de circulação ou autorização da alfândega, e mostra-a' },
+            { v: 'trab', t: 'É de uma empresa (ou pessoa) estabelecida noutro país e usa-o no trabalho, sem guia da alfândega' },
+            { v: 'excep', t: 'Conduz por força maior, avaria, ou contrato de condução profissional', d: 'Exceções do CISV, art.º 30.º n.º 3.' },
+            { v: 'alug', t: 'É um carro de aluguer de outro país' },
+            { v: 'outro', t: 'Emprestado, ou outro caso, sem autorização da alfândega' }]);
+          if (R.xrs === 'fica') {
+            q('xdav', 'Já foi apresentada a declaração do veículo na alfândega (DAV)?', [
+              { v: 'nao', t: 'Não' },
+              { v: 'sim', t: 'Sim, e mostra um exemplar' },
+              { v: 'semdoc', t: 'Diz que sim, mas não mostra o exemplar' },
+              { v: 'paga', t: 'Mostra a prova do imposto pago, com a matrícula portuguesa já atribuída' }],
+              'DAV: declaração aduaneira de veículos (CISV, art.º 17.º).');
+            if (R.xdav === 'nao') add({ id: 'xent', grupo: g, p: 'Há quanto tempo entrou o veículo em Portugal?', ops: [
+              { v: 'mais20', t: 'Há mais de 20 dias úteis' }, { v: 'ate20', t: 'Há 20 dias úteis ou menos' }, { v: 'ns', t: 'Não se sabe' }],
+              ajudaFn: () => `Hoje, o limite é <b>${diasUteisAtras(20)}</b>: se entrou antes desse dia, passaram mais de 20 dias úteis (não conta com os feriados). Ajuda a saber: fatura ou declaração de venda, documento de transporte, recibos da viagem.`
+                + (R.xval === 'caducada' ? ' Se a matrícula era de trânsito, provisória ou temporária e já caducou, a entrada presume-se no dia em que terminou a validade (CISV, art.º 22.º n.º 2).' : '') });
+            if (R.xdav === 'sim') q('xquem', 'Quem conduz, e em que condições?', [
+              { v: 'dono', t: 'O proprietário, o cônjuge ou o unido de facto' },
+              { v: 'outro', t: 'Outra pessoa' },
+              { v: 'oper_sim', t: 'Veículo de comerciante registado ou reconhecido na alfândega, com autorização para sair do armazém' },
+              { v: 'oper_nao', t: 'Veículo de comerciante registado ou reconhecido na alfândega, sem essa autorização' }]);
+            if (R.xdav === 'paga') q('x60', 'A matrícula portuguesa foi atribuída há 60 dias ou menos?', snao());
+          }
+          if (R.xrs === 'alug') q('xal', 'Está num destes casos?', snao('Sim: está a levar o carro para fora, ou a devolvê-lo por conta da empresa de aluguer, dentro dos prazos', 'Não'),
+            'Nos 5 dias depois de acabar o contrato em Portugal, o carro pode ser realugado a um residente para o levar para fora (4 dias se for para a União Europeia, 8 dias se for para fora dela), ou conduzido por um trabalhador da empresa para o devolver (CISV, art.º 37.º n.º 2 e n.º 3).');
+        } else if (R.xres === 'nao' && R.xmat === 'ue') {
+          q('xnr', 'Porque é que o veículo está em Portugal?', [
+            { v: 'priv', t: 'Uso privado (férias, visita)', d: 'O dono, o cônjuge ou unido de facto, os pais, os filhos ou o legítimo detentor, todos a viver fora de Portugal.' },
+            { v: 'prof', t: 'Trabalho, por conta de quem está estabelecido noutro país' },
+            { v: 'missao', t: 'Missão de duração limitada, estágio ou estudo em Portugal' },
+            { v: 'front', t: 'Vive em Espanha e trabalha em Portugal (trabalhador transfronteiriço)' },
+            { v: 'alug', t: 'Carro de aluguer de outro país' },
+            { v: 'outro', t: 'Outro caso (ex.: trazido para vender em Portugal)' }]);
+          if (R.xnr === 'priv') q('xt6', 'Há quanto tempo está em Portugal, nos últimos 12 meses?', [
+            { v: 'ate', t: '6 meses ou menos' }, { v: 'mais', t: 'Mais de 6 meses' }, { v: 'ns', t: 'Não se sabe' }], 'Somam-se todas as estadias dos últimos 12 meses, seguidas ou não (CISV, art.º 30.º n.º 1).');
+          if (R.xnr === 'missao' || R.xnr === 'front') q('xguia', 'Mostra a guia de circulação da alfândega?', snao(R.xnr === 'front' ? 'Sim (ou cópia da declaração que enviou à alfândega, com prova do envio)' : 'Sim', 'Não'));
+        } else if (R.xres === 'nao' && R.xmat === 'prov') {
+          q('xguia', 'Mostra a guia de circulação da alfândega?', snao());
+          q('xt90', 'Há quanto tempo está em Portugal?', [{ v: 'ate', t: '90 dias ou menos' }, { v: 'mais', t: 'Mais de 90 dias' }, { v: 'ns', t: 'Não se sabe' }]);
+        }
+      }
+      if (R.xmat) {
+        q('xchapa', 'Como estão as chapas de matrícula?', [
+          ...(R.xmat === 'pt' ? [] : [{ v: 'ok', t: 'Estão bem: leem-se sem dificuldade' }]),
+          { v: 'gasta', t: 'Gastas, apagadas, sujas ou partidas: não se leem bem' },
+          { v: 'tapada', t: 'Tapadas, no todo ou em parte (por carga ou por uma peça)' },
+          { v: 'modelo', t: 'Fora das regras: outro modelo, cor, tamanho ou colocação' },
+          { v: 'falta', t: 'Falta uma chapa ou faltam as duas' }]);
+        if (['gasta', 'tapada', 'modelo'].includes(R.xchapa)) q('xfacil', 'É de fácil reparação e vai apresentar o veículo com a chapa reparada no posto?', snao('Sim: guia para apresentar em 8 dias', 'Não'), 'Com a guia, a coima é reduzida a metade (art.º 161.º n.º 6).');
+      }
+      if (analisar(R).itens.some(x => x.fisc)) q('xele', 'O veículo é só elétrico?', snao('Sim, é só elétrico', 'Não (gasolina, gasóleo, GPL ou híbrido)'), 'Os veículos exclusivamente elétricos não pagam este imposto (CISV, art.º 2.º n.º 2 a), o que pode mudar a coima.');
+    }
+
     // --- Estupefacientes ---
     if (tem(R, 'estupefacientes')) {
       const g = NOME_INF.estupefacientes;
@@ -2047,6 +2125,7 @@
     if (tem(r, 'estupefacientes')) anEstupefacientes(r, add, A);
     if (tem(r, 'sinais')) anSinais(r, add);
     if (tem(r, 'detetor')) anDetetor(r, add);
+    if (tem(r, 'matricula') && !vel) anMatricula(r, add, A);
     if (tem(r, 'capacete')) anCapacete(r, add);
     if (tem(r, 'cintos_inst') && !vel) anCintosInst(r, add, A);
     if (tem(r, 'alcool')) anAlcool(r, add, A);
@@ -2539,6 +2618,156 @@
     });
   }
 
+  // Matrícula estrangeira e chapas (v446): CISV (Lei 22-A/2007), RGIT (Lei 15/2001) e CE art.os 117.º, 118.º, 161.º e 162.º
+  const diasUteisAtras = (n) => { const d = new Date(); while (n > 0) { d.setDate(d.getDate() - 1); if (d.getDay() % 6) n--; } return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`; };
+  function anMatricula(r, add, A) {
+    const estr = r.xmat && r.xmat !== 'pt';
+    const isv = ['ligeiro_pass', 'ligeiro_merc', 'motociclo', 'triquadri', 'pesado_pass'].includes(r.veic);
+    const ALF = 'Autoridade Tributária e Aduaneira: a alfândega da área (RGIT, art.º 52.º a)';
+    const pode = (t, notas) => add(r.xval === 'sim' ? { tipo: 'nada', tit: 'Pode circular: ' + t, notas } : { tipo: 'aviso', tit: 'Só pode circular com matrícula válida. Quanto ao resto, cumpre: ' + t, notas });
+    const av = (tit, notas, fazer) => add({ tipo: 'aviso', tit, notas, fazer: fazer || [] });
+    const N2 = (r.xmat === 'com' ? 'Com chapas de comerciante ou de ensaio, confirmar primeiro na alfândega se este prazo se aplica.' + CONF : '');
+    const NOTIF_DAV = { t: 'Notificação para apresentar a DAV na alfândega: 2 dias úteis', d: 'Ao proprietário ou legítimo detentor. Escrever: quem é e o domicílio, o veículo e a alfândega competente. Enviar cópia à alfândega (CISV, art.º 22.º n.º 1). ' + N2 };
+    const NOTIF_GUIA = { t: 'Notificação para ir à alfândega pedir a guia de circulação: 2 dias úteis', d: 'Ao proprietário ou legítimo detentor, com conhecimento à alfândega mais próxima. Escrever: quem é e o domicílio, o veículo e a alfândega competente. Se não cumprir: apreensão do veículo e participação da infração (CISV, art.º 31.º n.º 3 e n.º 4). ' + N2 };
+    // Infração fiscal. o: { tit, vi, al, auto, notas, fazer, semApr }
+    const fiscal = (o) => {
+      if (!isv || r.xele === 'sim') {
+        add({ tipo: 'aviso', fisc: isv, tit: o.tit + ': coima a confirmar', fazer: o.fazer || [], notas: [
+          (r.xele === 'sim' ? 'Os veículos exclusivamente elétricos' : 'Este tipo de veículo') + ' não está sujeito ao imposto sobre veículos (CISV, art.º 2.º). A coima do RGIT (art.º 109.º n.º 3) é para «veículos tributáveis»: confirmar na alfândega antes de autuar.' + CONF,
+          'Mesmo sem imposto, a DAV é obrigatória para dar matrícula portuguesa ao veículo (CISV, art.º 17.º n.º 3).'].concat(o.notas || []) });
+        return;
+      }
+      add({ tipo: 'coe', esp: 'matricula', fisc: true, tit: o.tit, curto: o.tit.charAt(0).toLowerCase() + o.tit.slice(1), violado: o.vi, punido: `RGIT (Lei 15/2001), art.º 109.º n.º 3 ${o.al}`,
+        coimaTxt: '€250 a €165 000', min: 250, max: 165000, gravTxt: 'Contraordenação tributária grave (RGIT, art.º 23.º n.º 3)', respTxt: 'O proprietário ou legítimo detentor do veículo, ou quem o utiliza fora das condições', ent: ALF, auto: o.auto,
+        notas: (o.notas || []).concat(['A fiscalização da circulação destes veículos cabe também à PSP e à GNR (CISV, art.º 64.º n.º 3). Se levanta o auto quem fiscaliza, ou se participa à alfândega para ela o levantar: a confirmar nos procedimentos em vigor (RGIT, art.os 57.º e 59.º).' + CONF]), fazer: o.fazer || [] });
+      if (!o.semApr) av('Apreender ou só notificar? A confirmar', [
+        'A lei tem duas regras, e a app mostra as duas:',
+        '<b>RGIT, art.º 73.º n.º 8:</b> levantado o auto de uma infração do imposto sobre veículos, há apreensão ou imobilização imediata do veículo e apreensão dos documentos, até as obrigações fiscais estarem cumpridas.',
+        o.notif2 ? '<b>CISV, art.º 22.º n.º 1:</b> notifica-se para apresentar a DAV em 2 dias úteis, seja qual for o processo de contraordenação.' : '<b>CISV:</b> o artigo desta infração não diz, por si, que o veículo é apreendido.',
+        'Antes de apreender, confirmar com a alfândega ou com os procedimentos oficiais em vigor.' + CONF]);
+    };
+
+    if (estr) {
+      // 1) A matrícula em si
+      if (r.xval === 'caducada') {
+        A.veiculo.push({ motivo: 'transitava com matrícula que já não é válida', art: '162.º n.º 1 c)', fiel: true });
+        av('Matrícula estrangeira sem validade', ['O veículo é apreendido: transita com números de matrícula que não são válidos em Portugal (art.º 162.º n.º 1 c).',
+          r.xmat === 'prov' ? 'Com matrícula provisória fora da validade considera-se introdução ilegal no consumo (CISV, art.º 31.º n.º 2).' : '',
+          'Se há também a coima por veículo não matriculado (€600 a €3000, art.º 117.º n.º 8):' + CONF].filter(Boolean));
+      } else if (r.xval === 'outra') {
+        A.veiculo.push({ motivo: 'transitava com números de matrícula que não lhe correspondem ou não foram legalmente atribuídos', art: '162.º n.º 1 a)' });
+        av('Matrícula de outro veículo, ou que parece falsa', ['O veículo é apreendido (art.º 162.º n.º 1 a) e fica à disposição da autoridade judicial se houver processo-crime (n.º 4).',
+          'Pode haver crime de falsificação (Código Penal, art.º 256.º) ou o veículo ser furtado: verificar o número do quadro e pedir a confirmação do registo ao país de origem antes de decidir.' + CONF]);
+      } else if (r.xval === 'ns') av('Confirmar a matrícula', ['Confirmar a validade, o titular e se o veículo é procurado, pelos canais de cooperação policial. Se não for válida ou não for deste veículo, o veículo é apreendido (art.º 162.º n.º 1 a) e c).']);
+
+      // 2) Quem vive em Portugal
+      if (r.xres === 'sim') {
+        const PROV = 'A matrícula provisória só dá admissão temporária a quem não vive em Portugal (CISV, art.º 31.º n.º 1).';
+        if (r.xrs === 'fica') {
+          const pNota = r.xmat === 'fora' ? ['O veículo vem de fora da União Europeia: além do imposto sobre veículos, pode haver direitos aduaneiros e IVA. Confirmar na alfândega.'] : [];
+          if (r.xdav === 'nao' && r.xent === 'mais20') fiscal({ tit: 'Veículo com matrícula estrangeira sem DAV no prazo', vi: 'CISV, art.º 20.º n.º 1 a)', al: 'b)', notif2: true, fazer: [NOTIF_DAV],
+            auto: 'O veículo de matrícula estrangeira [__], do [país], entrou em território nacional em [data / data provável, por __], para aqui permanecer, e o [proprietário / legítimo detentor], residente em Portugal, não apresentou a declaração aduaneira de veículos (DAV) no prazo de 20 dias úteis.',
+            notas: ['Prazo da DAV: 20 dias úteis depois da entrada do veículo em Portugal. É o mesmo para quem compra para revender: comerciante registado (CISV, art.º 18.º n.º 1), reconhecido (art.º 19.º n.º 1) ou nenhum dos dois (art.º 20.º n.º 1).',
+              'Os 6 meses da admissão temporária não se aplicam: são para veículos de quem não vive em Portugal (CISV, art.º 30.º).'].concat(pNota) });
+          else if (r.xdav === 'nao' && r.xent === 'ate20') av('Ainda está no prazo para apresentar a DAV', ['Tem 20 dias úteis, a contar da entrada do veículo em Portugal (CISV, art.os 18.º a 20.º). Não há infração pela falta da DAV.',
+            'Se pode circular durante esse prazo, antes de apresentar a DAV: a lei não o diz claramente. Confirmar com a alfândega.' + CONF, 'Informar de que, depois da DAV, só pode circular com um exemplar dela e conduzido pelo proprietário, cônjuge ou unido de facto (CISV, art.º 22.º n.º 3).'].concat(pNota));
+          else if (r.xdav === 'nao' && r.xent === 'ns') av('Falta saber quando entrou o veículo em Portugal', ['Sem a data não se sabe se passaram os 20 dias úteis da DAV. Pedir a fatura ou a declaração de venda e o documento de transporte (CISV, art.º 20.º n.º 2).',
+            'Comunicar à alfândega os dados do veículo e do condutor, para controlo.' + CONF].concat(pNota));
+          else if (r.xdav === 'semdoc') av('Diz que apresentou a DAV, mas não a mostra', ['O veículo só pode circular acompanhado de um exemplar da DAV (CISV, art.º 22.º n.º 3). Confirmar na alfândega se a DAV foi apresentada antes de autuar: se não foi, refaça o cálculo com «Não».' + CONF]);
+          else if (r.xdav === 'sim' && r.xquem === 'dono') pode('tem DAV e conduz quem a lei permite', ['Pode circular até ao fim do prazo para pagar o imposto, com matrícula estrangeira válida e um exemplar da DAV (CISV, art.º 22.º n.º 3).']);
+          else if (r.xdav === 'sim' && r.xquem === 'oper_sim') pode('veículo de comerciante, com autorização da alfândega', ['O veículo está em suspensão de imposto, até 3 anos depois da DAV. Só pode sair do armazém com autorização expressa do diretor da alfândega (CISV, art.º 18.º n.º 3 e art.º 19.º n.º 3). Confirmar as condições da autorização.']);
+          else if (r.xdav === 'sim' && r.xquem === 'outro') fiscal({ tit: 'Veículo com DAV conduzido por pessoa não autorizada', vi: 'CISV, art.º 22.º n.º 3', al: 'b)',
+            auto: 'O veículo de matrícula estrangeira [__], com declaração aduaneira de veículos (DAV) apresentada, era conduzido por pessoa que não é o proprietário, nem o seu cônjuge ou unido de facto.',
+            notas: ['Com a DAV apresentada, só o proprietário, o cônjuge ou o unido de facto podem conduzir (CISV, art.º 22.º n.º 3).'] });
+          else if (r.xdav === 'sim' && r.xquem === 'oper_nao') fiscal({ tit: 'Veículo em suspensão de imposto fora do armazém, sem autorização', vi: 'CISV, art.º 18.º n.º 3 ou art.º 19.º n.º 3', al: 'a)',
+            auto: 'O veículo de matrícula estrangeira [__], em suspensão de imposto, circulava fora do local de armazenagem do operador [registado / reconhecido], sem autorização expressa do diretor da alfândega.',
+            notas: ['Considera-se introdução ilegal no consumo. Comerciante registado: art.º 18.º n.º 3; comerciante reconhecido: art.º 19.º n.º 3. A regra da saída do armazém é para veículos usados.'] });
+          else if (r.xdav === 'paga' && r.x60 === 'sim') pode('imposto pago e matrícula portuguesa atribuída', ['O comprovativo do pagamento, com a matrícula portuguesa anotada, permite circular sem restrições durante 60 dias a contar da atribuição da matrícula (CISV, art.º 22.º n.º 4).']);
+          else if (r.xdav === 'paga' && r.x60 === 'nao') av('Passaram os 60 dias com o comprovativo do imposto', ['O comprovativo só vale 60 dias a contar da atribuição da matrícula portuguesa (CISV, art.º 22.º n.º 4). O veículo já devia ter o certificado de matrícula e as chapas portuguesas: que infração se aplica, a confirmar (art.º 85.º n.º 2 e art.º 118.º n.º 8 do Código da Estrada).' + CONF]);
+        } else if (r.xrs === 'guia') pode('tem guia ou autorização da alfândega', ['Quem vive em Portugal só pode usar um veículo de matrícula estrangeira com autorização prévia da alfândega (CISV, art.º 30.º n.º 5 e art.º 40.º). Confirmar o prazo, o veículo e quem pode conduzir.']);
+        else if (r.xrs === 'trab' && r.xmat === 'ue') fiscal({ tit: 'Veículo de trabalho com matrícula estrangeira, sem guia da alfândega', vi: 'CISV, art.º 39.º n.º 4', al: 'b)', semApr: true,
+          fazer: [{ t: 'Conceder 10 dias úteis para apresentar a guia ou a declaração na alfândega', d: 'Na alfândega da área do local de trabalho. Dar-lhe conhecimento imediato desta diligência (CISV, art.º 34.º n.º 7, aplicável pelo art.º 39.º n.º 4).' }],
+          auto: 'O condutor, residente em Portugal, utilizava em uso profissional o veículo de matrícula estrangeira [__], de [empresa / pessoa] estabelecida em [país], sem exibir a guia de circulação nem cópia da declaração enviada à alfândega.',
+          notas: ['Neste caso o veículo <b>não é apreendido nem imobilizado</b> (CISV, art.º 34.º n.º 8).', 'Se mostrar cópia da declaração enviada à alfândega, com prova da entrega ou do envio, pode circular (art.º 34.º n.º 6).'] });
+        else if (r.xrs === 'excep' && r.xmat === 'ue') pode('exceção prevista na lei', ['Força maior, avaria mecânica ou contrato de condução profissional, com os documentos definitivos do veículo (CISV, art.º 30.º n.º 3). Pedir prova do motivo.', 'O veículo tem de estar, ele próprio, em admissão temporária: matriculado em nome de quem não vive em Portugal e dentro dos 6 meses.']);
+        else if (r.xrs === 'alug') {
+          if (r.xal === 'sim') pode('carro de aluguer a sair de Portugal', ['Confirmar no contrato o dia em que acabou o aluguer anterior e os prazos: 5 dias para realugar ou devolver; 4 dias (União Europeia) ou 8 dias (fora dela) para sair (CISV, art.º 37.º n.º 2 e n.º 3).']);
+          else if (r.xal === 'nao') {
+            fiscal({ tit: 'Carro de aluguer estrangeiro usado por residente fora das condições', vi: 'CISV, art.º 37.º n.os 1 a 4', al: 'a)', semApr: true,
+              auto: 'O condutor, residente em Portugal, utilizava o veículo de aluguer de matrícula estrangeira [__], fora das condições em que a lei o permite.',
+              notas: ['É introdução ilegal no consumo: o veículo é apreendido de imediato e respondem a empresa e o utilizador (CISV, art.º 37.º n.º 4).'] });
+            A.veiculo.push({ motivo: 'carro de aluguer estrangeiro usado fora das condições', art: '37.º n.º 4 do CISV' });
+          }
+        } else if (['outro', 'trab', 'excep'].includes(r.xrs)) {
+          if (r.xmat === 'prov') av('Matrícula provisória usada por quem vive em Portugal', [PROV, 'Primeiro notifica-se; só se não cumprir é que há apreensão e participação (CISV, art.º 31.º n.º 3).'], [NOTIF_GUIA]);
+          else if (r.xmat === 'fora') av('Veículo de fora da União Europeia usado por quem vive em Portugal', ['Aplicam-se as regras aduaneiras da União Europeia (CISV, art.º 30.º n.º 9). Em regra, a admissão temporária é para quem vive fora. Confirmar na alfândega antes de decidir.' + CONF]);
+          else if (r.xmat === 'com') av('Chapa de comerciante ou de ensaio usada por quem vive em Portugal', ['Estas chapas só valem nas condições do país que as emitiu. Se valem em Portugal depende do país: confirmar antes de decidir.' + CONF, 'Se não for válida cá, o veículo é apreendido (art.º 162.º n.º 1 c).']);
+          else if (r.xmat === 'ue') fiscal({ tit: 'Residente em Portugal a usar veículo de matrícula estrangeira sem autorização', vi: 'CISV, art.º 30.º n.º 5', al: 'b)',
+            auto: 'O condutor, residente em Portugal, utilizava o veículo de matrícula estrangeira [__], de [país], sem autorização prévia da alfândega.',
+            notas: ['Mesmo emprestado por alguém que vive fora, quem vive em Portugal precisa de autorização prévia da alfândega (CISV, art.º 30.º n.os 2 e 5).', 'Se afinal o veículo foi trazido para ficar em Portugal, refaça o cálculo: conta o prazo da DAV.'] });
+        }
+      }
+      // 3) Quem vive noutro país
+      if (r.xres === 'nao') {
+        if (r.xmat === 'ue') {
+          const DOC = 'Confirmar que o documento do veículo está em nome de quem não vive em Portugal e pedir a prova da residência do condutor (CISV, art.º 30.º n.º 1 e n.º 8).';
+          if (r.xnr === 'priv') {
+            if (r.xt6 === 'ate') pode('admissão temporária, até 6 meses em cada 12', [DOC, 'Conta o total dos últimos 12 meses, seguidos ou não.']);
+            else if (r.xt6 === 'ns') av('Falta saber há quanto tempo está em Portugal', ['O limite é de 6 meses em cada período de 12, seguidos ou não (CISV, art.º 30.º n.º 1). Ajuda a saber: bilhetes, recibos, contrato de trabalho ou de arrendamento, fiscalizações anteriores.', DOC]);
+            else if (r.xt6 === 'mais') fiscal({ tit: 'Veículo de matrícula estrangeira há mais de 6 meses em Portugal', vi: 'CISV, art.º 30.º n.º 1', al: 'b)', notif2: true, fazer: [Object.assign({}, NOTIF_DAV, { d: NOTIF_DAV.d + 'Se não quiser ficar com o veículo em Portugal, pode levá-lo para fora: só com controlo da alfândega e depois de tratada a contraordenação (CISV, art.º 32.º n.º 2).' })],
+              auto: 'O veículo de matrícula estrangeira [__], de [país], de pessoa não residente em Portugal, permaneceu em território nacional mais de seis meses num período de 12 meses, conforme [elementos que o provam].',
+              notas: ['Depois de acabar a admissão temporária, tem 10 dias úteis para apresentar a DAV se quiser ficar com o veículo em Portugal (CISV, art.º 20.º n.º 1 b).', 'Se o condutor já vive em Portugal há 185 dias ou mais no ano civil, refaça o cálculo como residente (art.º 30.º n.º 6).'] });
+          } else if (r.xnr === 'prof') pode('uso profissional por conta de quem está noutro país', ['Não precisa de guia da alfândega. Tem de mostrar os documentos do veículo, com matrícula de série normal em nome de quem está estabelecido noutro Estado-membro, e a prova de que vive noutro Estado-membro (CISV, art.º 39.º n.º 1 e n.º 3).', 'Não pode servir, no essencial, para uso permanente em Portugal.']);
+          else if (r.xnr === 'alug') pode('carro de aluguer usado por quem não vive em Portugal', ['Pedir o contrato de aluguer: quem alugou não pode viver nem estar estabelecido em Portugal (CISV, art.º 37.º n.º 1).']);
+          else if (r.xnr === 'missao') {
+            if (r.xguia === 'sim') pode('missão, estágio ou estudo, com guia', ['Pelo tempo necessário para acabar a missão, o estágio ou o estudo (CISV, art.º 34.º n.º 1 e art.º 40.º n.º 1).']);
+            else if (r.xguia === 'nao') av('Missão, estágio ou estudo sem guia da alfândega', ['O pedido à alfândega faz-se nos 30 dias depois da entrada em Portugal (CISV, art.º 34.º n.º 3) e a circulação faz-se com guia (art.º 40.º n.º 1).', 'Se ainda está nesses 30 dias, não há infração pela falta do pedido. Passado o prazo, pode aplicar-se a regra geral dos 6 meses em cada 12 ou haver infração: confirmar com a alfândega.' + CONF]);
+          } else if (r.xnr === 'front') {
+            if (r.xguia === 'sim') pode('trabalhador transfronteiriço, com guia ou declaração', ['No trajeto regular entre a casa em Espanha e o trabalho em Portugal (CISV, art.º 34.º n.os 2, 5 e 6).']);
+            else if (r.xguia === 'nao') fiscal({ tit: 'Trabalhador transfronteiriço sem guia nem declaração', vi: 'CISV, art.º 34.º n.os 4 a 7', al: 'b)', semApr: true,
+              fazer: [{ t: 'Conceder 10 dias úteis para apresentar a guia ou a declaração na alfândega', d: 'Na alfândega da área do local de trabalho. Dar-lhe conhecimento imediato desta diligência (CISV, art.º 34.º n.º 7).' }],
+              auto: 'O condutor, residente em Espanha e a trabalhar em Portugal, utilizava o veículo de matrícula [__] sem exibir a guia de circulação nem cópia da declaração enviada à alfândega.',
+              notas: ['Neste caso o veículo <b>não é apreendido nem imobilizado</b> (CISV, art.º 34.º n.º 8).'] });
+          } else if (r.xnr === 'outro') av('Fora dos casos de admissão temporária mais comuns', ['Se o veículo foi trazido para ficar ou ser vendido em Portugal, a DAV tem de ser apresentada em 20 dias úteis (CISV, art.º 20.º). Feiras, exposições e testes: até 90 dias, com pedido à alfândega (art.º 38.º). Veículos de diplomatas e de funcionários europeus têm regras próprias (art.os 35.º e 36.º).', 'Confirmar com a alfândega antes de decidir.' + CONF]);
+        } else if (r.xmat === 'prov') {
+          if (r.xt90 && r.xguia === 'sim' && r.xt90 === 'ate' && r.xval === 'sim') pode('matrícula provisória, com guia', ['Até 90 dias depois da entrada em Portugal, enquanto a matrícula for válida, e conduzido pelo proprietário ou legítimo detentor que não viva em Portugal (CISV, art.º 31.º n.º 1 e n.º 2).']);
+          else if (r.xt90 && (r.xguia === 'nao' || r.xt90 === 'mais')) av(r.xt90 === 'mais' ? 'Matrícula provisória há mais de 90 dias em Portugal' : 'Matrícula provisória sem guia da alfândega', ['O limite é de 90 dias depois da entrada em Portugal, com guia de circulação da alfândega (CISV, art.º 31.º n.º 1 e art.º 40.º n.º 1).',
+            'Primeiro notifica-se; só se não cumprir é que há apreensão e participação (CISV, art.º 31.º n.º 3).'], [NOTIF_GUIA]);
+          else if (r.xt90 === 'ns') av('Falta saber há quanto tempo está em Portugal', ['O limite é de 90 dias depois da entrada, e só enquanto a matrícula provisória for válida (CISV, art.º 31.º).']);
+        } else if (r.xmat === 'fora') av('Veículo de fora da União Europeia, de quem não vive em Portugal', ['A admissão temporária segue as regras aduaneiras da União Europeia, e não os prazos do CISV (art.º 30.º n.º 9). Confirmar na alfândega o prazo e as condições.' + CONF]);
+        else if (r.xmat === 'com') av('Chapa de comerciante ou de ensaio de outro país', ['Estas chapas só valem nas condições do país que as emitiu. Se valem em Portugal depende do país: confirmar antes de decidir.' + CONF, 'Se não for válida cá, o veículo é apreendido (art.º 162.º n.º 1 c).']);
+      }
+    }
+
+    // 4) Chapas (qualquer matrícula)
+    const CH = { gasta: ['Chapa de matrícula que não se lê bem', 'A chapa de matrícula [da frente / da retaguarda / da frente e da retaguarda] encontrava-se [gasta / apagada / suja / partida], sem permitir ler o número completo.'],
+      tapada: ['Chapa de matrícula tapada, no todo ou em parte', 'A chapa de matrícula [da frente / da retaguarda] encontrava-se [total / parcialmente] tapada por [carga / elemento do veículo: __].'],
+      modelo: ['Chapa de matrícula fora das regras', 'A chapa de matrícula [da frente / da retaguarda] não cumpria as regras quanto a [modelo / cor / dimensões / colocação]: [__].'],
+      falta: ['Veículo matriculado sem chapa de matrícula', 'O veículo transitava sem a chapa de matrícula [da frente / da retaguarda / da frente e da retaguarda].'] }[r.xchapa];
+    if (CH && (r.xchapa === 'falta' || r.xfacil)) {
+      const f = r.xfacil === 'sim' && r.xchapa !== 'falta', falta = r.xchapa === 'falta';
+      const notas = ['Responde o titular do documento do veículo (art.º 135.º n.º 3 b).'];
+      if (estr) notas.push('O Código da Estrada exige chapas «nos termos fixados em regulamento» (art.º 118.º n.º 8). O modelo e a cor de uma chapa estrangeira são os do país que a emitiu: o que se verifica é se existe e se se lê. Aplicar o modelo português a uma chapa estrangeira não é correto.' + (r.xchapa === 'modelo' ? CONF : ''));
+      else if (r.xchapa === 'tapada') notas.push('A chapa não pode ficar total ou parcialmente encoberta (Regulamento aprovado pelo DL 54/2005, art.º 7.º n.º 5).');
+      if (falta) {
+        notas.push('O veículo é apreendido por transitar sem chapas de matrícula (art.º 162.º n.º 1 b). Se faltar só uma das duas: se há apreensão do veículo, a confirmar.' + CONF);
+        A.veiculo.push({ motivo: 'transitava sem chapas de matrícula', art: '162.º n.º 1 b)' });
+      }
+      add({ tipo: 'co', cod: falta ? '1.86.118.08.03' : f ? '1.86.118.08.02' : '1.86.118.08.01', auto: CH[1], tit: CH[0], curto: CH[0].charAt(0).toLowerCase() + CH[0].slice(1),
+        violado: 'Art.º 118.º n.º 8', punido: 'Art.º 118.º n.º 10' + (f ? ' e art.º 161.º n.º 6' : ''), min: f ? 60 : 120, max: f ? 300 : 600, grav: 'leve', resp: 'titular', notas,
+        fazer: falta ? [] : [{ t: 'Auto de apreensão do documento do veículo, por causa da chapa', d: 'Art.º 161.º n.º 1 h); com ele apreendem-se os outros documentos do veículo (n.º 2).' + (A.veiculo.length ? ' O veículo também é apreendido: faz-se um só auto para os documentos.' : '') }]
+          .concat(A.veiculo.length ? [] : [f ? { t: 'Guia para apresentar o veículo com a chapa reparada em posto policial: até 8 dias', d: 'Art.º 161.º n.º 6. A coima fica reduzida a metade.' } : { t: 'Guia de substituição do documento do veículo', d: 'Pelo prazo e nas condições que nela se indicam (art.º 161.º n.º 3).' }]) });
+    }
+
+    // 5) Seguro e inspeção de um veículo estrangeiro
+    if (estr && r.xres) add({ tipo: 'nada', tit: 'Seguro e inspeção de veículo estrangeiro: que documentos valem', notas: [
+      r.xmat === 'fora' ? '<b>Seguro:</b> a «carta verde» válida ou, se o país não aderiu ao sistema, um seguro de fronteira (DL 291/2007, art.º 28.º n.º 1 b) a e).'
+        : '<b>Seguro:</b> a «carta verde» válida ou outro comprovativo do seguro obrigatório emitido nesse país, também em formato eletrónico se a lei desse país o permitir (DL 291/2007, art.º 28.º n.º 1 b) e art.º 29.º n.º 14).',
+      r.xmat === 'fora' ? '<b>Inspeção:</b> a lei só reconhece de forma expressa a inspeção feita noutro Estado-membro da União Europeia (DL 144/2012, art.º 9.º n.º 4). Veículo de fora da União: confirmar.' + CONF
+        : '<b>Inspeção:</b> o comprovativo da inspeção feita noutro Estado-membro é aceite, se o veículo circular legalmente em Portugal (DL 144/2012, art.º 9.º n.º 4).',
+      'Se não mostrar os documentos, ou se não houver seguro ou inspeção, volte à 1.ª pergunta e marque também «🛡️ Seguro» ou «🔧 Inspeção». Um seguro estrangeiro pode não aparecer na consulta portuguesa: isso não prova que não existe.' + CONF] });
+  }
+
   // Detetor de radar (art.º 84.º n.º 3 e n.º 5)
   function anDetetor(r, add) {
     if (ehVel(r.veic) && !r.drem) r = Object.assign({}, r, { drem: 'sim' });   // velocípede: não há DIV, retira-se o aparelho
@@ -2992,7 +3221,8 @@
     // v426: leis especiais
     const esp = A.itens.filter(x => x.tipo === 'coe');
     if (esp.some(x => x.esp === 'tsit')) D.push('Tacógrafo: o responsável pode pagar já, voluntariamente, pelo valor mínimo da coima (DL 84/2026, art.º 61.º n.º 7). Se a empresa não puder ser bem identificada e não pagar nem depositar o mínimo, apreendem-se provisoriamente os documentos (n.º 8 e n.º 9). Pagamento ou depósito por Multibanco ou transferência bancária (n.º 10). Infrator não domiciliado em Portugal: paga ou deposita o mínimo no ato; se não puder, ficam apreendidos os documentos do veículo e o cartão tacográfico; sem pagamento nem depósito, o veículo é apreendido (art.º 62.º).');
-    if (esp.some(x => x.esp !== 'tsit')) D.push('Táxi e TVDE: não se aplica o depósito do Código da Estrada (art.º 173.º). A coima é aplicada depois pela entidade indicada em cada auto.' + CONF);
+    if (esp.some(x => x.esp === 'matricula')) D.push('Infração do imposto sobre veículos: não se recebe depósito nem pagamento no local (o art.º 173.º é só do Código da Estrada). Quem decide a coima é a alfândega.');
+    if (esp.some(x => x.esp !== 'tsit' && x.esp !== 'matricula')) D.push('Táxi e TVDE: não se aplica o depósito do Código da Estrada (art.º 173.º). A coima é aplicada depois pela entidade indicada em cada auto.' + CONF);
 
     return { A, N, F, D, extra, AP, AV: aviso, dep, ex, pCarta, pDiv, depois, vel: ehVel(r.veic) };
   }
@@ -3127,7 +3357,7 @@
       S.push(`Levantar ${F.filter(f => /^Auto de notícia por contra/.test(f.t)).length > 1 || cos.some(x => x.nAutos > 1) ? 'os autos' : 'o auto'} de notícia: factos, dia, hora, local, circunstâncias, agente e, se possível, uma testemunha (art.º 170.º n.º 1 a).`);
       S.push(aus ? 'Deixar no veículo o destacável do auto. A contraordenação é depois enviada para a morada do titular do documento do veículo.' + DONO : 'Notificar no ato, sempre que possível (art.º 176.º n.º 2). Se recusar assinar ou receber, certifica-se a recusa e a notificação considera-se feita (n.º 11).');
     }
-    if (A.itens.some(x => x.tipo === 'coe')) S.push('Levantar o auto de notícia de cada infração de lei especial (tacógrafo, táxi, TVDE) e enviá-lo à entidade que decide, indicada em cada uma. A entidade notifica o infrator para se defender (RGCO, art.º 50.º).');
+    if (A.itens.some(x => x.tipo === 'coe')) S.push('Levantar o auto de notícia de cada infração de lei especial (tacógrafo, táxi, TVDE, imposto sobre veículos) e enviá-lo à entidade que decide, indicada em cada uma. A entidade notifica o infrator para se defender (RGCO, art.º 50.º).');
     if (A.itens.some(x => x.esp === 'tsit')) S.push('Tacógrafo: se o condutor exceder os tempos máximos de condução ou não cumprir os períodos mínimos de repouso ou de pausa, impede-se de continuar a conduzir e imobiliza-se o veículo, salvo se houver substituição do condutor (DL 84/2026, art.º 61.º n.º 3 a 6).');
     P.extra.forEach(n => S.push(n));
     if (N.veiculo.some(v => v.fiel)) S.push('Fiel depositário: não pode conduzir, vender nem ceder o veículo; se o conduzir, comete crime de desobediência.' + ORI);
@@ -3381,6 +3611,17 @@
     ACID.forEach(e => ent('💥 Acidente, triângulo e colete', e.t, { infs: ['acidente'], asit: [e.v], aaux: 'nao', aae: 'outra' }));
     ent('💥 Acidente, triângulo e colete', 'Acidente: saiu do local sem prestar nem chamar socorro a quem ficou em perigo (crime de omissão de auxílio)', { infs: ['acidente'], asit: ['a89_2'], aaux: 'sim' });
     ent('💥 Acidente, triângulo e colete', 'Não colocou o triângulo em autoestrada (muito grave)', { infs: ['acidente'], asit: ['a88_2'], aae: 'ae' });
+    const mt = (t, r) => ent('🌍 Matrícula estrangeira e chapas', t, Object.assign({ infs: ['matricula'], xmat: 'ue', xval: 'sim', xchapa: 'ok', xele: 'nao' }, r));
+    mt('Matrícula estrangeira: veículo trazido para Portugal há mais de 20 dias úteis, sem DAV', { xres: 'sim', xrs: 'fica', xdav: 'nao', xent: 'mais20' });
+    mt('Matrícula estrangeira: com DAV, mas conduzido por outra pessoa', { xres: 'sim', xrs: 'fica', xdav: 'sim', xquem: 'outro' });
+    mt('Matrícula estrangeira: residente a conduzir carro emprestado, sem autorização da alfândega', { xres: 'sim', xrs: 'outro' });
+    mt('Matrícula estrangeira: carro de trabalho de empresa de outro país, residente sem guia', { xres: 'sim', xrs: 'trab' });
+    mt('Matrícula estrangeira: carro de aluguer de outro país usado por residente', { xres: 'sim', xrs: 'alug', xal: 'nao' });
+    mt('Matrícula estrangeira: não residente há mais de 6 meses em Portugal', { xres: 'nao', xnr: 'priv', xt6: 'mais' });
+    mt('Matrícula estrangeira: trabalhador transfronteiriço sem guia', { xres: 'nao', xnr: 'front', xguia: 'nao' });
+    [['gasta', 'Chapa de matrícula gasta, apagada, suja ou partida, que não se lê bem'], ['tapada', 'Chapa de matrícula tapada, no todo ou em parte'], ['modelo', 'Chapa de matrícula fora das regras (modelo, cor, tamanho ou colocação)'], ['falta', 'Sem chapa de matrícula']]
+      .forEach(([v, t]) => mt(t, { xmat: 'pt', xchapa: v, xfacil: 'nao' }));
+    mt('Chapa de matrícula que não se lê bem, de fácil reparação (guia de 8 dias, coima a metade)', { xmat: 'pt', xchapa: 'gasta', xfacil: 'sim' });
     Object.keys(ESP).forEach(k => ESP[k].L.forEach(e => {
       const base = { infs: [k], [ESP[k].id]: [e.v] };
       if (e.act) base.tagr = 'nao';
