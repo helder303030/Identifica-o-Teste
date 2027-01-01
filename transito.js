@@ -579,6 +579,7 @@
   const NOME_INF = Object.fromEntries(INFRACOES.map(i => [i.v, i.ic + ' ' + i.t]));
 
   // ---------- v426: infrações de leis especiais (tacógrafo, táxi, TVDE) ----------
+  /* FORA-DO-CE */ // até «FIM FORA-DO-CE» os artigos são de outras leis: não contam no aviso do Painel → 📖 Código
   // Não são contraordenações do Código da Estrada: não há depósito do art.º 173.º, inibição de conduzir nem pontos.
   // Cada uma dá um «Auto de notícia por contraordenação» que segue para a entidade que decide (IMT, AMT, autoridade de transportes, ACT, ASAE).
   // Tipo de item: 'coe' (as contas do Código da Estrada, que usam 'co', ficam iguais).
@@ -897,6 +898,7 @@
     tvde: { id: 'vsit', L: TVDE_L, gr: GRUPOS_TV, lei: 'Lei 45/2018 (TVDE)',
       ajuda: 'TVDE (Lei 45/2018, com a Lei 59/2026). Os veículos TVDE não podem usar as vias BUS (art.º 12.º n.º 12): isso trata-se na infração «🛑 Sinais» (sinal D6).' }
   };
+  /* FIM FORA-DO-CE */
   // Manobras: marcha-atrás (46.º, 47.º), inversão do sentido de marcha (45.º), perigo ou embaraço (35.º), autoestrada (72.º, 75.º), início de marcha (12.º), marcha lenta (26.º)
   const GRUPOS_MAN = [['ma', '⏪ Marcha-atrás'], ['inv', '🔄 Inversão do sentido de marcha'], ['ini', '🚦 Início e retoma da marcha'], ['rot', '⭕ Rotundas'], ['sin', '💡 Sinalização das manobras (piscas)'], ['len', '🐢 Marcha lenta']];
   const GV = 'Art.º 145.º n.º 1 f)';

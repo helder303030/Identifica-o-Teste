@@ -148,6 +148,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- Painel → 📖 Código: o aviso dos artigos usados pela calculadora já não conta os das leis do tacógrafo, táxi e TVDE — v444.
 - 📋 Relatório: botões Morada / Via pública também nas ocorrências nossas — v443.
 - 📋 Relatório, apoio: «NUIPC CSP 44.28» em vez de «NUIPC deles» — v442.
 - 📋 Relatório Carro Patrulha: ocorrência de apoio a outro meio, também na via pública — v441.

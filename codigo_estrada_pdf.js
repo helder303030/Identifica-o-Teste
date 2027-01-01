@@ -167,7 +167,8 @@
   // conta o artigo: é melhor avisar a mais do que deixar passar uma regra desatualizada.
   function artigosCitados(txt) {
     const out = new Set();
-    txt = String(txt || '').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/[^\n]*/gm, '$1');
+    txt = String(txt || '').replace(/\/\* FORA-DO-CE \*\/[\s\S]*?\/\* FIM FORA-DO-CE \*\//g, ' ')   // partes só com outras leis (tacógrafo, táxi, TVDE)
+      .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/[^\n]*/gm, '$1');
     const N = String.raw`\d+\.º(?:-[A-Z])?`;
     const re = new RegExp(String.raw`(?:\b[Aa]rt\.?\s?º|\b[Aa]rt\.os|\b[Aa]rtigos?|\bCE)\s+(${N}(?:\s*(?:,|\be\b|\ba\b|\bou\b)\s*${N})*)`, 'g');
     const OUTRA = /\b(?:do|da|no|na|dos|das)\s+(?:RST|RHLC|RGCO|CP\b|Código Penal|Regulamento|DL\b|Decreto|Lei\b|Portaria|Diretiva|Convenção|Constituição|Código d[eo] Processo|Código Civil|Acordo)/;
