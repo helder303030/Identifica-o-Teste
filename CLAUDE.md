@@ -17,6 +17,7 @@
   - acrescentar uma linha no `GUIA_NOTAS.md` (a seguir à da versão anterior);
   - atualizar a Ajuda (FAQ dentro do index.html) quando houver novidades;
   - correr os testes (ver `testes/README.md`): pelo menos `node testes/classico.js`, `node testes/erros.js` e `node testes/fichas.js`.
+- **No fim de cada atualização, dizer ao dono em que versão está cada app** (pedido do dono, 1-1-2027), ex.: «Testes: v447 · Oficial: v444 (faltam 3)». A versão da oficial vê-se no ramo `main`: `git fetch origin main && git show origin/main:index.html | grep -o "ATUALIZACAO_APP = [0-9]*"`. Dizer também no início da sessão, se houver versões por passar. A passagem para a oficial só se prepara (pull request) quando o dono pedir; é ele que faz o merge.
 - Não deixar ficheiros soltos no projeto (prints, rascunhos de testes); os prints dos testes ficam em `testes/saida/`.
 - Manter sempre as funções que já existem (não tirar nada sem o dono pedir).
 
