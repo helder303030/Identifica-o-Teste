@@ -132,7 +132,6 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
-- **Relatório, ocorrência de apoio a outro meio (plano apresentado, à espera do «sim»):** botões «📻 Nossa» / «🤝 Apoio» na ocorrência; campo dos meios apoiados (um ou mais, com sugestões dos últimos); texto «Apoiar CSP 44.28, juntamente com …, à Rua X por haver notícia de…»; resultado «Expediente a cargo do …» / «Sem expediente», com NUIPC deles opcional.
 - **Relatório em Word (v435/v436) — para mais tarde, o dono não pode testar agora:** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
 ## Mais técnico, para mais tarde
@@ -149,6 +148,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: ocorrência de apoio a outro meio, também na via pública — v441.
 - Local da Ocorrência na via pública, com referência e caixa «Fica assim» — v440.
 - N.º de porta a vermelho quando o GPS não o dá (Relatório Carro Patrulha e Local da Ocorrência) — v439.
 - 📋 Relatório Carro Patrulha: «Texto que sai no relatório» sombreado a verde — v438.
