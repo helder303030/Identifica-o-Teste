@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 20-12-2026 (app na **v403**).
+Última atualização: 01-01-2027 (app na **v432**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -112,6 +112,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v394 (dono):** data → turno da Escala desse dia; km iniciais nunca vêm da última vez (ficam a vermelho); vermelho com sombreado; «Nova ocorrência» funciona sempre (fora do turno abre com as horas em branco); saiu «➕ Ocorrência (outras horas)». Corrigido também: depois de ver um relatório anterior, a ocorrência gravada no em curso ia para o anterior (outra causa das «ocorrências de turnos anteriores»).
 - **v395:** «Diligências / Outras Situações» pode ficar «Sem hora» (sai só o texto).
 - **v396:** «Terminar ocorrência» num relatório de outro dia já não põe a hora de agora (não gravava e o botão ficava vermelho): pede a hora de fim.
+- **v432 (dono):** as frases automáticas vêm já escritas nas caixas e podem ser apagadas / alteradas (o que lá estiver é o que sai; campo `livre` nos registos, `REL_LOCAL_INI`, `REL_VIS_INI`, `REL_NPI_ACAO`, `R.frase`); só a frase, sem morada, não sai. «No local confirmou-se…» fica só como exemplo a cinzento (para não sair uma coisa que não aconteceu). «Quem comunicou» é **sempre CCCO** por defeito (não fica o último usado).
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

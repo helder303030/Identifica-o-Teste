@@ -147,6 +147,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: frases já escritas nas caixas (local, visibilidade, preservação de imagens, 1.ª linha), GPS com «à» / «ao», «Quem comunicou» sempre CCCO — v432.
 - 📚 Verificador das leis (`node leis/verificar.js`) e «%» corrigido nas leis — v398.
 - 📚 Legislação: grupos 2 e 3 (16 leis, lista por grupos, aviso dos quadros em imagem) — v399.
 - 👮 Carreira e disciplina (15 documentos, só os da instituição do utilizador; GNR em preparação) — v400.
