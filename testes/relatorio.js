@@ -394,15 +394,35 @@ const SAIDA = path.join(__dirname, 'saida');
   const idB = await p.evaluate(() => rel.id);
   await novoRel('2026-12-18', '16:00-00:00');
   ok(await p.evaluate(id => rel && rel.id === id && relArq.some(x => x.data === '2026-12-18' && x.estado === 'aberto'), idB), 'relatório de ontem devia ficar «Por terminar» sem mexer no em curso');
-  // Km finais escritos nos dados: o relatório fica terminado
+  // Km finais escritos nos dados: sai de «em curso» e fica na lista «Por terminar» (v434)
   await p.evaluate(() => { relMostrar('curso'); relEditarDados(); }); await p.waitForTimeout(300);
   await p.fill('#relKmFim', '130020'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(600);
-  ok(await p.evaluate(id => !rel && relArq.some(x => x.id === id && x.estado === 'terminado' && x.kmFim === '130020'), idB), 'com os km finais o relatório não ficou terminado');
+  ok(await p.evaluate(id => !rel && relArq.some(x => x.id === id && x.estado === 'aberto' && x.kmFim === '130020'), idB), 'com os km finais o relatório devia ficar na lista por terminar');
   // «Só gerar o PDF» com os km finais também termina
   await novoRel();
   await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(300);
   await p.fill('#relKmFim', '130050'); await p.evaluate(() => relConcluir(true)); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => !rel && relArq.some(x => x.kmFim === '130050' && x.estado === 'terminado')), '«Só gerar o PDF» com km finais devia terminar o relatório');
+  // v434: «Guardar e completar depois»: km finais sem gerar o PDF, sai de «em curso», pode mudar-se na lista e só termina com «Terminar»
+  await novoRel(); const idG = await p.evaluate(() => { window.__pdfs = []; return rel.id; });
+  ok(await p.locator('#relCorpo button', { hasText: 'Fim de Turno: Terminar Relatório' }).count() === 1, 'falta o botão «Fim de Turno: Terminar Relatório»');
+  await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(SAIDA, 'relatorio_fecho_v434.png'), fullPage: true });
+  const estG = id => p.evaluate(i => { const x = relArq.find(r => r.id === i) || {}; return { rel: !!rel, estado: x.estado, km: x.kmFim, cond: x.condutor && x.condutor.nome, n: (x.ocorr || []).length, pdfs: window.__pdfs.length }; }, id);
+  await p.locator('#relCorpo button', { hasText: 'Guardar e completar depois' }).click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!rel && document.getElementById('modalConfirmar').classList.contains('open')), 'sem km finais devia perguntar antes de guardar');
+  await p.evaluate(() => document.getElementById('modalConfirmar').classList.remove('open'));
+  await p.fill('#relKmFim', '130060'); await p.locator('#relCorpo button', { hasText: 'Guardar e completar depois' }).click(); await p.waitForTimeout(600);
+  let g = await estG(idG); ok(!g.rel && g.estado === 'aberto' && g.km === '130060' && g.pdfs === 0, 'guardar e completar depois: ' + JSON.stringify(g));
+  ok((await p.evaluate(async i => (await relItensFichas()).find(x => /km finais já escritos/.test(x.sub)) ? 1 : 0)) === 1, 'a lista das Fichas não diz «km finais já escritos»');
+  await p.evaluate(() => relEditarDados()); await p.waitForTimeout(200); await p.fill('#relCondNome', 'Outro Fictício'); await p.click('#relCorpo .rel-gravar'); await p.waitForTimeout(500);
+  await p.evaluate(() => relNovoItemManual('ocorr')); await p.waitForTimeout(200); await p.fill('#relIt_ini', '03:00'); await p.fill('#relIt_fim', '03:10'); await p.evaluate(() => relGravarItem()); await p.waitForTimeout(500);
+  await novoRel(); const nN = await p.evaluate(() => rel.ocorr.length);
+  g = await estG(idG); ok(g.estado === 'aberto' && g.cond === 'Outro Fictício' && g.n === 1 && nN === 0, 'completar o relatório guardado (e o novo começa vazio): ' + JSON.stringify(g));
+  await p.evaluate(i => relAbrirAnterior(i), idG); await p.waitForTimeout(300); await p.evaluate(() => relAbrirFecho()); await p.waitForTimeout(200);
+  await p.locator('#relCorpo button', { hasText: 'Terminar e gerar o PDF' }).click(); await p.waitForTimeout(2500);
+  g = await estG(idG); ok(g.rel && g.estado === 'terminado' && g.pdfs === 1, 'terminar o relatório guardado: ' + JSON.stringify(g));
+  await p.evaluate(() => { rel = null; relGuardar(); });
   await p.evaluate(() => fecharRelatorio());
 
   // Turno proposto: a Escala só conta se o turno já decorre ou começa dentro de 2 h; senão, o turno de agora pelo relógio

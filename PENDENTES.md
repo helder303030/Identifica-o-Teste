@@ -138,7 +138,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - Passar a RVD-1L para um ficheiro próprio (`rvd1.js`), protegida pelos testes `rvd.js` e `fichas.js`. Decisão do dono (19-12-2026): fica como está por agora; fazer só quando for preciso mexer outra vez na RVD-1L (ex.: modelo oficial novo ou correção), aproveitando essa atualização.
 
 ## Notas importantes
-- **Relatório Carro Patrulha (decisões do dono, v391):** com os km finais o relatório conta como terminado; «Novo relatório» é sempre um relatório novo e o que foi feito no outro fica no outro; um relatório de hoje não aceita ocorrências com outra data (folga de 2 h antes e 5 h depois do turno, decidida pelo dono na v393).
+- **Relatório Carro Patrulha (decisões do dono, v391):** com os km finais o relatório sai de «em curso» e vai para a lista (v434: «Por terminar» até se terminar); «Novo relatório» é sempre um relatório novo e o que foi feito no outro fica no outro; um relatório de hoje não aceita ocorrências com outra data (folga de 2 h antes e 5 h depois do turno, decidida pelo dono na v393).
 - **RVD-2L:** desde a v390 tem «📝 Por acabar» (rascunhos) como a RVD-1L. Desde a v389: no Clássico o aviso aparece no topo do Histórico; ao juntar a outra ocorrência as RVD-2L vão para 📋 Fichas e voltam ao desassociar.
 - **Ponto de regresso do aspeto Clássico: v215 (commit 7d24cd1)**, a última versão antes do aspeto Novo. Com Clássico a app tem de ficar exatamente igual à v215, exceto o cabeçalho e o ícone, que desde a v307 são iguais aos do aspeto Novo (`node testes/classico.js`, que compara sem o cabeçalho). Se o dono pedir "volta a ter tudo como estava": retirar a camada do aspeto Novo (ou repor index.html e sw.js da v215 mantendo as funcionalidades feitas depois), subir a versão e publicar no teste.
 - **Fichas novas (ex.: CPCJ)**: cada ficha tem no separador Fichas o seu histórico completo, venha de onde vier (Registo, Histórico, feita à parte ou por acabar), com 👁️ Ver, ✏️ Editar e 🗑️ Apagar, e entra em "Como fazer para sair já preenchida".
@@ -147,6 +147,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: «Fim de Turno: Terminar Relatório» e «Guardar e completar depois» (km finais sem gerar o PDF) — v434.
 - 📋 Relatório Carro Patrulha: «Texto que sai no relatório» aberto e a completar-se ao escrever, com «↩️ Voltar ao automático» — v433.
 - 📋 Relatório Carro Patrulha: frases já escritas nas caixas (local, visibilidade, preservação de imagens, 1.ª linha), GPS com «à» / «ao», «Quem comunicou» sempre CCCO — v432.
 - 📚 Verificador das leis (`node leis/verificar.js`) e «%» corrigido nas leis — v398.
