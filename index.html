@@ -1181,6 +1181,13 @@
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
+    /* Local da ocorrência na via pública (v440, aspeto Novo) */
+    .rel-seg.vp-modo { margin: 2px 0 10px; } .rel-seg.vp-refs { flex-wrap: wrap; } .rel-seg.vp-refs button { flex: 1 1 40%; }
+    #boxLocalOcorrencia:not(.via-publica) .so-vp { display: none !important; }
+    html.aspeto-novo #boxLocalOcorrencia.via-publica :is(.f-porta, .f-andar, .porta-letras:not(.vp-letras)) { display: none !important; }
+    #boxLocalOcorrencia:not(.vp-num) .vp-letras, #boxLocalOcorrencia.vp-sem .f-vp { display: none !important; }
+    .porta-cp > .f-vp { grid-area: porta; }
+    .oco-fica { background: #dcfce7; border: 2px solid #16a34a; border-radius: 12px; padding: 8px 10px; margin-top: 10px; font-size: 0.88rem; line-height: 1.4; color: #0f172a; } .oco-fica b { display: block; color: #14532d; }
     #ocoPorta.porta-falta { border: 2px solid #dc2626 !important; background-color: #fee2e2 !important; }
     .hist-est-pessoa .btn-hist-est { white-space:nowrap; border-radius:999px; padding:5px 12px; font-size:0.8rem; }
     .btn-ver-oco { display:inline-block; margin-top:8px; margin-left:4px; border:1.5px solid #2563eb; background:#eff6ff; color:#1e3a8a; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
@@ -3595,6 +3602,7 @@
         <button type="button" onclick="limparLocalOcorrenciaForm()">Limpar</button>
       </div>
 
+      <div class="rel-seg so-novo vp-modo" role="group" aria-label="Tipo de local"><button type="button" id="vpMorada" class="sel" onclick="mudarViaPublica(false)">🏠 Morada</button><button type="button" id="vpVia" onclick="mudarViaPublica(true)">🛣️ Via pública</button></div>
       <div class="field">
         <label for="ocoRua">Rua / Street</label>
         <div class="rua-linha">
@@ -3602,6 +3610,9 @@
           <button type="button" class="btn-alfinete" title="Ver no mapa" aria-label="Ver a rua no mapa" onclick="abrirRuaNoMapa('oco')">📍</button>
         </div>
         <div id="sugOcoRua" class="street-suggestions"></div>
+      </div>
+      <div class="field so-novo so-vp"><label>Referência (opcional)</label>
+        <div class="rel-seg vp-refs" id="vpRefs"><button type="button" data-ref="frente" onclick="escolherRefVp('frente')">Em frente ao n.º</button><button type="button" data-ref="junto" onclick="escolherRefVp('junto')">Junto ao n.º</button><button type="button" data-ref="cruz" onclick="escolherRefVp('cruz')">Cruzamento com</button><button type="button" data-ref="outra" onclick="escolherRefVp('outra')">Outra</button></div>
       </div>
 
       <div class="row-3 porta-cp">
@@ -3614,6 +3625,11 @@
           <input type="text" id="ocoCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('ocoCP'); guardarContexto()" />
         </div>
         <div class="porta-letras"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoPorta','⌫')" aria-label="Apagar">⌫</button></div>
+        <div class="field f-vp so-novo so-vp">
+          <label for="ocoVp" id="ocoVpRot">N.º de Porta</label>
+          <input type="text" id="ocoVp" autocomplete="off" onfocus="if (vpComNumero()) cursorNoFimPorta(this)" oninput="escreverVp()" />
+        </div>
+        <div class="porta-letras vp-letras so-novo so-vp"><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','A')">A</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','B')">B</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','C')">C</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','D')">D</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','E')">E</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','s/n')">s/n</button><button type="button" onmousedown="event.preventDefault()" onclick="letraPorta('ocoVp','⌫')">⌫</button></div>
         <div class="field f-andar">
           <label for="ocoAndarNum">Andar e Fração / Floor & Unit</label>
           <div class="andar-builder-box" id="andarBox_oco">
@@ -3627,6 +3643,7 @@
           </div>
         </div>
       </div>
+      <div id="ocoFicaAssim" class="oco-fica so-novo" style="display:none;"><b>Fica assim</b><span></span></div>
     </div>
 
     <!-- Identificação -->
@@ -4780,7 +4797,7 @@
           <div id="manWrapCabFreguesia" class="manual-box" style="display:none;"><input type="text" id="cabFreguesiaManual" placeholder="Freguesia" /><button type="button" class="btn-list-back" onclick="voltarListaGeo('cab', 'freguesia')">↩ Lista</button></div></div>
         <div class="field"><label for="cabRua">Rua</label><input type="text" id="cabRua" placeholder="Rua ou Avenida" /></div>
       <div class="row" style="gap:12px;">
-        <div class="field"><label for="cabPorta">N.º de porta</label><input type="text" id="cabPorta" /></div>
+        <div class="field"><label for="cabPorta">N.º de porta ou via pública</label><input type="text" id="cabPorta" /></div>
         <div class="field"><label for="cabAndar">Andar e fração</label><input type="text" id="cabAndar" placeholder="Ex: 2.º Esq." /></div>
         <div class="field"><label for="cabCP">Código postal</label><input type="text" id="cabCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('cabCP')" /></div>
       </div>
@@ -9638,7 +9655,8 @@
         { p: 'Ler o Cartão de Cidadão ou documento', r: 'Botão <b>📷 Ler Cartão de Cidadão / Documento</b> e depois <b>📷 Ler Verso</b> e <b>📷 Ler Frente</b> (o botão mostra sempre o lado que falta; se ler primeiro a frente, a app percebe e pede o verso): leia o verso e a frente (ou a página do passaporte com as linhas de código). <b>Verso</b> e <b>Frente</b> ficam a vermelho enquanto faltam e passam a verde quando estão lidos. Os campos preenchem-se sozinhos. Confirme sempre.' },
         { p: 'Leitura rigorosa do cartão', r: 'No leitor, em <b>Leitura rigorosa (mais lenta)?</b> escolha <b>Sim</b> para a câmara ler o nome e a filiação em 3 imagens e ficar, palavra a palavra, com a forma que aparece mais vezes (com fotografias da galeria, a filiação é lida 3 vezes de maneiras diferentes). As palavras em que as leituras não coincidem ficam <b>a amarelo</b>: confirme-as. A leitura demora mais alguns segundos. A escolha fica guardada no telemóvel; por defeito é <b>Não</b>.' },
         { p: 'Guardar as fotografias do cartão', r: 'No leitor, em <b>Guardar fotografias?</b> escolha <b>Sim</b> para as fotografias do cartão ficarem em «📎 Fotografias do documento» ao carregar em «Preencher Formulário»; com <b>Não</b> (escolha por defeito) ficam só os dados. «Recomeçar» apaga as fotografias dessa leitura. Se ler o cartão outra vez, a fotografia anterior do leitor é trocada pela nova (as fotografias tiradas à mão ficam).' },
-        { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim.' },
+        { p: 'GPS e morada', r: 'Botão <b>📍 GPS</b> no Local da Ocorrência e na Morada: preenche distrito, concelho, freguesia e rua pela localização. Confirme no fim: o número da porta pode não sair, ou sair o do vizinho. No Local da Ocorrência, quando o mapa não tem o número, a caixa fica a vermelho até o escrever.' },
+        { p: 'Ocorrência na via pública', r: 'No <b>Local da Ocorrência</b> (aspeto Novo), escolha <b>🛣️ Via pública</b> e, se quiser, a referência: <b>Em frente ao n.º</b>, <b>Junto ao n.º</b>, <b>Cruzamento com</b> (escreva a outra rua) ou <b>Outra</b> (ex.: «junto à paragem»). Tocar outra vez na referência retira-a. A caixa verde <b>Fica assim</b> mostra o texto que sai no registo, nas partilhas e nos documentos. Na via pública não há andar, e a morada da pessoa não pode ser «igual ao local da ocorrência».' },
         { p: 'Empresas (NIPC, SICAE, Racius)', r: 'No tipo Empresa, com o NIPC pode preencher os dados da empresa. Também pode abrir o SICAE ou a Racius, copiar a página e voltar: a app preenche o que reconhecer.' },
         { p: 'Vários intervenientes na mesma ocorrência', r: 'Antes de gravar, use <b>Associar outro interveniente</b>. Ao gravar, a app mostra todos os intervenientes da ocorrência e o que falta a cada um (estatuto, RVD-1L, ACT).' },
         { p: 'Por acabar', r: 'O que fica a meio é guardado em 📝 Por acabar, se tiver pelo menos título, qualidade e nome (veículo: matrícula; animal: nome ou chip). 🔗 indica que pertence a uma ocorrência já com intervenientes gravados. No aspeto Novo gere-se no Início (Continuar · Desassociar · Eliminar). Só lá ficam registos novos, ainda nunca gravados: as alterações por gravar de um registo que já está no Histórico aparecem no próprio cartão do Histórico (✏️ Alterações por gravar · Continuar · Descartar). Ao reabrir a app o Registo começa limpo. Apagado sozinho ao fim de 7 dias.' },
@@ -15149,7 +15167,7 @@
     // 📍 Abre a rua no mapa (Google Maps), com a porta, o código postal, a freguesia, o concelho e o distrito
     function abrirRuaNoMapa(prefixo) {
       const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
-      const rua = v(prefixo + 'Rua'), porta = v(prefixo + 'Porta');
+      const rua = v(prefixo + 'Rua'), porta = prefixo === 'oco' && emViaPublica() ? portaParaPesquisa(v('ocoPorta')) : v(prefixo + 'Porta');
       let freg = '', conc = '', dist = '';
       try { freg = lerGeo(prefixo, 'freguesia'); conc = lerGeo(prefixo, 'concelho'); dist = lerGeo(prefixo, 'distrito'); } catch (e) { /* sem geografia */ }
       if (!rua && !conc) { mostrarToast('Escreva primeiro a rua (ou escolha o concelho).'); return; }
@@ -16175,7 +16193,7 @@
       const rua = (document.getElementById(`${prefix}Rua`).value || '').trim();
       if (rua.length < 3 || /^gps:/i.test(rua)) return;
 
-      const portaRaw = (document.getElementById(`${prefix}Porta`).value || '').replace(/^n\.?[ºo°]?\s*/i, '').trim();
+      const portaTxt = document.getElementById(`${prefix}Porta`).value || '', portaRaw = prefix === 'oco' ? portaParaPesquisa(portaTxt) : portaTxt.replace(/^n\.?[ºo°]?\s*/i, '').trim();
       const freg = lerGeo(prefix, 'freguesia');
       const conc = lerGeo(prefix, 'concelho');
       const dist = lerGeo(prefix, 'distrito');
@@ -16773,6 +16791,7 @@
     }
 
     async function escolherMesmaMorada(opcao) {
+      if (opcao === 'SIM' && emViaPublica()) { mostrarToast('A ocorrência é na via pública: escreva a morada da pessoa.', 4000); return; }
       const anterior = escolhaMesmaMorada;
       escolhaMesmaMorada = opcao;
       if (opcao === 'NAO' && anterior === 'SIM') {
@@ -16792,6 +16811,7 @@
       atualizarMoradaIgual();
     }
     async function copiarMoradaDaOcorrencia() {
+      if (emViaPublica()) { moradaIgualAssin = assinaturaLocalOco(); return; }   // ninguém fica a morar na via pública
       await definirGeo('mor', lerGeo('oco', 'distrito'), lerGeo('oco', 'concelho'), lerGeo('oco', 'freguesia'));
       document.getElementById('morRua').value = document.getElementById('ocoRua').value;
       document.getElementById('morPorta').value = document.getElementById('ocoPorta').value || 'N.º ';
@@ -16829,6 +16849,79 @@
       } else res.style.display = 'none';
     }
 
+    // ----- Local da ocorrência na via pública (v440) -----
+    // Fica tudo no campo «ocoPorta» («via pública, em frente ao n.º 12»): assim o texto sai por extenso em todos os sítios que já usam o local.
+    const VP_RX = /^via pública(?:,\s*(.*))?$/i, VP_ROT = { frente: 'N.º de Porta', junto: 'N.º de Porta', cruz: 'Cruzamento com a rua', outra: 'Outra referência' };
+    let vpRef = '', vpAndarAntes = '';
+    const emViaPublica = t => VP_RX.test(String(t == null ? el('ocoPorta').value : t).trim());
+    const vpComNumero = () => vpRef === 'frente' || vpRef === 'junto';
+    const vpLimpo = t => String(t || '').replace(/^n\.?º?\s*/i, '').trim();
+    function vpTexto(ref, t) {
+      t = ref === 'frente' || ref === 'junto' ? vpLimpo(t) : String(t || '').trim().replace(/[.,;\s]+$/, '');
+      if (!ref || !t) return 'via pública';
+      if (ref === 'outra') return 'via pública, ' + t;
+      if (ref === 'cruz') { t = t.replace(/^(?:com\s+)?(?:as|os|a|o)\s+/i, ''); return `via pública, no cruzamento com ${{ 'à': 'a', 'ao': 'o', 'às': 'as', 'aos': 'os' }[relArtigo(t)]} ${t}`; }
+      if (/^s\/?n$/i.test(t)) return `via pública, ${ref === 'frente' ? 'em frente' : 'junto'} a uma porta sem número`;
+      return `via pública, ${ref === 'frente' ? 'em frente' : 'junto'} ao n.º ${t}`;
+    }
+    function vpLer(texto) {
+      const r = ((String(texto || '').trim().match(VP_RX) || [])[1] || '').trim(); let m;
+      if (!r) return { ref: '', t: '' };
+      if ((m = r.match(/^(em frente|junto) a uma porta sem número$/i))) return { ref: /^j/i.test(m[1]) ? 'junto' : 'frente', t: 's/n' };
+      if ((m = r.match(/^(em frente|junto) ao n\.?º\s*(.+)$/i))) return { ref: /^j/i.test(m[1]) ? 'junto' : 'frente', t: m[2] };
+      if ((m = r.match(/^no cruzamento com (?:as|os|a|o) (.+)$/i))) return { ref: 'cruz', t: m[1] };
+      return { ref: 'outra', t: r };
+    }
+    // O número para procurar o código postal e abrir o mapa (na via pública, só o da referência)
+    function portaParaPesquisa(v) { if (!emViaPublica(v)) return vpLimpo(v); const q = vpLer(v); return /^(frente|junto)$/.test(q.ref) && /\d/.test(q.t) ? q.t : ''; }
+    function vpCaixa(ref, t) { vpRef = ref; el('ocoVp').value = ref === 'frente' || ref === 'junto' ? 'N.º ' + vpLimpo(t) : t || ''; }
+    // Acerta os botões e as caixas pelo que está no campo (registo aberto, limpar, GPS, principal da ocorrência…)
+    function atualizarViaPublica() {
+      const box = el('boxLocalOcorrencia'), v = el('ocoPorta').value, via = emViaPublica(v);
+      if (via && v.trim() !== vpTexto(vpRef, el('ocoVp').value)) { const q = vpLer(v); vpCaixa(q.ref, q.t); }
+      if (!via) { vpAndarAntes = ''; if (vpRef) vpCaixa('', ''); }
+      box.classList.toggle('via-publica', via); box.classList.toggle('vp-num', vpComNumero()); box.classList.toggle('vp-sem', !vpRef);
+      el('vpMorada').classList.toggle('sel', !via); el('vpVia').classList.toggle('sel', via);
+      el('vpRefs').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.ref === vpRef));
+      const c = el('ocoVp'); el('ocoVpRot').textContent = VP_ROT[vpRef] || ''; c.inputMode = vpComNumero() ? 'numeric' : 'text'; c.placeholder = vpRef === 'cruz' ? 'Ex.: Rua…' : vpRef === 'outra' ? 'Ex.: junto à paragem' : '';
+      atualizarFicaAssim();
+    }
+    function atualizarFicaAssim() {
+      const f = el('ocoFicaAssim'), l = localDoForm(), t = l.ocoRua.trim() || emViaPublica(l.ocoPorta) ? textoDoLocal(Object.assign({}, l, { ocoRua: l.ocoRua.trim(), ocoPorta: l.ocoPorta.trim() })) : '';
+      f.style.display = t ? '' : 'none'; f.querySelector('span').textContent = t;
+    }
+    function escreverVp() { el('ocoPorta').value = vpTexto(vpRef, el('ocoVp').value); guardarContexto(); if (vpComNumero()) aoAlterarPortaOuRuaCP('oco'); }
+    function escolherRefVp(ref) {
+      const num = vpComNumero() && /^(frente|junto)$/.test(ref) ? el('ocoVp').value : '';
+      vpCaixa(vpRef === ref ? '' : ref, num); escreverVp();
+      if (vpRef) el('ocoVp').focus();
+    }
+    function mudarViaPublica(via) {
+      if (via === emViaPublica()) return;
+      if (via) {
+        vpAndarAntes = obterAndarFraçãoTexto('oco'); definirAndarFraçãoTexto('oco', '');
+        const n = vpLimpo(el('ocoPorta').value); vpCaixa(n ? 'frente' : '', n); escreverVp();
+        if (escolhaMesmaMorada === 'SIM') { escolherMesmaMorada('NAO'); mostrarToast('Na via pública, a morada não pode ser igual ao local da ocorrência. Escreva a morada da pessoa.', 5000); }
+      } else {
+        const n = vpComNumero() ? vpLimpo(el('ocoVp').value) : '', andar = vpAndarAntes; vpCaixa('', '');
+        el('ocoPorta').value = 'N.º ' + n; if (andar) definirAndarFraçãoTexto('oco', andar); guardarContexto();
+      }
+      atualizarViaPublica(); avaliarCoresObrigatorios();
+    }
+    // GPS na via pública: o número passa a referência; noutra rua, sai a referência antiga
+    function vpPortaGps(numero, outraRua) {
+      const t = el('ocoVp').value;
+      if (numero && (!vpRef || vpComNumero() || outraRua)) return vpTexto(vpRef === 'junto' ? 'junto' : 'frente', numero);
+      return outraRua ? 'via pública' : vpTexto(vpRef, t);
+    }
+    // O campo pode mudar por muitos lados (abrir registo, limpar, GPS…): acerta-se sempre que o valor é posto pela app
+    document.addEventListener('DOMContentLoaded', () => {
+      const c = el('ocoPorta'), d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), dep = () => setTimeout(atualizarFicaAssim, 0);
+      Object.defineProperty(c, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); atualizarViaPublica(); } });
+      ['input', 'change', 'click'].forEach(e => el('boxLocalOcorrencia').addEventListener(e, dep));
+      atualizarViaPublica();
+    });
+
     // N.º de porta a vermelho quando o GPS deu a rua mas não o número; passa ao escrever o número ou ao mudar de rua
     let ruaSemPortaGPS = '';
     function marcarPortaGPS() {
@@ -16860,7 +16953,7 @@
             const conc = addr.city || addr.town || addr.municipality || addr.county || '';
             const freg = addr.suburb || addr.city_district || addr.parish || addr.quarter || addr.neighbourhood || addr.village || '';
             const rua = addr.road || addr.pedestrian || addr.footway || addr.path || '';
-            const porta = addr.house_number ? `N.º ${addr.house_number}` : 'N.º ';
+            const porta = alvo === 'ocorrencia' && emViaPublica() ? vpPortaGps(addr.house_number, !!rua && rua !== el('ocoRua').value.trim()) : addr.house_number ? `N.º ${addr.house_number}` : 'N.º ';
             const cp = addr.postcode || '';
 
             await definirGeo(prefix, dist, conc, freg);
@@ -16869,7 +16962,7 @@
               registarRuaLocal(prefix, rua);
             }
             document.getElementById(`${prefix}Porta`).value = porta;
-            if (alvo === 'ocorrencia') ruaSemPortaGPS = addr.house_number ? '' : rua;
+            if (alvo === 'ocorrencia') ruaSemPortaGPS = addr.house_number || emViaPublica(porta) ? '' : rua;
             if (cp) {
               document.getElementById(`${prefix}CP`).value = cp;
               formatarCP(`${prefix}CP`);
@@ -22231,7 +22324,7 @@
       const oc = (p && (p.dataOcorrencia || p.ocoConc)) ? p : (doGrupo.find(x => x.dataOcorrencia || x.ocoConc) || p || {});
       a.data = oc.dataOcorrencia || oc.dataISO || '';
       a.hora = oc.horaOcorrencia || '';
-      a.ltLocal = juntar([oc.ocoRua, oc.ocoPorta && oc.ocoPorta !== 'N.º' ? oc.ocoPorta : '', oc.ocoAndar].filter(Boolean).join(' '));
+      a.ltLocal = juntar([oc.ocoRua, oc.ocoPorta && oc.ocoPorta !== 'N.º' ? oc.ocoPorta : '', oc.ocoAndar].filter(Boolean).join(emViaPublica(oc.ocoPorta) ? ', ' : ' '));
       a.ltCP = [oc.ocoCP, oc.ocoCP ? (oc.ocoFreg || oc.ocoConc) : ''].filter(Boolean).join(' ');
       a.ltLocalidade = oc.ocoFreg || '';
       a.ltConcelho = oc.ocoConc || '';
@@ -32382,7 +32475,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 439;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 440;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
