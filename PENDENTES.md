@@ -132,6 +132,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
+- **Teste `boletim-modelos.js`:** falha em «o separador «Boletim» não abriu» (Painel de Administração); já falhava antes da v435. Ver se é o teste que está desatualizado ou o painel.
 - **Relatório em Word (v435):** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
 ## Mais técnico, para mais tarde
@@ -148,6 +149,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: símbolos do PDF e do Word mais nítidos — v436.
 - 📋 Relatório Carro Patrulha: «Gerar em Word» (.docx que se edita) — v435.
 - 📋 Relatório Carro Patrulha: «Fim de Turno: Terminar Relatório» e «Guardar e completar depois» (km finais sem gerar o PDF) — v434.
 - 📋 Relatório Carro Patrulha: «Texto que sai no relatório» aberto e a completar-se ao escrever, com «↩️ Voltar ao automático» — v433.

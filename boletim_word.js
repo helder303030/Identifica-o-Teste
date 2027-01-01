@@ -66,7 +66,7 @@
   const abrirImg = url => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
   // Desenho da viatura com os X e as letras dos danos, como no PDF
   async function desenhoDanos(marcas) {
-    const im = await abrirImg('modelos/danos.png'), k = 2, cv = document.createElement('canvas'); cv.width = im.naturalWidth * k; cv.height = im.naturalHeight * k;
+    const im = await abrirImg('modelos/danos.png'), k = 1, cv = document.createElement('canvas'); cv.width = im.naturalWidth * k; cv.height = im.naturalHeight * k;
     const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
     const e = cv.width / 318, m = 3.4 * e; g.strokeStyle = g.fillStyle = '#000'; g.lineWidth = 1.1 * e; g.font = `bold ${7.5 * e}px "Times New Roman", serif`;
     marcas.forEach(a => { const px = Number(a.x) * cv.width, py = Number(a.y) * cv.height; g.beginPath(); g.moveTo(px - m, py - m); g.lineTo(px + m, py + m); g.moveTo(px - m, py + m); g.lineTo(px + m, py - m); g.stroke(); g.fillText(a.t, px + m + 0.8 * e, py + m + 4 * e); });
@@ -96,11 +96,11 @@
       + p(comando, Object.assign({ antes: 5 }, C)) + p(r('BOLETIM DE SERVIÇO E MANUTENÇÃO 1.º ESCALÃO', { b: 1, t: 12, f: 'Arial' }), Object.assign({ antes: 6 }, C))
       + p(r(`DIA ${dois(d.getDate())}-${REL_MESES_MIN[d.getMonth()]}-${d.getFullYear()} NO TURNO ${relTurnoTxt(R)}.`, { b: 1, t: 12, f: 'Arial' }), C) + p('', { lin: 3 });
     // Grelha: N.º | (fim da moto) | (fim do «Assinar») | (fim do carro) | rádios | Horas | I/F | hora | Kms
-    const G = [35, 283, 78, 12, 21, 46, 53], g = n => G.slice(0, n).reduce((s, v) => s + v, 0);   // 35 | 318 | 396 | 408 | 429 | 475 | 528
+    const G = [35.5, 283, 78, 12, 21, 46, 54], g = n => G.slice(0, n).reduce((s, v) => s + v, 0);   // 35,5 | 318,5 | 396,5 | 408,5 | 429,5 | 475,5 | 529,5
     const pessoa = (rot, q) => p(r(rot + ' ', { b: 1 }) + (q.nome || q.ag ? r(q.nome || '', { b: 1, i: 1 }) + r(', Ag.:' + (q.ag || ''), { b: 1 }) : ''), { antes: 4 });
     const linhas = [];
-    linhas.push(linha(G, 15, [cel(3, p(r('VIATURA AUTO MATRICULA: ', { b: 1 }) + (temViat ? r(relMatBonita(R.matricula) + '   ', { b: 1 }) + r('TIPO: ' + String(R.tipoViat || '').toUpperCase(), { b: 1 }) : ''), { antes: 4 }) + pessoa('CONDUTOR:', R.condutor) + pessoa('CHEFE VIATURA:', R.chefe), { vm: 'restart' }), cel(4, p(r('NÚMERO DE RADIOS', { b: 1, t: 9 }), { al: 'center' }), { cinza: 1, alt: 'center' })]));
-    linhas.push(linha(G, 38, [cel(3, '', { vm: 'continue' }), cel(4, p(r('RÁDIO FIXO: ', { b: 1, t: 9 }) + r(R.radioFixo || '_____', { b: 1, u: R.radioFixo ? 1 : 0 }), { antes: 3 }) + p(r('RÁDIO PORTÁTIL: ', { b: 1, t: 9 }) + r(R.radioPortatil || '_______', { b: 1, u: R.radioPortatil ? 1 : 0 }), { antes: 4 }))]));
+    linhas.push(linha(G, 16.75, [cel(3, p(r('VIATURA AUTO MATRICULA: ', { b: 1 }) + (temViat ? r(relMatBonita(R.matricula) + '   ', { b: 1 }) + r('TIPO: ' + String(R.tipoViat || '').toUpperCase(), { b: 1 }) : ''), { antes: 4 }) + pessoa('CONDUTOR:', R.condutor) + pessoa('CHEFE VIATURA:', R.chefe), { vm: 'restart' }), cel(4, p(r('NÚMERO DE RADIOS', { b: 1, t: 9 }), { al: 'center' }), { cinza: 1, alt: 'center' })]));
+    linhas.push(linha(G, 39, [cel(3, '', { vm: 'continue' }), cel(4, p(r('RÁDIO FIXO: ', { b: 1, t: 9 }) + r(R.radioFixo || '_____', { b: 1, u: R.radioFixo ? 1 : 0 }), { antes: 3 }) + p(r('RÁDIO PORTÁTIL: ', { b: 1, t: 9 }) + r(R.radioPortatil || '_______', { b: 1, u: R.radioPortatil ? 1 : 0 }), { antes: 4 }))]));
     // Verificar / Confirmar / Abastecimento (tabela dentro da célula, sem riscas)
     const V = [44, 50, 62, 32, 48, 26, 48, 32, 46], ck = R.check || {}, t8 = { t: 8.5 };
     const abast = k => { const l = temViat ? R.abast.filter(a => a.comb === k) : []; if (!l.length) return ['___', '______']; const lt = l.reduce((s, a) => s + (Number(String(a.litros).replace(',', '.')) || 0), 0); return [String(Math.round(lt * 100) / 100).replace('.', ','), l.map(a => a.km).filter(Boolean).pop() || '______']; };
@@ -132,12 +132,12 @@
 
     // ===== Verso =====
     const H = [94, 92, 35, 109, 45, 52, 22, 84];   // 94 | 186 | 221 | 330 | 375 | 427 | 449 | 533
-    const tit = (t, alt) => linha(H, alt || 20, [cel(8, p(r(t, { b: 1, t: 14 }), { al: 'center' }), { cinza: 1, alt: 'center' })]);
+    const tit = (t, alt) => linha(H, alt || 19.85, [cel(8, p(r(t, { b: 1, t: 14 }), { al: 'center' }), { cinza: 1, alt: 'center' })]);
     const L2 = [tit('OCORRÊNCIAS OU OBSERVAÇÕES DURANTE O SERVIÇO')];
     L2.push(linha(H, 86, [cel(8, relObservacoes(R).map(t => p(r(t, { t: 11 }))).join('') || p(''))]));
     L2.push(linha(H, 20, [cel(6, p(r('POLICIAMENTO DE VISIBILIDADE / PROXIMIDADE', { b: 1, t: 14 }), { al: 'center' }), { cinza: 1, alt: 'center' }), cel(2, p(r('DURAÇÃO', { b: 1, t: 14 }), { al: 'center' }), { cinza: 1, alt: 'center' })]));
     const vis = R.visib.slice().sort((a, b) => relRelMin(R, a.ini) - relRelMin(R, b.ini));
-    for (let k = 0; k < Math.max(7, vis.length); k++) { const v = vis[k]; L2.push(linha(H, 19, [cel(6, p(r(v ? relTextoVisib(v) : '_____', { i: v ? 1 : 0, u: v ? 1 : 0, t: 11 })), { alt: 'center' }), cel(2, p(r(v ? `${relHoraPdfV(v.ini)} às ${v.fim ? relHoraPdfV(v.fim) : '00H00'}` : '00H00 às 00H00', { t: 12 }), { al: 'center' }), { alt: 'center', mar: 0 })])); }
+    for (let k = 0; k < Math.max(7, vis.length); k++) { const v = vis[k]; L2.push(linha(H, 19.85, [cel(6, p(r(v ? relTextoVisib(v) : '_____', { i: v ? 1 : 0, u: v ? 1 : 0, t: 11 })), { alt: 'center' }), cel(2, p(r(v ? `${relHoraPdfV(v.ini)} às ${v.fim ? relHoraPdfV(v.fim) : '00H00'}` : '00H00 às 00H00', { t: 12 }), { al: 'center' }), { alt: 'center', mar: 0 })])); }
     L2.push(tit('REGISTO DE MEIOS MATERIAIS'));
     L2.push(linha(H, 11, [cel(3, p(r('MATERIAL DE GUERRA:', { b: 1, t: 9 })), { b: { right: 0 } }), cel(5, p(r('MATERIA TRANSITO:', { b: 1, t: 9 }), { esq: 14 }), { b: { left: 0 } })]));
     const MT = REL_MAT_T(), M = Object.assign(Object.fromEntries(REL_MAT_G.concat(MT).map(([k, , dd]) => [k, dd])), R.mat || {}), t10 = { t: 10 }, b10 = { b: 1, t: 10 };
@@ -148,13 +148,13 @@
     REL_MAT_G.forEach(([k], i) => { const t = tr[i], bt = { top: i ? 0 : 8, bottom: i === 8 ? 8 : 0 }, q = (l, rr) => ({ mar: 1.5, b: Object.assign({ left: l, right: rr }, bt) }); L2.push(linha(H, 11.6, [cel(1, p(r(rotG[i], b10)), { mar: 2, b: Object.assign({ right: 0 }, bt) }), cel(2, p(r(M[k], t10)), q(0, 0)), cel(1, p(t ? r(t[0], b10) : ''), q(0, 0)), cel(4, p(t ? t[1] : ''), { mar: 1.5, b: Object.assign({ left: 0 }, bt) })])); });
     L2.push(tit('DEFICIÊNCIAS VERIFICADAS NA VIATURA DURANTE O SERVIÇO'));
     L2.push(linha(H, 32, [cel(8, p(r(R.defic && temViat ? R.defic : '_____', { i: 1, t: 11 })))]));
-    L2.push(linha(H, 19, [cel(7, p(r('Verificado em ___/____/______', { b: 1, t: 12 })), { cinza: 1, alt: 'center' }), cel(1, p(r('O CHEFE ', { b: 1, t: 12 }) + r('do', { t: 10 }), { al: 'center', antes: 5 }) + p(r('Serv. Material', { t: 10 }), { al: 'center' }) + p(r('_____________', { t: 10 }), { al: 'center', antes: 16 }) + p(r('__________', { t: 10 }), { al: 'center', antes: 2 }), { vm: 'restart', mar: 0 })]));
-    L2.push(linha(H, 92, [cel(7, p(r('DESPACHO:' + '_'.repeat(60), { b: 1, t: 12 })) + [71, 71, 71, 71].map(n => p(r('_'.repeat(n), { b: 1, t: 12 }), { antes: 2 })).join('')), cel(1, '', { vm: 'continue' })]));
+    L2.push(linha(H, 19.85, [cel(7, p(r('Verificado em ___/____/______', { b: 1, t: 12 })), { cinza: 1, alt: 'center' }), cel(1, p(r('O CHEFE ', { b: 1, t: 12 }) + r('do', { t: 10 }), { al: 'center', antes: 5 }) + p(r('Serv. Material', { t: 10 }), { al: 'center' }) + p(r('_____________', { t: 10 }), { al: 'center', antes: 16 }) + p(r('__________', { t: 10 }), { al: 'center', antes: 2 }), { vm: 'restart', mar: 0 })]));
+    L2.push(linha(H, 82, [cel(7, p(r('DESPACHO:' + '_'.repeat(60), { b: 1, t: 12 })) + [71, 71, 71, 71].map(n => p(r('_'.repeat(n), { b: 1, t: 12 }), { antes: 2 })).join('')), cel(1, '', { vm: 'continue' })]));
     const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-    L2.push(linha(H, 19, [cel(8, p(r(`ASSINATURAS A ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`, { b: 1, t: 12 }), { al: 'center' }), { alt: 'center' })]));
-    L2.push(linha(H, 19, [[2, 'O CONDUTOR'], [3, 'CHEFE VIATURA'], [3, 'CMDT']].map(([n, t]) => cel(n, p(r(t, { b: 1, t: 12 }), { al: 'center' }), { cinza: 1, alt: 'center' }))));
+    L2.push(linha(H, 19.85, [cel(8, p(r(`ASSINATURAS A ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`, { b: 1, t: 12 }), { al: 'center' }), { alt: 'center' })]));
+    L2.push(linha(H, 19.85, [[2, 'O CONDUTOR'], [3, 'CHEFE VIATURA'], [3, 'CMDT']].map(([n, t]) => cel(n, p(r(t, { b: 1, t: 12 }), { al: 'center' }), { cinza: 1, alt: 'center' }))));
     const ass = (q, px) => p(solta('imgAssin', px, 9, 58, 57) + r('Assinatura', { t: 12 }), { al: 'center', antes: 3 }) + p(r('_'.repeat(28), t10), { al: 'center', antes: 2 }) + p(r('_'.repeat(22), t10), { al: 'center', antes: 2 }) + p(r(q.nome || '', { b: 1, i: 1 }), { al: 'center' }) + p(r(q.ag ? 'Ag. n.º ' + q.ag : '', b10), { al: 'center' });
-    L2.push(linha(H, 72, [cel(2, ass(R.condutor, 62)), cel(3, ass(R.chefe, 64)), cel(3, p(solta('imgAssin', 48, 9, 58, 57) + r('Visto', t10), { al: 'center' }) + p(r('CMDT', t10), { al: 'center' }) + p(r('_'.repeat(22), t10), { al: 'center' }) + p(r('_'.repeat(16), t10), { al: 'center', antes: 2 }) + p(r('___/___/_____', t10), { al: 'center', antes: 6 }))]));
+    L2.push(linha(H, 73.7, [cel(2, ass(R.condutor, 62)), cel(3, ass(R.chefe, 64)), cel(3, p(solta('imgAssin', 48, 9, 58, 57) + r('Visto', t10), { al: 'center' }) + p(r('CMDT', t10), { al: 'center' }) + p(r('_'.repeat(22), t10), { al: 'center' }) + p(r('_'.repeat(16), t10), { al: 'center', antes: 2 }) + p(r('___/___/_____', t10), { al: 'center', antes: 6 }))]));
     corpo += tabela(H, L2);
     corpo += p(caixa(continua, 11) + r(` Continuação para a ${continua ? '2' : '  '}.ª Página`, { b: 1, t: 12 }), { esq: 26, antes: 2 });
     corpo += `<w:sectPr>${pagina(48, 5, 50)}</w:sectPr>`;

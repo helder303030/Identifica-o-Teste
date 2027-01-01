@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 01-01-2027 (app na **v435**).
+Última atualização: 01-01-2027 (app na **v436**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -116,7 +116,8 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v432 (dono):** as frases automáticas vêm já escritas nas caixas e podem ser apagadas / alteradas (o que lá estiver é o que sai; campo `livre` nos registos, `REL_LOCAL_INI`, `REL_VIS_INI`, `REL_NPI_ACAO`, `R.frase`); só a frase, sem morada, não sai. «No local confirmou-se…» fica só como exemplo a cinzento (para não sair uma coisa que não aconteceu). «Quem comunicou» é **sempre CCCO** por defeito (não fica o último usado).
 - **v433 (dono):** «Texto que sai no relatório» sempre aberto e a completar-se ao escrever (`relTextoVivo`); alterado à mão, fica como está até «↩️ Voltar ao automático».
 - **v434 (dono; muda a regra 1 da v391):** com os km finais o relatório sai de «em curso» (para as ocorrências do turno seguinte não irem lá parar), mas só fica «Terminado» com «Terminar e gerar o PDF»; com «💾 Guardar e completar depois» fica na lista «Por terminar · km finais já escritos».
-- **v435 (dono):** «📝 Gerar em Word», para enviar por email a quem não tem a app (abre, altera e guarda em PDF no Word). Feito a partir do PDF do modelo (o original em Word não está no projeto). **Falta o dono abrir no Word do computador e confirmar o aspeto** (daqui só se viu no LibreOffice e se validou o formato).
+- **v435 (dono):** «📝 Gerar em Word», para enviar por email a quem não tem a app (abre, altera e guarda em PDF no Word). Feito a partir do PDF do modelo. **Falta o dono abrir no Word do computador e confirmar o aspeto** (daqui só se viu no LibreOffice e se validou o formato).
+- **v436 (dono):** o dono enviou o modelo em Word (não se guarda no projeto: tem dados pessoais). Dele só se tiraram as imagens, para melhorar os símbolos de `modelos/boletim.pdf` e as imagens soltas, e as medidas das tabelas para o Word.
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)
