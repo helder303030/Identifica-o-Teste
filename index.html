@@ -32370,7 +32370,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 436;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 437;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -33777,7 +33777,7 @@
       relLerFormItem();
       const R = relAlvo(), x = relEd, tipo = x._tipo; if (!R || !x) return;
       relPadrao(R); const lista = R[tipo];
-      const limpo = Object.assign({}, x); delete limpo._tipo; delete limpo._novo; delete limpo._rid; delete limpo._gps; delete limpo._terminar;
+      const limpo = Object.assign({}, x); delete limpo._tipo; delete limpo._novo; delete limpo._rid; delete limpo._gps; delete limpo._gpsNum; delete limpo._terminar;
       if (limpo.local != null) limpo.local = String(limpo.local).trim();
       if (limpo.motivo != null) limpo.motivo = String(limpo.motivo).trim();
       if (x._terminar && !x.fim && (tipo === 'ocorr' || tipo === 'visib' || tipo === 'npi')) { mostrarAvisoCentral('⏰', 'Falta a hora de fim', ['Para terminar, escreva a hora de fim e grave.'], { tipo: 'aviso' }); return; }
@@ -33919,7 +33919,11 @@
         const d = await r.json(), a = d.address || {};
         const rua = a.road || a.pedestrian || a.footway || a.square || '';
         if (relEd) {
-          const sitio = rua || d.name || ''; if (sitio) { relEd.local = relLocalGps(relEd, sitio); relEd._gps = sitio; } if (a.house_number) relEd.num = String(a.house_number);
+          const sitio = rua || d.name || '', antes = relSitio(relEd), num = String(relEd.num || '').trim();
+          // O número da rua anterior não passa para a rua nova; o que o utilizador escreveu para a mesma rua mantém-se
+          if (sitio && ((antes && !antes.endsWith(sitio)) || (num && num === relEd._gpsNum))) relEd.num = '';
+          if (sitio) { relEd.local = relLocalGps(relEd, sitio); relEd._gps = sitio; }
+          if (a.house_number && !String(relEd.num || '').trim()) relEd.num = relEd._gpsNum = String(a.house_number);
           relEd.fregu = a.quarter || a.suburb || a.city_district || a.village || a.town || relEd.fregu || '';
           relEd.lat = Math.round(pos.coords.latitude * 1e5) / 1e5; relEd.lon = Math.round(pos.coords.longitude * 1e5) / 1e5;
         }

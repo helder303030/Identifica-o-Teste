@@ -132,7 +132,6 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
-- **Relatório, local pelo GPS (proposto, à espera do «sim»):** (1) quando o mapa não tem o n.º da porta, o aviso diz na mesma «Rua e número preenchidos»: passar a dizer que falta o número e pôr o cursor na caixa; (2) se o GPS for usado outra vez noutra rua sem número no mapa, fica o n.º da rua anterior: limpar o número que veio do GPS.
 - **Teste `boletim-modelos.js`:** falha em «o separador «Boletim» não abriu» (Painel de Administração); já falhava antes da v435. Ver se é o teste que está desatualizado ou o painel.
 - **Relatório em Word (v435/v436) — para mais tarde, o dono não pode testar agora:** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
@@ -150,6 +149,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- 📋 Relatório Carro Patrulha: o GPS numa rua nova já não deixa o n.º da porta da rua anterior — v437.
 - 📋 Relatório Carro Patrulha: símbolos do PDF e do Word mais nítidos — v436.
 - 📋 Relatório Carro Patrulha: «Gerar em Word» (.docx que se edita) — v435.
 - 📋 Relatório Carro Patrulha: «Fim de Turno: Terminar Relatório» e «Guardar e completar depois» (km finais sem gerar o PDF) — v434.

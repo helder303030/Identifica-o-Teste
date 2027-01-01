@@ -185,6 +185,18 @@ const SAIDA = path.join(__dirname, 'saida');
   ok(/Completar/.test(await p.textContent('#inicioCorpo .ini-rel-q')) && await p.locator('#inicioCorpo .ini-rel-oc').count() === 1, 'Início sem "Completar relatório"');
   await p.screenshot({ path: path.join(SAIDA, 'relatorio_inicio_curso.png') });
 
+  // v437: o n.º da porta da rua anterior não passa para a rua nova do GPS
+  const gpsN = await p.evaluate(async () => {
+    const g = { ed: relEd, f: window.fetch, l: relLerFormItem, r: relRedesenhar }, out = []; let morada;
+    window.fetch = async () => ({ json: async () => ({ address: morada }) }); relLerFormItem = () => {}; relRedesenhar = () => {};
+    const ir = async (road, house_number) => { morada = { road, house_number }; await relGpsLocal(); out.push(relTextoOcorrencia(Object.assign({}, relEd, { origem: '' }))); };
+    const novo = x => { relEd = Object.assign({ _tipo: 'ocorr', livre: true, local: 'Deslocação à ' }, x); };
+    novo(); await ir('Rua A', '12'); await ir('Rua A', '14'); await ir('Rua B'); relEd.num = '7'; await ir('Rua B', '9'); await ir('Rua C');
+    novo({ local: 'Deslocação à Rua A', num: '12' }); await ir('Largo D', '3');                // ocorrência aberta outra vez
+    novo({ local: 'Passagem pela Rua A', num: '5' }); await ir('Rua A', '8');
+    window.fetch = g.f; relLerFormItem = g.l; relRedesenhar = g.r; relEd = g.ed; return out;
+  });
+  ok(JSON.stringify(gpsN.slice(0, 6)) === JSON.stringify(['Deslocação à Rua A n.º 12.', 'Deslocação à Rua A n.º 14.', 'Deslocação à Rua B.', 'Deslocação à Rua B n.º 7.', 'Deslocação à Rua C.', 'Deslocação ao Largo D n.º 3.']) && / n\.º 5\.$/.test(gpsN[6]), 'n.º da porta pelo GPS: ' + JSON.stringify(gpsN));
   // v432: frases já escritas nas caixas, para completar ou alterar
   const fr = await p.evaluate(() => {
     const oc = (local, x) => relTextoOcorrencia(Object.assign({ livre: true, origem: 'CCCO', local, motivo: 'por haver notícia de ruído' }, x));
