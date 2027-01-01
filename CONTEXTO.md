@@ -2,7 +2,7 @@
 
 Este ficheiro serve para uma conversa nova perceber logo **o que já se fez, as regras combinadas e o que falta**.
 Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.md` (lista de ideias e tarefas).
-Última atualização: 01-01-2027 (app na **v438**).
+Última atualização: 01-01-2027 (app na **v439**).
 
 ## 1. Onde está cada coisa
 | Ficheiro | Para que serve |
@@ -119,6 +119,7 @@ Lê-se ao começar, junto com o `CLAUDE.md` (regras de trabalho) e o `PENDENTES.
 - **v435 (dono):** «📝 Gerar em Word», para enviar por email a quem não tem a app (abre, altera e guarda em PDF no Word). Feito a partir do PDF do modelo. **Falta o dono abrir no Word do computador e confirmar o aspeto** (daqui só se viu no LibreOffice e se validou o formato).
 - **v436 (dono):** o dono enviou o modelo em Word (não se guarda no projeto: tem dados pessoais). Dele só se tiraram as imagens, para melhorar os símbolos de `modelos/boletim.pdf` e as imagens soltas, e as medidas das tabelas para o Word.
 - **v437 (dono):** ao usar o GPS noutra rua, apaga-se o n.º da porta da rua anterior. O aviso do GPS fica como está: o dono não quer aviso de número em falta (o mapa raramente acerta e quase sempre se escreve à mão).
+- **v439 (dono):** quando o GPS dá a rua mas não o n.º da porta, a caixa do número fica a vermelho até se escrever (relatório e Local da Ocorrência).
 - Também na v391: campos a vermelho/verde (condutor, n.º de agente, matrícula, tipo, km iniciais, rádio portátil; no fim do turno km finais e condutor), «👁️ Ver o PDF antes de gerar», motivo sem «por» acrescentado, «📹 Notificação de Preservação de Imagens» (sai em «Ocorrências ou observações durante o serviço»), «Diligências / Outras Situações» com hora de fim.
 
 ## 4-A. Ponto de situação (12-12-2026, fim da conversa — ler primeiro)

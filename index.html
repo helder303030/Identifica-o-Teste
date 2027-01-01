@@ -1181,6 +1181,7 @@
     .comp-doc .est-tab th { width: 46%; }
     .comp-crime td { text-align: center; }
     .est-especial-lbl { color: #dc2626 !important; }
+    #ocoPorta.porta-falta { border: 2px solid #dc2626 !important; background-color: #fee2e2 !important; }
     .hist-est-pessoa .btn-hist-est { white-space:nowrap; border-radius:999px; padding:5px 12px; font-size:0.8rem; }
     .btn-ver-oco { display:inline-block; margin-top:8px; margin-left:4px; border:1.5px solid #2563eb; background:#eff6ff; color:#1e3a8a; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
     .btn-add-interv { display:inline-block; margin-top:8px; border:1.5px dashed #16a34a; background:#f0fdf4; color:#166534; font-weight:700; font-size:0.8rem; border-radius:999px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
@@ -3597,7 +3598,7 @@
       <div class="field">
         <label for="ocoRua">Rua / Street</label>
         <div class="rua-linha">
-          <input type="text" id="ocoRua" autocomplete="off" placeholder="Rua ou Avenida" oninput="aoEscreverRua('oco'); guardarContexto()" onfocus="mostrarSugestoesRua('oco')" />
+          <input type="text" id="ocoRua" autocomplete="off" placeholder="Rua ou Avenida" oninput="aoEscreverRua('oco'); guardarContexto(); marcarPortaGPS()" onfocus="mostrarSugestoesRua('oco')" />
           <button type="button" class="btn-alfinete" title="Ver no mapa" aria-label="Ver a rua no mapa" onclick="abrirRuaNoMapa('oco')">📍</button>
         </div>
         <div id="sugOcoRua" class="street-suggestions"></div>
@@ -3606,7 +3607,7 @@
       <div class="row-3 porta-cp">
         <div class="field f-porta">
           <label for="ocoPorta">N.º de Porta / Door No.</label>
-          <input type="text" id="ocoPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto()" />
+          <input type="text" id="ocoPorta" value="N.º " inputmode="numeric" autocomplete="off" onfocus="cursorNoFimPorta(this)" oninput="aoAlterarPortaOuRuaCP('oco'); guardarContexto(); marcarPortaGPS()" />
         </div>
         <div class="field f-cp">
           <label for="ocoCP">Código Postal / Postal Code</label>
@@ -16828,6 +16829,13 @@
       } else res.style.display = 'none';
     }
 
+    // N.º de porta a vermelho quando o GPS deu a rua mas não o número; passa ao escrever o número ou ao mudar de rua
+    let ruaSemPortaGPS = '';
+    function marcarPortaGPS() {
+      const porta = el('ocoPorta'), rua = el('ocoRua').value.trim();
+      if (ruaSemPortaGPS && (rua !== ruaSemPortaGPS || porta.value.replace(/^N\.º\s*/, '').trim())) ruaSemPortaGPS = '';
+      porta.classList.toggle('porta-falta', !!ruaSemPortaGPS);
+    }
     function preencherGPS(alvo) {
       if (!navigator.geolocation) {
         mostrarToast('GPS indisponível neste dispositivo.');
@@ -16861,6 +16869,7 @@
               registarRuaLocal(prefix, rua);
             }
             document.getElementById(`${prefix}Porta`).value = porta;
+            if (alvo === 'ocorrencia') ruaSemPortaGPS = addr.house_number ? '' : rua;
             if (cp) {
               document.getElementById(`${prefix}CP`).value = cp;
               formatarCP(`${prefix}CP`);
@@ -18235,6 +18244,7 @@
     function avaliarCoresObrigatorios() {
       try { atualizarTextoGravar(); } catch (_) {}
       try { atualizarModoOcorrencia(); } catch (_) {}
+      try { marcarPortaGPS(); } catch (_) {}
       try { atualizarTrancaTitulo(); } catch (_) {}
       try { if (Date.now() >= trancaCarregarAte) atualizarTrancaLocal(); } catch (_) {}
       try { atualizarAvisoCPCJ(); } catch (_) {}   // morada preenchida por GPS, cartão, "mesma morada", histórico…
@@ -32372,7 +32382,7 @@
     // apenas a lista de contas autorizadas, a configuração e as sugestões.
     // =====================================================================
     const VERSAO_APP = '2.1.0';      // versão das novidades: só muda de 6 em 6 meses (mostra a janela das novidades)
-    const ATUALIZACAO_APP = 438;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
+    const ATUALIZACAO_APP = 439;      // aumenta em cada atualização (igual ao número do sip-cache no sw.js); serve para ver quem está desatualizado
     const VERSAO_COMPLETA = `${VERSAO_APP}-${ATUALIZACAO_APP}`;
     // A app só deve ser usada a partir do endereço oficial (ou do canal de testes).
     // Cópias noutro endereço (ex.: GitHub Pages) não conseguem traduzir nem consultar o NIF.
@@ -33779,7 +33789,7 @@
       relLerFormItem();
       const R = relAlvo(), x = relEd, tipo = x._tipo; if (!R || !x) return;
       relPadrao(R); const lista = R[tipo];
-      const limpo = Object.assign({}, x); delete limpo._tipo; delete limpo._novo; delete limpo._rid; delete limpo._gps; delete limpo._gpsNum; delete limpo._terminar;
+      const limpo = Object.assign({}, x); delete limpo._tipo; delete limpo._novo; delete limpo._rid; delete limpo._gps; delete limpo._gpsNum; delete limpo._faltaNum; delete limpo._terminar;
       if (limpo.local != null) limpo.local = String(limpo.local).trim();
       if (limpo.motivo != null) limpo.motivo = String(limpo.motivo).trim();
       if (x._terminar && !x.fim && (tipo === 'ocorr' || tipo === 'visib' || tipo === 'npi')) { mostrarAvisoCentral('⏰', 'Falta a hora de fim', ['Para terminar, escreva a hora de fim e grave.'], { tipo: 'aviso' }); return; }
@@ -33926,6 +33936,7 @@
           if (sitio && ((antes && !antes.endsWith(sitio)) || (num && num === relEd._gpsNum))) relEd.num = '';
           if (sitio) { relEd.local = relLocalGps(relEd, sitio); relEd._gps = sitio; }
           if (a.house_number && !String(relEd.num || '').trim()) relEd.num = relEd._gpsNum = String(a.house_number);
+          relEd._faltaNum = !!sitio && !String(relEd.num || '').trim();   // o mapa não deu o número: a caixa fica a vermelho até se escrever
           relEd.fregu = a.quarter || a.suburb || a.city_district || a.village || a.town || relEd.fregu || '';
           relEd.lat = Math.round(pos.coords.latitude * 1e5) / 1e5; relEd.lon = Math.round(pos.coords.longitude * 1e5) / 1e5;
         }
@@ -34244,7 +34255,7 @@
           <label class="esc-rot">Local da ocorrência</label>
           <div class="rel-gps"><textarea id="relIt_local" rows="2" autocomplete="off" placeholder="Deslocação à Rua / Avenida / Praça" onfocus="relFimDaFrase(this)">${relE(x.local)}</textarea><button type="button" onclick="relGpsLocal()" title="Rua e número pelo GPS">📍 GPS</button></div>
           <div class="admin-sub">Sai como está escrito. Complete a frase ou altere-a (ex.: «Deslocação ao Largo…»).</div>
-          <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div>
+          <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" class="${x._faltaNum ? 'rel-obg' : ''}" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div>
           <div><label class="esc-rot">Andar</label><div class="rel-andar"><input id="relIt_andar" inputmode="numeric" maxlength="3" autocomplete="off" value="${relE(x.andar || '')}" placeholder="Ex.: 2" oninput="this.value = this.value.replace(/\\D/g, '')"><span>.º</span></div></div></div>
           <div class="rel-chips">${REL_NIVEIS.map(n => `<button type="button" data-nivel="${n}" class="${x.nivel === n ? 'sel' : ''}" onclick="relAlternarNivel('${n}')">${n}</button>`).join('')}<span class="sep"></span>${REL_LADOS.map(l => `<button type="button" class="${(x.lados || []).includes(l) ? 'sel' : ''}" onclick="relAlternarLado('${l}')">${l}</button>`).join('')}</div>
           <div class="admin-sub" id="relItFica">${relFicaTxt(x)}</div>
@@ -34274,7 +34285,7 @@
           <label class="esc-rot">Local</label>
           <div class="rel-gps"><textarea id="relIt_local" rows="2" autocomplete="off" placeholder="Deslocação à Rua / Avenida / Praça" onfocus="relFimDaFrase(this)">${relE(x.local)}</textarea><button type="button" onclick="relGpsLocal()" title="Rua e número pelo GPS">📍 GPS</button></div>
           <div class="admin-sub">Sai como está escrito. Complete a frase ou altere-a (ex.: «Deslocação ao Largo…»).</div>
-          <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div><div></div></div>
+          <div class="grid-2"><div><label class="esc-rot">N.º de porta</label><input id="relIt_num" class="${x._faltaNum ? 'rel-obg' : ''}" inputmode="numeric" autocomplete="off" value="${relE(x.num || '')}" placeholder="Ex.: 106"></div><div></div></div>
           <label class="esc-rot">Denominação do sítio</label><input id="relIt_den" autocomplete="off" value="${relE(x.den || '')}" placeholder="Ex.: Café Central, Supermercado…">
           <label class="esc-rot">O que foi fazer</label><textarea id="relIt_acao" rows="2" autocomplete="off">${relE(x.acao)}</textarea>
           <details class="rel-det rel-sai" open ontoggle="relTextoAltura()"><summary>Texto que sai no relatório <small>(vai-se completando)</small></summary>

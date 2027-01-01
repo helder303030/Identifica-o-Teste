@@ -132,6 +132,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - **Ficha de Sinalização CPCJ** — falta o modelo em branco. Hoje a app só lembra que é preciso fazê-la.
 
 ## A confirmar pelo dono
+- **Local da Ocorrência na via pública (plano apresentado, à espera do «sim»):** botões «🏠 Morada» / «🛣️ Via pública»; na via pública escolhe-se a referência (em frente ao n.º, junto ao n.º, cruzamento com, outra) e o texto sai por extenso em todo o lado.
 - **Relatório em Word (v435/v436) — para mais tarde, o dono não pode testar agora:** abrir o ficheiro no Word do computador e dizer se o aspeto está bem (acertar medidas, se for preciso).
 
 ## Mais técnico, para mais tarde
@@ -148,6 +149,7 @@ Enviado ao dono o PDF «SIP — O que falta fazer e esclarecer». Quando respond
 - A publicação da app oficial às vezes fica presa no GitHub ("Enfileirado" / "startup_failure"): cancelar e voltar a correr "Publicar no Firebase" no ramo main.
 
 ## Feito
+- N.º de porta a vermelho quando o GPS não o dá (Relatório Carro Patrulha e Local da Ocorrência) — v439.
 - 📋 Relatório Carro Patrulha: «Texto que sai no relatório» sombreado a verde — v438.
 - 📋 Relatório Carro Patrulha: o GPS numa rua nova já não deixa o n.º da porta da rua anterior — v437.
 - 📋 Relatório Carro Patrulha: símbolos do PDF e do Word mais nítidos — v436.

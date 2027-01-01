@@ -402,3 +402,4 @@ Vai sendo atualizada a cada versão. Quando o guia for escrito, sai daqui.
 - **📋 Relatório Carro Patrulha (v436):** símbolos do PDF e do Word mais nítidos, feitos a partir das imagens do modelo original: S. R. do topo, brasão do comando de Lisboa, moto e carro, marca de água das assinaturas e faixas (o rodapé tinha contornos picotados). O Word ficou com as medidas das tabelas do modelo.
 - **📋 Relatório Carro Patrulha (v437):** ao usar o GPS outra vez noutra rua, o n.º da porta da rua anterior apaga-se (antes ficava na rua nova). Um número escrito à mão para a mesma rua mantém-se.
 - **📋 Relatório Carro Patrulha (v438):** a caixa «Texto que sai no relatório» fica sombreada a verde, para se destacar das outras (ocorrências e preservação de imagens).
+- **📍 GPS sem número da porta (v439):** quando o GPS dá a rua mas o mapa não tem o número, a caixa «N.º de porta» fica a vermelho até se escrever, no Relatório Carro Patrulha e no Local da Ocorrência.

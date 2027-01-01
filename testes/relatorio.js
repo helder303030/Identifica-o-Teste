@@ -197,6 +197,22 @@ const SAIDA = path.join(__dirname, 'saida');
     window.fetch = g.f; relLerFormItem = g.l; relRedesenhar = g.r; relEd = g.ed; return out;
   });
   ok(JSON.stringify(gpsN.slice(0, 6)) === JSON.stringify(['Deslocação à Rua A n.º 12.', 'Deslocação à Rua A n.º 14.', 'Deslocação à Rua B.', 'Deslocação à Rua B n.º 7.', 'Deslocação à Rua C.', 'Deslocação ao Largo D n.º 3.']) && / n\.º 5\.$/.test(gpsN[6]), 'n.º da porta pelo GPS: ' + JSON.stringify(gpsN));
+  // v439: GPS sem n.º da porta → caixa do n.º a vermelho no Local da Ocorrência, até se escrever
+  const portaV = await p.evaluate(async () => {
+    const g = { n: pedidoNominatim, e: extAtivo, d: definirGeo }, e = el('ocoPorta'), v = [el('ocoRua').value, e.value], out = []; let num;
+    pedidoNominatim = async () => ({ address: Object.assign({ road: 'Rua A' }, num ? { house_number: num } : {}) }); extAtivo = () => true; definirGeo = async () => {};
+    const gps = async n => { num = n; preencherGPS('ocorrencia'); await new Promise(r => setTimeout(r, 400)); out.push(e.classList.contains('porta-falta')); };
+    await gps('12'); await gps(''); e.value = 'N.º 7'; e.dispatchEvent(new Event('input', { bubbles: true })); out.push(e.classList.contains('porta-falta'));
+    await gps(''); el('ocoRua').value = ''; avaliarCoresObrigatorios(); out.push(e.classList.contains('porta-falta'));
+    pedidoNominatim = g.n; extAtivo = g.e; definirGeo = g.d; el('ocoRua').value = v[0]; e.value = v[1]; guardarContexto(); return out.join();
+  });
+  ok(portaV === 'false,true,false,true,false', 'n.º da porta a vermelho no Local da Ocorrência: ' + portaV);
+  const relV = await p.evaluate(async () => {
+    const g = { ed: relEd, f: window.fetch, v: relVista }; relEd = { _tipo: 'ocorr', _novo: true, _rid: rel.id, id: 'gpsv', ini: '17:00', livre: true, local: 'Deslocação à ' }; relMostrar('item');
+    window.fetch = async () => ({ json: async () => ({ address: { road: 'Rua A' } }) }); await relGpsLocal(); window.fetch = g.f;
+    const e = document.getElementById('relIt_num'), cor = () => getComputedStyle(e).borderColor === 'rgb(220, 38, 38)', out = [cor()]; e.value = '7'; out.push(cor()); relEd = g.ed; relMostrar(g.v); return out.join();
+  });
+  ok(relV === 'true,false', 'n.º da porta a vermelho no relatório: ' + relV);
   // v432: frases já escritas nas caixas, para completar ou alterar
   const fr = await p.evaluate(() => {
     const oc = (local, x) => relTextoOcorrencia(Object.assign({ livre: true, origem: 'CCCO', local, motivo: 'por haver notícia de ruído' }, x));
