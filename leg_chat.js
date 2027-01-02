@@ -114,6 +114,8 @@
     [/\b(casa|residência|entrou|invadiu|arrombou)\b/i, 'violação domicílio introdução lugar vedado'],
     [/\b(burla|enganou|esquema|fraude|mbway|mb way|phishing)\b/i, 'burla engano prejuízo patrimonial'],
     [/\b(barulho|ruído|música alta|festa)\b/i, 'ruído vizinhança'],
+    // veículos (v445): matrícula estrangeira, chapas, seguro e inspeção
+    [/matr[íi]culas?[^.?!]{0,25}(?:estrangeir|importa|provis[óo]ri|tempor[áa]ri|outro pa[íi]s)|(?:carro|ve[íi]culo|viatura|mota)[^.?!]{0,20}(?:estrangeir|importad)|ve[íi]culo de fora/i, 'admissão temporária matrícula estrangeira circulação alfândega prazo residência normal'],
     [/\b(polícia|agente|militar|autoridade)\b/i, 'resistência coação funcionário autoridade pública']
   ];
   C.expandir = (texto) => TERMOS.filter(([rx, , cond]) => rx.test(texto) && (!cond || cond.test(texto))).map(([, t]) => t).join(' ');
@@ -390,7 +392,15 @@
   const RX_AGR = /\bbat(?:eu|eram|er|ido|ida)\b|agred|agress|murr|soco|pontap|estalo|bofetad|empurr|esbofete|ofend\w* (?:o|a) corpo|ofensa/i;
   const RX_FAM = /\bm[ãa]e\b|\bpai\b|\bfilh[oa]s?\b|\bmarido\b|\bmulher\b|\besposa?\b|companheir|namorad|\bex[- ]|\bav[óô]s?\b|\birm[ãa]o?s?\b|\bnet[oa]s?\b|\bsogr|\bpadrast|\bmadrast|\benteado|coabit|vive(?:m)? (?:junt|com)|mesma casa/i;
   C.RX_FAM = RX_FAM;
-  C.extrasCaso = (t) => [].concat(RX_TENT.test(t) ? ['CP 22.º', 'CP 23.º', 'CP 73.º'] : [], RX_PATR.test(t) ? ['CP 202.º'] : [], RX_IDADE.test(t) ? ['CP 19.º', 'CP 113.º'] : [],
+  // Veículos (v445): os artigos certos do CISV, das chapas, do seguro e da inspeção, e os do Código da Estrada que os acompanham
+  const RX_MESTR = /matr[íi]culas?[^.?!]{0,25}(?:estrangeir|importa|provis[óo]ri|tempor[áa]ri|alem|espanh|franc|belg|su[íi][çc]|inglesa|outro pa[íi]s)|(?:carro|ve[íi]culo|viatura|mota|autom[óo]ve(?:l|is))[^.?!]{0,20}(?:estrangeir|importad)/i;
+  const RX_CHAPA = /(?:chapas?|matr[íi]culas?)[^.?!]{0,60}(?:vis[íi]ve|leg[íi]ve|ileg[íi]ve|gast|desgast|apagad|descolorad|cor\b|tapad|encobert|sem se ler|n[ãa]o se l[êe]|vermelh|amarel|dobrad|partid|suj|ca[íi]d|falsa)|sem (?:as )?(?:chapas?|matr[íi]culas?)/i;
+  const RX_VEIC = /\b(?:carros?|ve[íi]culos?|viaturas?|motas?|motociclos?|autom[óo]ve(?:l|is)|matr[íi]culas?|condut|conduz)/i;
+  C.extrasVeic = (t) => [...new Set([].concat(RX_MESTR.test(t) ? ['CISV 30.º', 'CISV 31.º', 'CISV 22.º', 'CISV 20.º', 'CE 162.º'] : [],
+    RX_CHAPA.test(t) ? ['CE 118.º', 'DL 54/2005 5.º', 'DL 54/2005 6.º', 'DL 54/2005 7.º', 'CE 161.º', 'CE 162.º'] : [],
+    RX_VEIC.test(t) && /\bseguros?\b|carta verde/i.test(t) ? ['CE 85.º', 'CE 150.º', 'DL 291/2007 28.º', 'CE 162.º'] : [],
+    RX_VEIC.test(t) && /inspe[çc]/i.test(t) ? ['CE 85.º', 'CE 116.º', 'DL 144/2012 7.º', 'DL 144/2012 9.º', 'DL 144/2012 14.º'] : []))];
+  C.extrasCaso = (t) => [].concat(C.extrasVeic(t), RX_TENT.test(t) ? ['CP 22.º', 'CP 23.º', 'CP 73.º'] : [], RX_PATR.test(t) ? ['CP 202.º'] : [], RX_IDADE.test(t) ? ['CP 19.º', 'CP 113.º'] : [],
     RX_AGR.test(t) ? ['CP 143.º', 'CP 145.º', 'CP 132.º'] : [], RX_FAM.test(t) && (RX_AGR.test(t) || /maus[- ]tratos|amea[çc]|insult|humilh|viol[êe]ncia/i.test(t)) ? ['CP 152.º', 'CP 152.º-A'] : [],
     C.semHab(t) ? ['DL 2/98 3.º', 'CE 121.º', 'CE 123.º', 'CE 135.º'].concat(RX_DONO.test(t) ? ['CP 26.º', 'CP 27.º'] : []) : []);
   // Artigos citados num texto da resposta («CP 143.o», «art.º 145.º do CP»)

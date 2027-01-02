@@ -427,7 +427,7 @@
       return `<button type="button" class="lg-lei" onclick="lgAbrirLei('${id}')"><span class="lg-ic">${esc(L.info.ic || '📄')}</span><span><b>${esc(L.info.nome)}</b><small>${esc([L.info.curto !== L.info.nome ? L.info.curto : '', L.arts.length + ' artigos', ult].filter(Boolean).join(' · '))}</small></span></button>`;
     };
     // As leis aparecem por grupos (campo «grupo» de leis/lista.js)
-    const GRUPOS = [['', 'Códigos e leis principais'], ['complementar', 'Leis complementares'], ['patrulha', 'Dia a dia (patrulha)']];
+    const GRUPOS = [['', 'Códigos e leis principais'], ['complementar', 'Leis complementares'], ['patrulha', 'Dia a dia (patrulha)'], ['veiculos', 'Veículos (matrícula, seguro e inspeção)']];
     const leis = GRUPOS.map(([g, nome]) => {
       const ids = B.ordem.filter((id) => naoCarr(id) && (B.leis[id].info.grupo || '') === g);
       return ids.length ? `<div class="lg-grupo">${esc(nome)}</div>` + ids.map(botao).join('') : '';

@@ -104,9 +104,27 @@ function ler(html) {
   return { meta, b: b.filter((x) => x[0] !== 'x' || x[1].length || x[2].length) };
 }
 
+// soAnexo (na lista): o diploma só aprova um código, que o site põe todo num «artigo» chamado ANEXO (ex.: Código do ISV).
+// Separa o texto do anexo nos seus artigos, capítulos e secções; os artigos do diploma que aprova ficam de fora
+const QUADRO = '(Quadro em imagem, que a app não consegue mostrar: consulte o texto oficial no Diário da República.)';
+function soAnexo(lei, dados) {
+  const an = dados.b.find((x) => x[0] === 'a' && x[1].toUpperCase() === lei.soAnexo);
+  if (!an) throw new Error('não encontrei o ' + lei.soAnexo);
+  const RA = /^Artigo (\d+\.º(?:-[A-Z]{1,2})?)$/, RE = /^(T[íi]tulo|Cap[íi]tulo|Sec[çc][ãa]o|Subsec[çc][ãa]o) [IVXL]+(-[A-Z])?$/i, b = [], T = an[3];
+  let art = null;
+  for (let i = 0; i < T.length; i++) {
+    const m = T[i].match(RA);
+    if (m) { art = ['a', m[1], '', []]; b.push(art); if (T[i + 1] && !/^(\d+ - |[a-z]\) |\()/.test(T[i + 1]) && !/[.;:]$/.test(T[i + 1])) art[2] = T[++i]; continue; }
+    if (RE.test(T[i])) { art = null; b.push(['c', [T[i], T[++i]]]); continue; }
+    if (art && !/^\(Este artigo tem também um quadro/.test(T[i])) art[3].push(/^\(ver documento original\)$/i.test(T[i]) ? QUADRO : T[i]);
+    if (art && /^TABELA [A-Z]$/.test(T[i]) && !/^\(ver documento original\)$/i.test(T[i + 1] || '')) art[3].push(QUADRO);
+  }
+  return { b, meta: Object.assign({}, dados.meta, { artigosDeclarados: b.filter((x) => x[0] === 'a').length, titulo: dados.meta.titulo ? dados.meta.titulo : an[2], sumario: an[2] + ', aprovado em anexo à ' + dados.meta.diploma }) };
+}
 // semAnexo (na lista): o anexo do diploma é um texto antigo que já não está em vigor (ex.: o Código da Estrada republicado
 // pelo DL 2/98): fica só uma nota no lugar dele, para não aparecer na pesquisa nem no chat como se fosse lei atual
 function aparar(lei, dados) {
+  if (lei && lei.soAnexo) return soAnexo(lei, dados);
   if (!lei || !lei.semAnexo) return dados;
   const b = [];
   for (const x of dados.b) {

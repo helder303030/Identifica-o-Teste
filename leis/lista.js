@@ -5,9 +5,11 @@
    - nome / curto: como aparece na app
    - nomes: formas como os outros diplomas se referem a esta lei (para seguir as remissões)
    - penal: tem crimes (mostra as normas sobre a natureza: queixa / acusação particular)
-   - grupo: onde aparece na lista (sem grupo: leis principais; 'complementar'; 'patrulha')
+   - grupo: onde aparece na lista (sem grupo: leis principais; 'complementar'; 'patrulha'; 'veiculos')
    - pgd: número da lei no site da PGD Lisboa (para o gerador ir buscar a versão atualizada)
    - semAnexo: o anexo do diploma é um texto antigo, já sem valor (fica só esta nota no lugar dele)
+   - soAnexo: o diploma só aprova um código, que está num anexo com artigos próprios: entra só esse anexo, artigo a artigo
+   - drweb: não está na PGD: texto da página oficial do Diário da República (node leis/gerar_dr_web.js <id>)
    - ce: o Código da Estrada não tem ficheiro aqui: usa o texto do Trânsito (codigo_estrada.js)
    Para saber se estão todas atualizadas: node leis/verificar.js (compara com a versão consolidada, artigo a artigo). */
 (function (raiz) {
@@ -66,7 +68,17 @@
     { id: 'ciber', grupo: 'patrulha', nome: 'Cibercrime', curto: 'Lei 109/2009', ic: '💻', pgd: 1137, penal: true,
       nomes: ['Lei n.º 109/2009', 'Lei do Cibercrime'] },
     { id: 'testemunhas', grupo: 'patrulha', nome: 'Proteção de testemunhas', curto: 'Lei 93/99', ic: '🗣️', pgd: 234, penal: true,
-      nomes: ['Lei n.º 93/99'] }
+      nomes: ['Lei n.º 93/99'] },
+    // ---- Veículos (v445): matrícula estrangeira, chapas, seguro e inspeção ----
+    { id: 'cisv', grupo: 'veiculos', nome: 'Código do Imposto sobre Veículos (matrícula estrangeira)', curto: 'CISV', ic: '🌍', pgd: 976, soAnexo: 'ANEXO I',
+      nomes: ['Código do Imposto sobre Veículos', 'Código do ISV'] },
+    { id: 'matriculas', grupo: 'veiculos', nome: 'Regulamento do Número e Chapa de Matrícula', curto: 'DL 54/2005', ic: '🔢',
+      drweb: { pagina: 'https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2005-128021130', diploma: 'Decreto-Lei n.º 54/2005, de 3 de março', antes: 'Decreto-Lei n.º 54/2005', anexo: 'REGULAMENTO DO NÚMERO E CHAPA' },
+      nomes: ['Decreto-Lei n.º 54/2005', 'Regulamento do Número e Chapa de Matrícula'] },
+    { id: 'seguro', grupo: 'veiculos', nome: 'Seguro obrigatório automóvel', curto: 'DL 291/2007', ic: '🛡️', pgd: 973,
+      nomes: ['Decreto-Lei n.º 291/2007'] },
+    { id: 'inspecoes', grupo: 'veiculos', nome: 'Inspeções de veículos', curto: 'DL 144/2012', ic: '🔧', pgd: 1762,
+      nomes: ['Decreto-Lei n.º 144/2012'] }
   ];
   raiz.SIP_LEIS_LISTA = LISTA;
   if (typeof module !== 'undefined' && module.exports) module.exports = LISTA;

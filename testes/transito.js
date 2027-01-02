@@ -615,6 +615,36 @@ const CASOS = [
   ['mudança de via com perigo em autoestrada → muito grave (146.º h), código a confirmar', { ...L, infs: ['direcao'], dsit: ['d35'], dae: 'ae' },
     x => co(x)[0].grav === 'mg' && /146\.º h\)/.test(co(x)[0].gravTxt) && /a confirmar/.test(co(x)[0].cod)]
 ];
+// --- 🌍 Matrícula estrangeira e chapas (v446) ---
+const M = { ...L, infs: ['matricula'], xmat: 'ue', xval: 'sim', xchapa: 'ok', xele: 'nao', antigas: ['nenhuma'] };
+const coe = (x) => x.it.filter(i => i.tipo === 'coe');
+CASOS.push(
+  ['matrícula UE, residente, trazido para ficar, sem DAV há mais de 20 dias úteis → RGIT 109.º n.º 3 b), €250–165 000, notificação de 2 dias úteis, sem depósito nem apreensão automática', { ...M, xres: 'sim', xrs: 'fica', xdav: 'nao', xent: 'mais20' },
+    x => coe(x).length === 1 && coe(x)[0].min === 250 && coe(x)[0].max === 165000 && /109\.º n\.º 3 b\)/.test(coe(x)[0].punido) && /20\.º n\.º 1 a\)/.test(coe(x)[0].violado) && tem(x.F, /DAV na alfândega: 2 dias úteis/) && !tem(x.F, /apreensão/i) && !x.dep && !x.perg.includes('paga')
+      && x.it.some(i => i.tipo === 'aviso' && i.notas.some(n => /73\.º n\.º 8/.test(n)) && i.notas.some(n => /22\.º n\.º 1/.test(n))) && tem(x.D, /alfândega/) && !tem(x.D, /Táxi/)],
+  ['o mesmo, mas ainda nos 20 dias úteis → sem auto, «a confirmar» se pode circular', { ...M, xres: 'sim', xrs: 'fica', xdav: 'nao', xent: 'ate20' },
+    x => !coe(x).length && !co(x).length && !x.F.length && x.it.some(i => /no prazo/.test(i.tit) && i.notas.some(n => /tr-tag conf/.test(n)))],
+  ['o mesmo, 100 % elétrico → sem coima automática (a confirmar), mas com notificação', { ...M, xres: 'sim', xrs: 'fica', xdav: 'nao', xent: 'mais20', xele: 'sim' }, x => !coe(x).length && tem(x.F, /DAV na alfândega/) && x.perg.includes('xele')],
+  ['pesado de mercadorias sem DAV → fora do imposto: sem coima automática nem pergunta do elétrico', { ...M, veic: 'pesado_merc', xele: undefined, xres: 'sim', xrs: 'fica', xdav: 'nao', xent: 'mais20' }, x => !coe(x).length && !x.perg.includes('xele')],
+  ['com DAV e conduzido pelo dono → pode circular', { ...M, xres: 'sim', xrs: 'fica', xdav: 'sim', xquem: 'dono' }, x => !x.F.length && x.it.some(i => i.tipo === 'nada' && /^Pode circular/.test(i.tit))],
+  ['com DAV e conduzido por outra pessoa → 22.º n.º 3', { ...M, xres: 'sim', xrs: 'fica', xdav: 'sim', xquem: 'outro' }, x => coe(x).length === 1 && /22\.º n\.º 3/.test(coe(x)[0].violado)],
+  ['comerciante, fora do armazém sem autorização → 109.º n.º 3 a)', { ...M, xres: 'sim', xrs: 'fica', xdav: 'sim', xquem: 'oper_nao' }, x => /n\.º 3 a\)/.test(coe(x)[0].punido)],
+  ['residente com carro emprestado, sem autorização → 30.º n.º 5', { ...M, xres: 'sim', xrs: 'outro' }, x => /30\.º n\.º 5/.test(coe(x)[0].violado)],
+  ['residente, carro de trabalho sem guia → 10 dias úteis, sem apreensão', { ...M, xres: 'sim', xrs: 'trab' }, x => tem(x.F, /10 dias úteis/) && !tem(x.F, /apreensão/i) && !x.it.some(i => /Apreender ou só/.test(i.tit))],
+  ['residente, carro de aluguer estrangeiro → apreensão imediata do veículo (CISV 37.º n.º 4)', { ...M, xres: 'sim', xrs: 'alug', xal: 'nao' }, x => coe(x).length === 1 && tem(x.F, /Auto de apreensão do veículo/)],
+  ['não residente, uso privado até 6 meses → pode circular', { ...M, xres: 'nao', xnr: 'priv', xt6: 'ate' }, x => !x.F.length && x.it.some(i => /^Pode circular/.test(i.tit))],
+  ['não residente há mais de 6 meses → 30.º n.º 1 e notificação', { ...M, xres: 'nao', xnr: 'priv', xt6: 'mais' }, x => /30\.º n\.º 1/.test(coe(x)[0].violado) && tem(x.F, /2 dias úteis/)],
+  ['não residente, matrícula provisória sem guia → só notificação para pedir a guia', { ...M, xmat: 'prov', xres: 'nao', xguia: 'nao', xt90: 'ate' }, x => !coe(x).length && tem(x.F, /pedir a guia de circulação: 2 dias úteis/) && !tem(x.F, /Auto de apreensão/)],
+  ['matrícula de fora da UE, não residente → regras aduaneiras, a confirmar, sem prazos inventados', { ...M, xmat: 'fora', xres: 'nao' }, x => !x.F.length && !x.perg.includes('xnr') && x.it.some(i => i.tipo === 'aviso' && i.notas.some(n => /30\.º n\.º 9/.test(n)))],
+  ['matrícula caducada → apreensão do veículo 162.º n.º 1 c)', { ...M, xval: 'caducada', xres: 'nao', xnr: 'priv', xt6: 'ate' }, x => tem(x.F, /Auto de apreensão do veículo/) && !x.it.some(i => /^Pode circular/.test(i.tit))],
+  ['chapa portuguesa gasta, fácil reparação → €60–300, 1.86.118.08.02, guia de 8 dias', { ...L, infs: ['matricula'], xmat: 'pt', xchapa: 'gasta', xfacil: 'sim', paga: 'deposita', antigas: ['nenhuma'] },
+    x => co(x)[0].min === 60 && co(x)[0].max === 300 && co(x)[0].cod === '1.86.118.08.02' && !co(x)[0].codNota && tem(x.F, /até 8 dias/) && x.dep === 60 && !x.perg.includes('xval')],
+  ['chapa tapada sem reparação imediata → €120–600, 1.86.118.08.01', { ...L, infs: ['matricula'], xmat: 'pt', xchapa: 'tapada', xfacil: 'nao', paga: 'deposita', antigas: ['nenhuma'] }, x => co(x)[0].min === 120 && co(x)[0].cod === '1.86.118.08.01' && !co(x)[0].codNota],
+  ['sem chapa → 1.86.118.08.03 e apreensão do veículo', { ...M, xmat: 'pt', xchapa: 'falta', paga: 'deposita' }, x => co(x)[0].cod === '1.86.118.08.03' && !co(x)[0].codNota && tem(x.F, /Auto de apreensão do veículo/)],
+  ['tudo junto: sem DAV, chapa gasta, sem ficha e sem certificado → 1 auto fiscal, 1 da chapa, 1 dos documentos', { ...M, infs: ['matricula', 'seguro', 'inspecao'], xres: 'sim', xrs: 'fica', xdav: 'nao', xent: 'mais20', xchapa: 'gasta', xfacil: 'sim', sseg: 'nao_traz', isit: 'sem_ficha', paga: 'deposita' },
+    x => coe(x).length === 1 && co(x).length === 2 && x.dep === 120],
+  ['bicicleta com «matrícula» marcada → não se aplica', { veic: 'bicicleta', hab: 'nao_precisa', infs: ['matricula'] }, x => !x.F.length && !x.perg.includes('xmat')]
+);
 
 (async () => {
   const b = await chromium.launch();
@@ -798,7 +828,7 @@ const CASOS = [
     // Sair do separador e voltar mantém-se a funcionar
     await p.click('#trRaiz button:has-text("Novo cálculo")');
     await p.evaluate(() => abrirAba('definicoes')); await p.evaluate(() => abrirAba('transito')); await p.waitForTimeout(80);
-    ok(await p.locator('#trRaiz .tr-op').count() === 27, 'ao voltar ao separador não aparecem as 27 infrações');
+    ok(await p.locator('#trRaiz .tr-op').count() === 28, 'ao voltar ao separador não aparecem as 28 infrações');
 
     // 🔎 Consulta: catálogo calculado pelo mesmo motor, pesquisa com sinónimos, detalhe, voltar
     const cat = await p.evaluate(() => trCatalogo());
